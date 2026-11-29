@@ -1,302 +1,1017 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+
+/* ==========================================================
+   IQRANIX — USERNAME REGISTRATION
+   Premium Midnight Navy + Emerald Design
+========================================================== */
 
 :root {
-  --green: #0b6e4f;
-  --green-light: #16a06f;
-  --gold: #e7c66a;
-  --bg: #021b13;
-  --card: rgba(7, 39, 29, 0.92);
-  --text: #f4f8f5;
-  --muted: #9eb3aa;
-  --border: rgba(231, 198, 106, 0.18);
+    --bg: #07131f;
+    --bg-light: #0b1b29;
+    --card: rgba(13, 30, 43, 0.96);
+
+    --emerald: #20b58a;
+    --emerald-light: #39d3a4;
+    --emerald-dark: #12876a;
+
+    --text: #f4f7f8;
+    --muted: #91a4b2;
+
+    --border: rgba(255, 255, 255, 0.09);
+
+    --success: #43d6a2;
+    --danger: #ff7777;
+    --warning: #f2c46d;
+}
+
+
+/* ==========================================================
+   RESET
+========================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-  font-family: "Poppins", sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    background: var(--bg);
+
+    color: var(--text);
+
+    font-family: "DM Sans", sans-serif;
+
+    overflow-x: hidden;
 }
 
-.username-page {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 24px;
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 50% 35%,
-      rgba(11, 110, 79, 0.25),
-      transparent 42%
-    ),
-    linear-gradient(
-      145deg,
-      #01150f,
-      #03271d 50%,
-      #01150f
-    );
+
+/* ==========================================================
+   BACKGROUND EFFECTS
+========================================================== */
+
+.background-effects {
+    position: fixed;
+    inset: 0;
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+    z-index: 0;
+}
+
+.pattern {
+    position: absolute;
+    inset: 0;
+
+    opacity: 0.12;
+
+    background-image:
+        radial-gradient(
+            rgba(32, 181, 138, 0.35) 1px,
+            transparent 1px
+        );
+
+    background-size: 38px 38px;
+
+    mask-image:
+        linear-gradient(
+            to bottom,
+            black,
+            transparent 90%
+        );
 }
 
 .glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-  pointer-events: none;
+    position: absolute;
+
+    width: 420px;
+    height: 420px;
+
+    border-radius: 50%;
+
+    filter: blur(120px);
+
+    opacity: 0.14;
 }
 
 .glow-one {
-  width: 220px;
-  height: 220px;
-  background: rgba(11, 110, 79, 0.20);
-  top: 8%;
-  left: -100px;
+    top: -180px;
+    left: -120px;
+
+    background: #16c997;
 }
 
 .glow-two {
-  width: 250px;
-  height: 250px;
-  background: rgba(231, 198, 106, 0.08);
-  bottom: -100px;
-  right: -80px;
+    bottom: -200px;
+    right: -130px;
+
+    background: #1674a2;
 }
 
-.username-card {
-  width: 100%;
-  max-width: 440px;
-  padding: 34px 26px 28px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 28px;
-  box-shadow:
-    0 25px 70px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(20px);
-  position: relative;
-  z-index: 2;
+
+/* ==========================================================
+   MAIN CONTAINER
+========================================================== */
+
+.username-container {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 560px;
+
+    min-height: 100vh;
+
+    margin: auto;
+
+    padding: 38px 22px 25px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
+
+
+/* ==========================================================
+   BRAND
+========================================================== */
 
 .brand {
-  text-align: center;
-  margin-bottom: 30px;
+    text-align: center;
+
+    margin-bottom: 38px;
 }
 
-.brand-symbol {
-  color: var(--gold);
-  font-family: serif;
-  font-size: 42px;
-  line-height: 1;
-  margin-bottom: 12px;
+.brand-logo {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 11px;
+
+    color: var(--text);
+
+    font-size: 25px;
+    font-weight: 800;
+
+    letter-spacing: 3px;
+
+    text-decoration: none;
 }
 
-.brand-name {
-  font-size: 25px;
-  font-weight: 700;
-  letter-spacing: 4px;
-  color: #ffffff;
+.logo-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--emerald),
+            var(--emerald-dark)
+        );
+
+    color: #fff;
+
+    box-shadow:
+        0 5px 25px rgba(32, 181, 138, 0.25);
 }
 
 .brand-tagline {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  margin-top: 5px;
+    margin-top: 9px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    letter-spacing: 2px;
 }
 
-.welcome {
-  text-align: center;
-  margin-bottom: 25px;
+
+/* ==========================================================
+   PROGRESS
+========================================================== */
+
+.progress-section {
+    width: 100%;
+
+    margin-bottom: 30px;
 }
 
-.welcome h1 {
-  font-size: 25px;
-  font-weight: 600;
-  margin-bottom: 9px;
+.progress-track {
+    width: 100%;
+    height: 4px;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    border-radius: 20px;
+
+    overflow: hidden;
 }
 
-.welcome p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
+.progress-fill {
+    width: 100%;
+    height: 100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            var(--emerald-dark),
+            var(--emerald-light)
+        );
+
+    border-radius: inherit;
 }
 
-.username-field {
-  height: 58px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 17px;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 16px;
-  transition: 0.2s ease;
+.progress-labels {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 10px;
+
+    color: #718493;
+
+    font-size: 9px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
 }
 
-.username-field:focus-within {
-  border-color: var(--green-light);
-  box-shadow: 0 0 0 3px rgba(22, 160, 111, 0.10);
+.progress-labels .active {
+    color: var(--emerald-light);
 }
 
-.at {
-  color: var(--gold);
-  font-size: 22px;
-  font-weight: 600;
+
+/* ==========================================================
+   WELCOME SECTION
+========================================================== */
+
+.welcome-section {
+    width: 100%;
+
+    text-align: center;
+
+    margin-bottom: 27px;
 }
 
-#usernameInput {
-  width: 100%;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: white;
-  font-family: inherit;
-  font-size: 17px;
+.welcome-icon {
+    width: 58px;
+    height: 58px;
+
+    margin: 0 auto 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 19px;
+
+    background: rgba(32, 181, 138, 0.12);
+
+    border: 1px solid rgba(32, 181, 138, 0.2);
+
+    color: var(--emerald-light);
+
+    font-size: 22px;
 }
 
-#usernameInput::placeholder {
-  color: #60766d;
+.welcome-badge {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 8px 13px;
+
+    border: 1px solid rgba(32, 181, 138, 0.2);
+
+    border-radius: 30px;
+
+    background: rgba(32, 181, 138, 0.08);
+
+    color: var(--emerald-light);
+
+    font-size: 9px;
+    font-weight: 700;
+
+    letter-spacing: 1.2px;
+
+    margin-bottom: 15px;
 }
 
-.status {
-  min-height: 28px;
-  padding: 9px 4px 0;
-  font-size: 12px;
-  transition: 0.2s ease;
+.welcome-section h1 {
+    font-family: "Playfair Display", serif;
+
+    font-size: clamp(35px, 8vw, 46px);
+
+    font-weight: 600;
+
+    letter-spacing: -1px;
+
+    line-height: 1.2;
 }
 
-.status.checking {
-  color: #d6bd65;
+.welcome-section h1 span {
+    color: var(--emerald-light);
 }
 
-.status.available {
-  color: #4ed59c;
+.welcome-section > p {
+    max-width: 420px;
+
+    margin: 12px auto 0;
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+    line-height: 1.8;
 }
 
-.status.taken,
-.status.error {
-  color: #ff7f7f;
+
+/* ==========================================================
+   USERNAME CARD
+========================================================== */
+
+.username-card {
+    width: 100%;
+
+    padding: 27px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 21px;
+
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
+
+
+/* ==========================================================
+   PROFILE PREVIEW
+========================================================== */
+
+.profile-preview {
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    min-width: 0;
+}
+
+.avatar-wrapper {
+    position: relative;
+
+    flex-shrink: 0;
+}
+
+.avatar-placeholder {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(32, 181, 138, 0.25),
+            rgba(18, 135, 106, 0.12)
+        );
+
+    border: 1px solid rgba(32, 181, 138, 0.3);
+
+    color: var(--emerald-light);
+
+    font-size: 22px;
+}
+
+.avatar-placeholder img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.online-indicator {
+    position: absolute;
+
+    right: 1px;
+    bottom: 2px;
+
+    width: 13px;
+    height: 13px;
+
+    border-radius: 50%;
+
+    background: var(--success);
+
+    border: 2px solid var(--card);
+}
+
+.profile-details {
+    min-width: 0;
+}
+
+.profile-details h3 {
+    font-size: 15px;
+    font-weight: 700;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-details > p {
+    margin-top: 5px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-status {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    margin-top: 8px;
+
+    color: var(--emerald-light);
+
+    font-size: 8px;
+    font-weight: 700;
+
+    letter-spacing: 0.8px;
+}
+
+
+/* ==========================================================
+   DIVIDER
+========================================================== */
+
+.card-divider {
+    height: 1px;
+
+    margin: 24px 0;
+
+    background: var(--border);
+}
+
+
+/* ==========================================================
+   FORM HEADING
+========================================================== */
+
+.form-heading {
+    margin-bottom: 22px;
+}
+
+.form-heading h2 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.form-heading p {
+    margin-top: 7px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+    line-height: 1.7;
+}
+
+
+/* ==========================================================
+   FORM GROUPS
+========================================================== */
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group > label {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    margin-bottom: 10px;
+
+    color: #e4ebee;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* ==========================================================
+   USERNAME INPUT
+========================================================== */
+
+.username-input-wrapper {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+}
+
+.username-prefix {
+    position: absolute;
+
+    left: 15px;
+
+    color: var(--emerald-light);
+
+    font-size: 17px;
+    font-weight: 700;
+
+    pointer-events: none;
+}
+
+.username-input-wrapper input {
+    width: 100%;
+    height: 53px;
+
+    padding: 0 45px 0 42px;
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    border-radius: 10px;
+
+    outline: none;
+
+    background: rgba(255, 255, 255, 0.035);
+
+    color: var(--text);
+
+    font-family: inherit;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: 0.25s ease;
+}
+
+.username-input-wrapper input::placeholder {
+    color: #718493;
+
+    font-weight: 400;
+}
+
+.username-input-wrapper input:focus {
+    border-color: var(--emerald);
+
+    background: rgba(32, 181, 138, 0.045);
+
+    box-shadow:
+        0 0 0 3px rgba(32, 181, 138, 0.1);
+}
+
+
+/* ==========================================================
+   INPUT STATUS
+========================================================== */
+
+.input-status {
+    position: absolute;
+
+    right: 15px;
+
+    color: #8195a2;
+
+    font-size: 14px;
+
+    pointer-events: none;
+}
+
+.input-status.available {
+    color: var(--success);
+}
+
+.input-status.unavailable {
+    color: var(--danger);
+}
+
+.input-status.checking {
+    color: var(--warning);
+}
+
+
+/* ==========================================================
+   USERNAME FEEDBACK
+========================================================== */
+
+.username-feedback {
+    margin-top: 9px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    line-height: 1.6;
+}
+
+.username-feedback.success {
+    color: var(--success);
+}
+
+.username-feedback.error {
+    color: var(--danger);
+}
+
+.username-feedback.checking {
+    color: var(--warning);
+}
+
+
+/* ==========================================================
+   USERNAME RULES
+========================================================== */
 
 .username-rules {
-  margin-top: 8px;
-  padding: 14px 15px;
-  background: rgba(255, 255, 255, 0.035);
-  border-radius: 14px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.9;
+    padding: 16px;
+
+    margin: 16px 0 24px;
+
+    border-radius: 11px;
+
+    background: rgba(32, 181, 138, 0.045);
+
+    border: 1px solid rgba(32, 181, 138, 0.12);
 }
 
-.continue-btn {
-  width: 100%;
-  height: 56px;
-  margin-top: 20px;
-  border: 0;
-  border-radius: 16px;
-  background: linear-gradient(
-    135deg,
-    #0b6e4f,
-    #15966a
-  );
-  color: white;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 10px 25px rgba(11, 110, 79, 0.20);
-  transition: 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+.rules-heading {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color: var(--emerald-light);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    margin-bottom: 13px;
 }
 
-.continue-btn:not(:disabled):active {
-  transform: scale(0.98);
+.username-rules ul {
+    list-style: none;
+
+    display: grid;
+
+    gap: 10px;
 }
 
-.continue-btn:disabled {
-  opacity: 0.38;
-  cursor: not-allowed;
-  box-shadow: none;
+.username-rules li {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    color: #a8b8c2;
+
+    font-size: 10px;
 }
 
-.button-spinner {
-  width: 17px;
-  height: 17px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: white;
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+.username-rules li i {
+    color: var(--success);
+
+    font-size: 10px;
 }
 
-.hidden {
-  display: none !important;
+
+/* ==========================================================
+   DISPLAY NAME
+========================================================== */
+
+.optional-label {
+    padding: 4px 7px;
+
+    border-radius: 5px;
+
+    background: rgba(255, 255, 255, 0.06);
+
+    color: var(--muted);
+
+    font-size: 8px;
+
+    letter-spacing: 0.6px;
 }
 
-.logout-btn {
-  display: block;
-  margin: 17px auto 0;
-  border: 0;
-  background: transparent;
-  color: #8ba49a;
-  font-family: inherit;
-  font-size: 12px;
-  cursor: pointer;
+.display-name-group .username-prefix {
+    font-size: 14px;
 }
 
-.logout-btn:hover {
-  color: white;
+.field-description {
+    margin-top: 8px;
+
+    color: var(--muted);
+
+    font-size: 10px;
 }
 
-.error-box {
-  margin-top: 15px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(255, 70, 70, 0.08);
-  border: 1px solid rgba(255, 100, 100, 0.18);
-  color: #ff9292;
-  font-size: 12px;
-  line-height: 1.5;
+
+/* ==========================================================
+   PRIVACY NOTE
+========================================================== */
+
+.privacy-note {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 11px;
+
+    padding: 14px;
+
+    margin: 22px 0;
+
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.035);
+
+    border: 1px solid var(--border);
 }
 
-.secure-text {
-  text-align: center;
-  color: #647c72;
-  font-size: 10px;
-  margin-top: 24px;
-  line-height: 1.5;
+.privacy-note > i {
+    color: var(--emerald-light);
+
+    font-size: 14px;
+
+    margin-top: 2px;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.privacy-note p {
+    color: var(--muted);
+
+    font-size: 10px;
+
+    line-height: 1.7;
 }
 
-@media (max-width: 420px) {
 
-  .username-page {
-    padding: 15px;
-  }
+/* ==========================================================
+   MESSAGE AREA
+========================================================== */
 
-  .username-card {
-    padding: 30px 20px 24px;
-    border-radius: 24px;
-  }
+.message {
+    display: none;
 
-  .welcome h1 {
-    font-size: 22px;
-  }
+    padding: 12px 14px;
 
-  .brand-symbol {
-    font-size: 38px;
-  }
+    margin-bottom: 17px;
+
+    border-radius: 9px;
+
+    font-size: 11px;
+
+    line-height: 1.7;
+}
+
+.message:not(:empty) {
+    display: block;
+}
+
+.message.error {
+    color: var(--danger);
+
+    background: rgba(255, 80, 80, 0.09);
+
+    border: 1px solid rgba(255, 80, 80, 0.17);
+}
+
+.message.success {
+    color: var(--success);
+
+    background: rgba(32, 181, 138, 0.09);
+
+    border: 1px solid rgba(32, 181, 138, 0.18);
+}
+
+
+/* ==========================================================
+   CREATE BUTTON
+========================================================== */
+
+.create-button {
+    width: 100%;
+    min-height: 54px;
+
+    padding: 0 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    border: none;
+
+    border-radius: 11px;
+
+    background:
+        linear-gradient(
+            110deg,
+            var(--emerald-dark),
+            var(--emerald),
+            var(--emerald-light)
+        );
+
+    color: #031a14;
+
+    font-family: inherit;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 8px 24px rgba(32, 181, 138, 0.18);
+
+    transition: 0.25s ease;
+}
+
+.create-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 12px 30px rgba(32, 181, 138, 0.28);
+}
+
+.create-button i {
+    transition: transform 0.25s ease;
+}
+
+.create-button:hover:not(:disabled) i {
+    transform: translateX(4px);
+}
+
+.create-button:disabled {
+    opacity: 0.45;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+}
+
+
+/* ==========================================================
+   BUTTON FOOTNOTE
+========================================================== */
+
+.button-footnote {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    margin-top: 14px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+}
+
+.button-footnote i {
+    color: var(--success);
+}
+
+
+/* ==========================================================
+   FOOTER
+========================================================== */
+
+.page-footer {
+    width: 100%;
+
+    text-align: center;
+
+    margin-top: 35px;
+}
+
+.footer-divider {
+    width: 55px;
+    height: 2px;
+
+    margin: 0 auto 19px;
+
+    border-radius: 10px;
+
+    background: var(--emerald);
+}
+
+.footer-arabic {
+    color: var(--emerald-light);
+
+    font-size: 17px;
+
+    direction: rtl;
+
+    margin-bottom: 10px;
+}
+
+.footer-description {
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+.copyright {
+    margin-top: 18px;
+
+    color: #647987;
+
+    font-size: 10px;
+}
+
+
+/* ==========================================================
+   RESPONSIVE DESIGN
+========================================================== */
+
+@media (max-width: 480px) {
+
+    .username-container {
+        padding: 30px 17px 22px;
+    }
+
+    .brand {
+        margin-bottom: 30px;
+    }
+
+    .username-card {
+        padding: 22px 18px;
+
+        border-radius: 18px;
+    }
+
+    .welcome-section {
+        margin-bottom: 23px;
+    }
+
+    .welcome-section > p {
+        font-size: 11px;
+    }
+
+    .profile-details h3 {
+        font-size: 13px;
+    }
+
+    .page-footer {
+        margin-top: 29px;
+    }
+
+}
+
+@media (max-width: 350px) {
+
+    .username-container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .username-card {
+        padding: 19px 14px;
+    }
+
+    .avatar-placeholder {
+        width: 49px;
+        height: 49px;
+    }
+
+    .profile-preview {
+        gap: 11px;
+    }
+
 }
