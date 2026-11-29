@@ -11,19 +11,18 @@ import {
 
 import {
     initializeAuth,
-    browserLocalPersistence
+    browserLocalPersistence,
+    browserPopupRedirectResolver
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 import {
     getFirestore
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
-/* =========================================================
-   FIREBASE PROJECT
-   ========================================================= */
+/* FIREBASE PROJECT */
 
 const firebaseConfig = {
-    apiKey: "AIzaSyACoqjK_khqp0yUxbmOG5rRezVJ8qdQZas",
+    apiKey: "YOUR_EXACT_FIREBASE_API_KEY",
     authDomain: "iqranix.firebaseapp.com",
     projectId: "iqranix",
     storageBucket: "iqranix.firebasestorage.app",
@@ -32,30 +31,22 @@ const firebaseConfig = {
     measurementId: "G-PKVQ3070SY"
 };
 
-/* =========================================================
-   INITIALIZE FIREBASE APP
-   ========================================================= */
+/* INITIALIZE APP */
 
 const app = initializeApp(firebaseConfig);
 
-/* =========================================================
-   INITIALIZE AUTHENTICATION
-   Persist login across page refreshes and navigation.
-   ========================================================= */
+/* INITIALIZE AUTH */
 
 const auth = initializeAuth(app, {
-    persistence: browserLocalPersistence
+    persistence: browserLocalPersistence,
+    popupRedirectResolver: browserPopupRedirectResolver
 });
 
-/* =========================================================
-   INITIALIZE CLOUD FIRESTORE
-   ========================================================= */
+/* INITIALIZE FIRESTORE */
 
 const db = getFirestore(app);
 
-/* =========================================================
-   EXPORT SERVICES
-   ========================================================= */
+/* EXPORT */
 
 export {
     app,
@@ -63,4 +54,4 @@ export {
     db
 };
 
-console.log("IQRANIX Firebase services initialized.");
+console.log("IQRANIX Firebase initialized successfully.");
