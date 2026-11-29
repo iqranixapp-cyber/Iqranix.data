@@ -1,85 +1,420 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>IQRANIX • Create Username</title>
+    <meta charset="UTF-8">
 
-  <link rel="stylesheet" href="create-username.css">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#07131f">
+
+    <meta name="description"
+          content="Create your unique IQRANIX username and complete your account.">
+
+    <title>Create Your Username | IQRANIX</title>
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- PAGE CSS -->
+    <link rel="stylesheet" href="create-username.css">
+
 </head>
+
 
 <body>
 
-  <main class="username-page">
+    <!-- BACKGROUND EFFECTS -->
+    <div class="background-effects">
 
-    <div class="glow glow-one"></div>
-    <div class="glow glow-two"></div>
+        <div class="glow glow-one"></div>
 
-    <section class="username-card">
+        <div class="glow glow-two"></div>
 
-      <div class="brand">
-        <div class="brand-symbol">﷽</div>
-        <div class="brand-name">IQRANIX</div>
-        <div class="brand-tagline">Inspire • Remind • Connect</div>
-      </div>
+        <div class="pattern"></div>
 
-      <div class="welcome">
-        <h1>Create your username</h1>
-        <p>
-          Choose a unique username for your IQRANIX identity.
-        </p>
-      </div>
+    </div>
 
-      <div class="username-field">
 
-        <span class="at">@</span>
+    <!-- MAIN PAGE -->
+    <main class="username-container">
 
-        <input
-          id="usernameInput"
-          type="text"
-          inputmode="text"
-          autocomplete="off"
-          autocapitalize="none"
-          spellcheck="false"
-          maxlength="20"
-          placeholder="yourusername"
-        >
 
-      </div>
+        <!-- BRAND -->
+        <header class="brand">
 
-      <div id="usernameStatus" class="status"></div>
+            <a href="index.html" class="brand-logo">
 
-      <div class="username-rules">
-        <div>✓ 3–20 characters</div>
-        <div>✓ Letters, numbers and underscores</div>
-        <div>✓ No spaces</div>
-      </div>
+                <span class="logo-icon">
+                    <i class="fa-solid fa-moon"></i>
+                </span>
 
-      <button id="continueBtn" class="continue-btn" disabled>
-        <span id="buttonText">Continue</span>
-        <span id="buttonSpinner" class="button-spinner hidden"></span>
-      </button>
+                <span>IQRANIX</span>
 
-      <button id="logoutBtn" class="logout-btn">
-        Sign out
-      </button>
+            </a>
 
-      <div id="errorBox" class="error-box hidden"></div>
+            <p class="brand-tagline">
+                KNOWLEDGE. FAITH. COMMUNITY.
+            </p>
 
-      <p class="secure-text">
-        🔒 Your username is securely connected to your IQRANIX account.
-      </p>
+        </header>
 
-    </section>
 
-  </main>
+        <!-- PROGRESS INDICATOR -->
+        <div class="progress-section">
 
-  <script type="module" src="create-username.js"></script>
+            <div class="progress-track">
+
+                <div class="progress-fill"></div>
+
+            </div>
+
+            <div class="progress-labels">
+
+                <span>ACCOUNT CREATED</span>
+
+                <span class="active">
+                    PROFILE SETUP
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div class="welcome-icon">
+
+                <i class="fa-solid fa-user-plus"></i>
+
+            </div>
+
+            <div class="welcome-badge">
+
+                <i class="fa-solid fa-star-and-crescent"></i>
+
+                ONE LAST STEP
+
+            </div>
+
+            <h1>
+                Make it <span>yours.</span>
+            </h1>
+
+            <p>
+                Welcome to IQRANIX! Let's create your unique identity
+                so others can recognize and connect with you
+                throughout our community.
+            </p>
+
+        </section>
+
+
+        <!-- USER PROFILE CARD -->
+        <section class="username-card">
+
+
+            <!-- PROFILE PREVIEW -->
+            <div class="profile-preview">
+
+                <div class="avatar-wrapper">
+
+                    <div class="avatar-placeholder"
+                         id="profile-avatar">
+
+                        <i class="fa-solid fa-user"></i>
+
+                    </div>
+
+                    <span class="online-indicator"></span>
+
+                </div>
+
+
+                <div class="profile-details">
+
+                    <h3 id="profile-name">
+                        New IQRANIX Member
+                    </h3>
+
+                    <p id="profile-email">
+                        Your account email
+                    </p>
+
+                    <span class="profile-status">
+
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        AUTHENTICATED ACCOUNT
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="card-divider"></div>
+
+
+            <!-- USERNAME FORM -->
+            <form id="username-form" novalidate>
+
+
+                <div class="form-heading">
+
+                    <h2>Choose your username</h2>
+
+                    <p>
+                        This will be your unique identity on IQRANIX.
+                    </p>
+
+                </div>
+
+
+                <!-- USERNAME INPUT -->
+                <div class="form-group">
+
+                    <label for="username">
+                        IQRANIX username
+                    </label>
+
+                    <div class="username-input-wrapper">
+
+                        <span class="username-prefix">@</span>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="your_username"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            maxlength="20"
+                            required
+                        >
+
+                        <span class="input-status"
+                              id="input-status">
+
+                            <i class="fa-solid fa-user"></i>
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- USERNAME FEEDBACK -->
+                    <div class="username-feedback"
+                         id="username-feedback">
+
+                        Choose a username between 3 and 20 characters.
+
+                    </div>
+
+                </div>
+
+
+                <!-- USERNAME RULES -->
+                <div class="username-rules">
+
+                    <div class="rules-heading">
+
+                        <i class="fa-solid fa-circle-info"></i>
+
+                        Username requirements
+
+                    </div>
+
+
+                    <ul>
+
+                        <li>
+
+                            <i class="fa-solid fa-check"></i>
+
+                            3–20 characters long
+
+                        </li>
+
+
+                        <li>
+
+                            <i class="fa-solid fa-check"></i>
+
+                            Letters, numbers and underscores only
+
+                        </li>
+
+
+                        <li>
+
+                            <i class="fa-solid fa-check"></i>
+
+                            Must be unique across IQRANIX
+
+                        </li>
+
+
+                        <li>
+
+                            <i class="fa-solid fa-check"></i>
+
+                            Cannot contain spaces
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                <!-- DISPLAY NAME -->
+                <div class="form-group display-name-group">
+
+                    <label for="display-name">
+
+                        Display name
+
+                        <span class="optional-label">
+                            OPTIONAL
+                        </span>
+
+                    </label>
+
+                    <div class="username-input-wrapper">
+
+                        <span class="username-prefix">
+
+                            <i class="fa-regular fa-id-card"></i>
+
+                        </span>
+
+                        <input
+                            type="text"
+                            id="display-name"
+                            name="displayName"
+                            placeholder="How should we address you?"
+                            maxlength="50"
+                            autocomplete="name"
+                        >
+
+                    </div>
+
+                    <p class="field-description">
+                        You can change your display name later.
+                    </p>
+
+                </div>
+
+
+                <!-- TERMS NOTE -->
+                <div class="privacy-note">
+
+                    <i class="fa-solid fa-lock"></i>
+
+                    <p>
+                        Your username will be publicly visible
+                        within IQRANIX. Your email address will
+                        remain private.
+                    </p>
+
+                </div>
+
+
+                <!-- FORM MESSAGE -->
+                <div id="message"
+                     class="message"
+                     role="status"
+                     aria-live="polite"></div>
+
+
+                <!-- CREATE BUTTON -->
+                <button
+                    type="submit"
+                    id="create-username-btn"
+                    class="create-button"
+                    disabled
+                >
+
+                    <span>Create my IQRANIX identity</span>
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </button>
+
+
+                <!-- FOOTNOTE -->
+                <p class="button-footnote">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    Your username is unique to your account.
+
+                </p>
+
+
+            </form>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="page-footer">
+
+            <div class="footer-divider"></div>
+
+            <p class="footer-arabic">
+
+                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+
+            </p>
+
+            <p class="footer-description">
+
+                A space to learn, reflect and grow.
+
+            </p>
+
+            <p class="copyright">
+
+                &copy; <span id="current-year">2026</span>
+                IQRANIX. All rights reserved.
+
+            </p>
+
+        </footer>
+
+
+    </main>
+
+
+    <!-- PAGE JAVASCRIPT -->
+    <script type="module" src="create-username.js"></script>
+
+
+    <script>
+
+        document.getElementById("current-year").textContent =
+            new Date().getFullYear();
+
+    </script>
+
 
 </body>
+
 </html>
