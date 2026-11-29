@@ -1,25 +1,26 @@
 
-// ============================================================
-// IQRANIX — FIREBASE CONFIGURATION
-// Firebase JS SDK 12.17.1
-// Authentication + Cloud Firestore
-// ============================================================
+/* =========================================================
+   IQRANIX — FIREBASE CONFIGURATION
+   Firebase SDK 12.17.1
+   Authentication + Firestore
+   ========================================================= */
 
 import {
     initializeApp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 
 import {
-    getAuth
+    initializeAuth,
+    browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 import {
     getFirestore
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
-// ============================================================
-// FIREBASE PROJECT CONFIGURATION
-// ============================================================
+/* =========================================================
+   FIREBASE PROJECT
+   ========================================================= */
 
 const firebaseConfig = {
     apiKey: "AIzaSyACoqjK_khqp0yUxbmOG5rRezVJ8qdQZas",
@@ -31,27 +32,30 @@ const firebaseConfig = {
     measurementId: "G-PKVQ3070SY"
 };
 
-// ============================================================
-// INITIALIZE FIREBASE
-// ============================================================
+/* =========================================================
+   INITIALIZE FIREBASE APP
+   ========================================================= */
 
 const app = initializeApp(firebaseConfig);
 
-// ============================================================
-// INITIALIZE AUTHENTICATION
-// ============================================================
+/* =========================================================
+   INITIALIZE AUTHENTICATION
+   Persist login across page refreshes and navigation.
+   ========================================================= */
 
-const auth = getAuth(app);
+const auth = initializeAuth(app, {
+    persistence: browserLocalPersistence
+});
 
-// ============================================================
-// INITIALIZE CLOUD FIRESTORE
-// ============================================================
+/* =========================================================
+   INITIALIZE CLOUD FIRESTORE
+   ========================================================= */
 
 const db = getFirestore(app);
 
-// ============================================================
-// EXPORT FIREBASE SERVICES
-// ============================================================
+/* =========================================================
+   EXPORT SERVICES
+   ========================================================= */
 
 export {
     app,
@@ -59,4 +63,4 @@ export {
     db
 };
 
-console.log("IQRANIX Firebase initialized successfully.");
+console.log("IQRANIX Firebase services initialized.");
