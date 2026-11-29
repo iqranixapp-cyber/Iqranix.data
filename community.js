@@ -1,9 +1,21 @@
 
-/* ============================================================
-   IQRANIX COMMUNITY — COMMUNITY JAVASCRIPT
-   Firebase Authentication + Cloud Firestore
-   Firebase SDK 12.17.1
-============================================================ */
+// ============================================================
+// IQRANIX COMMUNITY — MAIN JAVASCRIPT
+// Firebase JS SDK 12.17.1
+//
+// Features:
+// - Firebase authentication state
+// - Username registration and uniqueness
+// - Community posts and images
+// - Likes and comments
+// - Moments / Stories
+// - Community groups
+// - Leaderboard
+// - User profiles and profile editing
+// - Search, filters, navigation and logout
+//
+// Requires firebase-config.js to export: auth, db
+// ============================================================
 
 import { auth, db } from "./firebase-config.js";
 
@@ -13,37 +25,40 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 import {
+    collection,
     doc,
     getDoc,
+    getDocs,
+    addDoc,
     setDoc,
     updateDoc,
-    addDoc,
-    collection,
-    getDocs,
+    deleteDoc,
     query,
-    where,
     orderBy,
     limit,
+    where,
+    onSnapshot,
     serverTimestamp,
-    arrayUnion,
-    arrayRemove,
     increment,
     runTransaction,
-    Timestamp
+    arrayUnion,
+    arrayRemove
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
-/* ============================================================
-   DOM HELPERS
-============================================================ */
+// ============================================================
+// 1. ELEMENT HELPERS
+// ============================================================
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const show = (element) => {
+const $$ = selector => [...document.querySelectorAll(selector)];
+
+const show = element => {
     if (element) element.hidden = false;
 };
 
-const hide = (element) => {
+const hide = element => {
     if (element) element.hidden = true;
 };
 
@@ -52,367 +67,307 @@ const setText = (id, value) => {
     if (element) element.textContent = value ?? "";
 };
 
-const setImage = (id, url) => {
+const setValue = (id, value) => {
     const element = $(id);
-    if (!element) return;
-
-    element.src = safeImageUrl(url);
+    if (element) element.value = value ?? "";
 };
 
-function escapeHTML(value = "") {
-    return String(value).replace(/[&<>"']/g, character => ({
+const escapeHTML = value => {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#039;"
     })[character]);
-}
+};
 
-function safeImageUrl(value) {
-    if (!value) {
-        return "https://placehold.co/120x120/142536/d6b36a?text=IQ";
-    }
+const safeImageURL = value => {
+    if (!value) return "";
 
     try {
         const url = new URL(value);
-
-        if (url.protocol === "https:" || url.protocol === "http:") {
-            return url.href;
-        }
+        return ["https:", "http:"].includes(url.protocol)
+            ? url.href
+            : "";
     } catch {
-        // Invalid image URL.
+        return "";
+    }
+};
+
+const avatarHTML = (url, name, className = "") => {
+    const safeURL = safeImageURL(url);
+    const initial = escapeHTML(
+        (name || "I").trim().charAt(0).toUpperCase()
+    );
+
+    if (safeURL) {
+        return `
+            <img
+                class="${className}"
+                src="${escapeHTML(safeURL)}"
+                alt="${escapeHTML(name || "User")}"
+                loading="lazy"
+                onerror="this.style.display='none'"
+            >
+        `;
     }
 
-    return "https://placehold.co/120x120/142536/d6b36a?text=IQ";
-}
-
-function timestampToDate(value) {
-    if (!value) return new Date();
-
-    if (typeof value.toDate === "function") {
-        return value.toDate();
-    }
-
-    if (value instanceof Date) {
-        return value;
-    }
-
-    return new Date(value);
-}
-
-function timeAgo(value) {
-    const date = timestampToDate(value);
-    const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-
-    if (!Number.isFinite(seconds) || seconds < 60) {
-        return "Just now";
-    }
-
-    const minutes = Math.floor(seconds / 60);
-
-    if (minutes < 60) return `${minutes}m ago`;
-
-    const hours = Math.floor(minutes / 60);
-
-    if (hours < 24) return `${hours}h ago`;
-
-    const days = Math.floor(hours / 24);
-
-    if (days < 7) return `${days}d ago`;
-
-    return date.toLocaleDateString();
-}
+    return `
+        <div class="${className} avatar-fallback">
+            ${initial}
+        </div>
+    `;
+};
 
 
-/* ============================================================
-   APPLICATION STATE
-============================================================ */
+// ============================================================
+// 2. APPLICATION STATE
+// ============================================================
 
 let currentUser = null;
 let currentProfile = null;
 
-let posts = [];
-let stories = [];
-let groups = [];
-let leaderboard = [];
+let postsCache = [];
+let storiesCache = [];
+let groupsCache = [];
 
-let currentFilter = "all";
-let currentPage = "home";
-let currentCreateType = "post";
+let unsubscribePosts = null;
+let unsubscribeStories = null;
+let unsubscribeGroups = null;
+
+let activeFilter = "all";
+let activePage = "home";
+let activeCreateType = "post";
 
 let searchTerm = "";
 
-const POSTS_LIMIT = 50;
-
-let communityInitialized = false;
+const POSTS_PER_LOAD = 15;
 
 
-/* ============================================================
-   NOTIFICATIONS
-============================================================ */
+// ============================================================
+// 3. TOAST NOTIFICATIONS
+// ============================================================
 
-let toastTimeout;
-
-function showToast(message, type = "success") {
-    const toast = $("communityToast");
+function toast(message, duration = 3000) {
+    const toastElement = $("communityToast");
     const messageElement = $("toastMessage");
 
-    if (!toast || !messageElement) return;
-
-    messageElement.textContent = message;
-
-    const icon = toast.querySelector("i");
-
-    if (icon) {
-        icon.className = type === "error"
-            ? "fa-solid fa-circle-exclamation"
-            : "fa-solid fa-circle-check";
-
-        icon.style.color = type === "error"
-            ? "#ed7777"
-            : "#55c99a";
+    if (!toastElement || !messageElement) {
+        console.log(message);
+        return;
     }
 
-    toast.classList.add("show");
+    messageElement.textContent = message;
+    toastElement.classList.add("show");
 
-    clearTimeout(toastTimeout);
+    clearTimeout(toast.timeout);
 
-    toastTimeout = setTimeout(() => {
-        toast.classList.remove("show");
-    }, 3500);
+    toast.timeout = setTimeout(() => {
+        toastElement.classList.remove("show");
+    }, duration);
 }
 
 
-/* ============================================================
-   AUTHENTICATION
-============================================================ */
+// ============================================================
+// 4. LOADING AND PAGE VISIBILITY
+// ============================================================
 
-function showAuthenticationScreen() {
-    hide($("communityAccessLoader"));
+function showCommunityLoader() {
+    show($("communityAccessLoader"));
+    hide($("authRequired"));
     hide($("communityApp"));
-    show($("authRequired"));
 }
 
-function showCommunityScreen() {
+function showCommunityApp() {
     hide($("communityAccessLoader"));
     hide($("authRequired"));
     show($("communityApp"));
 }
 
-onAuthStateChanged(auth, async (user) => {
-    try {
-        if (!user) {
-            currentUser = null;
-            currentProfile = null;
-            communityInitialized = false;
+function showAuthenticationRequired() {
+    hide($("communityAccessLoader"));
+    hide($("communityApp"));
+    show($("authRequired"));
+}
 
-            showAuthenticationScreen();
-            return;
-        }
+function hideCommunityPages() {
+    [
+        "mainContent",
+        "groupsPage",
+        "leaderboardPage",
+        "profilePage"
+    ].forEach(id => hide($(id)));
+}
 
-        currentUser = user;
+function showUsernameSetup() {
+    hideCommunityPages();
+    show($("usernameModal"));
+}
 
-        const userRef = doc(db, "users", user.uid);
-        const userSnapshot = await getDoc(userRef);
 
-        if (!userSnapshot.exists()) {
-            await setDoc(userRef, {
-                uid: user.uid,
-                email: user.email || "",
-                displayName: user.displayName || "IQRANIX Member",
-                avatar: user.photoURL || "",
-                username: "",
-                bio: "",
-                followers: [],
-                following: [],
-                points: 0,
-                createdAt: serverTimestamp()
-            });
+// ============================================================
+// 5. USER PROFILE
+// ============================================================
 
-            currentProfile = (await getDoc(userRef)).data();
+async function loadUserProfile(user) {
+    const userRef = doc(db, "users", user.uid);
+    const userSnap = await getDoc(userRef);
 
-        } else {
-            currentProfile = userSnapshot.data();
+    if (userSnap.exists()) {
+        currentProfile = userSnap.data();
+    } else {
+        currentProfile = {
+            uid: user.uid,
+            email: user.email || "",
+            displayName: user.displayName || "IQRANIX Member",
+            username: "",
+            avatar: user.photoURL || "",
+            bio: "",
+            followers: [],
+            following: [],
+            points: 0,
+            postCount: 0,
+            createdAt: serverTimestamp()
+        };
 
-            // Preserve existing profile information.
-            // Only fill missing basic account fields.
-            const updates = {};
-
-            if (!currentProfile.uid) {
-                updates.uid = user.uid;
-            }
-
-            if (!currentProfile.email && user.email) {
-                updates.email = user.email;
-            }
-
-            if (!currentProfile.displayName && user.displayName) {
-                updates.displayName = user.displayName;
-            }
-
-            if (!currentProfile.avatar && user.photoURL) {
-                updates.avatar = user.photoURL;
-            }
-
-            if (Object.keys(updates).length > 0) {
-                await updateDoc(userRef, updates);
-                currentProfile = {
-                    ...currentProfile,
-                    ...updates
-                };
-            }
-        }
-
-        showCommunityScreen();
-
-        if (!currentProfile.username) {
-            openUsernameModal();
-            return;
-        }
-
-        hide($("usernameModal"));
-
-        await initializeCommunity();
-
-    } catch (error) {
-        console.error("Authentication error:", error);
-
-        hide($("communityAccessLoader"));
-        show($("authRequired"));
-
-        const paragraph = $("authRequired")?.querySelector("p");
-
-        if (paragraph) {
-            paragraph.textContent =
-                "We could not load your community account. Please check your connection and try again.";
-        }
+        await setDoc(userRef, currentProfile);
     }
-});
 
+    return currentProfile;
+}
 
-/* ============================================================
-   USER PROFILE DISPLAY
-============================================================ */
 
 function updateProfileInterface() {
-    if (!currentProfile) return;
+    if (!currentUser || !currentProfile) return;
 
     const displayName =
         currentProfile.displayName ||
-        currentUser?.displayName ||
+        currentUser.displayName ||
         "IQRANIX Member";
 
-    const username = currentProfile.username || "username";
+    const username = currentProfile.username || "";
 
     const avatar =
         currentProfile.avatar ||
-        currentUser?.photoURL ||
+        currentUser.photoURL ||
         "";
+
+    const bio = currentProfile.bio || "";
+
+    const followers = Array.isArray(currentProfile.followers)
+        ? currentProfile.followers.length
+        : 0;
+
+    const following = Array.isArray(currentProfile.following)
+        ? currentProfile.following.length
+        : 0;
 
     setText("welcomeName", displayName);
     setText("menuName", displayName);
-    setText("menuUsername", `@${username}`);
-
+    setText("menuUsername", username ? `@${username}` : "");
     setText("profileDisplayName", displayName);
-    setText("profileHandle", `@${username}`);
-    setText("profileBio", currentProfile.bio || "Welcome to my IQRANIX profile.");
+    setText("profileHandle", username ? `@${username}` : "");
+    setText("profileBio", bio);
 
-    setImage("headerAvatar", avatar);
-    setImage("menuAvatar", avatar);
-    setImage("profileAvatar", avatar);
-    setImage("composerAvatar", avatar);
+    setText("profileFollowersCount", followers);
+    setText("profileFollowingCount", following);
+    setText("profilePostsCount", currentProfile.postCount || 0);
 
-    setText("profileFollowersCount", (currentProfile.followers || []).length);
-    setText("profileFollowingCount", (currentProfile.following || []).length);
+    const avatarIDs = [
+        "headerAvatar",
+        "menuAvatar",
+        "composerAvatar",
+        "profileAvatar"
+    ];
 
-    $("editDisplayName").value = displayName;
-    $("editAvatar").value = currentProfile.avatar || "";
-    $("editBio").value = currentProfile.bio || "";
+    avatarIDs.forEach(id => {
+        const element = $(id);
+        if (!element) return;
+
+        if (element.tagName === "IMG") {
+            element.src = safeImageURL(avatar) || "";
+            element.alt = displayName;
+        } else {
+            element.innerHTML = avatarHTML(
+                avatar,
+                displayName
+            );
+        }
+    });
+
+    // Populate the profile editing form.
+    setValue("editDisplayName", displayName);
+    setValue("editAvatar", avatar);
+    setValue("editBio", bio);
 }
 
 
-/* ============================================================
-   USERNAME REGISTRATION
-============================================================ */
-
-function openUsernameModal() {
-    show($("usernameModal"));
-
-    $("newUsername")?.focus();
-
-    // Prevent users from accessing unfinished community features.
-    hide($("mainContent"));
-    hide($("groupsPage"));
-    hide($("leaderboardPage"));
-    hide($("profilePage"));
-}
-
-function closeUsernameModal() {
-    hide($("usernameModal"));
-    show($("mainContent"));
-}
+// ============================================================
+// 6. USERNAME REGISTRATION
+// ============================================================
 
 function normalizeUsername(value) {
-    return value.trim().toLowerCase();
+    return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^@/, "");
 }
 
-function validUsername(value) {
-    return /^[a-zA-Z0-9_]{3,20}$/.test(value);
+function validUsername(username) {
+    return /^[a-z0-9_]{3,20}$/.test(username);
 }
 
-$("usernameForm")?.addEventListener("submit", async (event) => {
+
+async function registerUsername(event) {
     event.preventDefault();
 
-    if (!currentUser) return;
+    if (!currentUser) {
+        toast("Please sign in first.");
+        return;
+    }
 
     const usernameInput = $("newUsername");
     const errorElement = $("usernameError");
     const saveButton = $("saveUsernameBtn");
 
-    const username = normalizeUsername(usernameInput.value);
+    const username = normalizeUsername(
+        usernameInput?.value
+    );
 
-    hide(errorElement);
+    if (errorElement) errorElement.textContent = "";
 
     if (!validUsername(username)) {
-        errorElement.textContent =
-            "Username must contain 3–20 letters, numbers or underscores.";
-
-        show(errorElement);
+        if (errorElement) {
+            errorElement.textContent =
+                "Use 3–20 characters: letters, numbers or underscores.";
+        }
         return;
     }
 
-    saveButton.disabled = true;
-    saveButton.textContent = "Creating your profile...";
+    if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = "Creating account...";
+    }
 
     try {
-        const usernameRef = doc(db, "usernames", username);
         const userRef = doc(db, "users", currentUser.uid);
+        const usernameRef = doc(db, "usernames", username);
 
-        await runTransaction(db, async (transaction) => {
+        await runTransaction(db, async transaction => {
+            const usernameSnap = await transaction.get(usernameRef);
 
-            const usernameSnapshot = await transaction.get(usernameRef);
-            const userSnapshot = await transaction.get(userRef);
-
-            if (!userSnapshot.exists()) {
-                throw new Error("Your user profile could not be found.");
+            if (usernameSnap.exists()) {
+                throw new Error("USERNAME_TAKEN");
             }
 
-            if (usernameSnapshot.exists()) {
-                const reservedBy = usernameSnapshot.data().uid;
-
-                if (reservedBy !== currentUser.uid) {
-                    throw new Error("That username is already taken. Try another one.");
-                }
-            }
-
-            const existingProfile = userSnapshot.data();
+            const userSnap = await transaction.get(userRef);
 
             if (
-                existingProfile.username &&
-                existingProfile.username !== username
+                userSnap.exists() &&
+                userSnap.data().username
             ) {
-                throw new Error("Your account already has a username.");
+                throw new Error("USERNAME_EXISTS");
             }
 
             transaction.set(usernameRef, {
@@ -421,297 +376,432 @@ $("usernameForm")?.addEventListener("submit", async (event) => {
                 createdAt: serverTimestamp()
             });
 
-            transaction.update(userRef, {
-                username,
+            transaction.set(userRef, {
+                uid: currentUser.uid,
+                email: currentUser.email || "",
                 displayName:
-                    existingProfile.displayName ||
                     currentUser.displayName ||
-                    "IQRANIX Member"
-            });
+                    "IQRANIX Member",
+                username,
+                avatar: currentUser.photoURL || "",
+                bio: "",
+                followers: [],
+                following: [],
+                points: 0,
+                postCount: 0,
+                createdAt: serverTimestamp()
+            }, { merge: true });
         });
 
-        const updatedSnapshot = await getDoc(userRef);
+        currentProfile = await loadUserProfile(currentUser);
 
-        currentProfile = updatedSnapshot.data();
-
-        closeUsernameModal();
-
-        updateProfileInterface();
-
-        communityInitialized = false;
-
+        hide($("usernameModal"));
         await initializeCommunity();
 
-        showToast("Your IQRANIX profile has been created!");
+        toast("Welcome to IQRANIX!");
 
     } catch (error) {
         console.error("Username registration error:", error);
 
-        errorElement.textContent =
-            error.message || "Could not create your username. Please try again.";
-
-        show(errorElement);
+        if (error.message === "USERNAME_TAKEN") {
+            if (errorElement) {
+                errorElement.textContent =
+                    "That username is already taken. Try another one.";
+            }
+        } else if (error.message === "USERNAME_EXISTS") {
+            currentProfile = await loadUserProfile(currentUser);
+            hide($("usernameModal"));
+            await initializeCommunity();
+        } else {
+            if (errorElement) {
+                errorElement.textContent =
+                    "Unable to create your username. Please try again.";
+            }
+        }
 
     } finally {
-        saveButton.disabled = false;
-        saveButton.innerHTML =
-            'Create My Profile <i class="fa-solid fa-arrow-right"></i>';
+        if (saveButton) {
+            saveButton.disabled = false;
+            saveButton.textContent = "Continue";
+        }
+    }
+}
+
+
+// ============================================================
+// 7. AUTHENTICATION STATE
+// ============================================================
+
+onAuthStateChanged(auth, async user => {
+    showCommunityLoader();
+
+    if (!user) {
+        currentUser = null;
+        currentProfile = null;
+
+        stopLiveListeners();
+
+        showAuthenticationRequired();
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+        currentProfile = await loadUserProfile(user);
+
+        if (!currentProfile.username) {
+            showCommunityApp();
+            showUsernameSetup();
+            return;
+        }
+
+        showCommunityApp();
+        hide($("usernameModal"));
+
+        await initializeCommunity();
+
+    } catch (error) {
+        console.error("Authentication initialization error:", error);
+        toast("Unable to load your community account.");
+        showAuthenticationRequired();
     }
 });
 
 
-/* ============================================================
-   INITIALIZE COMMUNITY
-============================================================ */
+// ============================================================
+// 8. INITIALIZE COMMUNITY
+// ============================================================
 
 async function initializeCommunity() {
     if (!currentUser || !currentProfile?.username) return;
 
-    if (communityInitialized) return;
-
-    communityInitialized = true;
-
     updateProfileInterface();
 
+    hide($("usernameModal"));
+
+    showCommunityApp();
+
+    navigateTo("home");
+
+    startPostsListener();
+    startStoriesListener();
+    startGroupsListener();
+
     await Promise.allSettled([
-        loadPosts(),
-        loadStories(),
-        loadGroups(),
         loadLeaderboard(),
         loadProfilePosts()
     ]);
 }
 
 
-/* ============================================================
-   LOAD POSTS
-============================================================ */
+// ============================================================
+// 9. LIVE POSTS
+// ============================================================
 
-async function loadPosts() {
-    const container = $("feedContainer");
+function startPostsListener() {
+    if (unsubscribePosts) unsubscribePosts();
 
-    try {
-        const postsQuery = query(
-            collection(db, "posts"),
-            orderBy("createdAt", "desc"),
-            limit(POSTS_LIMIT)
-        );
+    const postsQuery = query(
+        collection(db, "posts"),
+        orderBy("createdAt", "desc"),
+        limit(100)
+    );
 
-        const snapshot = await getDocs(postsQuery);
+    unsubscribePosts = onSnapshot(
+        postsQuery,
+        snapshot => {
+            postsCache = snapshot.docs.map(item => ({
+                id: item.id,
+                ...item.data()
+            }));
 
-        posts = snapshot.docs.map(document => ({
-            id: document.id,
-            ...document.data()
-        }));
-
-        posts.sort((a, b) => {
-            return timestampToDate(b.createdAt) -
-                timestampToDate(a.createdAt);
-        });
-
-        renderPosts();
-
-    } catch (error) {
-        console.error("Loading posts failed:", error);
-
-        container.innerHTML = `
-            <div class="empty-state">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                <h3>Unable to load posts</h3>
-                <p>Please check your connection and try again.</p>
-            </div>
-        `;
-    }
+            renderPosts();
+        },
+        error => {
+            console.error("Posts listener error:", error);
+            toast("Unable to load community posts.");
+        }
+    );
 }
 
 
-/* ============================================================
-   RENDER POSTS
-============================================================ */
-
 function renderPosts() {
     const container = $("feedContainer");
-
     if (!container) return;
 
-    let visiblePosts = [...posts];
+    let filteredPosts = [...postsCache];
 
-    if (currentFilter === "popular") {
-        visiblePosts.sort((a, b) => {
-            return (b.likes?.length || 0) -
-                (a.likes?.length || 0);
-        });
-    }
-
-    if (currentFilter === "following") {
+    if (activeFilter === "following") {
         const following = currentProfile?.following || [];
 
-        visiblePosts = visiblePosts.filter(post =>
-            following.includes(post.uid)
+        filteredPosts = filteredPosts.filter(post =>
+            following.includes(post.authorId) ||
+            post.authorId === currentUser?.uid
+        );
+    }
+
+    if (activeFilter === "popular") {
+        filteredPosts.sort((a, b) =>
+            (b.likes?.length || 0) -
+            (a.likes?.length || 0)
         );
     }
 
     if (searchTerm) {
-        const term = searchTerm.toLowerCase();
+        filteredPosts = filteredPosts.filter(post => {
+            const content = post.content || "";
+            const author = post.authorName || "";
+            const username = post.authorUsername || "";
 
-        visiblePosts = visiblePosts.filter(post =>
-            (post.content || "").toLowerCase().includes(term) ||
-            (post.displayName || "").toLowerCase().includes(term) ||
-            (post.username || "").toLowerCase().includes(term)
-        );
+            const searchable =
+                `${content} ${author} ${username}`.toLowerCase();
+
+            return searchable.includes(searchTerm);
+        });
     }
 
-    if (visiblePosts.length === 0) {
+    if (filteredPosts.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fa-regular fa-comments"></i>
+                <div class="empty-state-icon">✦</div>
                 <h3>No posts found</h3>
                 <p>Be the first to share something with the community.</p>
             </div>
         `;
-
         return;
     }
 
-    container.innerHTML = visiblePosts.map(post => {
-
-        const likes = Array.isArray(post.likes) ? post.likes : [];
-
-        const liked = likes.includes(currentUser.uid);
-
-        const commentsCount = post.commentsCount || 0;
-
-        const avatar = safeImageUrl(post.avatar);
-
-        const image = post.image
-            ? `<img class="post-image" src="${escapeHTML(safeImageUrl(post.image))}" alt="Post image" loading="lazy">`
-            : "";
-
-        return `
-            <article class="post-card" data-post-id="${escapeHTML(post.id)}">
-
-                <div class="post-header">
-
-                    <img
-                        class="post-avatar"
-                        src="${escapeHTML(avatar)}"
-                        alt=""
-                        loading="lazy"
-                    >
-
-                    <div class="post-author-info">
-                        <strong>${escapeHTML(post.displayName || "IQRANIX Member")}</strong>
-                        <span>@${escapeHTML(post.username || "member")} · ${escapeHTML(timeAgo(post.createdAt))}</span>
-                    </div>
-
-                    <button
-                        type="button"
-                        class="post-more"
-                        data-post-action="more"
-                        aria-label="Post options"
-                    >
-                        <i class="fa-solid fa-ellipsis"></i>
-                    </button>
-
-                </div>
-
-                ${post.content ? `
-                    <div class="post-content">${escapeHTML(post.content).replace(/\n/g, "<br>")}</div>
-                ` : ""}
-
-                ${image}
-
-                <div class="post-stats">
-                    <span>
-                        <i class="fa-solid fa-heart"></i>
-                        ${likes.length} likes
-                    </span>
-
-                    <span>${commentsCount} comments</span>
-                </div>
-
-                <div class="post-actions">
-
-                    <button
-                        type="button"
-                        class="post-action ${liked ? "liked" : ""}"
-                        data-post-action="like"
-                    >
-                        <i class="${liked ? "fa-solid" : "fa-regular"} fa-heart"></i>
-                        ${liked ? "Liked" : "Like"}
-                    </button>
-
-                    <button
-                        type="button"
-                        class="post-action"
-                        data-post-action="comment"
-                    >
-                        <i class="fa-regular fa-comment"></i>
-                        Comment
-                    </button>
-
-                    <button
-                        type="button"
-                        class="post-action"
-                        data-post-action="share"
-                    >
-                        <i class="fa-solid fa-share"></i>
-                        Share
-                    </button>
-
-                </div>
-
-            </article>
-        `;
-    }).join("");
+    container.innerHTML = filteredPosts
+        .map(post => renderPostCard(post))
+        .join("");
 }
 
 
-/* ============================================================
-   LIKE POSTS
-============================================================ */
+function renderPostCard(post) {
+    const authorName = post.authorName || "IQRANIX Member";
+    const username = post.authorUsername || "member";
+    const avatar = post.authorAvatar || "";
 
-async function toggleLike(postId) {
-    try {
-        const postRef = doc(db, "posts", postId);
+    const likes = Array.isArray(post.likes)
+        ? post.likes
+        : [];
 
-        const snapshot = await getDoc(postRef);
+    const isLiked = likes.includes(currentUser?.uid);
 
-        if (!snapshot.exists()) {
-            showToast("This post no longer exists.", "error");
+    const image = safeImageURL(post.imageUrl);
+
+    const timestamp = formatDate(post.createdAt);
+
+    const isOwner = post.authorId === currentUser?.uid;
+
+    return `
+        <article class="post-card" data-post-id="${escapeHTML(post.id)}">
+
+            <div class="post-header">
+
+                <div class="post-avatar">
+                    ${avatarHTML(avatar, authorName)}
+                </div>
+
+                <div class="post-author-info">
+                    <strong>${escapeHTML(authorName)}</strong>
+                    <span>@${escapeHTML(username)} · ${timestamp}</span>
+                </div>
+
+                ${
+                    isOwner
+                    ? `
+                        <button
+                            class="post-more"
+                            type="button"
+                            data-delete-post="${escapeHTML(post.id)}"
+                            aria-label="Delete post"
+                        >•••</button>
+                    `
+                    : ""
+                }
+
+            </div>
+
+            ${
+                post.content
+                ? `
+                    <div class="post-content">
+                        ${escapeHTML(post.content).replace(/\n/g, "<br>")}
+                    </div>
+                `
+                : ""
+            }
+
+            ${
+                image
+                ? `
+                    <div class="post-image">
+                        <img
+                            src="${escapeHTML(image)}"
+                            alt="Community post"
+                            loading="lazy"
+                        >
+                    </div>
+                `
+                : ""
+            }
+
+            <div class="post-stats">
+                <span>${likes.length} likes</span>
+                <span>${post.commentCount || 0} comments</span>
+            </div>
+
+            <div class="post-actions">
+
+                <button
+                    class="post-action ${isLiked ? "liked" : ""}"
+                    type="button"
+                    data-like-post="${escapeHTML(post.id)}"
+                >
+                    ${isLiked ? "♥ Liked" : "♡ Like"}
+                </button>
+
+                <button
+                    class="post-action"
+                    type="button"
+                    data-comment-post="${escapeHTML(post.id)}"
+                >
+                    ◯ Comment
+                </button>
+
+                <button
+                    class="post-action"
+                    type="button"
+                    data-share-post="${escapeHTML(post.id)}"
+                >
+                    ↗ Share
+                </button>
+
+            </div>
+
+        </article>
+    `;
+}
+
+
+// ============================================================
+// 10. CREATE A POST
+// ============================================================
+
+async function createPost() {
+    const content = $("postContent")?.value.trim() || "";
+    const imageFile = $("postImage")?.files?.[0];
+
+    if (!content && !imageFile) {
+        toast("Write something or select an image first.");
+        return;
+    }
+
+    let imageUrl = "";
+
+    if (imageFile) {
+        if (!imageFile.type.startsWith("image/")) {
+            toast("Please select a valid image.");
             return;
         }
 
-        const postData = snapshot.data();
-
-        const likes = postData.likes || [];
-
-        const alreadyLiked = likes.includes(currentUser.uid);
-
-        await updateDoc(postRef, {
-            likes: alreadyLiked
-                ? arrayRemove(currentUser.uid)
-                : arrayUnion(currentUser.uid)
-        });
-
-        if (alreadyLiked) {
-            showToast("Like removed.");
-        } else {
-            showToast("You liked this post.");
+        if (imageFile.size > 5 * 1024 * 1024) {
+            toast("Images must be smaller than 5 MB.");
+            return;
         }
 
-        await loadPosts();
+        toast("Image uploads need a configured Firebase Storage upload.");
+        return;
+    }
+
+    const submitButton = $("submitCreate");
+
+    try {
+        if (submitButton) submitButton.disabled = true;
+
+        await addDoc(collection(db, "posts"), {
+            authorId: currentUser.uid,
+            authorName: currentProfile.displayName || "IQRANIX Member",
+            authorUsername: currentProfile.username,
+            authorAvatar: currentProfile.avatar || "",
+            content,
+            imageUrl,
+            likes: [],
+            commentCount: 0,
+            createdAt: serverTimestamp()
+        });
+
+        await updateDoc(
+            doc(db, "users", currentUser.uid),
+            {
+                postCount: increment(1),
+                points: increment(5)
+            }
+        );
+
+        currentProfile.postCount =
+            (currentProfile.postCount || 0) + 1;
+
+        currentProfile.points =
+            (currentProfile.points || 0) + 5;
+
+        updateProfileInterface();
+
+        $("createForm")?.reset();
+
+        closeCreateModal();
+
+        toast("Your post has been published!");
 
     } catch (error) {
-        console.error("Like error:", error);
-        showToast("Could not update your like.", "error");
+        console.error("Post creation error:", error);
+        setText("createError", "Unable to publish your post. Please try again.");
+
+    } finally {
+        if (submitButton) submitButton.disabled = false;
     }
 }
 
 
-/* ============================================================
-   COMMENTS
-============================================================ */
+// ============================================================
+// 11. LIKE AND UNLIKE POSTS
+// ============================================================
+
+async function toggleLike(postId) {
+    if (!currentUser) return;
+
+    const postRef = doc(db, "posts", postId);
+
+    try {
+        await runTransaction(db, async transaction => {
+            const snapshot = await transaction.get(postRef);
+
+            if (!snapshot.exists()) {
+                throw new Error("Post not found.");
+            }
+
+            const likes = snapshot.data().likes || [];
+            const alreadyLiked = likes.includes(currentUser.uid);
+
+            transaction.update(postRef, {
+                likes: alreadyLiked
+                    ? arrayRemove(currentUser.uid)
+                    : arrayUnion(currentUser.uid)
+            });
+        });
+
+    } catch (error) {
+        console.error("Like error:", error);
+        toast("Unable to update your like.");
+    }
+}
+
+
+// ============================================================
+// 12. COMMENTS
+// ============================================================
 
 async function addComment(postId) {
     const comment = prompt("Write your comment:");
@@ -721,632 +811,488 @@ async function addComment(postId) {
     const cleanComment = comment.trim();
 
     if (cleanComment.length > 1000) {
-        showToast("Your comment is too long.", "error");
+        toast("Your comment is too long.");
         return;
     }
 
     try {
-        const postRef = doc(db, "posts", postId);
+        await addDoc(
+            collection(db, "posts", postId, "comments"),
+            {
+                authorId: currentUser.uid,
+                authorName: currentProfile.displayName || "IQRANIX Member",
+                authorUsername: currentProfile.username,
+                authorAvatar: currentProfile.avatar || "",
+                content: cleanComment,
+                createdAt: serverTimestamp()
+            }
+        );
 
-        await addDoc(collection(db, "posts", postId, "comments"), {
-            uid: currentUser.uid,
-            username: currentProfile.username,
-            displayName: currentProfile.displayName,
-            avatar: currentProfile.avatar || "",
-            text: cleanComment,
-            createdAt: serverTimestamp()
+        await updateDoc(doc(db, "posts", postId), {
+            commentCount: increment(1)
         });
 
-        await updateDoc(postRef, {
-            commentsCount: increment(1)
-        });
-
-        showToast("Comment published.");
-
-        await loadPosts();
+        toast("Comment added.");
 
     } catch (error) {
         console.error("Comment error:", error);
-        showToast("Could not publish your comment.", "error");
+        toast("Unable to add your comment.");
     }
 }
 
 
-/* ============================================================
-   POST ACTION DELEGATION
-============================================================ */
+// ============================================================
+// 13. DELETE POSTS
+// ============================================================
 
-$("feedContainer")?.addEventListener("click", async (event) => {
+async function deletePost(postId) {
+    const post = postsCache.find(item => item.id === postId);
 
-    const button = event.target.closest("[data-post-action]");
-
-    if (!button) return;
-
-    const card = button.closest("[data-post-id]");
-
-    if (!card) return;
-
-    const postId = card.dataset.postId;
-
-    const action = button.dataset.postAction;
-
-    if (action === "like") {
-        await toggleLike(postId);
+    if (!post || post.authorId !== currentUser.uid) {
+        toast("You cannot delete this post.");
+        return;
     }
 
-    if (action === "comment") {
-        await addComment(postId);
-    }
+    if (!confirm("Delete this post?")) return;
 
-    if (action === "share") {
-        const shareUrl = `${location.origin}${location.pathname}#post-${postId}`;
-
-        try {
-            if (navigator.share) {
-                await navigator.share({
-                    title: "IQRANIX Community",
-                    text: "Check out this community post.",
-                    url: shareUrl
-                });
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(shareUrl);
-                showToast("Post link copied.");
-            } else {
-                showToast("Sharing is not available on this device.", "error");
-            }
-        } catch (error) {
-            if (error.name !== "AbortError") {
-                console.error("Share error:", error);
-            }
-        }
-    }
-
-    if (action === "more") {
-        const post = posts.find(item => item.id === postId);
-
-        if (post?.uid === currentUser.uid) {
-            const shouldDelete = confirm("Delete this post?");
-
-            if (shouldDelete) {
-                await deleteOwnPost(postId);
-            }
-        } else {
-            showToast("This post belongs to another member.");
-        }
-    }
-});
-
-
-/* ============================================================
-   DELETE OWN POST
-============================================================ */
-
-async function deleteOwnPost(postId) {
     try {
-        const postRef = doc(db, "posts", postId);
-        const snapshot = await getDoc(postRef);
+        await deleteDoc(doc(db, "posts", postId));
 
-        if (!snapshot.exists()) return;
+        await updateDoc(doc(db, "users", currentUser.uid), {
+            postCount: increment(-1)
+        });
 
-        if (snapshot.data().uid !== currentUser.uid) {
-            showToast("You cannot delete another member's post.", "error");
-            return;
-        }
-
-        const { deleteDoc } = await import(
-            "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js"
+        currentProfile.postCount = Math.max(
+            0,
+            (currentProfile.postCount || 0) - 1
         );
 
-        await deleteDoc(postRef);
+        updateProfileInterface();
 
-        showToast("Post deleted.");
-
-        await loadPosts();
-        await loadProfilePosts();
+        toast("Post deleted.");
 
     } catch (error) {
         console.error("Delete post error:", error);
-        showToast("Could not delete the post.", "error");
+        toast("Unable to delete this post.");
     }
 }
 
 
-/* ============================================================
-   LOAD STORIES
-============================================================ */
+// ============================================================
+// 14. STORIES / MOMENTS
+// ============================================================
 
-async function loadStories() {
-    const container = $("storiesContainer");
+function startStoriesListener() {
+    if (unsubscribeStories) unsubscribeStories();
 
-    try {
-        const snapshot = await getDocs(
-            query(
-                collection(db, "stories"),
-                orderBy("createdAt", "desc"),
-                limit(50)
-            )
-        );
+    const storiesQuery = query(
+        collection(db, "stories"),
+        orderBy("createdAt", "desc"),
+        limit(50)
+    );
 
-        const now = Date.now();
+    unsubscribeStories = onSnapshot(
+        storiesQuery,
+        snapshot => {
+            const now = Date.now();
 
-        stories = snapshot.docs
-            .map(document => ({
-                id: document.id,
-                ...document.data()
-            }))
-            .filter(story => {
-                if (!story.expiresAt) return true;
+            storiesCache = snapshot.docs
+                .map(item => ({
+                    id: item.id,
+                    ...item.data()
+                }))
+                .filter(story => {
+                    const expiresAt = story.expiresAt?.toDate
+                        ? story.expiresAt.toDate().getTime()
+                        : 0;
 
-                return timestampToDate(story.expiresAt).getTime() > now;
-            });
+                    return !expiresAt || expiresAt > now;
+                });
 
-        renderStories();
-
-    } catch (error) {
-        console.error("Loading stories failed:", error);
-
-        container.innerHTML = `
-            <div class="empty-state">
-                <p>Stories are currently unavailable.</p>
-            </div>
-        `;
-    }
+            renderStories();
+        },
+        error => {
+            console.error("Stories listener error:", error);
+        }
+    );
 }
 
-
-/* ============================================================
-   RENDER STORIES
-============================================================ */
 
 function renderStories() {
     const container = $("storiesContainer");
-
     if (!container) return;
 
-    const ownStory = stories.find(story =>
-        story.uid === currentUser.uid
+    const ownStory = storiesCache.find(
+        story => story.ownerId === currentUser?.uid
     );
 
-    const addStory = `
-        <div class="story-item story-add" data-action="story">
-            <div class="story-avatar">
-                <i class="fa-solid fa-plus"></i>
-            </div>
-            <span>Your Story</span>
-        </div>
-    `;
-
-    const storyHTML = stories.map(story => `
-        <div class="story-item" data-story-id="${escapeHTML(story.id)}">
-            <div class="story-avatar">
-                <img
-                    src="${escapeHTML(safeImageUrl(story.avatar))}"
-                    alt=""
-                    loading="lazy"
-                >
-            </div>
-            <span>${escapeHTML(story.displayName || "Member")}</span>
-        </div>
-    `).join("");
-
-    container.innerHTML = addStory + storyHTML;
-
-    if (ownStory) {
-        const ownElement = container.querySelector(
-            `[data-story-id="${CSS.escape(ownStory.id)}"]`
-        );
-
-        if (ownElement) {
-            ownElement.classList.add("own-story");
-        }
-    }
-}
-
-
-/* ============================================================
-   VIEW STORY
-============================================================ */
-
-$("storiesContainer")?.addEventListener("click", (event) => {
-
-    const addButton = event.target.closest('[data-action="story"]');
-
-    if (addButton) {
-        openCreateModal("story");
-        return;
-    }
-
-    const storyElement = event.target.closest("[data-story-id]");
-
-    if (!storyElement) return;
-
-    const story = stories.find(item =>
-        item.id === storyElement.dataset.storyId
+    const otherStories = storiesCache.filter(
+        story => story.ownerId !== currentUser?.uid
     );
 
-    if (!story) return;
-
-    const storyContent = story.text
-        ? escapeHTML(story.text)
-        : "";
-
-    const storyImage = story.image
-        ? `<img src="${escapeHTML(safeImageUrl(story.image))}" alt="Story image" style="width:100%;max-height:55vh;object-fit:contain;border-radius:12px;margin-top:15px;">`
-        : "";
-
-    const storyWindow = window.open("", "_blank");
-
-    if (!storyWindow) {
-        showToast("Please allow pop-ups to view this story.", "error");
-        return;
-    }
-
-    storyWindow.document.write(`
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>IQRANIX Story</title>
-            <style>
-                body {
-                    margin: 0;
-                    min-height: 100vh;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    background: #07131f;
-                    color: #f4f1e9;
-                    font-family: sans-serif;
-                    padding: 20px;
-                    box-sizing: border-box;
-                }
-                main {
-                    width: 100%;
-                    max-width: 480px;
-                    text-align: center;
-                    padding: 25px;
-                    background: #102437;
-                    border: 1px solid #493e29;
-                    border-radius: 20px;
-                }
-                h2 { color: #d6b36a; }
-                p { line-height: 1.7; }
-                img { max-width: 100%; }
-            </style>
-        </head>
-        <body>
-            <main>
-                <h2>${escapeHTML(story.displayName || "IQRANIX Member")}</h2>
-                <p>${storyContent}</p>
-                ${storyImage}
-            </main>
-        </body>
-        </html>
-    `);
-
-    storyWindow.document.close();
-});
-
-
-/* ============================================================
-   LOAD GROUPS
-============================================================ */
-
-async function loadGroups() {
-    try {
-        const snapshot = await getDocs(
-            query(
-                collection(db, "groups"),
-                orderBy("createdAt", "desc"),
-                limit(50)
-            )
-        );
-
-        groups = snapshot.docs.map(document => ({
-            id: document.id,
-            ...document.data()
-        }));
-
-        renderGroups();
-
-    } catch (error) {
-        console.error("Loading groups failed:", error);
-
-        $("groupsContainer").innerHTML = `
-            <div class="empty-state">
-                <p>Unable to load groups right now.</p>
+    container.innerHTML = `
+        <button class="story-item story-add" type="button" data-open-story-create>
+            <div class="story-avatar">
+                ${avatarHTML(
+                    currentProfile?.avatar,
+                    currentProfile?.displayName
+                )}
+                <span>+</span>
             </div>
-        `;
-    }
-}
+            <span>Your moment</span>
+        </button>
 
-
-/* ============================================================
-   RENDER GROUPS
-============================================================ */
-
-function groupCardHTML(group) {
-    const members = group.members || [];
-
-    const joined = members.includes(currentUser.uid);
-
-    return `
-        <article class="group-card" data-group-id="${escapeHTML(group.id)}">
-
-            <div class="group-icon">
-                <i class="fa-solid fa-users"></i>
-            </div>
-
-            <h3>${escapeHTML(group.name || "Community Group")}</h3>
-
-            <p>${escapeHTML(group.description || "A place to learn and connect.")}</p>
-
-            <div class="group-meta">
-                <span>
-                    <i class="fa-solid fa-user-group"></i>
-                    ${members.length} members
-                </span>
-
+        ${
+            ownStory
+            ? `
                 <button
+                    class="story-item own-story"
                     type="button"
-                    class="group-join-btn"
-                    data-group-action="join"
+                    data-view-story="${escapeHTML(ownStory.id)}"
                 >
-                    ${joined ? "Joined" : "Join"}
+                    <div class="story-avatar">
+                        ${avatarHTML(ownStory.ownerAvatar, ownStory.ownerName)}
+                    </div>
+                    <span>Your story</span>
                 </button>
-            </div>
+            `
+            : ""
+        }
 
-        </article>
+        ${
+            otherStories.map(story => `
+                <button
+                    class="story-item"
+                    type="button"
+                    data-view-story="${escapeHTML(story.id)}"
+                >
+                    <div class="story-avatar">
+                        ${avatarHTML(story.ownerAvatar, story.ownerName)}
+                    </div>
+                    <span>${escapeHTML(story.ownerName || "Member")}</span>
+                </button>
+            `).join("")
+        }
     `;
 }
 
-function renderGroups() {
-    const featured = $("groupsContainer");
-    const all = $("allGroupsContainer");
 
-    if (groups.length === 0) {
-        const empty = `
-            <div class="empty-state">
-                <i class="fa-solid fa-users"></i>
-                <h3>No groups yet</h3>
-                <p>Create the first IQRANIX community group.</p>
-            </div>
-        `;
+async function createStory() {
+    const text = $("storyText")?.value.trim() || "";
+    const imageFile = $("storyImage")?.files?.[0];
 
-        featured.innerHTML = empty;
-        all.innerHTML = empty;
-
+    if (!text && !imageFile) {
+        toast("Add text or an image to your moment.");
         return;
     }
 
-    featured.innerHTML = groups
-        .slice(0, 3)
-        .map(groupCardHTML)
-        .join("");
-
-    all.innerHTML = groups
-        .map(groupCardHTML)
-        .join("");
-}
-
-
-/* ============================================================
-   JOIN / LEAVE GROUP
-============================================================ */
-
-document.addEventListener("click", async (event) => {
-
-    const button = event.target.closest("[data-group-action]");
-
-    if (!button) return;
-
-    const card = button.closest("[data-group-id]");
-
-    if (!card) return;
-
-    const groupId = card.dataset.groupId;
+    if (imageFile) {
+        toast("Image uploads need a configured Firebase Storage upload.");
+        return;
+    }
 
     try {
-        const groupRef = doc(db, "groups", groupId);
-
-        const snapshot = await getDoc(groupRef);
-
-        if (!snapshot.exists()) {
-            showToast("This group no longer exists.", "error");
-            return;
-        }
-
-        const members = snapshot.data().members || [];
-
-        const alreadyJoined = members.includes(currentUser.uid);
-
-        await updateDoc(groupRef, {
-            members: alreadyJoined
-                ? arrayRemove(currentUser.uid)
-                : arrayUnion(currentUser.uid)
+        await addDoc(collection(db, "stories"), {
+            ownerId: currentUser.uid,
+            ownerName: currentProfile.displayName || "IQRANIX Member",
+            ownerUsername: currentProfile.username,
+            ownerAvatar: currentProfile.avatar || "",
+            text,
+            imageUrl: "",
+            createdAt: serverTimestamp(),
+            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
         });
 
-        showToast(alreadyJoined ? "You left the group." : "You joined the group.");
+        await updateDoc(doc(db, "users", currentUser.uid), {
+            points: increment(2)
+        });
 
-        await loadGroups();
+        currentProfile.points =
+            (currentProfile.points || 0) + 2;
+
+        $("createForm")?.reset();
+        closeCreateModal();
+
+        toast("Your moment has been shared!");
+
+    } catch (error) {
+        console.error("Story creation error:", error);
+        setText("createError", "Unable to share your moment.");
+    }
+}
+
+
+function viewStory(storyId) {
+    const story = storiesCache.find(item => item.id === storyId);
+    if (!story) return;
+
+    const image = safeImageURL(story.imageUrl);
+
+    const message = [
+        story.ownerName || "IQRANIX Member",
+        story.text || "",
+        image ? `Image: ${image}` : ""
+    ].filter(Boolean).join("\n\n");
+
+    alert(message);
+}
+
+
+// ============================================================
+// 15. GROUPS
+// ============================================================
+
+function startGroupsListener() {
+    if (unsubscribeGroups) unsubscribeGroups();
+
+    const groupsQuery = query(
+        collection(db, "groups"),
+        orderBy("createdAt", "desc"),
+        limit(100)
+    );
+
+    unsubscribeGroups = onSnapshot(
+        groupsQuery,
+        snapshot => {
+            groupsCache = snapshot.docs.map(item => ({
+                id: item.id,
+                ...item.data()
+            }));
+
+            renderGroups();
+        },
+        error => {
+            console.error("Groups listener error:", error);
+        }
+    );
+}
+
+
+function renderGroups() {
+    const containers = [
+        $("groupsContainer"),
+        $("allGroupsContainer")
+    ].filter(Boolean);
+
+    if (!containers.length) return;
+
+    const html = groupsCache.length
+        ? groupsCache.map(group => {
+            const members = Array.isArray(group.members)
+                ? group.members
+                : [];
+
+            const joined = members.includes(currentUser?.uid);
+
+            return `
+                <article class="group-card" data-group-id="${escapeHTML(group.id)}">
+
+                    <div class="group-icon">✦</div>
+
+                    <div class="group-info">
+                        <h3>${escapeHTML(group.name || "Community Group")}</h3>
+                        <p>${escapeHTML(group.description || "")}</p>
+
+                        <div class="group-meta">
+                            ${escapeHTML(group.category || "Community")}
+                            · ${members.length} members
+                        </div>
+                    </div>
+
+                    <button
+                        class="group-join-btn"
+                        type="button"
+                        data-join-group="${escapeHTML(group.id)}"
+                    >
+                        ${joined ? "Joined" : "Join"}
+                    </button>
+
+                </article>
+            `;
+        }).join("")
+        : `
+            <div class="empty-state">
+                <h3>No groups yet</h3>
+                <p>Create a group and bring people together.</p>
+            </div>
+        `;
+
+    containers.forEach(container => {
+        container.innerHTML = html;
+    });
+}
+
+
+async function createGroup() {
+    const name = $("groupName")?.value.trim() || "";
+    const description = $("groupDescription")?.value.trim() || "";
+    const category = $("groupCategory")?.value || "General";
+
+    if (name.length < 3) {
+        setText("createError", "Group name must contain at least 3 characters.");
+        return;
+    }
+
+    try {
+        await addDoc(collection(db, "groups"), {
+            name,
+            description,
+            category,
+            creatorId: currentUser.uid,
+            creatorName: currentProfile.displayName,
+            members: [currentUser.uid],
+            createdAt: serverTimestamp()
+        });
+
+        await updateDoc(doc(db, "users", currentUser.uid), {
+            points: increment(10)
+        });
+
+        currentProfile.points =
+            (currentProfile.points || 0) + 10;
+
+        $("createForm")?.reset();
+        closeCreateModal();
+
+        toast("Your group has been created!");
+
+    } catch (error) {
+        console.error("Group creation error:", error);
+        setText("createError", "Unable to create your group.");
+    }
+}
+
+
+async function toggleGroupMembership(groupId) {
+    const groupRef = doc(db, "groups", groupId);
+
+    try {
+        await runTransaction(db, async transaction => {
+            const snapshot = await transaction.get(groupRef);
+
+            if (!snapshot.exists()) {
+                throw new Error("Group not found.");
+            }
+
+            const members = snapshot.data().members || [];
+            const alreadyJoined = members.includes(currentUser.uid);
+
+            transaction.update(groupRef, {
+                members: alreadyJoined
+                    ? arrayRemove(currentUser.uid)
+                    : arrayUnion(currentUser.uid)
+            });
+        });
+
+        toast("Group membership updated.");
 
     } catch (error) {
         console.error("Group membership error:", error);
-        showToast("Could not update group membership.", "error");
+        toast("Unable to update group membership.");
     }
-});
+}
 
 
-/* ============================================================
-   LOAD LEADERBOARD
-============================================================ */
+// ============================================================
+// 16. LEADERBOARD
+// ============================================================
 
 async function loadLeaderboard() {
-    try {
-        const snapshot = await getDocs(
-            query(
-                collection(db, "users"),
-                orderBy("points", "desc"),
-                limit(20)
-            )
-        );
+    const containers = [
+        $("leaderboardContainer"),
+        $("fullLeaderboardContainer")
+    ].filter(Boolean);
 
-        leaderboard = snapshot.docs.map(document => ({
-            id: document.id,
-            ...document.data()
-        }));
-
-        renderLeaderboard();
-
-    } catch (error) {
-        console.error("Leaderboard error:", error);
-
-        $("leaderboardContainer").innerHTML = `
-            <div class="empty-state">
-                <p>Leaderboard is currently unavailable.</p>
-            </div>
-        `;
-    }
-}
-
-
-/* ============================================================
-   RENDER LEADERBOARD
-============================================================ */
-
-function leaderboardHTML(user, index) {
-    return `
-        <div class="leaderboard-item">
-
-            <span class="leaderboard-rank">#${index + 1}</span>
-
-            <img
-                src="${escapeHTML(safeImageUrl(user.avatar))}"
-                alt=""
-                loading="lazy"
-            >
-
-            <div class="leaderboard-user">
-                <strong>${escapeHTML(user.displayName || "IQRANIX Member")}</strong>
-                <span>@${escapeHTML(user.username || "member")}</span>
-            </div>
-
-            <span class="leaderboard-points">
-                ${Number(user.points || 0)} pts
-            </span>
-
-        </div>
-    `;
-}
-
-function renderLeaderboard() {
-    const featured = $("leaderboardContainer");
-    const full = $("fullLeaderboardContainer");
-
-    if (leaderboard.length === 0) {
-        const empty = `
-            <div class="empty-state">
-                <i class="fa-solid fa-trophy"></i>
-                <h3>No rankings yet</h3>
-                <p>Community contributions will appear here.</p>
-            </div>
-        `;
-
-        featured.innerHTML = empty;
-        full.innerHTML = empty;
-
-        return;
-    }
-
-    featured.innerHTML = leaderboard
-        .slice(0, 5)
-        .map(leaderboardHTML)
-        .join("");
-
-    full.innerHTML = leaderboard
-        .map(leaderboardHTML)
-        .join("");
-}
-
-
-/* ============================================================
-   LOAD PROFILE POSTS
-============================================================ */
-
-async function loadProfilePosts() {
-    if (!currentUser) return;
+    if (!containers.length) return;
 
     try {
-        const snapshot = await getDocs(
-            query(
-                collection(db, "posts"),
-                where("uid", "==", currentUser.uid),
-                limit(50)
-            )
+        const usersQuery = query(
+            collection(db, "users"),
+            orderBy("points", "desc"),
+            limit(20)
         );
 
-        const profilePosts = snapshot.docs.map(document => ({
-            id: document.id,
-            ...document.data()
+        const snapshot = await getDocs(usersQuery);
+
+        const users = snapshot.docs.map(item => ({
+            id: item.id,
+            ...item.data()
         }));
 
-        profilePosts.sort((a, b) =>
-            timestampToDate(b.createdAt) -
-            timestampToDate(a.createdAt)
-        );
+        const html = users.length
+            ? users.map((user, index) => `
+                <div class="leaderboard-item">
 
-        setText("profilePostsCount", profilePosts.length);
+                    <span class="leaderboard-rank">
+                        ${index + 1}
+                    </span>
 
-        const container = $("profilePosts");
+                    <div class="leaderboard-user">
+                        ${avatarHTML(user.avatar, user.displayName)}
+                        <div>
+                            <strong>${escapeHTML(user.displayName || "Member")}</strong>
+                            <span>@${escapeHTML(user.username || "member")}</span>
+                        </div>
+                    </div>
 
-        if (profilePosts.length === 0) {
-            container.innerHTML = `
+                    <span class="leaderboard-points">
+                        ${Number(user.points || 0)} pts
+                    </span>
+
+                </div>
+            `).join("")
+            : `
                 <div class="empty-state">
-                    <i class="fa-regular fa-pen-to-square"></i>
-                    <h3>No posts yet</h3>
-                    <p>Your published posts will appear here.</p>
+                    <p>No leaderboard entries yet.</p>
                 </div>
             `;
 
-            return;
-        }
+        containers.forEach(container => {
+            container.innerHTML = html;
+        });
 
-        container.innerHTML = profilePosts.map(post => `
-            <article class="post-card">
+    } catch (error) {
+        console.error("Leaderboard error:", error);
+    }
+}
 
-                <div class="post-header">
-                    <img
-                        class="post-avatar"
-                        src="${escapeHTML(safeImageUrl(post.avatar))}"
-                        alt=""
-                    >
 
-                    <div class="post-author-info">
-                        <strong>${escapeHTML(post.displayName || "Member")}</strong>
-                        <span>${escapeHTML(timeAgo(post.createdAt))}</span>
-                    </div>
+// ============================================================
+// 17. PROFILE POSTS
+// ============================================================
+
+async function loadProfilePosts() {
+    const container = $("profilePosts");
+    if (!container || !currentUser) return;
+
+    try {
+        const postsQuery = query(
+            collection(db, "posts"),
+            where("authorId", "==", currentUser.uid),
+            limit(50)
+        );
+
+        const snapshot = await getDocs(postsQuery);
+
+        const posts = snapshot.docs
+            .map(item => ({
+                id: item.id,
+                ...item.data()
+            }))
+            .sort((a, b) => {
+                const dateA = a.createdAt?.toDate?.() || new Date(0);
+                const dateB = b.createdAt?.toDate?.() || new Date(0);
+                return dateB - dateA;
+            });
+
+        container.innerHTML = posts.length
+            ? posts.map(post => renderPostCard(post)).join("")
+            : `
+                <div class="empty-state">
+                    <h3>Your posts will appear here</h3>
+                    <p>Share your first post with the community.</p>
                 </div>
-
-                <div class="post-content">
-                    ${escapeHTML(post.content || "").replace(/\n/g, "<br>")}
-                </div>
-
-                ${post.image ? `
-                    <img
-                        class="post-image"
-                        src="${escapeHTML(safeImageUrl(post.image))}"
-                        alt="Post image"
-                        loading="lazy"
-                    >
-                ` : ""}
-
-                <div class="post-stats">
-                    <span>${(post.likes || []).length} likes</span>
-                    <span>${post.commentsCount || 0} comments</span>
-                </div>
-
-            </article>
-        `).join("");
+            `;
 
     } catch (error) {
         console.error("Profile posts error:", error);
@@ -1354,304 +1300,47 @@ async function loadProfilePosts() {
 }
 
 
-/* ============================================================
-   CREATE MODAL
-============================================================ */
-
-function openCreateModal(type = "post") {
-    currentCreateType = type;
-
-    const modal = $("createModal");
-
-    hide($("postFields"));
-    hide($("storyFields"));
-    hide($("groupFields"));
-    hide($("createError"));
-
-    if (type === "post") {
-        setText("modalTitle", "Create Post");
-        show($("postFields"));
-    }
-
-    if (type === "story") {
-        setText("modalTitle", "Create Story");
-        show($("storyFields"));
-    }
-
-    if (type === "group") {
-        setText("modalTitle", "Create Group");
-        show($("groupFields"));
-    }
-
-    $("createForm")?.reset();
-
-    show(modal);
-}
-
-function closeCreateModal() {
-    hide($("createModal"));
-    $("createForm")?.reset();
-    hide($("createError"));
-}
-
-$("closeCreateModal")?.addEventListener("click", closeCreateModal);
-
-
-/* ============================================================
-   OPEN CREATE MODAL ACTIONS
-============================================================ */
-
-document.addEventListener("click", (event) => {
-
-    const button = event.target.closest("[data-action]");
-
-    if (!button) return;
-
-    const action = button.dataset.action;
-
-    if (["post", "story", "group"].includes(action)) {
-        openCreateModal(action);
-    }
-});
-
-$("openComposer")?.addEventListener("click", () => {
-    openCreateModal("post");
-});
-
-
-/* ============================================================
-   CREATE POST
-============================================================ */
-
-async function createPost() {
-    const content = $("postContent").value.trim();
-    const image = $("postImage").value.trim();
-
-    if (!content && !image) {
-        throw new Error("Write something or add an image before publishing.");
-    }
-
-    if (image && !safeImageUrl(image).startsWith("http")) {
-        throw new Error("Please enter a valid image URL.");
-    }
-
-    await addDoc(collection(db, "posts"), {
-        uid: currentUser.uid,
-        username: currentProfile.username,
-        displayName: currentProfile.displayName,
-        avatar: currentProfile.avatar || currentUser.photoURL || "",
-        content,
-        image,
-        likes: [],
-        commentsCount: 0,
-        shares: 0,
-        createdAt: serverTimestamp()
-    });
-
-    await updateDoc(doc(db, "users", currentUser.uid), {
-        points: increment(1)
-    });
-
-    currentProfile.points = (currentProfile.points || 0) + 1;
-
-    showToast("Your post has been published.");
-
-    closeCreateModal();
-
-    await Promise.all([
-        loadPosts(),
-        loadProfilePosts(),
-        loadLeaderboard()
-    ]);
-}
-
-
-/* ============================================================
-   CREATE STORY
-============================================================ */
-
-async function createStory() {
-    const text = $("storyText").value.trim();
-    const image = $("storyImage").value.trim();
-
-    if (!text && !image) {
-        throw new Error("Write a story or add an image.");
-    }
-
-    if (image && !safeImageUrl(image).startsWith("http")) {
-        throw new Error("Please enter a valid image URL.");
-    }
-
-    const expiresAt = Timestamp.fromDate(
-        new Date(Date.now() + 24 * 60 * 60 * 1000)
-    );
-
-    await addDoc(collection(db, "stories"), {
-        uid: currentUser.uid,
-        username: currentProfile.username,
-        displayName: currentProfile.displayName,
-        avatar: currentProfile.avatar || currentUser.photoURL || "",
-        text,
-        image,
-        viewers: [],
-        createdAt: serverTimestamp(),
-        expiresAt
-    });
-
-    await updateDoc(doc(db, "users", currentUser.uid), {
-        points: increment(1)
-    });
-
-    currentProfile.points = (currentProfile.points || 0) + 1;
-
-    showToast("Your story has been shared.");
-
-    closeCreateModal();
-
-    await Promise.all([
-        loadStories(),
-        loadLeaderboard()
-    ]);
-}
-
-
-/* ============================================================
-   CREATE GROUP
-============================================================ */
-
-async function createGroup() {
-    const name = $("groupName").value.trim();
-    const description = $("groupDescription").value.trim();
-    const category = $("groupCategory").value;
-
-    if (name.length < 3) {
-        throw new Error("Group name must contain at least 3 characters.");
-    }
-
-    if (!description) {
-        throw new Error("Please provide a group description.");
-    }
-
-    if (!category) {
-        throw new Error("Please select a group category.");
-    }
-
-    await addDoc(collection(db, "groups"), {
-        name,
-        description,
-        category,
-        ownerId: currentUser.uid,
-        ownerUsername: currentProfile.username,
-        members: [currentUser.uid],
-        memberCount: 1,
-        createdAt: serverTimestamp()
-    });
-
-    await updateDoc(doc(db, "users", currentUser.uid), {
-        points: increment(3)
-    });
-
-    currentProfile.points = (currentProfile.points || 0) + 3;
-
-    showToast("Your group has been created.");
-
-    closeCreateModal();
-
-    await Promise.all([
-        loadGroups(),
-        loadLeaderboard()
-    ]);
-}
-
-
-/* ============================================================
-   CREATE FORM SUBMISSION
-============================================================ */
-
-$("createForm")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const submitButton = $("submitCreate");
-    const errorElement = $("createError");
-
-    hide(errorElement);
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Publishing...";
-
-    try {
-        if (currentCreateType === "post") {
-            await createPost();
-        }
-
-        if (currentCreateType === "story") {
-            await createStory();
-        }
-
-        if (currentCreateType === "group") {
-            await createGroup();
-        }
-
-    } catch (error) {
-        console.error("Publishing error:", error);
-
-        errorElement.textContent =
-            error.message || "Something went wrong. Please try again.";
-
-        show(errorElement);
-
-    } finally {
-        submitButton.disabled = false;
-
-        submitButton.innerHTML =
-            '<i class="fa-solid fa-paper-plane"></i> Publish';
-    }
-});
-
-
-/* ============================================================
-   EDIT PROFILE
-============================================================ */
-
-$("editProfileBtn")?.addEventListener("click", () => {
+// ============================================================
+// 18. EDIT PROFILE
+// ============================================================
+
+function openEditProfile() {
     if (!currentProfile) return;
 
-    $("editDisplayName").value = currentProfile.displayName || "";
-    $("editAvatar").value = currentProfile.avatar || "";
-    $("editBio").value = currentProfile.bio || "";
+    setValue("editDisplayName", currentProfile.displayName || "");
+    setValue("editAvatar", currentProfile.avatar || "");
+    setValue("editBio", currentProfile.bio || "");
 
-    hide($("editProfileError"));
+    setText("editProfileError", "");
 
     show($("editProfileModal"));
-});
+}
 
-$("closeEditProfile")?.addEventListener("click", () => {
+
+function closeEditProfileModal() {
     hide($("editProfileModal"));
-});
+}
 
 
-$("editProfileForm")?.addEventListener("submit", async (event) => {
+async function saveProfile(event) {
     event.preventDefault();
 
-    const displayName = $("editDisplayName").value.trim();
-    const avatar = $("editAvatar").value.trim();
-    const bio = $("editBio").value.trim();
-
-    const errorElement = $("editProfileError");
-
-    hide(errorElement);
+    const displayName = $("editDisplayName")?.value.trim() || "";
+    const avatar = $("editAvatar")?.value.trim() || "";
+    const bio = $("editBio")?.value.trim() || "";
 
     if (displayName.length < 2) {
-        errorElement.textContent =
-            "Display name must contain at least 2 characters.";
-
-        show(errorElement);
+        setText("editProfileError", "Please enter a valid display name.");
         return;
     }
 
-    if (avatar && !safeImageUrl(avatar).startsWith("http")) {
-        errorElement.textContent = "Please enter a valid image URL.";
-        show(errorElement);
+    if (displayName.length > 50 || bio.length > 250) {
+        setText("editProfileError", "Please shorten your profile information.");
+        return;
+    }
+
+    if (avatar && !safeImageURL(avatar)) {
+        setText("editProfileError", "Please enter a valid image URL.");
         return;
     }
 
@@ -1659,76 +1348,70 @@ $("editProfileForm")?.addEventListener("submit", async (event) => {
         await updateDoc(doc(db, "users", currentUser.uid), {
             displayName,
             avatar,
-            bio
+            bio,
+            updatedAt: serverTimestamp()
         });
 
-        currentProfile = {
-            ...currentProfile,
-            displayName,
-            avatar,
-            bio
-        };
+        currentProfile.displayName = displayName;
+        currentProfile.avatar = avatar;
+        currentProfile.bio = bio;
 
         updateProfileInterface();
 
-        hide($("editProfileModal"));
+        closeEditProfileModal();
 
-        showToast("Your profile has been updated.");
+        toast("Your profile has been updated.");
 
     } catch (error) {
         console.error("Profile update error:", error);
-
-        errorElement.textContent =
-            "Could not update your profile. Please try again.";
-
-        show(errorElement);
+        setText("editProfileError", "Unable to update your profile.");
     }
-});
+}
 
 
-/* ============================================================
-   NAVIGATION
-============================================================ */
+// ============================================================
+// 19. NAVIGATION
+// ============================================================
 
 function navigateTo(page) {
-    currentPage = page;
+    const pages = {
+        home: "mainContent",
+        groups: "groupsPage",
+        leaderboard: "leaderboardPage",
+        profile: "profilePage"
+    };
 
-    const main = $("mainContent");
-    const groupsPage = $("groupsPage");
-    const leaderboardPage = $("leaderboardPage");
-    const profilePage = $("profilePage");
+    if (!pages[page]) return;
 
-    hide(main);
-    hide(groupsPage);
-    hide(leaderboardPage);
-    hide(profilePage);
+    activePage = page;
 
-    if (page === "home") {
-        show(main);
-    }
+    Object.values(pages).forEach(id => hide($(id)));
 
-    if (page === "groups") {
-        show(groupsPage);
-        renderGroups();
-    }
+    show($(pages[page]));
 
-    if (page === "leaderboard") {
-        show(leaderboardPage);
-        renderLeaderboard();
-    }
+    $$(".nav-item").forEach(item => {
+        const isActive = item.dataset.page === page;
+
+        item.classList.toggle("active", isActive);
+
+        if (isActive) {
+            item.setAttribute("aria-current", "page");
+        } else {
+            item.removeAttribute("aria-current");
+        }
+    });
 
     if (page === "profile") {
-        show(profilePage);
-        updateProfileInterface();
         loadProfilePosts();
     }
 
-    document.querySelectorAll(".nav-item").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.page === page
-        );
-    });
+    if (page === "leaderboard") {
+        loadLeaderboard();
+    }
+
+    if (page === "groups") {
+        renderGroups();
+    }
 
     window.scrollTo({
         top: 0,
@@ -1737,197 +1420,460 @@ function navigateTo(page) {
 }
 
 
-/* ============================================================
-   NAVIGATION EVENT DELEGATION
-============================================================ */
+// ============================================================
+// 20. CREATE MODAL
+// ============================================================
 
-document.addEventListener("click", (event) => {
+function openCreateModal(type = "post") {
+    activeCreateType = type;
 
-    const button = event.target.closest("[data-page]");
+    const modal = $("createModal");
+    if (!modal) return;
 
-    if (!button) return;
+    const title = {
+        post: "Create a post",
+        story: "Share a moment",
+        group: "Create a group"
+    };
 
-    const page = button.dataset.page;
+    setText("modalTitle", title[type] || "Create");
 
-    if (["home", "groups", "leaderboard", "profile"].includes(page)) {
-        navigateTo(page);
-    }
-});
+    hide($("createError"));
 
-
-/* ============================================================
-   FEED FILTERS
-============================================================ */
-
-document.querySelectorAll("[data-filter]").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        currentFilter = button.dataset.filter;
-
-        document.querySelectorAll("[data-filter]").forEach(item => {
-            item.classList.toggle("active", item === button);
-        });
-
-        renderPosts();
+    ["postFields", "storyFields", "groupFields"].forEach(id => {
+        hide($(id));
     });
-});
+
+    const fields = {
+        post: "postFields",
+        story: "storyFields",
+        group: "groupFields"
+    };
+
+    show($(fields[type] || "postFields"));
+    show(modal);
+}
 
 
-/* ============================================================
-   FILTER TOGGLE
-============================================================ */
-
-$("filterToggle")?.addEventListener("click", () => {
-    const filters = $("feedFilters");
-
-    filters.hidden = !filters.hidden;
-});
+function closeCreateModal() {
+    hide($("createModal"));
+    setText("createError", "");
+}
 
 
-/* ============================================================
-   SEARCH
-============================================================ */
+function setCreateType(type) {
+    activeCreateType = type;
 
-$("searchToggle")?.addEventListener("click", () => {
+    $$("[data-action]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.action === type
+        );
+    });
+
+    const title = {
+        post: "Create a post",
+        story: "Share a moment",
+        group: "Create a group"
+    };
+
+    setText("modalTitle", title[type] || "Create");
+
+    ["postFields", "storyFields", "groupFields"].forEach(id => {
+        hide($(id));
+    });
+
+    const fields = {
+        post: "postFields",
+        story: "storyFields",
+        group: "groupFields"
+    };
+
+    show($(fields[type] || "postFields"));
+}
+
+
+// ============================================================
+// 21. CREATE FORM SUBMISSION
+// ============================================================
+
+async function handleCreateSubmit(event) {
+    event.preventDefault();
+
+    if (activeCreateType === "post") {
+        await createPost();
+    } else if (activeCreateType === "story") {
+        await createStory();
+    } else if (activeCreateType === "group") {
+        await createGroup();
+    }
+}
+
+
+// ============================================================
+// 22. SEARCH
+// ============================================================
+
+function toggleSearch() {
     const panel = $("searchPanel");
+    if (!panel) return;
 
-    show(panel);
-    $("accountMenu").hidden = true;
+    panel.hidden = !panel.hidden;
 
-    $("communitySearch")?.focus();
-});
+    if (!panel.hidden) {
+        $("communitySearch")?.focus();
+    } else {
+        searchTerm = "";
+        if ($("communitySearch")) {
+            $("communitySearch").value = "";
+        }
+        renderPosts();
+    }
+}
 
-$("closeSearch")?.addEventListener("click", () => {
-    hide($("searchPanel"));
 
-    $("communitySearch").value = "";
+function handleSearch(value) {
+    searchTerm = String(value || "").trim().toLowerCase();
+    renderPosts();
+}
 
-    searchTerm = "";
+
+// ============================================================
+// 23. FEED FILTERS
+// ============================================================
+
+function setFeedFilter(filter) {
+    activeFilter = filter || "all";
+
+    $$("[data-filter]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.filter === activeFilter
+        );
+    });
 
     renderPosts();
-});
-
-$("communitySearch")?.addEventListener("input", (event) => {
-    searchTerm = event.target.value.trim();
-
-    renderPosts();
-});
+}
 
 
-/* ============================================================
-   ACCOUNT MENU
-============================================================ */
+// ============================================================
+// 24. ACCOUNT MENU
+// ============================================================
 
-$("accountToggle")?.addEventListener("click", () => {
+function toggleAccountMenu() {
     const menu = $("accountMenu");
+    if (!menu) return;
 
     menu.hidden = !menu.hidden;
+}
 
-    hide($("searchPanel"));
+
+function closeAccountMenu() {
+    hide($("accountMenu"));
+}
+
+
+// ============================================================
+// 25. LOGOUT
+// ============================================================
+
+async function logout() {
+    try {
+        stopLiveListeners();
+
+        await signOut(auth);
+
+        window.location.href = "index.html";
+
+    } catch (error) {
+        console.error("Logout error:", error);
+        toast("Unable to sign out. Please try again.");
+    }
+}
+
+
+// ============================================================
+// 26. STOP FIRESTORE LISTENERS
+// ============================================================
+
+function stopLiveListeners() {
+    if (unsubscribePosts) {
+        unsubscribePosts();
+        unsubscribePosts = null;
+    }
+
+    if (unsubscribeStories) {
+        unsubscribeStories();
+        unsubscribeStories = null;
+    }
+
+    if (unsubscribeGroups) {
+        unsubscribeGroups();
+        unsubscribeGroups = null;
+    }
+}
+
+
+// ============================================================
+// 27. DATE FORMATTING
+// ============================================================
+
+function formatDate(timestamp) {
+    if (!timestamp) return "Just now";
+
+    const date = timestamp.toDate
+        ? timestamp.toDate()
+        : new Date(timestamp);
+
+    if (Number.isNaN(date.getTime())) return "Just now";
+
+    const difference = Date.now() - date.getTime();
+
+    const minutes = Math.floor(difference / 60000);
+    const hours = Math.floor(difference / 3600000);
+    const days = Math.floor(difference / 86400000);
+
+    if (minutes < 1) return "Just now";
+    if (minutes < 60) return `${minutes}m ago`;
+    if (hours < 24) return `${hours}h ago`;
+    if (days < 7) return `${days}d ago`;
+
+    return date.toLocaleDateString();
+}
+
+
+// ============================================================
+// 28. EVENT LISTENERS
+// ============================================================
+
+// Username form
+$("usernameForm")?.addEventListener(
+    "submit",
+    registerUsername
+);
+
+// Create form
+$("createForm")?.addEventListener(
+    "submit",
+    handleCreateSubmit
+);
+
+// Profile editing
+$("editProfileForm")?.addEventListener(
+    "submit",
+    saveProfile
+);
+
+// Open create modal
+$("openComposer")?.addEventListener("click", () => {
+    openCreateModal("post");
 });
 
+// Close create modal
+$("closeCreateModal")?.addEventListener(
+    "click",
+    closeCreateModal
+);
+
+// Close edit profile modal
+$("closeEditProfile")?.addEventListener(
+    "click",
+    closeEditProfileModal
+);
+
+// Edit profile
+$("editProfileBtn")?.addEventListener(
+    "click",
+    openEditProfile
+);
+
+// Account menu
+$("accountToggle")?.addEventListener(
+    "click",
+    toggleAccountMenu
+);
+
+// Profile menu button
 $("profileMenuBtn")?.addEventListener("click", () => {
-    hide($("accountMenu"));
+    closeAccountMenu();
     navigateTo("profile");
 });
 
+// Settings button
 $("settingsBtn")?.addEventListener("click", () => {
-    hide($("accountMenu"));
-
-    showToast("Account settings are coming soon.");
+    closeAccountMenu();
+    openEditProfile();
 });
 
+// Logout
+$("logoutBtn")?.addEventListener("click", logout);
 
-/* ============================================================
-   VIEW STORIES BUTTON
-============================================================ */
+// Search
+$("searchToggle")?.addEventListener("click", toggleSearch);
 
-$("viewStories")?.addEventListener("click", () => {
-    $("storiesContainer")?.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
+$("closeSearch")?.addEventListener("click", toggleSearch);
+
+$("communitySearch")?.addEventListener("input", event => {
+    handleSearch(event.target.value);
+});
+
+// Feed filters
+$("feedFilters")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-filter]");
+    if (!button) return;
+
+    setFeedFilter(button.dataset.filter);
+});
+
+// Navigation
+$$(".nav-item[data-page]").forEach(item => {
+    item.addEventListener("click", () => {
+        navigateTo(item.dataset.page);
     });
 });
 
-
-/* ============================================================
-   LOAD MORE POSTS
-============================================================ */
-
-$("loadMorePosts")?.addEventListener("click", () => {
-    showToast("You are viewing the latest available posts.");
+// Create type buttons
+$$("[data-action]").forEach(button => {
+    button.addEventListener("click", () => {
+        setCreateType(button.dataset.action);
+    });
 });
 
+// Story create shortcut
+$("viewStories")?.addEventListener("click", () => {
+    openCreateModal("story");
+});
 
-/* ============================================================
-   SIGN OUT
-============================================================ */
+// Filter toggle
+$("filterToggle")?.addEventListener("click", () => {
+    const filters = $("feedFilters");
+    if (filters) {
+        filters.hidden = !filters.hidden;
+    }
+});
 
-$("logoutBtn")?.addEventListener("click", async () => {
+// Load more
+$("loadMorePosts")?.addEventListener("click", () => {
+    toast("You're viewing the latest community posts.");
+});
 
-    const confirmed = confirm("Are you sure you want to sign out?");
+// Close modals when clicking outside
+$("createModal")?.addEventListener("click", event => {
+    if (event.target === $("createModal")) {
+        closeCreateModal();
+    }
+});
 
-    if (!confirmed) return;
+$("editProfileModal")?.addEventListener("click", event => {
+    if (event.target === $("editProfileModal")) {
+        closeEditProfileModal();
+    }
+});
 
-    try {
-        await signOut(auth);
+// Close account menu when clicking elsewhere
+document.addEventListener("click", event => {
+    const menu = $("accountMenu");
+    const toggle = $("accountToggle");
 
-        currentUser = null;
-        currentProfile = null;
-        communityInitialized = false;
-
-        showToast("You have signed out.");
-
-        window.location.href = "./index.html";
-
-    } catch (error) {
-        console.error("Sign-out error:", error);
-        showToast("Could not sign out. Please try again.", "error");
+    if (
+        menu &&
+        !menu.hidden &&
+        !menu.contains(event.target) &&
+        !toggle?.contains(event.target)
+    ) {
+        closeAccountMenu();
     }
 });
 
 
-/* ============================================================
-   CLOSE MODALS WHEN CLICKING OUTSIDE
-============================================================ */
+// ============================================================
+// 29. DYNAMIC FEED AND STORY EVENTS
+// ============================================================
 
-["createModal", "editProfileModal"].forEach(id => {
+document.addEventListener("click", async event => {
 
-    $(id)?.addEventListener("click", (event) => {
+    // Like post
+    const likeButton = event.target.closest("[data-like-post]");
 
-        if (event.target.id === id) {
-            hide($(id));
+    if (likeButton) {
+        await toggleLike(likeButton.dataset.likePost);
+        return;
+    }
+
+    // Comment on post
+    const commentButton = event.target.closest("[data-comment-post]");
+
+    if (commentButton) {
+        await addComment(commentButton.dataset.commentPost);
+        return;
+    }
+
+    // Delete post
+    const deleteButton = event.target.closest("[data-delete-post]");
+
+    if (deleteButton) {
+        await deletePost(deleteButton.dataset.deletePost);
+        return;
+    }
+
+    // Share post
+    const shareButton = event.target.closest("[data-share-post]");
+
+    if (shareButton) {
+        const postId = shareButton.dataset.sharePost;
+        const shareURL = `${window.location.origin}${window.location.pathname}#post-${postId}`;
+
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: "IQRANIX Community",
+                    text: "Check out this community post.",
+                    url: shareURL
+                });
+            } else if (navigator.clipboard) {
+                await navigator.clipboard.writeText(shareURL);
+                toast("Post link copied.");
+            } else {
+                toast("Sharing is unavailable on this device.");
+            }
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                console.error("Share error:", error);
+            }
         }
-    });
+
+        return;
+    }
+
+    // Join or leave group
+    const joinButton = event.target.closest("[data-join-group]");
+
+    if (joinButton) {
+        await toggleGroupMembership(joinButton.dataset.joinGroup);
+        return;
+    }
+
+    // View story
+    const storyButton = event.target.closest("[data-view-story]");
+
+    if (storyButton) {
+        viewStory(storyButton.dataset.viewStory);
+        return;
+    }
+
+    // Create story shortcut
+    const createStoryButton = event.target.closest("[data-open-story-create]");
+
+    if (createStoryButton) {
+        openCreateModal("story");
+    }
 });
 
 
-/* ============================================================
-   ESCAPE KEY
-============================================================ */
+// ============================================================
+// 30. INITIAL PAGE STATE
+// ============================================================
 
-document.addEventListener("keydown", (event) => {
-
-    if (event.key !== "Escape") return;
-
-    hide($("searchPanel"));
-    hide($("accountMenu"));
-
-    if (!$("usernameModal").hidden) return;
-
-    hide($("createModal"));
-    hide($("editProfileModal"));
-});
-
-
-/* ============================================================
-   INITIAL PAGE STATE
-============================================================ */
-
-hide($("communityApp"));
-hide($("authRequired"));
-show($("communityAccessLoader"));
+showCommunityLoader();
 
 console.log("IQRANIX Community JavaScript loaded successfully.");
-
