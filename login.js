@@ -1,17 +1,16 @@
 
-// ============================================================
-// IQRANIX — ADVANCED LOGIN / AUTHENTICATION
-// Google Redirect + Email/Password
-// Firebase JS SDK 12.17.1
-// Firestore Profile Verification
-// ============================================================
+/* ============================================================
+   IQRANIX — LOGIN / AUTHENTICATION
+   GitHub Pages compatible
+   Google Popup + Email/Password
+   Firebase JS SDK 12.17.1
+   ============================================================ */
 
 import { auth, db } from "./firebase-config.js";
 
 import {
     GoogleAuthProvider,
-    signInWithRedirect,
-    getRedirectResult,
+    signInWithPopup,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
     sendPasswordResetEmail,
@@ -23,10 +22,9 @@ import {
     getDoc
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
-
-// ============================================================
-// ELEMENTS
-// ============================================================
+/* ============================================================
+   ELEMENTS
+   ============================================================ */
 
 const googleButton = document.getElementById("google-login");
 const loginForm = document.getElementById("login-form");
@@ -35,21 +33,19 @@ const forgotButton = document.getElementById("forgot-password");
 const loginButton = document.getElementById("login-btn");
 const message = document.getElementById("message");
 
+/* ============================================================
+   STATE
+   ============================================================ */
 
-// ============================================================
-// STATE
-// ============================================================
-
-let redirectProcessing = true;
 let routingUid = null;
+let routingPromise = null;
+let pageLeaving = false;
 
-
-// ============================================================
-// MESSAGE HANDLER
-// ============================================================
+/* ============================================================
+   MESSAGE HANDLER
+   ============================================================ */
 
 function showMessage(text, type = "error") {
-
     if (!message) {
         console.log(text);
         return;
@@ -61,48 +57,35 @@ function showMessage(text, type = "error") {
     message.classList.add(
         type === "success" ? "success" : "error"
     );
-
 }
 
+/* ============================================================
+   LOADING HANDLER
+   ============================================================ */
 
-// ============================================================
-// LOADING HANDLER
-// ============================================================
-
-function setLoading(isLoading) {
-
+function setLoading(loading) {
     [
         googleButton,
         loginButton,
         signupButton,
         forgotButton
     ].forEach(button => {
-
-        if (button) {
-            button.disabled = isLoading;
-        }
-
+        if (button) button.disabled = loading;
     });
-
 }
 
-
-// ============================================================
-// FIREBASE ERROR HANDLER
-// ============================================================
+/* ============================================================
+   ERROR HANDLER
+   ============================================================ */
 
 function getFriendlyError(error) {
-
     console.error("IQRANIX Authentication Error:", error);
 
     switch (error?.code) {
-
         case "auth/invalid-email":
             return "Please enter a valid email address.";
 
         case "auth/user-not-found":
-            return "No account was found with this email.";
-
         case "auth/wrong-password":
         case "auth/invalid-credential":
             return "The email or password is incorrect.";
@@ -114,123 +97,123 @@ function getFriendlyError(error) {
             return "Please choose a stronger password.";
 
         case "auth/unauthorized-domain":
-            return "This domain is not authorized in Firebase.";
+            return "Your GitHub Pages domain is not authorized in Firebase.";
 
         case "auth/operation-not-allowed":
-            return "This sign-in method is not enabled in Firebase.";
+            return "This sign-in method is not enabled.";
 
         case "auth/network-request-failed":
-            return "Network connection failed. Check your internet.";
+            return "Network connection failed. Please try again.";
 
         case "auth/too-many-requests":
-            return "Too many attempts. Please wait and try again.";
-
-        case "auth/web-storage-unsupported":
-            return "Your browser is blocking authentication storage.";
-
-        case "auth/redirect-operation-pending":
-            return "A sign-in operation is already in progress.";
+            return "Too many attempts. Please wait before trying again.";
 
         case "auth/popup-blocked":
-            return "The browser blocked the authentication window.";
+            return "Your browser blocked the Google sign-in window.";
 
         case "auth/popup-closed-by-user":
             return "Google sign-in was cancelled.";
 
-        case "auth/invalid-api-key":
-            return "The Firebase API key is invalid.";
+        case "auth/cancelled-popup-request":
+            return "Another Google sign-in request is already running.";
+
+        case "auth/web-storage-unsupported":
+            return "Your browser does not support the required authentication storage.";
 
         case "permission-denied":
-            return "Firestore permissions denied access to your profile.";
+        case "firestore/permission-denied":
+            return "Firestore denied access to your profile. Check your security rules.";
 
         default:
             return error?.message || "Something went wrong. Please try again.";
-
     }
-
 }
 
-
-// ============================================================
-// CHECK USER PROFILE AND ROUTE
-// ============================================================
+/* ============================================================
+   ROUTE AUTHENTICATED USER
+   ============================================================ */
 
 async function routeAuthenticatedUser(user) {
+    if (!user || pageLeaving) return;
 
-    if (!user) return;
-
-    if (routingUid === user.uid) return;
+    if (routingUid === user.uid && routingPromise) {
+        return routingPromise;
+    }
 
     routingUid = user.uid;
 
-    setLoading(true);
-
-    showMessage("Preparing your IQRANIX account...", "success");
-
-    try {
-
-        const userRef = doc(db, "users", user.uid);
-
-        const userSnapshot = await getDoc(userRef);
-
-        if (!userSnapshot.exists()) {
-
-            console.log("New IQRANIX user. Username required.");
-
-            window.location.replace("create-username.html");
-
-            return;
-        }
-
-        const profile = userSnapshot.data();
-
-        const username = profile.username;
-
-        if (
-            typeof username !== "string" ||
-            !username.trim()
-        ) {
-
-            console.log("User profile has no username.");
-
-            window.location.replace("create-username.html");
-
-            return;
-        }
-
-        console.log("Existing IQRANIX profile:", username);
-
-        window.location.replace("index.html");
-
-    } catch (error) {
-
-        console.error("Profile Verification Error:", error);
-
-        routingUid = null;
-
-        setLoading(false);
-
-        showMessage(
-            "We could not verify your IQRANIX profile. " +
-            getFriendlyError(error)
-        );
-
-    }
-
-}
-
-
-// ============================================================
-// GOOGLE SIGN-IN
-// ============================================================
-
-async function googleLogin() {
-
-    try {
-
+    routingPromise = (async () => {
         setLoading(true);
 
-        showMessage("Connecting to Google...", "success");
+        showMessage(
+            "Preparing your IQRANIX account...",
+            "success"
+        );
+
+        try {
+            const userRef = doc(db, "users", user.uid);
+            const snapshot = await getDoc(userRef);
+
+            if (pageLeaving) return;
+
+            if (!snapshot.exists()) {
+                console.log("New IQRANIX user.");
+
+                pageLeaving = true;
+                window.location.replace("create-username.html");
+                return;
+            }
+
+            const profile = snapshot.data();
+
+            if (
+                typeof profile.username !== "string" ||
+                !profile.username.trim()
+            ) {
+                console.log("Username setup required.");
+
+                pageLeaving = true;
+                window.location.replace("create-username.html");
+                return;
+            }
+
+            console.log(
+                "IQRANIX profile verified:",
+                profile.username
+            );
+
+            pageLeaving = true;
+            window.location.replace("index.html");
+
+        } catch (error) {
+            console.error("Profile verification failed:", error);
+
+            routingUid = null;
+            routingPromise = null;
+
+            setLoading(false);
+
+            showMessage(
+                "Unable to verify your profile. " +
+                getFriendlyError(error)
+            );
+        }
+    })();
+
+    return routingPromise;
+}
+
+/* ============================================================
+   GOOGLE SIGN-IN — POPUP
+   ============================================================ */
+
+async function googleLogin() {
+    if (googleButton?.disabled) return;
+
+    try {
+        setLoading(true);
+
+        showMessage("Opening Google sign-in...", "success");
 
         const provider = new GoogleAuthProvider();
 
@@ -238,79 +221,33 @@ async function googleLogin() {
             prompt: "select_account"
         });
 
-        await signInWithRedirect(auth, provider);
+        const result = await signInWithPopup(auth, provider);
+
+        console.log(
+            "Google authentication successful:",
+            result.user.uid
+        );
+
+        await routeAuthenticatedUser(result.user);
 
     } catch (error) {
-
-        console.error("Google Sign-In Error:", error);
+        console.error("Google sign-in failed:", error);
 
         setLoading(false);
-
         showMessage(getFriendlyError(error));
-
     }
-
 }
-
 
 if (googleButton) {
-
     googleButton.addEventListener("click", googleLogin);
-
 }
 
-
-// ============================================================
-// PROCESS GOOGLE REDIRECT
-// ============================================================
-
-async function processGoogleRedirect() {
-
-    try {
-
-        const result = await getRedirectResult(auth);
-
-        if (result?.user) {
-
-            console.log(
-                "Google authentication successful:",
-                result.user.uid
-            );
-
-            await routeAuthenticatedUser(result.user);
-
-        } else if (auth.currentUser) {
-
-            // Existing authenticated user returning to login page.
-            await routeAuthenticatedUser(auth.currentUser);
-
-        }
-
-    } catch (error) {
-
-        console.error("Google Redirect Error:", error);
-
-        setLoading(false);
-
-        showMessage(getFriendlyError(error));
-
-    } finally {
-
-        redirectProcessing = false;
-
-    }
-
-}
-
-
-// ============================================================
-// EMAIL / PASSWORD LOGIN
-// ============================================================
+/* ============================================================
+   EMAIL / PASSWORD LOGIN
+   ============================================================ */
 
 if (loginForm) {
-
-    loginForm.addEventListener("submit", async (event) => {
-
+    loginForm.addEventListener("submit", async event => {
         event.preventDefault();
 
         const email =
@@ -320,18 +257,14 @@ if (loginForm) {
             document.getElementById("password")?.value || "";
 
         if (!email || !password) {
-
-            showMessage("Please enter your email and password.");
-
+            showMessage("Enter your email and password.");
             return;
-
         }
 
-        setLoading(true);
-
-        showMessage("Signing you in...", "success");
-
         try {
+            setLoading(true);
+
+            showMessage("Signing you in...", "success");
 
             const result = await signInWithEmailAndPassword(
                 auth,
@@ -339,31 +272,21 @@ if (loginForm) {
                 password
             );
 
-            console.log("Email authentication successful.");
-
             await routeAuthenticatedUser(result.user);
 
         } catch (error) {
-
             setLoading(false);
-
             showMessage(getFriendlyError(error));
-
         }
-
     });
-
 }
 
-
-// ============================================================
-// CREATE EMAIL / PASSWORD ACCOUNT
-// ============================================================
+/* ============================================================
+   CREATE EMAIL / PASSWORD ACCOUNT
+   ============================================================ */
 
 if (signupButton) {
-
     signupButton.addEventListener("click", async () => {
-
         const email =
             document.getElementById("email")?.value.trim() || "";
 
@@ -371,34 +294,19 @@ if (signupButton) {
             document.getElementById("password")?.value || "";
 
         if (!email) {
-
             showMessage("Enter your email address first.");
-
             return;
-
         }
 
-        if (!password) {
-
-            showMessage("Enter a password first.");
-
-            return;
-
-        }
-
-        if (password.length < 6) {
-
+        if (!password || password.length < 6) {
             showMessage("Password must contain at least 6 characters.");
-
             return;
-
         }
-
-        setLoading(true);
-
-        showMessage("Creating your IQRANIX account...", "success");
 
         try {
+            setLoading(true);
+
+            showMessage("Creating your IQRANIX account...", "success");
 
             const result = await createUserWithEmailAndPassword(
                 auth,
@@ -406,50 +314,33 @@ if (signupButton) {
                 password
             );
 
-            console.log(
-                "New Firebase account created:",
-                result.user.uid
-            );
-
             await routeAuthenticatedUser(result.user);
 
         } catch (error) {
-
             setLoading(false);
-
             showMessage(getFriendlyError(error));
-
         }
-
     });
-
 }
 
-
-// ============================================================
-// FORGOT PASSWORD
-// ============================================================
+/* ============================================================
+   FORGOT PASSWORD
+   ============================================================ */
 
 if (forgotButton) {
-
     forgotButton.addEventListener("click", async () => {
-
         const email =
             document.getElementById("email")?.value.trim() || "";
 
         if (!email) {
-
             showMessage("Enter your email address first.");
-
             return;
-
         }
 
-        setLoading(true);
-
-        showMessage("Sending password reset email...", "success");
-
         try {
+            setLoading(true);
+
+            showMessage("Sending password reset email...", "success");
 
             await sendPasswordResetEmail(auth, email);
 
@@ -461,68 +352,32 @@ if (forgotButton) {
             );
 
         } catch (error) {
-
             setLoading(false);
-
             showMessage(getFriendlyError(error));
-
         }
-
     });
-
 }
 
-
-// ============================================================
-// AUTHENTICATION STATE MONITOR
-// ============================================================
+/* ============================================================
+   RESTORE EXISTING AUTHENTICATED SESSION
+   ============================================================ */
 
 onAuthStateChanged(
-
     auth,
-
-    (user) => {
-
-        if (user) {
-
+    user => {
+        if (user && !pageLeaving) {
             console.log(
-                "IQRANIX authenticated:",
+                "IQRANIX authenticated session restored:",
                 user.uid
             );
 
-            // Wait until redirect processing finishes.
-            if (!redirectProcessing) {
-
-                routeAuthenticatedUser(user);
-
-            }
-
-        } else {
-
-            console.log("IQRANIX: No authenticated user.");
-
+            routeAuthenticatedUser(user);
         }
-
     },
-
-    (error) => {
-
-        console.error("Authentication State Error:", error);
-
+    error => {
+        console.error("Authentication state error:", error);
         showMessage(getFriendlyError(error));
-
     }
-
 );
 
-
-// ============================================================
-// START REDIRECT PROCESSING
-// ============================================================
-
-processGoogleRedirect();
-
-
-// ============================================================
-// END OF IQRANIX AUTHENTICATION
-// ============================================================
+console.log("IQRANIX login system initialized.");
