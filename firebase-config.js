@@ -1,8 +1,7 @@
 
 /* =========================================================
    IQRANIX — FIREBASE CONFIGURATION
-   Firebase SDK 12.17.1
-   Authentication + Firestore
+   Firebase JS SDK 12.17.1
    ========================================================= */
 
 import {
@@ -19,8 +18,6 @@ import {
     getFirestore
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
-/* FIREBASE PROJECT */
-
 const firebaseConfig = {
     apiKey: "AIzaSyACoqjK_khqp0yUxbmOG5rRezVJ8qdQZas",
     authDomain: "iqranix.firebaseapp.com",
@@ -31,27 +28,15 @@ const firebaseConfig = {
     measurementId: "G-PKVQ3070SY"
 };
 
-/* INITIALIZE APP */
-
 const app = initializeApp(firebaseConfig);
-
-/* INITIALIZE AUTH */
 
 const auth = initializeAuth(app, {
     persistence: browserLocalPersistence,
     popupRedirectResolver: browserPopupRedirectResolver
 });
 
-/* INITIALIZE FIRESTORE */
-
 const db = getFirestore(app);
 
-/* EXPORT */
-
-export {
-    app,
-    auth,
-    db
-};
+export { app, auth, db };
 
 console.log("IQRANIX Firebase initialized successfully.");
