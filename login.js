@@ -1,11 +1,12 @@
 
 // ============================================================
-// IQRANIX — LOGIN / AUTHENTICATION
+// IQRANIX — ADVANCED LOGIN / AUTHENTICATION
 // Google Redirect + Email/Password
 // Firebase JS SDK 12.17.1
+// Firestore Profile Verification
 // ============================================================
 
-import { auth } from "./firebase-config.js";
+import { auth, db } from "./firebase-config.js";
 
 import {
     GoogleAuthProvider,
@@ -16,6 +17,11 @@ import {
     sendPasswordResetEmail,
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+import {
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
 // ============================================================
@@ -28,6 +34,14 @@ const signupButton = document.getElementById("signup-btn");
 const forgotButton = document.getElementById("forgot-password");
 const loginButton = document.getElementById("login-btn");
 const message = document.getElementById("message");
+
+
+// ============================================================
+// STATE
+// ============================================================
+
+let redirectProcessing = true;
+let routingUid = null;
 
 
 // ============================================================
@@ -47,6 +61,7 @@ function showMessage(text, type = "error") {
     message.classList.add(
         type === "success" ? "success" : "error"
     );
+
 }
 
 
@@ -62,21 +77,12 @@ function setLoading(isLoading) {
         signupButton,
         forgotButton
     ].forEach(button => {
+
         if (button) {
             button.disabled = isLoading;
         }
+
     });
-
-}
-
-
-// ============================================================
-// REDIRECT TO IQRANIX
-// ============================================================
-
-function redirectToApp() {
-
-    window.location.replace("index.html");
 
 }
 
@@ -87,7 +93,7 @@ function redirectToApp() {
 
 function getFriendlyError(error) {
 
-    console.error("Firebase Authentication Error:", error);
+    console.error("IQRANIX Authentication Error:", error);
 
     switch (error?.code) {
 
@@ -95,7 +101,7 @@ function getFriendlyError(error) {
             return "Please enter a valid email address.";
 
         case "auth/user-not-found":
-            return "No IQRANIX account was found with this email.";
+            return "No account was found with this email.";
 
         case "auth/wrong-password":
         case "auth/invalid-credential":
@@ -108,19 +114,19 @@ function getFriendlyError(error) {
             return "Please choose a stronger password.";
 
         case "auth/unauthorized-domain":
-            return "This website is not authorized in Firebase. Check your Authorized Domains.";
+            return "This domain is not authorized in Firebase.";
 
         case "auth/operation-not-allowed":
             return "This sign-in method is not enabled in Firebase.";
 
         case "auth/network-request-failed":
-            return "Network connection failed. Check your internet connection.";
+            return "Network connection failed. Check your internet.";
 
         case "auth/too-many-requests":
             return "Too many attempts. Please wait and try again.";
 
         case "auth/web-storage-unsupported":
-            return "Your browser is blocking the storage required for sign-in.";
+            return "Your browser is blocking authentication storage.";
 
         case "auth/redirect-operation-pending":
             return "A sign-in operation is already in progress.";
@@ -134,17 +140,81 @@ function getFriendlyError(error) {
         case "auth/invalid-api-key":
             return "The Firebase API key is invalid.";
 
-        case "auth/argument-error":
-            return "Firebase received an invalid authentication argument. Check the Firebase configuration and sign-in setup.";
-
-        case "auth/app-not-authorized":
-            return "This application is not authorized to use the Firebase project.";
-
-        case "auth/invalid-app-credential":
-            return "Firebase could not validate the application credentials.";
+        case "permission-denied":
+            return "Firestore permissions denied access to your profile.";
 
         default:
             return error?.message || "Something went wrong. Please try again.";
+
+    }
+
+}
+
+
+// ============================================================
+// CHECK USER PROFILE AND ROUTE
+// ============================================================
+
+async function routeAuthenticatedUser(user) {
+
+    if (!user) return;
+
+    if (routingUid === user.uid) return;
+
+    routingUid = user.uid;
+
+    setLoading(true);
+
+    showMessage("Preparing your IQRANIX account...", "success");
+
+    try {
+
+        const userRef = doc(db, "users", user.uid);
+
+        const userSnapshot = await getDoc(userRef);
+
+        if (!userSnapshot.exists()) {
+
+            console.log("New IQRANIX user. Username required.");
+
+            window.location.replace("create-username.html");
+
+            return;
+        }
+
+        const profile = userSnapshot.data();
+
+        const username = profile.username;
+
+        if (
+            typeof username !== "string" ||
+            !username.trim()
+        ) {
+
+            console.log("User profile has no username.");
+
+            window.location.replace("create-username.html");
+
+            return;
+        }
+
+        console.log("Existing IQRANIX profile:", username);
+
+        window.location.replace("index.html");
+
+    } catch (error) {
+
+        console.error("Profile Verification Error:", error);
+
+        routingUid = null;
+
+        setLoading(false);
+
+        showMessage(
+            "We could not verify your IQRANIX profile. " +
+            getFriendlyError(error)
+        );
+
     }
 
 }
@@ -172,11 +242,7 @@ async function googleLogin() {
 
     } catch (error) {
 
-        console.error("Google Sign-In Error:", {
-            code: error.code,
-            message: error.message,
-            error
-        });
+        console.error("Google Sign-In Error:", error);
 
         setLoading(false);
 
@@ -186,10 +252,6 @@ async function googleLogin() {
 
 }
 
-
-// ============================================================
-// GOOGLE BUTTON EVENT
-// ============================================================
 
 if (googleButton) {
 
@@ -199,7 +261,7 @@ if (googleButton) {
 
 
 // ============================================================
-// PROCESS GOOGLE REDIRECT RESULT
+// PROCESS GOOGLE REDIRECT
 // ============================================================
 
 async function processGoogleRedirect() {
@@ -208,42 +270,37 @@ async function processGoogleRedirect() {
 
         const result = await getRedirectResult(auth);
 
-        if (!result) {
-            console.log("No Google redirect result.");
-            return;
+        if (result?.user) {
+
+            console.log(
+                "Google authentication successful:",
+                result.user.uid
+            );
+
+            await routeAuthenticatedUser(result.user);
+
+        } else if (auth.currentUser) {
+
+            // Existing authenticated user returning to login page.
+            await routeAuthenticatedUser(auth.currentUser);
+
         }
-
-        console.log(
-            "Google sign-in successful:",
-            result.user
-        );
-
-        showMessage(
-            `Welcome to IQRANIX, ${result.user.displayName || "User"}!`,
-            "success"
-        );
-
-        redirectToApp();
 
     } catch (error) {
 
-        console.error("Google Redirect Error:", {
-            code: error.code,
-            message: error.message,
-            error
-        });
+        console.error("Google Redirect Error:", error);
 
         setLoading(false);
 
         showMessage(getFriendlyError(error));
 
+    } finally {
+
+        redirectProcessing = false;
+
     }
 
 }
-
-
-// Run redirect processing when login page loads
-processGoogleRedirect();
 
 
 // ============================================================
@@ -256,14 +313,18 @@ if (loginForm) {
 
         event.preventDefault();
 
-        const email = document.getElementById("email")?.value.trim() || "";
-        const password = document.getElementById("password")?.value || "";
+        const email =
+            document.getElementById("email")?.value.trim() || "";
+
+        const password =
+            document.getElementById("password")?.value || "";
 
         if (!email || !password) {
 
             showMessage("Please enter your email and password.");
 
             return;
+
         }
 
         setLoading(true);
@@ -278,18 +339,11 @@ if (loginForm) {
                 password
             );
 
-            console.log(
-                "Email sign-in successful:",
-                result.user
-            );
+            console.log("Email authentication successful.");
 
-            showMessage("Signed in successfully!", "success");
-
-            redirectToApp();
+            await routeAuthenticatedUser(result.user);
 
         } catch (error) {
-
-            console.error("Email Sign-In Error:", error);
 
             setLoading(false);
 
@@ -303,21 +357,25 @@ if (loginForm) {
 
 
 // ============================================================
-// CREATE ACCOUNT
+// CREATE EMAIL / PASSWORD ACCOUNT
 // ============================================================
 
 if (signupButton) {
 
     signupButton.addEventListener("click", async () => {
 
-        const email = document.getElementById("email")?.value.trim() || "";
-        const password = document.getElementById("password")?.value || "";
+        const email =
+            document.getElementById("email")?.value.trim() || "";
+
+        const password =
+            document.getElementById("password")?.value || "";
 
         if (!email) {
 
             showMessage("Enter your email address first.");
 
             return;
+
         }
 
         if (!password) {
@@ -325,13 +383,15 @@ if (signupButton) {
             showMessage("Enter a password first.");
 
             return;
+
         }
 
         if (password.length < 6) {
 
-            showMessage("Password must be at least 6 characters.");
+            showMessage("Password must contain at least 6 characters.");
 
             return;
+
         }
 
         setLoading(true);
@@ -347,17 +407,13 @@ if (signupButton) {
             );
 
             console.log(
-                "IQRANIX account created:",
-                result.user
+                "New Firebase account created:",
+                result.user.uid
             );
 
-            showMessage("Account created successfully!", "success");
-
-            redirectToApp();
+            await routeAuthenticatedUser(result.user);
 
         } catch (error) {
-
-            console.error("Account Creation Error:", error);
 
             setLoading(false);
 
@@ -378,13 +434,15 @@ if (forgotButton) {
 
     forgotButton.addEventListener("click", async () => {
 
-        const email = document.getElementById("email")?.value.trim() || "";
+        const email =
+            document.getElementById("email")?.value.trim() || "";
 
         if (!email) {
 
             showMessage("Enter your email address first.");
 
             return;
+
         }
 
         setLoading(true);
@@ -404,8 +462,6 @@ if (forgotButton) {
 
         } catch (error) {
 
-            console.error("Password Reset Error:", error);
-
             setLoading(false);
 
             showMessage(getFriendlyError(error));
@@ -422,6 +478,7 @@ if (forgotButton) {
 // ============================================================
 
 onAuthStateChanged(
+
     auth,
 
     (user) => {
@@ -433,11 +490,16 @@ onAuthStateChanged(
                 user.uid
             );
 
+            // Wait until redirect processing finishes.
+            if (!redirectProcessing) {
+
+                routeAuthenticatedUser(user);
+
+            }
+
         } else {
 
-            console.log(
-                "IQRANIX: No authenticated user."
-            );
+            console.log("IQRANIX: No authenticated user.");
 
         }
 
@@ -445,17 +507,22 @@ onAuthStateChanged(
 
     (error) => {
 
-        console.error(
-            "Authentication State Error:",
-            error
-        );
+        console.error("Authentication State Error:", error);
 
         showMessage(getFriendlyError(error));
 
     }
+
 );
 
 
 // ============================================================
-// END OF IQRANIX LOGIN SYSTEM
+// START REDIRECT PROCESSING
+// ============================================================
+
+processGoogleRedirect();
+
+
+// ============================================================
+// END OF IQRANIX AUTHENTICATION
 // ============================================================
