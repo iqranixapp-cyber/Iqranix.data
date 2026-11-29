@@ -1,703 +1,571 @@
+
 // ============================================================
-// IQRANIX CREATE USERNAME
-// Firebase Authentication + Cloud Firestore
+// IQRANIX — USERNAME REGISTRATION
+// Firebase JS SDK 12.17.1
+// Google & Email Authentication
+// Firestore Username Availability + Registration
 // ============================================================
 
-import {
-  auth,
-  db
-} from "./firebase-config.js";
+import { auth, db } from "./firebase-config.js";
 
 import {
-  onAuthStateChanged,
-  signOut
+    onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 import {
-  doc,
-  getDoc,
-  setDoc,
-  serverTimestamp
+    doc,
+    getDoc,
+    runTransaction,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
 // ============================================================
-// ELEMENTS
+// DOM ELEMENTS
 // ============================================================
 
-const usernameInput =
-  document.getElementById("usernameInput");
+const usernameForm = document.getElementById("username-form");
+const usernameInput = document.getElementById("username");
+const displayNameInput = document.getElementById("display-name");
 
-const usernameStatus =
-  document.getElementById("usernameStatus");
+const usernameFeedback = document.getElementById("username-feedback");
+const inputStatus = document.getElementById("input-status");
+const message = document.getElementById("message");
 
-const continueBtn =
-  document.getElementById("continueBtn");
+const createButton = document.getElementById("create-username-btn");
 
-const buttonText =
-  document.getElementById("buttonText");
-
-const buttonSpinner =
-  document.getElementById("buttonSpinner");
-
-const logoutBtn =
-  document.getElementById("logoutBtn");
-
-const errorBox =
-  document.getElementById("errorBox");
+const profileAvatar = document.getElementById("profile-avatar");
+const profileName = document.getElementById("profile-name");
+const profileEmail = document.getElementById("profile-email");
 
 
 // ============================================================
-// STATE
+// CONFIGURATION
 // ============================================================
+
+const MIN_USERNAME_LENGTH = 3;
+const MAX_USERNAME_LENGTH = 20;
+const MAX_DISPLAY_NAME_LENGTH = 50;
+
+const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
 
 let currentUser = null;
-let usernameAvailable = false;
 let checkingUsername = false;
-let usernameTimer = null;
+let usernameAvailable = false;
+let checkedUsername = "";
+
+let debounceTimer = null;
+let checkRequestId = 0;
+let registrationInProgress = false;
 
 
 // ============================================================
-// USERNAME VALIDATION
+// MESSAGE HANDLER
 // ============================================================
 
-function validateUsername(username) {
+function showMessage(text, type = "info") {
+    if (!message) return;
 
-  if (!username) {
-    return {
-      valid: false,
-      message: ""
-    };
-  }
+    message.textContent = text;
+    message.className = "message";
 
-  if (username.length < 3) {
-    return {
-      valid: false,
-      message: "Username must be at least 3 characters."
-    };
-  }
-
-  if (username.length > 20) {
-    return {
-      valid: false,
-      message: "Username must be 20 characters or less."
-    };
-  }
-
-  if (!/^[a-z0-9_]+$/.test(username)) {
-    return {
-      valid: false,
-      message:
-        "Use only lowercase letters, numbers and underscores."
-    };
-  }
-
-  return {
-    valid: true,
-    message: ""
-  };
+    if (text) {
+        message.classList.add(type);
+    }
 }
 
 
 // ============================================================
-// STATUS
+// USERNAME FEEDBACK
 // ============================================================
 
-function showStatus(message, type = "") {
+function setUsernameFeedback(text, type = "") {
+    if (!usernameFeedback) return;
 
-  usernameStatus.textContent = message;
+    usernameFeedback.textContent = text;
+    usernameFeedback.className = "username-feedback";
 
-  usernameStatus.className = "status";
-
-  if (type) {
-    usernameStatus.classList.add(type);
-  }
+    if (type) {
+        usernameFeedback.classList.add(type);
+    }
 }
 
 
-// ============================================================
-// ERROR
-// ============================================================
+function setInputStatus(text, type = "") {
+    if (!inputStatus) return;
 
-function showError(message) {
+    inputStatus.textContent = text;
+    inputStatus.className = "input-status";
 
-  errorBox.textContent = message;
-  errorBox.classList.remove("hidden");
+    if (type) {
+        inputStatus.classList.add(type);
+    }
 }
 
-function hideError() {
-
-  errorBox.textContent = "";
-  errorBox.classList.add("hidden");
-}
-
-
-// ============================================================
-// BUTTON
-// ============================================================
 
 function updateButton() {
+    if (!createButton) return;
 
-  continueBtn.disabled =
-    !usernameAvailable ||
-    checkingUsername ||
-    !currentUser;
+    const valid =
+        USERNAME_PATTERN.test(usernameInput.value.trim());
+
+    createButton.disabled =
+        !currentUser ||
+        !valid ||
+        !usernameAvailable ||
+        checkingUsername ||
+        registrationInProgress;
 }
 
 
 // ============================================================
-// NORMALIZE USERNAME
+// PROFILE PREVIEW
 // ============================================================
 
-function normalizeUsername(value) {
+function updateProfilePreview(user) {
+    if (profileName) {
+        profileName.textContent =
+            user.displayName || "IQRANIX Member";
+    }
 
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "_");
+    if (profileEmail) {
+        profileEmail.textContent =
+            user.email || "Email unavailable";
+    }
+
+    if (displayNameInput && user.displayName) {
+        displayNameInput.value = user.displayName;
+    }
+
+    if (profileAvatar) {
+        profileAvatar.replaceChildren();
+
+        if (user.photoURL) {
+            const image = document.createElement("img");
+
+            image.src = user.photoURL;
+            image.alt = "Profile photo";
+            image.referrerPolicy = "no-referrer";
+
+            image.onerror = () => {
+                profileAvatar.innerHTML =
+                    '<i class="fa-solid fa-user"></i>';
+            };
+
+            profileAvatar.appendChild(image);
+        } else {
+            profileAvatar.innerHTML =
+                '<i class="fa-solid fa-user"></i>';
+        }
+    }
 }
 
 
 // ============================================================
-// CHECK USERNAME
+// CHECK EXISTING USER PROFILE
 // ============================================================
 
-async function checkUsername() {
-
-  if (!currentUser) {
-    showError(
-      "Your IQRANIX account is not ready yet. Please wait a moment."
-    );
-
-    return;
-  }
-
-  const username =
-    normalizeUsername(usernameInput.value);
-
-  usernameInput.value = username;
-
-  usernameAvailable = false;
-
-  hideError();
-
-  const validation =
-    validateUsername(username);
-
-  if (!username) {
-
-    showStatus("");
-
-    checkingUsername = false;
-
-    updateButton();
-
-    return;
-  }
-
-  if (!validation.valid) {
-
-    showStatus(
-      validation.message,
-      "error"
-    );
-
-    checkingUsername = false;
-
-    updateButton();
-
-    return;
-  }
-
-
-  checkingUsername = true;
-
-  updateButton();
-
-  showStatus(
-    "Checking availability...",
-    "checking"
-  );
-
-
-  try {
-
-    // --------------------------------------------------------
-    // IMPORTANT:
-    // The username itself is the Firestore document ID.
-    //
-    // usernames/jayjay
-    // usernames/muslim_bro
-    // usernames/iqranix
-    // --------------------------------------------------------
-
-    const usernameRef =
-      doc(
-        db,
-        "usernames",
-        username
-      );
-
-
-    const usernameSnapshot =
-      await getDoc(usernameRef);
-
-
-    if (usernameSnapshot.exists()) {
-
-      const data =
-        usernameSnapshot.data();
-
-      // Allow the same user to continue if they
-      // already own this username.
-      if (
-        data.uid &&
-        data.uid === currentUser.uid
-      ) {
-
-        usernameAvailable = true;
-
-        showStatus(
-          "✓ This is your username.",
-          "available"
-        );
-
-      } else {
-
-        usernameAvailable = false;
-
-        showStatus(
-          "✕ This username is already taken.",
-          "taken"
-        );
-      }
-
-    } else {
-
-      usernameAvailable = true;
-
-      showStatus(
-        "✓ Username is available.",
-        "available"
-      );
-    }
-
-  } catch (error) {
-
-    console.error(
-      "USERNAME CHECK ERROR:",
-      error
-    );
-
-    usernameAvailable = false;
-
-    showStatus(
-      "Unable to check username.",
-      "error"
-    );
-
-    showError(
-      "Firebase could not check the username. Please check your internet connection and try again."
-    );
-
-  } finally {
-
-    checkingUsername = false;
-
-    updateButton();
-  }
-}
-
-
-// ============================================================
-// USERNAME INPUT
-// ============================================================
-
-usernameInput.addEventListener(
-  "input",
-  () => {
-
-    clearTimeout(usernameTimer);
-
-    usernameAvailable = false;
-
-    checkingUsername = false;
-
-    hideError();
-
-    const normalized =
-      normalizeUsername(usernameInput.value);
-
-    usernameInput.value = normalized;
-
-    updateButton();
-
-
-    if (!normalized) {
-
-      showStatus("");
-
-      return;
-    }
-
-
-    const validation =
-      validateUsername(normalized);
-
-    if (!validation.valid) {
-
-      showStatus(
-        validation.message,
-        "error"
-      );
-
-      return;
-    }
-
-
-    showStatus(
-      "Checking availability...",
-      "checking"
-    );
-
-
-    usernameTimer =
-      setTimeout(
-        checkUsername,
-        500
-      );
-  }
-);
-
-
-// ============================================================
-// CREATE USERNAME
-// ============================================================
-
-async function createUsername() {
-
-  if (!currentUser) {
-
-    showError(
-      "You are not signed in."
-    );
-
-    return;
-  }
-
-  const username =
-    normalizeUsername(usernameInput.value);
-
-
-  const validation =
-    validateUsername(username);
-
-
-  if (!validation.valid) {
-
-    showStatus(
-      validation.message,
-      "error"
-    );
-
-    return;
-  }
-
-
-  // Check one more time before writing.
-  // This prevents a stale availability result.
-  checkingUsername = true;
-
-  updateButton();
-
-  buttonText.textContent = "Securing...";
-
-  buttonSpinner.classList.remove("hidden");
-
-  hideError();
-
-
-  try {
-
-    const usernameRef =
-      doc(
-        db,
-        "usernames",
-        username
-      );
-
-
-    // --------------------------------------------------------
-    // FINAL AVAILABILITY CHECK
-    // --------------------------------------------------------
-
-    const existing =
-      await getDoc(usernameRef);
-
-
-    if (existing.exists()) {
-
-      const existingData =
-        existing.data();
-
-      // Already belongs to this user.
-      if (
-        existingData.uid !== currentUser.uid
-      ) {
-
-        usernameAvailable = false;
-
-        showStatus(
-          "✕ This username has just been taken.",
-          "taken"
-        );
-
-        return;
-      }
-
-    }
-
-
-    // --------------------------------------------------------
-    // CREATE USERNAME RECORD
-    // --------------------------------------------------------
-
-    await setDoc(
-      usernameRef,
-      {
-        uid: currentUser.uid,
-        username: username,
-        createdAt: serverTimestamp()
-      }
-    );
-
-
-    // --------------------------------------------------------
-    // ALSO SAVE USERNAME TO USER PROFILE
-    // --------------------------------------------------------
-
-    const userRef =
-      doc(
-        db,
-        "users",
-        currentUser.uid
-      );
-
-
-    await setDoc(
-      userRef,
-      {
-        username: username,
-        usernameUpdatedAt: serverTimestamp()
-      },
-      {
-        merge: true
-      }
-    );
-
-
-    // --------------------------------------------------------
-    // SAVE LOCALLY
-    // --------------------------------------------------------
-
-    localStorage.setItem(
-      "iqranix_username",
-      username
-    );
-
-
-    localStorage.setItem(
-      "iqranix_username_created",
-      "true"
-    );
-
-
-    showStatus(
-      "✓ Username secured successfully!",
-      "available"
-    );
-
-
-    buttonText.textContent =
-      "Success ✓";
-
-
-    // --------------------------------------------------------
-    // GO TO APP
-    // --------------------------------------------------------
-
-    setTimeout(
-      () => {
-
-        window.location.href =
-          "index.html";
-
-      },
-      700
-    );
-
-
-  } catch (error) {
-
-    console.error(
-      "CREATE USERNAME ERROR:",
-      error
-    );
-
-
-    showError(
-      getFirebaseErrorMessage(error)
-    );
-
-
-    buttonText.textContent =
-      "Continue";
-
-  } finally {
-
-    checkingUsername = false;
-
-    buttonSpinner.classList.add("hidden");
-
-    updateButton();
-  }
-}
-
-
-// ============================================================
-// CONTINUE BUTTON
-// ============================================================
-
-continueBtn.addEventListener(
-  "click",
-  createUsername
-);
-
-
-// ============================================================
-// SIGN OUT
-// ============================================================
-
-logoutBtn.addEventListener(
-  "click",
-  async () => {
-
+async function checkExistingProfile(user) {
     try {
+        const userRef = doc(db, "users", user.uid);
+        const userSnapshot = await getDoc(userRef);
 
-      await signOut(auth);
+        if (!userSnapshot.exists()) {
+            return false;
+        }
 
-      window.location.href =
-        "login.html";
+        const profile = userSnapshot.data();
+
+        if (
+            typeof profile.username === "string" &&
+            profile.username.trim().length > 0
+        ) {
+            window.location.replace("index.html");
+            return true;
+        }
+
+        return false;
 
     } catch (error) {
+        console.error("Profile check failed:", error);
 
-      console.error(
-        "SIGN OUT ERROR:",
-        error
-      );
+        showMessage(
+            "We couldn't verify your profile. Please refresh and try again.",
+            "error"
+        );
 
-      showError(
-        "Unable to sign out. Please try again."
-      );
+        return false;
     }
-  }
-);
-
-
-// ============================================================
-// FIREBASE ERROR MESSAGE
-// ============================================================
-
-function getFirebaseErrorMessage(error) {
-
-  console.error(error);
-
-  if (!error) {
-    return "Something went wrong. Please try again.";
-  }
-
-  if (
-    error.code ===
-    "permission-denied"
-  ) {
-
-    return "Firestore permission was denied. Please make sure the new Firestore rules are published.";
-  }
-
-  if (
-    error.code ===
-    "unavailable"
-  ) {
-
-    return "Firebase is temporarily unavailable. Check your internet connection and try again.";
-  }
-
-  if (
-    error.code ===
-    "failed-precondition"
-  ) {
-
-    return "Firebase could not complete this request. Please try again.";
-  }
-
-  if (
-    error.code ===
-    "unauthenticated"
-  ) {
-
-    return "Your login session has expired. Please sign in again.";
-  }
-
-  return (
-    error.message ||
-    "Unable to create your username."
-  );
 }
 
 
 // ============================================================
-// AUTH STATE
+// VALIDATE USERNAME
 // ============================================================
 
-onAuthStateChanged(
-  auth,
-  async (user) => {
+function validateUsername(value) {
+    const username = value.trim();
 
-    if (!user) {
-
-      currentUser = null;
-
-      updateButton();
-
-      showError(
-        "You are not signed in. Redirecting to login..."
-      );
-
-      setTimeout(
-        () => {
-
-          window.location.href =
-            "login.html";
-
-        },
-        1200
-      );
-
-      return;
+    if (!username) {
+        return {
+            valid: false,
+            message: "Please choose a username."
+        };
     }
 
+    if (username.length < MIN_USERNAME_LENGTH) {
+        return {
+            valid: false,
+            message: "Username must contain at least 3 characters."
+        };
+    }
+
+    if (username.length > MAX_USERNAME_LENGTH) {
+        return {
+            valid: false,
+            message: "Username cannot exceed 20 characters."
+        };
+    }
+
+    if (!USERNAME_PATTERN.test(username)) {
+        return {
+            valid: false,
+            message: "Use only letters, numbers and underscores. No spaces."
+        };
+    }
+
+    return {
+        valid: true,
+        message: ""
+    };
+}
+
+
+// ============================================================
+// CHECK USERNAME AVAILABILITY
+// ============================================================
+
+async function checkUsernameAvailability(username, requestId) {
+    const usernameLower = username.toLowerCase();
+
+    checkingUsername = true;
+    usernameAvailable = false;
+
+    setUsernameFeedback("Checking username availability...", "checking");
+    setInputStatus("Checking...", "checking");
+
+    updateButton();
+
+    try {
+        const usernameRef = doc(db, "usernames", usernameLower);
+        const usernameSnapshot = await getDoc(usernameRef);
+
+        // Ignore outdated requests.
+        if (requestId !== checkRequestId) return;
+
+        if (usernameSnapshot.exists()) {
+            const data = usernameSnapshot.data();
+
+            // A username already assigned to this account
+            // can be treated as available to that same user.
+            if (currentUser && data.uid === currentUser.uid) {
+                usernameAvailable = true;
+                checkedUsername = usernameLower;
+
+                setUsernameFeedback(
+                    "This username belongs to your account.",
+                    "success"
+                );
+
+                setInputStatus("Your username", "available");
+            } else {
+                usernameAvailable = false;
+                checkedUsername = "";
+
+                setUsernameFeedback(
+                    "This username is already taken. Try another one.",
+                    "error"
+                );
+
+                setInputStatus("Unavailable", "unavailable");
+            }
+        } else {
+            usernameAvailable = true;
+            checkedUsername = usernameLower;
+
+            setUsernameFeedback(
+                "Great! This username is available.",
+                "success"
+            );
+
+            setInputStatus("Available", "available");
+        }
+
+    } catch (error) {
+        console.error("Username availability error:", error);
+
+        if (requestId !== checkRequestId) return;
+
+        usernameAvailable = false;
+        checkedUsername = "";
+
+        setUsernameFeedback(
+            "Unable to check username. Please try again.",
+            "error"
+        );
+
+        setInputStatus("Check failed", "unavailable");
+
+    } finally {
+        if (requestId === checkRequestId) {
+            checkingUsername = false;
+            updateButton();
+        }
+    }
+}
+
+
+// ============================================================
+// USERNAME INPUT LISTENER
+// ============================================================
+
+if (usernameInput) {
+    usernameInput.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+
+        const username = usernameInput.value.trim();
+
+        // Invalidate any earlier availability request.
+        checkRequestId++;
+
+        usernameAvailable = false;
+        checkedUsername = "";
+        checkingUsername = false;
+
+        const validation = validateUsername(username);
+
+        if (!validation.valid) {
+            setUsernameFeedback(validation.message, "error");
+            setInputStatus("Invalid", "unavailable");
+
+            updateButton();
+            return;
+        }
+
+        setUsernameFeedback("Checking availability...", "checking");
+        setInputStatus("Waiting...", "checking");
+
+        checkingUsername = true;
+        updateButton();
+
+        const requestId = checkRequestId;
+
+        debounceTimer = setTimeout(() => {
+            checkUsernameAvailability(username, requestId);
+        }, 500);
+    });
+}
+
+
+// ============================================================
+// DISPLAY NAME PREVIEW
+// ============================================================
+
+if (displayNameInput) {
+    displayNameInput.addEventListener("input", () => {
+        const name = displayNameInput.value.trim();
+
+        if (profileName) {
+            profileName.textContent =
+                name || currentUser?.displayName || "IQRANIX Member";
+        }
+    });
+}
+
+
+// ============================================================
+// REGISTER USERNAME
+// ============================================================
+
+if (usernameForm) {
+    usernameForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!currentUser || registrationInProgress) {
+            return;
+        }
+
+        const username = usernameInput.value.trim();
+        const usernameLower = username.toLowerCase();
+
+        const validation = validateUsername(username);
+
+        if (!validation.valid) {
+            showMessage(validation.message, "error");
+            return;
+        }
+
+        if (
+            !usernameAvailable ||
+            checkingUsername ||
+            checkedUsername !== usernameLower
+        ) {
+            showMessage(
+                "Please wait until username availability is confirmed.",
+                "error"
+            );
+            return;
+        }
+
+        const displayName =
+            displayNameInput?.value.trim().slice(
+                0,
+                MAX_DISPLAY_NAME_LENGTH
+            ) ||
+            currentUser.displayName ||
+            username;
+
+        registrationInProgress = true;
+        updateButton();
+
+        createButton.textContent = "Creating your account...";
+
+        showMessage("Setting up your IQRANIX profile...", "info");
+
+        try {
+            const userRef = doc(db, "users", currentUser.uid);
+            const usernameRef = doc(db, "usernames", usernameLower);
+
+            await runTransaction(db, async (transaction) => {
+
+                // All transaction reads happen before writes.
+                const usernameSnapshot =
+                    await transaction.get(usernameRef);
+
+                const userSnapshot =
+                    await transaction.get(userRef);
+
+                const existingProfile = userSnapshot.exists()
+                    ? userSnapshot.data()
+                    : {};
+
+                // Prevent another account from claiming this username.
+                if (
+                    usernameSnapshot.exists() &&
+                    usernameSnapshot.data().uid !== currentUser.uid
+                ) {
+                    throw new Error("USERNAME_TAKEN");
+                }
+
+                // Do not overwrite an already completed profile.
+                if (
+                    typeof existingProfile.username === "string" &&
+                    existingProfile.username.trim()
+                ) {
+                    throw new Error("PROFILE_ALREADY_COMPLETED");
+                }
+
+                // Save the unique username reservation.
+                transaction.set(usernameRef, {
+                    uid: currentUser.uid,
+                    username: username,
+                    createdAt: serverTimestamp()
+                });
+
+                // Save the user's profile.
+                transaction.set(userRef, {
+                    uid: currentUser.uid,
+                    username: username,
+                    usernameLower: usernameLower,
+                    displayName: displayName,
+                    email: currentUser.email || "",
+                    photoURL: currentUser.photoURL || "",
+                    createdAt:
+                        existingProfile.createdAt || serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                }, {
+                    merge: true
+                });
+            });
+
+            showMessage(
+                "Your IQRANIX username has been created successfully!",
+                "success"
+            );
+
+            createButton.textContent = "Welcome to IQRANIX!";
+
+            setTimeout(() => {
+                window.location.replace("index.html");
+            }, 1000);
+
+        } catch (error) {
+            console.error("Username registration failed:", error);
+
+            if (error.message === "USERNAME_TAKEN") {
+                usernameAvailable = false;
+                checkedUsername = "";
+
+                setUsernameFeedback(
+                    "Sorry, this username was just taken. Choose another.",
+                    "error"
+                );
+
+                setInputStatus("Unavailable", "unavailable");
+
+                showMessage(
+                    "That username is no longer available.",
+                    "error"
+                );
+
+            } else if (error.message === "PROFILE_ALREADY_COMPLETED") {
+                window.location.replace("index.html");
+                return;
+
+            } else {
+                showMessage(
+                    "We couldn't create your profile. Please try again.",
+                    "error"
+                );
+            }
+
+            registrationInProgress = false;
+            createButton.textContent = "Create My Username";
+
+            updateButton();
+        }
+    });
+}
+
+
+// ============================================================
+// AUTHENTICATION STATE
+// ============================================================
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.replace("login.html");
+        return;
+    }
 
     currentUser = user;
 
-    console.log(
-      "IQRANIX USER:",
-      user.uid
-    );
+    updateProfilePreview(user);
 
+    const profileCompleted = await checkExistingProfile(user);
 
-    // User is authenticated.
-    // The username page can now use Firestore.
+    if (profileCompleted) return;
+
     updateButton();
+});
 
-  }
-);
+
+// ============================================================
+// INITIAL STATE
+// ============================================================
+
+if (createButton) {
+    createButton.disabled = true;
+}
+
+console.log("IQRANIX username registration initialized.");
