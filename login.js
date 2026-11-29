@@ -1,3 +1,4 @@
+
 // ============================================================
 // IQRANIX — LOGIN / AUTHENTICATION
 // Google Redirect + Email/Password
@@ -13,8 +14,7 @@ import {
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
     sendPasswordResetEmail,
-    onAuthStateChanged,
-    browserPopupRedirectResolver
+    onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 
@@ -31,56 +31,121 @@ const message = document.getElementById("message");
 
 
 // ============================================================
-// MESSAGE
+// MESSAGE HANDLER
 // ============================================================
 
 function showMessage(text, type = "error") {
 
-    if (!message) return;
+    if (!message) {
+        console.log(text);
+        return;
+    }
 
     message.textContent = text;
-
     message.className = "message";
 
-    if (type === "success") {
-        message.classList.add("success");
-    } else {
-        message.classList.add("error");
-    }
+    message.classList.add(
+        type === "success" ? "success" : "error"
+    );
 }
 
 
 // ============================================================
-// LOADING
+// LOADING HANDLER
 // ============================================================
 
 function setLoading(isLoading) {
 
-    if (googleButton) {
-        googleButton.disabled = isLoading;
-    }
+    [
+        googleButton,
+        loginButton,
+        signupButton,
+        forgotButton
+    ].forEach(button => {
+        if (button) {
+            button.disabled = isLoading;
+        }
+    });
 
-    if (loginButton) {
-        loginButton.disabled = isLoading;
-    }
-
-    if (signupButton) {
-        signupButton.disabled = isLoading;
-    }
-
-    if (forgotButton) {
-        forgotButton.disabled = isLoading;
-    }
 }
 
 
 // ============================================================
-// REDIRECT TO APP
+// REDIRECT TO IQRANIX
 // ============================================================
 
 function redirectToApp() {
 
     window.location.replace("index.html");
+
+}
+
+
+// ============================================================
+// FIREBASE ERROR HANDLER
+// ============================================================
+
+function getFriendlyError(error) {
+
+    console.error("Firebase Authentication Error:", error);
+
+    switch (error?.code) {
+
+        case "auth/invalid-email":
+            return "Please enter a valid email address.";
+
+        case "auth/user-not-found":
+            return "No IQRANIX account was found with this email.";
+
+        case "auth/wrong-password":
+        case "auth/invalid-credential":
+            return "The email or password is incorrect.";
+
+        case "auth/email-already-in-use":
+            return "An account already exists with this email.";
+
+        case "auth/weak-password":
+            return "Please choose a stronger password.";
+
+        case "auth/unauthorized-domain":
+            return "This website is not authorized in Firebase. Check your Authorized Domains.";
+
+        case "auth/operation-not-allowed":
+            return "This sign-in method is not enabled in Firebase.";
+
+        case "auth/network-request-failed":
+            return "Network connection failed. Check your internet connection.";
+
+        case "auth/too-many-requests":
+            return "Too many attempts. Please wait and try again.";
+
+        case "auth/web-storage-unsupported":
+            return "Your browser is blocking the storage required for sign-in.";
+
+        case "auth/redirect-operation-pending":
+            return "A sign-in operation is already in progress.";
+
+        case "auth/popup-blocked":
+            return "The browser blocked the authentication window.";
+
+        case "auth/popup-closed-by-user":
+            return "Google sign-in was cancelled.";
+
+        case "auth/invalid-api-key":
+            return "The Firebase API key is invalid.";
+
+        case "auth/argument-error":
+            return "Firebase received an invalid authentication argument. Check the Firebase configuration and sign-in setup.";
+
+        case "auth/app-not-authorized":
+            return "This application is not authorized to use the Firebase project.";
+
+        case "auth/invalid-app-credential":
+            return "Firebase could not validate the application credentials.";
+
+        default:
+            return error?.message || "Something went wrong. Please try again.";
+    }
 
 }
 
@@ -95,48 +160,27 @@ async function googleLogin() {
 
         setLoading(true);
 
-        showMessage(
-            "Connecting to Google...",
-            "success"
-        );
+        showMessage("Connecting to Google...", "success");
 
-
-        const provider =
-            new GoogleAuthProvider();
-
+        const provider = new GoogleAuthProvider();
 
         provider.setCustomParameters({
             prompt: "select_account"
         });
 
-
-        /*
-         * IMPORTANT:
-         *
-         * browserPopupRedirectResolver belongs here.
-         *
-         * It must NOT be passed to getRedirectResult().
-         */
-
-        await signInWithRedirect(
-            auth,
-            provider,
-            browserPopupRedirectResolver
-        );
-
+        await signInWithRedirect(auth, provider);
 
     } catch (error) {
 
-        console.error(
-            "IQRANIX Google Sign-In Error:",
+        console.error("Google Sign-In Error:", {
+            code: error.code,
+            message: error.message,
             error
-        );
+        });
 
         setLoading(false);
 
-        showMessage(
-            getFriendlyError(error)
-        );
+        showMessage(getFriendlyError(error));
 
     }
 
@@ -144,83 +188,61 @@ async function googleLogin() {
 
 
 // ============================================================
-// GOOGLE BUTTON
+// GOOGLE BUTTON EVENT
 // ============================================================
 
 if (googleButton) {
 
-    googleButton.addEventListener(
-        "click",
-        googleLogin
-    );
+    googleButton.addEventListener("click", googleLogin);
 
 }
 
 
 // ============================================================
-// PROCESS GOOGLE REDIRECT
+// PROCESS GOOGLE REDIRECT RESULT
 // ============================================================
 
 async function processGoogleRedirect() {
 
     try {
 
-        /*
-         * IMPORTANT:
-         *
-         * No third argument here.
-         */
-
-        const result =
-            await getRedirectResult(auth);
-
+        const result = await getRedirectResult(auth);
 
         if (!result) {
-
-            console.log(
-                "No Google redirect result."
-            );
-
+            console.log("No Google redirect result.");
             return;
         }
-
 
         console.log(
             "Google sign-in successful:",
             result.user
         );
 
-
         showMessage(
-            `Welcome to Iqranix, ${
-                result.user.displayName || "friend"
-            }!`,
+            `Welcome to IQRANIX, ${result.user.displayName || "User"}!`,
             "success"
         );
 
-
         redirectToApp();
-
 
     } catch (error) {
 
-        console.error(
-            "IQRANIX Redirect Result Error:",
+        console.error("Google Redirect Error:", {
+            code: error.code,
+            message: error.message,
             error
-        );
+        });
 
         setLoading(false);
 
-        showMessage(
-            getFriendlyError(error)
-        );
+        showMessage(getFriendlyError(error));
 
     }
 
 }
 
 
-// Run when login page opens
+// Run redirect processing when login page loads
 processGoogleRedirect();
 
 
@@ -230,95 +252,52 @@ processGoogleRedirect();
 
 if (loginForm) {
 
-    loginForm.addEventListener(
-        "submit",
-        async (event) => {
+    loginForm.addEventListener("submit", async (event) => {
 
-            event.preventDefault();
+        event.preventDefault();
 
+        const email = document.getElementById("email")?.value.trim() || "";
+        const password = document.getElementById("password")?.value || "";
 
-            const emailInput =
-                document.getElementById("email");
+        if (!email || !password) {
 
-            const passwordInput =
-                document.getElementById("password");
+            showMessage("Please enter your email and password.");
 
+            return;
+        }
 
-            const email =
-                emailInput
-                    ? emailInput.value.trim()
-                    : "";
+        setLoading(true);
 
+        showMessage("Signing you in...", "success");
 
-            const password =
-                passwordInput
-                    ? passwordInput.value
-                    : "";
+        try {
 
-
-            if (!email || !password) {
-
-                showMessage(
-                    "Please enter your email and password."
-                );
-
-                return;
-            }
-
-
-            setLoading(true);
-
-
-            showMessage(
-                "Signing you in...",
-                "success"
+            const result = await signInWithEmailAndPassword(
+                auth,
+                email,
+                password
             );
 
+            console.log(
+                "Email sign-in successful:",
+                result.user
+            );
 
-            try {
+            showMessage("Signed in successfully!", "success");
 
-                const result =
-                    await signInWithEmailAndPassword(
-                        auth,
-                        email,
-                        password
-                    );
+            redirectToApp();
 
+        } catch (error) {
 
-                console.log(
-                    "Email sign-in successful:",
-                    result.user
-                );
+            console.error("Email Sign-In Error:", error);
 
+            setLoading(false);
 
-                showMessage(
-                    "Signed in successfully!",
-                    "success"
-                );
-
-
-                redirectToApp();
-
-
-            } catch (error) {
-
-                console.error(
-                    "Email Sign-In Error:",
-                    error
-                );
-
-
-                setLoading(false);
-
-
-                showMessage(
-                    getFriendlyError(error)
-                );
-
-            }
+            showMessage(getFriendlyError(error));
 
         }
-    );
+
+    });
 
 }
 
@@ -329,112 +308,64 @@ if (loginForm) {
 
 if (signupButton) {
 
-    signupButton.addEventListener(
-        "click",
-        async () => {
+    signupButton.addEventListener("click", async () => {
 
-            const emailInput =
-                document.getElementById("email");
+        const email = document.getElementById("email")?.value.trim() || "";
+        const password = document.getElementById("password")?.value || "";
 
-            const passwordInput =
-                document.getElementById("password");
+        if (!email) {
 
+            showMessage("Enter your email address first.");
 
-            const email =
-                emailInput
-                    ? emailInput.value.trim()
-                    : "";
+            return;
+        }
 
+        if (!password) {
 
-            const password =
-                passwordInput
-                    ? passwordInput.value
-                    : "";
+            showMessage("Enter a password first.");
 
+            return;
+        }
 
-            if (!email) {
+        if (password.length < 6) {
 
-                showMessage(
-                    "Enter your email address first."
-                );
+            showMessage("Password must be at least 6 characters.");
 
-                return;
-            }
+            return;
+        }
 
+        setLoading(true);
 
-            if (!password) {
+        showMessage("Creating your IQRANIX account...", "success");
 
-                showMessage(
-                    "Enter a password first."
-                );
+        try {
 
-                return;
-            }
-
-
-            if (password.length < 6) {
-
-                showMessage(
-                    "Password must be at least 6 characters."
-                );
-
-                return;
-            }
-
-
-            setLoading(true);
-
-
-            showMessage(
-                "Creating your Iqranix account...",
-                "success"
+            const result = await createUserWithEmailAndPassword(
+                auth,
+                email,
+                password
             );
 
+            console.log(
+                "IQRANIX account created:",
+                result.user
+            );
 
-            try {
+            showMessage("Account created successfully!", "success");
 
-                const result =
-                    await createUserWithEmailAndPassword(
-                        auth,
-                        email,
-                        password
-                    );
+            redirectToApp();
 
+        } catch (error) {
 
-                console.log(
-                    "Iqranix account created:",
-                    result.user
-                );
+            console.error("Account Creation Error:", error);
 
+            setLoading(false);
 
-                showMessage(
-                    "Account created successfully!",
-                    "success"
-                );
-
-
-                redirectToApp();
-
-
-            } catch (error) {
-
-                console.error(
-                    "Account Creation Error:",
-                    error
-                );
-
-
-                setLoading(false);
-
-
-                showMessage(
-                    getFriendlyError(error)
-                );
-
-            }
+            showMessage(getFriendlyError(error));
 
         }
-    );
+
+    });
 
 }
 
@@ -445,85 +376,54 @@ if (signupButton) {
 
 if (forgotButton) {
 
-    forgotButton.addEventListener(
-        "click",
-        async () => {
+    forgotButton.addEventListener("click", async () => {
 
-            const emailInput =
-                document.getElementById("email");
+        const email = document.getElementById("email")?.value.trim() || "";
 
+        if (!email) {
 
-            const email =
-                emailInput
-                    ? emailInput.value.trim()
-                    : "";
+            showMessage("Enter your email address first.");
 
+            return;
+        }
 
-            if (!email) {
+        setLoading(true);
 
-                showMessage(
-                    "Enter your email address first."
-                );
+        showMessage("Sending password reset email...", "success");
 
-                return;
-            }
+        try {
 
+            await sendPasswordResetEmail(auth, email);
 
-            setLoading(true);
-
+            setLoading(false);
 
             showMessage(
-                "Sending password reset email...",
+                "Password reset email sent. Check your inbox.",
                 "success"
             );
 
+        } catch (error) {
 
-            try {
+            console.error("Password Reset Error:", error);
 
-                await sendPasswordResetEmail(
-                    auth,
-                    email
-                );
+            setLoading(false);
 
-
-                setLoading(false);
-
-
-                showMessage(
-                    "Password reset email sent. Check your inbox.",
-                    "success"
-                );
-
-
-            } catch (error) {
-
-                console.error(
-                    "Password Reset Error:",
-                    error
-                );
-
-
-                setLoading(false);
-
-
-                showMessage(
-                    getFriendlyError(error)
-                );
-
-            }
+            showMessage(getFriendlyError(error));
 
         }
-    );
+
+    });
 
 }
 
 
 // ============================================================
-// AUTH STATE
+// AUTHENTICATION STATE MONITOR
 // ============================================================
 
 onAuthStateChanged(
     auth,
+
     (user) => {
 
         if (user) {
@@ -541,108 +441,21 @@ onAuthStateChanged(
 
         }
 
+    },
+
+    (error) => {
+
+        console.error(
+            "Authentication State Error:",
+            error
+        );
+
+        showMessage(getFriendlyError(error));
+
     }
 );
 
 
 // ============================================================
-// FRIENDLY FIREBASE ERRORS
+// END OF IQRANIX LOGIN SYSTEM
 // ============================================================
-
-function getFriendlyError(error) {
-
-    console.error(
-        "Firebase error:",
-        error
-    );
-
-
-    switch (error?.code) {
-
-        case "auth/invalid-email":
-
-            return "Please enter a valid email address.";
-
-
-        case "auth/user-not-found":
-
-            return "No Iqranix account was found with this email.";
-
-
-        case "auth/wrong-password":
-
-        case "auth/invalid-credential":
-
-            return "The email or password is incorrect.";
-
-
-        case "auth/email-already-in-use":
-
-            return "An account already exists with this email.";
-
-
-        case "auth/weak-password":
-
-            return "Please choose a stronger password.";
-
-
-        case "auth/unauthorized-domain":
-
-            return "This website is not authorized in Firebase Authentication.";
-
-
-        case "auth/operation-not-allowed":
-
-            return "This sign-in method is not enabled in Firebase.";
-
-
-        case "auth/network-request-failed":
-
-            return "Network connection failed. Please check your internet connection.";
-
-
-        case "auth/too-many-requests":
-
-            return "Too many attempts. Please wait and try again later.";
-
-
-        case "auth/web-storage-unsupported":
-
-            return "Your browser is blocking the storage required for sign-in.";
-
-
-        case "auth/redirect-operation-pending":
-
-            return "A Google sign-in is already in progress. Please wait.";
-
-
-        case "auth/popup-blocked":
-
-            return "The browser blocked the authentication window.";
-
-
-        case "auth/popup-closed-by-user":
-
-            return "Google sign-in was cancelled.";
-
-
-        case "auth/invalid-api-key":
-
-            return "The Firebase API key is invalid.";
-
-
-        case "auth/argument-error":
-
-            return "Firebase authentication received an invalid configuration or argument.";
-
-
-        default:
-
-            return (
-                error?.message ||
-                "Something went wrong. Please try again."
-            );
-
-    }
-
-}
