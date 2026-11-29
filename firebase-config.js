@@ -22,7 +22,7 @@ import {
 /* FIREBASE PROJECT */
 
 const firebaseConfig = {
-    apiKey: "YOUR_EXACT_FIREBASE_API_KEY",
+    apiKey: "AIzaSyACoqjK_khqp0yUxbmOG5rRezVJ8qdQZas",
     authDomain: "iqranix.firebaseapp.com",
     projectId: "iqranix",
     storageBucket: "iqranix.firebasestorage.app",
