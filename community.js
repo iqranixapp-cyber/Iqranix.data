@@ -1,13 +1,8 @@
-// ============================================================
-// IQRANIX COMMUNITY
-// Firebase Authentication + Firestore
-// Firebase JS SDK 12.17.1
-// ============================================================
 
-
-// ============================================================
-// 1. FIREBASE IMPORTS
-// ============================================================
+/* =========================================================
+   IQRANIX COMMUNITY
+   Firebase Authentication + Firestore
+   ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
 
@@ -17,1315 +12,764 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 import {
-    collection,
     doc,
     getDoc,
+    setDoc,
+    updateDoc,
+    addDoc,
+    collection,
+    getDocs,
     query,
+    where,
     orderBy,
     limit,
-    onSnapshot
+    startAfter,
+    serverTimestamp,
+    arrayUnion,
+    arrayRemove,
+    increment
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
-// ============================================================
-// 2. CONFIGURATION
-// ============================================================
+/* =========================================================
+   ELEMENTS
+   ========================================================= */
 
-const DEFAULT_AVATAR = "assets/default-avatar.png";
+const $ = id => document.getElementById(id);
 
-const COLLECTIONS = {
-    users: "users",
-    posts: "posts",
-    stories: "stories",
-    groups: "groups"
-};
-
-const PAGES = {
-    login: "login.html",
-    username: "create-username.html",
-    profile: "profile.html",
-    groups: "groups.html",
-    messages: "messages.html",
-    reels: "reels.html",
-    leaderboard: "leaderboard.html",
-    saved: "saved-posts.html",
-    notifications: "notifications.html",
-    settings: "settings.html",
-    help: "help.html",
-    createPost: "post-create.html",
-    createStory: "story-create.html",
-    createReel: "create-reel.html"
-};
-
-
-// ============================================================
-// 3. DOM ELEMENTS
-// ============================================================
-
-const app = document.getElementById("communityApp");
-
-const loader = document.getElementById("communityAccessLoader");
-
-const loaderMessage = document.getElementById("loaderMessage");
-
-const welcomeUsername = document.getElementById("welcomeUsername");
-
-const profileAvatar = document.getElementById("profileAvatar");
-
-const quickPostAvatar = document.getElementById("quickPostAvatar");
-
-const menuAvatar = document.getElementById("menuAvatar");
-
-const menuUsername = document.getElementById("menuUsername");
-
-const menuHandle = document.getElementById("menuHandle");
-
-const storiesContainer = document.getElementById("storiesContainer");
-
-const communityGroups = document.getElementById("communityGroups");
-
-const communityFeed = document.getElementById("communityFeed");
-
-const communityToast = document.getElementById("communityToast");
-
-const toastIcon = document.getElementById("toastIcon");
-
-const toastMessage = document.getElementById("toastMessage");
-
-
-// ============================================================
-// 4. APPLICATION STATE
-// ============================================================
+const loader = $("communityAccessLoader");
+const app = $("communityApp");
 
 let currentUser = null;
-
 let currentProfile = null;
+let currentFilter = "all";
+let currentPage = "home";
+let currentCreateType = "post";
 
-let communityInitialised = false;
+let postsCache = [];
+let groupsCache = [];
+let storiesCache = [];
+let lastPostDocument = null;
+let hasMorePosts = true;
+let loadingPosts = false;
 
-let authenticationCheckRunning = false;
-
-let feedPosts = [];
-
-let feedGroups = [];
-
-let feedStories = [];
-
-let activeFeedTab = "all";
-
-let activeFilter = "all";
-
-let toastTimeout = null;
-
-let unsubscribePosts = null;
-
-let unsubscribeGroups = null;
-
-let unsubscribeStories = null;
+const DEFAULT_AVATAR =
+    "https://placehold.co/100x100/102a35/ffffff?text=I";
 
 
-// ============================================================
-// 5. GENERAL HELPERS
-// ============================================================
+/* =========================================================
+   HELPERS
+   ========================================================= */
 
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => {
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
+function showToast(message) {
+    const toast = $("communityToast");
 
-        return entities[character];
-    });
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
 }
 
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
 
-function safeImageURL(value) {
-    if (typeof value !== "string" || !value.trim()) {
+function safeImage(url) {
+    if (typeof url !== "string") return DEFAULT_AVATAR;
+
+    try {
+        const parsed = new URL(url);
+        if (!["https:", "http:"].includes(parsed.protocol)) {
+            return DEFAULT_AVATAR;
+        }
+        return parsed.href;
+    } catch {
         return DEFAULT_AVATAR;
     }
-
-    const url = value.trim();
-
-    if (
-        url.startsWith("https://") ||
-        url.startsWith("http://") ||
-        url.startsWith("data:image/")
-    ) {
-        return url;
-    }
-
-    return DEFAULT_AVATAR;
 }
 
+function timestampToDate(timestamp) {
+    if (!timestamp) return null;
 
-function getDateValue(value) {
-    if (!value) return 0;
-
-    if (typeof value.toMillis === "function") {
-        return value.toMillis();
+    if (typeof timestamp.toDate === "function") {
+        return timestamp.toDate();
     }
 
-    if (typeof value.toDate === "function") {
-        return value.toDate().getTime();
-    }
+    if (timestamp instanceof Date) return timestamp;
 
-    if (value instanceof Date) {
-        return value.getTime();
-    }
-
-    const parsed = new Date(value).getTime();
-
-    return Number.isNaN(parsed) ? 0 : parsed;
+    return null;
 }
 
+function timeAgo(timestamp) {
+    const date = timestampToDate(timestamp);
 
-function formatPostDate(value) {
-    const timestamp = getDateValue(value);
+    if (!date) return "Just now";
 
-    if (!timestamp) return "Recently";
+    const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
 
-    const date = new Date(timestamp);
-
-    const now = Date.now();
-
-    const difference = now - timestamp;
-
-    const minute = 60 * 1000;
-    const hour = 60 * minute;
-    const day = 24 * hour;
-
-    if (difference < minute) return "Just now";
-
-    if (difference < hour) {
-        return Math.floor(difference / minute) + "m ago";
-    }
-
-    if (difference < day) {
-        return Math.floor(difference / hour) + "h ago";
-    }
-
-    if (difference < 7 * day) {
-        return Math.floor(difference / day) + "d ago";
-    }
+    if (seconds < 60) return "Just now";
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+    if (seconds < 604800) return `${Math.floor(seconds / 86400)}d ago`;
 
     return date.toLocaleDateString();
 }
 
+function setButtonLoading(button, loading, text = "Please wait...") {
+    if (!button) return;
 
-function redirectTo(page) {
-    window.location.replace(page);
-}
-
-
-function setAvatar(element, image) {
-    if (!element) return;
-
-    element.src = safeImageURL(image);
-
-    element.onerror = () => {
-        element.onerror = null;
-        element.src = DEFAULT_AVATAR;
-    };
-}
-
-
-function showToast(message, type = "info") {
-    if (!communityToast) return;
-
-    clearTimeout(toastTimeout);
-
-    const icons = {
-        success: "fa-circle-check",
-        error: "fa-circle-exclamation",
-        info: "fa-circle-info",
-        warning: "fa-triangle-exclamation"
-    };
-
-    const icon = icons[type] || icons.info;
-
-    if (toastIcon) {
-        toastIcon.innerHTML = `<i class="fa-solid ${icon}"></i>`;
-    }
-
-    if (toastMessage) {
-        toastMessage.textContent = message;
-    }
-
-    communityToast.classList.remove("hidden");
-
-    toastTimeout = setTimeout(() => {
-        communityToast.classList.add("hidden");
-    }, 3500);
-}
-
-
-// ============================================================
-// 6. LOADER MANAGEMENT
-// ============================================================
-
-function showLoader(message = "Securing Community...") {
-    if (loader) {
-        loader.style.display = "flex";
-        loader.style.opacity = "1";
-        loader.style.visibility = "visible";
-    }
-
-    if (loaderMessage) {
-        loaderMessage.textContent = message;
-    }
-
-    if (app) {
-        app.setAttribute("aria-hidden", "true");
-    }
-
-    document.body.classList.add("community-locked");
-
-    document.documentElement.classList.add("community-lock");
-}
-
-
-function hideLoader() {
-    if (!loader) return;
-
-    loader.style.opacity = "0";
-    loader.style.visibility = "hidden";
-
-    setTimeout(() => {
-        loader.style.display = "none";
-    }, 350);
-}
-
-
-function showAccessError(message) {
-    showLoader(message);
-
-    if (!loader) return;
-
-    const content = loader.querySelector(".loader-content");
-
-    if (!content) return;
-
-    let errorButton = document.getElementById("communityRetryButton");
-
-    if (!errorButton) {
-        errorButton = document.createElement("button");
-
-        errorButton.id = "communityRetryButton";
-
-        errorButton.type = "button";
-
-        errorButton.textContent = "Try again";
-
-        errorButton.style.cssText = `
-            display: block;
-            margin: 25px auto 0;
-            padding: 12px 28px;
-            border: none;
-            border-radius: 12px;
-            background: #13b981;
-            color: #07131f;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-        `;
-
-        errorButton.addEventListener("click", () => {
-            window.location.reload();
-        });
-
-        content.appendChild(errorButton);
+    if (loading) {
+        button.dataset.originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = text;
+    } else {
+        button.disabled = false;
+        button.textContent = button.dataset.originalText || "Submit";
     }
 }
 
+function getUserName(profile) {
+    return profile?.displayName ||
+        profile?.name ||
+        "IQRANIX Member";
+}
 
-// ============================================================
-// 7. AUTHENTICATION AND USERNAME VERIFICATION
-// ============================================================
+function getUserAvatar(profile) {
+    return safeImage(profile?.photoURL || profile?.avatar || DEFAULT_AVATAR);
+}
 
-async function verifyCommunityIdentity(user) {
 
-    showLoader("Verifying your IQRANIX account...");
+/* =========================================================
+   AUTHENTICATION
+   ========================================================= */
+
+onAuthStateChanged(auth, async user => {
+
+    if (!user) {
+        window.location.replace("index.html");
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+        await loadUserProfile();
+
+        loader.hidden = true;
+        app.hidden = false;
+
+        if (!currentProfile.username) {
+            openUsernameSetup();
+            return;
+        }
+
+        initializeCommunity();
+
+    } catch (error) {
+        console.error("Community authentication error:", error);
+
+        loader.hidden = true;
+        app.hidden = false;
+
+        showToast("Unable to load your profile. Please refresh.");
+    }
+});
+
+
+/* =========================================================
+   LOAD USER PROFILE
+   ========================================================= */
+
+async function loadUserProfile() {
+
+    const userRef = doc(db, "users", currentUser.uid);
+    const snapshot = await getDoc(userRef);
+
+    if (snapshot.exists()) {
+
+        currentProfile = {
+            uid: currentUser.uid,
+            ...snapshot.data()
+        };
+
+    } else {
+
+        // Create a basic account record.
+        // A username will be requested before entering the community.
+
+        currentProfile = {
+            uid: currentUser.uid,
+            displayName: currentUser.displayName || "IQRANIX Member",
+            photoURL: currentUser.photoURL || DEFAULT_AVATAR,
+            email: currentUser.email || "",
+            username: "",
+            bio: "",
+            followers: [],
+            following: [],
+            points: 0,
+            createdAt: serverTimestamp()
+        };
+
+        await setDoc(userRef, currentProfile);
+    }
+
+    currentProfile.uid = currentUser.uid;
+}
+
+
+/* =========================================================
+   USERNAME ONBOARDING
+   ========================================================= */
+
+function openUsernameSetup() {
+
+    $("usernameModal").hidden = false;
+
+    const suggested = (currentUser.displayName || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, "")
+        .slice(0, 20);
+
+    $("newUsername").value = suggested.length >= 3
+        ? suggested
+        : "";
+}
+
+$("usernameForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const input = $("newUsername");
+    const errorElement = $("usernameError");
+    const button = $("saveUsernameBtn");
+
+    const username = input.value.trim().toLowerCase();
+
+    errorElement.textContent = "";
+
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+        errorElement.textContent =
+            "Use 3–20 letters, numbers or underscores.";
+        return;
+    }
+
+    setButtonLoading(button, true, "Checking username...");
 
     try {
 
-        const userReference = doc(
-            db,
-            COLLECTIONS.users,
-            user.uid
+        const usernameRef = doc(db, "usernames", username);
+        const usernameSnapshot = await getDoc(usernameRef);
+
+        if (usernameSnapshot.exists()) {
+            errorElement.textContent = "This username is already taken.";
+            return;
+        }
+
+        // Reserve the username and update the user profile atomically.
+
+        const userRef = doc(db, "users", currentUser.uid);
+
+        const { runTransaction } = await import(
+            "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js"
         );
 
-        const userSnapshot = await getDoc(userReference);
+        await runTransaction(db, async transaction => {
 
-        // ----------------------------------------------------
-        // NEW USER: PROFILE DOCUMENT DOES NOT EXIST
-        // ----------------------------------------------------
+            const existingUsername = await transaction.get(usernameRef);
 
-        if (!userSnapshot.exists()) {
+            if (existingUsername.exists()) {
+                throw new Error("USERNAME_TAKEN");
+            }
 
-            redirectTo(PAGES.username);
+            const existingUser = await transaction.get(userRef);
 
-            return false;
-        }
+            if (existingUser.exists() && existingUser.data().username) {
+                throw new Error("USERNAME_ALREADY_SET");
+            }
 
-        const profile = userSnapshot.data();
+            transaction.set(usernameRef, {
+                uid: currentUser.uid,
+                username,
+                createdAt: serverTimestamp()
+            });
 
-        const username = (
-            typeof profile.username === "string"
-                ? profile.username.trim()
-                : ""
-        );
+            transaction.set(userRef, {
+                uid: currentUser.uid,
+                displayName: currentUser.displayName || "IQRANIX Member",
+                photoURL: currentUser.photoURL || DEFAULT_AVATAR,
+                email: currentUser.email || "",
+                username,
+                usernameLower: username,
+                bio: "",
+                followers: [],
+                following: [],
+                points: 0,
+                createdAt: serverTimestamp()
+            }, { merge: true });
 
-        // ----------------------------------------------------
-        // USER HAS NO IQRANIX USERNAME
-        // ----------------------------------------------------
+        });
 
-        if (!username) {
+        await loadUserProfile();
 
-            redirectTo(PAGES.username);
+        $("usernameModal").hidden = true;
 
-            return false;
-        }
+        showToast("Welcome to IQRANIX Community!");
 
-        // ----------------------------------------------------
-        // COMMUNITY ACCESS CHECK
-        // ----------------------------------------------------
-
-        if (profile.communityAccess === false) {
-
-            redirectTo(PAGES.username);
-
-            return false;
-        }
-
-        // ----------------------------------------------------
-        // USER IS VERIFIED
-        // ----------------------------------------------------
-
-        currentUser = user;
-
-        currentProfile = profile;
-
-        communityInitialised = true;
-
-        unlockCommunity();
-
-        initialiseCommunity();
-
-        return true;
+        initializeCommunity();
 
     } catch (error) {
 
-        console.error(
-            "IQRANIX identity verification failed:",
-            error
-        );
+        console.error(error);
 
-        showAccessError(
-            "Unable to verify your account. Check your connection and try again."
-        );
+        if (error.message === "USERNAME_TAKEN") {
+            errorElement.textContent = "This username is already taken.";
+        } else if (error.message === "USERNAME_ALREADY_SET") {
+            await loadUserProfile();
+            $("usernameModal").hidden = true;
+            initializeCommunity();
+        } else {
+            errorElement.textContent =
+                "Something went wrong. Please try again.";
+        }
 
-        return false;
+    } finally {
+        setButtonLoading(button, false);
     }
-}
+});
 
 
-// ============================================================
-// 8. UNLOCK COMMUNITY
-// ============================================================
+/* =========================================================
+   INITIALIZE COMMUNITY
+   ========================================================= */
 
-function unlockCommunity() {
+let communityInitialized = false;
 
-    if (!app) {
-        console.error("Community application element not found.");
+function initializeCommunity() {
+
+    if (!currentProfile?.username) {
+        openUsernameSetup();
         return;
     }
 
-    document.body.classList.remove("community-locked");
+    if (communityInitialized) return;
 
-    document.documentElement.classList.remove("community-lock");
-
-    app.setAttribute("aria-hidden", "false");
-
-    hideLoader();
-}
-
-
-// ============================================================
-// 9. UPDATE USER INTERFACE
-// ============================================================
-
-function updateUserInterface() {
-
-    if (!currentUser) return;
-
-    const profile = currentProfile || {};
-
-    const username =
-        profile.username ||
-        "Member";
-
-    const displayName =
-        profile.displayName ||
-        profile.name ||
-        username;
-
-    const avatar =
-        profile.photoURL ||
-        profile.avatar ||
-        currentUser.photoURL ||
-        DEFAULT_AVATAR;
-
-    if (welcomeUsername) {
-        welcomeUsername.textContent = displayName;
-    }
-
-    if (menuUsername) {
-        menuUsername.textContent = displayName;
-    }
-
-    if (menuHandle) {
-        menuHandle.textContent = "@" + username;
-    }
-
-    setAvatar(profileAvatar, avatar);
-
-    setAvatar(quickPostAvatar, avatar);
-
-    setAvatar(menuAvatar, avatar);
-}
-
-
-// ============================================================
-// 10. INITIALISE COMMUNITY
-// ============================================================
-
-function initialiseCommunity() {
-
-    if (communityInitialised === false) {
-        return;
-    }
+    communityInitialized = true;
 
     updateUserInterface();
 
-    setupNavigation();
+    loadPosts(true);
+    loadStories();
+    loadGroups();
+    loadLeaderboard();
+    loadProfilePosts();
 
-    setupCreateSheet();
-
-    setupSearch();
-
-    setupFeedTabs();
-
-    setupFilters();
-
-    setupCommunityMenu();
-
-    setupLogout();
-
-    setupKeyboardControls();
-
-    loadCommunityGroups();
-
-    loadCommunityStories();
-
-    loadCommunityPosts();
-
-    console.log("IQRANIX Community initialised successfully.");
 }
 
 
-// ============================================================
-// 11. NAVIGATION
-// ============================================================
+/* =========================================================
+   UPDATE USER INTERFACE
+   ========================================================= */
 
-function navigateTo(page) {
-    if (!page) return;
+function updateUserInterface() {
 
-    window.location.href = page;
+    const avatar = getUserAvatar(currentProfile);
+    const name = getUserName(currentProfile);
+    const username = currentProfile.username;
+
+    $("headerAvatar").src = avatar;
+    $("composerAvatar").src = avatar;
+    $("menuAvatar").src = avatar;
+
+    $("menuName").textContent = name;
+    $("menuUsername").textContent = "@" + username;
+
+    $("profileAvatar").src = avatar;
+    $("profileDisplayName").textContent = name;
+    $("profileHandle").textContent = "@" + username;
+    $("profileBio").textContent =
+        currentProfile.bio || "Welcome to IQRANIX Community.";
+
+    $("profileFollowersCount").textContent =
+        currentProfile.followers?.length || 0;
+
+    $("profileFollowingCount").textContent =
+        currentProfile.following?.length || 0;
 }
 
 
-function setupNavigation() {
+/* =========================================================
+   CREATE CONTENT MODAL
+   ========================================================= */
 
-    const navigation = {
+function openCreateModal(type = "post") {
 
-        profileMiniBtn: PAGES.profile,
+    currentCreateType = type;
 
-        bottomProfileBtn: PAGES.profile,
+    $("createModal").hidden = false;
 
-        menuProfileBtn: PAGES.profile,
+    $("postFields").hidden = type !== "post";
+    $("storyFields").hidden = type !== "story";
+    $("groupFields").hidden = type !== "group";
 
-        groupsBtn: PAGES.groups,
-
-        viewGroupsBtn: PAGES.groups,
-
-        menuGroups: PAGES.groups,
-
-        bottomGroups: PAGES.groups,
-
-        leaderboardBtn: PAGES.leaderboard,
-
-        menuLeaderboard: PAGES.leaderboard,
-
-        reelsBtn: PAGES.reels,
-
-        menuReels: PAGES.reels,
-
-        bottomMessages: PAGES.messages,
-
-        menuMessages: PAGES.messages,
-
-        savedPostsMenu: PAGES.saved,
-
-        notificationBtn: PAGES.notifications,
-
-        notificationsMenu: PAGES.notifications,
-
-        menuSettings: PAGES.settings,
-
-        menuHelp: PAGES.help
+    const titles = {
+        post: "Create post",
+        story: "Create story",
+        group: "Create group"
     };
 
-    Object.entries(navigation).forEach(([id, page]) => {
+    const buttons = {
+        post: "Publish post",
+        story: "Share story",
+        group: "Create group"
+    };
 
-        const element = document.getElementById(id);
+    $("modalTitle").textContent = titles[type];
+    $("submitCreate").textContent = buttons[type];
+}
 
-        if (!element) return;
+function closeCreateModal() {
+    $("createModal").hidden = true;
+    $("createForm").reset();
+}
 
-        element.addEventListener("click", () => {
-            navigateTo(page);
-        });
+$("closeCreateModal").addEventListener("click", closeCreateModal);
+
+$("openComposer").addEventListener("click", () => {
+    openCreateModal("post");
+});
+
+document.querySelectorAll("[data-action]").forEach(button => {
+    button.addEventListener("click", () => {
+        openCreateModal(button.dataset.action);
     });
+});
 
-    const homeButton = document.getElementById("bottomHome");
 
-    if (homeButton) {
-        homeButton.addEventListener("click", () => {
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-        });
-    }
+/* =========================================================
+   CREATE POST / STORY / GROUP
+   ========================================================= */
 
-    const storiesButton = document.getElementById("watchStories");
+$("createForm").addEventListener("submit", async event => {
 
-    if (storiesButton) {
-        storiesButton.addEventListener("click", () => {
-            navigateTo("stories.html");
-        });
-    }
+    event.preventDefault();
 
-    const quickPostButton = document.getElementById("quickPostButton");
+    const button = $("submitCreate");
 
-    const quickPostImage = document.getElementById("quickPostImage");
+    setButtonLoading(button, true, "Publishing...");
 
-    if (quickPostButton) {
-        quickPostButton.addEventListener("click", openCreateSheet);
-    }
+    try {
 
-    if (quickPostImage) {
-        quickPostImage.addEventListener("click", openCreateSheet);
-    }
-}
-
-
-// ============================================================
-// 12. CREATE ACTION SHEET
-// ============================================================
-
-function setupCreateSheet() {
-
-    const overlay = document.getElementById("actionOverlay");
-
-    const openButton = document.getElementById("bottomCreate");
-
-    const closeButton = document.getElementById("closeActions");
-
-    const postButton = document.getElementById("addPostOption");
-
-    const storyButton = document.getElementById("addStoryOption");
-
-    const reelButton = document.getElementById("createReelOption");
-
-    if (openButton) {
-        openButton.addEventListener("click", openCreateSheet);
-    }
-
-    if (closeButton) {
-        closeButton.addEventListener("click", closeCreateSheet);
-    }
-
-    if (overlay) {
-        overlay.addEventListener("click", event => {
-
-            if (event.target === overlay) {
-                closeCreateSheet();
-            }
-        });
-    }
-
-    if (postButton) {
-        postButton.addEventListener("click", () => {
-            navigateTo(PAGES.createPost);
-        });
-    }
-
-    if (storyButton) {
-        storyButton.addEventListener("click", () => {
-            navigateTo(PAGES.createStory);
-        });
-    }
-
-    if (reelButton) {
-        reelButton.addEventListener("click", () => {
-            navigateTo(PAGES.createReel);
-        });
-    }
-}
-
-
-function openCreateSheet() {
-
-    const overlay = document.getElementById("actionOverlay");
-
-    if (!overlay) return;
-
-    overlay.classList.remove("hidden");
-
-    document.body.style.overflow = "hidden";
-}
-
-
-function closeCreateSheet() {
-
-    const overlay = document.getElementById("actionOverlay");
-
-    if (!overlay) return;
-
-    overlay.classList.add("hidden");
-
-    document.body.style.overflow = "";
-}
-
-
-// ============================================================
-// 13. COMMUNITY MENU
-// ============================================================
-
-function setupCommunityMenu() {
-
-    const menu = document.getElementById("communityMenuOverlay");
-
-    const openButton = document.getElementById("menuBtn");
-
-    const closeButton = document.getElementById("communityMenuClose");
-
-    if (openButton) {
-        openButton.addEventListener("click", () => {
-            openCommunityMenu();
-        });
-    }
-
-    if (closeButton) {
-        closeButton.addEventListener("click", closeCommunityMenu);
-    }
-
-    if (menu) {
-        menu.addEventListener("click", event => {
-
-            if (event.target === menu) {
-                closeCommunityMenu();
-            }
-        });
-    }
-}
-
-
-function openCommunityMenu() {
-
-    const menu = document.getElementById("communityMenuOverlay");
-
-    if (!menu) return;
-
-    menu.classList.remove("hidden");
-
-    document.body.style.overflow = "hidden";
-}
-
-
-function closeCommunityMenu() {
-
-    const menu = document.getElementById("communityMenuOverlay");
-
-    if (!menu) return;
-
-    menu.classList.add("hidden");
-
-    document.body.style.overflow = "";
-}
-
-
-// ============================================================
-// 14. LOGOUT
-// ============================================================
-
-function setupLogout() {
-
-    const logoutButton = document.getElementById("logoutBtn");
-
-    if (!logoutButton) return;
-
-    logoutButton.addEventListener("click", async () => {
-
-        try {
-
-            logoutButton.disabled = true;
-
-            logoutButton.textContent = "Signing out...";
-
-            await signOut(auth);
-
-            redirectTo(PAGES.login);
-
-        } catch (error) {
-
-            console.error("Logout failed:", error);
-
-            showToast(
-                "Unable to sign out. Please try again.",
-                "error"
-            );
-
-            logoutButton.disabled = false;
-
-            logoutButton.innerHTML = `
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                Sign out
-            `;
+        if (currentCreateType === "post") {
+            await createPost();
         }
-    });
-}
 
-
-// ============================================================
-// 15. SEARCH
-// ============================================================
-
-function setupSearch() {
-
-    const openButton = document.getElementById("communitySearchBtn");
-
-    const searchPanel = document.getElementById("communitySearch");
-
-    const closeButton = document.getElementById("closeSearchBtn");
-
-    const searchInput = document.getElementById("communitySearchInput");
-
-    if (!searchPanel) return;
-
-    if (openButton) {
-
-        openButton.addEventListener("click", () => {
-
-            searchPanel.classList.remove("hidden");
-
-            setTimeout(() => {
-                searchInput?.focus();
-            }, 100);
-        });
-    }
-
-    if (closeButton) {
-
-        closeButton.addEventListener("click", () => {
-
-            searchPanel.classList.add("hidden");
-
-            if (searchInput) {
-                searchInput.value = "";
-            }
-
-            filterPostsBySearch("");
-        });
-    }
-
-    if (searchInput) {
-
-        searchInput.addEventListener("input", event => {
-
-            filterPostsBySearch(event.target.value);
-        });
-    }
-}
-
-
-function filterPostsBySearch(searchValue) {
-
-    const search = searchValue.trim().toLowerCase();
-
-    const cards = document.querySelectorAll(".post-card");
-
-    cards.forEach(card => {
-
-        const text = card.textContent.toLowerCase();
-
-        card.style.display = text.includes(search) ? "" : "none";
-    });
-}
-
-
-// ============================================================
-// 16. FEED TABS
-// ============================================================
-
-function setupFeedTabs() {
-
-    const tabs = document.querySelectorAll(".feed-tab");
-
-    tabs.forEach(tab => {
-
-        tab.addEventListener("click", () => {
-
-            tabs.forEach(item => {
-                item.classList.remove("active");
-            });
-
-            tab.classList.add("active");
-
-            activeFeedTab = tab.dataset.tab || "all";
-
-            if (activeFeedTab === "following") {
-
-                showToast(
-                    "Following feed is coming soon.",
-                    "info"
-                );
-
-                return;
-            }
-
-            if (activeFeedTab === "groups") {
-
-                showToast(
-                    "Group feed is coming soon.",
-                    "info"
-                );
-
-                return;
-            }
-
-            renderPosts();
-        });
-    });
-}
-
-
-// ============================================================
-// 17. FEED FILTERS
-// ============================================================
-
-function setupFilters() {
-
-    const filterButton = document.getElementById("filterBtn");
-
-    const filterPanel = document.getElementById("communityFilterPanel");
-
-    const filterOptions = document.querySelectorAll(".filter-option");
-
-    if (filterButton && filterPanel) {
-
-        filterButton.addEventListener("click", () => {
-
-            filterPanel.classList.toggle("hidden");
-        });
-    }
-
-    filterOptions.forEach(option => {
-
-        option.addEventListener("click", () => {
-
-            filterOptions.forEach(item => {
-                item.classList.remove("active");
-            });
-
-            option.classList.add("active");
-
-            activeFilter = option.dataset.filter || "all";
-
-            renderPosts();
-        });
-    });
-}
-
-
-// ============================================================
-// 18. LOAD COMMUNITY GROUPS
-// ============================================================
-
-function loadCommunityGroups() {
-
-    if (unsubscribeGroups) {
-        unsubscribeGroups();
-    }
-
-    const groupsQuery = query(
-        collection(db, COLLECTIONS.groups),
-        orderBy("createdAt", "desc"),
-        limit(6)
-    );
-
-    unsubscribeGroups = onSnapshot(
-        groupsQuery,
-
-        snapshot => {
-
-            feedGroups = snapshot.docs.map(document => ({
-                id: document.id,
-                ...document.data()
-            }));
-
-            renderGroups();
-
-            updateCounter(
-                "communityGroupsCount",
-                snapshot.size
-            );
-        },
-
-        error => {
-
-            console.error("Groups loading failed:", error);
-
-            if (communityGroups) {
-                communityGroups.innerHTML = `
-                    <div class="groups-loading">
-                        Unable to load groups. Please refresh.
-                    </div>
-                `;
-            }
+        if (currentCreateType === "story") {
+            await createStory();
         }
-    );
+
+        if (currentCreateType === "group") {
+            await createGroup();
+        }
+
+        closeCreateModal();
+
+        showToast("Successfully published!");
+
+    } catch (error) {
+
+        console.error("Create content error:", error);
+        showToast("Unable to publish. Please try again.");
+
+    } finally {
+
+        setButtonLoading(button, false);
+    }
+});
+
+
+/* =========================================================
+   CREATE POST
+   ========================================================= */
+
+async function createPost() {
+
+    const content = $("postContent").value.trim();
+    const image = $("postImage").value.trim();
+
+    if (!content && !image) {
+        throw new Error("Write something or add an image.");
+    }
+
+    if (image && safeImage(image) === DEFAULT_AVATAR) {
+        throw new Error("Please enter a valid image URL.");
+    }
+
+    await addDoc(collection(db, "posts"), {
+
+        uid: currentUser.uid,
+        username: currentProfile.username,
+        displayName: getUserName(currentProfile),
+        avatar: getUserAvatar(currentProfile),
+
+        content,
+        image: image || "",
+
+        likes: [],
+        commentsCount: 0,
+        shares: 0,
+
+        createdAt: serverTimestamp()
+
+    });
+
+    await updateDoc(doc(db, "users", currentUser.uid), {
+        points: increment(5)
+    });
+
+    currentProfile.points = (currentProfile.points || 0) + 5;
+
+    postsCache = [];
+    lastPostDocument = null;
+
+    await loadPosts(true);
+    await loadLeaderboard();
+    await loadProfilePosts();
 }
 
 
-// ============================================================
-// 19. RENDER GROUPS
-// ============================================================
+/* =========================================================
+   CREATE STORY
+   ========================================================= */
 
-function renderGroups() {
+async function createStory() {
 
-    if (!communityGroups) return;
+    const content = $("storyText").value.trim();
+    const image = $("storyImage").value.trim();
 
-    if (feedGroups.length === 0) {
+    if (!content && !image) {
+        throw new Error("Add some text or an image.");
+    }
 
-        communityGroups.innerHTML = `
-            <div class="groups-loading">
-                No groups available yet.
-            </div>
-        `;
+    if (image && safeImage(image) === DEFAULT_AVATAR) {
+        throw new Error("Please enter a valid image URL.");
+    }
 
+    await addDoc(collection(db, "stories"), {
+
+        uid: currentUser.uid,
+        username: currentProfile.username,
+        displayName: getUserName(currentProfile),
+        avatar: getUserAvatar(currentProfile),
+
+        content,
+        image: image || "",
+
+        viewers: [],
+        createdAt: serverTimestamp(),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+
+    });
+
+    await loadStories();
+}
+
+
+/* =========================================================
+   CREATE GROUP
+   ========================================================= */
+
+async function createGroup() {
+
+    const name = $("groupName").value.trim();
+    const description = $("groupDescription").value.trim();
+    const category = $("groupCategory").value;
+
+    if (name.length < 3) {
+        throw new Error("Group name must have at least 3 characters.");
+    }
+
+    if (!description) {
+        throw new Error("Please describe your group.");
+    }
+
+    await addDoc(collection(db, "groups"), {
+
+        name,
+        description,
+        category,
+
+        ownerId: currentUser.uid,
+        ownerUsername: currentProfile.username,
+
+        members: [currentUser.uid],
+        memberCount: 1,
+
+        createdAt: serverTimestamp()
+
+    });
+
+    await loadGroups();
+}
+
+
+/* =========================================================
+   LOAD POSTS
+   ========================================================= */
+
+async function loadPosts(reset = false) {
+
+    if (loadingPosts) return;
+
+    loadingPosts = true;
+
+    const container = $("feedContainer");
+
+    if (reset) {
+        postsCache = [];
+        lastPostDocument = null;
+        hasMorePosts = true;
+
+        container.innerHTML = `
+            <div class="feed-loading">
+                <div class="spinner"></div>
+                <p>Loading community posts...</p>
+            </div>`;
+    }
+
+    if (!hasMorePosts) {
+        loadingPosts = false;
         return;
     }
 
-    communityGroups.innerHTML = feedGroups.map(group => {
+    try {
 
-        const name = escapeHTML(
-            group.name || group.title || "Community Group"
+        let postsQuery = query(
+            collection(db, "posts"),
+            orderBy("createdAt", "desc"),
+            limit(10)
         );
 
-        const description = escapeHTML(
-            group.description || "Join this community and connect with others."
-        );
-
-        const members = Number(group.memberCount || 0);
-
-        const icon = escapeHTML(
-            group.icon || "fa-users"
-        );
-
-        return `
-            <article class="group-card" data-group-id="${escapeHTML(group.id)}">
-
-                <div class="group-icon">
-                    <i class="fa-solid ${icon}"></i>
-                </div>
-
-                <h3>${name}</h3>
-
-                <p>${description}</p>
-
-                <div class="group-meta">
-                    <i class="fa-solid fa-users"></i>
-                    <span>${members} members</span>
-                </div>
-
-            </article>
-        `;
-
-    }).join("");
-
-    communityGroups.querySelectorAll(".group-card").forEach(card => {
-
-        card.addEventListener("click", () => {
-
-            const groupId = card.dataset.groupId;
-
-            navigateTo(
-                `${PAGES.groups}?id=${encodeURIComponent(groupId)}`
+        if (lastPostDocument) {
+            postsQuery = query(
+                collection(db, "posts"),
+                orderBy("createdAt", "desc"),
+                startAfter(lastPostDocument),
+                limit(10)
             );
-        });
-    });
-}
-
-
-// ============================================================
-// 20. LOAD COMMUNITY STORIES
-// ============================================================
-
-function loadCommunityStories() {
-
-    if (unsubscribeStories) {
-        unsubscribeStories();
-    }
-
-    const storiesQuery = query(
-        collection(db, COLLECTIONS.stories),
-        orderBy("createdAt", "desc"),
-        limit(15)
-    );
-
-    unsubscribeStories = onSnapshot(
-        storiesQuery,
-
-        snapshot => {
-
-            feedStories = snapshot.docs.map(document => ({
-                id: document.id,
-                ...document.data()
-            }));
-
-            renderStories();
-        },
-
-        error => {
-
-            console.error("Stories loading failed:", error);
-
-            if (storiesContainer) {
-                storiesContainer.innerHTML = `
-                    <div class="story-loading">
-                        Unable to load stories.
-                    </div>
-                `;
-            }
         }
-    );
-}
 
+        const snapshot = await getDocs(postsQuery);
 
-// ============================================================
-// 21. RENDER STORIES
-// ============================================================
+        if (snapshot.empty) {
+            hasMorePosts = false;
 
-function renderStories() {
-
-    if (!storiesContainer) return;
-
-    const ownStory = `
-        <div class="story-item" id="createStoryShortcut">
-
-            <div class="story-avatar story-add">
-                <i class="fa-solid fa-plus"></i>
-            </div>
-
-            <span>Your story</span>
-
-        </div>
-    `;
-
-    const otherStories = feedStories
-        .filter(story => story.userId !== currentUser?.uid)
-        .map(story => {
-
-            const username = escapeHTML(
-                story.username || story.userName || "Member"
-            );
-
-            const avatar = escapeHTML(
-                safeImageURL(story.userAvatar || story.avatar)
-            );
-
-            return `
-                <div class="story-item" data-story-id="${escapeHTML(story.id)}">
-
-                    <div class="story-ring">
-                        <img src="${avatar}" alt="${username}" loading="lazy">
-                    </div>
-
-                    <span>${username}</span>
-
-                </div>
-            `;
-        })
-        .join("");
-
-    storiesContainer.innerHTML = ownStory + otherStories;
-
-    const ownStoryButton = document.getElementById("createStoryShortcut");
-
-    if (ownStoryButton) {
-        ownStoryButton.addEventListener("click", () => {
-            navigateTo(PAGES.createStory);
-        });
-    }
-
-    storiesContainer.querySelectorAll("[data-story-id]").forEach(item => {
-
-        item.addEventListener("click", () => {
-
-            const storyId = item.dataset.storyId;
-
-            navigateTo(
-                `stories.html?id=${encodeURIComponent(storyId)}`
-            );
-        });
-    });
-}
-
-
-// ============================================================
-// 22. LOAD COMMUNITY POSTS
-// ============================================================
-
-function loadCommunityPosts() {
-
-    if (unsubscribePosts) {
-        unsubscribePosts();
-    }
-
-    const postsQuery = query(
-        collection(db, COLLECTIONS.posts),
-        orderBy("createdAt", "desc"),
-        limit(15)
-    );
-
-    unsubscribePosts = onSnapshot(
-        postsQuery,
-
-        snapshot => {
-
-            feedPosts = snapshot.docs.map(document => ({
-                id: document.id,
-                ...document.data()
-            }));
-
-            renderPosts();
-
-            updateCounter(
-                "communityPostsCount",
-                snapshot.size
-            );
-        },
-
-        error => {
-
-            console.error("Posts loading failed:", error);
-
-            if (communityFeed) {
-                communityFeed.innerHTML = `
-                    <div class="empty-feed">
-                        <i class="fa-solid fa-cloud-arrow-down"></i>
-                        <h3>Unable to load posts</h3>
-                        <p>Please check your connection and refresh.</p>
-                    </div>
-                `;
+            if (!postsCache.length) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-regular fa-comments"></i>
+                        <p>No posts yet.</p>
+                        <p>Be the first to share something beneficial!</p>
+                    </div>`;
             }
+
+            $("loadMorePosts").hidden = true;
+            return;
         }
-    );
+
+        lastPostDocument = snapshot.docs[snapshot.docs.length - 1];
+
+        if (snapshot.docs.length < 10) {
+            hasMorePosts = false;
+        }
+
+        const newPosts = snapshot.docs.map(document => ({
+            id: document.id,
+            ...document.data()
+        }));
+
+        postsCache.push(...newPosts);
+
+        renderPosts();
+
+        $("loadMorePosts").hidden = !hasMorePosts;
+
+    } catch (error) {
+
+        console.error("Load posts error:", error);
+
+        if (!postsCache.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    Unable to load posts. Check your connection.
+                </div>`;
+        }
+
+    } finally {
+        loadingPosts = false;
+    }
 }
 
+$("loadMorePosts").addEventListener("click", () => {
+    loadPosts(false);
+});
 
-// ============================================================
-// 23. RENDER POSTS
-// ============================================================
+
+/* =========================================================
+   RENDER POSTS
+   ========================================================= */
 
 function renderPosts() {
 
-    if (!communityFeed) return;
+    const container = $("feedContainer");
 
-    let posts = [...feedPosts];
+    let filtered = [...postsCache];
 
-    if (activeFilter === "recent") {
-
-        posts.sort((a, b) => {
-            return getDateValue(b.createdAt) -
-                   getDateValue(a.createdAt);
-        });
+    if (currentFilter === "popular") {
+        filtered.sort((a, b) =>
+            (b.likes?.length || 0) - (a.likes?.length || 0)
+        );
     }
 
-    if (activeFilter === "popular") {
+    if (currentFilter === "following") {
+        const following = currentProfile.following || [];
 
-        posts.sort((a, b) => {
-            return Number(b.likesCount || 0) -
-                   Number(a.likesCount || 0);
-        });
+        filtered = filtered.filter(post =>
+            following.includes(post.uid) ||
+            post.uid === currentUser.uid
+        );
     }
 
-    if (posts.length === 0) {
+    const search = $("communitySearch").value.trim().toLowerCase();
 
-        communityFeed.innerHTML = `
-            <div class="empty-feed">
-                <i class="fa-regular fa-comments"></i>
-                <h3>No posts yet</h3>
-                <p>Be the first to share something with the community.</p>
-            </div>
-        `;
+    if (search) {
+        filtered = filtered.filter(post =>
+            (post.content || "").toLowerCase().includes(search) ||
+            (post.username || "").toLowerCase().includes(search) ||
+            (post.displayName || "").toLowerCase().includes(search)
+        );
+    }
 
+    if (!filtered.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                No posts found in this section.
+            </div>`;
         return;
     }
 
-    communityFeed.innerHTML = posts.map(post => {
+    container.innerHTML = filtered.map(post => {
 
-        const username = escapeHTML(
-            post.username || post.userName || "Member"
-        );
-
-        const avatar = escapeHTML(
-            safeImageURL(post.userAvatar || post.avatar)
-        );
-
-        const content = escapeHTML(
-            post.content || post.text || ""
-        );
-
-        const image = post.imageURL || post.imageUrl || post.image || "";
-
-        const safePostImage = image
-            ? escapeHTML(safeImageURL(image))
-            : "";
-
-        const likes = Number(post.likesCount || 0);
-
-        const comments = Number(post.commentsCount || 0);
-
-        const date = escapeHTML(
-            formatPostDate(post.createdAt)
-        );
-
-        const imageHTML = safePostImage
-            ? `
-                <img
-                    class="post-image"
-                    src="${safePostImage}"
-                    alt="Post image"
-                    loading="lazy"
-                >
-            `
-            : "";
+        const liked = post.likes?.includes(currentUser.uid);
 
         return `
             <article class="post-card" data-post-id="${escapeHTML(post.id)}">
@@ -1333,251 +777,24 @@ function renderPosts() {
                 <div class="post-header">
 
                     <img
-                        class="post-avatar"
-                        src="${avatar}"
-                        alt="${username}"
+                        src="${escapeHTML(safeImage(post.avatar))}"
+                        alt=""
                         loading="lazy"
                     >
 
-                    <div class="post-user-info">
-                        <strong>${username}</strong>
-                        <small>${date}</small>
+                    <div class="post-author">
+                        <strong>${escapeHTML(post.displayName || "Member")}</strong>
+                        <small>@${escapeHTML(post.username || "member")} · ${timeAgo(post.createdAt)}</small>
                     </div>
 
-                    <button
-                        type="button"
-                        class="post-menu-button"
-                        aria-label="Post options"
-                        data-post-action="options"
-                    >
-                        <i class="fa-solid fa-ellipsis"></i>
-                    </button>
-
-                </div>
-
-                <div class="post-content">
-                    ${content}
-                </div>
-
-                ${imageHTML}
-
-                <div class="post-actions">
-
-                    <div class="post-action-group">
-
-                        <button
-                            type="button"
-                            class="post-action"
-                            data-post-action="like"
-                        >
-                            <i class="fa-regular fa-heart"></i>
-                            <span>${likes}</span>
+                    ${post.uid === currentUser.uid ? `
+                        <button class="post-menu" data-delete-post="${escapeHTML(post.id)}" aria-label="Delete post">
+                            <i class="fa-solid fa-ellipsis"></i>
                         </button>
-
-                        <button
-                            type="button"
-                            class="post-action"
-                            data-post-action="comment"
-                        >
-                            <i class="fa-regular fa-comment"></i>
-                            <span>${comments}</span>
-                        </button>
-
-                    </div>
-
-                    <button
-                        type="button"
-                        class="post-action"
-                        data-post-action="save"
-                    >
-                        <i class="fa-regular fa-bookmark"></i>
-                    </button>
+                    ` : ""}
 
                 </div>
 
-            </article>
-        `;
-
-    }).join("");
-
-    setupPostActions();
-}
-
-
-// ============================================================
-// 24. POST ACTIONS
-// ============================================================
-
-function setupPostActions() {
-
-    const actionButtons = communityFeed.querySelectorAll(
-        "[data-post-action]"
-    );
-
-    actionButtons.forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            const action = button.dataset.postAction;
-
-            if (action === "like") {
-
-                showToast(
-                    "Post likes are being prepared.",
-                    "info"
-                );
-
-            } else if (action === "comment") {
-
-                showToast(
-                    "Comments are coming soon.",
-                    "info"
-                );
-
-            } else if (action === "save") {
-
-                showToast(
-                    "Post saving is coming soon.",
-                    "info"
-                );
-
-            } else if (action === "options") {
-
-                showToast(
-                    "Post options are coming soon.",
-                    "info"
-                );
-            }
-        });
-    });
-}
-
-
-// ============================================================
-// 25. UPDATE COUNTERS
-// ============================================================
-
-function updateCounter(elementId, value) {
-
-    const element = document.getElementById(elementId);
-
-    if (!element) return;
-
-    element.textContent = Number(value).toLocaleString();
-}
-
-
-// ============================================================
-// 26. KEYBOARD CONTROLS
-// ============================================================
-
-function setupKeyboardControls() {
-
-    document.addEventListener("keydown", event => {
-
-        if (event.key === "Escape") {
-
-            closeCreateSheet();
-
-            closeCommunityMenu();
-
-            const search = document.getElementById("communitySearch");
-
-            if (search) {
-                search.classList.add("hidden");
-            }
-        }
-    });
-}
-
-
-// ============================================================
-// 27. CLEAN UP FIRESTORE LISTENERS
-// ============================================================
-
-function cleanupCommunityListeners() {
-
-    if (unsubscribePosts) {
-        unsubscribePosts();
-        unsubscribePosts = null;
-    }
-
-    if (unsubscribeGroups) {
-        unsubscribeGroups();
-        unsubscribeGroups = null;
-    }
-
-    if (unsubscribeStories) {
-        unsubscribeStories();
-        unsubscribeStories = null;
-    }
-}
-
-
-window.addEventListener("pagehide", () => {
-    cleanupCommunityListeners();
-});
-
-
-// ============================================================
-// 28. FIREBASE AUTHENTICATION STATE
-// ============================================================
-
-onAuthStateChanged(auth, async user => {
-
-    if (authenticationCheckRunning) return;
-
-    authenticationCheckRunning = true;
-
-    try {
-
-        // ----------------------------------------------------
-        // USER IS NOT SIGNED IN
-        // ----------------------------------------------------
-
-        if (!user) {
-
-            cleanupCommunityListeners();
-
-            currentUser = null;
-
-            currentProfile = null;
-
-            communityInitialised = false;
-
-            redirectTo(PAGES.login);
-
-            return;
-        }
-
-        // ----------------------------------------------------
-        // USER IS SIGNED IN
-        // ----------------------------------------------------
-
-        await verifyCommunityIdentity(user);
-
-    } catch (error) {
-
-        console.error(
-            "Authentication state error:",
-            error
-        );
-
-        showAccessError(
-            "Something went wrong while opening the community."
-        );
-
-    } finally {
-
-        authenticationCheckRunning = false;
-    }
-});
-
-
-// ============================================================
-// 29. STARTUP
-// ============================================================
-
-showLoader("Securing Community...");
-
-console.log("IQRANIX Community script loaded.");
+                ${post.content ? `
+                    <div class="post-content">${escapeHTML(post.content)}</div>
+            
