@@ -1,7 +1,8 @@
 
 /* =========================================================
    IQRANIX COMMUNITY
-   Firebase Authentication + Firestore
+   Complete Community JavaScript
+   Firebase SDK 12.17.1
    ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -17,22 +18,23 @@ import {
     setDoc,
     updateDoc,
     addDoc,
+    deleteDoc,
     collection,
     getDocs,
     query,
-    where,
     orderBy,
     limit,
     startAfter,
     serverTimestamp,
     arrayUnion,
     arrayRemove,
-    increment
+    increment,
+    runTransaction
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
 /* =========================================================
-   ELEMENTS
+   ELEMENTS AND STATE
    ========================================================= */
 
 const $ = id => document.getElementById(id);
@@ -42,6 +44,7 @@ const app = $("communityApp");
 
 let currentUser = null;
 let currentProfile = null;
+
 let currentFilter = "all";
 let currentPage = "home";
 let currentCreateType = "post";
@@ -49,9 +52,11 @@ let currentCreateType = "post";
 let postsCache = [];
 let groupsCache = [];
 let storiesCache = [];
+
 let lastPostDocument = null;
 let hasMorePosts = true;
 let loadingPosts = false;
+let communityInitialized = false;
 
 const DEFAULT_AVATAR =
     "https://placehold.co/100x100/102a35/ffffff?text=I";
@@ -63,6 +68,7 @@ const DEFAULT_AVATAR =
 
 function showToast(message) {
     const toast = $("communityToast");
+    if (!toast) return;
 
     toast.textContent = message;
     toast.classList.add("show");
@@ -85,13 +91,17 @@ function escapeHTML(value = "") {
 }
 
 function safeImage(url) {
-    if (typeof url !== "string") return DEFAULT_AVATAR;
+    if (typeof url !== "string" || !url.trim()) {
+        return DEFAULT_AVATAR;
+    }
 
     try {
         const parsed = new URL(url);
+
         if (!["https:", "http:"].includes(parsed.protocol)) {
             return DEFAULT_AVATAR;
         }
+
         return parsed.href;
     } catch {
         return DEFAULT_AVATAR;
@@ -105,7 +115,9 @@ function timestampToDate(timestamp) {
         return timestamp.toDate();
     }
 
-    if (timestamp instanceof Date) return timestamp;
+    if (timestamp instanceof Date) {
+        return timestamp;
+    }
 
     return null;
 }
@@ -115,7 +127,9 @@ function timeAgo(timestamp) {
 
     if (!date) return "Just now";
 
-    const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+    const seconds = Math.floor(
+        (Date.now() - date.getTime()) / 1000
+    );
 
     if (seconds < 60) return "Just now";
     if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
@@ -125,19 +139,6 @@ function timeAgo(timestamp) {
     return date.toLocaleDateString();
 }
 
-function setButtonLoading(button, loading, text = "Please wait...") {
-    if (!button) return;
-
-    if (loading) {
-        button.dataset.originalText = button.textContent;
-        button.disabled = true;
-        button.textContent = text;
-    } else {
-        button.disabled = false;
-        button.textContent = button.dataset.originalText || "Submit";
-    }
-}
-
 function getUserName(profile) {
     return profile?.displayName ||
         profile?.name ||
@@ -145,7 +146,44 @@ function getUserName(profile) {
 }
 
 function getUserAvatar(profile) {
-    return safeImage(profile?.photoURL || profile?.avatar || DEFAULT_AVATAR);
+    return safeImage(
+        profile?.photoURL ||
+        profile?.avatar ||
+        DEFAULT_AVATAR
+    );
+}
+
+function setButtonLoading(button, loading, text = "Please wait...") {
+    if (!button) return;
+
+    if (loading) {
+        if (!button.dataset.originalText) {
+            button.dataset.originalText = button.textContent;
+        }
+
+        button.disabled = true;
+        button.textContent = text;
+    } else {
+        button.disabled = false;
+        button.textContent =
+            button.dataset.originalText || "Submit";
+
+        delete button.dataset.originalText;
+    }
+}
+
+function getErrorMessage(error) {
+    console.error(error);
+
+    if (error?.code === "permission-denied") {
+        return "Access denied. Please check your Firestore security rules.";
+    }
+
+    if (error?.code === "unavailable") {
+        return "Firebase is temporarily unavailable. Check your connection.";
+    }
+
+    return error?.message || "Something went wrong.";
 }
 
 
@@ -181,7 +219,9 @@ onAuthStateChanged(auth, async user => {
         loader.hidden = true;
         app.hidden = false;
 
-        showToast("Unable to load your profile. Please refresh.");
+        showToast(
+            "Unable to load your profile: " + getErrorMessage(error)
+        );
     }
 });
 
@@ -204,9 +244,6 @@ async function loadUserProfile() {
 
     } else {
 
-        // Create a basic account record.
-        // A username will be requested before entering the community.
-
         currentProfile = {
             uid: currentUser.uid,
             displayName: currentUser.displayName || "IQRANIX Member",
@@ -224,6 +261,19 @@ async function loadUserProfile() {
     }
 
     currentProfile.uid = currentUser.uid;
+
+    currentProfile.followers =
+        Array.isArray(currentProfile.followers)
+            ? currentProfile.followers
+            : [];
+
+    currentProfile.following =
+        Array.isArray(currentProfile.following)
+            ? currentProfile.following
+            : [];
+
+    currentProfile.points =
+        Number(currentProfile.points || 0);
 }
 
 
@@ -240,9 +290,8 @@ function openUsernameSetup() {
         .replace(/[^a-z0-9_]/g, "")
         .slice(0, 20);
 
-    $("newUsername").value = suggested.length >= 3
-        ? suggested
-        : "";
+    $("newUsername").value =
+        suggested.length >= 3 ? suggested : "";
 }
 
 $("usernameForm").addEventListener("submit", async event => {
@@ -263,37 +312,29 @@ $("usernameForm").addEventListener("submit", async event => {
         return;
     }
 
-    setButtonLoading(button, true, "Checking username...");
+    setButtonLoading(button, true, "Creating username...");
 
     try {
 
         const usernameRef = doc(db, "usernames", username);
-        const usernameSnapshot = await getDoc(usernameRef);
-
-        if (usernameSnapshot.exists()) {
-            errorElement.textContent = "This username is already taken.";
-            return;
-        }
-
-        // Reserve the username and update the user profile atomically.
-
         const userRef = doc(db, "users", currentUser.uid);
-
-        const { runTransaction } = await import(
-            "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js"
-        );
 
         await runTransaction(db, async transaction => {
 
-            const existingUsername = await transaction.get(usernameRef);
+            const usernameSnapshot =
+                await transaction.get(usernameRef);
 
-            if (existingUsername.exists()) {
+            const userSnapshot =
+                await transaction.get(userRef);
+
+            if (usernameSnapshot.exists()) {
                 throw new Error("USERNAME_TAKEN");
             }
 
-            const existingUser = await transaction.get(userRef);
-
-            if (existingUser.exists() && existingUser.data().username) {
+            if (
+                userSnapshot.exists() &&
+                userSnapshot.data().username
+            ) {
                 throw new Error("USERNAME_ALREADY_SET");
             }
 
@@ -303,19 +344,30 @@ $("usernameForm").addEventListener("submit", async event => {
                 createdAt: serverTimestamp()
             });
 
-            transaction.set(userRef, {
-                uid: currentUser.uid,
-                displayName: currentUser.displayName || "IQRANIX Member",
-                photoURL: currentUser.photoURL || DEFAULT_AVATAR,
-                email: currentUser.email || "",
-                username,
-                usernameLower: username,
-                bio: "",
-                followers: [],
-                following: [],
-                points: 0,
-                createdAt: serverTimestamp()
-            }, { merge: true });
+            if (userSnapshot.exists()) {
+
+                transaction.update(userRef, {
+                    username,
+                    usernameLower: username
+                });
+
+            } else {
+
+                transaction.set(userRef, {
+                    uid: currentUser.uid,
+                    displayName: currentUser.displayName || "IQRANIX Member",
+                    photoURL: currentUser.photoURL || DEFAULT_AVATAR,
+                    email: currentUser.email || "",
+                    username,
+                    usernameLower: username,
+                    bio: "",
+                    followers: [],
+                    following: [],
+                    points: 0,
+                    createdAt: serverTimestamp()
+                });
+
+            }
 
         });
 
@@ -329,21 +381,32 @@ $("usernameForm").addEventListener("submit", async event => {
 
     } catch (error) {
 
-        console.error(error);
+        console.error("Username error:", error);
 
         if (error.message === "USERNAME_TAKEN") {
-            errorElement.textContent = "This username is already taken.";
-        } else if (error.message === "USERNAME_ALREADY_SET") {
-            await loadUserProfile();
-            $("usernameModal").hidden = true;
-            initializeCommunity();
-        } else {
+
             errorElement.textContent =
-                "Something went wrong. Please try again.";
+                "This username is already taken.";
+
+        } else if (error.message === "USERNAME_ALREADY_SET") {
+
+            await loadUserProfile();
+
+            $("usernameModal").hidden = true;
+
+            initializeCommunity();
+
+        } else {
+
+            errorElement.textContent =
+                getErrorMessage(error);
+
         }
 
     } finally {
+
         setButtonLoading(button, false);
+
     }
 });
 
@@ -351,8 +414,6 @@ $("usernameForm").addEventListener("submit", async event => {
 /* =========================================================
    INITIALIZE COMMUNITY
    ========================================================= */
-
-let communityInitialized = false;
 
 function initializeCommunity() {
 
@@ -372,7 +433,6 @@ function initializeCommunity() {
     loadGroups();
     loadLeaderboard();
     loadProfilePosts();
-
 }
 
 
@@ -396,15 +456,175 @@ function updateUserInterface() {
     $("profileAvatar").src = avatar;
     $("profileDisplayName").textContent = name;
     $("profileHandle").textContent = "@" + username;
+
     $("profileBio").textContent =
         currentProfile.bio || "Welcome to IQRANIX Community.";
 
     $("profileFollowersCount").textContent =
-        currentProfile.followers?.length || 0;
+        currentProfile.followers.length;
 
     $("profileFollowingCount").textContent =
-        currentProfile.following?.length || 0;
+        currentProfile.following.length;
 }
+
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+
+function navigateTo(page) {
+
+    currentPage = page;
+
+    $("mainContent").hidden = page !== "home";
+    $("profilePage").hidden = page !== "profile";
+    $("groupsPage").hidden = page !== "groups";
+    $("leaderboardPage").hidden = page !== "leaderboard";
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+
+        item.classList.toggle(
+            "active",
+            item.dataset.page === page
+        );
+
+    });
+
+    $("accountMenu").hidden = true;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+    if (page === "profile") {
+        loadProfilePosts();
+    }
+
+    if (page === "groups") {
+        loadGroups();
+    }
+
+    if (page === "leaderboard") {
+        loadLeaderboard();
+    }
+}
+
+document.addEventListener("click", event => {
+
+    const pageButton = event.target.closest("[data-page]");
+
+    if (pageButton) {
+        navigateTo(pageButton.dataset.page);
+    }
+
+});
+
+
+/* =========================================================
+   ACCOUNT MENU
+   ========================================================= */
+
+$("profileMenuBtn").addEventListener("click", () => {
+
+    $("accountMenu").hidden =
+        !$("accountMenu").hidden;
+
+});
+
+document.addEventListener("click", event => {
+
+    if (
+        !event.target.closest("#accountMenu") &&
+        !event.target.closest("#profileMenuBtn")
+    ) {
+        $("accountMenu").hidden = true;
+    }
+
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+
+    try {
+
+        await signOut(auth);
+
+        window.location.replace("index.html");
+
+    } catch (error) {
+
+        showToast("Unable to log out. Please try again.");
+
+        console.error(error);
+
+    }
+
+});
+
+$("settingsBtn").addEventListener("click", () => {
+    showToast("Community settings are coming soon.");
+});
+
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+
+$("searchToggle").addEventListener("click", () => {
+
+    $("searchPanel").hidden = !$("searchPanel").hidden;
+
+    if (!$("searchPanel").hidden) {
+        $("communitySearch").focus();
+    }
+
+});
+
+$("closeSearch").addEventListener("click", () => {
+
+    $("searchPanel").hidden = true;
+
+    $("communitySearch").value = "";
+
+    renderPosts();
+
+});
+
+$("communitySearch").addEventListener("input", () => {
+    renderPosts();
+});
+
+
+/* =========================================================
+   FILTERS
+   ========================================================= */
+
+$("filterToggle").addEventListener("click", () => {
+
+    const filters = $("feedFilters");
+
+    filters.hidden = !filters.hidden;
+
+});
+
+document.querySelectorAll("[data-filter]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        currentFilter = button.dataset.filter;
+
+        document.querySelectorAll("[data-filter]").forEach(item => {
+            item.classList.toggle(
+                "active",
+                item.dataset.filter === currentFilter
+            );
+        });
+
+        renderPosts();
+
+    });
+
+});
 
 
 /* =========================================================
@@ -438,25 +658,47 @@ function openCreateModal(type = "post") {
 }
 
 function closeCreateModal() {
+
     $("createModal").hidden = true;
+
     $("createForm").reset();
+
 }
 
 $("closeCreateModal").addEventListener("click", closeCreateModal);
+
+$("createModal").addEventListener("click", event => {
+
+    if (event.target === $("createModal")) {
+        closeCreateModal();
+    }
+
+});
 
 $("openComposer").addEventListener("click", () => {
     openCreateModal("post");
 });
 
-document.querySelectorAll("[data-action]").forEach(button => {
-    button.addEventListener("click", () => {
-        openCreateModal(button.dataset.action);
-    });
+
+/* Delegated handler: also works for dynamically rendered buttons. */
+
+document.addEventListener("click", event => {
+
+    const actionButton = event.target.closest("[data-action]");
+
+    if (!actionButton) return;
+
+    const action = actionButton.dataset.action;
+
+    if (["post", "story", "group"].includes(action)) {
+        openCreateModal(action);
+    }
+
 });
 
 
 /* =========================================================
-   CREATE POST / STORY / GROUP
+   CREATE CONTENT FORM
    ========================================================= */
 
 $("createForm").addEventListener("submit", async event => {
@@ -487,13 +729,14 @@ $("createForm").addEventListener("submit", async event => {
 
     } catch (error) {
 
-        console.error("Create content error:", error);
-        showToast("Unable to publish. Please try again.");
+        showToast(getErrorMessage(error));
 
     } finally {
 
         setButtonLoading(button, false);
+
     }
+
 });
 
 
@@ -536,10 +779,12 @@ async function createPost() {
         points: increment(5)
     });
 
-    currentProfile.points = (currentProfile.points || 0) + 5;
+    currentProfile.points =
+        (currentProfile.points || 0) + 5;
 
     postsCache = [];
     lastPostDocument = null;
+    hasMorePosts = true;
 
     await loadPosts(true);
     await loadLeaderboard();
@@ -576,7 +821,10 @@ async function createStory() {
 
         viewers: [],
         createdAt: serverTimestamp(),
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+
+        expiresAt: new Date(
+            Date.now() + 24 * 60 * 60 * 1000
+        )
 
     });
 
@@ -635,166 +883,10 @@ async function loadPosts(reset = false) {
     const container = $("feedContainer");
 
     if (reset) {
+
         postsCache = [];
         lastPostDocument = null;
         hasMorePosts = true;
 
         container.innerHTML = `
-            <div class="feed-loading">
-                <div class="spinner"></div>
-                <p>Loading community posts...</p>
-            </div>`;
-    }
-
-    if (!hasMorePosts) {
-        loadingPosts = false;
-        return;
-    }
-
-    try {
-
-        let postsQuery = query(
-            collection(db, "posts"),
-            orderBy("createdAt", "desc"),
-            limit(10)
-        );
-
-        if (lastPostDocument) {
-            postsQuery = query(
-                collection(db, "posts"),
-                orderBy("createdAt", "desc"),
-                startAfter(lastPostDocument),
-                limit(10)
-            );
-        }
-
-        const snapshot = await getDocs(postsQuery);
-
-        if (snapshot.empty) {
-            hasMorePosts = false;
-
-            if (!postsCache.length) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fa-regular fa-comments"></i>
-                        <p>No posts yet.</p>
-                        <p>Be the first to share something beneficial!</p>
-                    </div>`;
-            }
-
-            $("loadMorePosts").hidden = true;
-            return;
-        }
-
-        lastPostDocument = snapshot.docs[snapshot.docs.length - 1];
-
-        if (snapshot.docs.length < 10) {
-            hasMorePosts = false;
-        }
-
-        const newPosts = snapshot.docs.map(document => ({
-            id: document.id,
-            ...document.data()
-        }));
-
-        postsCache.push(...newPosts);
-
-        renderPosts();
-
-        $("loadMorePosts").hidden = !hasMorePosts;
-
-    } catch (error) {
-
-        console.error("Load posts error:", error);
-
-        if (!postsCache.length) {
-            container.innerHTML = `
-                <div class="empty-state">
-                    Unable to load posts. Check your connection.
-                </div>`;
-        }
-
-    } finally {
-        loadingPosts = false;
-    }
-}
-
-$("loadMorePosts").addEventListener("click", () => {
-    loadPosts(false);
-});
-
-
-/* =========================================================
-   RENDER POSTS
-   ========================================================= */
-
-function renderPosts() {
-
-    const container = $("feedContainer");
-
-    let filtered = [...postsCache];
-
-    if (currentFilter === "popular") {
-        filtered.sort((a, b) =>
-            (b.likes?.length || 0) - (a.likes?.length || 0)
-        );
-    }
-
-    if (currentFilter === "following") {
-        const following = currentProfile.following || [];
-
-        filtered = filtered.filter(post =>
-            following.includes(post.uid) ||
-            post.uid === currentUser.uid
-        );
-    }
-
-    const search = $("communitySearch").value.trim().toLowerCase();
-
-    if (search) {
-        filtered = filtered.filter(post =>
-            (post.content || "").toLowerCase().includes(search) ||
-            (post.username || "").toLowerCase().includes(search) ||
-            (post.displayName || "").toLowerCase().includes(search)
-        );
-    }
-
-    if (!filtered.length) {
-        container.innerHTML = `
-            <div class="empty-state">
-                No posts found in this section.
-            </div>`;
-        return;
-    }
-
-    container.innerHTML = filtered.map(post => {
-
-        const liked = post.likes?.includes(currentUser.uid);
-
-        return `
-            <article class="post-card" data-post-id="${escapeHTML(post.id)}">
-
-                <div class="post-header">
-
-                    <img
-                        src="${escapeHTML(safeImage(post.avatar))}"
-                        alt=""
-                        loading="lazy"
-                    >
-
-                    <div class="post-author">
-                        <strong>${escapeHTML(post.displayName || "Member")}</strong>
-                        <small>@${escapeHTML(post.username || "member")} · ${timeAgo(post.createdAt)}</small>
-                    </div>
-
-                    ${post.uid === currentUser.uid ? `
-                        <button class="post-menu" data-delete-post="${escapeHTML(post.id)}" aria-label="Delete post">
-                            <i class="fa-solid fa-ellipsis"></i>
-                        </button>
-                    ` : ""}
-
-                </div>
-
-                ${post.content ? `
-                    <div class="post-content">${escapeHTML(post.content)}</div>
-            
+            <div cla
