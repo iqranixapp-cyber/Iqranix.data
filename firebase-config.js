@@ -2,11 +2,20 @@
 // ============================================================
 // IQRANIX — FIREBASE CONFIGURATION
 // Firebase JS SDK 12.17.1
+// Authentication + Cloud Firestore
 // ============================================================
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 
-import { getAuth } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import {
+    getAuth
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+import {
+    getFirestore
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 // ============================================================
 // FIREBASE PROJECT CONFIGURATION
@@ -35,9 +44,19 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 // ============================================================
-// EXPORT
+// INITIALIZE CLOUD FIRESTORE
 // ============================================================
 
-export { app, auth };
+const db = getFirestore(app);
+
+// ============================================================
+// EXPORT FIREBASE SERVICES
+// ============================================================
+
+export {
+    app,
+    auth,
+    db
+};
 
 console.log("IQRANIX Firebase initialized successfully.");
