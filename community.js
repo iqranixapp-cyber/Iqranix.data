@@ -1,11 +1,21 @@
 
 // ============================================================
 // IQRANIX COMMUNITY
-// Instagram-inspired community interface
+// Complete Community Application
 // Firebase JS SDK 12.17.1
 //
+// Features:
+// - Firebase authentication
+// - Username onboarding
+// - User profiles
+// - Posts, likes, comments and sharing
+// - Stories
+// - Communities / groups
+// - Leaderboard
+// - Private real-time text messaging
+// - Conversation search and filtering
+//
 // Uses existing firebase-config.js
-// Does not modify authentication configuration.
 // ============================================================
 
 import { auth, db } from "./firebase-config.js";
@@ -46,12 +56,14 @@ const COLLECTIONS = {
     usernames: "usernames",
     posts: "posts",
     stories: "stories",
-    groups: "groups"
+    groups: "groups",
+    conversations: "conversations"
 };
 
 const MAX_POSTS = 30;
 const MAX_STORIES = 30;
 const MAX_GROUPS = 30;
+const MAX_MESSAGES = 100;
 
 let currentUser = null;
 let currentProfile = null;
@@ -69,6 +81,18 @@ let unsubscribeUser = null;
 
 let activeCreateType = "post";
 let isSubmitting = false;
+
+
+// Messaging state
+let conversations = [];
+let activeConversationId = null;
+let activeConversation = null;
+
+let unsubscribeConversations = null;
+let unsubscribeMessages = null;
+
+let isSendingMessage = false;
+let chatFilter = "all";
 
 
 // ============================================================
@@ -113,7 +137,10 @@ const safeImageURL = (value) => {
     try {
         const url = new URL(value);
 
-        if (url.protocol !== "https:" && url.protocol !== "http:") {
+        if (
+            url.protocol !== "https:" &&
+            url.protocol !== "http:"
+        ) {
             return "";
         }
 
@@ -128,11 +155,15 @@ const formatCount = (number = 0) => {
     const value = Number(number) || 0;
 
     if (value >= 1000000) {
-        return (value / 1000000).toFixed(1).replace(/\.0$/, "") + "m";
+        return (value / 1000000)
+            .toFixed(1)
+            .replace(/\.0$/, "") + "m";
     }
 
     if (value >= 1000) {
-        return (value / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+        return (value / 1000)
+            .toFixed(1)
+            .replace(/\.0$/, "") + "k";
     }
 
     return String(value);
@@ -363,7 +394,6 @@ function updateProfileInterface() {
         "IQRANIX Member";
 
     const username = currentProfile.username || "";
-
     const avatar = getAvatar(currentProfile);
 
     setText("welcomeName", displayName);
@@ -374,7 +404,10 @@ function updateProfileInterface() {
     setText("profileDisplayName", displayName);
     setText("profileHandle", username ? `@${username}` : "@member");
 
-    setText("profileBio", currentProfile.bio || "Welcome to my IQRANIX profile.");
+    setText(
+        "profileBio",
+        currentProfile.bio || "Welcome to my IQRANIX profile."
+    );
 
     setText(
         "profileFollowersCount",
@@ -439,7 +472,6 @@ async function initializeCommunity() {
     }
 
     hide($("usernameModal"));
-
     show($("communityApp"));
 
     updateProfileInterface();
@@ -451,6 +483,8 @@ async function initializeCommunity() {
         loadLeaderboard(),
         loadProfilePosts()
     ]);
+
+    listenForConversations();
 
     navigateTo("home");
 }
@@ -675,9 +709,7 @@ function renderPosts() {
         const image = safeImageURL(post.imageUrl);
 
         const likes = Array.isArray(post.likes) ? post.likes : [];
-
         const liked = likes.includes(currentUser.uid);
-
         const isOwner = post.authorId === currentUser.uid;
 
         const username = post.authorUsername
@@ -783,13 +815,11 @@ function renderPosts() {
 
 async function toggleLike(postId) {
     const postRef = doc(db, COLLECTIONS.posts, postId);
-
     const post = currentPosts.find(item => item.id === postId);
 
     if (!post) return;
 
     const likes = Array.isArray(post.likes) ? post.likes : [];
-
     const alreadyLiked = likes.includes(currentUser.uid);
 
     try {
@@ -874,7 +904,8 @@ async function addComment(postId) {
 // ============================================================
 
 async function sharePost(postId) {
-    const url = `${window.location.origin}${window.location.pathname}#post-${encodeURIComponent(postId)}`;
+    const url =
+        `${window.location.origin}${window.location.pathname}#post-${encodeURIComponent(postId)}`;
 
     try {
         if (navigator.share) {
@@ -934,6 +965,7 @@ async function deletePost(postId) {
 
         renderPosts();
         updateProfileInterface();
+
         await loadProfilePosts();
 
         showToast("Post deleted.");
@@ -962,7 +994,6 @@ async function loadStories() {
         );
 
         const snapshot = await getDocs(storiesQuery);
-
         const now = Date.now();
 
         currentStories = snapshot.docs
@@ -1113,6 +1144,7 @@ async function viewStory(storyId) {
                     "margin:0;background:#000;display:grid;place-items:center;min-height:100vh;";
 
                 imageWindow.document.body.appendChild(image);
+
             } else {
                 alert(content);
             }
@@ -1342,7 +1374,7 @@ async function loadLeaderboard() {
 async function loadProfilePosts() {
     const container = $("profilePosts");
 
-    if (!container) return;
+    if (!container || !currentUser) return;
 
     try {
         const postsQuery = query(
@@ -1398,16 +1430,22 @@ async function loadProfilePosts() {
 function openEditProfile() {
     if (!currentProfile) return;
 
-    $("editDisplayName").value =
-        currentProfile.displayName || "";
+    if ($("editDisplayName")) {
+        $("editDisplayName").value =
+            currentProfile.displayName || "";
+    }
 
-    $("editAvatar").value =
-        currentProfile.avatar ||
-        currentProfile.photoURL ||
-        "";
+    if ($("editAvatar")) {
+        $("editAvatar").value =
+            currentProfile.avatar ||
+            currentProfile.photoURL ||
+            "";
+    }
 
-    $("editBio").value =
-        currentProfile.bio || "";
+    if ($("editBio")) {
+        $("editBio").value =
+            currentProfile.bio || "";
+    }
 
     setText("editProfileError", "");
 
@@ -1486,7 +1524,6 @@ function openCreateModal(type = "post") {
 
 function closeCreateModal() {
     hide($("createModal"));
-
     setText("createError", "");
 }
 
@@ -1543,7 +1580,9 @@ async function handleCreateSubmit(event) {
         submitButton.textContent = "Publishing...";
     }
 
-    errorElement.textContent = "";
+    if (errorElement) {
+        errorElement.textContent = "";
+    }
 
     try {
         if (activeCreateType === "post") {
@@ -1563,8 +1602,10 @@ async function handleCreateSubmit(event) {
     } catch (error) {
         console.error("Create error:", error);
 
-        errorElement.textContent =
-            error.message || "Something went wrong.";
+        if (errorElement) {
+            errorElement.textContent =
+                error.message || "Something went wrong.";
+        }
 
     } finally {
         isSubmitting = false;
@@ -1584,7 +1625,776 @@ async function handleCreateSubmit(event) {
 
 
 // ============================================================
-// 27. NAVIGATION
+// 27. PRIVATE MESSAGING
+// ============================================================
+
+// Each conversation has a deterministic ID.
+// Both participants therefore refer to the same document.
+
+function getConversationId(uid1, uid2) {
+    return [uid1, uid2].sort().join("__");
+}
+
+function getOtherParticipant(conversation) {
+    const participants = conversation?.participants || [];
+
+    return participants.find(uid => uid !== currentUser?.uid) || "";
+}
+
+function getParticipantInfo(conversation, uid) {
+    return conversation?.participantInfo?.[uid] || {};
+}
+
+function getChatName(conversation) {
+    const otherUid = getOtherParticipant(conversation);
+    const info = getParticipantInfo(conversation, otherUid);
+
+    return info.displayName || info.username || "IQRANIX Member";
+}
+
+function getChatAvatar(conversation) {
+    const otherUid = getOtherParticipant(conversation);
+    const info = getParticipantInfo(conversation, otherUid);
+
+    return safeImageURL(info.avatar || "");
+}
+
+function getMessageText(conversation) {
+    return conversation?.lastMessage || "Start a conversation";
+}
+
+function timestampToDate(timestamp) {
+    if (!timestamp) return null;
+
+    const date = timestamp.toDate
+        ? timestamp.toDate()
+        : new Date(timestamp);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatChatTime(timestamp) {
+    const date = timestampToDate(timestamp);
+
+    if (!date) return "";
+
+    const now = new Date();
+
+    const sameDay =
+        date.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth() &&
+        date.getDate() === now.getDate();
+
+    if (sameDay) {
+        return date.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const wasYesterday =
+        date.getFullYear() === yesterday.getFullYear() &&
+        date.getMonth() === yesterday.getMonth() &&
+        date.getDate() === yesterday.getDate();
+
+    if (wasYesterday) return "Yesterday";
+
+    return date.toLocaleDateString();
+}
+
+
+// ------------------------------------------------------------
+// Listen for conversations
+// ------------------------------------------------------------
+
+function listenForConversations() {
+    if (!currentUser) return;
+
+    if (unsubscribeConversations) {
+        unsubscribeConversations();
+        unsubscribeConversations = null;
+    }
+
+    const conversationsQuery = query(
+        collection(db, COLLECTIONS.conversations),
+        where("participants", "array-contains", currentUser.uid)
+    );
+
+    unsubscribeConversations = onSnapshot(
+        conversationsQuery,
+        snapshot => {
+            conversations = snapshot.docs.map(document => ({
+                id: document.id,
+                ...document.data()
+            }));
+
+            conversations.sort((a, b) => {
+                const dateA = timestampToDate(a.updatedAt)?.getTime() || 0;
+                const dateB = timestampToDate(b.updatedAt)?.getTime() || 0;
+
+                return dateB - dateA;
+            });
+
+            renderChatList();
+
+            if (activeConversationId) {
+                const updated = conversations.find(
+                    item => item.id === activeConversationId
+                );
+
+                if (updated) {
+                    activeConversation = updated;
+                    updateChatHeader(updated);
+                }
+            }
+        },
+        error => {
+            console.error("Conversation listener error:", error);
+            showToast("Unable to load your conversations.");
+        }
+    );
+}
+
+
+// ------------------------------------------------------------
+// Render conversation list
+// ------------------------------------------------------------
+
+function renderChatList() {
+    const container = $("chatList");
+
+    if (!container) return;
+
+    const searchTerm = (
+        $("chatSearchInput")?.value || ""
+    ).trim().toLowerCase();
+
+    let filtered = [...conversations];
+
+    if (chatFilter === "unread") {
+        // This is a temporary latest-message indicator.
+        // Proper unread tracking needs per-user read timestamps.
+
+        filtered = filtered.filter(conversation =>
+            conversation.lastMessageSenderId &&
+            conversation.lastMessageSenderId !== currentUser.uid
+        );
+    }
+
+    if (searchTerm) {
+        filtered = filtered.filter(conversation => {
+            const name = getChatName(conversation).toLowerCase();
+            const message = getMessageText(conversation).toLowerCase();
+
+            return (
+                name.includes(searchTerm) ||
+                message.includes(searchTerm)
+            );
+        });
+    }
+
+    if (!filtered.length) {
+        container.innerHTML = `
+            <div class="empty-state chat-empty-state">
+                <h3>No conversations found</h3>
+                <p>Start a new conversation with an IQRANIX member.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = filtered.map(conversation => {
+        const name = getChatName(conversation);
+        const avatar = getChatAvatar(conversation);
+        const lastMessage = getMessageText(conversation);
+
+        const isLatestFromOther =
+            conversation.lastMessageSenderId &&
+            conversation.lastMessageSenderId !== currentUser.uid;
+
+        const preview = conversation.lastMessageSenderId === currentUser.uid
+            ? `You: ${lastMessage}`
+            : lastMessage;
+
+        return `
+            <button
+                type="button"
+                class="chat-list-item ${activeConversationId === conversation.id ? "active" : ""}"
+                data-conversation-id="${escapeHTML(conversation.id)}">
+
+                <div class="chat-list-avatar">
+                    ${avatarHTML(avatar, name, "chat-avatar-image")}
+                </div>
+
+                <div class="chat-list-details">
+
+                    <div class="chat-list-top">
+                        <strong>${escapeHTML(name)}</strong>
+
+                        <span class="chat-time">
+                            ${escapeHTML(formatChatTime(conversation.updatedAt))}
+                        </span>
+                    </div>
+
+                    <div class="chat-list-bottom">
+                        <span class="chat-last-message">
+                            ${escapeHTML(preview)}
+                        </span>
+
+                        ${
+                            isLatestFromOther
+                                ? `<span class="chat-unread-indicator"></span>`
+                                : ""
+                        }
+                    </div>
+
+                </div>
+
+            </button>
+        `;
+    }).join("");
+}
+
+
+// ------------------------------------------------------------
+// Start a new conversation
+// ------------------------------------------------------------
+
+async function startNewConversation() {
+    if (!currentUser) return;
+
+    const enteredUsername = prompt(
+        "Enter the IQRANIX username of the person you want to message:"
+    );
+
+    if (!enteredUsername || !enteredUsername.trim()) return;
+
+    const username = enteredUsername
+        .trim()
+        .replace(/^@/, "")
+        .toLowerCase();
+
+    if (!usernameIsValid(username)) {
+        showToast("Please enter a valid IQRANIX username.");
+        return;
+    }
+
+    if (username === currentProfile.username?.toLowerCase()) {
+        showToast("You cannot start a conversation with yourself.");
+        return;
+    }
+
+    try {
+        const usernameSnapshot = await getDoc(
+            doc(db, COLLECTIONS.usernames, username)
+        );
+
+        if (!usernameSnapshot.exists()) {
+            showToast("That IQRANIX username was not found.");
+            return;
+        }
+
+        const otherUid = usernameSnapshot.data().uid;
+
+        if (!otherUid || otherUid === currentUser.uid) {
+            showToast("Invalid conversation participant.");
+            return;
+        }
+
+        const otherUserSnapshot = await getDoc(
+            doc(db, COLLECTIONS.users, otherUid)
+        );
+
+        if (!otherUserSnapshot.exists()) {
+            showToast("That user's profile could not be found.");
+            return;
+        }
+
+        const otherUser = otherUserSnapshot.data();
+
+        const conversationId = getConversationId(
+            currentUser.uid,
+            otherUid
+        );
+
+        const conversationRef = doc(
+            db,
+            COLLECTIONS.conversations,
+            conversationId
+        );
+
+        const existingConversation = await getDoc(conversationRef);
+
+        if (!existingConversation.exists()) {
+            const participantInfo = {};
+
+            participantInfo[currentUser.uid] = {
+                displayName: currentProfile.displayName || "IQRANIX Member",
+                username: currentProfile.username || "",
+                avatar: getAvatar(currentProfile)
+            };
+
+            participantInfo[otherUid] = {
+                displayName: otherUser.displayName || "IQRANIX Member",
+                username: otherUser.username || username,
+                avatar: getAvatar(otherUser)
+            };
+
+            await setDoc(conversationRef, {
+                participants: [currentUser.uid, otherUid].sort(),
+                participantInfo,
+                lastMessage: "",
+                lastMessageSenderId: "",
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            });
+        }
+
+        const conversationSnapshot = await getDoc(conversationRef);
+
+        if (!conversationSnapshot.exists()) {
+            throw new Error("Unable to open this conversation.");
+        }
+
+        const conversation = {
+            id: conversationId,
+            ...conversationSnapshot.data()
+        };
+
+        if (!conversation.participants?.includes(currentUser.uid)) {
+            throw new Error("You are not a participant in this conversation.");
+        }
+
+        if (!conversation.participants?.includes(otherUid)) {
+            throw new Error("Conversation participant information is invalid.");
+        }
+
+        openConversation(conversation);
+
+    } catch (error) {
+        console.error("New conversation error:", error);
+
+        showToast(
+            error.message || "Unable to start this conversation."
+        );
+    }
+}
+
+
+// ------------------------------------------------------------
+// Open a conversation
+// ------------------------------------------------------------
+
+function openConversation(conversation) {
+    if (!conversation || !conversation.id) return;
+
+    activeConversationId = conversation.id;
+    activeConversation = conversation;
+
+    hide($("chatListView"));
+    show($("chatConversationView"));
+
+    updateChatHeader(conversation);
+
+    listenForMessages(conversation.id);
+
+    const input = $("messageInput");
+
+    if (input) {
+        input.focus();
+    }
+
+    renderChatList();
+}
+
+
+// ------------------------------------------------------------
+// Return to conversation list
+// ------------------------------------------------------------
+
+function returnToChatList() {
+    if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+    }
+
+    activeConversationId = null;
+    activeConversation = null;
+
+    hide($("chatConversationView"));
+    show($("chatListView"));
+
+    renderChatList();
+}
+
+
+// ------------------------------------------------------------
+// Update chat header
+// ------------------------------------------------------------
+
+function updateChatHeader(conversation) {
+    const name = getChatName(conversation);
+    const avatar = getChatAvatar(conversation);
+
+    setText("chatHeaderName", name);
+
+    const username = getParticipantInfo(
+        conversation,
+        getOtherParticipant(conversation)
+    ).username;
+
+    setText(
+        "chatHeaderStatus",
+        username ? `@${username}` : "IQRANIX member"
+    );
+
+    updateImage($("chatHeaderAvatar"), avatar);
+
+    const fallback = $("chatHeaderFallback");
+
+    if (fallback) {
+        fallback.textContent = initials(name);
+        fallback.style.display = avatar ? "none" : "grid";
+    }
+
+    const onlineIndicator = $("chatOnlineIndicator");
+
+    if (onlineIndicator) {
+        // Online presence is not implemented yet.
+        hide(onlineIndicator);
+    }
+}
+
+
+// ------------------------------------------------------------
+// Listen for messages in a conversation
+// ------------------------------------------------------------
+
+function listenForMessages(conversationId) {
+    if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+    }
+
+    const messagesQuery = query(
+        collection(
+            db,
+            COLLECTIONS.conversations,
+            conversationId,
+            "messages"
+        ),
+        orderBy("createdAt", "asc"),
+        limit(MAX_MESSAGES)
+    );
+
+    unsubscribeMessages = onSnapshot(
+        messagesQuery,
+        snapshot => {
+            const messages = snapshot.docs.map(document => ({
+                id: document.id,
+                ...document.data()
+            }));
+
+            renderMessages(messages);
+        },
+        error => {
+            console.error("Message listener error:", error);
+            showToast("Unable to load messages.");
+        }
+    );
+}
+
+
+// ------------------------------------------------------------
+// Render messages
+// ------------------------------------------------------------
+
+function renderMessages(messages) {
+    const container = $("chatMessages");
+
+    if (!container) return;
+
+    if (!messages.length) {
+        container.innerHTML = `
+            <div class="empty-state chat-message-empty">
+                <h3>Start the conversation</h3>
+                <p>Send a message to begin chatting.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = messages.map(message => {
+        const ownMessage = message.senderId === currentUser.uid;
+        const time = formatChatTime(message.createdAt);
+
+        return `
+            <div class="message-row ${ownMessage ? "message-own" : "message-other"}">
+
+                <div class="message-bubble">
+
+                    <div class="message-text">
+                        ${escapeHTML(message.text || "")}
+                    </div>
+
+                    <div class="message-meta">
+                        <span>${escapeHTML(time)}</span>
+                        ${
+                            ownMessage
+                                ? `<span class="message-status">✓</span>`
+                                : ""
+                        }
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+    }).join("");
+
+    container.scrollTop = container.scrollHeight;
+}
+
+
+// ------------------------------------------------------------
+// Send a text message
+// ------------------------------------------------------------
+
+async function sendChatMessage(event) {
+    event.preventDefault();
+
+    if (isSendingMessage) return;
+
+    if (!currentUser || !activeConversationId) {
+        showToast("Open a conversation first.");
+        return;
+    }
+
+    const input = $("messageInput");
+    const text = input?.value.trim() || "";
+
+    if (!text) return;
+
+    if (text.length > 4000) {
+        showToast("Messages cannot exceed 4,000 characters.");
+        return;
+    }
+
+    isSendingMessage = true;
+
+    const sendButton = $("sendMessageBtn");
+
+    if (sendButton) {
+        sendButton.disabled = true;
+    }
+
+    try {
+        const conversationId = activeConversationId;
+
+        const conversationRef = doc(
+            db,
+            COLLECTIONS.conversations,
+            conversationId
+        );
+
+        const conversationSnapshot = await getDoc(conversationRef);
+
+        if (!conversationSnapshot.exists()) {
+            throw new Error("This conversation no longer exists.");
+        }
+
+        const conversationData = conversationSnapshot.data();
+
+        if (!conversationData.participants?.includes(currentUser.uid)) {
+            throw new Error("You cannot send messages in this conversation.");
+        }
+
+        await addDoc(
+            collection(
+                db,
+                COLLECTIONS.conversations,
+                conversationId,
+                "messages"
+            ),
+            {
+                senderId: currentUser.uid,
+                text,
+                type: "text",
+                createdAt: serverTimestamp()
+            }
+        );
+
+        await updateDoc(conversationRef, {
+            lastMessage: text,
+            lastMessageSenderId: currentUser.uid,
+            updatedAt: serverTimestamp()
+        });
+
+        if (input) {
+            input.value = "";
+        }
+
+    } catch (error) {
+        console.error("Send message error:", error);
+
+        showToast(
+            error.message || "Unable to send your message."
+        );
+
+    } finally {
+        isSendingMessage = false;
+
+        if (sendButton) {
+            sendButton.disabled = false;
+        }
+
+        input?.focus();
+    }
+}
+
+
+// ------------------------------------------------------------
+// Conversation filter
+// ------------------------------------------------------------
+
+function setChatFilter(filter) {
+    chatFilter = filter;
+
+    document.querySelectorAll("[data-chat-filter]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.chatFilter === filter
+        );
+    });
+
+    renderChatList();
+}
+
+
+// ------------------------------------------------------------
+// Chat event listeners
+// ------------------------------------------------------------
+
+function attachChatListeners() {
+
+    $("newMessageBtn")?.addEventListener("click", () => {
+        startNewConversation();
+    });
+
+    $("backToChats")?.addEventListener("click", () => {
+        returnToChatList();
+    });
+
+    $("messageForm")?.addEventListener(
+        "submit",
+        sendChatMessage
+    );
+
+    $("chatSearchInput")?.addEventListener("input", () => {
+        renderChatList();
+    });
+
+    document.querySelectorAll("[data-chat-filter]").forEach(button => {
+        button.addEventListener("click", () => {
+            setChatFilter(button.dataset.chatFilter);
+        });
+    });
+
+    $("chatList")?.addEventListener("click", event => {
+        const item = event.target.closest("[data-conversation-id]");
+
+        if (!item) return;
+
+        const conversation = conversations.find(
+            chat => chat.id === item.dataset.conversationId
+        );
+
+        if (conversation) {
+            openConversation(conversation);
+        }
+    });
+
+    // Calls are interface placeholders until WebRTC is configured.
+
+    $("audioCallBtn")?.addEventListener("click", () => {
+        showToast("Audio calling is not configured yet.");
+    });
+
+    $("videoCallBtn")?.addEventListener("click", () => {
+        showToast("Video calling is not configured yet.");
+    });
+
+    // Attachments need Firebase Storage integration.
+
+    $("chatAttachmentBtn")?.addEventListener("click", () => {
+        showToast("Attachments will be available after Storage setup.");
+    });
+
+    $("chatAttachmentInput")?.addEventListener("change", () => {
+        const input = $("chatAttachmentInput");
+
+        if (input) {
+            input.value = "";
+        }
+    });
+
+    // Voice recording needs upload and playback support.
+
+    $("voiceRecordBtn")?.addEventListener("click", () => {
+        showToast("Voice messages are not configured yet.");
+    });
+
+    $("stopVoiceRecording")?.addEventListener("click", () => {
+        showToast("Voice messages are not configured yet.");
+    });
+
+    $("cancelVoiceRecording")?.addEventListener("click", () => {
+        hide($("recordingIndicator"));
+    });
+
+    $("cancelVoicePreview")?.addEventListener("click", () => {
+        hide($("voicePreviewBar"));
+
+        const audio = $("voicePreviewAudio");
+
+        if (audio) {
+            audio.pause();
+            audio.removeAttribute("src");
+        }
+    });
+
+    $("sendVoicePreview")?.addEventListener("click", () => {
+        showToast("Voice messages are not configured yet.");
+    });
+}
+
+
+// ------------------------------------------------------------
+// Stop messaging listeners
+// ------------------------------------------------------------
+
+function stopMessagingListeners() {
+    if (unsubscribeConversations) {
+        unsubscribeConversations();
+        unsubscribeConversations = null;
+    }
+
+    if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+    }
+
+    conversations = [];
+    activeConversationId = null;
+    activeConversation = null;
+}
+
+
+// ============================================================
+// 28. NAVIGATION
 // ============================================================
 
 function navigateTo(page) {
@@ -1630,6 +2440,10 @@ function navigateTo(page) {
         loadLeaderboard();
     }
 
+    if (page === "messages") {
+        renderChatList();
+    }
+
     window.scrollTo({
         top: 0,
         behavior: "smooth"
@@ -1638,7 +2452,7 @@ function navigateTo(page) {
 
 
 // ============================================================
-// 28. SEARCH
+// 29. SEARCH
 // ============================================================
 
 function openSearch() {
@@ -1685,7 +2499,7 @@ function searchCommunity(value) {
 
 
 // ============================================================
-// 29. FILTERS
+// 30. FILTERS
 // ============================================================
 
 function setFeedFilter(filter) {
@@ -1703,7 +2517,7 @@ function setFeedFilter(filter) {
 
 
 // ============================================================
-// 30. ACCOUNT MENU
+// 31. ACCOUNT MENU
 // ============================================================
 
 function toggleAccountMenu() {
@@ -1720,7 +2534,7 @@ function toggleAccountMenu() {
 
 
 // ============================================================
-// 31. LOGOUT
+// 32. LOGOUT
 // ============================================================
 
 async function logout() {
@@ -1741,7 +2555,7 @@ async function logout() {
 
 
 // ============================================================
-// 32. DELEGATED POST ACTIONS
+// 33. DELEGATED POST ACTIONS
 // ============================================================
 
 document.addEventListener("click", async (event) => {
@@ -1777,7 +2591,7 @@ document.addEventListener("click", async (event) => {
 
 
 // ============================================================
-// 33. DELEGATED STORY ACTIONS
+// 34. DELEGATED STORY ACTIONS
 // ============================================================
 
 document.addEventListener("click", async (event) => {
@@ -1790,7 +2604,7 @@ document.addEventListener("click", async (event) => {
 
 
 // ============================================================
-// 34. DELEGATED GROUP ACTIONS
+// 35. DELEGATED GROUP ACTIONS
 // ============================================================
 
 document.addEventListener("click", async (event) => {
@@ -1806,7 +2620,7 @@ document.addEventListener("click", async (event) => {
 
 
 // ============================================================
-// 35. CREATE BUTTON ACTIONS
+// 36. CREATE BUTTON ACTIONS
 // ============================================================
 
 document.addEventListener("click", (event) => {
@@ -1818,17 +2632,20 @@ document.addEventListener("click", (event) => {
 
     if (["post", "story", "group"].includes(action)) {
         event.preventDefault();
-
         openCreateModal(action);
     }
 });
 
 
 // ============================================================
-// 36. EVENT LISTENERS
+// 37. EVENT LISTENERS
 // ============================================================
 
 function attachEventListeners() {
+
+    // Messaging
+    attachChatListeners();
+
 
     // Header create button
     $("openComposer")?.addEventListener("click", () => {
@@ -2004,7 +2821,7 @@ function attachEventListeners() {
 
 
 // ============================================================
-// 37. AUTHENTICATION STATE
+// 38. AUTHENTICATION STATE
 // ============================================================
 
 function startAuthentication() {
@@ -2022,6 +2839,8 @@ function startAuthentication() {
             if (unsubscribePosts) unsubscribePosts();
             if (unsubscribeStories) unsubscribeStories();
             if (unsubscribeUser) unsubscribeUser();
+
+            stopMessagingListeners();
 
             hide($("communityAccessLoader"));
             show($("authRequired"));
@@ -2060,7 +2879,7 @@ function startAuthentication() {
 
 
 // ============================================================
-// 38. START APPLICATION
+// 39. START APPLICATION
 // ============================================================
 
 attachEventListeners();
