@@ -4,1301 +4,861 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#071A15">
-    <meta name="description" content="IQRANIX Community — Connect, learn and grow together.">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="IQRANIX Community — Connect, share, learn and grow together.">
 
     <title>IQRANIX Community</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="community.css">
-
-    <link rel="icon" href="favicon.ico">
 </head>
 
 <body>
 
-<!-- ======================================================
-     AUTHENTICATION LOADER
-====================================================== -->
+    <!-- =====================================================
+         ACCESS LOADER
+    ====================================================== -->
 
-<div id="communityAccessLoader" class="access-loader">
-    <div class="loader-brand">
-        <div class="brand-mark">I</div>
-        <h1>IQRANIX</h1>
+    <div id="communityAccessLoader" class="access-loader">
+        <div class="loader-brand">
+            <div class="brand-symbol">I</div>
+            <span>IQRANIX</span>
+        </div>
+
+        <div class="loader-spinner"></div>
+        <p>Preparing your community...</p>
     </div>
 
-    <div class="loading-spinner"></div>
-    <p>Preparing your community...</p>
-</div>
 
+    <!-- =====================================================
+         AUTHENTICATION REQUIRED
+    ====================================================== -->
 
-<!-- ======================================================
-     AUTHENTICATION REQUIRED
-====================================================== -->
+    <section id="authRequired" class="auth-required" hidden>
+        <div class="auth-card">
+            <div class="brand-symbol">I</div>
 
-<section id="authRequired" class="auth-required" hidden>
-    <div class="auth-required-card">
+            <h1>Welcome to IQRANIX</h1>
 
-        <div class="brand-mark">I</div>
+            <p>
+                Sign in to connect with the community,
+                share ideas and discover new things.
+            </p>
 
-        <h1>Welcome to IQRANIX</h1>
-
-        <p>
-            Sign in to connect with people, share ideas
-            and become part of the community.
-        </p>
-
-        <a href="index.html" class="btn btn-primary">
-            Sign in to continue
-        </a>
-
-    </div>
-</section>
-
-
-<!-- ======================================================
-     USERNAME SETUP
-====================================================== -->
-
-<div id="usernameModal" class="modal username-modal" hidden>
-
-    <div class="modal-content username-card">
-
-        <div class="brand-mark">I</div>
-
-        <span class="eyebrow">WELCOME TO IQRANIX</span>
-
-        <h2>Create your username</h2>
-
-        <p>
-            Choose a unique username so other members
-            can find and connect with you.
-        </p>
-
-        <form id="usernameForm">
-
-            <div class="username-input-wrap">
-                <span>@</span>
-
-                <input
-                    type="text"
-                    id="newUsername"
-                    placeholder="yourusername"
-                    minlength="3"
-                    maxlength="20"
-                    autocomplete="username"
-                    required
-                >
-            </div>
-
-            <small class="input-hint">
-                3–20 characters. Letters, numbers and underscores.
-            </small>
-
-            <p id="usernameError" class="form-error"></p>
-
-            <button
-                type="submit"
-                id="saveUsernameBtn"
-                class="btn btn-primary btn-block"
-            >
-                Continue
-            </button>
-
-        </form>
-
-        <p class="username-footer">
-            Your community journey starts here.
-        </p>
-
-    </div>
-
-</div>
-
-
-<!-- ======================================================
-     MAIN COMMUNITY APPLICATION
-====================================================== -->
-
-<div id="communityApp" class="community-app" hidden>
-
-
-    <!-- ==================================================
-         TOP HEADER
-    ================================================== -->
-
-    <header class="community-header">
-
-        <div class="header-inner">
-
-            <div class="header-actions header-left">
-
-                <button
-                    id="openComposer"
-                    class="icon-btn"
-                    type="button"
-                    aria-label="Create"
-                    title="Create"
-                >
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M12 5V19M5 12H19"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"/>
-                    </svg>
-                </button>
-
-            </div>
-
-
-            <a href="#" class="brand" aria-label="IQRANIX Home">
-
-                <span class="brand-mark">I</span>
-
-                <span class="brand-text">
-                    IQRANIX
-                </span>
-
+            <a href="login.html" class="primary-button">
+                Sign in
             </a>
 
+            <a href="index.html" class="secondary-link">
+                Back to home
+            </a>
+        </div>
+    </section>
 
-            <div class="header-actions header-right">
 
-                <button
-                    id="searchToggle"
-                    class="icon-btn"
-                    type="button"
-                    aria-label="Search"
-                >
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <circle cx="10.8" cy="10.8" r="6.8"
-                                stroke="currentColor"
-                                stroke-width="1.8"/>
-                        <path d="M16 16L21 21"
-                              stroke="currentColor"
-                              stroke-width="1.8"
-                              stroke-linecap="round"/>
+    <!-- =====================================================
+         MAIN COMMUNITY APPLICATION
+    ====================================================== -->
+
+    <div id="communityApp" class="community-app" hidden>
+
+
+        <!-- =================================================
+             TOP HEADER
+        ================================================== -->
+
+        <header class="community-header">
+
+            <div class="header-inner">
+
+                <div class="header-left">
+                    <button
+                        type="button"
+                        class="header-icon-button"
+                        id="openComposer"
+                        aria-label="Create post">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+
+                    </button>
+                </div>
+
+
+                <a href="community.html" class="brand" aria-label="IQRANIX Community">
+
+                    <span class="brand-symbol brand-symbol-small">I</span>
+
+                    <span class="brand-name">IQRANIX</span>
+
+                </a>
+
+
+                <div class="header-right">
+
+                    <button
+                        type="button"
+                        class="header-icon-button"
+                        id="searchToggle"
+                        aria-label="Search">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="10.8" cy="10.8" r="7.2"/>
+                            <path d="m16.2 16.2 4.3 4.3"/>
+                        </svg>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="header-icon-button notification-button"
+                        id="notificationBtn"
+                        aria-label="Notifications">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20.8 8.7c0 5.5-8.8 11-8.8 11s-8.8-5.5-8.8-11A4.7 4.7 0 0 1 12 6.3a4.7 4.7 0 0 1 8.8 2.4Z"/>
+                        </svg>
+
+                        <span class="notification-dot"></span>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="header-avatar-button"
+                        id="accountToggle"
+                        aria-label="Open account menu">
+
+                        <img
+                            id="headerAvatar"
+                            src=""
+                            alt="Your profile"
+                            hidden>
+
+                        <span class="avatar-placeholder" id="headerAvatarFallback">I</span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- =================================================
+             SEARCH PANEL
+        ================================================== -->
+
+        <section id="searchPanel" class="search-panel" hidden>
+
+            <div class="search-panel-inner">
+
+                <div class="search-input-wrap">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.8" cy="10.8" r="7.2"/>
+                        <path d="m16.2 16.2 4.3 4.3"/>
                     </svg>
-                </button>
 
+                    <input
+                        type="search"
+                        id="communitySearch"
+                        placeholder="Search IQRANIX..."
+                        autocomplete="off">
 
-                <button
-                    class="icon-btn notification-btn"
-                    type="button"
-                    aria-label="Notifications"
-                    title="Notifications"
-                >
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M18 9A6 6 0 0 0 6 9C6 16 3 16 3 18H21C21 16 18 16 18 9Z"
-                              stroke="currentColor"
-                              stroke-width="1.7"
-                              stroke-linejoin="round"/>
-                        <path d="M10 21H14"
-                              stroke="currentColor"
-                              stroke-width="1.7"
-                              stroke-linecap="round"/>
-                    </svg>
+                </div>
 
-                    <span class="notification-dot"></span>
-
-                </button>
-
-
-                <button
-                    id="accountToggle"
-                    class="header-avatar-button"
-                    type="button"
-                    aria-label="Account menu"
-                >
-                    <img
-                        id="headerAvatar"
-                        class="header-avatar"
-                        src=""
-                        alt="Your profile"
-                    >
+                <button type="button" id="closeSearch" class="search-close">
+                    Cancel
                 </button>
 
             </div>
 
-        </div>
+        </section>
 
 
-        <!-- SEARCH PANEL -->
-
-        <div id="searchPanel" class="search-panel" hidden>
-
-            <div class="search-input-wrap">
-
-                <svg viewBox="0 0 24 24" fill="none">
-                    <circle cx="10.8" cy="10.8" r="6.8"
-                            stroke="currentColor"
-                            stroke-width="1.8"/>
-                    <path d="M16 16L21 21"
-                          stroke="currentColor"
-                          stroke-width="1.8"/>
-                </svg>
-
-                <input
-                    type="search"
-                    id="communitySearch"
-                    placeholder="Search posts, members and ideas..."
-                >
-
-                <button
-                    id="closeSearch"
-                    class="icon-btn"
-                    type="button"
-                    aria-label="Close search"
-                >
-                    &times;
-                </button>
-
-            </div>
-
-        </div>
-
-
-        <!-- ACCOUNT MENU -->
+        <!-- =================================================
+             ACCOUNT MENU
+        ================================================== -->
 
         <div id="accountMenu" class="account-menu" hidden>
 
             <div class="account-menu-header">
 
-                <img
-                    id="menuAvatar"
-                    class="menu-avatar"
-                    src=""
-                    alt="Profile"
-                >
+                <img id="menuAvatar" src="" alt="" hidden>
 
-                <div>
-                    <strong id="menuName">Member</strong>
+                <div class="avatar-placeholder">I</div>
+
+                <div class="account-menu-identity">
+                    <strong id="menuName">IQRANIX Member</strong>
                     <span id="menuUsername">@member</span>
                 </div>
 
             </div>
 
-            <div class="account-menu-divider"></div>
-
-            <button
-                id="profileMenuBtn"
-                type="button"
-                class="account-menu-item"
-            >
-                <span>◉</span>
-                My profile
+            <button type="button" class="account-menu-item" id="profileMenuBtn">
+                <span>Profile</span>
+                <span>›</span>
             </button>
 
-            <button
-                id="settingsBtn"
-                type="button"
-                class="account-menu-item"
-            >
-                <span>⚙</span>
-                Edit profile
+            <button type="button" class="account-menu-item" id="settingsBtn">
+                <span>Edit profile</span>
+                <span>›</span>
             </button>
 
-            <button
-                id="logoutBtn"
-                type="button"
-                class="account-menu-item logout-item"
-            >
-                <span>↪</span>
-                Sign out
+            <button type="button" class="account-menu-item logout-item" id="logoutBtn">
+                <span>Sign out</span>
+                <span>↗</span>
             </button>
 
         </div>
 
-    </header>
 
+        <!-- =================================================
+             MAIN FEED PAGE
+        ================================================== -->
 
-    <!-- ==================================================
-         SEARCHABLE MAIN CONTENT
-    ================================================== -->
+        <main id="mainContent" class="main-content">
 
-    <main id="mainContent" class="page main-page">
+            <!-- STORIES -->
 
-        <div class="feed-layout">
+            <section class="stories-section">
 
-            <div class="feed-main">
+                <div class="stories-container" id="storiesContainer">
 
+                    <button type="button" class="story-item story-add" data-action="create-story">
 
-                <!-- WELCOME SECTION -->
+                        <div class="story-avatar-wrap own-story-ring">
 
-                <section class="welcome-section">
-
-                    <div>
-                        <span class="eyebrow">YOUR COMMUNITY</span>
-
-                        <h1>
-                            Welcome back,
-                            <span id="welcomeName">Member</span>
-                        </h1>
-
-                        <p>
-                            Discover what's happening in your community.
-                        </p>
-                    </div>
-
-                    <div class="welcome-decoration">✦</div>
-
-                </section>
-
-
-                <!-- ==================================================
-                     STORIES / MOMENTS
-                ================================================== -->
-
-                <section class="stories-section">
-
-                    <div class="section-heading">
-
-                        <div>
-                            <h2>Moments</h2>
-                            <p>Little moments, meaningful connections.</p>
-                        </div>
-
-                        <button
-                            id="viewStories"
-                            class="text-btn"
-                            type="button"
-                        >
-                            Share yours
-                        </button>
-
-                    </div>
-
-
-                    <div
-                        id="storiesContainer"
-                        class="stories-container"
-                    >
-
-                        <button
-                            class="story-item story-add"
-                            type="button"
-                            data-open-story-create
-                        >
-                            <div class="story-avatar">
-                                <span>+</span>
+                            <div class="story-avatar-inner">
+                                <span class="avatar-placeholder">+</span>
                             </div>
-                            <span>Your moment</span>
-                        </button>
 
-                    </div>
-
-                </section>
-
-
-                <!-- ==================================================
-                     QUICK CREATE
-                ================================================== -->
-
-                <section class="quick-create">
-
-                    <div class="quick-create-top">
-
-                        <img
-                            id="composerAvatar"
-                            class="composer-avatar"
-                            src=""
-                            alt="Your profile"
-                        >
-
-                        <button
-                            type="button"
-                            class="composer-input"
-                            id="openComposer"
-                        >
-                            Share something with the community...
-                        </button>
-
-                    </div>
-
-                    <div class="quick-create-actions">
-
-                        <button
-                            type="button"
-                            data-action="post"
-                            class="quick-action"
-                        >
-                            <span class="action-icon photo-icon">▧</span>
-                            Post
-                        </button>
-
-                        <button
-                            type="button"
-                            data-action="story"
-                            class="quick-action"
-                        >
-                            <span class="action-icon story-icon">◉</span>
-                            Moment
-                        </button>
-
-                        <button
-                            type="button"
-                            data-action="group"
-                            class="quick-action"
-                        >
-                            <span class="action-icon group-icon">♧</span>
-                            Group
-                        </button>
-
-                    </div>
-
-                </section>
-
-
-                <!-- ==================================================
-                     FEED
-                ================================================== -->
-
-                <section class="feed-section">
-
-                    <div class="section-heading feed-heading">
-
-                        <div>
-                            <h2>Community feed</h2>
-                            <p>Ideas, inspiration and conversations.</p>
                         </div>
 
-                        <button
-                            id="filterToggle"
-                            class="icon-btn filter-toggle"
-                            type="button"
-                            aria-label="Show filters"
-                        >
-                            <svg viewBox="0 0 24 24" fill="none">
-                                <path d="M4 7H20M7 12H17M10 17H14"
-                                      stroke="currentColor"
-                                      stroke-width="1.8"
-                                      stroke-linecap="round"/>
-                            </svg>
-                        </button>
+                        <span>Your story</span>
 
-                    </div>
-
-
-                    <div id="feedFilters" class="feed-filters">
-
-                        <button
-                            type="button"
-                            class="filter-btn active"
-                            data-filter="all"
-                        >
-                            For you
-                        </button>
-
-                        <button
-                            type="button"
-                            class="filter-btn"
-                            data-filter="following"
-                        >
-                            Following
-                        </button>
-
-                        <button
-                            type="button"
-                            class="filter-btn"
-                            data-filter="popular"
-                        >
-                            Popular
-                        </button>
-
-                    </div>
-
-
-                    <div
-                        id="feedContainer"
-                        class="feed-container"
-                    >
-
-                        <div class="empty-state">
-                            <div class="empty-state-icon">✦</div>
-                            <h3>Your community awaits</h3>
-                            <p>Posts from members will appear here.</p>
-                        </div>
-
-                    </div>
-
-
-                    <button
-                        id="loadMorePosts"
-                        class="btn btn-secondary load-more-btn"
-                        type="button"
-                    >
-                        Explore more posts
                     </button>
 
-                </section>
+                </div>
 
-            </div>
+            </section>
 
 
-            <!-- ==================================================
-                 DESKTOP SIDEBAR
-            ================================================== -->
+            <!-- FEED -->
 
-            <aside class="feed-sidebar">
+            <section class="feed-section">
 
-                <section class="sidebar-card profile-mini-card">
+                <div class="feed-heading">
 
-                    <div class="sidebar-card-heading">
-                        <h3>Your profile</h3>
-                    </div>
+                    <h1>For you</h1>
 
-                    <div class="profile-mini">
-
-                        <img
-                            id="sidebarAvatar"
-                            class="sidebar-avatar"
-                            src=""
-                            alt="Profile"
-                        >
-
-                        <div>
-                            <strong id="sidebarName">Your profile</strong>
-                            <span id="sidebarUsername">@member</span>
-                        </div>
-
-                    </div>
-
-                    <button
-                        type="button"
-                        class="btn btn-secondary btn-block"
-                        data-page="profile"
-                    >
-                        View profile
+                    <button type="button" class="feed-heading-filter" id="filterToggle">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h16M7 12h10m-7 5h4"/>
+                        </svg>
                     </button>
 
-                </section>
-
-
-                <section class="sidebar-card">
-
-                    <div class="sidebar-card-heading">
-                        <h3>Top contributors</h3>
-                        <button
-                            class="text-btn"
-                            type="button"
-                            data-page="leaderboard"
-                        >
-                            See all
-                        </button>
-                    </div>
-
-                    <div
-                        id="leaderboardContainer"
-                        class="leaderboard-container"
-                    >
-                        <p class="sidebar-placeholder">
-                            Loading contributors...
-                        </p>
-                    </div>
-
-                </section>
-
-
-                <section class="sidebar-card">
-
-                    <div class="sidebar-card-heading">
-                        <h3>Discover groups</h3>
-
-                        <button
-                            class="text-btn"
-                            type="button"
-                            data-page="groups"
-                        >
-                            Explore
-                        </button>
-                    </div>
-
-                    <div
-                        id="groupsContainer"
-                        class="groups-container"
-                    >
-                        <p class="sidebar-placeholder">
-                            Discover communities.
-                        </p>
-                    </div>
-
-                </section>
-
-
-                <div class="sidebar-footer">
-                    <span>About</span>
-                    <span>Community guidelines</span>
-                    <span>Privacy</span>
-                    <p>© 2026 IQRANIX</p>
                 </div>
 
-            </aside>
 
-        </div>
+                <div class="feed-filters" id="feedFilters">
 
-    </main>
+                    <button type="button" class="filter-btn active" data-filter="all">
+                        For you
+                    </button>
 
+                    <button type="button" class="filter-btn" data-filter="following">
+                        Following
+                    </button>
 
-    <!-- ==================================================
-         GROUPS PAGE
-    ================================================== -->
+                    <button type="button" class="filter-btn" data-filter="popular">
+                        Popular
+                    </button>
 
-    <section id="groupsPage" class="page content-page" hidden>
-
-        <div class="page-heading">
-
-            <div>
-                <span class="eyebrow">FIND YOUR PEOPLE</span>
-                <h1>Community groups</h1>
-                <p>Connect with people who share your interests.</p>
-            </div>
-
-            <button
-                type="button"
-                class="btn btn-primary"
-                data-action="group"
-            >
-                + Create group
-            </button>
-
-        </div>
-
-
-        <div class="groups-page-section">
-
-            <div class="section-heading">
-                <h2>Discover communities</h2>
-            </div>
-
-            <div
-                id="allGroupsContainer"
-                class="all-groups-container"
-            >
-                <div class="empty-state">
-                    <h3>Discover your community</h3>
-                    <p>Groups will appear here.</p>
                 </div>
+
+
+                <div id="feedContainer" class="feed-container">
+
+                    <div class="feed-loading">
+                        <div class="loader-spinner"></div>
+                        <p>Loading community posts...</p>
+                    </div>
+
+                </div>
+
+
+                <button type="button" class="load-more-button" id="loadMorePosts">
+                    See more posts
+                </button>
+
+            </section>
+
+        </main>
+
+
+        <!-- =================================================
+             CLIPS PAGE
+        ================================================== -->
+
+        <main id="clipsPage" class="content-page" hidden>
+
+            <div class="page-heading">
+                <h1>Clips</h1>
+                <p>Discover short videos from the IQRANIX community.</p>
             </div>
 
-        </div>
+            <div class="coming-soon">
+                <div class="coming-soon-icon">▶</div>
+                <h2>Clips are coming</h2>
+                <p>A new way to discover and share short videos.</p>
+            </div>
 
-    </section>
+        </main>
 
 
-    <!-- ==================================================
-         LEADERBOARD PAGE
-    ================================================== -->
+        <!-- =================================================
+             MESSAGES PAGE
+        ================================================== -->
 
-    <section id="leaderboardPage" class="page content-page" hidden>
+        <main id="messagesPage" class="content-page" hidden>
 
-        <div class="page-heading">
+            <div class="page-heading">
+                <h1>Messages</h1>
+                <p>Your conversations in one place.</p>
+            </div>
 
-            <div>
-                <span class="eyebrow">COMMUNITY RECOGNITION</span>
+            <div class="coming-soon">
+                <div class="coming-soon-icon">✉</div>
+                <h2>Messages are coming</h2>
+                <p>Connect and have meaningful conversations.</p>
+            </div>
+
+        </main>
+
+
+        <!-- =================================================
+             SEARCH PAGE
+        ================================================== -->
+
+        <main id="searchPage" class="content-page" hidden>
+
+            <div class="page-heading">
+                <h1>Explore</h1>
+                <p>Discover people, ideas and communities.</p>
+            </div>
+
+            <div class="explore-search">
+
+                <button type="button" id="exploreSearchButton">
+                    <span>⌕</span>
+                    Search IQRANIX
+                </button>
+
+            </div>
+
+            <div class="coming-soon">
+                <div class="coming-soon-icon">⌕</div>
+                <h2>Explore IQRANIX</h2>
+                <p>Discover more of what the community has to offer.</p>
+            </div>
+
+        </main>
+
+
+        <!-- =================================================
+             GROUPS PAGE
+        ================================================== -->
+
+        <main id="groupsPage" class="content-page" hidden>
+
+            <div class="page-heading">
+                <div>
+                    <h1>Communities</h1>
+                    <p>Find your people and grow together.</p>
+                </div>
+
+                <button type="button" class="small-create-button" data-action="group">
+                    Create
+                </button>
+            </div>
+
+            <div id="allGroupsContainer" class="groups-container"></div>
+
+        </main>
+
+
+        <!-- =================================================
+             LEADERBOARD PAGE
+        ================================================== -->
+
+        <main id="leaderboardPage" class="content-page" hidden>
+
+            <div class="page-heading">
                 <h1>Leaderboard</h1>
-                <p>Celebrating members who contribute and inspire.</p>
+                <p>Celebrate active members of the community.</p>
             </div>
 
-            <div class="leaderboard-decoration">✦</div>
-
-        </div>
-
-
-        <div class="leaderboard-page-card">
-
-            <div class="section-heading">
-                <h2>Top contributors</h2>
+            <div class="leaderboard-page-card">
+                <div id="fullLeaderboardContainer"></div>
             </div>
 
-            <div
-                id="fullLeaderboardContainer"
-                class="full-leaderboard-container"
-            >
-                <div class="empty-state">
-                    <p>Loading leaderboard...</p>
-                </div>
-            </div>
-
-        </div>
-
-    </section>
+        </main>
 
 
-    <!-- ==================================================
-         PROFILE PAGE
-    ================================================== -->
+        <!-- =================================================
+             PROFILE PAGE
+        ================================================== -->
 
-    <section id="profilePage" class="page profile-page" hidden>
-
-        <div class="profile-cover">
-
-            <div class="profile-cover-decoration">
-                IQRANIX
-            </div>
-
-        </div>
-
-
-        <div class="profile-main">
+        <main id="profilePage" class="profile-page" hidden>
 
             <div class="profile-top">
 
                 <div class="profile-avatar-wrap">
 
-                    <img
-                        id="profileAvatar"
-                        class="profile-avatar"
-                        src=""
-                        alt="Profile picture"
-                    >
+                    <img id="profileAvatar" src="" alt="Profile picture" hidden>
+
+                    <span class="avatar-placeholder">I</span>
 
                 </div>
 
-                <button
-                    id="editProfileBtn"
-                    class="btn btn-secondary edit-profile-btn"
-                    type="button"
-                >
-                    Edit profile
-                </button>
 
-            </div>
+                <div class="profile-details">
 
+                    <h1 id="profileDisplayName">IQRANIX Member</h1>
 
-            <div class="profile-details">
+                    <p id="profileHandle">@member</p>
 
-                <h1 id="profileDisplayName">Member</h1>
+                    <div class="profile-statistics">
 
-                <span
-                    id="profileHandle"
-                    class="profile-handle"
-                >
-                    @member
-                </span>
+                        <div>
+                            <strong id="profilePostsCount">0</strong>
+                            <span>Posts</span>
+                        </div>
 
-                <p id="profileBio" class="profile-bio">
-                    Welcome to my IQRANIX profile.
-                </p>
+                        <div>
+                            <strong id="profileFollowersCount">0</strong>
+                            <span>Followers</span>
+                        </div>
 
+                        <div>
+                            <strong id="profileFollowingCount">0</strong>
+                            <span>Following</span>
+                        </div>
 
-                <div class="profile-statistics">
-
-                    <div>
-                        <strong id="profilePostsCount">0</strong>
-                        <span>Posts</span>
-                    </div>
-
-                    <div>
-                        <strong id="profileFollowersCount">0</strong>
-                        <span>Followers</span>
-                    </div>
-
-                    <div>
-                        <strong id="profileFollowingCount">0</strong>
-                        <span>Following</span>
                     </div>
 
                 </div>
 
             </div>
+
+
+            <p class="profile-bio" id="profileBio">
+                Welcome to my IQRANIX profile.
+            </p>
+
+
+            <button type="button" class="profile-edit-button" id="editProfileBtn">
+                Edit profile
+            </button>
 
 
             <div class="profile-tabs">
-
-                <button class="profile-tab active" type="button">
-                    Posts
-                </button>
-
-                <button class="profile-tab" type="button">
-                    Moments
-                </button>
-
-                <button class="profile-tab" type="button">
-                    Clips
-                </button>
-
+                <span class="active">Posts</span>
             </div>
 
 
-            <div
-                id="profilePosts"
-                class="profile-posts"
-            >
-                <div class="empty-state">
-                    <p>Your posts will appear here.</p>
-                </div>
-            </div>
+            <div id="profilePosts" class="profile-posts"></div>
 
-        </div>
-
-    </section>
+        </main>
 
 
-    <!-- ==================================================
-         CREATE CONTENT MODAL
-    ================================================== -->
+        <!-- =================================================
+             QUICK CREATE OVERLAY
+        ================================================== -->
 
-    <div id="createModal" class="modal create-modal" hidden>
+        <div class="create-modal" id="createModal" hidden>
 
-        <div class="modal-content create-modal-content">
+            <div class="create-modal-backdrop"></div>
 
-            <div class="modal-header">
+            <section class="create-modal-content">
 
-                <div>
-                    <span class="eyebrow">SHARE WITH IQRANIX</span>
-                    <h2 id="modalTitle">Create a post</h2>
+                <div class="modal-handle"></div>
+
+                <div class="modal-header">
+
+                    <h2 id="modalTitle">Create</h2>
+
+                    <button type="button" id="closeCreateModal" aria-label="Close">
+                        ×
+                    </button>
+
                 </div>
 
-                <button
-                    id="closeCreateModal"
-                    class="modal-close"
-                    type="button"
-                    aria-label="Close"
-                >
-                    &times;
-                </button>
 
-            </div>
+                <div class="create-type-tabs">
 
+                    <button type="button" data-action="post" class="active">
+                        Post
+                    </button>
 
-            <div class="create-type-tabs">
+                    <button type="button" data-action="story">
+                        Story
+                    </button>
 
-                <button
-                    type="button"
-                    class="create-type-tab active"
-                    data-action="post"
-                >
-                    Post
-                </button>
+                    <button type="button" data-action="group">
+                        Group
+                    </button>
 
-                <button
-                    type="button"
-                    class="create-type-tab"
-                    data-action="story"
-                >
-                    Moment
-                </button>
-
-                <button
-                    type="button"
-                    class="create-type-tab"
-                    data-action="group"
-                >
-                    Group
-                </button>
-
-            </div>
+                </div>
 
 
-            <form id="createForm">
+                <form id="createForm">
 
-                <!-- POST FIELDS -->
+                    <!-- POST FIELDS -->
 
-                <div id="postFields" class="create-fields">
+                    <div id="postFields" class="create-fields">
 
-                    <div class="form-group">
+                        <div class="create-user-row">
 
-                        <label for="postContent">
-                            What's on your mind?
-                        </label>
+                            <img id="composerAvatar" src="" alt="" hidden>
+
+                            <span class="avatar-placeholder">I</span>
+
+                            <div>
+                                <strong id="composerName">IQRANIX Member</strong>
+                                <small>Share with the community</small>
+                            </div>
+
+                        </div>
 
                         <textarea
                             id="postContent"
+                            placeholder="What's happening in your world?"
                             rows="5"
-                            maxlength="5000"
-                            placeholder="Share your thoughts, ideas or experiences..."
-                        ></textarea>
+                            maxlength="5000"></textarea>
+
+                        <div class="form-group">
+                            <label for="postImage">Image URL (optional)</label>
+                            <input
+                                type="url"
+                                id="postImage"
+                                placeholder="https://example.com/image.jpg">
+                        </div>
 
                     </div>
 
 
-                    <div class="form-group">
+                    <!-- STORY FIELDS -->
 
-                        <label for="postImage">
-                            Add an image
-                        </label>
+                    <div id="storyFields" class="create-fields" hidden>
 
-                        <input
-                            type="file"
-                            id="postImage"
-                            accept="image/*"
-                        >
-
-                        <small>
-                            Image uploading will be enabled with Firebase Storage.
-                        </small>
-
-                    </div>
-
-                </div>
-
-
-                <!-- STORY FIELDS -->
-
-                <div id="storyFields" class="create-fields" hidden>
-
-                    <div class="form-group">
-
-                        <label for="storyText">
-                            Share your moment
-                        </label>
+                        <h3>Create a story</h3>
 
                         <textarea
                             id="storyText"
+                            placeholder="Share a moment..."
                             rows="4"
-                            maxlength="1000"
-                            placeholder="What's happening today?"
-                        ></textarea>
+                            maxlength="1000"></textarea>
+
+                        <div class="form-group">
+                            <label for="storyImage">Image URL (optional)</label>
+                            <input
+                                type="url"
+                                id="storyImage"
+                                placeholder="https://example.com/image.jpg">
+                        </div>
+
+                        <p class="field-hint">
+                            Stories are designed to disappear after 24 hours.
+                        </p>
 
                     </div>
 
 
-                    <div class="form-group">
+                    <!-- GROUP FIELDS -->
 
-                        <label for="storyImage">
-                            Add a moment image
-                        </label>
+                    <div id="groupFields" class="create-fields" hidden>
 
-                        <input
-                            type="file"
-                            id="storyImage"
-                            accept="image/*"
-                        >
+                        <h3>Create a community</h3>
+
+                        <div class="form-group">
+                            <label for="groupName">Community name</label>
+                            <input
+                                type="text"
+                                id="groupName"
+                                placeholder="Give your community a name"
+                                maxlength="60">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="groupDescription">Description</label>
+                            <textarea
+                                id="groupDescription"
+                                placeholder="What is this community about?"
+                                rows="3"
+                                maxlength="500"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="groupCategory">Category</label>
+                            <select id="groupCategory">
+                                <option value="General">General</option>
+                                <option value="Education">Education</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Faith">Faith</option>
+                                <option value="Creativity">Creativity</option>
+                                <option value="Lifestyle">Lifestyle</option>
+                            </select>
+                        </div>
 
                     </div>
 
-                </div>
+
+                    <p id="createError" class="form-error" role="alert"></p>
+
+                    <button type="submit" class="primary-button create-submit" id="submitCreate">
+                        Publish
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
 
 
-                <!-- GROUP FIELDS -->
+        <!-- =================================================
+             USERNAME MODAL
+        ================================================== -->
 
-                <div id="groupFields" class="create-fields" hidden>
+        <div id="usernameModal" class="username-modal" hidden>
 
-                    <div class="form-group">
+            <div class="username-card">
 
-                        <label for="groupName">
-                            Group name
-                        </label>
+                <div class="brand-symbol">I</div>
+
+                <span class="eyebrow">WELCOME TO IQRANIX</span>
+
+                <h2>Choose your username</h2>
+
+                <p>
+                    Create your unique IQRANIX identity.
+                    People will use this username to find you.
+                </p>
+
+                <form id="usernameForm">
+
+                    <div class="username-input-wrap">
+                        <span>@</span>
 
                         <input
                             type="text"
-                            id="groupName"
-                            maxlength="60"
-                            placeholder="Give your group a name"
-                        >
-
+                            id="newUsername"
+                            placeholder="yourusername"
+                            minlength="3"
+                            maxlength="20"
+                            autocomplete="username"
+                            required>
                     </div>
 
+                    <p id="usernameError" class="form-error" role="alert"></p>
 
-                    <div class="form-group">
+                    <button type="submit" class="primary-button" id="saveUsernameBtn">
+                        Create username
+                    </button>
 
-                        <label for="groupDescription">
-                            Description
-                        </label>
-
-                        <textarea
-                            id="groupDescription"
-                            rows="3"
-                            maxlength="500"
-                            placeholder="What is your group about?"
-                        ></textarea>
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="groupCategory">
-                            Category
-                        </label>
-
-                        <select id="groupCategory">
-
-                            <option value="General">General</option>
-                            <option value="Education">Education</option>
-                            <option value="Technology">Technology</option>
-                            <option value="Creativity">Creativity</option>
-                            <option value="Business">Business</option>
-                            <option value="Lifestyle">Lifestyle</option>
-                            <option value="Community">Community</option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                <p id="createError" class="form-error"></p>
-
-
-                <button
-                    type="submit"
-                    id="submitCreate"
-                    class="btn btn-primary btn-block"
-                >
-                    Share with community
-                </button>
-
-            </form>
-
-        </div>
-
-    </div>
-
-
-    <!-- ==================================================
-         EDIT PROFILE MODAL
-    ================================================== -->
-
-    <div id="editProfileModal" class="modal" hidden>
-
-        <div class="modal-content">
-
-            <div class="modal-header">
-
-                <div>
-                    <span class="eyebrow">YOUR ACCOUNT</span>
-                    <h2>Edit profile</h2>
-                </div>
-
-                <button
-                    id="closeEditProfile"
-                    class="modal-close"
-                    type="button"
-                    aria-label="Close"
-                >
-                    &times;
-                </button>
+                </form>
 
             </div>
 
-
-            <form id="editProfileForm">
-
-                <div class="form-group">
-
-                    <label for="editDisplayName">
-                        Display name
-                    </label>
-
-                    <input
-                        type="text"
-                        id="editDisplayName"
-                        maxlength="50"
-                        required
-                    >
-
-                </div>
+        </div>
 
 
-                <div class="form-group">
+        <!-- =================================================
+             EDIT PROFILE MODAL
+        ================================================== -->
 
-                    <label for="editAvatar">
-                        Profile image URL
-                    </label>
+        <div id="editProfileModal" class="edit-profile-modal" hidden>
 
-                    <input
-                        type="url"
-                        id="editAvatar"
-                        placeholder="https://example.com/image.jpg"
-                    >
+            <section class="edit-profile-card">
+
+                <div class="modal-header">
+
+                    <h2>Edit profile</h2>
+
+                    <button type="button" id="closeEditProfile" aria-label="Close">
+                        ×
+                    </button>
 
                 </div>
 
+                <form id="editProfileForm">
 
-                <div class="form-group">
+                    <div class="form-group">
+                        <label for="editDisplayName">Display name</label>
+                        <input
+                            type="text"
+                            id="editDisplayName"
+                            maxlength="50"
+                            required>
+                    </div>
 
-                    <label for="editBio">
-                        About you
-                    </label>
+                    <div class="form-group">
+                        <label for="editAvatar">Profile image URL</label>
+                        <input
+                            type="url"
+                            id="editAvatar"
+                            placeholder="https://example.com/avatar.jpg">
+                    </div>
 
-                    <textarea
-                        id="editBio"
-                        rows="4"
-                        maxlength="250"
-                        placeholder="Tell the community about yourself..."
-                    ></textarea>
+                    <div class="form-group">
+                        <label for="editBio">Bio</label>
+                        <textarea
+                            id="editBio"
+                            rows="4"
+                            maxlength="250"
+                            placeholder="Tell the community about yourself"></textarea>
+                    </div>
 
-                </div>
+                    <p id="editProfileError" class="form-error" role="alert"></p>
 
+                    <button type="submit" class="primary-button">
+                        Save changes
+                    </button>
 
-                <p id="editProfileError" class="form-error"></p>
+                </form>
 
-
-                <button
-                    type="submit"
-                    class="btn btn-primary btn-block"
-                >
-                    Save changes
-                </button>
-
-            </form>
+            </section>
 
         </div>
 
+
+        <!-- =================================================
+             BOTTOM NAVIGATION
+        ================================================== -->
+
+        <nav class="bottom-nav" aria-label="Main navigation">
+
+            <button
+                type="button"
+                class="nav-item active"
+                data-page="home"
+                aria-label="Home">
+
+                <svg class="nav-icon filled-icon" viewBox="0 0 24 24">
+                    <path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1h-5.2v-6.5H9.3V21H4.1A1.1 1.1 0 0 1 3 19.9z"/>
+                </svg>
+
+                <svg class="nav-icon outline-icon" viewBox="0 0 24 24">
+                    <path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1h-5.2v-6.5H9.3V21H4.1A1.1 1.1 0 0 1 3 19.9z"/>
+                </svg>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="nav-item"
+                data-page="clips"
+                aria-label="Clips">
+
+                <svg class="nav-icon filled-icon" viewBox="0 0 24 24">
+                    <path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V6A1.5 1.5 0 0 1 4 4.5Zm6 4v7l6-3.5z"/>
+                </svg>
+
+                <svg class="nav-icon outline-icon" viewBox="0 0 24 24">
+                    <rect x="2.5" y="4.5" width="19" height="15" rx="1.5"/>
+                    <path d="m10 8.5 6 3.5-6 3.5z"/>
+                </svg>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="nav-item"
+                data-page="messages"
+                aria-label="Messages">
+
+                <svg class="nav-icon filled-icon" viewBox="0 0 24 24">
+                    <path d="M3 4.5h18v13H9l-6 3z"/>
+                </svg>
+
+                <svg class="nav-icon outline-icon" viewBox="0 0 24 24">
+                    <path d="M3 4.5h18v13H9l-6 3z"/>
+                </svg>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="nav-item"
+                data-page="search"
+                aria-label="Search">
+
+                <svg class="nav-icon filled-icon" viewBox="0 0 24 24">
+                    <path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l5.1 5.1 1.4-1.4-5.1-5.1A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/>
+                </svg>
+
+                <svg class="nav-icon outline-icon" viewBox="0 0 24 24">
+                    <circle cx="10.5" cy="10.5" r="7.5"/>
+                    <path d="m16 16 5 5"/>
+                </svg>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="nav-item"
+                data-page="profile"
+                aria-label="Profile">
+
+                <svg class="nav-icon filled-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="7.5" r="4.2"/>
+                    <path d="M3.5 21a8.5 8.5 0 0 1 17 0z"/>
+                </svg>
+
+                <svg class="nav-icon outline-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="7.5" r="4.2"/>
+                    <path d="M3.5 21a8.5 8.5 0 0 1 17 0"/>
+                </svg>
+
+                <span class="profile-nav-avatar" id="bottomProfileAvatar" hidden></span>
+
+            </button>
+
+        </nav>
+
+
+        <!-- =================================================
+             TOAST NOTIFICATION
+        ================================================== -->
+
+        <div id="communityToast" class="community-toast" role="status" aria-live="polite">
+            <span class="toast-indicator"></span>
+            <span id="toastMessage">Done</span>
+        </div>
+
+
     </div>
 
 
-    <!-- ==================================================
-         MOBILE BOTTOM NAVIGATION
-    ================================================== -->
+    <!-- =====================================================
+         JAVASCRIPT MODULE
+    ====================================================== -->
 
-    <nav class="bottom-nav" aria-label="Main navigation">
-
-        <button
-            class="nav-item active"
-            type="button"
-            data-page="home"
-            aria-label="Home"
-        >
-            <svg viewBox="0 0 24 24" fill="none">
-                <path d="M3 10.5L12 3L21 10.5V20H14.5V14H9.5V20H3V10.5Z"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linejoin="round"/>
-            </svg>
-            <span>Home</span>
-        </button>
-
-
-        <button
-            class="nav-item"
-            type="button"
-            data-page="groups"
-            aria-label="Groups"
-        >
-            <svg viewBox="0 0 24 24" fill="none">
-                <circle cx="9" cy="8" r="3"
-                        stroke="currentColor" stroke-width="1.8"/>
-                <path d="M3 20V18C3 15.8 4.8 14 7 14H11C13.2 14 15 15.8 15 18V20"
-                      stroke="currentColor" stroke-width="1.8"
-                      stroke-linecap="round"/>
-                <path d="M16 5.5C17.7 6 19 7.2 19 9C19 10.8 17.7 12 16 12.5M18 15C20 15.5 21 16.8 21 19V20"
-                      stroke="currentColor" stroke-width="1.8"
-                      stroke-linecap="round"/>
-            </svg>
-            <span>Groups</span>
-        </button>
-
-
-        <button
-            class="nav-item create-nav-item"
-            type="button"
-            id="bottomCreateBtn"
-            aria-label="Create"
-        >
-            <span class="create-nav-icon">+</span>
-            <span>Create</span>
-        </button>
-
-
-        <button
-            class="nav-item"
-            type="button"
-            data-page="leaderboard"
-            aria-label="Leaderboard"
-        >
-            <svg viewBox="0 0 24 24" fill="none">
-                <path d="M8 21H16M12 17V21M5 4H19V9C19 12.9 15.9 16 12 16C8.1 16 5 12.9 5 9V4Z"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linejoin="round"/>
-                <path d="M5 7H2V9C2 11 3.5 12.5 6 13M19 7H22V9C22 11 20.5 12.5 18 13"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"/>
-            </svg>
-            <span>Top</span>
-        </button>
-
-
-        <button
-            class="nav-item"
-            type="button"
-            data-page="profile"
-            aria-label="Profile"
-        >
-            <svg viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="8" r="4"
-                        stroke="currentColor" stroke-width="1.8"/>
-                <path d="M4 21C4 16.6 7.6 14 12 14C16.4 14 20 16.6 20 21"
-                      stroke="currentColor" stroke-width="1.8"
-                      stroke-linecap="round"/>
-            </svg>
-            <span>Profile</span>
-        </button>
-
-    </nav>
-
-
-    <!-- ==================================================
-         TOAST
-    ================================================== -->
-
-    <div
-        id="communityToast"
-        class="community-toast"
-        role="status"
-        aria-live="polite"
-    >
-        <span class="toast-icon">✦</span>
-        <span id="toastMessage">Welcome to IQRANIX</span>
-    </div>
-
-
-</div>
-
-
-<!-- ======================================================
-     JAVASCRIPT
-====================================================== -->
-
-<script type="module" src="community.js"></script>
-
-<script>
-    // Connect the bottom Create button.
-    document.getElementById("bottomCreateBtn")
-        ?.addEventListener("click", () => {
-            document.getElementById("openComposer")?.click();
-        });
-
-    // Keep sidebar profile labels synchronized.
-    const syncSidebar = () => {
-        const name = document.getElementById("menuName");
-        const username = document.getElementById("menuUsername");
-        const avatar = document.getElementById("menuAvatar");
-
-        const sidebarName = document.getElementById("sidebarName");
-        const sidebarUsername = document.getElementById("sidebarUsername");
-        const sidebarAvatar = document.getElementById("sidebarAvatar");
-
-        if (sidebarName && name) sidebarName.textContent = name.textContent;
-        if (sidebarUsername && username) sidebarUsername.textContent = username.textContent;
-        if (sidebarAvatar && avatar) sidebarAvatar.src = avatar.src;
-    };
-
-    const sidebarObserver = new MutationObserver(syncSidebar);
-
-    window.addEventListener("DOMContentLoaded", () => {
-        ["menuName", "menuUsername", "menuAvatar"].forEach(id => {
-            const element = document.getElementById(id);
-            if (element) {
-                sidebarObserver.observe(element, {
-                    childList: true,
-                    attributes: true,
-                    characterData: true,
-                    subtree: true
-                });
-            }
-        });
-
-        syncSidebar();
-    });
-</script>
+    <script type="module" src="community.js"></script>
 
 </body>
 </html>
