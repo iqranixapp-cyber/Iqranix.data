@@ -1,5 +1,7 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
 
@@ -10,68 +12,141 @@
 
     <meta name="theme-color" content="#050507">
 
+    <meta
+        name="description"
+        content="Discover beneficial Islamic videos and short reminders on IQRANIX Reels."
+    >
+
     <title>IQRANIX Reels</title>
 
     <link rel="stylesheet" href="reels.css">
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
 </head>
 
 <body>
 
 <main class="reels-page">
 
-    <!-- =====================================================
-         HEADER
-    ====================================================== -->
+    <!-- REELS FEED -->
 
-    <header class="reels-header">
+    <section
+        id="reelsFeed"
+        class="reels-feed"
+        aria-label="IQRANIX Reels feed"
+    >
+    </section>
+
+
+    <!-- TOP NAVIGATION -->
+
+    <header class="reels-topbar">
 
         <button
-            id="backBtn"
-            class="header-btn"
-            aria-label="Go back"
+            id="createReelBtn"
+            class="top-action-btn"
+            aria-label="Create reel"
+            type="button"
         >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M19 12H5M11 6l-6 6 6 6"/>
-            </svg>
+            <i class="fa-solid fa-plus"></i>
         </button>
 
 
-        <div class="brand">
-            <span>IQRANIX</span>
-            <strong>Reels</strong>
+        <nav class="reels-tabs">
+
+            <button
+                id="reelsTabBtn"
+                class="reels-tab active"
+                type="button"
+            >
+                Reels
+            </button>
+
+            <button
+                id="friendsTabBtn"
+                class="reels-tab"
+                type="button"
+            >
+                Friends
+            </button>
+
+        </nav>
+
+
+        <div class="reels-top-actions">
+
+            <div
+                id="friendsAvatars"
+                class="friends-avatars"
+            >
+            </div>
+
+            <button
+                id="reelNotificationsBtn"
+                class="top-action-btn"
+                aria-label="Notifications"
+                type="button"
+            >
+                <i class="fa-regular fa-heart"></i>
+            </button>
+
         </div>
 
     </header>
 
 
-    <!-- =====================================================
-         REELS FEED
-    ====================================================== -->
+    <!-- BOTTOM NAVIGATION -->
 
-    <section
-        id="reelsFeed"
-        class="reels-feed"
-    >
+    <nav class="reels-bottom-nav">
 
-        <div class="state">
+        <a
+            href="community.html"
+            class="bottom-nav-item"
+            aria-label="Home"
+        >
+            <i class="fa-solid fa-house"></i>
+        </a>
 
-            <div class="state-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="14" rx="3"/>
-                    <path d="M8 5l2-3h4l2 3"/>
-                    <path d="M10 10l5 3-5 3z"/>
-                </svg>
-            </div>
 
-            <h2>IQRANIX Reels</h2>
+        <a
+            href="reels.html"
+            class="bottom-nav-item active"
+            aria-label="Reels"
+        >
+            <i class="fa-solid fa-circle-play"></i>
+        </a>
 
-            <p>
-                Sign in to view beneficial Reels.
-            </p>
 
-        </div>
+        <a
+            href="messages.html"
+            class="bottom-nav-item"
+            aria-label="Messages"
+        >
+            <i class="fa-regular fa-paper-plane"></i>
+        </a>
 
-    </section>
+
+        <a
+            href="search.html"
+            class="bottom-nav-item"
+            aria-label="Search"
+        >
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </a>
+
+
+        <a
+            href="community.html#profile"
+            class="bottom-nav-item"
+            aria-label="Profile"
+        >
+            <i class="fa-regular fa-user"></i>
+        </a>
+
+    </nav>
 
 </main>
 
