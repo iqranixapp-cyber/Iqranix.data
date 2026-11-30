@@ -29,6 +29,7 @@
         <p>Loading IQRANIX...</p>
     </div>
 
+
     <!-- AUTH REQUIRED -->
     <section id="authRequired" hidden>
         <h2>Welcome to IQRANIX</h2>
@@ -58,9 +59,10 @@
         </header>
 
 
-        <!-- HOME PAGE -->
+        <!-- MAIN CONTENT -->
         <main>
 
+            <!-- HOME PAGE -->
             <section id="homePage" class="page active">
 
                 <!-- STORIES -->
@@ -75,40 +77,11 @@
                 </section>
 
 
-                <!-- CREATE POST -->
-                <section class="create-post-card">
-
-                    <div class="composer-top">
-
-                        <img id="composerAvatar" src="" alt="Profile">
-
-                        <button id="composerOpenBtn">
-                            Share something with the community...
-                        </button>
-
-                    </div>
-
-                    <div class="composer-actions">
-
-                        <button id="composerPostBtn">
-                            <i class="fa-regular fa-image"></i>
-                            Create Post
-                        </button>
-
-                        <button id="createStoryBtn">
-                            <i class="fa-regular fa-circle-play"></i>
-                            Story
-                        </button>
-
-                    </div>
-
-                </section>
-
-
                 <!-- COMMUNITY FEED -->
                 <section class="feed-section">
 
                     <div class="feed-heading">
+
                         <h3>Community</h3>
 
                         <select id="feedFilter">
@@ -116,6 +89,7 @@
                             <option value="popular">Popular</option>
                             <option value="following">Following</option>
                         </select>
+
                     </div>
 
                     <div id="feedContainer">
@@ -305,6 +279,15 @@
     </div>
 
 
+    <!-- PHONE GALLERY PICKER FOR STORIES -->
+    <input
+        type="file"
+        id="storyFileInput"
+        accept="image/*,video/*"
+        hidden
+    >
+
+
     <!-- USERNAME MODAL -->
     <div id="usernameModal" class="modal" hidden>
 
@@ -358,8 +341,6 @@
 
                 <button class="active" data-create-type="post">Post</button>
 
-                <button data-create-type="story">Story</button>
-
                 <button data-create-type="group">Group</button>
 
             </div>
@@ -380,11 +361,7 @@
 
                 <div id="storyFields" hidden>
 
-                    <textarea
-                        id="storyText"
-                        placeholder="Share a moment..."
-                        rows="4"
-                    ></textarea>
+                    <p>Choose a photo or video from your gallery to share a story.</p>
 
                 </div>
 
