@@ -4,6 +4,7 @@
 // Instagram-inspired full-screen Reels feed
 // Firebase JS SDK 12.17.1
 // Bunny Stream playback preserved
+// Repost feature completely removed
 // ============================================================
 
 import { auth, db } from "./firebase-config.js";
@@ -97,15 +98,6 @@ const ICONS = {
         </svg>
     `,
 
-    repost: `
-        <svg viewBox="0 0 24 24">
-            <path d="m17 3 4 4-4 4"/>
-            <path d="M3 11V9a2 2 0 0 1 2-2h16"/>
-            <path d="m7 21-4-4 4-4"/>
-            <path d="M21 13v2a2 2 0 0 1-2 2H3"/>
-        </svg>
-    `,
-
     share: `
         <svg viewBox="0 0 24 24">
             <path d="m22 2-7 20-4-9-9-4Z"/>
@@ -196,7 +188,6 @@ function setupTopNavigation() {
         });
     }
 
-
     if (friendsTab) {
 
         friendsTab.addEventListener("click", () => {
@@ -208,7 +199,6 @@ function setupTopNavigation() {
             showToast("Friends Reels will be available soon.");
         });
     }
-
 
     if (addReelBtn) {
 
@@ -226,7 +216,6 @@ function setupTopNavigation() {
             );
         });
     }
-
 
     if (notificationsBtn) {
 
@@ -265,6 +254,8 @@ onAuthStateChanged(auth, async user => {
 // ============================================================
 
 function showPageState(title, message) {
+
+    if (!feed) return;
 
     feed.innerHTML = "";
 
@@ -504,11 +495,9 @@ function createReelCard(reel) {
 
     info.className = "reel-info";
 
-
     const user = document.createElement("div");
 
     user.className = "reel-user";
-
 
     const avatar = document.createElement("img");
 
@@ -525,11 +514,9 @@ function createReelCard(reel) {
         avatar.src = createAvatar(reel.displayName || "I");
     };
 
-
     const userDetails = document.createElement("div");
 
     userDetails.className = "reel-user-details";
-
 
     const username = document.createElement("span");
 
@@ -537,7 +524,6 @@ function createReelCard(reel) {
 
     username.textContent =
         reel.displayName || "IQRANIX Member";
-
 
     const followBtn = document.createElement("button");
 
@@ -559,13 +545,11 @@ function createReelCard(reel) {
         toggleFollow(followBtn, reel.uid);
     });
 
-
     userDetails.append(username, followBtn);
 
     user.append(avatar, userDetails);
 
     info.appendChild(user);
-
 
     if (reel.caption) {
 
@@ -636,27 +620,6 @@ function createReelCard(reel) {
     });
 
 
-    // REPOST
-
-    const repostGroup = createAction(
-        ICONS.repost,
-        reel.reposts || 0,
-        "Repost"
-    );
-
-    repostGroup.button.addEventListener("click", event => {
-
-        event.stopPropagation();
-
-        const active =
-            repostGroup.button.classList.toggle("active");
-
-        showToast(
-            active ? "Repost selected." : "Repost cancelled."
-        );
-    });
-
-
     // SHARE
 
     const shareGroup = createAction(
@@ -710,10 +673,11 @@ function createReelCard(reel) {
     });
 
 
+    // NO REPOST BUTTON
+
     actions.append(
         likeGroup.wrapper,
         commentGroup.wrapper,
-        repostGroup.wrapper,
         shareGroup.wrapper,
         saveGroup.wrapper,
         moreGroup.wrapper
@@ -846,7 +810,6 @@ function createAction(icon, count, label) {
 
     wrapper.className = "action-group";
 
-
     const button = document.createElement("button");
 
     button.type = "button";
@@ -856,7 +819,6 @@ function createAction(icon, count, label) {
     button.innerHTML = icon;
 
     button.setAttribute("aria-label", label);
-
 
     const countElement = document.createElement("span");
 
@@ -870,7 +832,6 @@ function createAction(icon, count, label) {
 
         countElement.style.display = "none";
     }
-
 
     wrapper.append(button, countElement);
 
@@ -989,6 +950,8 @@ function toggleFollow(button, uid) {
 
 // ============================================================
 // SHARE REEL
+// TEMPORARY NATIVE SHARE
+// CUSTOM IQRANIX SHARE PANEL COMES NEXT
 // ============================================================
 
 async function shareReel(reel) {
