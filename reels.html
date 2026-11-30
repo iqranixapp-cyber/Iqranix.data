@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
 
@@ -14,17 +13,12 @@
 
     <meta
         name="description"
-        content="Discover beneficial Islamic videos and short reminders on IQRANIX Reels."
+        content="Discover beneficial videos and share reminders with the IQRANIX community."
     >
 
     <title>IQRANIX Reels</title>
 
     <link rel="stylesheet" href="reels.css">
-
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    >
 </head>
 
 <body>
@@ -36,8 +30,23 @@
     <section
         id="reelsFeed"
         class="reels-feed"
-        aria-label="IQRANIX Reels feed"
+        aria-label="Reels feed"
     >
+        <div class="state">
+
+            <div class="state-icon">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="14" rx="3"/>
+                    <path d="M8 5l2-3h4l2 3"/>
+                    <path d="M10 9.5l5 3-5 3z"/>
+                </svg>
+            </div>
+
+            <h2>Discover Khayr</h2>
+
+            <p>Loading IQRANIX Reels...</p>
+
+        </div>
     </section>
 
 
@@ -46,29 +55,31 @@
     <header class="reels-topbar">
 
         <button
-            id="createReelBtn"
-            class="top-action-btn"
-            aria-label="Create reel"
             type="button"
+            class="top-icon-btn"
+            id="addReelBtn"
+            aria-label="Create a Reel"
         >
-            <i class="fa-solid fa-plus"></i>
+            <svg viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14"/>
+            </svg>
         </button>
 
 
-        <nav class="reels-tabs">
+        <nav class="reels-tabs" aria-label="Reel feed">
 
             <button
-                id="reelsTabBtn"
-                class="reels-tab active"
                 type="button"
+                class="reels-tab active"
+                id="reelsTab"
             >
                 Reels
             </button>
 
             <button
-                id="friendsTabBtn"
-                class="reels-tab"
                 type="button"
+                class="reels-tab"
+                id="friendsTab"
             >
                 Friends
             </button>
@@ -76,74 +87,90 @@
         </nav>
 
 
-        <div class="reels-top-actions">
-
-            <div
-                id="friendsAvatars"
-                class="friends-avatars"
-            >
-            </div>
-
-            <button
-                id="reelNotificationsBtn"
-                class="top-action-btn"
-                aria-label="Notifications"
-                type="button"
-            >
-                <i class="fa-regular fa-heart"></i>
-            </button>
-
-        </div>
+        <button
+            type="button"
+            class="top-icon-btn notification-btn"
+            id="reelsNotificationsBtn"
+            aria-label="Notifications"
+        >
+            <svg viewBox="0 0 24 24">
+                <path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/>
+            </svg>
+        </button>
 
     </header>
 
 
     <!-- BOTTOM NAVIGATION -->
 
-    <nav class="reels-bottom-nav">
+    <nav class="bottom-nav" aria-label="Main navigation">
+
+        <!-- HOME -->
 
         <a
             href="community.html"
             class="bottom-nav-item"
             aria-label="Home"
         >
-            <i class="fa-solid fa-house"></i>
+            <svg viewBox="0 0 24 24">
+                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
+            </svg>
         </a>
 
+
+        <!-- REELS -->
 
         <a
             href="reels.html"
             class="bottom-nav-item active"
             aria-label="Reels"
         >
-            <i class="fa-solid fa-circle-play"></i>
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                <path d="m10 8 6 4-6 4z"/>
+            </svg>
         </a>
 
+
+        <!-- MESSAGES -->
 
         <a
             href="messages.html"
             class="bottom-nav-item"
             aria-label="Messages"
         >
-            <i class="fa-regular fa-paper-plane"></i>
+            <svg viewBox="0 0 24 24">
+                <path d="m22 2-7 20-4-9-9-4z"/>
+                <path d="M22 2 11 13"/>
+            </svg>
         </a>
 
+
+        <!-- SEARCH -->
 
         <a
             href="search.html"
             class="bottom-nav-item"
             aria-label="Search"
         >
-            <i class="fa-solid fa-magnifying-glass"></i>
+            <svg viewBox="0 0 24 24">
+                <circle cx="10.8" cy="10.8" r="7.3"/>
+                <path d="m16.2 16.2 4.3 4.3"/>
+            </svg>
         </a>
 
 
+        <!-- PROFILE -->
+
         <a
-            href="community.html#profile"
+            href="profile.html"
             class="bottom-nav-item"
             aria-label="Profile"
         >
-            <i class="fa-regular fa-user"></i>
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21a8 8 0 0 1 16 0"/>
+            </svg>
         </a>
 
     </nav>
