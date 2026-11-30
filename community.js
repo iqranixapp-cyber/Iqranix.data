@@ -493,7 +493,12 @@ function setupNavigation() {
 
         button.addEventListener("click", () => {
 
-            showPage(button.dataset.page);
+            const page = button.dataset.page;
+
+            // Community navigation only uses the Home page.
+            if (page === "home") {
+                showPage("home");
+            }
 
         });
 
