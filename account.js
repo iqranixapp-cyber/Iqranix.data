@@ -1,11 +1,8 @@
 
 /* =========================================================
    IQRANIX ACCOUNT
-   Community Account Page
    Firebase JS SDK 12.17.1
-
    Uses existing firebase-config.js
-   Does not modify Firebase authentication configuration.
 ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -25,10 +22,9 @@ import {
     where,
     limit,
     setDoc,
-    updateDoc,
+    deleteDoc,
     arrayUnion,
     arrayRemove,
-    deleteDoc,
     writeBatch
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
@@ -37,16 +33,15 @@ import {
    ELEMENTS
 ========================================================= */
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const elements = {
+const el = {
     backButton: $("backButton"),
+    headerUsername: $("headerUsername"),
     settingsButton: $("settingsButton"),
     settingsMenu: $("settingsMenu"),
     settingsEditButton: $("settingsEditButton"),
     signOutButton: $("signOutButton"),
-
-    headerUsername: $("headerUsername"),
 
     accountAvatar: $("accountAvatar"),
     avatarFallback: $("avatarFallback"),
@@ -55,7 +50,6 @@ const elements = {
     accountBio: $("accountBio"),
 
     postsCount: $("postsCount"),
-    reelsCount: $("reelsCount"),
     followersCount: $("followersCount"),
     followingCount: $("followingCount"),
 
@@ -66,7 +60,6 @@ const elements = {
 
     postsGrid: $("postsGrid"),
     reelsGrid: $("reelsGrid"),
-
     postsPanel: $("postsPanel"),
     reelsPanel: $("reelsPanel"),
 
@@ -103,7 +96,7 @@ const BUNNY_CDN_HOSTNAME = "vz-6b8c98ef-d07c-cdn.net";
    HELPERS
 ========================================================= */
 
-function getDisplayName(user = currentUserData) {
+function displayName(user = currentUserData) {
     return (
         user.displayName ||
         user.name ||
@@ -112,49 +105,40 @@ function getDisplayName(user = currentUserData) {
     );
 }
 
-
-function getUsername(user = currentUserData) {
+function username(user = currentUserData) {
     return String(user.username || "member").replace(/^@/, "");
 }
 
-
-function getAvatar(user = currentUserData) {
-    return (
-        user.avatar ||
-        user.photoURL ||
-        ""
-    );
+function avatarUrl(user = currentUserData) {
+    return user.avatar || user.photoURL || "";
 }
 
-
-function getInitial(name) {
-    return String(name || "I").trim().charAt(0).toUpperCase() || "I";
-}
-
-
-function getArray(value) {
+function safeArray(value) {
     return Array.isArray(value) ? value : [];
 }
 
-
 function setText(element, value) {
-    if (element) {
-        element.textContent = value ?? "";
-    }
+    if (element) element.textContent = value ?? "";
 }
 
-
-function showModal(element) {
+function show(element) {
     element?.classList.remove("hidden");
 }
 
-
-function hideModal(element) {
+function hide(element) {
     element?.classList.add("hidden");
 }
 
+function makeElement(tag, className, text) {
+    const node = document.createElement(tag);
 
-function timestampToNumber(value) {
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+
+    return node;
+}
+
+function timestampValue(value) {
     if (!value) return 0;
 
     if (typeof value.toMillis === "function") {
@@ -172,31 +156,14 @@ function timestampToNumber(value) {
     return 0;
 }
 
-
-function sortNewest(items) {
-    return [...items].sort((a, b) => {
-        return timestampToNumber(b.createdAt) -
-               timestampToNumber(a.createdAt);
-    });
+function newestFirst(items) {
+    return [...items].sort((a, b) =>
+        timestampValue(b.createdAt) -
+        timestampValue(a.createdAt)
+    );
 }
 
-
-function createElement(tag, className, text) {
-    const element = document.createElement(tag);
-
-    if (className) {
-        element.className = className;
-    }
-
-    if (text !== undefined) {
-        element.textContent = text;
-    }
-
-    return element;
-}
-
-
-function getPostImage(post) {
+function postImage(post) {
     return (
         post.imageUrl ||
         post.mediaUrl ||
@@ -206,8 +173,7 @@ function getPostImage(post) {
     );
 }
 
-
-function getReelThumbnail(reel) {
+function reelThumbnail(reel) {
     return (
         reel.thumbnailUrl ||
         reel.thumbnail ||
@@ -217,11 +183,8 @@ function getReelThumbnail(reel) {
     );
 }
 
-
-function getReelVideoUrl(reel) {
-    if (reel.videoUrl) {
-        return reel.videoUrl;
-    }
+function reelVideoUrl(reel) {
+    if (reel.videoUrl) return reel.videoUrl;
 
     if (reel.videoId) {
         return `https://${BUNNY_CDN_HOSTNAME}/${encodeURIComponent(reel.videoId)}/play_720p.mp4`;
@@ -230,19 +193,17 @@ function getReelVideoUrl(reel) {
     return "";
 }
 
-
-function showEmptyState(container, icon, message) {
+function emptyState(container, symbol, message) {
     if (!container) return;
 
     container.replaceChildren();
 
-    const empty = createElement("div", "empty-content");
+    const wrapper = makeElement("div", "empty-content");
+    const icon = makeElement("div", "empty-icon", symbol);
+    const text = makeElement("p", "", message);
 
-    const symbol = createElement("div", "empty-icon", icon);
-    const text = createElement("p", "", message);
-
-    empty.append(symbol, text);
-    container.appendChild(empty);
+    wrapper.append(icon, text);
+    container.appendChild(wrapper);
 }
 
 
@@ -250,7 +211,7 @@ function showEmptyState(container, icon, message) {
    AUTHENTICATION
 ========================================================= */
 
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, async user => {
 
     if (!user) {
         window.location.replace("login.html");
@@ -261,17 +222,21 @@ onAuthStateChanged(auth, async (user) => {
 
     try {
         await loadAccount();
+
         await Promise.all([
             loadPosts(),
             loadReels(),
             loadSuggestedUsers()
         ]);
 
-        setupAccountEvents();
+        setupEvents();
 
     } catch (error) {
         console.error("Account loading error:", error);
-        alert("Unable to load your account. Please refresh the page.");
+
+        alert(
+            "Unable to load your account. Please refresh the page."
+        );
     }
 
 });
@@ -284,9 +249,14 @@ onAuthStateChanged(auth, async (user) => {
 async function loadAccount() {
 
     const userRef = doc(db, "users", currentUser.uid);
-    const userSnap = await getDoc(userRef);
+    const snapshot = await getDoc(userRef);
 
-    if (!userSnap.exists()) {
+    if (snapshot.exists()) {
+
+        currentUserData = snapshot.data();
+
+    } else {
+
         currentUserData = {
             uid: currentUser.uid,
             name: currentUser.displayName || "IQRANIX Member",
@@ -298,13 +268,12 @@ async function loadAccount() {
             following: []
         };
 
-        await setDoc(userRef, currentUserData, { merge: true });
-
-    } else {
-        currentUserData = userSnap.data();
+        await setDoc(userRef, currentUserData, {
+            merge: true
+        });
     }
 
-    followingIds = getArray(currentUserData.following);
+    followingIds = safeArray(currentUserData.following);
 
     renderAccount();
 }
@@ -312,50 +281,54 @@ async function loadAccount() {
 
 function renderAccount() {
 
-    const name = getDisplayName();
-    const username = getUsername();
-    const avatar = getAvatar();
+    const name = displayName();
+    const userName = username();
+    const photo = avatarUrl();
 
-    setText(elements.accountName, name);
-    setText(elements.accountUsername, `@${username}`);
-    setText(elements.headerUsername, username);
+    setText(el.accountName, name);
+    setText(el.accountUsername, `@${userName}`);
+    setText(el.headerUsername, userName);
+
     setText(
-        elements.accountBio,
-        currentUserData.bio || "Welcome to my IQRANIX account."
+        el.accountBio,
+        currentUserData.bio || ""
     );
 
-    if (elements.accountAvatar && elements.avatarFallback) {
+    /*
+       Do not display the fallback letter.
+       Show the real profile picture only.
+    */
 
-        if (avatar) {
-            elements.accountAvatar.src = avatar;
-            elements.accountAvatar.hidden = false;
-            elements.avatarFallback.hidden = true;
+    if (el.accountAvatar) {
 
-            elements.accountAvatar.onerror = () => {
-                elements.accountAvatar.hidden = true;
-                elements.avatarFallback.hidden = false;
-            };
+        el.accountAvatar.onerror = () => {
+            el.accountAvatar.hidden = true;
+        };
 
+        if (photo) {
+            el.accountAvatar.src = photo;
+            el.accountAvatar.hidden = false;
         } else {
-            elements.accountAvatar.hidden = true;
-            elements.avatarFallback.hidden = false;
+            el.accountAvatar.removeAttribute("src");
+            el.accountAvatar.hidden = true;
         }
-
-        setText(elements.avatarFallback, getInitial(name));
     }
 
+    if (el.avatarFallback) {
+        el.avatarFallback.hidden = true;
+    }
+
+    setText(el.postsCount, postsData.length);
+
     setText(
-        elements.followersCount,
-        getArray(currentUserData.followers).length
+        el.followersCount,
+        safeArray(currentUserData.followers).length
     );
 
     setText(
-        elements.followingCount,
-        getArray(currentUserData.following).length
+        el.followingCount,
+        safeArray(currentUserData.following).length
     );
-
-    setText(elements.postsCount, postsData.length);
-    setText(elements.reelsCount, reelsData.length);
 }
 
 
@@ -373,7 +346,7 @@ async function loadPosts() {
 
     const snapshot = await getDocs(postsQuery);
 
-    postsData = sortNewest(
+    postsData = newestFirst(
         snapshot.docs.map(item => ({
             id: item.id,
             ...item.data()
@@ -381,21 +354,19 @@ async function loadPosts() {
     );
 
     renderPosts();
-
-    setText(elements.postsCount, postsData.length);
+    setText(el.postsCount, postsData.length);
 }
 
 
 function renderPosts() {
 
-    const grid = elements.postsGrid;
-
+    const grid = el.postsGrid;
     if (!grid) return;
 
     grid.replaceChildren();
 
-    if (postsData.length === 0) {
-        showEmptyState(
+    if (!postsData.length) {
+        emptyState(
             grid,
             "▧",
             "You have not shared any posts yet."
@@ -405,13 +376,12 @@ function renderPosts() {
 
     postsData.forEach(post => {
 
-        const tile = createElement("div", "content-tile");
-
-        const imageUrl = getPostImage(post);
+        const tile = makeElement("div", "content-tile");
+        const imageUrl = postImage(post);
 
         if (imageUrl) {
 
-            const image = createElement("img");
+            const image = makeElement("img");
 
             image.src = imageUrl;
             image.alt = "Your post";
@@ -420,32 +390,30 @@ function renderPosts() {
             image.onerror = () => {
                 image.remove();
 
-                const fallback = createElement(
-                    "div",
-                    "tile-text",
-                    post.text || "IQRANIX Post"
+                tile.appendChild(
+                    makeElement(
+                        "div",
+                        "tile-text",
+                        post.text || "IQRANIX Post"
+                    )
                 );
-
-                tile.appendChild(fallback);
             };
 
             tile.appendChild(image);
 
         } else {
 
-            const text = createElement(
-                "div",
-                "tile-text",
-                post.text || "IQRANIX Post"
+            tile.appendChild(
+                makeElement(
+                    "div",
+                    "tile-text",
+                    post.text || "IQRANIX Post"
+                )
             );
-
-            tile.appendChild(text);
         }
 
         grid.appendChild(tile);
-
     });
-
 }
 
 
@@ -463,7 +431,7 @@ async function loadReels() {
 
     const snapshot = await getDocs(reelsQuery);
 
-    reelsData = sortNewest(
+    reelsData = newestFirst(
         snapshot.docs.map(item => ({
             id: item.id,
             ...item.data()
@@ -471,21 +439,18 @@ async function loadReels() {
     );
 
     renderReels();
-
-    setText(elements.reelsCount, reelsData.length);
 }
 
 
 function renderReels() {
 
-    const grid = elements.reelsGrid;
-
+    const grid = el.reelsGrid;
     if (!grid) return;
 
     grid.replaceChildren();
 
-    if (reelsData.length === 0) {
-        showEmptyState(
+    if (!reelsData.length) {
+        emptyState(
             grid,
             "▷",
             "You have not shared any Reels yet."
@@ -495,14 +460,14 @@ function renderReels() {
 
     reelsData.forEach(reel => {
 
-        const tile = createElement("div", "content-tile");
+        const tile = makeElement("div", "content-tile");
 
-        const thumbnail = getReelThumbnail(reel);
-        const videoUrl = getReelVideoUrl(reel);
+        const thumbnail = reelThumbnail(reel);
+        const videoUrl = reelVideoUrl(reel);
 
         if (thumbnail) {
 
-            const image = createElement("img");
+            const image = makeElement("img");
 
             image.src = thumbnail;
             image.alt = "Your Reel";
@@ -511,32 +476,32 @@ function renderReels() {
             image.onerror = () => {
                 image.remove();
 
-                const fallback = createElement(
-                    "div",
-                    "tile-text",
-                    reel.caption || "IQRANIX Reel"
+                tile.appendChild(
+                    makeElement(
+                        "div",
+                        "tile-text",
+                        reel.caption || "IQRANIX Reel"
+                    )
                 );
-
-                tile.appendChild(fallback);
             };
 
             tile.appendChild(image);
 
         } else {
 
-            const fallback = createElement(
-                "div",
-                "tile-text",
-                reel.caption || "IQRANIX Reel"
+            tile.appendChild(
+                makeElement(
+                    "div",
+                    "tile-text",
+                    reel.caption || "IQRANIX Reel"
+                )
             );
-
-            tile.appendChild(fallback);
         }
 
-        const play = createElement("span", "reel-play", "▶");
+        const play = makeElement("span", "reel-play", "▶");
         tile.appendChild(play);
 
-        const deleteButton = createElement(
+        const deleteButton = makeElement(
             "button",
             "delete-reel",
             "Delete"
@@ -544,7 +509,7 @@ function renderReels() {
 
         deleteButton.type = "button";
 
-        deleteButton.addEventListener("click", (event) => {
+        deleteButton.addEventListener("click", event => {
             event.stopPropagation();
             deleteOwnReel(reel.id);
         });
@@ -553,14 +518,16 @@ function renderReels() {
 
         if (videoUrl) {
             tile.addEventListener("click", () => {
-                window.open(videoUrl, "_blank", "noopener,noreferrer");
+                window.open(
+                    videoUrl,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
             });
         }
 
         grid.appendChild(tile);
-
     });
-
 }
 
 
@@ -579,17 +546,15 @@ async function deleteOwnReel(reelId) {
     try {
 
         const reelRef = doc(db, "reels", reelId);
-        const reelSnap = await getDoc(reelRef);
+        const snapshot = await getDoc(reelRef);
 
-        if (!reelSnap.exists()) {
+        if (!snapshot.exists()) {
             alert("This Reel no longer exists.");
             await loadReels();
             return;
         }
 
-        const reelData = reelSnap.data();
-
-        if (reelData.uid !== currentUser.uid) {
+        if (snapshot.data().uid !== currentUser.uid) {
             alert("You can only delete your own Reels.");
             return;
         }
@@ -597,28 +562,27 @@ async function deleteOwnReel(reelId) {
         await deleteDoc(reelRef);
 
         await loadReels();
-        renderAccount();
 
         alert("Reel deleted successfully.");
 
     } catch (error) {
 
         console.error("Reel deletion error:", error);
-        alert("Unable to delete this Reel. Please try again.");
 
+        alert(
+            "Unable to delete this Reel. Please try again."
+        );
     }
-
 }
 
 
 /* =========================================================
-   LOAD SUGGESTED USERS
+   SUGGESTED USERS
 ========================================================= */
 
 async function loadSuggestedUsers() {
 
-    const container = elements.suggestedUsers;
-
+    const container = el.suggestedUsers;
     if (!container) return;
 
     container.replaceChildren();
@@ -635,94 +599,90 @@ async function loadSuggestedUsers() {
             id: item.id,
             ...item.data()
         }))
-        .filter(user => {
-            return (
-                user.id !== currentUser.uid &&
-                !followingIds.includes(user.id)
-            );
-        })
+        .filter(user =>
+            user.id !== currentUser.uid &&
+            !followingIds.includes(user.id)
+        )
         .slice(0, 12);
 
-    if (users.length === 0) {
+    if (!users.length) {
+
         container.appendChild(
-            createElement(
+            makeElement(
                 "p",
                 "suggestion-empty",
                 "No new people to suggest right now."
             )
         );
+
         return;
     }
 
     users.forEach(user => {
         container.appendChild(createSuggestionCard(user));
     });
-
 }
 
 
 function createSuggestionCard(user) {
 
-    const card = createElement("article", "suggestion-card");
+    const card = makeElement("article", "suggestion-card");
 
-    const name = getDisplayName(user);
-    const username = getUsername(user);
-    const avatar = getAvatar(user);
+    const name = displayName(user);
+    const userName = username(user);
+    const photo = avatarUrl(user);
 
-    if (avatar) {
+    if (photo) {
 
-        const image = createElement("img", "suggestion-avatar");
+        const image = makeElement("img", "suggestion-avatar");
 
-        image.src = avatar;
+        image.src = photo;
         image.alt = name;
         image.loading = "lazy";
 
         image.onerror = () => {
-            const fallback = createElement(
-                "div",
-                "suggestion-fallback",
-                getInitial(name)
+            image.replaceWith(
+                makeElement(
+                    "div",
+                    "suggestion-fallback",
+                    name.charAt(0).toUpperCase()
+                )
             );
-
-            image.replaceWith(fallback);
         };
 
         card.appendChild(image);
 
     } else {
 
-        const fallback = createElement(
-            "div",
-            "suggestion-fallback",
-            getInitial(name)
+        card.appendChild(
+            makeElement(
+                "div",
+                "suggestion-fallback",
+                name.charAt(0).toUpperCase()
+            )
         );
-
-        card.appendChild(fallback);
     }
 
-    const nameElement = createElement(
-        "div",
-        "suggestion-name",
-        name
+    card.appendChild(
+        makeElement("div", "suggestion-name", name)
     );
 
-    const usernameElement = createElement(
-        "div",
-        "suggestion-username",
-        `@${username}`
+    card.appendChild(
+        makeElement("div", "suggestion-username", `@${userName}`)
     );
 
-    const followButton = createElement(
+    const button = makeElement(
         "button",
         "follow-button",
         "Follow"
     );
 
-    followButton.type = "button";
+    button.type = "button";
 
-    followButton.addEventListener("click", async () => {
+    button.addEventListener("click", async () => {
 
-        followButton.disabled = true;
+        button.disabled = true;
+        button.textContent = "Following...";
 
         try {
 
@@ -737,25 +697,22 @@ function createSuggestionCard(user) {
         } catch (error) {
 
             console.error("Follow error:", error);
+
+            button.disabled = false;
+            button.textContent = "Follow";
+
             alert("Unable to follow this account.");
-
-            followButton.disabled = false;
         }
-
     });
 
-    card.append(
-        nameElement,
-        usernameElement,
-        followButton
-    );
+    card.appendChild(button);
 
     return card;
 }
 
 
 function containerHasSuggestions() {
-    return elements.suggestedUsers?.querySelector(".suggestion-card");
+    return !!el.suggestedUsers?.querySelector(".suggestion-card");
 }
 
 
@@ -772,12 +729,12 @@ async function followUser(targetUid) {
     const myRef = doc(db, "users", currentUser.uid);
     const targetRef = doc(db, "users", targetUid);
 
-    const [mySnap, targetSnap] = await Promise.all([
+    const [mySnapshot, targetSnapshot] = await Promise.all([
         getDoc(myRef),
         getDoc(targetRef)
     ]);
 
-    if (!mySnap.exists() || !targetSnap.exists()) {
+    if (!mySnapshot.exists() || !targetSnapshot.exists()) {
         throw new Error("User account not found.");
     }
 
@@ -793,7 +750,9 @@ async function followUser(targetUid) {
 
     await batch.commit();
 
-    followingIds = [...new Set([...followingIds, targetUid])];
+    followingIds = [
+        ...new Set([...followingIds, targetUid])
+    ];
 
     currentUserData.following = followingIds;
 
@@ -822,7 +781,9 @@ async function unfollowUser(targetUid) {
 
     await batch.commit();
 
-    followingIds = followingIds.filter(id => id !== targetUid);
+    followingIds = followingIds.filter(
+        id => id !== targetUid
+    );
 
     currentUserData.following = followingIds;
 
@@ -831,37 +792,37 @@ async function unfollowUser(targetUid) {
 
 
 /* =========================================================
-   EDIT ACCOUNT
+   EDIT PROFILE
 ========================================================= */
 
 function openEditModal() {
 
-    elements.editName.value = getDisplayName();
-    elements.editBio.value = currentUserData.bio || "";
+    el.editName.value = displayName();
+    el.editBio.value = currentUserData.bio || "";
 
-    setText(elements.editStatus, "");
+    setText(el.editStatus, "");
 
-    showModal(elements.editModal);
+    show(el.editModal);
 }
 
 
 async function saveAccount() {
 
-    const name = elements.editName.value.trim();
-    const bio = elements.editBio.value.trim();
+    const name = el.editName.value.trim();
+    const bio = el.editBio.value.trim();
 
     if (!name) {
-        setText(elements.editStatus, "Please enter your display name.");
+        setText(el.editStatus, "Please enter your display name.");
         return;
     }
 
     if (name.length > 50 || bio.length > 180) {
-        setText(elements.editStatus, "Please shorten your information.");
+        setText(el.editStatus, "Please shorten your information.");
         return;
     }
 
-    elements.saveAccountButton.disabled = true;
-    elements.saveAccountButton.textContent = "Saving...";
+    el.saveAccountButton.disabled = true;
+    el.saveAccountButton.textContent = "Saving...";
 
     try {
 
@@ -885,24 +846,22 @@ async function saveAccount() {
 
         renderAccount();
 
-        hideModal(elements.editModal);
+        hide(el.editModal);
 
     } catch (error) {
 
         console.error("Profile update error:", error);
 
         setText(
-            elements.editStatus,
+            el.editStatus,
             "Could not save changes. Please try again."
         );
 
     } finally {
 
-        elements.saveAccountButton.disabled = false;
-        elements.saveAccountButton.textContent = "Save changes";
-
+        el.saveAccountButton.disabled = false;
+        el.saveAccountButton.textContent = "Save changes";
     }
-
 }
 
 
@@ -912,30 +871,28 @@ async function saveAccount() {
 
 function openShareModal() {
 
-    const username = getUsername();
+    const userName = username();
 
-    const profileLink =
-        `${window.location.origin}${window.location.pathname}?username=${encodeURIComponent(username)}`;
+    const link =
+        `${window.location.origin}${window.location.pathname}?username=${encodeURIComponent(userName)}`;
 
-    setText(elements.shareProfileLink, profileLink);
+    setText(el.shareProfileLink, link);
 
-    showModal(elements.shareModal);
+    el.copyProfileLink.textContent = "Copy";
+
+    show(el.shareModal);
 }
 
 
 async function copyProfileLink() {
 
-    const link = elements.shareProfileLink.textContent;
+    const link = el.shareProfileLink.textContent;
 
     try {
 
         await navigator.clipboard.writeText(link);
 
-        elements.copyProfileLink.textContent = "Copied!";
-
-        setTimeout(() => {
-            elements.copyProfileLink.textContent = "Copy";
-        }, 1800);
+        el.copyProfileLink.textContent = "Copied!";
 
     } catch (error) {
 
@@ -953,120 +910,112 @@ async function copyProfileLink() {
 
         try {
             document.execCommand("copy");
-            elements.copyProfileLink.textContent = "Copied!";
+            el.copyProfileLink.textContent = "Copied!";
         } catch {
             alert("Unable to copy the profile link.");
         }
 
         temporaryInput.remove();
     }
-
 }
 
 
 /* =========================================================
-   CONTENT TABS
+   POSTS / REELS TABS
 ========================================================= */
 
 function setupTabs() {
 
-    const tabs = document.querySelectorAll(".content-tab");
-
-    tabs.forEach(tab => {
+    document.querySelectorAll(".content-tab").forEach(tab => {
 
         tab.addEventListener("click", () => {
 
             const selected = tab.dataset.tab;
 
-            tabs.forEach(item => {
+            document.querySelectorAll(".content-tab").forEach(item => {
                 item.classList.toggle("active", item === tab);
             });
 
-            elements.postsPanel?.classList.toggle(
+            el.postsPanel.classList.toggle(
                 "active",
                 selected === "posts"
             );
 
-            elements.reelsPanel?.classList.toggle(
+            el.reelsPanel.classList.toggle(
                 "active",
                 selected === "reels"
             );
-
         });
-
     });
-
 }
 
 
 /* =========================================================
-   ACCOUNT EVENTS
+   EVENTS
 ========================================================= */
 
-function setupAccountEvents() {
+function setupEvents() {
 
-    elements.backButton?.addEventListener("click", () => {
+    el.backButton?.addEventListener("click", () => {
 
         if (window.history.length > 1) {
             window.history.back();
         } else {
             window.location.href = "community.html";
         }
-
     });
 
 
-    elements.settingsButton?.addEventListener("click", () => {
-        elements.settingsMenu?.classList.toggle("hidden");
+    el.settingsButton?.addEventListener("click", () => {
+        el.settingsMenu?.classList.toggle("hidden");
     });
 
 
-    elements.settingsEditButton?.addEventListener("click", () => {
-
-        elements.settingsMenu?.classList.add("hidden");
-
+    el.settingsEditButton?.addEventListener("click", () => {
+        hide(el.settingsMenu);
         openEditModal();
-
     });
 
 
-    elements.editAccountButton?.addEventListener(
+    el.editAccountButton?.addEventListener(
         "click",
         openEditModal
     );
 
 
-    elements.closeEditModal?.addEventListener("click", () => {
-        hideModal(elements.editModal);
+    el.closeEditModal?.addEventListener("click", () => {
+        hide(el.editModal);
     });
 
 
-    elements.saveAccountButton?.addEventListener(
+    el.saveAccountButton?.addEventListener(
         "click",
         saveAccount
     );
 
 
-    elements.shareProfileButton?.addEventListener(
+    el.shareProfileButton?.addEventListener(
         "click",
         openShareModal
     );
 
 
-    elements.closeShareModal?.addEventListener("click", () => {
-        hideModal(elements.shareModal);
+    el.closeShareModal?.addEventListener("click", () => {
+        hide(el.shareModal);
     });
 
 
-    elements.copyProfileLink?.addEventListener(
+    el.copyProfileLink?.addEventListener(
         "click",
         copyProfileLink
     );
 
 
-    elements.signOutButton?.addEventListener("click", async () => {
+    el.signOutButton?.addEventListener("click", async () => {
 
-        const confirmed = confirm("Are you sure you want to sign out?");
+        const confirmed = confirm(
+            "Are you sure you want to sign out?"
+        );
 
         if (!confirmed) return;
 
@@ -1077,42 +1026,35 @@ function setupAccountEvents() {
             console.error("Sign out error:", error);
             alert("Unable to sign out. Please try again.");
         }
-
     });
 
 
-    elements.editModal?.addEventListener("click", event => {
-
-        if (event.target === elements.editModal) {
-            hideModal(elements.editModal);
+    el.editModal?.addEventListener("click", event => {
+        if (event.target === el.editModal) {
+            hide(el.editModal);
         }
-
     });
 
 
-    elements.shareModal?.addEventListener("click", event => {
-
-        if (event.target === elements.shareModal) {
-            hideModal(elements.shareModal);
+    el.shareModal?.addEventListener("click", event => {
+        if (event.target === el.shareModal) {
+            hide(el.shareModal);
         }
-
     });
 
 
     document.addEventListener("click", event => {
 
         if (
-            !elements.settingsMenu?.contains(event.target) &&
-            !elements.settingsButton?.contains(event.target)
+            !el.settingsMenu?.contains(event.target) &&
+            !el.settingsButton?.contains(event.target)
         ) {
-            elements.settingsMenu?.classList.add("hidden");
+            hide(el.settingsMenu);
         }
-
     });
 
 
     setupTabs();
-
 }
 
 
