@@ -4,7 +4,9 @@
 // Instagram-inspired full-screen Reels feed
 // Firebase JS SDK 12.17.1
 // Bunny Stream playback preserved
-// Repost feature completely removed
+// Cloudflare Worker configuration preserved
+// Custom IQRANIX Share Panel
+// Repost removed
 // ============================================================
 
 import { auth, db } from "./firebase-config.js";
@@ -18,7 +20,12 @@ import {
     getDocs,
     query,
     orderBy,
-    limit
+    limit,
+    where,
+    doc,
+    addDoc,
+    updateDoc,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
@@ -29,8 +36,7 @@ import {
 const API_BASE =
     "https://iqranix-reels-api.athmanbilal16.workers.dev";
 
-const BUNNY_LIBRARY_ID =
-    "728760";
+const BUNNY_LIBRARY_ID = "728760";
 
 const BUNNY_CDN_HOSTNAME =
     "vz-6b8c98ef-d07c-cdn.net";
@@ -41,15 +47,9 @@ const BUNNY_CDN_HOSTNAME =
 // ============================================================
 
 const feed = document.getElementById("reelsFeed");
-
-const addReelBtn =
-    document.getElementById("addReelBtn");
-
-const reelsTab =
-    document.getElementById("reelsTab");
-
-const friendsTab =
-    document.getElementById("friendsTab");
+const addReelBtn = document.getElementById("addReelBtn");
+const reelsTab = document.getElementById("reelsTab");
+const friendsTab = document.getElementById("friendsTab");
 
 const notificationsBtn =
     document.getElementById("reelsNotificationsBtn");
@@ -60,6 +60,8 @@ const notificationsBtn =
 // ============================================================
 
 let currentUser = null;
+let shareModal = null;
+let activeShareReel = null;
 
 
 // ============================================================
@@ -140,8 +142,8 @@ function showToast(message) {
             left:50%;
             bottom:100px;
             transform:translateX(-50%);
-            z-index:9999;
-            background:rgba(20,20,24,.95);
+            z-index:99999;
+            background:rgba(20,20,24,.97);
             color:white;
             padding:12px 18px;
             border-radius:30px;
@@ -159,7 +161,6 @@ function showToast(message) {
     }
 
     toast.textContent = message;
-
     toast.style.opacity = "1";
 
     clearTimeout(toast.hideTimer);
@@ -167,6 +168,701 @@ function showToast(message) {
     toast.hideTimer = setTimeout(() => {
         toast.style.opacity = "0";
     }, 2600);
+}
+
+
+// ============================================================
+// SHARE PANEL STYLES
+// Created dynamically - no HTML replacement required
+// ============================================================
+
+function injectShareStyles() {
+
+    if (document.getElementById("iqranixShareStyles")) {
+        return;
+    }
+
+    const style = document.createElement("style");
+
+    style.id = "iqranixShareStyles";
+
+    style.textContent = `
+
+        .iq-share-overlay {
+            position:fixed;
+            inset:0;
+            z-index:99990;
+            display:none;
+            align-items:flex-end;
+            justify-content:center;
+            background:rgba(0,0,0,.72);
+            backdrop-filter:blur(5px);
+        }
+
+        .iq-share-overlay.open {
+            display:flex;
+        }
+
+        .iq-share-panel {
+            width:100%;
+            max-width:540px;
+            max-height:82dvh;
+            overflow-y:auto;
+            background:#101116;
+            color:#fff;
+            border-radius:24px 24px 0 0;
+            padding:12px 20px 28px;
+            border:1px solid rgba(255,255,255,.1);
+            animation:iqShareUp .22s ease;
+        }
+
+        @keyframes iqShareUp {
+            from {
+                transform:translateY(35px);
+                opacity:.5;
+            }
+            to {
+                transform:translateY(0);
+                opacity:1;
+            }
+        }
+
+        .iq-share-handle {
+            width:42px;
+            height:4px;
+            border-radius:20px;
+            background:#555;
+            margin:0 auto 20px;
+        }
+
+        .iq-share-heading {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            margin-bottom:8px;
+        }
+
+        .iq-share-heading h3 {
+            font-size:19px;
+            font-weight:800;
+        }
+
+        .iq-share-close {
+            width:35px;
+            height:35px;
+            border-radius:50%;
+            background:#25262d;
+            color:#fff;
+            font-size:22px;
+        }
+
+        .iq-share-subtitle {
+            color:#aaa;
+            font-size:13px;
+            margin-bottom:18px;
+        }
+
+        .iq-share-section-title {
+            font-size:14px;
+            font-weight:750;
+            margin:18px 0 13px;
+        }
+
+        .iq-share-contacts {
+            display:flex;
+            gap:16px;
+            overflow-x:auto;
+            padding:2px 0 12px;
+            scrollbar-width:none;
+        }
+
+        .iq-share-contacts::-webkit-scrollbar {
+            display:none;
+        }
+
+        .iq-share-contact {
+            flex:0 0 70px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:8px;
+            background:transparent;
+            color:#fff;
+            min-width:0;
+        }
+
+        .iq-share-contact img {
+            width:58px;
+            height:58px;
+            border-radius:50%;
+            object-fit:cover;
+            background:#24252c;
+            border:2px solid rgba(19,184,135,.65);
+        }
+
+        .iq-share-contact span {
+            width:70px;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+            text-align:center;
+            font-size:11px;
+            color:#eee;
+        }
+
+        .iq-share-contact:disabled {
+            opacity:.5;
+        }
+
+        .iq-share-empty {
+            color:#aaa;
+            font-size:13px;
+            padding:12px 0;
+        }
+
+        .iq-share-options {
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:12px;
+            margin-top:8px;
+        }
+
+        .iq-share-option {
+            min-height:88px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            gap:9px;
+            border-radius:15px;
+            background:#1b1d24;
+            color:#fff;
+            font-size:12px;
+            font-weight:650;
+        }
+
+        .iq-share-option-icon {
+            width:43px;
+            height:43px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:50%;
+            background:#292c34;
+            font-size:21px;
+        }
+
+        .iq-share-option.whatsapp .iq-share-option-icon {
+            background:rgba(37,211,102,.16);
+        }
+
+        .iq-share-option:active,
+        .iq-share-contact:active {
+            transform:scale(.96);
+        }
+
+        .iq-share-loading {
+            color:#aaa;
+            font-size:13px;
+            padding:15px 0;
+        }
+
+        body.iq-share-open {
+            overflow:hidden;
+        }
+
+        @media(min-width:600px) {
+            .iq-share-overlay {
+                align-items:center;
+                padding:20px;
+            }
+
+            .iq-share-panel {
+                border-radius:24px;
+                max-height:75dvh;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+}
+
+
+// ============================================================
+// CREATE SHARE PANEL
+// ============================================================
+
+function createSharePanel() {
+
+    if (shareModal) return;
+
+    injectShareStyles();
+
+    shareModal = document.createElement("div");
+
+    shareModal.className = "iq-share-overlay";
+
+    shareModal.innerHTML = `
+
+        <section
+            class="iq-share-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="iqShareTitle"
+        >
+
+            <div class="iq-share-handle"></div>
+
+            <div class="iq-share-heading">
+
+                <h3 id="iqShareTitle">Share Reel</h3>
+
+                <button
+                    type="button"
+                    class="iq-share-close"
+                    aria-label="Close sharing panel"
+                >×</button>
+
+            </div>
+
+            <p class="iq-share-subtitle">
+                Share beneficial content with your community.
+            </p>
+
+            <h4 class="iq-share-section-title">
+                Send to people
+            </h4>
+
+            <div
+                class="iq-share-contacts"
+                id="iqShareContacts"
+            >
+                <p class="iq-share-loading">
+                    Loading your conversations...
+                </p>
+            </div>
+
+            <h4 class="iq-share-section-title">
+                Share another way
+            </h4>
+
+            <div class="iq-share-options">
+
+                <button
+                    type="button"
+                    class="iq-share-option whatsapp"
+                    data-share-action="whatsapp"
+                >
+                    <span class="iq-share-option-icon">◉</span>
+                    WhatsApp
+                </button>
+
+                <button
+                    type="button"
+                    class="iq-share-option"
+                    data-share-action="copy"
+                >
+                    <span class="iq-share-option-icon">↗</span>
+                    Copy link
+                </button>
+
+                <button
+                    type="button"
+                    class="iq-share-option"
+                    data-share-action="download"
+                >
+                    <span class="iq-share-option-icon">↓</span>
+                    Download
+                </button>
+
+            </div>
+
+        </section>
+    `;
+
+    document.body.appendChild(shareModal);
+
+    shareModal.querySelector(".iq-share-close")
+        .addEventListener("click", closeSharePanel);
+
+    shareModal.addEventListener("click", event => {
+
+        if (event.target === shareModal) {
+            closeSharePanel();
+        }
+    });
+
+    shareModal.querySelectorAll("[data-share-action]")
+        .forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const action = button.dataset.shareAction;
+
+                if (action === "whatsapp") {
+                    shareToWhatsApp();
+                }
+
+                if (action === "copy") {
+                    copyReelLink();
+                }
+
+                if (action === "download") {
+                    downloadReel();
+                }
+            });
+        });
+
+    document.addEventListener("keydown", event => {
+
+        if (
+            event.key === "Escape" &&
+            shareModal?.classList.contains("open")
+        ) {
+            closeSharePanel();
+        }
+    });
+}
+
+
+// ============================================================
+// REEL SHARE URL
+// ============================================================
+
+function getReelShareUrl(reel) {
+
+    const url = new URL(window.location.href);
+
+    url.searchParams.set("reel", reel.id);
+
+    return url.toString();
+}
+
+
+// ============================================================
+// OPEN SHARE PANEL
+// ============================================================
+
+async function shareReel(reel) {
+
+    if (!currentUser) {
+        showToast("Please sign in first.");
+        return;
+    }
+
+    activeShareReel = reel;
+
+    createSharePanel();
+
+    shareModal.classList.add("open");
+
+    document.body.classList.add("iq-share-open");
+
+    await loadShareContacts();
+}
+
+
+// ============================================================
+// CLOSE SHARE PANEL
+// ============================================================
+
+function closeSharePanel() {
+
+    if (!shareModal) return;
+
+    shareModal.classList.remove("open");
+
+    document.body.classList.remove("iq-share-open");
+
+    activeShareReel = null;
+}
+
+
+// ============================================================
+// LOAD RECENT CONVERSATIONS
+// ============================================================
+
+async function loadShareContacts() {
+
+    const container =
+        document.getElementById("iqShareContacts");
+
+    if (!container || !currentUser) return;
+
+    container.innerHTML = `
+        <p class="iq-share-loading">
+            Loading your conversations...
+        </p>
+    `;
+
+    try {
+
+        const conversationsQuery = query(
+            collection(db, "conversations"),
+            where("participants", "array-contains", currentUser.uid),
+            limit(30)
+        );
+
+        const snapshot = await getDocs(conversationsQuery);
+
+        const contacts = [];
+
+        snapshot.forEach(item => {
+
+            const data = item.data();
+
+            const participants = data.participants || [];
+
+            const otherUid = participants.find(
+                uid => uid !== currentUser.uid
+            );
+
+            if (!otherUid) return;
+
+            const names = data.participantNames || {};
+            const usernames = data.participantUsernames || {};
+            const photos = data.participantPhotos || {};
+
+            contacts.push({
+
+                uid: otherUid,
+
+                name:
+                    names[otherUid] ||
+                    usernames[otherUid] ||
+                    "IQRANIX Member",
+
+                username:
+                    usernames[otherUid] || "",
+
+                photo:
+                    photos[otherUid] || "",
+
+                lastMessageAt:
+                    data.lastMessageAt || null,
+
+                conversationId: item.id
+            });
+        });
+
+        contacts.sort((a, b) => {
+
+            const timeA =
+                a.lastMessageAt?.toMillis?.() || 0;
+
+            const timeB =
+                b.lastMessageAt?.toMillis?.() || 0;
+
+            return timeB - timeA;
+        });
+
+        container.innerHTML = "";
+
+        if (!contacts.length) {
+
+            container.innerHTML = `
+                <p class="iq-share-empty">
+                    Your recent conversations will appear here.
+                </p>
+            `;
+
+            return;
+        }
+
+        contacts.slice(0, 15).forEach(contact => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "iq-share-contact";
+
+            const avatar = document.createElement("img");
+
+            avatar.src =
+                contact.photo ||
+                createAvatar(contact.name);
+
+            avatar.alt = "";
+
+            avatar.onerror = () => {
+                avatar.src = createAvatar(contact.name);
+            };
+
+            const name = document.createElement("span");
+
+            name.textContent = contact.name;
+
+            button.append(avatar, name);
+
+            button.addEventListener("click", async () => {
+
+                await sendReelToContact(contact, button);
+            });
+
+            container.appendChild(button);
+        });
+
+    } catch (error) {
+
+        console.error("Share contacts error:", error);
+
+        container.innerHTML = `
+            <p class="iq-share-empty">
+                Could not load conversations. You can still use the other sharing options.
+            </p>
+        `;
+    }
+}
+
+
+// ============================================================
+// SEND REEL THROUGH IQRANIX MESSAGES
+// ============================================================
+
+async function sendReelToContact(contact, button) {
+
+    if (!currentUser || !activeShareReel) return;
+
+    button.disabled = true;
+
+    const reel = activeShareReel;
+
+    const shareUrl = getReelShareUrl(reel);
+
+    const messageText =
+        `🎬 Shared a Reel with you:\n${shareUrl}`;
+
+    try {
+
+        const messageCollection = collection(
+            db,
+            "conversations",
+            contact.conversationId,
+            "messages"
+        );
+
+        await addDoc(messageCollection, {
+
+            senderId: currentUser.uid,
+
+            receiverId: contact.uid,
+
+            text: messageText,
+
+            type: "text",
+
+            createdAt: serverTimestamp()
+        });
+
+        await updateDoc(
+            doc(db, "conversations", contact.conversationId),
+            {
+                lastMessage: "🎬 Shared a Reel",
+                lastMessageAt: serverTimestamp()
+            }
+        );
+
+        closeSharePanel();
+
+        showToast(`Reel shared with ${contact.name}.`);
+
+    } catch (error) {
+
+        console.error("IQRANIX Reel message error:", error);
+
+        button.disabled = false;
+
+        showToast(
+            "Couldn't send the Reel. Check your Messages permissions and try again."
+        );
+    }
+}
+
+
+// ============================================================
+// WHATSAPP
+// ============================================================
+
+function shareToWhatsApp() {
+
+    if (!activeShareReel) return;
+
+    const shareUrl = getReelShareUrl(activeShareReel);
+
+    const message =
+        `${activeShareReel.caption || "Watch this Reel on IQRANIX."}\n\n${shareUrl}`;
+
+    const whatsappUrl =
+        `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+}
+
+
+// ============================================================
+// COPY REEL LINK
+// ============================================================
+
+async function copyReelLink() {
+
+    if (!activeShareReel) return;
+
+    const shareUrl = getReelShareUrl(activeShareReel);
+
+    try {
+
+        await navigator.clipboard.writeText(shareUrl);
+
+        closeSharePanel();
+
+        showToast("Reel link copied.");
+
+    } catch (error) {
+
+        console.error("Clipboard error:", error);
+
+        showToast("Could not copy the link on this device.");
+    }
+}
+
+
+// ============================================================
+// DOWNLOAD REEL
+// ============================================================
+
+function downloadReel() {
+
+    if (!activeShareReel) return;
+
+    const videoUrl = getReelVideoUrl(activeShareReel);
+
+    if (!videoUrl) {
+
+        showToast("Video download is unavailable.");
+
+        return;
+    }
+
+    const link = document.createElement("a");
+
+    link.href = videoUrl;
+
+    link.download = `iqranix-reel-${activeShareReel.id}.mp4`;
+
+    link.target = "_blank";
+
+    link.rel = "noopener noreferrer";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    showToast(
+        "If the download doesn't start, use the video player's download or save option."
+    );
 }
 
 
@@ -263,11 +959,11 @@ function showPageState(title, message) {
 
     state.className = "state";
 
-    state.innerHTML = `
-        <div class="state-icon">
-            ${ICONS.video}
-        </div>
-    `;
+    const icon = document.createElement("div");
+
+    icon.className = "state-icon";
+
+    icon.innerHTML = ICONS.video;
 
     const heading = document.createElement("h2");
 
@@ -277,7 +973,7 @@ function showPageState(title, message) {
 
     paragraph.textContent = message;
 
-    state.append(heading, paragraph);
+    state.append(icon, heading, paragraph);
 
     feed.appendChild(state);
 }
@@ -334,7 +1030,7 @@ async function loadReels() {
 
         showPageState(
             "Couldn't load Reels",
-            error.message || "Please try again later."
+            "Please check your connection and try again."
         );
     }
 }
@@ -412,17 +1108,12 @@ function createReelCard(reel) {
     video.src = getReelVideoUrl(reel);
 
     video.muted = true;
-
     video.defaultMuted = true;
-
     video.loop = true;
-
     video.playsInline = true;
-
     video.preload = "auto";
 
     video.setAttribute("playsinline", "");
-
     video.setAttribute("webkit-playsinline", "");
 
 
@@ -487,9 +1178,7 @@ function createReelCard(reel) {
     soundHint.textContent = "Tap to turn sound on";
 
 
-    // ========================================================
     // USER INFORMATION
-    // ========================================================
 
     const info = document.createElement("div");
 
@@ -510,7 +1199,6 @@ function createReelCard(reel) {
     avatar.alt = "Profile picture";
 
     avatar.onerror = () => {
-
         avatar.src = createAvatar(reel.displayName || "I");
     };
 
@@ -563,9 +1251,7 @@ function createReelCard(reel) {
     }
 
 
-    // ========================================================
     // ACTION COLUMN
-    // ========================================================
 
     const actions = document.createElement("div");
 
@@ -628,11 +1314,11 @@ function createReelCard(reel) {
         "Share Reel"
     );
 
-    shareGroup.button.addEventListener("click", async event => {
+    shareGroup.button.addEventListener("click", event => {
 
         event.stopPropagation();
 
-        await shareReel(reel);
+        shareReel(reel);
     });
 
 
@@ -673,7 +1359,7 @@ function createReelCard(reel) {
     });
 
 
-    // NO REPOST BUTTON
+    // REPOST REMOVED
 
     actions.append(
         likeGroup.wrapper,
@@ -684,7 +1370,7 @@ function createReelCard(reel) {
     );
 
 
-    // APPEND ALL ELEMENTS
+    // APPEND ELEMENTS
 
     card.append(
         video,
@@ -698,9 +1384,7 @@ function createReelCard(reel) {
     );
 
 
-    // ========================================================
     // VIDEO READY
-    // ========================================================
 
     video.addEventListener("loadeddata", () => {
 
@@ -715,9 +1399,7 @@ function createReelCard(reel) {
     });
 
 
-    // ========================================================
     // VIDEO ERROR
-    // ========================================================
 
     video.addEventListener("error", () => {
 
@@ -743,9 +1425,7 @@ function createReelCard(reel) {
     });
 
 
-    // ========================================================
     // SOUND CONTROL
-    // ========================================================
 
     video.addEventListener("playing", () => {
 
@@ -945,57 +1625,6 @@ function toggleFollow(button, uid) {
             ? "Following selected."
             : "Follow cancelled."
     );
-}
-
-
-// ============================================================
-// SHARE REEL
-// TEMPORARY NATIVE SHARE
-// CUSTOM IQRANIX SHARE PANEL COMES NEXT
-// ============================================================
-
-async function shareReel(reel) {
-
-    const url = new URL(window.location.href);
-
-    url.searchParams.set("reel", reel.id);
-
-    const shareUrl = url.toString();
-
-    const shareData = {
-        title: "IQRANIX Reel",
-        text:
-            reel.caption ||
-            "Watch this beneficial Reel on IQRANIX.",
-        url: shareUrl
-    };
-
-    if (navigator.share) {
-
-        try {
-
-            await navigator.share(shareData);
-
-        } catch (error) {
-
-            if (error.name !== "AbortError") {
-                console.error("Share failed:", error);
-            }
-        }
-
-        return;
-    }
-
-    try {
-
-        await navigator.clipboard.writeText(shareUrl);
-
-        showToast("Reel link copied.");
-
-    } catch {
-
-        showToast(shareUrl);
-    }
 }
 
 
