@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#071a14">
+    <meta name="description" content="Your IQRANIX Community account.">
+
+    <title>My Account | IQRANIX</title>
+
+    <link rel="stylesheet" href="account.css">
+</head>
+
+<body>
+
+    <div class="account-app">
+
+        <header class="account-header">
+            <a href="community.html" class="back-button" aria-label="Back">
+                &#8592;
+            </a>
+
+            <h1>Account</h1>
+
+            <button class="header-settings" id="settings-button" aria-label="Settings">
+                &#9881;
+            </button>
+        </header>
+
+        <main>
+
+            <section class="account-profile">
+
+                <div class="avatar-container">
+                    <img
+                        id="account-avatar"
+                        src=""
+                        alt="Profile picture"
+                    >
+                </div>
+
+                <h2 id="account-name">Loading...</h2>
+                <p class="username" id="account-username">@username</p>
+
+                <p class="account-bio" id="account-bio">
+                    Welcome to my IQRANIX account.
+                </p>
+
+                <div class="account-stats">
+
+                    <div class="stat">
+                        <strong id="posts-count">0</strong>
+                        <span>Posts</span>
+                    </div>
+
+                    <div class="stat">
+                        <strong id="reels-count">0</strong>
+                        <span>Reels</span>
+                    </div>
+
+                    <div class="stat">
+                        <strong id="followers-count">0</strong>
+                        <span>Followers</span>
+                    </div>
+
+                    <div class="stat">
+                        <strong id="following-count">0</strong>
+                        <span>Following</span>
+                    </div>
+
+                </div>
+
+                <button class="edit-account-button" id="edit-account-button">
+                    Edit account
+                </button>
+
+            </section>
+
+            <section class="account-content">
+
+                <div class="content-tabs">
+                    <button class="content-tab active" data-tab="posts">
+                        Posts
+                    </button>
+
+                    <button class="content-tab" data-tab="reels">
+                        Reels
+                    </button>
+                </div>
+
+                <div class="content-grid" id="account-content-grid">
+                    <p class="loading-message">Loading your content...</p>
+                </div>
+
+            </section>
+
+        </main>
+
+        <nav class="bottom-nav">
+
+            <a href="community.html" aria-label="Home">
+                <span>&#8962;</span>
+            </a>
+
+            <a href="search.html" aria-label="Search">
+                <span>&#9906;</span>
+            </a>
+
+            <a href="reels.html" aria-label="Reels">
+                <span>&#9654;</span>
+            </a>
+
+            <a href="messages.html" aria-label="Messages">
+                <span>&#9993;</span>
+            </a>
+
+            <a href="account.html" class="active" aria-label="Account">
+                <span>&#9786;</span>
+            </a>
+
+        </nav>
+
+    </div>
+
+    <!-- EDIT ACCOUNT MODAL -->
+    <div class="modal-overlay" id="edit-modal">
+
+        <div class="edit-modal">
+
+            <div class="modal-header">
+                <h2>Edit account</h2>
+                <button id="close-edit-modal" aria-label="Close">&times;</button>
+            </div>
+
+            <form id="account-form">
+
+                <label for="edit-name">Display name</label>
+                <input
+                    type="text"
+                    id="edit-name"
+                    maxlength="40"
+                    required
+                >
+
+                <label for="edit-username">Username</label>
+                <input
+                    type="text"
+                    id="edit-username"
+                    disabled
+                >
+                <small>Your username cannot be changed here.</small>
+
+                <label for="edit-bio">Bio</label>
+                <textarea
+                    id="edit-bio"
+                    maxlength="160"
+                    rows="4"
+                    placeholder="Tell people a little about yourself"
+                ></textarea>
+
+                <p id="form-message"></p>
+
+                <button type="submit" id="save-account-button">
+                    Save changes
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="toast" id="account-toast"></div>
+
+    <script type="module" src="account.js"></script>
+
+</body>
+</html>
