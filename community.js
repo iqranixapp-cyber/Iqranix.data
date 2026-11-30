@@ -11,6 +11,12 @@
 
    Existing firebase-config.js exports:
    app, auth, db
+
+   Community Account:
+   account.html
+
+   Main Spiritual Profile:
+   profile.html (kept separate)
 ============================================================ */
 
 import { app, auth, db } from "./firebase-config.js";
@@ -56,46 +62,28 @@ const storage = getStorage(app);
 
 
 /* ============================================================
-   ELEMENTS
+   ELEMENTS AND HELPERS
 ============================================================ */
 
 const $ = id => document.getElementById(id);
 
-const loader = $("communityAccessLoader");
-const authRequired = $("authRequired");
-const communityApp = $("communityApp");
+function addEvent(id, event, callback) {
+    const element = $(id);
 
-const usernameModal = $("usernameModal");
-const createModal = $("createModal");
-const editProfileModal = $("editProfileModal");
-const storyModal = $("storyModal");
+    if (element) {
+        element.addEventListener(event, callback);
+    }
+}
 
-const storyFileInput = $("storyFileInput");
+function setText(id, value) {
+    const element = $(id);
 
-
-/* ============================================================
-   APPLICATION STATE
-============================================================ */
-
-let currentUser = null;
-let currentProfile = null;
-
-let posts = [];
-let stories = [];
-let users = [];
-
-let listeners = [];
-
-let currentCreateType = "post";
-let initialized = false;
-
-
-/* ============================================================
-   GENERAL HELPERS
-============================================================ */
+    if (element) {
+        element.textContent = value;
+    }
+}
 
 function escapeHTML(value = "") {
-
     return String(value).replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -103,21 +91,21 @@ function escapeHTML(value = "") {
         '"': "&quot;",
         "'": "&#039;"
     })[char]);
-
 }
 
+function getDisplayName(profile) {
+    return profile?.displayName ||
+        profile?.name ||
+        "IQRANIX Member";
+}
 
 function getAvatar(profile) {
-
     return profile?.avatar ||
         profile?.photoURL ||
         "https://ui-avatars.com/api/?name=IQRANIX&background=123d2b&color=ffffff";
-
 }
 
-
 function showToast(message) {
-
     const toast = $("toast");
 
     if (!toast) return;
@@ -130,31 +118,24 @@ function showToast(message) {
     showToast.timer = setTimeout(() => {
         toast.classList.remove("show");
     }, 2800);
-
 }
-
 
 function openModal(modal) {
-
     if (modal) modal.hidden = false;
-
 }
-
 
 function closeModal(modal) {
-
     if (modal) modal.hidden = true;
-
 }
 
-
 function getTimeAgo(timestamp) {
-
     if (!timestamp) return "Just now";
 
     const date = timestamp.toDate
         ? timestamp.toDate()
         : new Date(timestamp);
+
+    if (Number.isNaN(date.getTime())) return "Just now";
 
     const seconds = Math.floor(
         (Date.now() - date.getTime()) / 1000
@@ -175,16 +156,51 @@ function getTimeAgo(timestamp) {
     if (days < 7) return `${days}d ago`;
 
     return date.toLocaleDateString();
-
 }
 
 
-function stopListeners() {
+/* ============================================================
+   APPLICATION STATE
+============================================================ */
 
-    listeners.forEach(unsubscribe => unsubscribe());
+const loader = $("communityAccessLoader");
+const authRequired = $("authRequired");
+const communityApp = $("communityApp");
+
+const usernameModal = $("usernameModal");
+const createModal = $("createModal");
+const editProfileModal = $("editProfileModal");
+const storyModal = $("storyModal");
+
+const storyFileInput = $("storyFileInput");
+
+let currentUser = null;
+let currentProfile = null;
+
+let posts = [];
+let stories = [];
+let users = [];
+
+let listeners = [];
+
+let currentCreateType = "post";
+let initialized = false;
+
+
+/* ============================================================
+   FIRESTORE LISTENER CLEANUP
+============================================================ */
+
+function stopListeners() {
+    listeners.forEach(unsubscribe => {
+        try {
+            unsubscribe();
+        } catch (error) {
+            console.error("Listener cleanup error:", error);
+        }
+    });
 
     listeners = [];
-
 }
 
 
@@ -199,17 +215,21 @@ onAuthStateChanged(auth, async user => {
     currentUser = user;
     currentProfile = null;
 
+    posts = [];
+    stories = [];
+    users = [];
+
     if (!user) {
 
-        loader.hidden = true;
-        communityApp.hidden = true;
-        authRequired.hidden = false;
+        if (loader) loader.hidden = true;
+        if (communityApp) communityApp.hidden = true;
+        if (authRequired) authRequired.hidden = false;
 
         return;
     }
 
-    authRequired.hidden = true;
-    loader.hidden = false;
+    if (authRequired) authRequired.hidden = true;
+    if (loader) loader.hidden = false;
 
     try {
 
@@ -217,8 +237,8 @@ onAuthStateChanged(auth, async user => {
 
         if (!currentProfile.username) {
 
-            communityApp.hidden = true;
-            loader.hidden = true;
+            if (communityApp) communityApp.hidden = true;
+            if (loader) loader.hidden = true;
 
             setupUsernameForm();
             openModal(usernameModal);
@@ -228,8 +248,8 @@ onAuthStateChanged(auth, async user => {
 
         closeModal(usernameModal);
 
-        communityApp.hidden = false;
-        loader.hidden = true;
+        if (communityApp) communityApp.hidden = false;
+        if (loader) loader.hidden = true;
 
         initializeCommunity();
 
@@ -237,7 +257,7 @@ onAuthStateChanged(auth, async user => {
 
         console.error("Community loading error:", error);
 
-        loader.hidden = true;
+        if (loader) loader.hidden = true;
 
         showToast("Unable to load your community.");
 
@@ -253,7 +273,6 @@ onAuthStateChanged(auth, async user => {
 async function loadUserProfile() {
 
     const userRef = doc(db, "users", currentUser.uid);
-
     const snapshot = await getDoc(userRef);
 
     if (snapshot.exists()) {
@@ -267,6 +286,8 @@ async function loadUserProfile() {
             uid: currentUser.uid,
 
             name: currentUser.displayName || "IQRANIX Member",
+
+            displayName: currentUser.displayName || "IQRANIX Member",
 
             username: "",
 
@@ -288,7 +309,7 @@ async function loadUserProfile() {
 
         };
 
-        await setDoc(userRef, currentProfile);
+        await setDoc(userRef, currentProfile, { merge: true });
 
     }
 
@@ -305,7 +326,7 @@ function setupUsernameForm() {
 
     const form = $("usernameForm");
 
-    if (form.dataset.initialized) return;
+    if (!form || form.dataset.initialized) return;
 
     form.dataset.initialized = "true";
 
@@ -313,14 +334,15 @@ function setupUsernameForm() {
 
         event.preventDefault();
 
-        const username = $("usernameInput").value
+        const username = $("usernameInput")?.value
             .trim()
             .toLowerCase()
             .replace(/^@/, "");
 
         const error = $("usernameError");
-
         const button = $("saveUsernameBtn");
+
+        if (!username || !error || !button) return;
 
         error.textContent = "";
 
@@ -368,7 +390,7 @@ function setupUsernameForm() {
 
             closeModal(usernameModal);
 
-            communityApp.hidden = false;
+            if (communityApp) communityApp.hidden = false;
 
             initializeCommunity();
 
@@ -429,32 +451,36 @@ function updateProfileUI() {
 
     if (!currentProfile) return;
 
-    const name = currentProfile.name || "IQRANIX Member";
-
+    const name = getDisplayName(currentProfile);
     const username = currentProfile.username || "username";
-
     const avatar = getAvatar(currentProfile);
 
-    if ($("profileName")) {
-        $("profileName").textContent = name;
-    }
+    setText("profileName", name);
 
-    if ($("profileUsernameHeading")) {
-        $("profileUsernameHeading").innerHTML =
+    const usernameHeading = $("profileUsernameHeading");
+
+    if (usernameHeading) {
+        usernameHeading.innerHTML =
             `${escapeHTML(username)} <i class="fa-solid fa-chevron-down"></i>`;
     }
 
-    if ($("profileBio")) {
-        $("profileBio").textContent =
-            currentProfile.bio || "Welcome to my IQRANIX profile.";
+    setText(
+        "profileBio",
+        currentProfile.bio || "Welcome to my IQRANIX profile."
+    );
+
+    const profileAvatar = $("profileAvatar");
+
+    if (profileAvatar) {
+        profileAvatar.src = avatar;
+        profileAvatar.alt = "Profile picture";
     }
 
-    if ($("profileAvatar")) {
-        $("profileAvatar").src = avatar;
-    }
+    const bottomAvatar = $("bottomNavAvatar");
 
-    if ($("bottomNavAvatar")) {
-        $("bottomNavAvatar").src = avatar;
+    if (bottomAvatar) {
+        bottomAvatar.src = avatar;
+        bottomAvatar.alt = "My Account";
     }
 
     updateProfileStats();
@@ -471,31 +497,40 @@ function updateProfileStats() {
     );
 
     const followers = currentProfile.followers || [];
-
     const following = currentProfile.following || [];
 
-    $("profilePostCount").textContent = myPosts.length;
-
-    $("profileFollowerCount").textContent = followers.length;
-
-    $("profileFollowingCount").textContent = following.length;
+    setText("profilePostCount", myPosts.length);
+    setText("profileFollowerCount", followers.length);
+    setText("profileFollowingCount", following.length);
 
 }
 
 
 /* ============================================================
    NAVIGATION
+
+   The Community bottom navigation now uses:
+   Home      -> community home
+   Search    -> search.html
+   Reels     -> reels.html
+   Messages  -> messages.html
+   Account   -> account.html
+
+   The main spiritual profile remains profile.html.
 ============================================================ */
 
 function setupNavigation() {
 
     document.querySelectorAll("[data-page]").forEach(button => {
 
+        if (button.dataset.navigationInitialized) return;
+
+        button.dataset.navigationInitialized = "true";
+
         button.addEventListener("click", () => {
 
             const page = button.dataset.page;
 
-            // Community navigation only uses the Home page.
             if (page === "home") {
                 showPage("home");
             }
@@ -509,16 +544,19 @@ function setupNavigation() {
 
 function showPage(page) {
 
+    // Community only manages its Home page.
+    // Other destinations are separate HTML files.
+
+    if (page !== "home") return;
+
     document.querySelectorAll(".page").forEach(section => {
-
         section.classList.remove("active");
-
     });
 
-    const target = $(page + "Page");
+    const homePage = $("homePage");
 
-    if (target) {
-        target.classList.add("active");
+    if (homePage) {
+        homePage.classList.add("active");
     }
 
     document.querySelectorAll(
@@ -527,14 +565,10 @@ function showPage(page) {
 
         button.classList.toggle(
             "active",
-            button.dataset.page === page
+            button.dataset.page === "home"
         );
 
     });
-
-    if (page === "profile") {
-        renderProfilePosts();
-    }
 
     window.scrollTo({
         top: 0,
@@ -550,22 +584,16 @@ function showPage(page) {
 
 function setupCreateButtons() {
 
-    $("mobileCreateBtn").addEventListener("click", () => {
-
+    addEvent("mobileCreateBtn", "click", () => {
         openCreateModal("post");
-
     });
 
-    $("profileCreateBtn").addEventListener("click", () => {
-
+    addEvent("profileCreateBtn", "click", () => {
         openCreateModal("post");
-
     });
 
-    $("createHighlightBtn").addEventListener("click", () => {
-
+    addEvent("createHighlightBtn", "click", () => {
         openStoryGallery();
-
     });
 
 }
@@ -579,10 +607,12 @@ function setupModals() {
 
     document.querySelectorAll("[data-close]").forEach(button => {
 
+        if (button.dataset.closeInitialized) return;
+
+        button.dataset.closeInitialized = "true";
+
         button.addEventListener("click", () => {
-
             closeModal($(button.dataset.close));
-
         });
 
     });
@@ -592,6 +622,10 @@ function setupModals() {
         editProfileModal,
         storyModal
     ].forEach(modal => {
+
+        if (!modal || modal.dataset.backgroundInitialized) return;
+
+        modal.dataset.backgroundInitialized = "true";
 
         modal.addEventListener("click", event => {
 
@@ -605,24 +639,28 @@ function setupModals() {
 
     document.querySelectorAll("[data-create-type]").forEach(button => {
 
+        if (button.dataset.createInitialized) return;
+
+        button.dataset.createInitialized = "true";
+
         button.addEventListener("click", () => {
-
             setCreateType(button.dataset.createType);
-
         });
 
     });
 
-    $("createForm").addEventListener("submit", publishContent);
+    addEvent("createForm", "submit", publishContent);
 
 }
 
 
 function openCreateModal(type) {
 
-    $("createForm").reset();
+    const form = $("createForm");
 
-    $("createError").textContent = "";
+    if (form) form.reset();
+
+    setText("createError", "");
 
     setCreateType(type);
 
@@ -644,11 +682,13 @@ function setCreateType(type) {
 
     });
 
-    $("postFields").hidden = type !== "post";
+    const postFields = $("postFields");
+    const storyFields = $("storyFields");
+    const groupFields = $("groupFields");
 
-    $("storyFields").hidden = type !== "story";
-
-    $("groupFields").hidden = type !== "group";
+    if (postFields) postFields.hidden = type !== "post";
+    if (storyFields) storyFields.hidden = type !== "story";
+    if (groupFields) groupFields.hidden = type !== "group";
 
     const titles = {
         post: "Create Post",
@@ -656,11 +696,12 @@ function setCreateType(type) {
         group: "Create Group"
     };
 
-    $("createModalTitle").textContent =
-        titles[type] || "Create";
+    setText("createModalTitle", titles[type] || "Create");
 
-    $("publishBtn").textContent =
-        type === "group" ? "Create Group" : "Publish";
+    setText(
+        "publishBtn",
+        type === "group" ? "Create Group" : "Publish"
+    );
 
 }
 
@@ -674,20 +715,20 @@ async function publishContent(event) {
     event.preventDefault();
 
     const error = $("createError");
-
     const button = $("publishBtn");
 
-    error.textContent = "";
+    if (!button) return;
+
+    if (error) error.textContent = "";
 
     button.disabled = true;
-
     button.textContent = "Publishing...";
 
     try {
 
         if (currentCreateType === "post") {
 
-            const text = $("postText").value.trim();
+            const text = $("postText")?.value.trim();
 
             if (!text) {
                 throw new Error("Please write something first.");
@@ -697,7 +738,7 @@ async function publishContent(event) {
 
                 uid: currentUser.uid,
 
-                authorName: currentProfile.name,
+                authorName: getDisplayName(currentProfile),
 
                 username: currentProfile.username,
 
@@ -721,19 +762,15 @@ async function publishContent(event) {
 
         else if (currentCreateType === "group") {
 
-            const name = $("groupName").value.trim();
+            const name = $("groupName")?.value.trim();
 
             const description =
-                $("groupDescription").value.trim();
+                $("groupDescription")?.value.trim();
 
-            const category = $("groupCategory").value;
+            const category = $("groupCategory")?.value;
 
             if (!name || !description) {
-
-                throw new Error(
-                    "Complete all group details."
-                );
-
+                throw new Error("Complete all group details.");
             }
 
             await addDoc(collection(db, "groups"), {
@@ -746,7 +783,7 @@ async function publishContent(event) {
 
                 creatorId: currentUser.uid,
 
-                creatorName: currentProfile.name,
+                creatorName: getDisplayName(currentProfile),
 
                 members: [currentUser.uid],
 
@@ -760,16 +797,30 @@ async function publishContent(event) {
 
         }
 
+        else if (currentCreateType === "story") {
+
+            closeModal(createModal);
+
+            openStoryGallery();
+
+            return;
+
+        }
+
         closeModal(createModal);
 
-        $("createForm").reset();
+        const form = $("createForm");
+
+        if (form) form.reset();
 
     } catch (err) {
 
         console.error(err);
 
-        error.textContent =
-            err.message || "Unable to publish. Please try again.";
+        if (error) {
+            error.textContent =
+                err.message || "Unable to publish. Please try again.";
+        }
 
     } finally {
 
@@ -791,13 +842,17 @@ async function publishContent(event) {
 
 function setupStoryGallery() {
 
+    if (!storyFileInput || storyFileInput.dataset.initialized) return;
+
+    storyFileInput.dataset.initialized = "true";
+
     storyFileInput.addEventListener("change", async event => {
 
         const file = event.target.files?.[0];
 
         if (!file) return;
 
-        // Reset so the same file can be selected again later.
+        // Allow the same file to be selected again.
         storyFileInput.value = "";
 
         await uploadStory(file);
@@ -809,7 +864,7 @@ function setupStoryGallery() {
 
 function openStoryGallery() {
 
-    if (!currentUser) return;
+    if (!currentUser || !storyFileInput) return;
 
     storyFileInput.click();
 
@@ -822,10 +877,7 @@ function openStoryGallery() {
 
 async function uploadStory(file) {
 
-    const error = $("createError");
-
     const allowedImage = file.type.startsWith("image/");
-
     const allowedVideo = file.type.startsWith("video/");
 
     if (!allowedImage && !allowedVideo) {
@@ -869,28 +921,21 @@ async function uploadStory(file) {
 
     try {
 
-        // Create a Firestore document ID first.
         const storyRef = doc(collection(db, "stories"));
-
         const storyId = storyRef.id;
 
-        // Storage path.
         const storagePath =
             `stories/${currentUser.uid}/${storyId}`;
 
         uploadedFileRef = ref(storage, storagePath);
 
-        // Upload actual media file.
         const metadata = {
 
             contentType: file.type,
 
             customMetadata: {
-
                 uid: currentUser.uid,
-
                 storyId
-
             }
 
         };
@@ -901,22 +946,17 @@ async function uploadStory(file) {
             metadata
         );
 
-        // Get downloadable media URL.
-        const mediaUrl = await getDownloadURL(
-            uploadedFileRef
-        );
+        const mediaUrl = await getDownloadURL(uploadedFileRef);
 
-        // Expiry: 24 hours after upload.
         const expiresAt = new Date(
             Date.now() + 24 * 60 * 60 * 1000
         );
 
-        // Save story information in Firestore.
         await setDoc(storyRef, {
 
             uid: currentUser.uid,
 
-            authorName: currentProfile.name,
+            authorName: getDisplayName(currentProfile),
 
             username: currentProfile.username,
 
@@ -944,21 +984,15 @@ async function uploadStory(file) {
 
         console.error("Story upload error:", err);
 
-        // If Firestore saving fails after upload,
-        // attempt to remove the uploaded file.
         if (uploadedFileRef) {
 
             try {
-
                 await deleteObject(uploadedFileRef);
-
             } catch (cleanupError) {
-
                 console.error(
                     "Uploaded file cleanup failed:",
                     cleanupError
                 );
-
             }
 
         }
@@ -981,11 +1015,8 @@ function startListeners() {
     stopListeners();
 
     listenToPosts();
-
     listenToStories();
-
     listenToUsers();
-
     listenToOwnProfile();
 
 }
@@ -1014,9 +1045,7 @@ function listenToPosts() {
             }));
 
             renderFeed();
-
             renderProfilePosts();
-
             updateProfileStats();
 
         },
@@ -1025,11 +1054,15 @@ function listenToPosts() {
 
             console.error("Posts listener:", error);
 
-            $("feedContainer").innerHTML = `
-                <div class="empty-state">
-                    Unable to load posts. Please try again.
-                </div>
-            `;
+            const container = $("feedContainer");
+
+            if (container) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        Unable to load posts. Please try again.
+                    </div>
+                `;
+            }
 
         }
     );
@@ -1051,7 +1084,7 @@ function renderFeed() {
 
     let displayed = [...posts];
 
-    const filter = $("feedFilter").value;
+    const filter = $("feedFilter")?.value || "latest";
 
     if (filter === "popular") {
 
@@ -1063,7 +1096,7 @@ function renderFeed() {
 
     if (filter === "following") {
 
-        const following = currentProfile.following || [];
+        const following = currentProfile?.following || [];
 
         displayed = displayed.filter(post =>
             following.includes(post.uid) ||
@@ -1100,10 +1133,7 @@ function renderFeed() {
 
 function renderPost(post) {
 
-    const liked = (post.likes || []).includes(
-        currentUser.uid
-    );
-
+    const liked = (post.likes || []).includes(currentUser.uid);
     const ownPost = post.uid === currentUser.uid;
 
     return `
@@ -1203,7 +1233,6 @@ function attachPostActions(container) {
             if (!button) return;
 
             const action = button.dataset.action;
-
             const postId = card.dataset.postId;
 
             if (action === "like") {
@@ -1219,11 +1248,7 @@ function attachPostActions(container) {
             }
 
             if (action === "comment") {
-
-                showToast(
-                    "Comments will be implemented separately."
-                );
-
+                showToast("Comments will be implemented separately.");
             }
 
         });
@@ -1241,11 +1266,9 @@ async function toggleLike(postId) {
 
     const post = posts.find(item => item.id === postId);
 
-    if (!post) return;
+    if (!post || !currentUser) return;
 
-    const liked = (post.likes || []).includes(
-        currentUser.uid
-    );
+    const liked = (post.likes || []).includes(currentUser.uid);
 
     try {
 
@@ -1285,19 +1308,21 @@ async function deletePost(postId) {
 
     try {
 
-        const post = posts.find(
-            item => item.id === postId
-        );
+        // Verify ownership using the current Firestore document.
+        const postRef = doc(db, "posts", postId);
+        const snapshot = await getDoc(postRef);
 
-        if (!post || post.uid !== currentUser.uid) {
-
-            showToast("You can only delete your own posts.");
-
+        if (!snapshot.exists()) {
+            showToast("This post no longer exists.");
             return;
-
         }
 
-        await deleteDoc(doc(db, "posts", postId));
+        if (snapshot.data().uid !== currentUser.uid) {
+            showToast("You can only delete your own posts.");
+            return;
+        }
+
+        await deleteDoc(postRef);
 
         showToast("Post deleted.");
 
@@ -1318,25 +1343,20 @@ async function deletePost(postId) {
 
 async function sharePost(postId) {
 
-    const post = posts.find(
-        item => item.id === postId
-    );
+    const post = posts.find(item => item.id === postId);
 
     if (!post) return;
 
     const text =
-        `${post.authorName} on IQRANIX:\n\n${post.text}`;
+        `${post.authorName || "IQRANIX Member"} on IQRANIX:\n\n${post.text || ""}`;
 
     try {
 
         if (navigator.share) {
 
             await navigator.share({
-
                 title: "IQRANIX Community",
-
                 text
-
             });
 
         } else if (navigator.clipboard) {
@@ -1366,10 +1386,7 @@ async function sharePost(postId) {
    FEED FILTER
 ============================================================ */
 
-$("feedFilter").addEventListener(
-    "change",
-    renderFeed
-);
+addEvent("feedFilter", "change", renderFeed);
 
 
 /* ============================================================
@@ -1413,9 +1430,7 @@ function listenToStories() {
         },
 
         error => {
-
             console.error("Stories listener:", error);
-
         }
     );
 
@@ -1432,7 +1447,7 @@ function renderStories() {
 
     const container = $("storiesContainer");
 
-    if (!container) return;
+    if (!container || !currentUser) return;
 
     const myStories = stories.filter(
         story => story.uid === currentUser.uid
@@ -1446,9 +1461,7 @@ function renderStories() {
             story.uid !== currentUser.uid &&
             !otherStories.has(story.uid)
         ) {
-
             otherStories.set(story.uid, story);
-
         }
 
     });
@@ -1506,20 +1519,21 @@ function renderStories() {
 
     `;
 
-    container.querySelector("[data-my-story]")
-        .addEventListener("click", () => {
+    const myStoryButton = container.querySelector("[data-my-story]");
+
+    if (myStoryButton) {
+
+        myStoryButton.addEventListener("click", () => {
 
             if (latestMyStory) {
-
                 showStory(latestMyStory);
-
             } else {
-
                 openStoryGallery();
-
             }
 
         });
+
+    }
 
     container.querySelectorAll("[data-story-id]")
         .forEach(item => {
@@ -1546,6 +1560,8 @@ function renderStories() {
 function showStory(story) {
 
     const container = $("storyViewerContent");
+
+    if (!container) return;
 
     let mediaHTML = "";
 
@@ -1577,7 +1593,6 @@ function showStory(story) {
 
     } else {
 
-        // Compatibility with older text-only stories.
         mediaHTML = `
 
             <div class="story-text">
@@ -1650,9 +1665,7 @@ function listenToUsers() {
         },
 
         error => {
-
             console.error("Users listener:", error);
-
         }
     );
 
@@ -1669,7 +1682,7 @@ function renderDiscoverPeople(userList) {
 
     const container = $("exploreResults");
 
-    if (!container) return;
+    if (!container || !currentUser) return;
 
     const suggestions = userList.filter(user =>
         user.uid !== currentUser.uid
@@ -1699,7 +1712,7 @@ function renderDiscoverPeople(userList) {
                 >
 
                 <h4>
-                    ${escapeHTML(user.name || "IQRANIX Member")}
+                    ${escapeHTML(getDisplayName(user))}
                 </h4>
 
                 <p>
@@ -1728,11 +1741,8 @@ function listenToOwnProfile() {
             if (!snapshot.exists()) return;
 
             currentProfile = {
-
                 ...snapshot.data(),
-
                 uid: currentUser.uid
-
             };
 
             updateProfileUI();
@@ -1740,9 +1750,7 @@ function listenToOwnProfile() {
         },
 
         error => {
-
             console.error("Profile listener:", error);
-
         }
     );
 
@@ -1753,31 +1761,40 @@ function listenToOwnProfile() {
 
 /* ============================================================
    PROFILE EDITING
+   Legacy Community profile editor.
+   The separate account.html page handles the main
+   Community Account screen.
 ============================================================ */
 
 function setupProfileEditor() {
 
-    $("editProfileBtn").addEventListener("click", () => {
+    addEvent("editProfileBtn", "click", () => {
 
-        $("editName").value =
-            currentProfile.name || "";
+        if (!currentProfile) return;
 
-        $("editAvatar").value =
-            currentProfile.avatar || "";
+        const nameInput = $("editName");
+        const avatarInput = $("editAvatar");
+        const bioInput = $("editBio");
 
-        $("editBio").value =
-            currentProfile.bio || "";
+        if (nameInput) {
+            nameInput.value = getDisplayName(currentProfile);
+        }
 
-        $("editProfileError").textContent = "";
+        if (avatarInput) {
+            avatarInput.value = currentProfile.avatar || "";
+        }
+
+        if (bioInput) {
+            bioInput.value = currentProfile.bio || "";
+        }
+
+        setText("editProfileError", "");
 
         openModal(editProfileModal);
 
     });
 
-    $("editProfileForm").addEventListener(
-        "submit",
-        saveProfile
-    );
+    addEvent("editProfileForm", "submit", saveProfile);
 
 }
 
@@ -1786,30 +1803,25 @@ async function saveProfile(event) {
 
     event.preventDefault();
 
-    const name = $("editName").value.trim();
-
-    const avatar = $("editAvatar").value.trim();
-
-    const bio = $("editBio").value.trim();
+    const name = $("editName")?.value.trim();
+    const avatar = $("editAvatar")?.value.trim();
+    const bio = $("editBio")?.value.trim();
 
     const error = $("editProfileError");
 
-    error.textContent = "";
+    if (error) error.textContent = "";
 
     if (!name) {
 
-        error.textContent = "Please enter your name.";
+        if (error) error.textContent = "Please enter your name.";
 
         return;
 
     }
 
-    if (
-        avatar &&
-        !/^https?:\/\/\S+$/i.test(avatar)
-    ) {
+    if (avatar && !/^https?:\/\/\S+$/i.test(avatar)) {
 
-        error.textContent = "Enter a valid image URL.";
+        if (error) error.textContent = "Enter a valid image URL.";
 
         return;
 
@@ -1817,19 +1829,22 @@ async function saveProfile(event) {
 
     try {
 
+        // Keep both fields in sync for compatibility
+        // with older Community data and account.html.
+
         await updateDoc(
             doc(db, "users", currentUser.uid),
             {
                 name,
+                displayName: name,
                 avatar,
                 bio
             }
         );
 
         currentProfile.name = name;
-
+        currentProfile.displayName = name;
         currentProfile.avatar = avatar;
-
         currentProfile.bio = bio;
 
         updateProfileUI();
@@ -1838,12 +1853,13 @@ async function saveProfile(event) {
 
         showToast("Profile updated!");
 
-    } catch (error) {
+    } catch (err) {
 
-        console.error(error);
+        console.error(err);
 
-        $("editProfileError").textContent =
-            "Unable to update your profile.";
+        if (error) {
+            error.textContent = "Unable to update your profile.";
+        }
 
     }
 
@@ -1856,69 +1872,68 @@ async function saveProfile(event) {
 
 function setupProfileActions() {
 
-    $("shareProfileBtn").addEventListener(
-        "click",
-        async () => {
+    addEvent("shareProfileBtn", "click", async () => {
 
-            const profileLink =
-                `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(currentProfile.username)}`;
+        if (!currentProfile) return;
 
-            try {
+        const profileLink =
+            `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(currentProfile.username)}`;
 
-                if (navigator.share) {
+        try {
 
-                    await navigator.share({
+            if (navigator.share) {
 
-                        title: "IQRANIX Profile",
+                await navigator.share({
 
-                        text:
-                            `Connect with ${currentProfile.name} on IQRANIX.`,
+                    title: "IQRANIX Profile",
 
-                        url: profileLink
+                    text:
+                        `Connect with ${getDisplayName(currentProfile)} on IQRANIX.`,
 
-                    });
+                    url: profileLink
 
-                } else if (navigator.clipboard) {
+                });
 
-                    await navigator.clipboard.writeText(profileLink);
+            } else if (navigator.clipboard) {
 
-                    showToast("Profile link copied.");
+                await navigator.clipboard.writeText(profileLink);
 
-                } else {
+                showToast("Profile link copied.");
 
-                    showToast("Sharing is unavailable.");
+            } else {
 
-                }
-
-            } catch (error) {
-
-                if (error.name !== "AbortError") {
-                    console.error(error);
-                }
+                showToast("Sharing is unavailable.");
 
             }
 
+        } catch (error) {
+
+            if (error.name !== "AbortError") {
+                console.error(error);
+            }
+
         }
-    );
+
+    });
 
 
-    $("profileAddPeopleBtn").addEventListener("click", () => {
+    addEvent("profileAddPeopleBtn", "click", () => {
 
-        $("exploreResults").scrollIntoView({
+        $("exploreResults")?.scrollIntoView({
             behavior: "smooth"
         });
 
     });
 
 
-    $("profileMenuBtn").addEventListener("click", () => {
+    addEvent("profileMenuBtn", "click", () => {
 
         showToast("Profile settings will be added separately.");
 
     });
 
 
-    $("notificationBtn").addEventListener("click", () => {
+    addEvent("notificationBtn", "click", () => {
 
         showToast("Notifications will be implemented separately.");
 
@@ -1928,53 +1943,55 @@ function setupProfileActions() {
 
 
 /* ============================================================
-   PROFILE TABS
+   LEGACY PROFILE TABS
 ============================================================ */
 
 function setupProfileTabs() {
 
-    document.querySelectorAll(
-        "[data-profile-tab]"
-    ).forEach(button => {
+    document.querySelectorAll("[data-profile-tab]")
+        .forEach(button => {
 
-        button.addEventListener("click", () => {
+            if (button.dataset.tabInitialized) return;
 
-            const tab = button.dataset.profileTab;
+            button.dataset.tabInitialized = "true";
 
-            document.querySelectorAll(
-                "[data-profile-tab]"
-            ).forEach(item => {
+            button.addEventListener("click", () => {
 
-                item.classList.toggle(
-                    "active",
-                    item === button
-                );
+                const tab = button.dataset.profileTab;
+
+                document.querySelectorAll("[data-profile-tab]")
+                    .forEach(item => {
+
+                        item.classList.toggle(
+                            "active",
+                            item === button
+                        );
+
+                    });
+
+                if (tab === "posts") {
+
+                    renderProfilePosts();
+
+                } else if (tab === "reels") {
+
+                    window.location.href = "reels.html";
+
+                } else {
+
+                    showToast("Tagged posts will be added later.");
+
+                }
 
             });
 
-            if (tab === "posts") {
-
-                renderProfilePosts();
-
-            } else if (tab === "reels") {
-
-                window.location.href = "reels.html";
-
-            } else {
-
-                showToast("Tagged posts will be added later.");
-
-            }
-
         });
-
-    });
 
 }
 
 
 /* ============================================================
-   PROFILE POSTS
+   LEGACY PROFILE POSTS
 ============================================================ */
 
 function renderProfilePosts() {
@@ -2015,7 +2032,8 @@ function renderProfilePosts() {
 
 function setupLogout() {
 
-    // Logout can be connected to the profile menu later.
+    // Logout is handled separately.
+    // No authentication configuration is changed here.
 
 }
 
@@ -2025,9 +2043,7 @@ function setupLogout() {
 ============================================================ */
 
 window.addEventListener("beforeunload", () => {
-
     stopListeners();
-
 });
 
 
