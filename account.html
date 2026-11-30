@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,159 +18,143 @@
 
     <!-- HEADER -->
     <header class="account-header">
-        <button id="backButton" class="header-icon" aria-label="Go back">
+
+        <button id="backButton" class="header-icon" type="button" aria-label="Back">
             <svg viewBox="0 0 24 24">
-                <path d="M19 12H5M12 19l-7-7 7-7"/>
+                <path d="M15 18l-6-6 6-6"/>
             </svg>
         </button>
 
-        <div class="header-username" id="headerUsername">
-            Account
+        <h1 id="headerUsername" class="header-username">Account</h1>
+
+        <div class="header-actions">
+
+            <button id="settingsButton" class="header-icon" type="button" aria-label="Settings">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z"/>
+                </svg>
+            </button>
+
         </div>
-
-        <button id="settingsButton" class="header-icon" aria-label="Account settings">
-            <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z"/>
-            </svg>
-        </button>
 
         <div id="settingsMenu" class="settings-menu hidden">
-            <button id="settingsEditButton">Edit account</button>
-            <button id="signOutButton" class="danger-option">Sign out</button>
+            <button id="settingsEditButton" type="button">Edit account</button>
+            <button id="signOutButton" class="danger-option" type="button">Sign out</button>
         </div>
+
     </header>
 
 
     <!-- PROFILE -->
-    <main>
+    <section class="profile-section">
 
-        <section class="profile-section">
+        <div class="profile-main">
 
-            <div class="profile-main">
-
-                <div class="avatar-wrap">
-                    <img id="accountAvatar" src="" alt="Profile picture" hidden>
-                    <div id="avatarFallback" class="avatar-fallback">I</div>
-                </div>
-
-                <div class="profile-identity">
-                    <h1 id="accountName">Loading account...</h1>
-                    <p id="accountUsername">@username</p>
-                </div>
-
+            <div class="avatar-wrap">
+                <img id="accountAvatar" src="" alt="Profile picture" hidden>
+                <div id="avatarFallback" class="avatar-fallback" hidden></div>
             </div>
 
-            <p id="accountBio" class="profile-bio">
-                Welcome to my IQRANIX account.
-            </p>
-
-
-            <!-- STATISTICS -->
-            <div class="profile-stats">
-
-                <div class="stat-item">
-                    <strong id="postsCount">0</strong>
-                    <span>Posts</span>
-                </div>
-
-                <div class="stat-item">
-                    <strong id="reelsCount">0</strong>
-                    <span>Reels</span>
-                </div>
-
-                <div class="stat-item">
-                    <strong id="followersCount">0</strong>
-                    <span>Followers</span>
-                </div>
-
-                <div class="stat-item">
-                    <strong id="followingCount">0</strong>
-                    <span>Following</span>
-                </div>
-
+            <div class="profile-identity">
+                <h2 id="accountName">Loading account...</h2>
+                <p id="accountUsername">@member</p>
             </div>
 
+        </div>
 
-            <!-- ACTIONS -->
-            <div class="profile-actions">
+        <p id="accountBio" class="profile-bio"></p>
 
-                <button id="editAccountButton" class="primary-action">
-                    Edit account
-                </button>
+        <!-- THREE STATISTICS ONLY -->
+        <div class="profile-stats">
 
-                <button id="shareProfileButton" class="secondary-action">
-                    Share profile
-                </button>
-
+            <div class="stat-item">
+                <strong id="postsCount">0</strong>
+                <span>Posts</span>
             </div>
 
-        </section>
-
-
-        <!-- DISCOVER PEOPLE -->
-        <section class="discover-section">
-
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">COMMUNITY</span>
-                    <h2>Discover people</h2>
-                </div>
-
-                <a href="search.html">See all</a>
+            <div class="stat-item">
+                <strong id="followersCount">0</strong>
+                <span>Followers</span>
             </div>
 
-            <div id="suggestedUsers" class="suggested-users">
-
-                <div class="suggestion-loading">
-                    Finding people to connect with...
-                </div>
-
+            <div class="stat-item">
+                <strong id="followingCount">0</strong>
+                <span>Following</span>
             </div>
 
-        </section>
+        </div>
+
+        <div class="profile-actions">
+
+            <button id="editAccountButton" class="primary-action" type="button">
+                Edit profile
+            </button>
+
+            <button id="shareProfileButton" class="secondary-action" type="button">
+                Share profile
+            </button>
+
+        </div>
+
+    </section>
 
 
-        <!-- CONTENT TABS -->
-        <section class="content-section">
+    <!-- DISCOVER PEOPLE -->
+    <section class="discover-section">
 
-            <div class="content-tabs">
-
-                <button class="content-tab active" data-tab="posts">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="4" y="4" width="16" height="16" rx="2"/>
-                        <path d="M8 4v16M4 8h16"/>
-                    </svg>
-                    <span>Posts</span>
-                </button>
-
-                <button class="content-tab" data-tab="reels">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="3" y="3" width="18" height="18" rx="4"/>
-                        <path d="m10 8 6 4-6 4z"/>
-                    </svg>
-                    <span>Reels</span>
-                </button>
-
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">COMMUNITY</span>
+                <h2>Discover people</h2>
             </div>
+        </div>
+
+        <div id="suggestedUsers" class="suggested-users">
+            <p class="suggestion-loading">Finding people...</p>
+        </div>
+
+    </section>
 
 
-            <div id="postsPanel" class="content-panel active">
-                <div id="postsGrid" class="content-grid">
-                    <div class="content-loading">Loading posts...</div>
-                </div>
+    <!-- POSTS AND REELS -->
+    <section class="content-section">
+
+        <div class="content-tabs">
+
+            <button class="content-tab active" data-tab="posts" type="button">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                </svg>
+                Posts
+            </button>
+
+            <button class="content-tab" data-tab="reels" type="button">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <path d="M10 8l6 4-6 4z"/>
+                </svg>
+                Reels
+            </button>
+
+        </div>
+
+        <div id="postsPanel" class="content-panel active">
+            <div id="postsGrid" class="content-grid">
+                <div class="content-loading">Loading posts...</div>
             </div>
+        </div>
 
-
-            <div id="reelsPanel" class="content-panel">
-                <div id="reelsGrid" class="content-grid">
-                    <div class="content-loading">Loading Reels...</div>
-                </div>
+        <div id="reelsPanel" class="content-panel">
+            <div id="reelsGrid" class="content-grid">
+                <div class="content-loading">Loading Reels...</div>
             </div>
+        </div>
 
-        </section>
-
-    </main>
+    </section>
 
 
     <!-- EDIT ACCOUNT MODAL -->
@@ -178,14 +163,12 @@
         <div class="modal-card">
 
             <div class="modal-heading">
-                <div>
-                    <span class="eyebrow">YOUR PROFILE</span>
-                    <h2>Edit account</h2>
-                </div>
+                <h2>Edit profile</h2>
 
-                <button id="closeEditModal" class="close-button">×</button>
+                <button id="closeEditModal" class="close-button" type="button" aria-label="Close">
+                    ×
+                </button>
             </div>
-
 
             <label for="editName">Display name</label>
             <input id="editName" type="text" maxlength="50" placeholder="Your name">
@@ -193,11 +176,11 @@
             <label for="editBio">Bio</label>
             <textarea id="editBio" rows="4" maxlength="180" placeholder="Tell people about yourself"></textarea>
 
-            <button id="saveAccountButton" class="save-button">
+            <p id="editStatus" class="form-status"></p>
+
+            <button id="saveAccountButton" class="save-button" type="button">
                 Save changes
             </button>
-
-            <p id="editStatus" class="form-status"></p>
 
         </div>
 
@@ -211,14 +194,17 @@
 
             <div class="modal-heading">
                 <h2>Share profile</h2>
-                <button id="closeShareModal" class="close-button">×</button>
+
+                <button id="closeShareModal" class="close-button" type="button" aria-label="Close">
+                    ×
+                </button>
             </div>
 
-            <p>Let others find your IQRANIX account.</p>
+            <p>Share your IQRANIX account with others.</p>
 
             <div class="share-link-row">
                 <span id="shareProfileLink"></span>
-                <button id="copyProfileLink">Copy</button>
+                <button id="copyProfileLink" type="button">Copy</button>
             </div>
 
         </div>
@@ -231,28 +217,29 @@
 
         <a href="community.html" class="bottom-nav-item" aria-label="Home">
             <svg viewBox="0 0 24 24">
-                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
+                <path d="M3 10.5L12 3l9 7.5"/>
+                <path d="M5 9.5V21h14V9.5"/>
+                <path d="M9 21v-7h6v7"/>
             </svg>
         </a>
 
         <a href="search.html" class="bottom-nav-item" aria-label="Search">
             <svg viewBox="0 0 24 24">
-                <circle cx="10.8" cy="10.8" r="6.8"/>
+                <circle cx="10.8" cy="10.8" r="7"/>
                 <path d="m16 16 5 5"/>
             </svg>
         </a>
 
         <a href="reels.html" class="bottom-nav-item" aria-label="Reels">
             <svg viewBox="0 0 24 24">
-                <rect x="3" y="3" width="18" height="18" rx="4"/>
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
                 <path d="m10 8 6 4-6 4z"/>
             </svg>
         </a>
 
         <a href="messages.html" class="bottom-nav-item" aria-label="Messages">
             <svg viewBox="0 0 24 24">
-                <path d="M4 5h16v12H9l-5 4z"/>
-                <path d="m4 6 8 7 8-7"/>
+                <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8z"/>
             </svg>
         </a>
 
