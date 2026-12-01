@@ -2,6 +2,7 @@
 /* =====================================================
    IQRANIX SEARCH
    Instagram-inspired white community design
+   Matches search.html v4
    ===================================================== */
 
 :root {
@@ -139,13 +140,14 @@ a {
 }
 
 .search-icon {
-    width: 23px;
-    height: 23px;
+    width: 22px;
+    height: 22px;
     flex-shrink: 0;
     fill: none;
     stroke: #777777;
     stroke-width: 2;
     stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .search-input-wrapper input {
@@ -477,85 +479,101 @@ a {
 
 /* =====================================================
    BOTTOM NAVIGATION
-   SMALL BLACK ICONS + USER PROFILE PHOTO
+   SMALL BLACK ICONS
    ===================================================== */
 
 .bottom-navigation {
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    z-index: 9999 !important;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
 
-    width: 100% !important;
-    height: calc(58px + env(safe-area-inset-bottom)) !important;
+    width: 100%;
+    height: calc(58px + env(safe-area-inset-bottom));
 
-    display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    align-items: center !important;
-    justify-items: center !important;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
 
-    padding: 0 4px env(safe-area-inset-bottom) !important;
-    margin: 0 !important;
+    padding: 0 4px env(safe-area-inset-bottom);
+    margin: 0;
 
-    background: #ffffff !important;
-    border-top: 1px solid #eeeeee !important;
+    background: #ffffff;
+    border-top: 1px solid #eeeeee;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.025);
 }
 
 .bottom-navigation .nav-item {
-    width: 100% !important;
-    height: 100% !important;
-    min-width: 0 !important;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
 
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    color: #111111 !important;
-    background: transparent !important;
-    text-decoration: none !important;
+    color: #111111;
+    background: transparent;
+    text-decoration: none;
 }
 
-.bottom-navigation .nav-item svg {
-    display: block !important;
-    width: 22px !important;
-    height: 22px !important;
-    max-width: 22px !important;
-    max-height: 22px !important;
+/* ALL FOUR NAVIGATION ICONS */
 
-    fill: none !important;
-    stroke: #111111 !important;
-    stroke-width: 2 !important;
-    stroke-linecap: round !important;
-    stroke-linejoin: round !important;
+.bottom-navigation .nav-item > svg {
+    display: block;
+
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+
+    fill: none;
+    stroke: #111111;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
+
+/* HOME ICON */
+
+.bottom-navigation .nav-item:first-child > svg {
+    fill: #111111;
+    stroke: #111111;
+    stroke-width: 1.5;
+}
+
+/* ACTIVE ICON */
 
 .bottom-navigation .nav-item.active {
-    color: #111111 !important;
+    color: #111111;
 }
 
-.bottom-navigation .nav-item.active svg {
-    stroke-width: 2.2 !important;
+.bottom-navigation .nav-item.active > svg {
+    stroke-width: 2.1;
 }
 
-/* PROFILE IMAGE */
+/* PROFILE NAVIGATION */
 
 .profile-nav-item {
-    overflow: visible !important;
+    overflow: visible;
 }
 
+/* PROFILE IMAGE CIRCLE */
+
 .nav-profile-ring {
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
-    min-height: 30px !important;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+
     flex-shrink: 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    padding: 2px !important;
+    padding: 2px;
 
     border-radius: 50%;
     border: 1.5px solid var(--green);
@@ -567,18 +585,22 @@ a {
 .nav-profile-ring img {
     width: 100%;
     height: 100%;
+
     display: block;
     object-fit: cover;
+
     border-radius: 50%;
 }
 
 .nav-profile-ring svg {
-    width: 19px !important;
-    height: 19px !important;
+    width: 19px;
+    height: 19px;
 
-    fill: none !important;
-    stroke: #111111 !important;
-    stroke-width: 2 !important;
+    fill: none;
+    stroke: #111111;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 /* DESKTOP */
@@ -598,18 +620,18 @@ a {
     }
 
     .bottom-navigation {
-        left: 50% !important;
-        right: auto !important;
-        bottom: 15px !important;
+        left: 50%;
+        right: auto;
+        bottom: 15px;
 
-        width: 420px !important;
-        height: 58px !important;
+        width: 420px;
+        height: 58px;
 
-        padding: 0 10px !important;
+        padding: 0 10px;
 
         transform: translateX(-50%);
 
-        border: 1px solid var(--border) !important;
+        border: 1px solid var(--border);
         border-radius: 15px;
     }
 }
