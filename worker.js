@@ -1,29 +1,39 @@
 
 const APP_ORIGIN = "https://iqranixapp-cyber.github.io";
+
 const GOOGLE_KEYS_URL =
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json",
-      "Cache-Control": "no-store",
-      "Access-Control-Allow-Origin": APP_ORIGIN,
-      "Vary": "Origin"
-    }
-  });
+function json(data, status = 200, cors = true) {
+  const headers = {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  };
+
+  if (cors) {
+    headers["Access-Control-Allow-Origin"] = APP_ORIGIN;
+    headers["Vary"] = "Origin";
+  }
+
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 function decodeBase64Url(value) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+
+  return Uint8Array.from(
+    atob(padded),
+    character => character.charCodeAt(0)
+  );
 }
 
 async function verifyFirebaseToken(token, projectId) {
   const parts = token.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token");
+
+  if (parts.length !== 3) {
+    throw new Error("Invalid token");
+  }
 
   const header = JSON.parse(
     new TextDecoder().decode(decodeBase64Url(parts[0]))
@@ -38,15 +48,19 @@ async function verifyFirebaseToken(token, projectId) {
   }
 
   const keysResponse = await fetch(GOOGLE_KEYS_URL, {
-    cf: { cacheTtl: 3600, cacheEverything: true }
+    cf: { cacheTtl: 3600 }
   });
 
-  if (!keysResponse.ok) throw new Error("Could not obtain signing keys");
+  if (!keysResponse.ok) {
+    throw new Error("Signing keys unavailable");
+  }
 
   const keyData = await keysResponse.json();
-  const jwk = keyData.keys.find(key => key.kid === header.kid);
+  const jwk = keyData.keys?.find(key => key.kid === header.kid);
 
-  if (!jwk) throw new Error("Unknown signing key");
+  if (!jwk) {
+    throw new Error("Unknown signing key");
+  }
 
   const publicKey = await crypto.subtle.importKey(
     "jwk",
@@ -66,7 +80,9 @@ async function verifyFirebaseToken(token, projectId) {
     new TextEncoder().encode(parts[0] + "." + parts[1])
   );
 
-  if (!validSignature) throw new Error("Invalid signature");
+  if (!validSignature) {
+    throw new Error("Invalid signature");
+  }
 
   const now = Math.floor(Date.now() / 1000);
 
@@ -93,6 +109,16 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
 
+    // Public health check. Does not issue TURN credentials.
+    if (request.method === "GET") {
+      return json(
+        { status: "IQRANIX TURN service ready" },
+        200,
+        false
+      );
+    }
+
+    // CORS preflight.
     if (request.method === "OPTIONS") {
       if (origin !== APP_ORIGIN) {
         return new Response(null, { status: 403 });
@@ -108,10 +134,6 @@ export default {
           "Vary": "Origin"
         }
       });
-    }
-
-    if (request.method === "GET") {
-      return json({ status: "IQRANIX TURN service ready" });
     }
 
     if (request.method !== "POST") {
@@ -131,11 +153,16 @@ export default {
 
     for (const name of required) {
       if (!env[name]) {
-        return json({ error: "Server configuration incomplete" }, 500);
+        return json(
+          { error: "Server configuration incomplete" },
+          500
+        );
       }
     }
 
-    const authorization = request.headers.get("Authorization") || "";
+    const authorization =
+      request.headers.get("Authorization") || "";
+
     const token = authorization.startsWith("Bearer ")
       ? authorization.slice(7)
       : "";
@@ -150,18 +177,24 @@ export default {
         env.FIREBASE_PROJECT_ID
       );
 
+      // Confirm that Firebase still recognises the account.
       const accountResponse = await fetch(
         "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" +
           encodeURIComponent(env.FIREBASE_API_KEY),
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({ idToken: token })
         }
       );
 
       if (!accountResponse.ok) {
-        return json({ error: "Firebase account verification failed" }, 401);
+        return json(
+          { error: "Firebase account verification failed" },
+          401
+        );
       }
 
       const accountData = await accountResponse.json();
@@ -172,9 +205,13 @@ export default {
         account.disabled ||
         account.localId !== claims.sub
       ) {
-        return json({ error: "Account is not authorised" }, 401);
+        return json(
+          { error: "Account is not authorised" },
+          401
+        );
       }
 
+      // Generate temporary Cloudflare TURN credentials.
       const turnResponse = await fetch(
         "https://rtc.live.cloudflare.com/v1/turn/keys/" +
           encodeURIComponent(env.TURN_KEY_ID) +
@@ -192,7 +229,10 @@ export default {
       const turnData = await turnResponse.json();
 
       if (!turnResponse.ok || !turnData.iceServers) {
-        return json({ error: "TURN credentials could not be generated" }, 502);
+        return json(
+          { error: "TURN credentials could not be generated" },
+          502
+        );
       }
 
       return json({
@@ -201,7 +241,10 @@ export default {
       });
 
     } catch (error) {
-      return json({ error: "Authentication or service verification failed" }, 401);
+      return json(
+        { error: "Authentication or service verification failed" },
+        401
+      );
     }
   }
 };
