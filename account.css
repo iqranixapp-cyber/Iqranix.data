@@ -1,3 +1,4 @@
+
 :root {
     --bg: #ffffff;
     --surface: #ffffff;
@@ -132,7 +133,7 @@ a {
     color: var(--danger);
 }
 
-/* PROFILE SECTION - COMPACT */
+/* PROFILE SECTION */
 
 .profile-section {
     padding: 17px 20px 18px;
@@ -615,7 +616,7 @@ a {
     font-weight: 750;
 }
 
-/* BOTTOM NAVIGATION - PRESERVED */
+/* BOTTOM NAVIGATION */
 
 .bottom-nav {
     position: fixed;
@@ -644,8 +645,8 @@ a {
 }
 
 .bottom-nav-item svg {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -655,6 +656,14 @@ a {
 
 .bottom-nav-item.active {
     color: var(--green);
+}
+
+.bottom-nav-item img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--green);
 }
 
 /* RESPONSIVE */
