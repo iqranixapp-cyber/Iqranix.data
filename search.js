@@ -69,6 +69,7 @@ let currentUser = null;
 let searchTimeout = null;
 let latestSearch = 0;
 let searchMode = false;
+let suggestedUsersLoaded = false;
 
 
 // =========================================================
@@ -78,13 +79,8 @@ let searchMode = false;
 function createElement(tag, className = "", text = "") {
     const element = document.createElement(tag);
 
-    if (className) {
-        element.className = className;
-    }
-
-    if (text) {
-        element.textContent = text;
-    }
+    if (className) element.className = className;
+    if (text) element.textContent = text;
 
     return element;
 }
@@ -152,6 +148,8 @@ function isVideo(post) {
 // =========================================================
 
 function openSearchScreen() {
+    if (searchMode) return;
+
     searchMode = true;
 
     searchHeader.classList.add("searching");
@@ -163,9 +161,10 @@ function openSearchScreen() {
     pageTitle.textContent = "Search";
 
     renderRecentSearches();
-    loadSuggestedUsers();
 
-    searchInput.focus();
+    if (!suggestedUsersLoaded) {
+        loadSuggestedUsers();
+    }
 }
 
 
@@ -211,7 +210,6 @@ function showSearchResults() {
 function getRecentSearches() {
     try {
         const stored = localStorage.getItem(RECENT_STORAGE_KEY);
-
         const searches = stored ? JSON.parse(stored) : [];
 
         return Array.isArray(searches)
@@ -245,7 +243,7 @@ function saveRecentSearch(term) {
             JSON.stringify(searches)
         );
     } catch (error) {
-        console.error("Could not save recent search:", error);
+        console.error("Recent search storage error:", error);
     }
 
     renderRecentSearches();
@@ -277,7 +275,7 @@ function renderRecentSearches() {
         const icon = createElement("div", "recent-search-icon");
 
         icon.innerHTML = `
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
                 <circle cx="11" cy="11" r="7"></circle>
                 <path d="m16 16 5 5"></path>
             </svg>
@@ -320,7 +318,6 @@ function renderRecentSearches() {
         });
 
         row.append(icon, text, remove);
-
         recentSearches.appendChild(row);
     });
 }
@@ -340,6 +337,11 @@ clearRecentSearches.addEventListener("click", () => {
 // =========================================================
 
 async function loadAccountAvatar(user) {
+    bottomNavAvatar.hidden = true;
+    bottomNavDefaultIcon.hidden = false;
+
+    bottomNavAvatar.removeAttribute("src");
+
     if (!user) return;
 
     try {
@@ -347,30 +349,32 @@ async function loadAccountAvatar(user) {
             doc(db, "users", user.uid)
         );
 
-        let avatar = user.photoURL || "";
+        const data = snapshot.exists()
+            ? snapshot.data()
+            : {};
 
-        if (snapshot.exists()) {
-            const data = snapshot.data();
+        const photo =
+            data.avatar ||
+            data.photoURL ||
+            data.profilePicture ||
+            user.photoURL ||
+            "";
 
-            avatar =
-                data.avatar ||
-                data.photoURL ||
-                data.profilePicture ||
-                avatar;
-        }
+        const avatarUrl = safeUrl(photo);
 
-        const url = safeUrl(avatar);
+        if (!avatarUrl) return;
 
-        if (url) {
-            bottomNavAvatar.src = url;
+        bottomNavAvatar.onload = () => {
             bottomNavAvatar.hidden = false;
             bottomNavDefaultIcon.hidden = true;
+        };
 
-            bottomNavAvatar.onerror = () => {
-                bottomNavAvatar.hidden = true;
-                bottomNavDefaultIcon.hidden = false;
-            };
-        }
+        bottomNavAvatar.onerror = () => {
+            bottomNavAvatar.hidden = true;
+            bottomNavDefaultIcon.hidden = false;
+        };
+
+        bottomNavAvatar.src = avatarUrl;
 
     } catch (error) {
         console.error("Account avatar error:", error);
@@ -379,36 +383,8 @@ async function loadAccountAvatar(user) {
 
 
 // =========================================================
-// USER AVATAR CREATION
+// USER AVATARS
 // =========================================================
-
-function createUserAvatar(user, name) {
-    const avatarUrl = safeUrl(
-        user.avatar ||
-        user.photoURL ||
-        user.profilePicture ||
-        ""
-    );
-
-    if (avatarUrl) {
-        const image = document.createElement("img");
-
-        image.src = avatarUrl;
-        image.alt = "";
-        image.loading = "lazy";
-        image.className = "person-result-avatar";
-
-        image.onerror = () => {
-            const fallback = createUserFallback(name);
-            image.replaceWith(fallback);
-        };
-
-        return image;
-    }
-
-    return createUserFallback(name);
-}
-
 
 function createUserFallback(name) {
     const avatar = createElement(
@@ -424,6 +400,33 @@ function createUserFallback(name) {
     avatar.style.color = "#16a36a";
 
     return avatar;
+}
+
+
+function createUserAvatar(user, name) {
+    const avatarUrl = safeUrl(
+        user.avatar ||
+        user.photoURL ||
+        user.profilePicture ||
+        ""
+    );
+
+    if (!avatarUrl) {
+        return createUserFallback(name);
+    }
+
+    const image = document.createElement("img");
+
+    image.src = avatarUrl;
+    image.alt = "";
+    image.loading = "lazy";
+    image.className = "person-result-avatar";
+
+    image.onerror = () => {
+        image.replaceWith(createUserFallback(name));
+    };
+
+    return image;
 }
 
 
@@ -476,17 +479,15 @@ async function loadSuggestedUsers() {
 
         const snapshot = await getDocs(usersQuery);
 
-        suggestedLoading.hidden = true;
-
         const users = snapshot.docs
             .map(item => ({
                 id: item.id,
                 ...item.data()
             }))
-            .filter(user => {
-                return user.id !== currentUser?.uid;
-            })
+            .filter(user => user.id !== currentUser?.uid)
             .slice(0, 8);
+
+        suggestedLoading.hidden = true;
 
         if (users.length === 0) {
             suggestedUsers.appendChild(
@@ -497,6 +498,7 @@ async function loadSuggestedUsers() {
                 )
             );
 
+            suggestedUsersLoaded = true;
             return;
         }
 
@@ -506,8 +508,11 @@ async function loadSuggestedUsers() {
             );
         });
 
+        suggestedUsersLoaded = true;
+
     } catch (error) {
         console.error("Suggested users error:", error);
+
         suggestedLoading.hidden = true;
 
         suggestedUsers.appendChild(
@@ -607,7 +612,6 @@ function createPostTile(post) {
     }
 
     const overlay = createElement("div", "explore-post-overlay");
-
     const caption = getPostText(post);
 
     if (caption) {
@@ -760,7 +764,7 @@ async function searchPosts(term) {
 
 
 // =========================================================
-// DISPLAY SEARCH RESULTS
+// DISPLAY RESULTS
 // =========================================================
 
 function renderSearchResults(users, posts) {
@@ -840,9 +844,7 @@ async function performSearch(term) {
 // =========================================================
 
 searchInput.addEventListener("focus", () => {
-    if (!searchMode) {
-        openSearchScreen();
-    }
+    openSearchScreen();
 });
 
 
@@ -901,7 +903,6 @@ clearSearch.addEventListener("click", () => {
     latestSearch++;
 
     showSearchHome();
-
     searchInput.focus();
 });
 
@@ -939,4 +940,4 @@ onAuthStateChanged(auth, async user => {
 showExploreScreen();
 loadExplorePosts();
 
-console.log("IQRANIX Search initialized.");
+console.log("IQRANIX Search ready.");
