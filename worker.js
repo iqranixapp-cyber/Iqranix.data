@@ -109,7 +109,6 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
 
-    // Public health check. Does not issue TURN credentials.
     if (request.method === "GET") {
       return json(
         { status: "IQRANIX TURN service ready" },
@@ -118,7 +117,6 @@ export default {
       );
     }
 
-    // CORS preflight.
     if (request.method === "OPTIONS") {
       if (origin !== APP_ORIGIN) {
         return new Response(null, { status: 403 });
@@ -177,7 +175,6 @@ export default {
         env.FIREBASE_PROJECT_ID
       );
 
-      // Confirm that Firebase still recognises the account.
       const accountResponse = await fetch(
         "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" +
           encodeURIComponent(env.FIREBASE_API_KEY),
@@ -211,7 +208,6 @@ export default {
         );
       }
 
-      // Generate temporary Cloudflare TURN credentials.
       const turnResponse = await fetch(
         "https://rtc.live.cloudflare.com/v1/turn/keys/" +
           encodeURIComponent(env.TURN_KEY_ID) +
@@ -226,13 +222,37 @@ export default {
         }
       );
 
-      const turnData = await turnResponse.json();
+      const turnText = await turnResponse.text();
+
+      let turnData = {};
+
+      try {
+        turnData = JSON.parse(turnText);
+      } catch {
+        turnData = {};
+      }
 
       if (!turnResponse.ok || !turnData.iceServers) {
-        return json(
-          { error: "TURN credentials could not be generated" },
-          502
+        const errors = Array.isArray(turnData.errors)
+          ? turnData.errors.map(item => ({
+              code: item.code,
+              message: item.message
+            }))
+          : [];
+
+        console.error(
+          "Cloudflare TURN error:",
+          JSON.stringify({
+            status: turnResponse.status,
+            errors
+          })
         );
+
+        return json({
+          error: "TURN credential generation failed",
+          cloudflareStatus: turnResponse.status,
+          details: errors
+        }, 502);
       }
 
       return json({
@@ -241,6 +261,8 @@ export default {
       });
 
     } catch (error) {
+      console.error("Worker verification error:", error.message);
+
       return json(
         { error: "Authentication or service verification failed" },
         401
