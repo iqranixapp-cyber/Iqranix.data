@@ -1,17 +1,16 @@
 
 /* =====================================================
-   IQRANIX SEARCH
-   Instagram-inspired white community design
-   Matches search.html v4
+   IQRANIX — EXPLORE & SEARCH
+   Complete stylesheet for search.html v4
    ===================================================== */
 
 :root {
-    --white: #ffffff;
-    --text: #171717;
+    --green: #087653;
+    --dark: #171717;
     --muted: #888888;
-    --green: #16a36a;
     --border: #eeeeee;
-    --input: #f2f2f2;
+    --soft: #f2f2f2;
+    --white: #ffffff;
 }
 
 * {
@@ -20,17 +19,18 @@
     box-sizing: border-box;
 }
 
-html {
+html,
+body {
+    width: 100%;
     min-height: 100%;
     background: var(--white);
 }
 
 body {
-    font-family: "DM Sans", sans-serif;
-    background: var(--white);
-    color: var(--text);
-    min-height: 100vh;
-    padding-bottom: calc(75px + env(safe-area-inset-bottom));
+    font-family: "DM Sans", Arial, sans-serif;
+    color: var(--dark);
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
 }
 
 button,
@@ -38,69 +38,76 @@ input {
     font: inherit;
 }
 
-button,
-a {
+button {
     -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
 }
 
 a {
     color: inherit;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 [hidden] {
     display: none !important;
 }
 
-/* MAIN PAGE */
+/* =====================================================
+   MAIN PAGE
+   ===================================================== */
 
 .search-page {
     width: 100%;
-    max-width: 850px;
+    max-width: 900px;
     min-height: 100vh;
     margin: 0 auto;
 }
 
-/* HEADER */
+/* =====================================================
+   HEADER
+   ===================================================== */
 
 .search-header {
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 100;
+    width: 100%;
+    padding: 19px 30px 26px;
     background: #ffffff;
-    padding: 16px 15px 14px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid #eeeeee;
 }
 
 .search-title-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 32px;
-    margin-bottom: 14px;
+    gap: 12px;
+    min-height: 43px;
+    margin-bottom: 22px;
 }
 
 .search-title-row h1 {
-    font-size: 22px;
+    font-size: 29px;
+    line-height: 1.2;
     font-weight: 700;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.8px;
 }
 
 .back-button {
     display: none;
-    width: 30px;
-    height: 30px;
-    border: 0;
-    background: transparent;
-    color: var(--text);
     align-items: center;
     justify-content: center;
-    cursor: pointer;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: #111111;
 }
 
 .back-button svg {
-    width: 24px;
-    height: 24px;
+    width: 23px;
+    height: 23px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -116,32 +123,30 @@ a {
     display: none;
 }
 
-.search-header.searching .search-title-row {
-    margin-bottom: 10px;
-}
-
-/* SEARCH INPUT */
+/* =====================================================
+   SEARCH BAR
+   ===================================================== */
 
 .search-input-wrapper {
     width: 100%;
-    height: 46px;
+    height: 58px;
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 0 14px;
-    background: var(--input);
+    gap: 14px;
+    padding: 0 17px;
+    background: #f1f1f1;
     border: 1px solid transparent;
-    border-radius: 12px;
+    border-radius: 17px;
 }
 
 .search-input-wrapper:focus-within {
-    background: #f7f7f7;
-    border-color: #d9eee3;
+    border-color: #d4e9df;
+    background: #f5f5f5;
 }
 
 .search-icon {
-    width: 22px;
-    height: 22px;
+    width: 27px;
+    height: 27px;
     flex-shrink: 0;
     fill: none;
     stroke: #777777;
@@ -151,14 +156,14 @@ a {
 }
 
 .search-input-wrapper input {
-    flex: 1;
+    width: 100%;
     min-width: 0;
     height: 100%;
-    border: 0;
-    outline: 0;
+    border: none;
+    outline: none;
     background: transparent;
-    color: var(--text);
-    font-size: 14px;
+    color: #222222;
+    font-size: 16px;
 }
 
 .search-input-wrapper input::placeholder {
@@ -171,56 +176,68 @@ a {
 
 #clearSearch {
     display: none;
-    border: 0;
+    flex-shrink: 0;
+    padding: 0 3px;
+    border: none;
     background: transparent;
     color: #777777;
     font-size: 25px;
-    line-height: 1;
-    cursor: pointer;
 }
 
 #clearSearch.visible {
     display: block;
 }
 
-/* EXPLORE */
+/* =====================================================
+   EXPLORE HEADING
+   ===================================================== */
 
 .explore-heading {
-    padding: 22px 15px 18px;
+    padding: 23px 15px 17px;
 }
 
 .explore-heading h2 {
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 700;
 }
 
 .explore-heading p {
-    margin-top: 6px;
+    margin-top: 5px;
     color: var(--muted);
     font-size: 13px;
     line-height: 1.5;
 }
 
-/* POST GRID */
+/* =====================================================
+   EXPLORE GRID
+   ===================================================== */
 
 .explore-grid {
+    width: 100%;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2px;
+    align-items: start;
+}
+
+.explore-grid > * {
+    min-width: 0;
 }
 
 .explore-post {
     position: relative;
+    display: block;
+    width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    background: #f1f1f1;
+    background: #f0f0f0;
 }
 
 .explore-post img,
 .explore-post video {
+    display: block;
     width: 100%;
     height: 100%;
-    display: block;
     object-fit: cover;
 }
 
@@ -231,24 +248,24 @@ a {
     align-items: flex-end;
     padding: 9px;
     background: linear-gradient(
-        transparent 45%,
-        rgba(0, 0, 0, 0.5)
+        to top,
+        rgba(0, 0, 0, 0.5),
+        transparent 55%
     );
-    opacity: 0;
+    color: #ffffff;
 }
 
 .explore-post-overlay span {
-    color: #ffffff;
     font-size: 11px;
     font-weight: 600;
 }
 
 .explore-post-video-icon {
     position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 21px;
-    height: 21px;
+    top: 9px;
+    right: 9px;
+    width: 20px;
+    height: 20px;
     fill: #ffffff;
 }
 
@@ -259,25 +276,27 @@ a {
     align-items: center;
     justify-content: center;
     padding: 12px;
+    background: #eaf4ee;
     text-align: center;
-    background: #edf6f0;
 }
 
 .text-post-placeholder p {
-    color: #24533c;
+    color: #24553d;
     font-size: 11px;
-    font-weight: 600;
     line-height: 1.5;
+    font-weight: 600;
     overflow-wrap: anywhere;
 }
 
-/* SECTION HEADINGS */
+/* =====================================================
+   SECTION HEADINGS
+   ===================================================== */
 
 .section-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 17px 15px;
+    padding: 19px 16px 13px;
 }
 
 .section-heading h2 {
@@ -286,43 +305,45 @@ a {
 }
 
 #clearRecentSearches {
-    border: 0;
+    border: none;
     background: transparent;
     color: var(--green);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    cursor: pointer;
 }
 
 .suggested-heading {
-    margin-top: 12px;
+    margin-top: 10px;
     border-top: 1px solid var(--border);
 }
 
-/* RECENT SEARCHES */
+/* =====================================================
+   RECENT SEARCHES
+   ===================================================== */
 
 .recent-searches {
     display: flex;
     flex-direction: column;
+    width: 100%;
 }
 
 .recent-search-item {
+    min-height: 58px;
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 54px;
     padding: 7px 16px;
 }
 
 .recent-search-icon {
-    width: 35px;
-    height: 35px;
+    width: 36px;
+    height: 36px;
     flex-shrink: 0;
-    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f4f4f4;
+    border-radius: 50%;
+    background: #f3f3f3;
     color: #777777;
 }
 
@@ -338,52 +359,55 @@ a {
 .recent-search-text {
     flex: 1;
     min-width: 0;
-    font-size: 13px;
-    color: #333333;
     overflow: hidden;
+    color: #333333;
+    font-size: 13px;
     text-overflow: ellipsis;
     white-space: nowrap;
-    cursor: pointer;
 }
 
 .remove-recent {
-    border: 0;
+    padding: 5px;
+    border: none;
     background: transparent;
-    color: #999999;
+    color: #888888;
     font-size: 21px;
-    cursor: pointer;
-    padding: 4px 7px;
 }
 
 .no-recent {
-    padding: 5px 16px 12px;
+    padding: 10px 16px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 13px;
 }
 
-/* PEOPLE */
+/* =====================================================
+   PEOPLE RESULTS
+   ===================================================== */
 
 .people-results {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    padding: 0 13px 10px;
+    padding: 0 15px 12px;
 }
 
 .person-result {
+    width: 100%;
+    min-height: 66px;
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 65px;
-    padding: 8px 3px;
+    padding: 8px 0;
 }
 
 .person-result-avatar {
     width: 45px;
     height: 45px;
     flex-shrink: 0;
-    border-radius: 50%;
+    display: block;
     object-fit: cover;
-    background: #f0f0f0;
+    border-radius: 50%;
+    background: #eeeeee;
     border: 1px solid var(--border);
 }
 
@@ -393,39 +417,36 @@ a {
 }
 
 .person-result-info h3 {
+    overflow: hidden;
     font-size: 13px;
     font-weight: 700;
-    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .person-result-info p {
-    margin-top: 3px;
+    margin-top: 4px;
+    overflow: hidden;
     color: var(--muted);
     font-size: 12px;
-    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* LOADING */
+/* =====================================================
+   LOADING
+   ===================================================== */
 
 .loading-state {
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    padding: 45px 15px;
+    padding: 40px 15px;
     color: var(--muted);
-    font-size: 12px;
-}
-
-.small-loading {
-    padding: 12px 16px;
-    color: var(--muted);
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .loader {
@@ -434,23 +455,33 @@ a {
     border: 2px solid #e9e9e9;
     border-top-color: var(--green);
     border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+    animation: searchSpin 0.8s linear infinite;
 }
 
-@keyframes spin {
+@keyframes searchSpin {
     to {
         transform: rotate(360deg);
     }
 }
 
-/* EMPTY STATES */
+.small-loading {
+    padding: 12px 16px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* =====================================================
+   EMPTY STATES
+   ===================================================== */
 
 .empty-state {
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
+    justify-content: center;
     padding: 55px 20px;
+    text-align: center;
 }
 
 .empty-icon {
@@ -468,6 +499,7 @@ a {
 
 .empty-state h3 {
     font-size: 15px;
+    font-weight: 700;
 }
 
 .empty-state p {
@@ -479,136 +511,172 @@ a {
 
 /* =====================================================
    BOTTOM NAVIGATION
-   SMALL BLACK ICONS
+   HORIZONTAL FIXED NAVIGATION
    ===================================================== */
 
 .bottom-navigation {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 9999;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
 
-    width: 100%;
-    height: calc(58px + env(safe-area-inset-bottom));
+    z-index: 99999 !important;
 
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: center;
-    justify-items: center;
+    width: 100% !important;
+    height: calc(59px + env(safe-area-inset-bottom)) !important;
 
-    padding: 0 4px env(safe-area-inset-bottom);
-    margin: 0;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-around !important;
 
-    background: #ffffff;
-    border-top: 1px solid #eeeeee;
+    padding: 0 5px env(safe-area-inset-bottom) !important;
+    margin: 0 !important;
+
+    background: #ffffff !important;
+    border-top: 1px solid #eeeeee !important;
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.025);
 }
 
+/* EACH NAVIGATION ITEM */
+
 .bottom-navigation .nav-item {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
+    position: relative !important;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 20% !important;
+    height: 100% !important;
+    min-width: 0 !important;
 
-    color: #111111;
-    background: transparent;
-    text-decoration: none;
+    display: flex !important;
+    flex: 1 1 20% !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    color: #111111 !important;
+    background: transparent !important;
+    text-decoration: none !important;
 }
 
-/* ALL FOUR NAVIGATION ICONS */
+/* NAVIGATION SVG ICONS */
 
 .bottom-navigation .nav-item > svg {
-    display: block;
+    display: block !important;
 
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    max-width: 22px !important;
+
+    flex: 0 0 22px !important;
 
     fill: none;
-    stroke: #111111;
+    stroke: #111111 !important;
     stroke-width: 1.9;
     stroke-linecap: round;
     stroke-linejoin: round;
+
+    overflow: visible;
 }
 
 /* HOME ICON */
 
 .bottom-navigation .nav-item:first-child > svg {
-    fill: #111111;
-    stroke: #111111;
+    fill: #111111 !important;
+    stroke: #111111 !important;
     stroke-width: 1.5;
 }
 
-/* ACTIVE ICON */
-
-.bottom-navigation .nav-item.active {
-    color: #111111;
-}
+/* ACTIVE SEARCH ICON */
 
 .bottom-navigation .nav-item.active > svg {
-    stroke-width: 2.1;
+    stroke-width: 2.2;
 }
 
-/* PROFILE NAVIGATION */
+/* PROFILE ITEM */
 
-.profile-nav-item {
-    overflow: visible;
+.bottom-navigation .profile-nav-item {
+    overflow: visible !important;
 }
 
-/* PROFILE IMAGE CIRCLE */
+/* PROFILE PHOTO RING */
 
 .nav-profile-ring {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-    min-height: 30px;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
 
-    flex-shrink: 0;
+    display: flex !important;
+    flex: 0 0 30px !important;
+    align-items: center !important;
+    justify-content: center !important;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    padding: 2px !important;
 
-    padding: 2px;
+    border: 1.5px solid var(--green) !important;
+    border-radius: 50% !important;
 
-    border-radius: 50%;
-    border: 1.5px solid var(--green);
-
-    background: #ffffff;
-    overflow: hidden;
+    background: #ffffff !important;
+    overflow: hidden !important;
 }
 
 .nav-profile-ring img {
-    width: 100%;
-    height: 100%;
-
-    display: block;
-    object-fit: cover;
-
-    border-radius: 50%;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
 }
 
 .nav-profile-ring svg {
-    width: 19px;
-    height: 19px;
-
-    fill: none;
-    stroke: #111111;
+    display: block !important;
+    width: 19px !important;
+    height: 19px !important;
+    fill: none !important;
+    stroke: #111111 !important;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
-/* DESKTOP */
+/* =====================================================
+   SMALL MOBILE SCREENS
+   ===================================================== */
+
+@media (max-width: 380px) {
+    .search-header {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .search-title-row h1 {
+        font-size: 26px;
+    }
+
+    .search-input-wrapper {
+        height: 53px;
+    }
+
+    .bottom-navigation .nav-item > svg {
+        width: 21px !important;
+        height: 21px !important;
+        min-width: 21px !important;
+        max-width: 21px !important;
+        flex-basis: 21px !important;
+    }
+}
+
+/* =====================================================
+   TABLET AND DESKTOP
+   ===================================================== */
 
 @media (min-width: 700px) {
-
     .search-header {
-        padding: 18px 20px 15px;
+        padding: 22px 25px;
     }
 
     .search-input-wrapper {
@@ -620,18 +688,18 @@ a {
     }
 
     .bottom-navigation {
-        left: 50%;
-        right: auto;
-        bottom: 15px;
+        left: 50% !important;
+        right: auto !important;
+        bottom: 15px !important;
 
-        width: 420px;
-        height: 58px;
+        width: 420px !important;
+        height: 58px !important;
 
-        padding: 0 10px;
+        padding: 0 10px !important;
 
         transform: translateX(-50%);
 
-        border: 1px solid var(--border);
+        border: 1px solid var(--border) !important;
         border-radius: 15px;
     }
 }
