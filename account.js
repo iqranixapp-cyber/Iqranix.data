@@ -45,6 +45,9 @@ const el = {
 
     accountAvatar: $("accountAvatar"),
     avatarFallback: $("avatarFallback"),
+    bottomNavAvatar: $("bottomNavAvatar"),
+    bottomNavFallback: $("bottomNavFallback"),
+
     accountName: $("accountName"),
     accountUsername: $("accountUsername"),
     accountBio: $("accountBio"),
@@ -88,6 +91,8 @@ let postsData = [];
 let reelsData = [];
 
 let followingIds = [];
+
+let eventsInitialized = false;
 
 const BUNNY_CDN_HOSTNAME = "vz-6b8c98ef-d07c-cdn.net";
 
@@ -229,7 +234,10 @@ onAuthStateChanged(auth, async user => {
             loadSuggestedUsers()
         ]);
 
-        setupEvents();
+        if (!eventsInitialized) {
+            setupEvents();
+            eventsInitialized = true;
+        }
 
     } catch (error) {
         console.error("Account loading error:", error);
@@ -294,10 +302,7 @@ function renderAccount() {
         currentUserData.bio || ""
     );
 
-    /*
-       Do not display the fallback letter.
-       Show the real profile picture only.
-    */
+    /* MAIN PROFILE IMAGE */
 
     if (el.accountAvatar) {
 
@@ -316,6 +321,35 @@ function renderAccount() {
 
     if (el.avatarFallback) {
         el.avatarFallback.hidden = true;
+    }
+
+    /* BOTTOM NAV PROFILE IMAGE */
+
+    if (el.bottomNavAvatar) {
+
+        el.bottomNavAvatar.onerror = () => {
+            el.bottomNavAvatar.hidden = true;
+
+            if (el.bottomNavFallback) {
+                el.bottomNavFallback.hidden = false;
+            }
+        };
+
+        if (photo) {
+            el.bottomNavAvatar.src = photo;
+            el.bottomNavAvatar.hidden = false;
+
+            if (el.bottomNavFallback) {
+                el.bottomNavFallback.hidden = true;
+            }
+        } else {
+            el.bottomNavAvatar.removeAttribute("src");
+            el.bottomNavAvatar.hidden = true;
+
+            if (el.bottomNavFallback) {
+                el.bottomNavFallback.hidden = false;
+            }
+        }
     }
 
     setText(el.postsCount, postsData.length);
