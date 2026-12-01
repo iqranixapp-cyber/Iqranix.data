@@ -2,7 +2,6 @@
 /* =========================================================
    IQRANIX SEARCH
    Firebase JS SDK 12.17.1
-   Clean white Instagram-inspired search
    ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -13,8 +12,6 @@ import {
 
 import {
     collection,
-    doc,
-    getDoc,
     getDocs,
     query,
     orderBy,
@@ -51,9 +48,6 @@ const peopleResults = document.getElementById("peopleResults");
 const postResults = document.getElementById("postResults");
 const noSearchResults = document.getElementById("noSearchResults");
 
-const bottomNavAvatar = document.getElementById("bottomNavAvatar");
-const bottomNavDefaultIcon = document.getElementById("bottomNavDefaultIcon");
-
 
 // =========================================================
 // SETTINGS
@@ -63,7 +57,6 @@ const EXPLORE_LIMIT = 60;
 const USER_SEARCH_LIMIT = 20;
 const POST_SEARCH_LIMIT = 100;
 const RECENT_SEARCH_LIMIT = 8;
-
 const RECENT_STORAGE_KEY = "iqranix_recent_searches";
 
 let currentUser = null;
@@ -71,7 +64,6 @@ let searchTimeout = null;
 let latestSearch = 0;
 let searchMode = false;
 let suggestedUsersLoaded = false;
-let avatarRequestNumber = 0;
 
 
 // =========================================================
@@ -89,17 +81,12 @@ function createElement(tag, className = "", text = "") {
 
 
 function safeUrl(value) {
-    if (typeof value !== "string" || !value.trim()) {
-        return "";
-    }
+    if (typeof value !== "string" || !value.trim()) return "";
 
     try {
         const url = new URL(value);
 
-        if (
-            url.protocol === "https:" ||
-            url.protocol === "http:"
-        ) {
+        if (url.protocol === "https:" || url.protocol === "http:") {
             return url.href;
         }
     } catch {}
@@ -137,83 +124,9 @@ function getMediaUrl(post) {
 
 
 function isVideo(post) {
-    const type = String(
-        post.mediaType || post.type || ""
-    ).toLowerCase();
+    const type = String(post.mediaType || post.type || "").toLowerCase();
 
     return type.includes("video") || Boolean(post.videoUrl);
-}
-
-
-// =========================================================
-// ACCOUNT NAVIGATION ICON
-// Only ONE of the avatar or default icon may be visible.
-// =========================================================
-
-function showDefaultAccountIcon() {
-    bottomNavAvatar.hidden = true;
-    bottomNavDefaultIcon.hidden = false;
-
-    bottomNavAvatar.removeAttribute("src");
-}
-
-
-async function loadAccountAvatar(user) {
-    const requestNumber = ++avatarRequestNumber;
-
-    showDefaultAccountIcon();
-
-    if (!user) return;
-
-    try {
-        const snapshot = await getDoc(
-            doc(db, "users", user.uid)
-        );
-
-        // Ignore an old request if the signed-in user changed.
-        if (requestNumber !== avatarRequestNumber) return;
-
-        if (!auth.currentUser || auth.currentUser.uid !== user.uid) {
-            return;
-        }
-
-        const data = snapshot.exists()
-            ? snapshot.data()
-            : {};
-
-        const photo =
-            data.avatar ||
-            data.photoURL ||
-            data.profilePicture ||
-            user.photoURL ||
-            "";
-
-        const avatarUrl = safeUrl(photo);
-
-        if (!avatarUrl) return;
-
-        bottomNavAvatar.onload = () => {
-            if (requestNumber !== avatarRequestNumber) return;
-
-            bottomNavAvatar.hidden = false;
-            bottomNavDefaultIcon.hidden = true;
-        };
-
-        bottomNavAvatar.onerror = () => {
-            if (requestNumber !== avatarRequestNumber) return;
-
-            showDefaultAccountIcon();
-        };
-
-        bottomNavAvatar.src = avatarUrl;
-
-    } catch (error) {
-        console.error("Account avatar error:", error);
-
-        if (requestNumber === avatarRequestNumber) {
-            showDefaultAccountIcon();
-        }
-    }
 }
 
 
@@ -228,6 +141,7 @@ function openSearchScreen() {
 
     searchHeader.classList.add("searching");
 
+    // Hide Explore posts immediately when search is focused.
     exploreSection.hidden = true;
     searchHomeSection.hidden = false;
     searchResultsSection.hidden = true;
@@ -262,8 +176,8 @@ function showExploreScreen() {
 
 
 function showSearchHome() {
-    searchHomeSection.hidden = false;
     exploreSection.hidden = true;
+    searchHomeSection.hidden = false;
     searchResultsSection.hidden = true;
 
     renderRecentSearches();
@@ -271,8 +185,8 @@ function showSearchHome() {
 
 
 function showSearchResults() {
-    searchHomeSection.hidden = true;
     exploreSection.hidden = true;
+    searchHomeSection.hidden = true;
     searchResultsSection.hidden = false;
 }
 
@@ -289,7 +203,6 @@ function getRecentSearches() {
         return Array.isArray(searches)
             ? searches.filter(item => typeof item === "string")
             : [];
-
     } catch {
         return [];
     }
@@ -298,7 +211,6 @@ function getRecentSearches() {
 
 function saveRecentSearch(term) {
     const value = term.trim();
-
     if (!value) return;
 
     let searches = getRecentSearches();
@@ -308,7 +220,6 @@ function saveRecentSearch(term) {
     );
 
     searches.unshift(value);
-
     searches = searches.slice(0, RECENT_SEARCH_LIMIT);
 
     try {
@@ -355,11 +266,7 @@ function renderRecentSearches() {
             </svg>
         `;
 
-        const text = createElement(
-            "span",
-            "recent-search-text",
-            term
-        );
+        const text = createElement("span", "recent-search-text", term);
 
         text.addEventListener("click", () => {
             searchInput.value = term;
@@ -367,11 +274,7 @@ function renderRecentSearches() {
             performSearch(term);
         });
 
-        const remove = createElement(
-            "button",
-            "remove-recent",
-            "×"
-        );
+        const remove = createElement("button", "remove-recent", "×");
 
         remove.type = "button";
         remove.setAttribute("aria-label", "Remove recent search");
@@ -435,9 +338,7 @@ function createUserAvatar(user, name) {
         ""
     );
 
-    if (!avatarUrl) {
-        return createUserFallback(name);
-    }
+    if (!avatarUrl) return createUserFallback(name);
 
     const image = document.createElement("img");
 
@@ -460,25 +361,14 @@ function createUserAvatar(user, name) {
 
 function createUserResult(user) {
     const username = String(user.username || "user");
-
-    const name =
-        user.displayName ||
-        user.name ||
-        username;
+    const name = user.displayName || user.name || username;
 
     const row = createElement("div", "person-result");
-
     const avatar = createUserAvatar(user, name);
-
     const info = createElement("div", "person-result-info");
 
-    info.appendChild(
-        createElement("h3", "", name)
-    );
-
-    info.appendChild(
-        createElement("p", "", "@" + username)
-    );
+    info.appendChild(createElement("h3", "", name));
+    info.appendChild(createElement("p", "", "@" + username));
 
     row.append(avatar, info);
 
@@ -527,9 +417,7 @@ async function loadSuggestedUsers() {
         }
 
         users.forEach(user => {
-            suggestedUsers.appendChild(
-                createUserResult(user)
-            );
+            suggestedUsers.appendChild(createUserResult(user));
         });
 
         suggestedUsersLoaded = true;
@@ -555,10 +443,7 @@ async function loadSuggestedUsers() {
 // =========================================================
 
 function addTextPlaceholder(tile, post) {
-    const placeholder = createElement(
-        "div",
-        "text-post-placeholder"
-    );
+    const placeholder = createElement("div", "text-post-placeholder");
 
     placeholder.appendChild(
         createElement(
@@ -574,7 +459,6 @@ function addTextPlaceholder(tile, post) {
 
 function createPostTile(post) {
     const tile = createElement("div", "explore-post");
-
     const mediaUrl = getMediaUrl(post);
 
     if (mediaUrl && isVideo(post)) {
@@ -663,7 +547,6 @@ function createPostTile(post) {
 async function loadExplorePosts() {
     exploreLoading.hidden = false;
     exploreEmpty.hidden = true;
-
     exploreGrid.replaceChildren();
 
     try {
@@ -754,7 +637,6 @@ async function searchPosts(term) {
         );
 
         const snapshot = await getDocs(postsQuery);
-
         const normalized = term.toLowerCase();
 
         return snapshot.docs
@@ -764,14 +646,8 @@ async function searchPosts(term) {
             }))
             .filter(post => {
                 const caption = getPostText(post).toLowerCase();
-
-                const username = String(
-                    post.username || ""
-                ).toLowerCase();
-
-                const author = String(
-                    post.authorName || ""
-                ).toLowerCase();
+                const username = String(post.username || "").toLowerCase();
+                const author = String(post.authorName || "").toLowerCase();
 
                 return (
                     caption.includes(normalized) ||
@@ -796,20 +672,14 @@ function renderSearchResults(users, posts) {
     postResults.replaceChildren();
 
     users.forEach(user => {
-        peopleResults.appendChild(
-            createUserResult(user)
-        );
+        peopleResults.appendChild(createUserResult(user));
     });
 
     posts.forEach(post => {
-        postResults.appendChild(
-            createPostTile(post)
-        );
+        postResults.appendChild(createPostTile(post));
     });
 
-    noSearchResults.hidden = (
-        users.length > 0 || posts.length > 0
-    );
+    noSearchResults.hidden = users.length > 0 || posts.length > 0;
 }
 
 
@@ -834,11 +704,7 @@ async function performSearch(term) {
     noSearchResults.hidden = true;
 
     peopleResults.appendChild(
-        createElement(
-            "div",
-            "small-loading",
-            "Searching..."
-        )
+        createElement("div", "small-loading", "Searching...")
     );
 
     try {
@@ -875,10 +741,7 @@ searchInput.addEventListener("focus", () => {
 searchInput.addEventListener("input", () => {
     const term = searchInput.value.trim();
 
-    clearSearch.classList.toggle(
-        "visible",
-        term.length > 0
-    );
+    clearSearch.classList.toggle("visible", term.length > 0);
 
     clearTimeout(searchTimeout);
 
@@ -920,7 +783,6 @@ searchInput.addEventListener("keydown", event => {
 
 clearSearch.addEventListener("click", () => {
     searchInput.value = "";
-
     clearSearch.classList.remove("visible");
 
     clearTimeout(searchTimeout);
@@ -945,15 +807,8 @@ backButton.addEventListener("click", () => {
 // AUTHENTICATION
 // =========================================================
 
-onAuthStateChanged(auth, async user => {
+onAuthStateChanged(auth, user => {
     currentUser = user;
-
-    if (user) {
-        await loadAccountAvatar(user);
-    } else {
-        avatarRequestNumber++;
-        showDefaultAccountIcon();
-    }
 });
 
 
@@ -962,7 +817,6 @@ onAuthStateChanged(auth, async user => {
 // =========================================================
 
 showExploreScreen();
-
 loadExplorePosts();
 
 console.log("IQRANIX Search ready.");
