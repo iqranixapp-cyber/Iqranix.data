@@ -5,7 +5,6 @@
     --muted: #bdbdc5;
     --green: #13b887;
     --gold: #e6bd62;
-    --nav-bg: #080a0d;
     --border: rgba(255,255,255,.16);
 }
 
@@ -289,7 +288,7 @@ button {
 }
 
 /* =====================================================
-   INSTAGRAM-STYLE ACTION COLUMN
+   REEL ACTION COLUMN
 ===================================================== */
 
 .reel-actions {
@@ -515,62 +514,6 @@ button {
 }
 
 /* =====================================================
-   BOTTOM NAVIGATION
-===================================================== */
-
-.bottom-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(65px + env(safe-area-inset-bottom));
-    padding: 0 12px env(safe-area-inset-bottom);
-
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-
-    background: var(--nav-bg);
-    border-top: 1px solid rgba(255,255,255,.09);
-    z-index: 100;
-}
-
-.bottom-nav-item {
-    width: 20%;
-    height: 60px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    color: #fff;
-    text-decoration: none;
-    position: relative;
-}
-
-.bottom-nav-item svg {
-    width: 29px;
-    height: 29px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.bottom-nav-item.active {
-    color: var(--green);
-}
-
-.bottom-nav-item.active svg {
-    stroke-width: 2.5;
-}
-
-.bottom-nav-item:active {
-    transform: scale(.9);
-}
-
-/* =====================================================
    MOBILE
 ===================================================== */
 
@@ -632,15 +575,6 @@ button {
         min-height: 32px;
         padding: 0 12px;
         font-size: 13px;
-    }
-
-    .bottom-nav {
-        height: calc(62px + env(safe-area-inset-bottom));
-    }
-
-    .bottom-nav-item svg {
-        width: 28px;
-        height: 28px;
     }
 }
 
