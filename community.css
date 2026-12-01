@@ -2,7 +2,7 @@
 /* ==========================================================
    IQRANIX COMMUNITY
    Instagram-inspired mobile design
-   Theme: Deep Emerald Green
+   Theme: White with IQRANIX Green
 ========================================================== */
 
 
@@ -11,22 +11,22 @@
 ======================= */
 
 :root {
-    --bg: #071a14;
-    --bg-secondary: #0b2119;
-    --surface: #10291f;
-    --surface-light: #17382a;
+    --bg: #ffffff;
+    --bg-secondary: #f7f7f7;
+    --surface: #ffffff;
+    --surface-light: #f5f5f5;
 
-    --green: #16a66a;
-    --green-light: #25d895;
+    --green: #16a36a;
+    --green-light: #16a36a;
     --green-dark: #087447;
 
     --gold: #d5b66b;
 
-    --text: #f4f8f5;
-    --text-secondary: #a0b5a8;
-    --muted: #71877a;
+    --text: #171717;
+    --text-secondary: #777777;
+    --muted: #999999;
 
-    --border: rgba(255,255,255,0.09);
+    --border: rgba(0,0,0,0.09);
 
     --radius: 15px;
     --nav-height: 68px;
@@ -115,7 +115,7 @@ img {
     font-size: 25px;
     font-weight: 800;
 
-    box-shadow: 0 0 35px rgba(22,166,106,0.25);
+    box-shadow: 0 0 35px rgba(22,163,106,0.18);
 }
 
 .loader p {
@@ -152,6 +152,7 @@ img {
     background: var(--green);
     padding: 13px 25px;
     border-radius: 10px;
+    color: white;
 }
 
 
@@ -183,7 +184,7 @@ img {
 
     z-index: 100;
 
-    background: rgba(7,26,20,0.96);
+    background: rgba(255,255,255,0.96);
     backdrop-filter: blur(15px);
 
     border-bottom: 1px solid var(--border);
@@ -193,7 +194,7 @@ img {
     font-size: 23px;
     font-weight: 800;
     letter-spacing: -1px;
-    color: var(--green-light);
+    color: var(--green);
 }
 
 .header-icon {
@@ -206,6 +207,7 @@ img {
     place-items: center;
 
     font-size: 25px;
+    color: var(--text);
 }
 
 .header-icon:active {
@@ -319,7 +321,7 @@ main {
     border-radius: 50%;
 
     background: var(--green-light);
-    color: #042015;
+    color: white;
 
     border: 3px solid var(--bg);
 
@@ -364,7 +366,7 @@ main {
 
     padding: 13px 16px;
 
-    background: var(--surface);
+    background: var(--surface-light);
     border: 1px solid var(--border);
 
     border-radius: 30px;
@@ -397,7 +399,7 @@ main {
 }
 
 .composer-actions i {
-    color: var(--green-light);
+    color: var(--green);
     font-size: 17px;
 }
 
@@ -424,7 +426,7 @@ main {
 }
 
 .feed-heading select {
-    background: var(--surface);
+    background: var(--surface-light);
     color: var(--text-secondary);
 
     border: 1px solid var(--border);
@@ -687,7 +689,7 @@ main {
 }
 
 .profile-buttons button:active {
-    background: var(--green-dark);
+    background: #e5f5ed;
 }
 
 
@@ -839,8 +841,8 @@ main {
 }
 
 .profile-tabs button.active {
-    color: var(--green-light);
-    border-bottom-color: var(--green-light);
+    color: var(--green);
+    border-bottom-color: var(--green);
 }
 
 
@@ -936,7 +938,7 @@ main {
     justify-content: space-around;
     align-items: center;
 
-    background: rgba(7,26,20,0.97);
+    background: rgba(255,255,255,0.97);
 
     border-top: 1px solid var(--border);
 
@@ -961,7 +963,7 @@ main {
 }
 
 .mobile-bottom-nav button.active {
-    color: var(--green-light);
+    color: var(--green);
 }
 
 .mobile-bottom-nav img {
@@ -985,7 +987,7 @@ main {
 
     z-index: 2000;
 
-    background: rgba(0,0,0,0.75);
+    background: rgba(0,0,0,0.55);
 
     display: flex;
     align-items: center;
@@ -1054,7 +1056,7 @@ main {
 
     border-radius: 9px;
 
-    background: var(--bg);
+    background: var(--bg-secondary);
     color: var(--text);
 
     border: 1px solid var(--border);
@@ -1097,7 +1099,7 @@ main {
 }
 
 .error-message {
-    color: #ff8585;
+    color: #d93636;
     font-size: 12px;
     margin: 8px 0;
 }
@@ -1118,7 +1120,7 @@ main {
 
     padding: 10px;
 
-    background: var(--bg);
+    background: var(--bg-secondary);
 
     border-radius: 8px;
 
@@ -1128,7 +1130,7 @@ main {
 }
 
 .create-type-selector button.active {
-    background: var(--green-dark);
+    background: var(--green);
     color: white;
 }
 
@@ -1158,9 +1160,11 @@ main {
 
     background: linear-gradient(
         145deg,
-        #123c2a,
-        #071a14
+        #ffffff,
+        #f1f7f3
     );
+
+    color: var(--text);
 
     text-align: center;
 }
@@ -1330,7 +1334,7 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-    outline: 2px solid var(--green-light);
+    outline: 2px solid var(--green);
     outline-offset: 3px;
 }
 
