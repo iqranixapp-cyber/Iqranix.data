@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#071a14">
+    <meta name="theme-color" content="#ffffff">
     <meta name="description" content="Your IQRANIX community account.">
 
     <title>Account • IQRANIX</title>
@@ -30,9 +30,11 @@
         <div class="header-actions">
 
             <button id="settingsButton" class="header-icon" type="button" aria-label="Settings">
+                <!-- Three vertical lines -->
                 <svg viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="3"/>
-                    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z"/>
+                    <path d="M6 4v16"/>
+                    <path d="M12 4v16"/>
+                    <path d="M18 4v16"/>
                 </svg>
             </button>
 
@@ -65,7 +67,6 @@
 
         <p id="accountBio" class="profile-bio"></p>
 
-        <!-- THREE STATISTICS ONLY -->
         <div class="profile-stats">
 
             <div class="stat-item">
@@ -215,6 +216,7 @@
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
 
+        <!-- HOME -->
         <a href="community.html" class="bottom-nav-item" aria-label="Home">
             <svg viewBox="0 0 24 24">
                 <path d="M3 10.5L12 3l9 7.5"/>
@@ -223,6 +225,7 @@
             </svg>
         </a>
 
+        <!-- SEARCH -->
         <a href="search.html" class="bottom-nav-item" aria-label="Search">
             <svg viewBox="0 0 24 24">
                 <circle cx="10.8" cy="10.8" r="7"/>
@@ -230,21 +233,29 @@
             </svg>
         </a>
 
+        <!-- REELS -->
         <a href="reels.html" class="bottom-nav-item" aria-label="Reels">
             <svg viewBox="0 0 24 24">
-                <rect x="3" y="3" width="18" height="18" rx="3"/>
-                <path d="m10 8 6 4-6 4z"/>
+                <path d="M4 7h16v14H4z"/>
+                <path d="M4 7l4-4h12l-4 4"/>
+                <path d="M9 3l4 4"/>
+                <path d="M15 3l4 4"/>
+                <path d="M10 11l5 3-5 3z"/>
             </svg>
         </a>
 
+        <!-- MESSAGES -->
         <a href="messages.html" class="bottom-nav-item" aria-label="Messages">
             <svg viewBox="0 0 24 24">
-                <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8z"/>
+                <path d="M22 2L11 13"/>
+                <path d="M22 2l-7 20-4-9-9-4z"/>
             </svg>
         </a>
 
+        <!-- ACCOUNT -->
         <a href="account.html" class="bottom-nav-item active" aria-label="Account">
-            <svg viewBox="0 0 24 24">
+            <img id="bottomNavAvatar" src="" alt="Account" hidden>
+            <svg id="bottomNavFallback" viewBox="0 0 24 24">
                 <circle cx="12" cy="8" r="4"/>
                 <path d="M4 21a8 8 0 0 1 16 0"/>
             </svg>
