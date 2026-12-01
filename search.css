@@ -1,8 +1,7 @@
-
 /* =====================================================
    IQRANIX — EXPLORE & SEARCH
-   Complete stylesheet for search.html v4
-   ===================================================== */
+   Updated to use community-nav.css
+===================================================== */
 
 :root {
     --green: #087653;
@@ -29,7 +28,7 @@ body {
 body {
     font-family: "DM Sans", Arial, sans-serif;
     color: var(--dark);
-    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
     overflow-x: hidden;
 }
 
@@ -55,7 +54,7 @@ a {
 
 /* =====================================================
    MAIN PAGE
-   ===================================================== */
+===================================================== */
 
 .search-page {
     width: 100%;
@@ -66,7 +65,7 @@ a {
 
 /* =====================================================
    HEADER
-   ===================================================== */
+===================================================== */
 
 .search-header {
     position: sticky;
@@ -125,7 +124,7 @@ a {
 
 /* =====================================================
    SEARCH BAR
-   ===================================================== */
+===================================================== */
 
 .search-input-wrapper {
     width: 100%;
@@ -190,7 +189,7 @@ a {
 
 /* =====================================================
    EXPLORE HEADING
-   ===================================================== */
+===================================================== */
 
 .explore-heading {
     padding: 23px 15px 17px;
@@ -210,7 +209,7 @@ a {
 
 /* =====================================================
    EXPLORE GRID
-   ===================================================== */
+===================================================== */
 
 .explore-grid {
     width: 100%;
@@ -290,7 +289,7 @@ a {
 
 /* =====================================================
    SECTION HEADINGS
-   ===================================================== */
+===================================================== */
 
 .section-heading {
     display: flex;
@@ -319,7 +318,7 @@ a {
 
 /* =====================================================
    RECENT SEARCHES
-   ===================================================== */
+===================================================== */
 
 .recent-searches {
     display: flex;
@@ -382,7 +381,7 @@ a {
 
 /* =====================================================
    PEOPLE RESULTS
-   ===================================================== */
+===================================================== */
 
 .people-results {
     width: 100%;
@@ -435,7 +434,7 @@ a {
 
 /* =====================================================
    LOADING
-   ===================================================== */
+===================================================== */
 
 .loading-state {
     width: 100%;
@@ -472,7 +471,7 @@ a {
 
 /* =====================================================
    EMPTY STATES
-   ===================================================== */
+===================================================== */
 
 .empty-state {
     width: 100%;
@@ -510,144 +509,11 @@ a {
 }
 
 /* =====================================================
-   BOTTOM NAVIGATION
-   HORIZONTAL FIXED NAVIGATION
-   ===================================================== */
-
-.bottom-navigation {
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-
-    z-index: 99999 !important;
-
-    width: 100% !important;
-    height: calc(59px + env(safe-area-inset-bottom)) !important;
-
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-around !important;
-
-    padding: 0 5px env(safe-area-inset-bottom) !important;
-    margin: 0 !important;
-
-    background: #ffffff !important;
-    border-top: 1px solid #eeeeee !important;
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.025);
-}
-
-/* EACH NAVIGATION ITEM */
-
-.bottom-navigation .nav-item {
-    position: relative !important;
-
-    width: 20% !important;
-    height: 100% !important;
-    min-width: 0 !important;
-
-    display: flex !important;
-    flex: 1 1 20% !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: center !important;
-
-    padding: 0 !important;
-    margin: 0 !important;
-
-    color: #111111 !important;
-    background: transparent !important;
-    text-decoration: none !important;
-}
-
-/* NAVIGATION SVG ICONS */
-
-.bottom-navigation .nav-item > svg {
-    display: block !important;
-
-    width: 22px !important;
-    height: 22px !important;
-    min-width: 22px !important;
-    max-width: 22px !important;
-
-    flex: 0 0 22px !important;
-
-    fill: none;
-    stroke: #111111 !important;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-
-    overflow: visible;
-}
-
-/* HOME ICON */
-
-.bottom-navigation .nav-item:first-child > svg {
-    fill: #111111 !important;
-    stroke: #111111 !important;
-    stroke-width: 1.5;
-}
-
-/* ACTIVE SEARCH ICON */
-
-.bottom-navigation .nav-item.active > svg {
-    stroke-width: 2.2;
-}
-
-/* PROFILE ITEM */
-
-.bottom-navigation .profile-nav-item {
-    overflow: visible !important;
-}
-
-/* PROFILE PHOTO RING */
-
-.nav-profile-ring {
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
-    min-height: 30px !important;
-
-    display: flex !important;
-    flex: 0 0 30px !important;
-    align-items: center !important;
-    justify-content: center !important;
-
-    padding: 2px !important;
-
-    border: 1.5px solid var(--green) !important;
-    border-radius: 50% !important;
-
-    background: #ffffff !important;
-    overflow: hidden !important;
-}
-
-.nav-profile-ring img {
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    border-radius: 50% !important;
-}
-
-.nav-profile-ring svg {
-    display: block !important;
-    width: 19px !important;
-    height: 19px !important;
-    fill: none !important;
-    stroke: #111111 !important;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-/* =====================================================
    SMALL MOBILE SCREENS
-   ===================================================== */
+===================================================== */
 
 @media (max-width: 380px) {
+
     .search-header {
         padding-left: 18px;
         padding-right: 18px;
@@ -661,20 +527,14 @@ a {
         height: 53px;
     }
 
-    .bottom-navigation .nav-item > svg {
-        width: 21px !important;
-        height: 21px !important;
-        min-width: 21px !important;
-        max-width: 21px !important;
-        flex-basis: 21px !important;
-    }
 }
 
 /* =====================================================
    TABLET AND DESKTOP
-   ===================================================== */
+===================================================== */
 
 @media (min-width: 700px) {
+
     .search-header {
         padding: 22px 25px;
     }
@@ -687,19 +547,4 @@ a {
         gap: 4px;
     }
 
-    .bottom-navigation {
-        left: 50% !important;
-        right: auto !important;
-        bottom: 15px !important;
-
-        width: 420px !important;
-        height: 58px !important;
-
-        padding: 0 10px !important;
-
-        transform: translateX(-50%);
-
-        border: 1px solid var(--border) !important;
-        border-radius: 15px;
-    }
 }
