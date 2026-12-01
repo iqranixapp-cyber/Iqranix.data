@@ -1,7 +1,7 @@
 
 /* =====================================================
    IQRANIX SEARCH
-   White Instagram-inspired community interface
+   Clean white Instagram-inspired design
    ===================================================== */
 
 :root {
@@ -24,7 +24,7 @@ body {
     background: var(--white);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: calc(65px + env(safe-area-inset-bottom));
 }
 
 button,
@@ -42,7 +42,14 @@ a {
     text-decoration: none;
 }
 
-/* PAGE */
+[hidden] {
+    display: none !important;
+}
+
+
+/* =====================================================
+   MAIN PAGE
+   ===================================================== */
 
 .search-page {
     width: 100%;
@@ -51,14 +58,17 @@ a {
     margin: 0 auto;
 }
 
-/* HEADER */
+
+/* =====================================================
+   HEADER
+   ===================================================== */
 
 .search-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(255, 255, 255, 0.98);
-    padding: 14px 15px;
+    background: #ffffff;
+    padding: 17px 15px 14px;
     border-bottom: 1px solid var(--border);
 }
 
@@ -66,8 +76,8 @@ a {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 35px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
+    min-height: 32px;
 }
 
 .search-title-row h1 {
@@ -85,12 +95,11 @@ a {
     color: var(--text);
     align-items: center;
     justify-content: center;
-    cursor: pointer;
 }
 
 .back-button svg {
-    width: 23px;
-    height: 23px;
+    width: 24px;
+    height: 24px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -98,26 +107,36 @@ a {
     stroke-linejoin: round;
 }
 
+/* Search mode keeps the back arrow visible */
+
+.search-header.searching .search-title-row {
+    display: flex;
+    margin-bottom: 10px;
+}
+
 .search-header.searching .back-button {
     display: flex;
 }
 
-.search-header.searching .search-title-row {
+.search-header.searching .search-title-row h1 {
     display: none;
 }
 
-/* SEARCH INPUT */
+
+/* =====================================================
+   SEARCH INPUT
+   ===================================================== */
 
 .search-input-wrapper {
-    height: 45px;
     width: 100%;
+    height: 46px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 13px;
+    gap: 11px;
+    padding: 0 14px;
     background: var(--input);
     border: 1px solid transparent;
-    border-radius: 11px;
+    border-radius: 12px;
 }
 
 .search-input-wrapper:focus-within {
@@ -126,8 +145,8 @@ a {
 }
 
 .search-icon {
-    width: 21px;
-    height: 21px;
+    width: 22px;
+    height: 22px;
     flex-shrink: 0;
     fill: none;
     stroke: #777777;
@@ -156,8 +175,6 @@ a {
 
 #clearSearch {
     display: none;
-    width: 25px;
-    height: 30px;
     border: none;
     background: transparent;
     color: #777777;
@@ -170,10 +187,13 @@ a {
     display: block;
 }
 
-/* EXPLORE */
+
+/* =====================================================
+   EXPLORE
+   ===================================================== */
 
 .explore-heading {
-    padding: 21px 15px 17px;
+    padding: 22px 15px 18px;
 }
 
 .explore-heading h2 {
@@ -182,13 +202,16 @@ a {
 }
 
 .explore-heading p {
-    margin-top: 5px;
+    margin-top: 6px;
     color: var(--muted);
     font-size: 13px;
     line-height: 1.5;
 }
 
-/* POST GRID */
+
+/* =====================================================
+   POST GRID
+   ===================================================== */
 
 .explore-grid {
     display: grid;
@@ -201,14 +224,13 @@ a {
     aspect-ratio: 1 / 1;
     overflow: hidden;
     background: #f1f1f1;
-    cursor: pointer;
 }
 
 .explore-post img,
 .explore-post video {
-    display: block;
     width: 100%;
     height: 100%;
+    display: block;
     object-fit: cover;
 }
 
@@ -223,7 +245,6 @@ a {
         rgba(0, 0, 0, 0.5)
     );
     opacity: 0;
-    transition: opacity 0.2s ease;
 }
 
 .explore-post-overlay span {
@@ -240,8 +261,6 @@ a {
     height: 21px;
     fill: white;
 }
-
-/* TEXT POSTS */
 
 .text-post-placeholder {
     display: flex;
@@ -262,20 +281,19 @@ a {
     overflow-wrap: anywhere;
 }
 
-/* SEARCH HOME */
 
-.search-home-section {
-    padding: 5px 0 25px;
-}
+/* =====================================================
+   SECTION HEADINGS
+   ===================================================== */
 
-.search-section-heading {
+.section-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 15px;
+    padding: 17px 15px;
 }
 
-.search-section-heading h2 {
+.section-heading h2 {
     font-size: 15px;
     font-weight: 700;
 }
@@ -294,7 +312,10 @@ a {
     border-top: 1px solid var(--border);
 }
 
-/* RECENT SEARCHES */
+
+/* =====================================================
+   RECENT SEARCHES
+   ===================================================== */
 
 .recent-searches {
     display: flex;
@@ -305,13 +326,13 @@ a {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 53px;
+    min-height: 54px;
     padding: 7px 16px;
 }
 
 .recent-search-icon {
-    width: 34px;
-    height: 34px;
+    width: 35px;
+    height: 35px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -321,8 +342,8 @@ a {
 }
 
 .recent-search-icon svg {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -345,7 +366,7 @@ a {
     color: #999999;
     font-size: 21px;
     cursor: pointer;
-    padding: 3px 6px;
+    padding: 4px 7px;
 }
 
 .no-recent {
@@ -354,7 +375,10 @@ a {
     font-size: 12px;
 }
 
-/* PEOPLE RESULTS */
+
+/* =====================================================
+   PEOPLE RESULTS
+   ===================================================== */
 
 .people-results {
     display: flex;
@@ -402,7 +426,10 @@ a {
     white-space: nowrap;
 }
 
-/* LOADING */
+
+/* =====================================================
+   LOADING
+   ===================================================== */
 
 .loading-state {
     display: flex;
@@ -436,7 +463,10 @@ a {
     }
 }
 
-/* EMPTY STATES */
+
+/* =====================================================
+   EMPTY STATES
+   ===================================================== */
 
 .empty-state {
     display: flex;
@@ -470,9 +500,11 @@ a {
     line-height: 1.5;
 }
 
+
 /* =====================================================
-   PERMANENT COMMUNITY NAVIGATION
+   BOTTOM NAVIGATION
    EXACTLY FIVE ITEMS
+   ORDER: HOME, SEARCH, REELS, MESSAGES, ACCOUNT
    ===================================================== */
 
 .bottom-navigation {
@@ -480,28 +512,35 @@ a {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 100;
+    z-index: 1000;
+
     height: calc(63px + env(safe-area-inset-bottom));
-    padding: 0 7px env(safe-area-inset-bottom);
+    padding: 0 5px env(safe-area-inset-bottom);
+
     display: flex;
     align-items: center;
     justify-content: space-around;
+
     background: #ffffff;
-    border-top: 1px solid #e8e8e8;
+    border-top: 1px solid #eeeeee;
 }
 
 .nav-item {
     width: 20%;
     height: 100%;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     color: #171717;
+    text-decoration: none;
 }
 
 .nav-item svg {
-    width: 25px;
-    height: 25px;
+    width: 27px;
+    height: 27px;
+
     fill: none;
     stroke: currentColor;
     stroke-width: 1.9;
@@ -518,23 +557,26 @@ a {
 }
 
 .nav-avatar {
-    width: 28px;
-    height: 28px;
+    width: 29px;
+    height: 29px;
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--green);
 }
 
-[hidden] {
+.bottom-navigation [hidden] {
     display: none !important;
 }
 
-/* DESKTOP */
+
+/* =====================================================
+   DESKTOP
+   ===================================================== */
 
 @media (min-width: 700px) {
 
     .search-header {
-        padding: 18px 20px;
+        padding: 18px 20px 15px;
     }
 
     .search-input-wrapper {
