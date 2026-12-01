@@ -486,9 +486,10 @@ a {
 }
 
 
+
 /* =====================================================
    BOTTOM NAVIGATION
-   BLACK ICONS + REAL USER PROFILE PHOTO
+   MATCH MAIN IQRANIX COMMUNITY
    ===================================================== */
 
 .bottom-navigation {
@@ -499,7 +500,7 @@ a {
     z-index: 9999 !important;
 
     width: 100% !important;
-    height: calc(70px + env(safe-area-inset-bottom)) !important;
+    height: calc(62px + env(safe-area-inset-bottom)) !important;
 
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
@@ -529,14 +530,17 @@ a {
 
 .bottom-navigation .nav-item svg {
     display: block !important;
-    width: 29px !important;
-    height: 29px !important;
 
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.1;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    width: 26px !important;
+    height: 26px !important;
+    max-width: 26px !important;
+    max-height: 26px !important;
+
+    fill: none !important;
+    stroke: #111111 !important;
+    stroke-width: 2.1 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
 }
 
 .bottom-navigation .nav-item.active {
@@ -544,29 +548,31 @@ a {
 }
 
 .bottom-navigation .nav-item.active svg {
-    stroke-width: 2.3;
+    stroke-width: 2.3 !important;
 }
 
-
-/* PROFILE IMAGE */
+/* PROFILE PHOTO */
 
 .profile-nav-item {
     overflow: visible !important;
 }
 
 .nav-profile-ring {
-    width: 43px;
-    height: 43px;
+    width: 35px !important;
+    height: 35px !important;
+    min-width: 35px !important;
+    min-height: 35px !important;
+
     flex-shrink: 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    padding: 3px;
+    padding: 2px;
 
     border-radius: 50%;
-    border: 2px solid var(--green);
+    border: 2px solid #16a36a;
 
     background: #ffffff;
     overflow: hidden;
@@ -583,30 +589,17 @@ a {
 }
 
 .nav-profile-ring svg {
-    width: 24px !important;
-    height: 24px !important;
+    width: 22px !important;
+    height: 22px !important;
 
     fill: none !important;
     stroke: #111111 !important;
     stroke-width: 2 !important;
 }
 
-
 /* DESKTOP */
 
 @media (min-width: 700px) {
-
-    .search-header {
-        padding: 18px 20px 15px;
-    }
-
-    .search-input-wrapper {
-        max-width: 650px;
-    }
-
-    .explore-grid {
-        gap: 4px;
-    }
 
     .bottom-navigation {
         left: 50% !important;
@@ -620,7 +613,7 @@ a {
 
         transform: translateX(-50%);
 
-        border: 1px solid var(--border) !important;
+        border: 1px solid #eeeeee !important;
         border-radius: 15px;
     }
 }
