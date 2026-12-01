@@ -12,6 +12,8 @@ import {
 
 import {
     collection,
+    doc,
+    getDoc,
     getDocs,
     query,
     orderBy,
@@ -21,230 +23,280 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
-// =========================================================
-// ELEMENTS
-// =========================================================
+/* =========================================================
+   ELEMENTS
+   ========================================================= */
 
-const searchHeader = document.querySelector(".search-header");
-const pageTitle = document.getElementById("pageTitle");
-const backButton = document.getElementById("backToExplore");
+const searchHeader = document.getElementById("searchHeader");
 
 const searchInput = document.getElementById("searchInput");
 const clearSearch = document.getElementById("clearSearch");
+const backToExplore = document.getElementById("backToExplore");
 
 const exploreSection = document.getElementById("exploreSection");
+const searchHomeSection = document.getElementById("searchHomeSection");
+const searchResultsSection = document.getElementById("searchResultsSection");
+
 const exploreGrid = document.getElementById("exploreGrid");
 const exploreLoading = document.getElementById("exploreLoading");
 const exploreEmpty = document.getElementById("exploreEmpty");
 
-const searchHomeSection = document.getElementById("searchHomeSection");
-const recentSearches = document.getElementById("recentSearches");
-const clearRecentSearches = document.getElementById("clearRecentSearches");
-const suggestedUsers = document.getElementById("suggestedUsers");
-const suggestedLoading = document.getElementById("suggestedLoading");
+const recentSearchesContainer =
+    document.getElementById("recentSearches");
 
-const searchResultsSection = document.getElementById("searchResultsSection");
-const peopleResults = document.getElementById("peopleResults");
-const postResults = document.getElementById("postResults");
-const noSearchResults = document.getElementById("noSearchResults");
+const clearRecentSearches =
+    document.getElementById("clearRecentSearches");
+
+const suggestedUsers =
+    document.getElementById("suggestedUsers");
+
+const suggestedLoading =
+    document.getElementById("suggestedLoading");
+
+const peopleResults =
+    document.getElementById("peopleResults");
+
+const postResults =
+    document.getElementById("postResults");
+
+const noSearchResults =
+    document.getElementById("noSearchResults");
+
+const navProfileImage =
+    document.getElementById("navProfileImage");
+
+const navProfileFallback =
+    document.getElementById("navProfileFallback");
 
 
-// =========================================================
-// SETTINGS
-// =========================================================
-
-const EXPLORE_LIMIT = 60;
-const USER_SEARCH_LIMIT = 20;
-const POST_SEARCH_LIMIT = 100;
-const RECENT_SEARCH_LIMIT = 8;
-const RECENT_STORAGE_KEY = "iqranix_recent_searches";
+/* =========================================================
+   VARIABLES
+   ========================================================= */
 
 let currentUser = null;
-let searchTimeout = null;
-let latestSearch = 0;
-let searchMode = false;
-let suggestedUsersLoaded = false;
+let currentUserData = {};
+
+let allExplorePosts = [];
+let allSuggestedUsers = [];
+
+let searchTimer = null;
+let searchRequestNumber = 0;
+
+const RECENT_KEY = "iqranix_recent_searches";
+const MAX_RECENT = 8;
 
 
-// =========================================================
-// HELPERS
-// =========================================================
+/* =========================================================
+   HELPERS
+   ========================================================= */
 
-function createElement(tag, className = "", text = "") {
-    const element = document.createElement(tag);
-
-    if (className) element.className = className;
-    if (text) element.textContent = text;
-
-    return element;
+function getText(value) {
+    return typeof value === "string" ? value.trim() : "";
 }
 
 
-function safeUrl(value) {
-    if (typeof value !== "string" || !value.trim()) return "";
-
-    try {
-        const url = new URL(value);
-
-        if (url.protocol === "https:" || url.protocol === "http:") {
-            return url.href;
-        }
-    } catch {}
-
-    return "";
+function getUserName(user) {
+    return (
+        getText(user.username) ||
+        getText(user.displayName) ||
+        getText(user.name) ||
+        "IQRANIX User"
+    );
 }
 
 
-function getInitials(name) {
-    return String(name || "I")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part.charAt(0).toUpperCase())
-        .join("");
+function getDisplayName(user) {
+    return (
+        getText(user.displayName) ||
+        getText(user.name) ||
+        getText(user.username) ||
+        "IQRANIX User"
+    );
 }
 
 
-function getPostText(post) {
-    return String(post.text || post.caption || "").trim();
-}
-
-
-function getMediaUrl(post) {
-    return safeUrl(
-        post.imageUrl ||
-        post.thumbnailUrl ||
-        post.thumbnail ||
-        post.coverUrl ||
-        post.videoUrl ||
-        post.mediaUrl ||
+function getAvatar(user) {
+    return (
+        getText(user.avatar) ||
+        getText(user.photoURL) ||
+        getText(user.profilePicture) ||
         ""
     );
 }
 
 
-function isVideo(post) {
-    const type = String(post.mediaType || post.type || "").toLowerCase();
-
-    return type.includes("video") || Boolean(post.videoUrl);
+function getPostImage(post) {
+    return (
+        getText(post.imageUrl) ||
+        getText(post.thumbnailUrl) ||
+        getText(post.thumbnail) ||
+        getText(post.coverUrl) ||
+        getText(post.mediaUrl) ||
+        ""
+    );
 }
 
 
-// =========================================================
-// SCREEN NAVIGATION
-// =========================================================
+function getPostText(post) {
+    return (
+        getText(post.text) ||
+        getText(post.caption) ||
+        ""
+    );
+}
 
-function openSearchScreen() {
-    if (searchMode) return;
 
-    searchMode = true;
+function getPostMediaType(post) {
+    return (
+        getText(post.mediaType) ||
+        getText(post.type) ||
+        ""
+    ).toLowerCase();
+}
 
-    searchHeader.classList.add("searching");
 
-    // Hide Explore posts immediately when search is focused.
-    exploreSection.hidden = true;
-    searchHomeSection.hidden = false;
-    searchResultsSection.hidden = true;
+function makeElement(tag, className, text = "") {
+    const element = document.createElement(tag);
 
-    pageTitle.textContent = "Search";
+    if (className) {
+        element.className = className;
+    }
 
-    renderRecentSearches();
+    if (text) {
+        element.textContent = text;
+    }
 
-    if (!suggestedUsersLoaded) {
-        loadSuggestedUsers();
+    return element;
+}
+
+
+/* =========================================================
+   PROFILE PHOTO IN BOTTOM NAVIGATION
+   ========================================================= */
+
+function showProfileFallback() {
+    navProfileImage.hidden = true;
+    navProfileImage.removeAttribute("src");
+
+    navProfileFallback.hidden = false;
+}
+
+
+function setNavigationProfilePhoto(photoURL) {
+
+    if (!photoURL) {
+        showProfileFallback();
+        return;
+    }
+
+    navProfileImage.onload = () => {
+        navProfileImage.hidden = false;
+        navProfileFallback.hidden = true;
+    };
+
+    navProfileImage.onerror = () => {
+        showProfileFallback();
+    };
+
+    navProfileImage.src = photoURL;
+}
+
+
+async function loadCurrentUserProfile(user) {
+
+    try {
+
+        const userRef = doc(db, "users", user.uid);
+        const userSnapshot = await getDoc(userRef);
+
+        if (userSnapshot.exists()) {
+
+            currentUserData = userSnapshot.data();
+
+            const photoURL =
+                getAvatar(currentUserData) ||
+                getText(user.photoURL);
+
+            setNavigationProfilePhoto(photoURL);
+
+        } else {
+
+            currentUserData = {};
+
+            setNavigationProfilePhoto(
+                getText(user.photoURL)
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Profile loading error:", error);
+
+        setNavigationProfilePhoto(
+            getText(user.photoURL)
+        );
+
     }
 }
 
 
-function showExploreScreen() {
-    searchMode = false;
-
-    clearTimeout(searchTimeout);
-    latestSearch++;
-
-    searchHeader.classList.remove("searching");
-
-    exploreSection.hidden = false;
-    searchHomeSection.hidden = true;
-    searchResultsSection.hidden = true;
-
-    searchInput.value = "";
-    clearSearch.classList.remove("visible");
-
-    pageTitle.textContent = "Explore";
-}
-
-
-function showSearchHome() {
-    exploreSection.hidden = true;
-    searchHomeSection.hidden = false;
-    searchResultsSection.hidden = true;
-
-    renderRecentSearches();
-}
-
-
-function showSearchResults() {
-    exploreSection.hidden = true;
-    searchHomeSection.hidden = true;
-    searchResultsSection.hidden = false;
-}
-
-
-// =========================================================
-// RECENT SEARCHES
-// =========================================================
+/* =========================================================
+   RECENT SEARCHES
+   ========================================================= */
 
 function getRecentSearches() {
-    try {
-        const stored = localStorage.getItem(RECENT_STORAGE_KEY);
-        const searches = stored ? JSON.parse(stored) : [];
 
-        return Array.isArray(searches)
-            ? searches.filter(item => typeof item === "string")
-            : [];
-    } catch {
+    try {
+
+        const saved = localStorage.getItem(RECENT_KEY);
+
+        return saved ? JSON.parse(saved) : [];
+
+    } catch (error) {
+
+        console.error("Recent search error:", error);
+
         return [];
+
     }
 }
 
 
-function saveRecentSearch(term) {
-    const value = term.trim();
-    if (!value) return;
+function saveRecentSearch(value) {
 
-    let searches = getRecentSearches();
+    const search = getText(value);
 
-    searches = searches.filter(
-        item => item.toLowerCase() !== value.toLowerCase()
+    if (!search) return;
+
+    let recent = getRecentSearches();
+
+    recent = recent.filter(
+        item => item.toLowerCase() !== search.toLowerCase()
     );
 
-    searches.unshift(value);
-    searches = searches.slice(0, RECENT_SEARCH_LIMIT);
+    recent.unshift(search);
 
-    try {
-        localStorage.setItem(
-            RECENT_STORAGE_KEY,
-            JSON.stringify(searches)
-        );
-    } catch (error) {
-        console.error("Recent search storage error:", error);
-    }
+    recent = recent.slice(0, MAX_RECENT);
 
-    renderRecentSearches();
+    localStorage.setItem(
+        RECENT_KEY,
+        JSON.stringify(recent)
+    );
+
 }
 
 
 function renderRecentSearches() {
-    recentSearches.replaceChildren();
 
-    const searches = getRecentSearches();
+    recentSearchesContainer.innerHTML = "";
 
-    clearRecentSearches.hidden = searches.length === 0;
+    const recent = getRecentSearches();
 
-    if (searches.length === 0) {
-        recentSearches.appendChild(
-            createElement(
+    if (!recent.length) {
+
+        recentSearchesContainer.appendChild(
+            makeElement(
                 "p",
                 "no-recent",
                 "Your recent searches will appear here."
@@ -254,569 +306,650 @@ function renderRecentSearches() {
         return;
     }
 
-    searches.forEach(term => {
-        const row = createElement("div", "recent-search-item");
+    recent.forEach(item => {
 
-        const icon = createElement("div", "recent-search-icon");
+        const row = makeElement(
+            "div",
+            "recent-search-item"
+        );
+
+        const icon = makeElement(
+            "div",
+            "recent-search-icon"
+        );
 
         icon.innerHTML = `
-            <svg viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m16 16 5 5"></path>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
             </svg>
         `;
 
-        const text = createElement("span", "recent-search-text", term);
+        const text = makeElement(
+            "span",
+            "recent-search-text",
+            item
+        );
 
         text.addEventListener("click", () => {
-            searchInput.value = term;
-            clearSearch.classList.add("visible");
-            performSearch(term);
+
+            searchInput.value = item;
+
+            performSearch(item);
+
         });
 
-        const remove = createElement("button", "remove-recent", "×");
+        const remove = makeElement(
+            "button",
+            "remove-recent",
+            "×"
+        );
 
         remove.type = "button";
-        remove.setAttribute("aria-label", "Remove recent search");
+        remove.setAttribute("aria-label", "Remove search");
 
         remove.addEventListener("click", () => {
+
             const updated = getRecentSearches().filter(
-                item => item !== term
+                value => value !== item
             );
 
-            try {
-                localStorage.setItem(
-                    RECENT_STORAGE_KEY,
-                    JSON.stringify(updated)
-                );
-            } catch {}
+            localStorage.setItem(
+                RECENT_KEY,
+                JSON.stringify(updated)
+            );
 
             renderRecentSearches();
+
         });
 
         row.append(icon, text, remove);
-        recentSearches.appendChild(row);
+
+        recentSearchesContainer.appendChild(row);
+
     });
+
 }
 
 
-clearRecentSearches.addEventListener("click", () => {
-    try {
-        localStorage.removeItem(RECENT_STORAGE_KEY);
-    } catch {}
-
-    renderRecentSearches();
-});
-
-
-// =========================================================
-// USER AVATARS
-// =========================================================
-
-function createUserFallback(name) {
-    const avatar = createElement(
-        "div",
-        "person-result-avatar",
-        getInitials(name)
-    );
-
-    avatar.style.display = "flex";
-    avatar.style.alignItems = "center";
-    avatar.style.justifyContent = "center";
-    avatar.style.fontWeight = "700";
-    avatar.style.color = "#16a36a";
-
-    return avatar;
-}
-
-
-function createUserAvatar(user, name) {
-    const avatarUrl = safeUrl(
-        user.avatar ||
-        user.photoURL ||
-        user.profilePicture ||
-        ""
-    );
-
-    if (!avatarUrl) return createUserFallback(name);
-
-    const image = document.createElement("img");
-
-    image.src = avatarUrl;
-    image.alt = "";
-    image.loading = "lazy";
-    image.className = "person-result-avatar";
-
-    image.onerror = () => {
-        image.replaceWith(createUserFallback(name));
-    };
-
-    return image;
-}
-
-
-// =========================================================
-// USER RESULT
-// =========================================================
-
-function createUserResult(user) {
-    const username = String(user.username || "user");
-    const name = user.displayName || user.name || username;
-
-    const row = createElement("div", "person-result");
-    const avatar = createUserAvatar(user, name);
-    const info = createElement("div", "person-result-info");
-
-    info.appendChild(createElement("h3", "", name));
-    info.appendChild(createElement("p", "", "@" + username));
-
-    row.append(avatar, info);
-
-    return row;
-}
-
-
-// =========================================================
-// SUGGESTED USERS
-// =========================================================
-
-async function loadSuggestedUsers() {
-    suggestedUsers.replaceChildren();
-    suggestedLoading.hidden = false;
-
-    try {
-        const usersQuery = query(
-            collection(db, "users"),
-            orderBy("username"),
-            limit(12)
-        );
-
-        const snapshot = await getDocs(usersQuery);
-
-        const users = snapshot.docs
-            .map(item => ({
-                id: item.id,
-                ...item.data()
-            }))
-            .filter(user => user.id !== currentUser?.uid)
-            .slice(0, 8);
-
-        suggestedLoading.hidden = true;
-
-        if (users.length === 0) {
-            suggestedUsers.appendChild(
-                createElement(
-                    "p",
-                    "no-recent",
-                    "No suggested accounts available yet."
-                )
-            );
-
-            suggestedUsersLoaded = true;
-            return;
-        }
-
-        users.forEach(user => {
-            suggestedUsers.appendChild(createUserResult(user));
-        });
-
-        suggestedUsersLoaded = true;
-
-    } catch (error) {
-        console.error("Suggested users error:", error);
-
-        suggestedLoading.hidden = true;
-
-        suggestedUsers.appendChild(
-            createElement(
-                "p",
-                "no-recent",
-                "Unable to load suggestions."
-            )
-        );
-    }
-}
-
-
-// =========================================================
-// POST TILE
-// =========================================================
-
-function addTextPlaceholder(tile, post) {
-    const placeholder = createElement("div", "text-post-placeholder");
-
-    placeholder.appendChild(
-        createElement(
-            "p",
-            "",
-            getPostText(post) || "IQRANIX Community"
-        )
-    );
-
-    tile.appendChild(placeholder);
-}
-
-
-function createPostTile(post) {
-    const tile = createElement("div", "explore-post");
-    const mediaUrl = getMediaUrl(post);
-
-    if (mediaUrl && isVideo(post)) {
-        const video = document.createElement("video");
-
-        video.src = mediaUrl;
-        video.muted = true;
-        video.playsInline = true;
-        video.preload = "metadata";
-
-        const poster = safeUrl(
-            post.thumbnailUrl ||
-            post.thumbnail ||
-            post.coverUrl ||
-            ""
-        );
-
-        if (poster) video.poster = poster;
-
-        tile.appendChild(video);
-
-        const icon = document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "svg"
-        );
-
-        icon.setAttribute("viewBox", "0 0 24 24");
-        icon.setAttribute("class", "explore-post-video-icon");
-
-        const path = document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "path"
-        );
-
-        path.setAttribute("d", "M8 5v14l11-7z");
-
-        icon.appendChild(path);
-        tile.appendChild(icon);
-
-    } else if (mediaUrl) {
-        const image = document.createElement("img");
-
-        image.src = mediaUrl;
-        image.alt = "Community post";
-        image.loading = "lazy";
-
-        image.onerror = () => {
-            image.remove();
-
-            if (!tile.querySelector(".text-post-placeholder")) {
-                addTextPlaceholder(tile, post);
-            }
-        };
-
-        tile.appendChild(image);
-
-    } else {
-        addTextPlaceholder(tile, post);
-    }
-
-    const overlay = createElement("div", "explore-post-overlay");
-    const caption = getPostText(post);
-
-    if (caption) {
-        overlay.appendChild(
-            createElement(
-                "span",
-                "",
-                caption.length > 65
-                    ? caption.slice(0, 65) + "..."
-                    : caption
-            )
-        );
-    }
-
-    tile.appendChild(overlay);
-
-    return tile;
-}
-
-
-// =========================================================
-// EXPLORE POSTS
-// =========================================================
+/* =========================================================
+   EXPLORE POSTS
+   ========================================================= */
 
 async function loadExplorePosts() {
+
     exploreLoading.hidden = false;
     exploreEmpty.hidden = true;
-    exploreGrid.replaceChildren();
 
     try {
+
         const postsQuery = query(
             collection(db, "posts"),
             orderBy("createdAt", "desc"),
-            limit(EXPLORE_LIMIT)
+            limit(60)
         );
 
         const snapshot = await getDocs(postsQuery);
 
+        allExplorePosts = snapshot.docs.map(document => ({
+            id: document.id,
+            ...document.data()
+        }));
+
+        renderPostGrid(allExplorePosts, exploreGrid);
+
         exploreLoading.hidden = true;
 
-        if (snapshot.empty) {
-            exploreEmpty.hidden = false;
-            return;
-        }
-
-        snapshot.forEach(postDoc => {
-            exploreGrid.appendChild(
-                createPostTile(postDoc.data())
-            );
-        });
+        exploreEmpty.hidden = allExplorePosts.length > 0;
 
     } catch (error) {
+
         console.error("Explore loading error:", error);
 
         exploreLoading.hidden = true;
+
         exploreEmpty.hidden = false;
 
-        const message = exploreEmpty.querySelector("p");
+        exploreEmpty.querySelector("h3").textContent =
+            "Unable to load posts";
 
-        if (message) {
-            message.textContent =
-                "Unable to load posts. Please try again later.";
-        }
+        exploreEmpty.querySelector("p").textContent =
+            "Please check your connection and try again.";
+
     }
+
 }
 
 
-// =========================================================
-// SEARCH USERS
-// =========================================================
+/* =========================================================
+   RENDER POSTS
+   ========================================================= */
 
-async function searchUsers(term) {
-    const normalized = term
-        .trim()
-        .toLowerCase()
-        .replace(/^@/, "");
+function renderPostGrid(posts, container) {
 
-    if (!normalized) return [];
+    container.innerHTML = "";
+
+    posts.forEach(post => {
+
+        const tile = makeElement(
+            "div",
+            "explore-post"
+        );
+
+        const mediaURL = getPostImage(post);
+
+        const mediaType = getPostMediaType(post);
+
+        if (
+            mediaURL &&
+            (
+                mediaType.includes("video") ||
+                mediaType === "reel"
+            )
+        ) {
+
+            const video = document.createElement("video");
+
+            video.src = mediaURL;
+
+            video.muted = true;
+            video.playsInline = true;
+            video.preload = "metadata";
+
+            video.controls = false;
+
+            tile.appendChild(video);
+
+            const videoIcon = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "svg"
+            );
+
+            videoIcon.setAttribute("viewBox", "0 0 24 24");
+            videoIcon.setAttribute("class", "explore-post-video-icon");
+
+            videoIcon.innerHTML = `
+                <path d="M8 5v14l11-7z"></path>
+            `;
+
+            tile.appendChild(videoIcon);
+
+        } else if (mediaURL) {
+
+            const image = document.createElement("img");
+
+            image.src = mediaURL;
+            image.alt = "Community post";
+
+            image.loading = "lazy";
+
+            image.onerror = () => {
+                image.remove();
+            };
+
+            tile.appendChild(image);
+
+        } else {
+
+            const placeholder = makeElement(
+                "div",
+                "text-post-placeholder"
+            );
+
+            const paragraph = makeElement(
+                "p",
+                "",
+                getPostText(post).slice(0, 100) ||
+                "IQRANIX Community"
+            );
+
+            placeholder.appendChild(paragraph);
+
+            tile.appendChild(placeholder);
+
+        }
+
+        container.appendChild(tile);
+
+    });
+
+}
+
+
+/* =========================================================
+   SUGGESTED USERS
+   ========================================================= */
+
+async function loadSuggestedUsers() {
+
+    suggestedLoading.hidden = false;
 
     try {
+
+        const usersQuery = query(
+            collection(db, "users"),
+            limit(30)
+        );
+
+        const snapshot = await getDocs(usersQuery);
+
+        allSuggestedUsers = snapshot.docs
+            .map(document => ({
+                uid: document.id,
+                ...document.data()
+            }))
+            .filter(user => user.uid !== currentUser.uid)
+            .slice(0, 15);
+
+        renderPeople(
+            allSuggestedUsers,
+            suggestedUsers
+        );
+
+        suggestedLoading.hidden = true;
+
+    } catch (error) {
+
+        console.error("Suggested users error:", error);
+
+        suggestedLoading.hidden = true;
+
+    }
+
+}
+
+
+/* =========================================================
+   RENDER PEOPLE
+   ========================================================= */
+
+function renderPeople(users, container) {
+
+    container.innerHTML = "";
+
+    users.forEach(user => {
+
+        const row = makeElement(
+            "a",
+            "person-result"
+        );
+
+        row.href =
+            "profile.html?uid=" +
+            encodeURIComponent(user.uid);
+
+        const avatar = document.createElement("img");
+
+        avatar.className = "person-result-avatar";
+
+        avatar.src =
+            getAvatar(user) ||
+            "data:image/svg+xml," +
+            encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 100 100">
+                    <rect width="100" height="100" fill="#edf3ef"/>
+                    <circle cx="50" cy="37" r="19" fill="#a8b9ae"/>
+                    <path d="M15 100c2-26 16-38 35-38s33 12 35 38"
+                          fill="#a8b9ae"/>
+                </svg>
+            `);
+
+        avatar.alt = "Profile picture";
+
+        avatar.onerror = () => {
+            avatar.src =
+                "data:image/svg+xml," +
+                encodeURIComponent(`
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 100 100">
+                        <rect width="100" height="100" fill="#edf3ef"/>
+                        <circle cx="50" cy="37" r="19" fill="#a8b9ae"/>
+                        <path d="M15 100c2-26 16-38 35-38s33 12 35 38"
+                              fill="#a8b9ae"/>
+                    </svg>
+                `);
+        };
+
+        const info = makeElement(
+            "div",
+            "person-result-info"
+        );
+
+        const name = makeElement(
+            "h3",
+            "",
+            getDisplayName(user)
+        );
+
+        const username = makeElement(
+            "p",
+            "",
+            "@" + getUserName(user)
+        );
+
+        info.append(name, username);
+
+        row.append(avatar, info);
+
+        row.addEventListener("click", () => {
+            saveRecentSearch(getUserName(user));
+        });
+
+        container.appendChild(row);
+
+    });
+
+}
+
+
+/* =========================================================
+   SEARCH USERS
+   ========================================================= */
+
+async function searchUsers(searchTerm) {
+
+    if (!searchTerm) return [];
+
+    try {
+
+        const normalized = searchTerm.toLowerCase();
+
         const usersQuery = query(
             collection(db, "users"),
             orderBy("username"),
             startAt(normalized),
             endAt(normalized + "\uf8ff"),
-            limit(USER_SEARCH_LIMIT)
+            limit(30)
         );
 
         const snapshot = await getDocs(usersQuery);
 
         return snapshot.docs
-            .map(item => ({
-                id: item.id,
-                ...item.data()
+            .map(document => ({
+                uid: document.id,
+                ...document.data()
             }))
-            .filter(user => user.id !== currentUser?.uid);
+            .filter(user => user.uid !== currentUser.uid);
 
     } catch (error) {
+
         console.error("User search error:", error);
+
         return [];
+
     }
+
 }
 
 
-// =========================================================
-// SEARCH POSTS
-// =========================================================
+/* =========================================================
+   SEARCH POSTS
+   ========================================================= */
 
-async function searchPosts(term) {
+async function searchPosts(searchTerm) {
+
+    const normalized = searchTerm.toLowerCase();
+
     try {
+
         const postsQuery = query(
             collection(db, "posts"),
             orderBy("createdAt", "desc"),
-            limit(POST_SEARCH_LIMIT)
+            limit(100)
         );
 
         const snapshot = await getDocs(postsQuery);
-        const normalized = term.toLowerCase();
 
         return snapshot.docs
-            .map(item => ({
-                id: item.id,
-                ...item.data()
+            .map(document => ({
+                id: document.id,
+                ...document.data()
             }))
             .filter(post => {
-                const caption = getPostText(post).toLowerCase();
-                const username = String(post.username || "").toLowerCase();
-                const author = String(post.authorName || "").toLowerCase();
 
-                return (
-                    caption.includes(normalized) ||
-                    username.includes(normalized) ||
-                    author.includes(normalized)
-                );
+                const text = (
+                    getPostText(post) +
+                    " " +
+                    getText(post.username) +
+                    " " +
+                    getText(post.authorName)
+                ).toLowerCase();
+
+                return text.includes(normalized);
+
             });
 
     } catch (error) {
+
         console.error("Post search error:", error);
+
         return [];
+
     }
+
 }
 
 
-// =========================================================
-// DISPLAY RESULTS
-// =========================================================
+/* =========================================================
+   PERFORM SEARCH
+   ========================================================= */
 
-function renderSearchResults(users, posts) {
-    peopleResults.replaceChildren();
-    postResults.replaceChildren();
+async function performSearch(value) {
 
-    users.forEach(user => {
-        peopleResults.appendChild(createUserResult(user));
-    });
+    const searchTerm = getText(value);
 
-    posts.forEach(post => {
-        postResults.appendChild(createPostTile(post));
-    });
+    const requestNumber = ++searchRequestNumber;
 
-    noSearchResults.hidden = users.length > 0 || posts.length > 0;
-}
+    if (!searchTerm) {
 
-
-// =========================================================
-// PERFORM SEARCH
-// =========================================================
-
-async function performSearch(term) {
-    const value = term.trim();
-
-    if (!value) {
         showSearchHome();
+
         return;
+
     }
 
-    const searchNumber = ++latestSearch;
+    searchHeader.classList.add("searching");
 
-    showSearchResults();
+    exploreSection.hidden = true;
+    searchHomeSection.hidden = true;
+    searchResultsSection.hidden = false;
 
-    peopleResults.replaceChildren();
-    postResults.replaceChildren();
+    clearSearch.classList.add("visible");
+
+    peopleResults.innerHTML = "";
+    postResults.innerHTML = "";
+
     noSearchResults.hidden = true;
 
     peopleResults.appendChild(
-        createElement("div", "small-loading", "Searching...")
+        makeElement(
+            "p",
+            "small-loading",
+            "Searching..."
+        )
     );
 
-    try {
-        const [users, posts] = await Promise.all([
-            searchUsers(value),
-            searchPosts(value)
-        ]);
+    const [users, posts] = await Promise.all([
+        searchUsers(searchTerm),
+        searchPosts(searchTerm)
+    ]);
 
-        if (searchNumber !== latestSearch) return;
-
-        renderSearchResults(users, posts);
-
-    } catch (error) {
-        console.error("Search failed:", error);
-
-        if (searchNumber === latestSearch) {
-            peopleResults.replaceChildren();
-            postResults.replaceChildren();
-            noSearchResults.hidden = false;
-        }
+    if (requestNumber !== searchRequestNumber) {
+        return;
     }
+
+    renderPeople(users, peopleResults);
+
+    renderPostGrid(posts, postResults);
+
+    const hasResults =
+        users.length > 0 || posts.length > 0;
+
+    noSearchResults.hidden = hasResults;
+
+    if (!hasResults) {
+
+        peopleResults.innerHTML = "";
+        postResults.innerHTML = "";
+
+    }
+
 }
 
 
-// =========================================================
-// SEARCH INPUT
-// =========================================================
+/* =========================================================
+   SEARCH HOME
+   ========================================================= */
+
+function showSearchHome() {
+
+    searchRequestNumber++;
+
+    searchHeader.classList.add("searching");
+
+    exploreSection.hidden = true;
+    searchHomeSection.hidden = false;
+    searchResultsSection.hidden = true;
+
+    clearSearch.classList.remove("visible");
+
+    renderRecentSearches();
+
+}
+
+
+/* =========================================================
+   EXPLORE HOME
+   ========================================================= */
+
+function showExplore() {
+
+    searchRequestNumber++;
+
+    searchHeader.classList.remove("searching");
+
+    exploreSection.hidden = false;
+    searchHomeSection.hidden = true;
+    searchResultsSection.hidden = true;
+
+    searchInput.value = "";
+
+    clearSearch.classList.remove("visible");
+
+}
+
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
 
 searchInput.addEventListener("focus", () => {
-    openSearchScreen();
+
+    showSearchHome();
+
 });
 
 
 searchInput.addEventListener("input", () => {
-    const term = searchInput.value.trim();
 
-    clearSearch.classList.toggle("visible", term.length > 0);
+    const value = searchInput.value.trim();
 
-    clearTimeout(searchTimeout);
+    clearSearch.classList.toggle(
+        "visible",
+        value.length > 0
+    );
 
-    if (!term) {
-        latestSearch++;
+    if (!value) {
+
         showSearchHome();
+
         return;
+
     }
 
-    searchTimeout = setTimeout(() => {
-        performSearch(term);
-    }, 400);
+    clearTimeout(searchTimer);
+
+    searchTimer = setTimeout(() => {
+
+        performSearch(value);
+
+    }, 350);
+
 });
 
-
-// =========================================================
-// ENTER KEY
-// =========================================================
 
 searchInput.addEventListener("keydown", event => {
+
     if (event.key === "Enter") {
+
         event.preventDefault();
 
-        const term = searchInput.value.trim();
+        const value = searchInput.value.trim();
 
-        if (term) {
-            clearTimeout(searchTimeout);
-            saveRecentSearch(term);
-            performSearch(term);
+        if (value) {
+
+            saveRecentSearch(value);
+
+            performSearch(value);
+
             searchInput.blur();
+
         }
+
     }
+
 });
 
-
-// =========================================================
-// CLEAR SEARCH
-// =========================================================
 
 clearSearch.addEventListener("click", () => {
-    searchInput.value = "";
-    clearSearch.classList.remove("visible");
 
-    clearTimeout(searchTimeout);
-    latestSearch++;
+    searchInput.value = "";
 
     showSearchHome();
+
     searchInput.focus();
+
 });
 
 
-// =========================================================
-// BACK TO EXPLORE
-// =========================================================
+backToExplore.addEventListener("click", () => {
 
-backButton.addEventListener("click", () => {
-    showExploreScreen();
-    searchInput.blur();
+    showExplore();
+
 });
 
 
-// =========================================================
-// AUTHENTICATION
-// =========================================================
+clearRecentSearches.addEventListener("click", () => {
 
-onAuthStateChanged(auth, user => {
+    localStorage.removeItem(RECENT_KEY);
+
+    renderRecentSearches();
+
+});
+
+
+/* =========================================================
+   FIREBASE AUTHENTICATION
+   ========================================================= */
+
+onAuthStateChanged(auth, async user => {
+
+    if (!user) {
+
+        window.location.replace("login.html");
+
+        return;
+
+    }
+
     currentUser = user;
+
+    await loadCurrentUserProfile(user);
+
+    await Promise.all([
+        loadExplorePosts(),
+        loadSuggestedUsers()
+    ]);
+
 });
-
-
-// =========================================================
-// INITIALIZE
-// =========================================================
-
-showExploreScreen();
-loadExplorePosts();
-
-console.log("IQRANIX Search ready.");
