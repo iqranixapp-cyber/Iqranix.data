@@ -1,9 +1,11 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
     <meta name="theme-color" content="#ffffff">
     <meta name="description" content="Explore and search the IQRANIX Community.">
 
@@ -11,143 +13,250 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="search.css?v=3">
+    <link rel="stylesheet" href="search.css?v=4">
 </head>
 
 <body>
-    <main class="search-page">
 
-        <header class="search-header">
-            <div class="search-title-row">
-                <button id="backToExplore" class="back-button" type="button" aria-label="Back to Explore">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m15 18-6-6 6-6"></path>
-                    </svg>
-                </button>
-                <h1 id="pageTitle">Explore</h1>
-            </div>
+<main class="search-page">
 
-            <div class="search-input-wrapper">
-                <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <path d="m16 16 5 5"></path>
+    <!-- HEADER -->
+    <header class="search-header" id="searchHeader">
+
+        <div class="search-title-row">
+
+            <button
+                id="backToExplore"
+                class="back-button"
+                type="button"
+                aria-label="Back to Explore">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="m15 18-6-6 6-6"/>
                 </svg>
 
-                <input
-                    type="search"
-                    id="searchInput"
-                    placeholder="Search"
-                    autocomplete="off"
-                    aria-label="Search people and posts"
-                >
+            </button>
 
-                <button id="clearSearch" type="button" aria-label="Clear search">×</button>
-            </div>
-        </header>
+            <h1 id="pageTitle">Explore</h1>
 
-        <!-- EXPLORE POSTS -->
-        <section id="exploreSection">
-            <div class="explore-heading">
-                <h2>Discover</h2>
-                <p>Find inspiration from the IQRANIX community.</p>
-            </div>
+        </div>
 
-            <div id="exploreGrid" class="explore-grid"></div>
+        <!-- SEARCH INPUT -->
+        <div class="search-input-wrapper">
 
-            <div id="exploreLoading" class="loading-state">
-                <div class="loader"></div>
-                <p>Loading posts...</p>
-            </div>
+            <svg class="search-icon" viewBox="0 0 24 24">
+                <circle cx="10.8" cy="10.8" r="7.2"/>
+                <path d="m16.2 16.2 5 5"/>
+            </svg>
 
-            <div id="exploreEmpty" class="empty-state" hidden>
-                <div class="empty-icon">✦</div>
-                <h3>Nothing to explore yet</h3>
-                <p>New community posts will appear here.</p>
-            </div>
-        </section>
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search"
+                autocomplete="off"
+                aria-label="Search people and posts"
+            >
 
-        <!-- SEARCH HOME -->
-        <section id="searchHomeSection" hidden>
-            <div class="section-heading">
-                <h2>Recent</h2>
-                <button id="clearRecentSearches" type="button">Clear all</button>
-            </div>
+            <button
+                id="clearSearch"
+                type="button"
+                aria-label="Clear search">
+                ×
+            </button>
 
-            <div id="recentSearches" class="recent-searches"></div>
+        </div>
 
-            <div class="section-heading suggested-heading">
-                <h2>Suggested accounts</h2>
-            </div>
+    </header>
 
-            <div id="suggestedUsers" class="people-results"></div>
 
-            <p id="suggestedLoading" class="small-loading" hidden>
-                Loading suggestions...
+    <!-- EXPLORE -->
+    <section id="exploreSection">
+
+        <div class="explore-heading">
+
+            <h2>Discover</h2>
+
+            <p>
+                Find inspiration from the IQRANIX community.
             </p>
-        </section>
 
-        <!-- SEARCH RESULTS -->
-        <section id="searchResultsSection" hidden>
-            <div class="section-heading">
-                <h2>People</h2>
-            </div>
+        </div>
 
-            <div id="peopleResults" class="people-results"></div>
+        <div id="exploreGrid" class="explore-grid"></div>
 
-            <div class="section-heading">
-                <h2>Posts</h2>
-            </div>
+        <div id="exploreLoading" class="loading-state">
 
-            <div id="postResults" class="explore-grid"></div>
+            <div class="loader"></div>
 
-            <div id="noSearchResults" class="empty-state" hidden>
-                <div class="empty-icon">⌕</div>
-                <h3>No results found</h3>
-                <p>Try another name or keyword.</p>
-            </div>
-        </section>
-    </main>
+            <p>Loading posts...</p>
 
-    <!-- ONE CONSISTENT FIVE-ITEM COMMUNITY NAVIGATION -->
-    <nav class="bottom-navigation" aria-label="Community navigation">
-        <a href="community.html" class="nav-item" aria-label="Home">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path>
+        </div>
+
+        <div id="exploreEmpty" class="empty-state" hidden>
+
+            <div class="empty-icon">✦</div>
+
+            <h3>Nothing to explore yet</h3>
+
+            <p>New community posts will appear here.</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- SEARCH HOME -->
+    <section id="searchHomeSection" hidden>
+
+        <div class="section-heading">
+
+            <h2>Recent</h2>
+
+            <button id="clearRecentSearches" type="button">
+                Clear all
+            </button>
+
+        </div>
+
+        <div id="recentSearches" class="recent-searches"></div>
+
+
+        <div class="section-heading suggested-heading">
+
+            <h2>Suggested accounts</h2>
+
+        </div>
+
+        <div id="suggestedUsers" class="people-results"></div>
+
+        <p id="suggestedLoading" class="small-loading" hidden>
+            Loading suggestions...
+        </p>
+
+    </section>
+
+
+    <!-- SEARCH RESULTS -->
+    <section id="searchResultsSection" hidden>
+
+        <div class="section-heading">
+            <h2>People</h2>
+        </div>
+
+        <div id="peopleResults" class="people-results"></div>
+
+
+        <div class="section-heading">
+            <h2>Posts</h2>
+        </div>
+
+        <div id="postResults" class="explore-grid"></div>
+
+
+        <div id="noSearchResults" class="empty-state" hidden>
+
+            <div class="empty-icon">⌕</div>
+
+            <h3>No results found</h3>
+
+            <p>Try another name or keyword.</p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-navigation" aria-label="Community navigation">
+
+    <!-- HOME -->
+    <a href="community.html" class="nav-item" aria-label="Home">
+
+        <svg viewBox="0 0 24 24">
+            <path
+                d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+            />
+        </svg>
+
+    </a>
+
+
+    <!-- SEARCH -->
+    <a
+        href="search.html"
+        class="nav-item active"
+        aria-label="Search"
+        aria-current="page">
+
+        <svg viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="7.2"/>
+            <path d="m16.2 16.2 5 5"/>
+        </svg>
+
+    </a>
+
+
+    <!-- REELS -->
+    <a href="reels.html" class="nav-item" aria-label="Reels">
+
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M3 10h18M7 5l4 5M14 5l4 5"/>
+        </svg>
+
+    </a>
+
+
+    <!-- MESSAGES -->
+    <a href="messages.html" class="nav-item" aria-label="Messages">
+
+        <svg viewBox="0 0 24 24">
+            <path d="M22 2 9 15"/>
+            <path d="m22 2-7 20-4-9-9-4z"/>
+        </svg>
+
+    </a>
+
+
+    <!-- USER PROFILE PHOTO -->
+    <a href="account.html" class="nav-item profile-nav-item" aria-label="My profile">
+
+        <span class="nav-profile-ring">
+
+            <img
+                id="navProfileImage"
+                src=""
+                alt="My profile"
+                hidden
+            >
+
+            <svg
+                id="navProfileFallback"
+                viewBox="0 0 24 24"
+                aria-hidden="true">
+
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21a8 8 0 0 1 16 0"/>
+
             </svg>
-        </a>
 
-        <a href="search.html" class="nav-item active" aria-label="Search" aria-current="page">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m16 16 5 5"></path>
-            </svg>
-        </a>
+        </span>
 
-        <a href="reels.html" class="nav-item" aria-label="Reels">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
-                <path d="m10 8 6 4-6 4z"></path>
-                <path d="m3 9 18 0M8 3l4 6M15 3l4 6"></path>
-            </svg>
-        </a>
+    </a>
 
-        <a href="messages.html" class="nav-item" aria-label="Messages">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m22 2-7 20-4-9-9-4z"></path>
-                <path d="M22 2 11 13"></path>
-            </svg>
-        </a>
+</nav>
 
-        <a href="account.html" class="nav-item" aria-label="Account">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="8" r="4"></circle>
-                <path d="M4 21a8 8 0 0 1 16 0"></path>
-            </svg>
-        </a>
-    </nav>
 
-    <script type="module" src="search.js?v=3"></script>
+<script type="module" src="search.js?v=4"></script>
+
 </body>
 </html>
