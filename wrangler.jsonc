@@ -1,4 +1,4 @@
-{
+// Trigger Cloudflare's first build{
   "name": "iqranix-turn-auth",
   "main": "worker.js",
   "compatibility_date": "2026-12-02",
