@@ -2,50 +2,55 @@
 // IQRANIX MESSAGES
 // Firebase JS SDK 12.17.1
 // Text • Images • Voice Notes • Audio Calls • Video Calls
+// Cloudflare TURN + WebRTC + Firestore signalling
 // ============================================================
 
 import { app, auth, db } from "./firebase-config.js";
 
 import {
-    onAuthStateChanged
+  onAuthStateChanged,
+  getIdToken
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 import {
-    collection,
-    doc,
-    getDoc,
-    getDocs,
-    setDoc,
-    addDoc,
-    updateDoc,
-    query,
-    where,
-    orderBy,
-    limit,
-    onSnapshot,
-    serverTimestamp
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  addDoc,
+  updateDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  onSnapshot,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 import {
-    getStorage,
-    ref,
-    uploadBytes,
-    getDownloadURL
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-storage.js";
 
 
 // ============================================================
-// FIREBASE
+// CONFIGURATION
 // ============================================================
 
 const storage = getStorage(app);
+
+const TURN_AUTH_URL =
+  "https://iqranix-turn-auth.athmanbilal16.workers.dev/";
+
+const $ = id => document.getElementById(id);
 
 
 // ============================================================
 // ELEMENTS
 // ============================================================
-
-const $ = id => document.getElementById(id);
 
 const inboxView = $("inboxView");
 const chatView = $("chatView");
@@ -135,9 +140,14 @@ let activeCallId = null;
 let activeCallType = null;
 let incomingCallData = null;
 
+let pendingRemoteCandidates = [];
+let remoteDescriptionReady = false;
+let processedCandidateIds = new Set();
+
 let isMuted = false;
 let isSpeakerEnabled = true;
 let isCleaningCall = false;
+let isStartingCall = false;
 
 
 // ============================================================
@@ -146,75 +156,81 @@ let isCleaningCall = false;
 
 const remoteAudio = new Audio();
 remoteAudio.autoplay = true;
+remoteAudio.playsInline = true;
 
 function getDisplayName(data = {}) {
-    return data.displayName || data.name || data.username || "IQRANIX User";
+  return data.displayName || data.name || data.username || "IQRANIX User";
 }
 
 function getUsername(data = {}) {
-    return data.username ? "@" + data.username : "IQRANIX member";
+  return data.username ? "@" + data.username : "IQRANIX member";
 }
 
 function getAvatar(data = {}) {
-    return data.avatar ||
-        data.photoURL ||
-        data.photoUrl ||
-        "https://ui-avatars.com/api/?name=User&background=173b2c&color=ffffff";
+  return data.avatar ||
+    data.photoURL ||
+    data.photoUrl ||
+    "https://ui-avatars.com/api/?name=User&background=173b2c&color=ffffff";
 }
 
 function getConversationId(uid1, uid2) {
-    return [uid1, uid2].sort().join("_");
+  return [uid1, uid2].sort().join("_");
 }
 
 function escapeHTML(value = "") {
-    return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[char]);
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
 function formatTime(timestamp) {
-    if (!timestamp) return "";
+  if (!timestamp) return "";
 
-    const date = timestamp.toDate
-        ? timestamp.toDate()
-        : new Date(timestamp);
+  const date = timestamp.toDate
+    ? timestamp.toDate()
+    : new Date(timestamp);
 
-    return date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
-    });
+  return date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
 }
 
 function getOtherParticipant(conversation) {
-    return (conversation.participants || [])
-        .find(uid => uid !== currentUser.uid);
+  return (conversation.participants || [])
+    .find(uid => uid !== currentUser.uid);
 }
 
 function showInbox() {
-    chatView.classList.add("hidden");
-    inboxView.classList.remove("hidden");
+  chatView.classList.add("hidden");
+  inboxView.classList.remove("hidden");
 
-    activeConversationId = null;
-    activeContact = null;
+  activeConversationId = null;
+  activeContact = null;
 
-    if (unsubscribeMessages) {
-        unsubscribeMessages();
-        unsubscribeMessages = null;
-    }
+  if (unsubscribeMessages) {
+    unsubscribeMessages();
+    unsubscribeMessages = null;
+  }
 }
 
 function showChat() {
-    inboxView.classList.add("hidden");
-    chatView.classList.remove("hidden");
-    messageInput.focus();
+  inboxView.classList.add("hidden");
+  chatView.classList.remove("hidden");
+  messageInput.focus();
 }
 
 function scrollMessagesToBottom() {
-    messageList.scrollTop = messageList.scrollHeight;
+  messageList.scrollTop = messageList.scrollHeight;
+}
+
+function setCallButtonsDisabled(disabled) {
+  audioCallButton.disabled = disabled;
+  videoCallButton.disabled = disabled;
 }
 
 
@@ -223,27 +239,27 @@ function scrollMessagesToBottom() {
 // ============================================================
 
 onAuthStateChanged(auth, async user => {
-    if (!user) {
-        window.location.href = "login.html";
-        return;
-    }
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
 
-    currentUser = user;
+  currentUser = user;
 
-    try {
-        const userSnap = await getDoc(doc(db, "users", user.uid));
+  try {
+    const userSnap = await getDoc(doc(db, "users", user.uid));
 
-        currentUserData = userSnap.exists()
-            ? userSnap.data()
-            : {};
+    currentUserData = userSnap.exists()
+      ? userSnap.data()
+      : {};
 
-        listenForConversations();
-        listenForIncomingCalls();
+    listenForConversations();
+    listenForIncomingCalls();
 
-    } catch (error) {
-        console.error("Messages initialization:", error);
-        alert("Unable to load messages. Please try again.");
-    }
+  } catch (error) {
+    console.error("Messages initialization:", error);
+    alert("Unable to load messages. Please try again.");
+  }
 });
 
 
@@ -252,86 +268,90 @@ onAuthStateChanged(auth, async user => {
 // ============================================================
 
 function listenForConversations() {
-    if (unsubscribeConversations) {
-        unsubscribeConversations();
-    }
+  if (unsubscribeConversations) {
+    unsubscribeConversations();
+  }
 
-    const q = query(
-        collection(db, "conversations"),
-        where("participants", "array-contains", currentUser.uid),
-        orderBy("lastMessageAt", "desc")
-    );
+  const q = query(
+    collection(db, "conversations"),
+    where("participants", "array-contains", currentUser.uid),
+    orderBy("lastMessageAt", "desc")
+  );
 
-    unsubscribeConversations = onSnapshot(q, snapshot => {
-        conversationsCache = snapshot.docs.map(item => ({
-            id: item.id,
-            ...item.data()
-        }));
+  unsubscribeConversations = onSnapshot(q, snapshot => {
+    conversationsCache = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
 
-        renderConversations(conversationsCache);
+    renderConversations(conversationsCache);
 
-    }, error => {
-        console.error("Conversation listener:", error);
+  }, error => {
+    console.error("Conversation listener:", error);
 
-        conversationList.innerHTML = `
-            <div class="empty-state">
-                <h3>Messages unavailable</h3>
-                <p>Check Firestore permissions and indexes.</p>
-            </div>
-        `;
-    });
+    conversationList.innerHTML = `
+      <div class="empty-state">
+        <h3>Messages unavailable</h3>
+        <p>Check Firestore permissions and indexes.</p>
+      </div>
+    `;
+  });
 }
 
 
 function renderConversations(conversations) {
-    conversationCount.textContent = conversations.length;
-    conversationList.innerHTML = "";
+  conversationCount.textContent = conversations.length;
+  conversationList.innerHTML = "";
 
-    if (!conversations.length) {
-        conversationList.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-icon">✉</div>
-                <h3>No conversations yet</h3>
-                <p>Start a conversation with someone in IQRANIX.</p>
-            </div>
-        `;
-        return;
-    }
+  if (!conversations.length) {
+    conversationList.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">✉</div>
+        <h3>No conversations yet</h3>
+        <p>Start a conversation with someone in IQRANIX.</p>
+      </div>
+    `;
+    return;
+  }
 
-    conversations.forEach(conversation => {
-        const uid = getOtherParticipant(conversation);
+  conversations.forEach(conversation => {
+    const uid = getOtherParticipant(conversation);
 
-        const name = conversation.participantNames?.[uid] || "IQRANIX User";
-        const avatar = conversation.participantPhotos?.[uid] || getAvatar();
-        const preview = conversation.lastMessage || "Start chatting";
+    const name =
+      conversation.participantNames?.[uid] || "IQRANIX User";
 
-        const item = document.createElement("button");
-        item.className = "conversation-item";
+    const avatar =
+      conversation.participantPhotos?.[uid] || getAvatar();
 
-        item.innerHTML = `
-            <img class="conversation-avatar"
-                 src="${escapeHTML(avatar)}" alt="">
+    const preview = conversation.lastMessage || "Start chatting";
 
-            <div class="conversation-info">
-                <div class="conversation-top">
-                    <strong>${escapeHTML(name)}</strong>
-                    <span class="conversation-time">
-                        ${escapeHTML(formatTime(conversation.lastMessageAt))}
-                    </span>
-                </div>
+    const item = document.createElement("button");
+    item.className = "conversation-item";
 
-                <div class="conversation-preview">
-                    ${escapeHTML(preview)}
-                </div>
-            </div>
-        `;
+    item.innerHTML = `
+      <img class="conversation-avatar"
+           src="${escapeHTML(avatar)}" alt="">
 
-        item.addEventListener("click", () => {
-            openConversation(conversation, uid);
-        });
+      <div class="conversation-info">
+        <div class="conversation-top">
+          <strong>${escapeHTML(name)}</strong>
+          <span class="conversation-time">
+            ${escapeHTML(formatTime(conversation.lastMessageAt))}
+          </span>
+        </div>
 
-        conversationList.appendChild(item);
+        <div class="conversation-preview">
+          ${escapeHTML(preview)}
+        </div>
+      </div>
+    `;
+
+    item.addEventListener("click", () => {
+      openConversation(conversation, uid);
     });
+
+    conversationList.appendChild(item);
+  });
 }
 
 
@@ -340,36 +360,36 @@ function renderConversations(conversations) {
 // ============================================================
 
 async function openConversation(conversation, otherUid) {
-    try {
-        const userSnap = await getDoc(doc(db, "users", otherUid));
+  try {
+    const userSnap = await getDoc(doc(db, "users", otherUid));
 
-        if (!userSnap.exists()) {
-            alert("This user account could not be found.");
-            return;
-        }
-
-        const data = userSnap.data();
-
-        activeConversationId = conversation.id;
-
-        activeContact = {
-            uid: otherUid,
-            name: getDisplayName(data),
-            username: getUsername(data),
-            avatar: getAvatar(data)
-        };
-
-        chatName.textContent = activeContact.name;
-        chatUsername.textContent = activeContact.username;
-        chatAvatar.src = activeContact.avatar;
-
-        showChat();
-        listenForMessages();
-
-    } catch (error) {
-        console.error("Open chat:", error);
-        alert("Unable to open conversation.");
+    if (!userSnap.exists()) {
+      alert("This user account could not be found.");
+      return;
     }
+
+    const data = userSnap.data();
+
+    activeConversationId = conversation.id;
+
+    activeContact = {
+      uid: otherUid,
+      name: getDisplayName(data),
+      username: getUsername(data),
+      avatar: getAvatar(data)
+    };
+
+    chatName.textContent = activeContact.name;
+    chatUsername.textContent = activeContact.username;
+    chatAvatar.src = activeContact.avatar;
+
+    showChat();
+    listenForMessages();
+
+  } catch (error) {
+    console.error("Open chat:", error);
+    alert("Unable to open conversation.");
+  }
 }
 
 
@@ -378,45 +398,45 @@ async function openConversation(conversation, otherUid) {
 // ============================================================
 
 function listenForMessages() {
-    if (unsubscribeMessages) {
-        unsubscribeMessages();
+  if (unsubscribeMessages) {
+    unsubscribeMessages();
+  }
+
+  messageList.innerHTML = `
+    <div class="empty-chat">Loading messages...</div>
+  `;
+
+  const q = query(
+    collection(db, "conversations", activeConversationId, "messages"),
+    orderBy("createdAt", "asc"),
+    limit(150)
+  );
+
+  unsubscribeMessages = onSnapshot(q, snapshot => {
+    messageList.innerHTML = "";
+
+    if (snapshot.empty) {
+      messageList.innerHTML = `
+        <div class="empty-chat">Start a conversation.</div>
+      `;
+      return;
     }
 
-    messageList.innerHTML = `
-        <div class="empty-chat">Loading messages...</div>
-    `;
-
-    const q = query(
-        collection(db, "conversations", activeConversationId, "messages"),
-        orderBy("createdAt", "asc"),
-        limit(150)
-    );
-
-    unsubscribeMessages = onSnapshot(q, snapshot => {
-        messageList.innerHTML = "";
-
-        if (snapshot.empty) {
-            messageList.innerHTML = `
-                <div class="empty-chat">Start a conversation.</div>
-            `;
-            return;
-        }
-
-        snapshot.docs.forEach(item => {
-            renderMessage({
-                id: item.id,
-                ...item.data()
-            });
-        });
-
-        scrollMessagesToBottom();
-
-    }, error => {
-        console.error("Message listener:", error);
-        messageList.innerHTML = `
-            <div class="empty-chat">Unable to load messages.</div>
-        `;
+    snapshot.docs.forEach(item => {
+      renderMessage({
+        id: item.id,
+        ...item.data()
+      });
     });
+
+    scrollMessagesToBottom();
+
+  }, error => {
+    console.error("Message listener:", error);
+    messageList.innerHTML = `
+      <div class="empty-chat">Unable to load messages.</div>
+    `;
+  });
 }
 
 
@@ -425,50 +445,50 @@ function listenForMessages() {
 // ============================================================
 
 function renderMessage(message) {
-    const mine = message.senderId === currentUser.uid;
+  const mine = message.senderId === currentUser.uid;
 
-    const row = document.createElement("div");
-    row.className = `message-row ${mine ? "mine" : "theirs"}`;
+  const row = document.createElement("div");
+  row.className = `message-row ${mine ? "mine" : "theirs"}`;
 
-    let content = "";
+  let content = "";
 
-    if (message.type === "image" && message.mediaUrl) {
-        content = `
-            <a href="${escapeHTML(message.mediaUrl)}"
-               target="_blank" rel="noopener">
-                <img class="message-image"
-                     src="${escapeHTML(message.mediaUrl)}"
-                     alt="Shared image">
-            </a>
-        `;
-    } else if (message.type === "voice" && message.mediaUrl) {
-        content = `
-            <div class="voice-message">
-                <audio controls preload="metadata">
-                    <source src="${escapeHTML(message.mediaUrl)}">
-                </audio>
-            </div>
-        `;
-    } else {
-        content = escapeHTML(message.text || "");
-    }
-
-    row.innerHTML = `
-        ${!mine ? `
-            <img class="message-avatar"
-                 src="${escapeHTML(activeContact.avatar)}"
-                 alt="">
-        ` : ""}
-
-        <div>
-            <div class="message-bubble">${content}</div>
-            <div class="message-time">
-                ${escapeHTML(formatTime(message.createdAt))}
-            </div>
-        </div>
+  if (message.type === "image" && message.mediaUrl) {
+    content = `
+      <a href="${escapeHTML(message.mediaUrl)}"
+         target="_blank" rel="noopener">
+        <img class="message-image"
+             src="${escapeHTML(message.mediaUrl)}"
+             alt="Shared image">
+      </a>
     `;
+  } else if (message.type === "voice" && message.mediaUrl) {
+    content = `
+      <div class="voice-message">
+        <audio controls preload="metadata">
+          <source src="${escapeHTML(message.mediaUrl)}">
+        </audio>
+      </div>
+    `;
+  } else {
+    content = escapeHTML(message.text || "");
+  }
 
-    messageList.appendChild(row);
+  row.innerHTML = `
+    ${!mine ? `
+      <img class="message-avatar"
+           src="${escapeHTML(activeContact.avatar)}"
+           alt="">
+    ` : ""}
+
+    <div>
+      <div class="message-bubble">${content}</div>
+      <div class="message-time">
+        ${escapeHTML(formatTime(message.createdAt))}
+      </div>
+    </div>
+  `;
+
+  messageList.appendChild(row);
 }
 
 
@@ -477,73 +497,73 @@ function renderMessage(message) {
 // ============================================================
 
 messageForm.addEventListener("submit", async event => {
-    event.preventDefault();
+  event.preventDefault();
 
-    const text = messageInput.value.trim();
+  const text = messageInput.value.trim();
 
-    if (!text || !activeConversationId) return;
+  if (!text || !activeConversationId) return;
 
-    messageInput.value = "";
+  messageInput.value = "";
 
-    try {
-        await sendMessage({
-            type: "text",
-            text
-        });
-    } catch (error) {
-        console.error("Send message:", error);
-        alert("Message could not be sent.");
-        messageInput.value = text;
-    }
+  try {
+    await sendMessage({
+      type: "text",
+      text
+    });
+  } catch (error) {
+    console.error("Send message:", error);
+    alert("Message could not be sent.");
+    messageInput.value = text;
+  }
 });
 
 
 async function sendMessage(data) {
-    if (!activeConversationId || !activeContact) {
-        throw new Error("No active conversation.");
+  if (!activeConversationId || !activeContact) {
+    throw new Error("No active conversation.");
+  }
+
+  await addDoc(
+    collection(db, "conversations", activeConversationId, "messages"),
+    {
+      ...data,
+      senderId: currentUser.uid,
+      receiverId: activeContact.uid,
+      createdAt: serverTimestamp()
     }
+  );
 
-    await addDoc(
-        collection(db, "conversations", activeConversationId, "messages"),
-        {
-            ...data,
-            senderId: currentUser.uid,
-            receiverId: activeContact.uid,
-            createdAt: serverTimestamp()
-        }
-    );
+  const preview =
+    data.type === "image" ? "Photo" :
+    data.type === "voice" ? "Voice message" :
+    data.text;
 
-    const preview =
-        data.type === "image" ? "Photo" :
-        data.type === "voice" ? "Voice message" :
-        data.text;
+  await setDoc(
+    doc(db, "conversations", activeConversationId),
+    {
+      participants: [currentUser.uid, activeContact.uid],
 
-    await setDoc(
-        doc(db, "conversations", activeConversationId),
-        {
-            participants: [currentUser.uid, activeContact.uid],
+      participantNames: {
+        [currentUser.uid]: getDisplayName(currentUserData),
+        [activeContact.uid]: activeContact.name
+      },
 
-            participantNames: {
-                [currentUser.uid]: getDisplayName(currentUserData),
-                [activeContact.uid]: activeContact.name
-            },
+      participantUsernames: {
+        [currentUser.uid]: currentUserData.username || "",
+        [activeContact.uid]: activeContact.username.replace("@", "")
+      },
 
-            participantUsernames: {
-                [currentUser.uid]: currentUserData.username || "",
-                [activeContact.uid]: activeContact.username.replace("@", "")
-            },
+      participantPhotos: {
+        [currentUser.uid]: getAvatar(currentUserData),
+        [activeContact.uid]: activeContact.avatar
+      },
 
-            participantPhotos: {
-                [currentUser.uid]: getAvatar(currentUserData),
-                [activeContact.uid]: activeContact.avatar
-            },
+      lastMessage: preview,
+      lastMessageAt: serverTimestamp()
 
-            lastMessage: preview,
-            lastMessageAt: serverTimestamp()
-
-        },
-        { merge: true }
-    );
+    },
+    { merge: true }
+  );
 }
 
 
@@ -552,55 +572,55 @@ async function sendMessage(data) {
 // ============================================================
 
 attachImageButton.addEventListener("click", () => {
-    imageInput.click();
+  imageInput.click();
 });
 
 imageInput.addEventListener("change", async () => {
-    const file = imageInput.files[0];
+  const file = imageInput.files[0];
 
-    if (!file || !activeConversationId) return;
+  if (!file || !activeConversationId) return;
 
-    if (!file.type.startsWith("image/")) {
-        alert("Please select an image.");
-        imageInput.value = "";
-        return;
-    }
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    imageInput.value = "";
+    return;
+  }
 
-    if (file.size > 10 * 1024 * 1024) {
-        alert("Image must be 10 MB or smaller.");
-        imageInput.value = "";
-        return;
-    }
+  if (file.size > 10 * 1024 * 1024) {
+    alert("Image must be 10 MB or smaller.");
+    imageInput.value = "";
+    return;
+  }
 
-    attachImageButton.disabled = true;
+  attachImageButton.disabled = true;
 
-    try {
-        const id = crypto.randomUUID();
+  try {
+    const id = crypto.randomUUID();
 
-        const imageRef = ref(
-            storage,
-            `chat-media/${currentUser.uid}/${id}`
-        );
+    const imageRef = ref(
+      storage,
+      `chat-media/${currentUser.uid}/${id}`
+    );
 
-        await uploadBytes(imageRef, file, {
-            contentType: file.type
-        });
+    await uploadBytes(imageRef, file, {
+      contentType: file.type
+    });
 
-        const url = await getDownloadURL(imageRef);
+    const url = await getDownloadURL(imageRef);
 
-        await sendMessage({
-            type: "image",
-            mediaUrl: url,
-            storagePath: imageRef.fullPath
-        });
+    await sendMessage({
+      type: "image",
+      mediaUrl: url,
+      storagePath: imageRef.fullPath
+    });
 
-    } catch (error) {
-        console.error("Image upload:", error);
-        alert("Image could not be sent.");
-    } finally {
-        attachImageButton.disabled = false;
-        imageInput.value = "";
-    }
+  } catch (error) {
+    console.error("Image upload:", error);
+    alert("Image could not be sent.");
+  } finally {
+    attachImageButton.disabled = false;
+    imageInput.value = "";
+  }
 });
 
 
@@ -611,135 +631,135 @@ imageInput.addEventListener("change", async () => {
 voiceRecordButton.addEventListener("click", startVoiceRecording);
 
 async function startVoiceRecording() {
-    if (!activeConversationId) return;
+  if (!activeConversationId) return;
 
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-        alert("Voice recording is not supported in this browser.");
-        return;
-    }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    alert("Voice recording is not supported in this browser.");
+    return;
+  }
 
-    try {
-        recordingStream = await navigator.mediaDevices.getUserMedia({
-            audio: true
-        });
+  try {
+    recordingStream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
 
-        recordingChunks = [];
+    recordingChunks = [];
 
-        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-            ? "audio/webm;codecs=opus"
-            : "";
+    const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+      ? "audio/webm;codecs=opus"
+      : "";
 
-        mediaRecorder = new MediaRecorder(
-            recordingStream,
-            mimeType ? { mimeType } : {}
-        );
+    mediaRecorder = new MediaRecorder(
+      recordingStream,
+      mimeType ? { mimeType } : {}
+    );
 
-        mediaRecorder.ondataavailable = event => {
-            if (event.data.size > 0) {
-                recordingChunks.push(event.data);
-            }
-        };
+    mediaRecorder.ondataavailable = event => {
+      if (event.data.size > 0) {
+        recordingChunks.push(event.data);
+      }
+    };
 
-        mediaRecorder.start();
+    mediaRecorder.start();
 
-        recordingSeconds = 0;
-        recordingStatus.classList.remove("hidden");
-        voiceRecordButton.disabled = true;
+    recordingSeconds = 0;
+    recordingStatus.classList.remove("hidden");
+    voiceRecordButton.disabled = true;
 
-        recordingTimer.textContent = "Recording: 00:00";
+    recordingTimer.textContent = "Recording: 00:00";
 
-        recordingInterval = setInterval(() => {
-            recordingSeconds++;
+    recordingInterval = setInterval(() => {
+      recordingSeconds++;
 
-            const minutes = String(
-                Math.floor(recordingSeconds / 60)
-            ).padStart(2, "0");
+      const minutes = String(
+        Math.floor(recordingSeconds / 60)
+      ).padStart(2, "0");
 
-            const seconds = String(
-                recordingSeconds % 60
-            ).padStart(2, "0");
+      const seconds = String(
+        recordingSeconds % 60
+      ).padStart(2, "0");
 
-            recordingTimer.textContent =
-                `Recording: ${minutes}:${seconds}`;
-        }, 1000);
+      recordingTimer.textContent =
+        `Recording: ${minutes}:${seconds}`;
+    }, 1000);
 
-    } catch (error) {
-        console.error("Microphone:", error);
-        alert("Please allow microphone access.");
-    }
+  } catch (error) {
+    console.error("Microphone:", error);
+    alert("Please allow microphone access.");
+  }
 }
 
 
 function stopRecordingTracks() {
-    if (recordingStream) {
-        recordingStream.getTracks().forEach(track => track.stop());
-        recordingStream = null;
-    }
+  if (recordingStream) {
+    recordingStream.getTracks().forEach(track => track.stop());
+    recordingStream = null;
+  }
 
-    clearInterval(recordingInterval);
-    recordingInterval = null;
+  clearInterval(recordingInterval);
+  recordingInterval = null;
 
-    recordingStatus.classList.add("hidden");
-    voiceRecordButton.disabled = false;
+  recordingStatus.classList.add("hidden");
+  voiceRecordButton.disabled = false;
 }
 
 
 cancelRecordingButton.addEventListener("click", () => {
-    if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        mediaRecorder.onstop = null;
-        mediaRecorder.stop();
-    }
+  if (mediaRecorder && mediaRecorder.state !== "inactive") {
+    mediaRecorder.onstop = null;
+    mediaRecorder.stop();
+  }
 
-    recordingChunks = [];
-    stopRecordingTracks();
+  recordingChunks = [];
+  stopRecordingTracks();
 });
 
 
 sendVoiceNoteButton.addEventListener("click", () => {
-    if (!mediaRecorder || mediaRecorder.state === "inactive") return;
+  if (!mediaRecorder || mediaRecorder.state === "inactive") return;
 
-    sendVoiceNoteButton.disabled = true;
+  sendVoiceNoteButton.disabled = true;
 
-    mediaRecorder.onstop = async () => {
-        try {
-            const blob = new Blob(recordingChunks, {
-                type: mediaRecorder.mimeType || "audio/webm"
-            });
+  mediaRecorder.onstop = async () => {
+    try {
+      const blob = new Blob(recordingChunks, {
+        type: mediaRecorder.mimeType || "audio/webm"
+      });
 
-            if (!blob.size) {
-                throw new Error("Empty recording.");
-            }
+      if (!blob.size) {
+        throw new Error("Empty recording.");
+      }
 
-            const id = crypto.randomUUID();
+      const id = crypto.randomUUID();
 
-            const audioRef = ref(
-                storage,
-                `voice-notes/${currentUser.uid}/${id}.webm`
-            );
+      const audioRef = ref(
+        storage,
+        `voice-notes/${currentUser.uid}/${id}.webm`
+      );
 
-            await uploadBytes(audioRef, blob, {
-                contentType: blob.type
-            });
+      await uploadBytes(audioRef, blob, {
+        contentType: blob.type
+      });
 
-            const url = await getDownloadURL(audioRef);
+      const url = await getDownloadURL(audioRef);
 
-            await sendMessage({
-                type: "voice",
-                mediaUrl: url,
-                storagePath: audioRef.fullPath
-            });
+      await sendMessage({
+        type: "voice",
+        mediaUrl: url,
+        storagePath: audioRef.fullPath
+      });
 
-        } catch (error) {
-            console.error("Voice note:", error);
-            alert("Voice note could not be sent.");
-        } finally {
-            recordingChunks = [];
-            stopRecordingTracks();
-            sendVoiceNoteButton.disabled = false;
-        }
-    };
+    } catch (error) {
+      console.error("Voice note:", error);
+      alert("Voice note could not be sent.");
+    } finally {
+      recordingChunks = [];
+      stopRecordingTracks();
+      sendVoiceNoteButton.disabled = false;
+    }
+  };
 
-    mediaRecorder.stop();
+  mediaRecorder.stop();
 });
 
 
@@ -748,126 +768,125 @@ sendVoiceNoteButton.addEventListener("click", () => {
 // ============================================================
 
 newMessageButton.addEventListener("click", () => {
-    newMessagePanel.classList.toggle("hidden");
+  newMessagePanel.classList.toggle("hidden");
 
-    if (!newMessagePanel.classList.contains("hidden")) {
-        peopleSearch.focus();
-    }
+  if (!newMessagePanel.classList.contains("hidden")) {
+    peopleSearch.focus();
+  }
 });
 
 let peopleSearchTimeout;
 
 peopleSearch.addEventListener("input", () => {
-    clearTimeout(peopleSearchTimeout);
+  clearTimeout(peopleSearchTimeout);
 
-    peopleSearchTimeout = setTimeout(() => {
-        searchPeople(peopleSearch.value.trim());
-    }, 350);
+  peopleSearchTimeout = setTimeout(() => {
+    searchPeople(peopleSearch.value.trim());
+  }, 350);
 });
 
 
 async function searchPeople(searchText) {
-    peopleResults.innerHTML = "";
+  peopleResults.innerHTML = "";
 
-    if (searchText.length < 2) return;
+  if (searchText.length < 2) return;
 
-    try {
-        const snapshot = await getDocs(
-            query(collection(db, "users"), limit(60))
+  try {
+    const snapshot = await getDocs(
+      query(collection(db, "users"), limit(60))
+    );
+
+    const search = searchText.toLowerCase();
+
+    const matches = snapshot.docs
+      .filter(item => item.id !== currentUser.uid)
+      .map(item => ({
+        uid: item.id,
+        ...item.data()
+      }))
+      .filter(user => {
+        return (
+          getDisplayName(user).toLowerCase().includes(search) ||
+          (user.username || "").toLowerCase().includes(search)
         );
+      })
+      .slice(0, 10);
 
-        const search = searchText.toLowerCase();
-
-        const matches = snapshot.docs
-            .filter(item => item.id !== currentUser.uid)
-            .map(item => ({
-                uid: item.id,
-                ...item.data()
-            }))
-            .filter(user => {
-                return (
-                    getDisplayName(user).toLowerCase().includes(search) ||
-                    (user.username || "").toLowerCase().includes(search)
-                );
-            })
-            .slice(0, 10);
-
-        if (!matches.length) {
-            peopleResults.innerHTML = `
-                <p style="color:#999;padding:12px 0">
-                    No users found.
-                </p>
-            `;
-            return;
-        }
-
-        matches.forEach(user => {
-            const button = document.createElement("button");
-            button.className = "person-result";
-
-            button.innerHTML = `
-                <img src="${escapeHTML(getAvatar(user))}" alt="">
-                <span>
-                    <strong>${escapeHTML(getDisplayName(user))}</strong>
-                    <small>${escapeHTML(getUsername(user))}</small>
-                </span>
-            `;
-
-            button.addEventListener("click", () => {
-                startConversation(user);
-            });
-
-            peopleResults.appendChild(button);
-        });
-
-    } catch (error) {
-        console.error("People search:", error);
-        peopleResults.textContent = "Unable to search users.";
+    if (!matches.length) {
+      peopleResults.innerHTML = `
+        <p style="color:#999;padding:12px 0">
+          No users found.
+        </p>
+      `;
+      return;
     }
+
+    matches.forEach(user => {
+      const button = document.createElement("button");
+      button.className = "person-result";
+
+      button.innerHTML = `
+        <img src="${escapeHTML(getAvatar(user))}" alt="">
+        <span>
+          <strong>${escapeHTML(getDisplayName(user))}</strong>
+          <small>${escapeHTML(getUsername(user))}</small>
+        </span>
+      `;
+
+      button.addEventListener("click", () => {
+        startConversation(user);
+      });
+
+      peopleResults.appendChild(button);
+    });
+
+  } catch (error) {
+    console.error("People search:", error);
+    peopleResults.textContent = "Unable to search users.";
+  }
 }
 
 
 async function startConversation(user) {
-    const id = getConversationId(currentUser.uid, user.uid);
+  const id = getConversationId(currentUser.uid, user.uid);
+  const conversationRef = doc(db, "conversations", id);
 
-    const conversationRef = doc(db, "conversations", id);
+  try {
+    await setDoc(conversationRef, {
+      participants: [currentUser.uid, user.uid],
 
-    try {
-        await setDoc(conversationRef, {
-            participants: [currentUser.uid, user.uid],
+      participantNames: {
+        [currentUser.uid]: getDisplayName(currentUserData),
+        [user.uid]: getDisplayName(user)
+      },
 
-            participantNames: {
-                [currentUser.uid]: getDisplayName(currentUserData),
-                [user.uid]: getDisplayName(user)
-            },
+      participantUsernames: {
+        [currentUser.uid]: currentUserData.username || "",
+        [user.uid]: user.username || ""
+      },
 
-            participantUsernames: {
-                [currentUser.uid]: currentUserData.username || "",
-                [user.uid]: user.username || ""
-            },
+      participantPhotos: {
+        [currentUser.uid]: getAvatar(currentUserData),
+        [user.uid]: getAvatar(user)
+      }
 
-            participantPhotos: {
-                [currentUser.uid]: getAvatar(currentUserData),
-                [user.uid]: getAvatar(user)
-            }
+    }, { merge: true });
 
-        }, { merge: true });
+    const snapshot = await getDoc(conversationRef);
 
-        const snapshot = await getDoc(conversationRef);
+    newMessagePanel.classList.add("hidden");
+    peopleSearch.value = "";
+    peopleResults.innerHTML = "";
 
-        newMessagePanel.classList.add("hidden");
-        peopleSearch.value = "";
-        peopleResults.innerHTML = "";
+    await openConversation({
+      id,
+      ...snapshot.data()
+    }, user.uid);
 
-        await openConversation({
-            id,
-            ...snapshot.data()
-        }, user.uid);
-
-    } catch (error) {
-        console.error("Create conversation:", error);
-        alert("Unable to start conversation.");
-    }
+  } catch (error) {
+    console.error("Create conversation:", error);
+    alert("Unable to start conversation.");
+  }
 }
 
 
@@ -876,123 +895,268 @@ async function startConversation(user) {
 // ============================================================
 
 conversationSearch.addEventListener("input", () => {
-    const search = conversationSearch.value.toLowerCase().trim();
+  const search = conversationSearch.value.toLowerCase().trim();
 
-    const filtered = conversationsCache.filter(conversation => {
-        const uid = getOtherParticipant(conversation);
+  const filtered = conversationsCache.filter(conversation => {
+    const uid = getOtherParticipant(conversation);
 
-        const name = conversation.participantNames?.[uid] || "";
-        const username = conversation.participantUsernames?.[uid] || "";
+    const name = conversation.participantNames?.[uid] || "";
+    const username = conversation.participantUsernames?.[uid] || "";
 
-        return name.toLowerCase().includes(search) ||
-            username.toLowerCase().includes(search);
-    });
+    return name.toLowerCase().includes(search) ||
+      username.toLowerCase().includes(search);
+  });
 
-    renderConversations(filtered);
+  renderConversations(filtered);
 });
 
 backToInbox.addEventListener("click", showInbox);
 
 
 // ============================================================
+// GET AUTHENTICATED CLOUDFLARE TURN CREDENTIALS
+// ============================================================
+
+async function getTurnIceServers() {
+  if (!currentUser) {
+    throw new Error("You must be signed in to make a call.");
+  }
+
+  const token = await getIdToken(currentUser, true);
+
+  const response = await fetch(TURN_AUTH_URL, {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    },
+    body: "{}",
+    cache: "no-store"
+  });
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("TURN service returned an invalid response.");
+  }
+
+  if (!response.ok || !Array.isArray(data.iceServers) ||
+      data.iceServers.length === 0) {
+    console.error("TURN service response:", {
+      status: response.status,
+      error: data.error || "Unknown TURN error",
+      cloudflareStatus: data.cloudflareStatus
+    });
+
+    throw new Error(
+      data.error || "Could not obtain TURN connection credentials."
+    );
+  }
+
+  return data.iceServers;
+}
+
+
+// ============================================================
 // WEBRTC CONFIGURATION
 // ============================================================
 
-// STUN helps discover network routes.
-// A TURN relay should be configured before production launch.
-
-const rtcConfiguration = {
-    iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
-    ]
-};
+function createRtcConfiguration(iceServers) {
+  return {
+    iceServers,
+    iceCandidatePoolSize: 10
+  };
+}
 
 
 // ============================================================
 // PEER CONNECTION
 // ============================================================
 
-function createPeerConnection() {
-    peerConnection = new RTCPeerConnection(rtcConfiguration);
+function createPeerConnection(iceServers) {
+  peerConnection = new RTCPeerConnection(
+    createRtcConfiguration(iceServers)
+  );
 
-    peerConnection.ontrack = event => {
-        const stream = event.streams[0];
+  peerConnection.ontrack = event => {
+    const stream = event.streams[0];
 
-        if (activeCallType === "video") {
-            remoteVideo.srcObject = stream;
-            remoteVideoWrap.classList.remove("hidden");
-            audioCallInfo.classList.add("hidden");
-            remoteVideo.play().catch(() => {});
-        } else {
-            remoteAudio.srcObject = stream;
-            remoteAudio.play().catch(() => {});
-        }
+    if (!stream) return;
 
-        callStatus.textContent = "Connected";
-    };
+    if (activeCallType === "video") {
+      remoteVideo.srcObject = stream;
+      remoteVideoWrap.classList.remove("hidden");
+      audioCallInfo.classList.add("hidden");
+      remoteVideo.play().catch(() => {});
+    } else {
+      remoteAudio.srcObject = stream;
+      remoteAudio.play().catch(() => {});
+    }
 
-    peerConnection.onconnectionstatechange = () => {
-        if (!peerConnection) return;
+    callStatus.textContent = "Connected";
+  };
 
-        const state = peerConnection.connectionState;
+  peerConnection.onconnectionstatechange = () => {
+    if (!peerConnection) return;
 
-        if (state === "connected") {
-            callStatus.textContent = "Connected";
-        } else if (state === "disconnected") {
-            callStatus.textContent = "Connection interrupted";
-        } else if (state === "failed") {
-            callStatus.textContent = "Connection failed";
-        }
-    };
+    const state = peerConnection.connectionState;
 
-    return peerConnection;
+    if (state === "connected") {
+      callStatus.textContent = "Connected";
+    } else if (state === "connecting") {
+      callStatus.textContent = "Connecting...";
+    } else if (state === "disconnected") {
+      callStatus.textContent = "Connection interrupted";
+    } else if (state === "failed") {
+      callStatus.textContent = "Connection failed";
+    } else if (state === "closed") {
+      callStatus.textContent = "Call ended";
+    }
+  };
+
+  peerConnection.oniceconnectionstatechange = () => {
+    if (!peerConnection) return;
+
+    const state = peerConnection.iceConnectionState;
+
+    if (state === "checking") {
+      callStatus.textContent = "Finding a secure connection...";
+    } else if (state === "connected" || state === "completed") {
+      callStatus.textContent = "Connected";
+    } else if (state === "failed") {
+      callStatus.textContent = "Connection failed";
+    }
+  };
+
+  return peerConnection;
 }
 
 
 function addLocalTracks() {
-    if (!localStream || !peerConnection) return;
+  if (!localStream || !peerConnection) return;
 
-    localStream.getTracks().forEach(track => {
-        peerConnection.addTrack(track, localStream);
-    });
+  localStream.getTracks().forEach(track => {
+    peerConnection.addTrack(track, localStream);
+  });
+}
+
+
+// ============================================================
+// ICE CANDIDATE HANDLING
+// Queue candidates until remote description is ready.
+// ============================================================
+
+async function addRemoteCandidate(candidateData) {
+  if (!peerConnection || !candidateData) return;
+
+  if (!remoteDescriptionReady) {
+    pendingRemoteCandidates.push(candidateData);
+    return;
+  }
+
+  try {
+    await peerConnection.addIceCandidate(
+      new RTCIceCandidate(candidateData)
+    );
+  } catch (error) {
+    console.error("Remote ICE candidate:", error);
+  }
+}
+
+
+async function flushPendingCandidates() {
+  if (!peerConnection || !remoteDescriptionReady) return;
+
+  const queued = [...pendingRemoteCandidates];
+  pendingRemoteCandidates = [];
+
+  for (const candidate of queued) {
+    await addRemoteCandidate(candidate);
+  }
 }
 
 
 function listenForCandidates(callId, collectionName) {
-    const q = collection(db, "calls", callId, collectionName);
+  const q = collection(
+    db,
+    "calls",
+    callId,
+    collectionName
+  );
 
-    return onSnapshot(q, snapshot => {
-        snapshot.docChanges().forEach(async change => {
-            if (change.type !== "added") return;
+  return onSnapshot(q, snapshot => {
+    snapshot.docChanges().forEach(change => {
+      if (change.type !== "added") return;
 
-            try {
-                if (!peerConnection) return;
+      if (processedCandidateIds.has(change.doc.id)) return;
 
-                await peerConnection.addIceCandidate(
-                    new RTCIceCandidate(change.doc.data())
-                );
-            } catch (error) {
-                console.error("ICE candidate:", error);
-            }
-        });
+      processedCandidateIds.add(change.doc.id);
+
+      addRemoteCandidate(change.doc.data());
     });
+  }, error => {
+    console.error("Candidate listener:", error);
+  });
 }
 
 
 function setupLocalCandidates(callId, collectionName) {
-    peerConnection.onicecandidate = async event => {
-        if (!event.candidate) return;
+  peerConnection.onicecandidate = async event => {
+    if (!event.candidate) return;
 
-        try {
-            await addDoc(
-                collection(db, "calls", callId, collectionName),
-                event.candidate.toJSON()
-            );
-        } catch (error) {
-            console.error("Save ICE candidate:", error);
-        }
-    };
+    try {
+      await addDoc(
+        collection(
+          db,
+          "calls",
+          callId,
+          collectionName
+        ),
+        event.candidate.toJSON()
+      );
+    } catch (error) {
+      console.error("Save ICE candidate:", error);
+    }
+  };
+}
+
+
+// ============================================================
+// CALL UI
+// ============================================================
+
+function prepareCallScreen(contact, type) {
+  activeCallerName.textContent = contact.name;
+  activeCallerAvatar.src = contact.avatar;
+
+  callStatus.textContent = "Connecting...";
+
+  audioCallInfo.classList.remove("hidden");
+  remoteVideoWrap.classList.add("hidden");
+
+  remoteVideo.srcObject = null;
+  localVideo.srcObject = null;
+
+  if (type === "video") {
+    localVideo.classList.remove("hidden");
+    switchCameraButton.classList.remove("hidden");
+  } else {
+    localVideo.classList.add("hidden");
+    switchCameraButton.classList.add("hidden");
+  }
+
+  incomingCallScreen.classList.add("hidden");
+  activeCallScreen.classList.remove("hidden");
+}
+
+
+function showLocalVideo() {
+  if (activeCallType !== "video" || !localStream) return;
+
+  localVideo.srcObject = localStream;
+  localVideo.play().catch(() => {});
 }
 
 
@@ -1005,113 +1169,103 @@ videoCallButton.addEventListener("click", () => startCall("video"));
 
 
 async function startCall(type) {
-    if (!activeContact || !activeConversationId) {
-        alert("Open a conversation before calling.");
-        return;
+  if (!activeContact || !activeConversationId) {
+    alert("Open a conversation before calling.");
+    return;
+  }
+
+  if (activeCallId || isStartingCall) {
+    alert("A call is already active.");
+    return;
+  }
+
+  isStartingCall = true;
+  setCallButtonsDisabled(true);
+
+  let callDocumentCreated = false;
+
+  try {
+    activeCallType = type;
+
+    callStatus.textContent = "Preparing secure connection...";
+
+    // Get fresh, authenticated Cloudflare TURN credentials.
+    const iceServers = await getTurnIceServers();
+
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: type === "video"
+        ? { facingMode: "user" }
+        : false
+    });
+
+    prepareCallScreen(activeContact, type);
+    showLocalVideo();
+
+    createPeerConnection(iceServers);
+    addLocalTracks();
+
+    // Create the offer before starting ICE gathering.
+    const offer = await peerConnection.createOffer();
+
+    const callRef = doc(collection(db, "calls"));
+    activeCallId = callRef.id;
+
+    // Create the call document before candidates are written.
+    await setDoc(callRef, {
+      callerId: currentUser.uid,
+      callerName: getDisplayName(currentUserData),
+      callerAvatar: getAvatar(currentUserData),
+
+      calleeId: activeContact.uid,
+      calleeName: activeContact.name,
+      calleeAvatar: activeContact.avatar,
+
+      conversationId: activeConversationId,
+      type,
+      status: "ringing",
+
+      offer: {
+        type: offer.type,
+        sdp: offer.sdp
+      },
+
+      createdAt: serverTimestamp()
+    });
+
+    callDocumentCreated = true;
+
+    setupLocalCandidates(activeCallId, "callerCandidates");
+
+    unsubscribeRemoteCandidates = listenForCandidates(
+      activeCallId,
+      "calleeCandidates"
+    );
+
+    await peerConnection.setLocalDescription(offer);
+
+    listenToActiveCall();
+
+    callStatus.textContent = "Ringing...";
+
+  } catch (error) {
+    console.error("Start call:", error);
+
+    alert(
+      error.message ||
+      "Could not start the call. Check camera and microphone permissions."
+    );
+
+    if (callDocumentCreated && activeCallId) {
+      await endCall(true);
+    } else {
+      cleanupCall();
     }
 
-    if (activeCallId) {
-        alert("You are already in a call.");
-        return;
-    }
-
-    try {
-        activeCallType = type;
-
-        localStream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: type === "video"
-                ? { facingMode: "user" }
-                : false
-        });
-
-        activeCallScreen.classList.remove("hidden");
-        incomingCallScreen.classList.add("hidden");
-
-        activeCallerName.textContent = activeContact.name;
-        activeCallerAvatar.src = activeContact.avatar;
-        callStatus.textContent = "Calling...";
-
-        audioCallInfo.classList.remove("hidden");
-        remoteVideoWrap.classList.add("hidden");
-
-        if (type === "video") {
-            localVideo.srcObject = localStream;
-            localVideo.classList.remove("hidden");
-            switchCameraButton.classList.remove("hidden");
-        } else {
-            localVideo.classList.add("hidden");
-            switchCameraButton.classList.add("hidden");
-        }
-
-        createPeerConnection();
-        addLocalTracks();
-
-        const callRef = doc(collection(db, "calls"));
-        activeCallId = callRef.id;
-
-        setupLocalCandidates(activeCallId, "callerCandidates");
-
-        const offer = await peerConnection.createOffer();
-
-        await peerConnection.setLocalDescription(offer);
-
-        await setDoc(callRef, {
-            callerId: currentUser.uid,
-            callerName: getDisplayName(currentUserData),
-            callerAvatar: getAvatar(currentUserData),
-
-            calleeId: activeContact.uid,
-            calleeName: activeContact.name,
-            calleeAvatar: activeContact.avatar,
-
-            conversationId: activeConversationId,
-            type,
-            status: "ringing",
-
-            offer: {
-                type: offer.type,
-                sdp: offer.sdp
-            },
-
-            createdAt: serverTimestamp()
-        });
-
-        unsubscribeRemoteCandidates = listenForCandidates(
-            activeCallId,
-            "calleeCandidates"
-        );
-
-        unsubscribeCallDocument = onSnapshot(callRef, async snapshot => {
-            if (!snapshot.exists()) return;
-
-            const data = snapshot.data();
-
-            if (
-                data.status === "answered" &&
-                data.answer &&
-                peerConnection &&
-                !peerConnection.currentRemoteDescription
-            ) {
-                await peerConnection.setRemoteDescription(
-                    new RTCSessionDescription(data.answer)
-                );
-
-                callStatus.textContent = "Connecting...";
-            }
-
-            if (data.status === "ended" || data.status === "rejected") {
-                cleanupCall();
-            }
-        });
-
-    } catch (error) {
-        console.error("Start call:", error);
-
-        alert("Could not start the call. Check camera and microphone permissions.");
-
-        await endCall(false);
-    }
+  } finally {
+    isStartingCall = false;
+    setCallButtonsDisabled(false);
+  }
 }
 
 
@@ -1120,42 +1274,51 @@ async function startCall(type) {
 // ============================================================
 
 function listenForIncomingCalls() {
-    const q = query(
-        collection(db, "calls"),
-        where("calleeId", "==", currentUser.uid),
-        where("status", "==", "ringing")
+  if (unsubscribeIncomingCalls) {
+    unsubscribeIncomingCalls();
+  }
+
+  // Filter status locally to avoid requiring a composite index.
+  const q = query(
+    collection(db, "calls"),
+    where("calleeId", "==", currentUser.uid),
+    limit(30)
+  );
+
+  unsubscribeIncomingCalls = onSnapshot(q, snapshot => {
+    if (activeCallId) return;
+
+    const ringingCall = snapshot.docs.find(item =>
+      item.data().status === "ringing"
     );
 
-    unsubscribeIncomingCalls = onSnapshot(q, snapshot => {
-        if (activeCallId) return;
+    if (!ringingCall) {
+      incomingCallScreen.classList.add("hidden");
+      incomingCallData = null;
+      return;
+    }
 
-        if (snapshot.empty) {
-            incomingCallScreen.classList.add("hidden");
-            incomingCallData = null;
-            return;
-        }
+    incomingCallData = {
+      id: ringingCall.id,
+      ...ringingCall.data()
+    };
 
-        const item = snapshot.docs[0];
+    incomingCallerName.textContent =
+      incomingCallData.callerName || "IQRANIX User";
 
-        incomingCallData = {
-            id: item.id,
-            ...item.data()
-        };
+    incomingCallerAvatar.src =
+      incomingCallData.callerAvatar || getAvatar();
 
-        incomingCallerName.textContent =
-            incomingCallData.callerName || "IQRANIX User";
+    incomingCallType.textContent =
+      incomingCallData.type === "video"
+        ? "Incoming video call"
+        : "Incoming audio call";
 
-        incomingCallerAvatar.src =
-            incomingCallData.callerAvatar || getAvatar();
+    incomingCallScreen.classList.remove("hidden");
 
-        incomingCallType.textContent =
-            incomingCallData.type || "audio";
-
-        incomingCallScreen.classList.remove("hidden");
-
-    }, error => {
-        console.error("Incoming calls:", error);
-    });
+  }, error => {
+    console.error("Incoming calls:", error);
+  });
 }
 
 
@@ -1166,115 +1329,152 @@ function listenForIncomingCalls() {
 acceptCallButton.addEventListener("click", acceptIncomingCall);
 
 async function acceptIncomingCall() {
-    if (!incomingCallData) return;
+  if (!incomingCallData || activeCallId) return;
 
-    try {
-        const call = incomingCallData;
+  const call = incomingCallData;
 
-        activeCallId = call.id;
-        activeCallType = call.type;
+  acceptCallButton.disabled = true;
+  declineCallButton.disabled = true;
 
-        const callerSnap = await getDoc(doc(db, "users", call.callerId));
-        const caller = callerSnap.exists() ? callerSnap.data() : {};
+  try {
+    activeCallId = call.id;
+    activeCallType = call.type;
 
-        activeContact = {
-            uid: call.callerId,
-            name: call.callerName || getDisplayName(caller),
-            avatar: call.callerAvatar || getAvatar(caller),
-            username: getUsername(caller)
-        };
+    const callerSnap = await getDoc(
+      doc(db, "users", call.callerId)
+    );
 
-        activeConversationId = call.conversationId;
+    const caller = callerSnap.exists()
+      ? callerSnap.data()
+      : {};
 
-        activeCallerName.textContent = activeContact.name;
-        activeCallerAvatar.src = activeContact.avatar;
+    activeContact = {
+      uid: call.callerId,
+      name: call.callerName || getDisplayName(caller),
+      avatar: call.callerAvatar || getAvatar(caller),
+      username: getUsername(caller)
+    };
 
-        incomingCallScreen.classList.add("hidden");
-        activeCallScreen.classList.remove("hidden");
+    activeConversationId = call.conversationId;
 
-        callStatus.textContent = "Connecting...";
+    const iceServers = await getTurnIceServers();
 
-        localStream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: activeCallType === "video"
-                ? { facingMode: "user" }
-                : false
-        });
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: activeCallType === "video"
+        ? { facingMode: "user" }
+        : false
+    });
 
-        if (activeCallType === "video") {
-            localVideo.srcObject = localStream;
-            localVideo.classList.remove("hidden");
-            switchCameraButton.classList.remove("hidden");
-        } else {
-            localVideo.classList.add("hidden");
-            switchCameraButton.classList.add("hidden");
-        }
+    prepareCallScreen(activeContact, activeCallType);
+    showLocalVideo();
 
-        audioCallInfo.classList.remove("hidden");
-        remoteVideoWrap.classList.add("hidden");
+    createPeerConnection(iceServers);
+    addLocalTracks();
 
-        createPeerConnection();
-        addLocalTracks();
+    // Apply caller offer before processing caller candidates.
+    await peerConnection.setRemoteDescription(
+      new RTCSessionDescription(call.offer)
+    );
 
-        setupLocalCandidates(activeCallId, "calleeCandidates");
+    remoteDescriptionReady = true;
+    await flushPendingCandidates();
 
-        await peerConnection.setRemoteDescription(
-            new RTCSessionDescription(call.offer)
-        );
+    setupLocalCandidates(activeCallId, "calleeCandidates");
 
-        const answer = await peerConnection.createAnswer();
+    unsubscribeRemoteCandidates = listenForCandidates(
+      activeCallId,
+      "callerCandidates"
+    );
 
-        await peerConnection.setLocalDescription(answer);
+    const answer = await peerConnection.createAnswer();
 
-        await updateDoc(doc(db, "calls", activeCallId), {
-            answer: {
-                type: answer.type,
-                sdp: answer.sdp
-            },
-            status: "answered",
-            answeredAt: serverTimestamp()
-        });
+    await peerConnection.setLocalDescription(answer);
 
-        unsubscribeRemoteCandidates = listenForCandidates(
-            activeCallId,
-            "callerCandidates"
-        );
+    await updateDoc(doc(db, "calls", activeCallId), {
+      answer: {
+        type: answer.type,
+        sdp: answer.sdp
+      },
+      status: "answered",
+      answeredAt: serverTimestamp()
+    });
 
-        listenToActiveCall();
+    incomingCallData = null;
 
-    } catch (error) {
-        console.error("Accept call:", error);
+    listenToActiveCall();
 
-        alert("Unable to answer call. Check microphone and camera permissions.");
+    callStatus.textContent = "Connecting...";
 
-        await endCall(true);
-    }
+  } catch (error) {
+    console.error("Accept call:", error);
+
+    alert(
+      error.message ||
+      "Unable to answer call. Check microphone and camera permissions."
+    );
+
+    await endCall(true);
+
+  } finally {
+    acceptCallButton.disabled = false;
+    declineCallButton.disabled = false;
+  }
 }
 
 
 // ============================================================
-// WATCH ACTIVE CALL
+// WATCH ACTIVE CALL DOCUMENT
 // ============================================================
 
 function listenToActiveCall() {
-    if (unsubscribeCallDocument) {
-        unsubscribeCallDocument();
-    }
+  if (unsubscribeCallDocument) {
+    unsubscribeCallDocument();
+    unsubscribeCallDocument = null;
+  }
 
-    if (!activeCallId) return;
+  if (!activeCallId) return;
 
-    unsubscribeCallDocument = onSnapshot(
-        doc(db, "calls", activeCallId),
-        snapshot => {
-            if (!snapshot.exists()) return;
+  const callId = activeCallId;
 
-            const data = snapshot.data();
+  unsubscribeCallDocument = onSnapshot(
+    doc(db, "calls", callId),
+    async snapshot => {
+      if (!snapshot.exists()) return;
 
-            if (data.status === "ended" || data.status === "rejected") {
-                cleanupCall();
-            }
+      const data = snapshot.data();
+
+      if (
+        data.status === "answered" &&
+        data.answer &&
+        peerConnection &&
+        !peerConnection.currentRemoteDescription &&
+        data.callerId === currentUser.uid
+      ) {
+        try {
+          await peerConnection.setRemoteDescription(
+            new RTCSessionDescription(data.answer)
+          );
+
+          remoteDescriptionReady = true;
+          await flushPendingCandidates();
+
+          callStatus.textContent = "Connecting...";
+
+        } catch (error) {
+          console.error("Apply call answer:", error);
+          callStatus.textContent = "Could not establish connection";
         }
-    );
+      }
+
+      if (data.status === "ended" || data.status === "rejected") {
+        cleanupCall();
+      }
+    },
+    error => {
+      console.error("Active call listener:", error);
+    }
+  );
 }
 
 
@@ -1283,19 +1483,21 @@ function listenToActiveCall() {
 // ============================================================
 
 declineCallButton.addEventListener("click", async () => {
-    if (!incomingCallData) return;
+  if (!incomingCallData) return;
 
-    try {
-        await updateDoc(doc(db, "calls", incomingCallData.id), {
-            status: "rejected",
-            endedAt: serverTimestamp()
-        });
-    } catch (error) {
-        console.error("Decline call:", error);
-    }
+  const callId = incomingCallData.id;
 
-    incomingCallScreen.classList.add("hidden");
-    incomingCallData = null;
+  try {
+    await updateDoc(doc(db, "calls", callId), {
+      status: "rejected",
+      endedAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error("Decline call:", error);
+  }
+
+  incomingCallScreen.classList.add("hidden");
+  incomingCallData = null;
 });
 
 
@@ -1306,71 +1508,81 @@ declineCallButton.addEventListener("click", async () => {
 endCallButton.addEventListener("click", () => endCall(true));
 
 async function endCall(updateServer = true) {
-    const callId = activeCallId;
+  const callId = activeCallId;
 
-    if (updateServer && callId) {
-        try {
-            await updateDoc(doc(db, "calls", callId), {
-                status: "ended",
-                endedAt: serverTimestamp()
-            });
-        } catch (error) {
-            console.error("End call:", error);
-        }
+  if (updateServer && callId) {
+    try {
+      await updateDoc(doc(db, "calls", callId), {
+        status: "ended",
+        endedAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error("End call:", error);
     }
+  }
 
-    cleanupCall();
+  cleanupCall();
 }
 
 
 function cleanupCall() {
-    if (isCleaningCall) return;
-    isCleaningCall = true;
+  if (isCleaningCall) return;
 
-    if (unsubscribeCallDocument) {
-        unsubscribeCallDocument();
-        unsubscribeCallDocument = null;
-    }
+  isCleaningCall = true;
 
-    if (unsubscribeRemoteCandidates) {
-        unsubscribeRemoteCandidates();
-        unsubscribeRemoteCandidates = null;
-    }
+  if (unsubscribeCallDocument) {
+    unsubscribeCallDocument();
+    unsubscribeCallDocument = null;
+  }
 
-    if (peerConnection) {
-        peerConnection.close();
-        peerConnection = null;
-    }
+  if (unsubscribeRemoteCandidates) {
+    unsubscribeRemoteCandidates();
+    unsubscribeRemoteCandidates = null;
+  }
 
-    if (localStream) {
-        localStream.getTracks().forEach(track => track.stop());
-        localStream = null;
-    }
+  if (peerConnection) {
+    peerConnection.ontrack = null;
+    peerConnection.onicecandidate = null;
+    peerConnection.close();
+    peerConnection = null;
+  }
 
-    remoteAudio.srcObject = null;
-    remoteVideo.srcObject = null;
-    localVideo.srcObject = null;
+  if (localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+    localStream = null;
+  }
 
-    activeCallId = null;
-    activeCallType = null;
-    incomingCallData = null;
+  remoteAudio.pause();
+  remoteAudio.srcObject = null;
+  remoteVideo.srcObject = null;
+  localVideo.srcObject = null;
 
-    isMuted = false;
-    isSpeakerEnabled = true;
+  activeCallId = null;
+  activeCallType = null;
+  incomingCallData = null;
 
-    muteCallButton.textContent = "Mute";
-    speakerCallButton.textContent = "Speaker";
+  pendingRemoteCandidates = [];
+  processedCandidateIds.clear();
+  remoteDescriptionReady = false;
 
-    activeCallScreen.classList.add("hidden");
-    incomingCallScreen.classList.add("hidden");
+  isMuted = false;
+  isSpeakerEnabled = true;
 
-    remoteVideoWrap.classList.add("hidden");
-    localVideo.classList.add("hidden");
-    switchCameraButton.classList.add("hidden");
+  muteCallButton.textContent = "Mute";
+  speakerCallButton.textContent = "Speaker";
 
-    audioCallInfo.classList.remove("hidden");
+  activeCallScreen.classList.add("hidden");
+  incomingCallScreen.classList.add("hidden");
 
-    isCleaningCall = false;
+  remoteVideoWrap.classList.add("hidden");
+  localVideo.classList.add("hidden");
+  switchCameraButton.classList.add("hidden");
+
+  audioCallInfo.classList.remove("hidden");
+
+  setCallButtonsDisabled(false);
+
+  isCleaningCall = false;
 }
 
 
@@ -1379,15 +1591,15 @@ function cleanupCall() {
 // ============================================================
 
 muteCallButton.addEventListener("click", () => {
-    if (!localStream) return;
+  if (!localStream) return;
 
-    isMuted = !isMuted;
+  isMuted = !isMuted;
 
-    localStream.getAudioTracks().forEach(track => {
-        track.enabled = !isMuted;
-    });
+  localStream.getAudioTracks().forEach(track => {
+    track.enabled = !isMuted;
+  });
 
-    muteCallButton.textContent = isMuted ? "Unmute" : "Mute";
+  muteCallButton.textContent = isMuted ? "Unmute" : "Mute";
 });
 
 
@@ -1396,12 +1608,13 @@ muteCallButton.addEventListener("click", () => {
 // ============================================================
 
 speakerCallButton.addEventListener("click", () => {
-    isSpeakerEnabled = !isSpeakerEnabled;
+  isSpeakerEnabled = !isSpeakerEnabled;
 
-    remoteAudio.muted = !isSpeakerEnabled;
+  remoteAudio.muted = !isSpeakerEnabled;
+  remoteVideo.muted = !isSpeakerEnabled;
 
-    speakerCallButton.textContent =
-        isSpeakerEnabled ? "Speaker" : "Speaker off";
+  speakerCallButton.textContent =
+    isSpeakerEnabled ? "Speaker" : "Speaker off";
 });
 
 
@@ -1410,45 +1623,45 @@ speakerCallButton.addEventListener("click", () => {
 // ============================================================
 
 switchCameraButton.addEventListener("click", async () => {
-    if (!localStream || !peerConnection) return;
+  if (!localStream || !peerConnection) return;
 
-    try {
-        const oldTrack = localStream.getVideoTracks()[0];
+  try {
+    const oldTrack = localStream.getVideoTracks()[0];
 
-        if (!oldTrack) return;
+    if (!oldTrack) return;
 
-        const facing = oldTrack.getSettings().facingMode || "user";
+    const facing = oldTrack.getSettings().facingMode || "user";
 
-        const nextFacing = facing === "user"
-            ? "environment"
-            : "user";
+    const nextFacing = facing === "user"
+      ? "environment"
+      : "user";
 
-        const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: nextFacing } },
-            audio: false
-        });
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: nextFacing } },
+      audio: false
+    });
 
-        const newTrack = stream.getVideoTracks()[0];
+    const newTrack = stream.getVideoTracks()[0];
 
-        const sender = peerConnection.getSenders().find(item =>
-            item.track?.kind === "video"
-        );
+    const sender = peerConnection.getSenders().find(item =>
+      item.track?.kind === "video"
+    );
 
-        if (sender) {
-            await sender.replaceTrack(newTrack);
-        }
-
-        oldTrack.stop();
-
-        localStream.removeTrack(oldTrack);
-        localStream.addTrack(newTrack);
-
-        localVideo.srcObject = localStream;
-
-    } catch (error) {
-        console.error("Switch camera:", error);
-        alert("Could not switch camera.");
+    if (sender) {
+      await sender.replaceTrack(newTrack);
     }
+
+    oldTrack.stop();
+
+    localStream.removeTrack(oldTrack);
+    localStream.addTrack(newTrack);
+
+    localVideo.srcObject = localStream;
+
+  } catch (error) {
+    console.error("Switch camera:", error);
+    alert("Could not switch camera.");
+  }
 });
 
 
@@ -1457,19 +1670,21 @@ switchCameraButton.addEventListener("click", async () => {
 // ============================================================
 
 window.addEventListener("beforeunload", () => {
-    if (unsubscribeConversations) unsubscribeConversations();
-    if (unsubscribeMessages) unsubscribeMessages();
-    if (unsubscribeIncomingCalls) unsubscribeIncomingCalls();
-    if (unsubscribeCallDocument) unsubscribeCallDocument();
-    if (unsubscribeRemoteCandidates) unsubscribeRemoteCandidates();
+  if (unsubscribeConversations) unsubscribeConversations();
+  if (unsubscribeMessages) unsubscribeMessages();
+  if (unsubscribeIncomingCalls) unsubscribeIncomingCalls();
+  if (unsubscribeCallDocument) unsubscribeCallDocument();
+  if (unsubscribeRemoteCandidates) unsubscribeRemoteCandidates();
 
-    if (peerConnection) peerConnection.close();
+  if (peerConnection) peerConnection.close();
 
-    if (localStream) {
-        localStream.getTracks().forEach(track => track.stop());
-    }
+  if (localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+  }
 
-    if (recordingStream) {
-        recordingStream.getTracks().forEach(track => track.stop());
-    }
+  if (recordingStream) {
+    recordingStream.getTracks().forEach(track => track.stop());
+  }
+
+  clearInterval(recordingInterval);
 });
