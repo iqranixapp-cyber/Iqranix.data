@@ -2,6 +2,7 @@
 /* =========================================================
    IQRANIX SEARCH
    Firebase JS SDK 12.17.1
+   Clean white Instagram-inspired search
    ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -70,6 +71,7 @@ let searchTimeout = null;
 let latestSearch = 0;
 let searchMode = false;
 let suggestedUsersLoaded = false;
+let avatarRequestNumber = 0;
 
 
 // =========================================================
@@ -140,6 +142,78 @@ function isVideo(post) {
     ).toLowerCase();
 
     return type.includes("video") || Boolean(post.videoUrl);
+}
+
+
+// =========================================================
+// ACCOUNT NAVIGATION ICON
+// Only ONE of the avatar or default icon may be visible.
+// =========================================================
+
+function showDefaultAccountIcon() {
+    bottomNavAvatar.hidden = true;
+    bottomNavDefaultIcon.hidden = false;
+
+    bottomNavAvatar.removeAttribute("src");
+}
+
+
+async function loadAccountAvatar(user) {
+    const requestNumber = ++avatarRequestNumber;
+
+    showDefaultAccountIcon();
+
+    if (!user) return;
+
+    try {
+        const snapshot = await getDoc(
+            doc(db, "users", user.uid)
+        );
+
+        // Ignore an old request if the signed-in user changed.
+        if (requestNumber !== avatarRequestNumber) return;
+
+        if (!auth.currentUser || auth.currentUser.uid !== user.uid) {
+            return;
+        }
+
+        const data = snapshot.exists()
+            ? snapshot.data()
+            : {};
+
+        const photo =
+            data.avatar ||
+            data.photoURL ||
+            data.profilePicture ||
+            user.photoURL ||
+            "";
+
+        const avatarUrl = safeUrl(photo);
+
+        if (!avatarUrl) return;
+
+        bottomNavAvatar.onload = () => {
+            if (requestNumber !== avatarRequestNumber) return;
+
+            bottomNavAvatar.hidden = false;
+            bottomNavDefaultIcon.hidden = true;
+        };
+
+        bottomNavAvatar.onerror = () => {
+            if (requestNumber !== avatarRequestNumber) return;
+
+            showDefaultAccountIcon();
+        };
+
+        bottomNavAvatar.src = avatarUrl;
+
+    } catch (error) {
+        console.error("Account avatar error:", error);
+
+        if (requestNumber === avatarRequestNumber) {
+            showDefaultAccountIcon();
+        }
+    }
 }
 
 
@@ -330,56 +404,6 @@ clearRecentSearches.addEventListener("click", () => {
 
     renderRecentSearches();
 });
-
-
-// =========================================================
-// ACCOUNT AVATAR
-// =========================================================
-
-async function loadAccountAvatar(user) {
-    bottomNavAvatar.hidden = true;
-    bottomNavDefaultIcon.hidden = false;
-
-    bottomNavAvatar.removeAttribute("src");
-
-    if (!user) return;
-
-    try {
-        const snapshot = await getDoc(
-            doc(db, "users", user.uid)
-        );
-
-        const data = snapshot.exists()
-            ? snapshot.data()
-            : {};
-
-        const photo =
-            data.avatar ||
-            data.photoURL ||
-            data.profilePicture ||
-            user.photoURL ||
-            "";
-
-        const avatarUrl = safeUrl(photo);
-
-        if (!avatarUrl) return;
-
-        bottomNavAvatar.onload = () => {
-            bottomNavAvatar.hidden = false;
-            bottomNavDefaultIcon.hidden = true;
-        };
-
-        bottomNavAvatar.onerror = () => {
-            bottomNavAvatar.hidden = true;
-            bottomNavDefaultIcon.hidden = false;
-        };
-
-        bottomNavAvatar.src = avatarUrl;
-
-    } catch (error) {
-        console.error("Account avatar error:", error);
-    }
-}
 
 
 // =========================================================
@@ -927,8 +951,8 @@ onAuthStateChanged(auth, async user => {
     if (user) {
         await loadAccountAvatar(user);
     } else {
-        bottomNavAvatar.hidden = true;
-        bottomNavDefaultIcon.hidden = false;
+        avatarRequestNumber++;
+        showDefaultAccountIcon();
     }
 });
 
@@ -938,6 +962,7 @@ onAuthStateChanged(auth, async user => {
 // =========================================================
 
 showExploreScreen();
+
 loadExplorePosts();
 
 console.log("IQRANIX Search ready.");
