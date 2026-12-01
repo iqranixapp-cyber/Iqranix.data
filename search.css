@@ -29,7 +29,7 @@ body {
     background: var(--white);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    padding-bottom: calc(75px + env(safe-area-inset-bottom));
 }
 
 button,
@@ -51,7 +51,6 @@ a {
     display: none !important;
 }
 
-
 /* MAIN PAGE */
 
 .search-page {
@@ -60,7 +59,6 @@ a {
     min-height: 100vh;
     margin: 0 auto;
 }
-
 
 /* HEADER */
 
@@ -120,7 +118,6 @@ a {
 .search-header.searching .search-title-row {
     margin-bottom: 10px;
 }
-
 
 /* SEARCH INPUT */
 
@@ -184,7 +181,6 @@ a {
     display: block;
 }
 
-
 /* EXPLORE */
 
 .explore-heading {
@@ -202,7 +198,6 @@ a {
     font-size: 13px;
     line-height: 1.5;
 }
-
 
 /* POST GRID */
 
@@ -274,7 +269,6 @@ a {
     overflow-wrap: anywhere;
 }
 
-
 /* SECTION HEADINGS */
 
 .section-heading {
@@ -302,7 +296,6 @@ a {
     margin-top: 12px;
     border-top: 1px solid var(--border);
 }
-
 
 /* RECENT SEARCHES */
 
@@ -366,7 +359,6 @@ a {
     font-size: 12px;
 }
 
-
 /* PEOPLE */
 
 .people-results {
@@ -415,7 +407,6 @@ a {
     white-space: nowrap;
 }
 
-
 /* LOADING */
 
 .loading-state {
@@ -449,7 +440,6 @@ a {
         transform: rotate(360deg);
     }
 }
-
 
 /* EMPTY STATES */
 
@@ -485,47 +475,141 @@ a {
     line-height: 1.5;
 }
 
-
-
-/* SMALLER COMMUNITY NAVIGATION */
+/* =====================================================
+   BOTTOM NAVIGATION
+   SMALL BLACK ICONS + USER PROFILE PHOTO
+   ===================================================== */
 
 .bottom-navigation {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 9999 !important;
+
+    width: 100% !important;
     height: calc(58px + env(safe-area-inset-bottom)) !important;
+
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    justify-items: center !important;
+
+    padding: 0 4px env(safe-area-inset-bottom) !important;
+    margin: 0 !important;
+
+    background: #ffffff !important;
+    border-top: 1px solid #eeeeee !important;
+}
+
+.bottom-navigation .nav-item {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    color: #111111 !important;
+    background: transparent !important;
+    text-decoration: none !important;
 }
 
 .bottom-navigation .nav-item svg {
+    display: block !important;
     width: 22px !important;
     height: 22px !important;
     max-width: 22px !important;
     max-height: 22px !important;
+
+    fill: none !important;
+    stroke: #111111 !important;
     stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+
+.bottom-navigation .nav-item.active {
+    color: #111111 !important;
 }
 
 .bottom-navigation .nav-item.active svg {
     stroke-width: 2.2 !important;
 }
 
-/* SMALLER PROFILE PHOTO */
+/* PROFILE IMAGE */
+
+.profile-nav-item {
+    overflow: visible !important;
+}
 
 .nav-profile-ring {
     width: 30px !important;
     height: 30px !important;
     min-width: 30px !important;
     min-height: 30px !important;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     padding: 2px !important;
-    border-width: 1.5px !important;
+
+    border-radius: 50%;
+    border: 1.5px solid var(--green);
+
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.nav-profile-ring img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
 }
 
 .nav-profile-ring svg {
     width: 19px !important;
     height: 19px !important;
+
+    fill: none !important;
+    stroke: #111111 !important;
+    stroke-width: 2 !important;
 }
 
-/* KEEP NAVIGATION CENTERED */
+/* DESKTOP */
 
-.bottom-navigation .nav-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+@media (min-width: 700px) {
+
+    .search-header {
+        padding: 18px 20px 15px;
+    }
+
+    .search-input-wrapper {
+        max-width: 650px;
+    }
+
+    .explore-grid {
+        gap: 4px;
+    }
+
+    .bottom-navigation {
+        left: 50% !important;
+        right: auto !important;
+        bottom: 15px !important;
+
+        width: 420px !important;
+        height: 58px !important;
+
+        padding: 0 10px !important;
+
+        transform: translateX(-50%);
+
+        border: 1px solid var(--border) !important;
+        border-radius: 15px;
+    }
 }
-
