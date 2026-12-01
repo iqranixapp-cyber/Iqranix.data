@@ -18,7 +18,17 @@
 
     <title>IQRANIX Reels</title>
 
-    <link rel="stylesheet" href="reels.css">
+    <!-- FONT AWESOME FOR SHARED NAVIGATION -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <!-- REELS STYLES -->
+    <link rel="stylesheet" href="reels.css?v=5">
+
+    <!-- SHARED COMMUNITY NAVIGATION -->
+    <link rel="stylesheet" href="community-nav.css?v=1">
 </head>
 
 <body>
@@ -26,7 +36,6 @@
 <main class="reels-page">
 
     <!-- REELS FEED -->
-
     <section
         id="reelsFeed"
         class="reels-feed"
@@ -51,7 +60,6 @@
 
 
     <!-- TOP NAVIGATION -->
-
     <header class="reels-topbar">
 
         <button
@@ -100,88 +108,18 @@
 
     </header>
 
-
-    <!-- BOTTOM NAVIGATION -->
-
-    <nav class="bottom-nav" aria-label="Main navigation">
-
-        <!-- HOME -->
-
-        <a
-            href="community.html"
-            class="bottom-nav-item"
-            aria-label="Home"
-        >
-            <svg viewBox="0 0 24 24">
-                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
-            </svg>
-        </a>
-
-
-        <!-- REELS -->
-
-        <a
-            href="reels.html"
-            class="bottom-nav-item active"
-            aria-label="Reels"
-        >
-            <svg viewBox="0 0 24 24">
-                <rect x="3" y="3" width="18" height="18" rx="5"/>
-                <path d="m10 8 6 4-6 4z"/>
-            </svg>
-        </a>
-
-
-        <!-- MESSAGES -->
-
-        <a
-            href="messages.html"
-            class="bottom-nav-item"
-            aria-label="Messages"
-        >
-            <svg viewBox="0 0 24 24">
-                <path d="m22 2-7 20-4-9-9-4z"/>
-                <path d="M22 2 11 13"/>
-            </svg>
-        </a>
-
-
-        <!-- SEARCH -->
-
-        <a
-            href="search.html"
-            class="bottom-nav-item"
-            aria-label="Search"
-        >
-            <svg viewBox="0 0 24 24">
-                <circle cx="10.8" cy="10.8" r="7.3"/>
-                <path d="m16.2 16.2 4.3 4.3"/>
-            </svg>
-        </a>
-
-
-        <!-- PROFILE -->
-
-        <a
-            href="account.html"
-            class="bottom-nav-item"
-            aria-label="Profile"
-        >
-            <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="8" r="4"/>
-                <path d="M4 21a8 8 0 0 1 16 0"/>
-            </svg>
-        </a>
-
-    </nav>
-
 </main>
 
 
-<script
-    type="module"
-    src="reels.js"
-></script>
+<!-- SHARED NAVIGATION MOUNT -->
+<div id="communityNavMount"></div>
+
+
+<!-- EXISTING REELS SCRIPT -->
+<script type="module" src="reels.js"></script>
+
+<!-- SHARED NAVIGATION SCRIPT -->
+<script type="module" src="community-nav.js?v=1"></script>
 
 </body>
 </html>
