@@ -4,42 +4,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a14">
   <title>IQRANIX TURN Test</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
-      background: #f5f7f6;
-      padding: 25px;
+      background: #f2f6f3;
+      padding: 20px;
       color: #10251b;
     }
+
     main {
       max-width: 500px;
       margin: 40px auto;
       background: white;
-      padding: 24px;
+      padding: 25px;
       border-radius: 16px;
+      box-shadow: 0 5px 25px rgba(0,0,0,.06);
     }
+
+    h2 {
+      margin-top: 0;
+    }
+
     button {
+      width: 100%;
       background: #16a36a;
       color: white;
       border: 0;
-      padding: 14px 22px;
+      padding: 15px;
       border-radius: 9px;
       font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
     }
+
+    button:disabled {
+      opacity: .6;
+    }
+
     #result {
-      margin-top: 20px;
+      margin-top: 22px;
+      padding: 15px;
+      background: #f3f6f4;
+      border-radius: 10px;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .note {
+      color: #63736a;
+      font-size: 13px;
     }
   </style>
 </head>
+
 <body>
   <main>
     <h2>IQRANIX TURN Test</h2>
-    <p>Check Firebase authentication and TURN credentials.</p>
-    <button id="testButton">Test TURN Connection</button>
-    <div id="result">Waiting for test...</div>
+
+    <p>
+      Check Firebase authentication and Cloudflare TURN credentials.
+    </p>
+
+    <button id="testButton" disabled>
+      Test TURN Connection
+    </button>
+
+    <div id="result">Checking Firebase login...</div>
+
+    <p class="note">
+      Your TURN credentials are never displayed.
+    </p>
   </main>
 
   <script type="module">
@@ -57,6 +100,9 @@
 
     onAuthStateChanged(auth, user => {
       currentUser = user;
+
+      button.disabled = !user;
+
       result.textContent = user
         ? "Firebase login detected. Ready to test."
         : "Please sign in to IQRANIX first.";
@@ -90,8 +136,14 @@
 
         if (!response.ok) {
           result.textContent =
-            "TEST FAILED\nHTTP status: " + response.status +
-            "\nError: " + (data.error || "Unknown error");
+            "TEST FAILED\n\n" +
+            "HTTP status: " + response.status +
+            "\nError: " + (data.error || "Unknown error") +
+            "\nCloudflare status: " +
+            (data.cloudflareStatus ?? "Not provided") +
+            "\n\nDetails:\n" +
+            JSON.stringify(data.details || data, null, 2);
+
           return;
         }
 
@@ -109,15 +161,17 @@
           "TURN CREDENTIAL TEST PASSED\n\n" +
           "Firebase authentication: SUCCESS\n" +
           "TURN credential generation: SUCCESS\n" +
-          "ICE server entries: " + servers.length + "\n" +
-          "Server URLs: " + urls.length + "\n" +
-          "Credential lifetime: " + data.expiresIn + " seconds\n\n" +
-          "Credentials received securely. Their values are hidden.";
+          "ICE server entries: " + servers.length +
+          "\nServer URLs: " + urls.length +
+          "\nCredential lifetime: " + data.expiresIn +
+          " seconds\n\n" +
+          "Credential values are hidden.";
 
       } catch (error) {
-        result.textContent = "TEST ERROR\n" + error.message;
+        result.textContent =
+          "TEST ERROR\n\n" + error.message;
       } finally {
-        button.disabled = false;
+        button.disabled = !currentUser;
       }
     });
   </script>
