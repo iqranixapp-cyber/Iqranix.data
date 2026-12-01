@@ -1,18 +1,18 @@
 
-/* =========================================================
-   IQRANIX SEARCH / EXPLORE
-   Instagram-inspired design
-   ========================================================= */
+/* =====================================================
+   IQRANIX SEARCH
+   Clean Instagram-inspired white interface
+   ===================================================== */
 
 :root {
-    --bg: #071a14;
-    --surface: #10251d;
-    --surface-light: #183329;
-    --green: #28a879;
-    --green-light: #45c995;
-    --text: #f4f8f5;
-    --muted: #91a69b;
-    --border: rgba(255, 255, 255, 0.08);
+    --white: #ffffff;
+    --background: #ffffff;
+    --text: #171717;
+    --muted: #8a8a8a;
+    --green: #16a36a;
+    --light-green: #e9f7f0;
+    --border: #eeeeee;
+    --input: #f2f2f2;
 }
 
 * {
@@ -23,10 +23,10 @@
 
 body {
     font-family: "DM Sans", sans-serif;
-    background: var(--bg);
+    background: var(--background);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 85px;
+    padding-bottom: calc(65px + env(safe-area-inset-bottom));
 }
 
 button,
@@ -34,120 +34,110 @@ input {
     font: inherit;
 }
 
-button,
-a {
-    -webkit-tap-highlight-color: transparent;
-}
-
 a {
     color: inherit;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
-/* =========================================================
-   PAGE
-   ========================================================= */
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* PAGE */
 
 .search-page {
     width: 100%;
-    max-width: 900px;
+    max-width: 850px;
     margin: 0 auto;
-    min-height: 100vh;
 }
 
-/* =========================================================
-   SEARCH HEADER
-   ========================================================= */
+/* HEADER */
 
 .search-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    padding: 14px 15px;
-    background: rgba(7, 26, 20, 0.96);
-    backdrop-filter: blur(16px);
+    background: rgba(255, 255, 255, 0.97);
+    padding: 15px;
     border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(15px);
+}
+
+.search-brand {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 13px;
+    letter-spacing: -0.5px;
 }
 
 .search-input-wrapper {
+    height: 44px;
     width: 100%;
-    height: 46px;
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 0 14px;
-    background: var(--surface);
+    gap: 10px;
+    padding: 0 13px;
+    background: var(--input);
+    border-radius: 11px;
     border: 1px solid transparent;
-    border-radius: 13px;
-    transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .search-input-wrapper:focus-within {
-    border-color: rgba(40, 168, 121, 0.6);
-    background: var(--surface-light);
+    border-color: #b8e5ce;
+    background: #f7faf8;
 }
 
 .search-input-wrapper svg {
-    width: 21px;
-    height: 21px;
-    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
     fill: none;
-    stroke: var(--muted);
+    stroke: #777;
     stroke-width: 2;
     stroke-linecap: round;
 }
 
 .search-input-wrapper input {
-    width: 100%;
+    flex: 1;
     min-width: 0;
     height: 100%;
     border: none;
     outline: none;
     background: transparent;
-    color: var(--text);
     font-size: 14px;
+    color: var(--text);
 }
 
 .search-input-wrapper input::placeholder {
-    color: var(--muted);
+    color: #999;
 }
 
 .search-input-wrapper input::-webkit-search-cancel-button {
     display: none;
 }
 
-.clear-search {
+#clearSearch {
     display: none;
     border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: 25px;
-    line-height: 1;
+    background: none;
+    color: #777;
+    font-size: 24px;
     cursor: pointer;
-    padding: 2px 3px;
 }
 
-.clear-search.visible {
+#clearSearch.visible {
     display: block;
 }
 
-/* =========================================================
-   EXPLORE HEADING
-   ========================================================= */
-
-.explore-section,
-.search-results-section {
-    padding-bottom: 20px;
-}
+/* EXPLORE */
 
 .explore-heading {
-    padding: 22px 15px 17px;
+    padding: 21px 15px 17px;
 }
 
 .explore-heading h1 {
-    font-size: 23px;
+    font-size: 22px;
     font-weight: 700;
-    letter-spacing: -0.5px;
 }
 
 .explore-heading p {
@@ -156,38 +146,28 @@ a {
     font-size: 12px;
 }
 
-/* =========================================================
-   EXPLORE GRID
-   ========================================================= */
+/* GRID */
 
 .explore-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2px;
-    width: 100%;
 }
 
 .explore-post {
     position: relative;
-    display: block;
-    overflow: hidden;
     aspect-ratio: 1 / 1;
-    background: var(--surface);
+    background: #f1f1f1;
+    overflow: hidden;
     cursor: pointer;
 }
 
 .explore-post img,
 .explore-post video {
-    display: block;
     width: 100%;
     height: 100%;
+    display: block;
     object-fit: cover;
-    transition: transform 0.3s ease;
-}
-
-.explore-post:active img,
-.explore-post:active video {
-    transform: scale(0.97);
 }
 
 .explore-post-overlay {
@@ -195,48 +175,59 @@ a {
     inset: 0;
     display: flex;
     align-items: flex-end;
-    justify-content: flex-start;
     padding: 9px;
     background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 0.55),
-        transparent 48%
+        transparent 45%,
+        rgba(0, 0, 0, 0.5)
     );
     opacity: 0;
     transition: opacity 0.2s ease;
 }
 
-.explore-post:hover .explore-post-overlay {
-    opacity: 1;
-}
-
 .explore-post-overlay span {
+    color: white;
     font-size: 11px;
     font-weight: 600;
-    color: white;
 }
 
-.explore-post-video-icon,
-.explore-post-multiple-icon {
+.explore-post-video-icon {
     position: absolute;
+    width: 21px;
+    height: 21px;
     top: 8px;
     right: 8px;
-    width: 20px;
-    height: 20px;
     fill: white;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
 }
 
-/* =========================================================
-   SEARCH RESULTS
-   ========================================================= */
+/* TEXT POSTS */
+
+.text-post-placeholder {
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #edf6f0;
+}
+
+.text-post-placeholder p {
+    color: #24533c;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* SEARCH RESULTS */
 
 .search-results-section {
-    padding-top: 15px;
+    padding-bottom: 25px;
 }
 
 .section-heading {
-    padding: 12px 15px;
+    padding: 16px 15px 10px;
 }
 
 .section-heading h2 {
@@ -247,31 +238,24 @@ a {
 .people-results {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 0 12px 12px;
+    padding: 0 13px 10px;
 }
 
 .person-result {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 66px;
-    padding: 8px 5px;
-    border-radius: 10px;
-    transition: background 0.2s ease;
-}
-
-.person-result:active {
-    background: var(--surface);
+    min-height: 65px;
+    padding: 8px 3px;
 }
 
 .person-result-avatar {
-    width: 47px;
-    height: 47px;
+    width: 45px;
+    height: 45px;
     flex-shrink: 0;
     border-radius: 50%;
     object-fit: cover;
-    background: var(--surface-light);
+    background: #f0f0f0;
     border: 1px solid var(--border);
 }
 
@@ -283,42 +267,33 @@ a {
 .person-result-info h3 {
     font-size: 13px;
     font-weight: 700;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .person-result-info p {
     margin-top: 3px;
-    color: var(--muted);
     font-size: 12px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    color: var(--muted);
 }
 
 .person-result-action {
-    padding: 7px 13px;
     border: none;
-    border-radius: 8px;
     background: var(--green);
     color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
     font-size: 11px;
     font-weight: 700;
-    cursor: pointer;
 }
 
-/* =========================================================
-   LOADING
-   ========================================================= */
+/* LOADING */
 
 .loading-state {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 45px 15px;
     gap: 12px;
+    padding: 45px 15px;
     color: var(--muted);
     font-size: 12px;
 }
@@ -326,8 +301,8 @@ a {
 .loader {
     width: 25px;
     height: 25px;
-    border: 2px solid rgba(255, 255, 255, 0.12);
-    border-top-color: var(--green-light);
+    border: 2px solid #e9e9e9;
+    border-top-color: var(--green);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
@@ -338,9 +313,7 @@ a {
     }
 }
 
-/* =========================================================
-   EMPTY STATES
-   ========================================================= */
+/* EMPTY STATES */
 
 .empty-state {
     display: flex;
@@ -351,33 +324,29 @@ a {
 }
 
 .empty-icon {
+    width: 58px;
+    height: 58px;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 62px;
-    height: 62px;
-    margin-bottom: 16px;
+    border: 1.5px solid #222;
     border-radius: 50%;
-    background: var(--surface);
-    color: var(--green-light);
-    font-size: 30px;
+    margin-bottom: 15px;
+    font-size: 27px;
+    color: var(--green);
 }
 
 .empty-state h3 {
     font-size: 15px;
-    font-weight: 700;
 }
 
 .empty-state p {
     margin-top: 7px;
     color: var(--muted);
     font-size: 12px;
-    line-height: 1.6;
 }
 
-/* =========================================================
-   BOTTOM NAVIGATION
-   ========================================================= */
+/* BOTTOM NAVIGATION */
 
 .bottom-navigation {
     position: fixed;
@@ -385,14 +354,14 @@ a {
     right: 0;
     bottom: 0;
     z-index: 100;
-    height: calc(64px + env(safe-area-inset-bottom));
-    padding: 0 12px env(safe-area-inset-bottom);
+    height: calc(63px + env(safe-area-inset-bottom));
+    padding: 0 10px env(safe-area-inset-bottom);
     display: flex;
     align-items: center;
     justify-content: space-around;
-    background: rgba(7, 26, 20, 0.97);
-    backdrop-filter: blur(18px);
+    background: rgba(255, 255, 255, 0.98);
     border-top: 1px solid var(--border);
+    backdrop-filter: blur(15px);
 }
 
 .nav-item {
@@ -401,8 +370,7 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #a0b2a8;
-    position: relative;
+    color: #262626;
 }
 
 .nav-item svg {
@@ -413,19 +381,14 @@ a {
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .nav-item.active {
-    color: var(--green-light);
+    color: var(--green);
 }
 
 .nav-item.active svg {
-    stroke-width: 2.4;
-}
-
-.nav-item:active svg {
-    transform: scale(0.9);
+    stroke-width: 2.5;
 }
 
 .nav-avatar {
@@ -436,23 +399,13 @@ a {
     border: 2px solid var(--green);
 }
 
-.nav-item:has(.nav-avatar:not([hidden])) svg {
-    display: none;
+[hidden] {
+    display: none !important;
 }
 
-/* =========================================================
-   DESKTOP
-   ========================================================= */
+/* DESKTOP */
 
 @media (min-width: 700px) {
-
-    body {
-        padding-bottom: 0;
-    }
-
-    .search-page {
-        padding-bottom: 35px;
-    }
 
     .search-header {
         padding: 18px 20px;
@@ -460,67 +413,36 @@ a {
 
     .search-input-wrapper {
         max-width: 650px;
-        margin: 0 auto;
     }
 
     .explore-heading {
-        padding: 30px 20px 22px;
-    }
-
-    .explore-heading h1 {
-        font-size: 27px;
+        padding: 25px 20px;
     }
 
     .explore-grid {
         gap: 4px;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .bottom-navigation {
         left: 50%;
         right: auto;
-        bottom: 18px;
+        bottom: 15px;
         width: 420px;
-        height: 60px;
-        padding: 0 12px;
+        height: 58px;
+        padding: 0 10px;
         transform: translateX(-50%);
         border: 1px solid var(--border);
-        border-radius: 18px;
+        border-radius: 15px;
     }
 }
 
-/* =========================================================
-   SMALL SCREENS
-   ========================================================= */
-
 @media (max-width: 360px) {
 
-    .explore-heading h1 {
-        font-size: 21px;
-    }
-
-    .search-header {
-        padding: 12px;
-    }
-
-    .search-input-wrapper {
-        height: 43px;
+    .search-brand {
+        font-size: 19px;
     }
 
     .explore-grid {
         gap: 1px;
     }
-
-    .bottom-navigation {
-        padding-left: 5px;
-        padding-right: 5px;
-    }
-}
-
-/* =========================================================
-   HIDDEN ELEMENTS
-   ========================================================= */
-
-[hidden] {
-    display: none !important;
 }
