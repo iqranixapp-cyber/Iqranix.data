@@ -1,178 +1,199 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Private messages and calls on IQRANIX.">
-  <title>Messages | IQRANIX</title>
-  <link rel="stylesheet" href="messages.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Private messages on IQRANIX.">
+
+    <title>Messages | IQRANIX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="community-nav.css?v=1">
+    <link rel="stylesheet" href="messages.css?v=2">
 </head>
+
 <body>
+    <main class="messages-page">
 
-  <main class="app-shell">
+        <!-- INBOX -->
+        <section id="inboxView" class="inbox-view">
+            <header class="inbox-header">
+                <div class="inbox-brand">
+                    <h1>Messages</h1>
+                    <span class="brand-mark">IQRANIX</span>
+                </div>
 
-    <!-- INBOX -->
-    <section id="inboxView" class="view">
-      <header class="inbox-header">
-        <div>
-          <h1>Messages</h1>
-          <p class="header-subtitle">Your private conversations</p>
+                <button id="newMessageButton" class="icon-button new-message-button" aria-label="New message">
+                    <i class="fa-regular fa-pen-to-square"></i>
+                </button>
+            </header>
+
+            <div class="inbox-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="conversationSearch" type="search" placeholder="Search messages">
+            </div>
+
+            <div class="inbox-section-heading">
+                <h2>Messages</h2>
+                <span id="conversationCount">0</span>
+            </div>
+
+            <div id="conversationList" class="conversation-list">
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fa-regular fa-paper-plane"></i></div>
+                    <h3>Your messages</h3>
+                    <p>Your conversations will appear here.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAT -->
+        <section id="chatView" class="chat-view hidden">
+            <header class="chat-header">
+                <button id="backToInbox" class="chat-back icon-button" aria-label="Back">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+
+                <img id="chatAvatar" class="chat-header-avatar" src="" alt="">
+
+                <div class="chat-person">
+                    <strong id="chatName">User</strong>
+                    <span id="chatUsername">@username</span>
+                </div>
+
+                <div class="chat-header-actions">
+                    <button id="audioCallButton" class="icon-button" aria-label="Audio call">
+                        <i class="fa-solid fa-phone"></i>
+                    </button>
+                    <button id="videoCallButton" class="icon-button" aria-label="Video call">
+                        <i class="fa-solid fa-video"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div id="messageList" class="message-list">
+                <div class="chat-start-note">
+                    <i class="fa-regular fa-comments"></i>
+                    <p>This is the beginning of your conversation.</p>
+                </div>
+            </div>
+
+            <div id="recordingNotice" class="recording-notice hidden">
+                <span class="recording-dot"></span>
+                <span id="recordingTimer">Recording voice message…</span>
+                <button id="cancelRecordingButton">Cancel</button>
+            </div>
+
+            <form id="messageForm" class="message-composer">
+                <input id="imageInput" type="file" accept="image/*" hidden>
+
+                <button type="button" id="attachImageButton" class="composer-icon" aria-label="Attach image">
+                    <i class="fa-regular fa-image"></i>
+                </button>
+
+                <input
+                    id="messageInput"
+                    type="text"
+                    maxlength="2000"
+                    autocomplete="off"
+                    placeholder="Message..."
+                >
+
+                <button type="button" id="voiceNoteButton" class="composer-icon" aria-label="Record voice note">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+
+                <button type="submit" id="sendMessageButton" class="send-button" aria-label="Send message">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- NEW MESSAGE -->
+        <section id="newMessageView" class="new-message-view hidden">
+            <header class="new-message-header">
+                <button id="closeNewMessage" class="icon-button" aria-label="Close">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <h2>New message</h2>
+            </header>
+
+            <div class="people-search">
+                <span>To:</span>
+                <input id="peopleSearchInput" type="search" placeholder="Search people">
+            </div>
+
+            <div id="peopleResults" class="people-results">
+                <p class="subtle-message">Search for someone to start a conversation.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- INCOMING CALL -->
+    <section id="incomingCallScreen" class="call-screen hidden">
+        <div class="call-card">
+            <img id="incomingCallerAvatar" class="call-avatar" src="" alt="">
+            <p class="call-eyebrow">INCOMING CALL</p>
+            <h2 id="incomingCallerName">Someone</h2>
+            <p id="incomingCallType">Audio call</p>
+
+            <div class="call-actions">
+                <button id="declineCallButton" class="call-action decline-call">
+                    <i class="fa-solid fa-phone-slash"></i>
+                    <span>Decline</span>
+                </button>
+
+                <button id="acceptCallButton" class="call-action accept-call">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>Accept</span>
+                </button>
+            </div>
         </div>
-        <button id="newMessageButton" class="icon-button new-message-button"
-                type="button" aria-label="New message">＋</button>
-      </header>
-
-      <div class="search-wrap">
-        <span class="search-symbol">⌕</span>
-        <input id="conversationSearch" type="search"
-               placeholder="Search conversations..." autocomplete="off">
-      </div>
-
-      <section id="newMessagePanel" class="new-message-panel hidden">
-        <h2>New message</h2>
-        <input id="peopleSearch" type="search"
-               placeholder="Search people by name or username"
-               autocomplete="off">
-        <div id="peopleResults" class="people-results"></div>
-      </section>
-
-      <div class="inbox-section-heading">
-        <h2>Conversations</h2>
-        <span id="conversationCount">0</span>
-      </div>
-
-      <div id="conversationList" class="conversation-list">
-        <div class="empty-state">Loading conversations...</div>
-      </div>
     </section>
 
-    <!-- CHAT -->
-    <section id="chatView" class="view hidden">
-      <header class="chat-header">
-        <button id="backToInbox" class="icon-button back-button"
-                type="button" aria-label="Back">‹</button>
+    <!-- ACTIVE CALL -->
+    <section id="activeCallScreen" class="active-call-screen hidden">
+        <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+        <video id="localVideo" class="local-video" autoplay muted playsinline></video>
+        <audio id="remoteAudio" autoplay></audio>
 
-        <img id="chatAvatar" class="chat-header-avatar" src="" alt="">
-
-        <div class="chat-header-details">
-          <strong id="chatName">IQRANIX User</strong>
-          <span id="chatUsername">IQRANIX member</span>
+        <div class="active-call-top">
+            <img id="activeCallAvatar" src="" alt="">
+            <div>
+                <strong id="activeCallName">Calling…</strong>
+                <span id="activeCallStatus">Connecting</span>
+            </div>
         </div>
 
-        <div class="chat-call-actions">
-          <button id="audioCallButton" class="chat-action-button"
-                  type="button" aria-label="Audio call" title="Audio call">☎</button>
-          <button id="videoCallButton" class="chat-action-button"
-                  type="button" aria-label="Video call" title="Video call">▣</button>
+        <div class="active-call-controls">
+            <button id="muteCallButton" class="call-control">
+                <i class="fa-solid fa-microphone"></i>
+                <span>Mute</span>
+            </button>
+
+            <button id="speakerCallButton" class="call-control">
+                <i class="fa-solid fa-volume-high"></i>
+                <span>Audio</span>
+            </button>
+
+            <button id="endCallButton" class="call-control end-call-control">
+                <i class="fa-solid fa-phone-slash"></i>
+                <span>End</span>
+            </button>
         </div>
-      </header>
-
-      <div id="messageList" class="message-list">
-        <div class="empty-chat">Open a conversation to start chatting.</div>
-      </div>
-
-      <div id="recordingStatus" class="recording-status hidden">
-        <span class="recording-dot"></span>
-        <span id="recordingTimer">Recording: 00:00</span>
-        <button id="cancelRecordingButton" type="button">Cancel</button>
-        <button id="sendVoiceNoteButton" type="button">Send</button>
-      </div>
-
-      <form id="messageForm" class="message-composer">
-        <button id="attachImageButton" class="composer-icon" type="button"
-                aria-label="Attach image" title="Attach image">＋</button>
-
-        <button id="voiceRecordButton" class="composer-icon" type="button"
-                aria-label="Record voice note" title="Record voice note">🎙</button>
-
-        <input id="messageInput" type="text"
-               placeholder="Write a message..." autocomplete="off"
-               maxlength="2000">
-
-        <button id="sendMessageButton" class="send-button"
-                type="submit" aria-label="Send message">➤</button>
-      </form>
-
-      <input id="imageInput" type="file" accept="image/*" hidden>
     </section>
 
-  </main>
+    <div id="messagesToast" class="messages-toast"></div>
 
-  <!-- INCOMING CALL -->
-  <section id="incomingCallScreen" class="call-overlay hidden">
-    <div class="call-card">
-      <p class="call-eyebrow">INCOMING IQRANIX CALL</p>
-      <img id="incomingCallerAvatar" class="call-avatar" src="" alt="">
-      <h2 id="incomingCallerName">IQRANIX User</h2>
-      <p id="incomingCallType" class="call-description">Audio call</p>
+    <!-- The shared Community navigation mounts here -->
+    <div id="communityNavMount"></div>
 
-      <div class="incoming-call-actions">
-        <button id="declineCallButton" class="call-control decline-control"
-                type="button">Decline</button>
-        <button id="acceptCallButton" class="call-control accept-control"
-                type="button">Answer</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACTIVE CALL -->
-  <section id="activeCallScreen" class="call-overlay hidden">
-    <div class="active-call-panel">
-      <div class="active-call-top">
-        <p class="call-eyebrow">IQRANIX CALL</p>
-        <h2 id="activeCallerName">IQRANIX User</h2>
-        <p id="callStatus" class="call-description">Connecting...</p>
-      </div>
-
-      <div id="audioCallInfo" class="audio-call-info">
-        <img id="activeCallerAvatar" class="active-call-avatar" src="" alt="">
-        <p>Audio call</p>
-      </div>
-
-      <div id="remoteVideoWrap" class="remote-video-wrap hidden">
-        <video id="remoteVideo" autoplay playsinline></video>
-        <video id="localVideo" class="local-video hidden"
-               autoplay muted playsinline></video>
-      </div>
-
-      <div class="active-call-controls">
-        <button id="muteCallButton" class="call-control neutral-control"
-                type="button">Mute</button>
-        <button id="speakerCallButton" class="call-control neutral-control"
-                type="button">Speaker</button>
-        <button id="switchCameraButton" class="call-control neutral-control hidden"
-                type="button">Flip camera</button>
-        <button id="endCallButton" class="call-control decline-control"
-                type="button">End call</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- SHARED COMMUNITY NAVIGATION -->
-  <nav class="bottom-nav" aria-label="Community navigation">
-    <a href="community.html" aria-label="Home">
-      <span class="nav-icon">⌂</span>
-      <small>Home</small>
-    </a>
-    <a href="discover.html" aria-label="Search">
-      <span class="nav-icon">⌕</span>
-      <small>Search</small>
-    </a>
-    <a href="reels.html" aria-label="Reels">
-      <span class="nav-icon">▷</span>
-      <small>Reels</small>
-    </a>
-    <a href="messages.html" class="active" aria-label="Messages">
-      <span class="nav-icon">✉</span>
-      <small>Messages</small>
-    </a>
-    <a href="profile.html" aria-label="Profile">
-      <span class="nav-icon">◉</span>
-      <small>Profile</small>
-    </a>
-  </nav>
-
-  <script type="module" src="messages.js"></script>
+    <script type="module" src="messages.js?v=2"></script>
+    <script type="module" src="community-nav.js?v=1"></script>
 </body>
 </html>
