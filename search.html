@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -14,9 +13,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
 
-    <link rel="stylesheet" href="search.css?v=4">
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <link rel="stylesheet" href="search.css?v=5">
+    <link rel="stylesheet" href="community-nav.css?v=1">
 </head>
 
 <body>
@@ -32,12 +40,11 @@
                 id="backToExplore"
                 class="back-button"
                 type="button"
-                aria-label="Back to Explore">
-
+                aria-label="Back to Explore"
+            >
                 <svg viewBox="0 0 24 24">
                     <path d="m15 18-6-6 6-6"/>
                 </svg>
-
             </button>
 
             <h1 id="pageTitle">Explore</h1>
@@ -63,7 +70,8 @@
             <button
                 id="clearSearch"
                 type="button"
-                aria-label="Clear search">
+                aria-label="Clear search"
+            >
                 ×
             </button>
 
@@ -171,92 +179,15 @@
 </main>
 
 
-<!-- BOTTOM NAVIGATION -->
-<nav class="bottom-navigation" aria-label="Community navigation">
-
-    <!-- HOME -->
-    <a href="community.html" class="nav-item" aria-label="Home">
-
-        <svg viewBox="0 0 24 24">
-            <path
-                d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
-                fill="currentColor"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-            />
-        </svg>
-
-    </a>
+<!-- SHARED NAVIGATION MOUNT -->
+<div id="communityNavMount"></div>
 
 
-    <!-- SEARCH -->
-    <a
-        href="search.html"
-        class="nav-item active"
-        aria-label="Search"
-        aria-current="page">
-
-        <svg viewBox="0 0 24 24">
-            <circle cx="10.8" cy="10.8" r="7.2"/>
-            <path d="m16.2 16.2 5 5"/>
-        </svg>
-
-    </a>
-
-
-    <!-- REELS -->
-    <a href="reels.html" class="nav-item" aria-label="Reels">
-
-        <svg viewBox="0 0 24 24">
-            <rect x="3" y="5" width="18" height="16" rx="3"/>
-            <path d="M3 10h18M7 5l4 5M14 5l4 5"/>
-        </svg>
-
-    </a>
-
-
-    <!-- MESSAGES -->
-    <a href="messages.html" class="nav-item" aria-label="Messages">
-
-        <svg viewBox="0 0 24 24">
-            <path d="M22 2 9 15"/>
-            <path d="m22 2-7 20-4-9-9-4z"/>
-        </svg>
-
-    </a>
-
-
-    <!-- USER PROFILE PHOTO -->
-    <a href="account.html" class="nav-item profile-nav-item" aria-label="My profile">
-
-        <span class="nav-profile-ring">
-
-            <img
-                id="navProfileImage"
-                src=""
-                alt="My profile"
-                hidden
-            >
-
-            <svg
-                id="navProfileFallback"
-                viewBox="0 0 24 24"
-                aria-hidden="true">
-
-                <circle cx="12" cy="8" r="4"/>
-                <path d="M4 21a8 8 0 0 1 16 0"/>
-
-            </svg>
-
-        </span>
-
-    </a>
-
-</nav>
-
-
+<!-- PAGE SCRIPT -->
 <script type="module" src="search.js?v=4"></script>
+
+<!-- SHARED NAVIGATION SCRIPT -->
+<script type="module" src="community-nav.js?v=1"></script>
 
 </body>
 </html>
