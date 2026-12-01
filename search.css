@@ -1,7 +1,7 @@
 
 /* =====================================================
    IQRANIX SEARCH
-   Clean white Instagram-inspired design
+   White Instagram-inspired community design
    ===================================================== */
 
 :root {
@@ -19,12 +19,17 @@
     box-sizing: border-box;
 }
 
+html {
+    min-height: 100%;
+    background: #ffffff;
+}
+
 body {
     font-family: "DM Sans", sans-serif;
-    background: var(--white);
+    background: #ffffff;
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: calc(65px + env(safe-area-inset-bottom));
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
 }
 
 button,
@@ -46,10 +51,7 @@ a {
     display: none !important;
 }
 
-
-/* =====================================================
-   MAIN PAGE
-   ===================================================== */
+/* MAIN PAGE */
 
 .search-page {
     width: 100%;
@@ -58,17 +60,14 @@ a {
     margin: 0 auto;
 }
 
-
-/* =====================================================
-   HEADER
-   ===================================================== */
+/* HEADER */
 
 .search-header {
     position: sticky;
     top: 0;
     z-index: 50;
     background: #ffffff;
-    padding: 17px 15px 14px;
+    padding: 16px 15px 14px;
     border-bottom: 1px solid var(--border);
 }
 
@@ -76,8 +75,8 @@ a {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 14px;
     min-height: 32px;
+    margin-bottom: 14px;
 }
 
 .search-title-row h1 {
@@ -90,11 +89,12 @@ a {
     display: none;
     width: 30px;
     height: 30px;
-    border: none;
+    border: 0;
     background: transparent;
     color: var(--text);
     align-items: center;
     justify-content: center;
+    cursor: pointer;
 }
 
 .back-button svg {
@@ -107,13 +107,6 @@ a {
     stroke-linejoin: round;
 }
 
-/* Search mode keeps the back arrow visible */
-
-.search-header.searching .search-title-row {
-    display: flex;
-    margin-bottom: 10px;
-}
-
 .search-header.searching .back-button {
     display: flex;
 }
@@ -122,10 +115,11 @@ a {
     display: none;
 }
 
+.search-header.searching .search-title-row {
+    margin-bottom: 10px;
+}
 
-/* =====================================================
-   SEARCH INPUT
-   ===================================================== */
+/* SEARCH INPUT */
 
 .search-input-wrapper {
     width: 100%;
@@ -158,8 +152,8 @@ a {
     flex: 1;
     min-width: 0;
     height: 100%;
-    border: none;
-    outline: none;
+    border: 0;
+    outline: 0;
     background: transparent;
     color: var(--text);
     font-size: 14px;
@@ -175,7 +169,7 @@ a {
 
 #clearSearch {
     display: none;
-    border: none;
+    border: 0;
     background: transparent;
     color: #777777;
     font-size: 25px;
@@ -187,10 +181,7 @@ a {
     display: block;
 }
 
-
-/* =====================================================
-   EXPLORE
-   ===================================================== */
+/* EXPLORE HEADING */
 
 .explore-heading {
     padding: 22px 15px 18px;
@@ -208,10 +199,7 @@ a {
     line-height: 1.5;
 }
 
-
-/* =====================================================
-   POST GRID
-   ===================================================== */
+/* POST GRID */
 
 .explore-grid {
     display: grid;
@@ -248,7 +236,7 @@ a {
 }
 
 .explore-post-overlay span {
-    color: white;
+    color: #ffffff;
     font-size: 11px;
     font-weight: 600;
 }
@@ -259,15 +247,15 @@ a {
     right: 8px;
     width: 21px;
     height: 21px;
-    fill: white;
+    fill: #ffffff;
 }
 
 .text-post-placeholder {
+    width: 100%;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    height: 100%;
     padding: 12px;
     text-align: center;
     background: #edf6f0;
@@ -281,10 +269,7 @@ a {
     overflow-wrap: anywhere;
 }
 
-
-/* =====================================================
-   SECTION HEADINGS
-   ===================================================== */
+/* SECTION HEADINGS */
 
 .section-heading {
     display: flex;
@@ -299,7 +284,7 @@ a {
 }
 
 #clearRecentSearches {
-    border: none;
+    border: 0;
     background: transparent;
     color: var(--green);
     font-size: 12px;
@@ -312,10 +297,7 @@ a {
     border-top: 1px solid var(--border);
 }
 
-
-/* =====================================================
-   RECENT SEARCHES
-   ===================================================== */
+/* RECENT SEARCHES */
 
 .recent-searches {
     display: flex;
@@ -333,6 +315,7 @@ a {
 .recent-search-icon {
     width: 35px;
     height: 35px;
+    flex-shrink: 0;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -352,6 +335,7 @@ a {
 
 .recent-search-text {
     flex: 1;
+    min-width: 0;
     font-size: 13px;
     color: #333333;
     overflow: hidden;
@@ -361,7 +345,7 @@ a {
 }
 
 .remove-recent {
-    border: none;
+    border: 0;
     background: transparent;
     color: #999999;
     font-size: 21px;
@@ -375,10 +359,7 @@ a {
     font-size: 12px;
 }
 
-
-/* =====================================================
-   PEOPLE RESULTS
-   ===================================================== */
+/* PEOPLE RESULTS */
 
 .people-results {
     display: flex;
@@ -426,10 +407,7 @@ a {
     white-space: nowrap;
 }
 
-
-/* =====================================================
-   LOADING
-   ===================================================== */
+/* LOADING */
 
 .loading-state {
     display: flex;
@@ -463,10 +441,7 @@ a {
     }
 }
 
-
-/* =====================================================
-   EMPTY STATES
-   ===================================================== */
+/* EMPTY STATES */
 
 .empty-state {
     display: flex;
@@ -500,46 +475,57 @@ a {
     line-height: 1.5;
 }
 
-
 /* =====================================================
-   BOTTOM NAVIGATION
-   EXACTLY FIVE ITEMS
-   ORDER: HOME, SEARCH, REELS, MESSAGES, ACCOUNT
+   FIXED COMMUNITY NAVIGATION
+   ALWAYS FIVE EQUAL ITEMS
    ===================================================== */
 
 .bottom-navigation {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1000;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 9999 !important;
 
-    height: calc(63px + env(safe-area-inset-bottom));
-    padding: 0 5px env(safe-area-inset-bottom);
+    width: 100% !important;
+    height: calc(62px + env(safe-area-inset-bottom)) !important;
 
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    justify-items: center !important;
 
-    background: #ffffff;
-    border-top: 1px solid #eeeeee;
+    padding: 0 4px env(safe-area-inset-bottom) !important;
+    margin: 0 !important;
+
+    background: #ffffff !important;
+    border-top: 1px solid #eeeeee !important;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.035);
 }
 
-.nav-item {
-    width: 20%;
-    height: 100%;
+.bottom-navigation .nav-item {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
 
     color: #171717;
-    text-decoration: none;
+    background: transparent !important;
+    text-decoration: none !important;
 }
 
-.nav-item svg {
-    width: 27px;
-    height: 27px;
+.bottom-navigation .nav-item svg {
+    display: block !important;
+    width: 26px !important;
+    height: 26px !important;
+    max-width: 26px !important;
+    max-height: 26px !important;
 
     fill: none;
     stroke: currentColor;
@@ -548,33 +534,17 @@ a {
     stroke-linejoin: round;
 }
 
-.nav-item.active {
-    color: var(--green);
+.bottom-navigation .nav-item.active {
+    color: var(--green) !important;
 }
 
-.nav-item.active svg {
+.bottom-navigation .nav-item.active svg {
     stroke-width: 2.5;
 }
 
-.nav-avatar {
-    width: 29px;
-    height: 29px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid var(--green);
-}
-
-.bottom-navigation [hidden] {
-    display: none !important;
-}
-
-
-/* =====================================================
-   DESKTOP
-   ===================================================== */
+/* DESKTOP */
 
 @media (min-width: 700px) {
-
     .search-header {
         padding: 18px 20px 15px;
     }
@@ -588,14 +558,14 @@ a {
     }
 
     .bottom-navigation {
-        left: 50%;
-        right: auto;
-        bottom: 15px;
-        width: 420px;
-        height: 58px;
-        padding: 0 10px;
+        left: 50% !important;
+        right: auto !important;
+        bottom: 15px !important;
+        width: 420px !important;
+        height: 58px !important;
+        padding: 0 10px !important;
         transform: translateX(-50%);
-        border: 1px solid var(--border);
+        border: 1px solid var(--border) !important;
         border-radius: 15px;
     }
 }
