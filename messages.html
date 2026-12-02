@@ -13,233 +13,95 @@
 
     <meta
         name="description"
-        content="Private messages and calls on the IQRANIX community."
+        content="Send messages, share photos and voice notes, and make calls with the IQRANIX community."
     >
 
     <title>Messages | IQRANIX</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
-
+    <!-- Font Awesome -->
     <link
         rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     >
 
+    <!-- Messages CSS -->
+    <link rel="stylesheet" href="messages.css?v=4">
+
+    <!-- Shared Community Navigation -->
     <link rel="stylesheet" href="community-nav.css?v=1">
-    <link rel="stylesheet" href="messages.css?v=3">
+
 </head>
 
 <body>
 
-    <main class="messages-page">
+    <!-- =====================================================
+         INBOX SCREEN
+    ====================================================== -->
 
-        <!-- =========================================
-             INBOX
-        ========================================== -->
+    <main id="inboxView">
 
-        <section id="inboxView">
+        <header class="messages-header">
 
-            <header class="messages-header">
-                <h1>Messages</h1>
+            <h1>Messages</h1>
+
+            <div class="messages-header-actions">
 
                 <button
-                    id="blockedUsersButton"
                     type="button"
+                    id="blockedUsersButton"
                     aria-label="Blocked users"
                     title="Blocked users"
                 >
-                    <i class="fa-solid fa-user-shield"></i>
+                    <i class="fa-solid fa-shield-halved"></i>
                 </button>
 
                 <button
-                    id="newMessageButton"
                     type="button"
+                    id="newMessageButton"
                     aria-label="New message"
                     title="New message"
                 >
-                    <i class="fa-solid fa-pen-to-square"></i>
+                    <i class="fa-regular fa-pen-to-square"></i>
                 </button>
-            </header>
 
-            <div class="conversation-search-wrap">
+            </div>
+
+        </header>
+
+
+        <div class="messages-search-wrap">
+
+            <label class="messages-search">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
                 <input
-                    id="conversationSearch"
                     type="search"
+                    id="conversationSearch"
                     placeholder="Search messages"
                     autocomplete="off"
                 >
-            </div>
 
-            <div class="conversation-count-row">
-                <span>Messages</span>
-                <span id="conversationCount">0</span>
-            </div>
+            </label>
 
-            <div id="conversationList"></div>
-
-        </section>
+        </div>
 
 
-        <!-- =========================================
-             CHAT
-        ========================================== -->
+        <section
+            id="conversationList"
+            aria-label="Your conversations"
+        >
 
-        <section id="chatView" class="hidden">
+            <div class="empty-state">
 
-            <header class="chat-header">
-
-                <button
-                    id="backToInbox"
-                    type="button"
-                    aria-label="Back to messages"
-                >
-                    <i class="fa-solid fa-arrow-left"></i>
-                </button>
-
-                <img
-                    id="chatAvatar"
-                    src="https://ui-avatars.com/api/?name=User"
-                    alt="Profile"
-                >
-
-                <div class="chat-user-details">
-                    <strong id="chatName">User</strong>
-                    <span id="chatUsername">@username</span>
+                <div class="empty-icon">
+                    <i class="fa-regular fa-paper-plane"></i>
                 </div>
 
-                <div class="chat-header-actions">
+                <h3>Your messages</h3>
 
-                    <button
-                        id="audioCallButton"
-                        type="button"
-                        aria-label="Audio call"
-                        title="Audio call"
-                    >
-                        <i class="fa-solid fa-phone"></i>
-                    </button>
+                <p>Your conversations will appear here.</p>
 
-                    <button
-                        id="videoCallButton"
-                        type="button"
-                        aria-label="Video call"
-                        title="Video call"
-                    >
-                        <i class="fa-solid fa-video"></i>
-                    </button>
-
-                </div>
-
-            </header>
-
-
-            <!-- Message history -->
-
-            <div id="messageList"></div>
-
-
-            <!-- Voice recording notice -->
-
-            <div id="recordingNotice" class="hidden">
-                <span id="recordingTimer">
-                    Recording voice message…
-                </span>
-
-                <button id="cancelRecordingButton" type="button">
-                    Cancel
-                </button>
-            </div>
-
-
-            <!-- Message composer -->
-
-            <form id="messageForm">
-
-                <input
-                    id="imageInput"
-                    type="file"
-                    accept="image/*"
-                    hidden
-                >
-
-                <button
-                    id="attachImageButton"
-                    type="button"
-                    aria-label="Attach image"
-                    title="Attach image"
-                >
-                    <i class="fa-regular fa-image"></i>
-                </button>
-
-                <input
-                    id="messageInput"
-                    type="text"
-                    placeholder="Message..."
-                    autocomplete="off"
-                    maxlength="2000"
-                >
-
-                <button
-                    id="voiceNoteButton"
-                    type="button"
-                    aria-label="Record voice message"
-                    title="Voice message"
-                >
-                    <i class="fa-solid fa-microphone"></i>
-                </button>
-
-                <button
-                    id="sendMessageButton"
-                    type="submit"
-                    aria-label="Send message"
-                    title="Send"
-                >
-                    <i class="fa-solid fa-paper-plane"></i>
-                </button>
-
-            </form>
-
-        </section>
-
-
-        <!-- =========================================
-             NEW MESSAGE
-        ========================================== -->
-
-        <section id="newMessageView" class="hidden">
-
-            <header class="new-message-header">
-
-                <button
-                    id="closeNewMessage"
-                    type="button"
-                    aria-label="Close"
-                >
-                    <i class="fa-solid fa-arrow-left"></i>
-                </button>
-
-                <h2>New message</h2>
-
-            </header>
-
-            <div class="conversation-search-wrap">
-                <input
-                    id="peopleSearchInput"
-                    type="search"
-                    placeholder="Search people by name or username"
-                    autocomplete="off"
-                >
-            </div>
-
-            <div id="peopleResults">
-                <p class="subtle-message">
-                    Search for someone to start a conversation.
-                </p>
             </div>
 
         </section>
@@ -247,18 +109,221 @@
     </main>
 
 
-    <!-- =============================================
-         BLOCKED USERS SCREEN
-    ============================================== -->
+    <!-- =====================================================
+         CHAT SCREEN
+    ====================================================== -->
 
-    <section id="blockedUsersScreen" class="hidden">
+    <main id="chatView" class="hidden">
+
+        <header class="chat-header">
+
+            <button
+                type="button"
+                class="chat-back-button"
+                id="chatBackButton"
+                aria-label="Back to messages"
+                onclick="
+                    document.getElementById('chatView').classList.add('hidden');
+                    document.getElementById('inboxView').classList.remove('hidden');
+                    document.getElementById('communityNavMount').classList.remove('hidden');
+                    document.body.classList.remove('chat-keyboard-open');
+                "
+            >
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+
+            <img
+                src="https://ui-avatars.com/api/?name=User&background=eaf3ed&color=27865b"
+                id="chatAvatar"
+                class="chat-header-avatar"
+                alt="Profile picture"
+            >
+
+
+            <div class="chat-header-details">
+
+                <h2 id="chatName">User</h2>
+
+                <span id="chatUsername">@username</span>
+
+            </div>
+
+
+            <div class="chat-header-actions">
+
+                <button
+                    type="button"
+                    id="audioCallButton"
+                    aria-label="Audio call"
+                    title="Audio call"
+                >
+                    <i class="fa-solid fa-phone"></i>
+                </button>
+
+
+                <button
+                    type="button"
+                    id="videoCallButton"
+                    aria-label="Video call"
+                    title="Video call"
+                >
+                    <i class="fa-solid fa-video"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- Message history -->
+
+        <section
+            id="messageList"
+            aria-label="Messages"
+        >
+
+            <div class="chat-start-note">
+
+                <i class="fa-regular fa-comments"></i>
+
+                <p>This is the beginning of your conversation.</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Recording notice -->
+
+        <div id="recordingNotice" class="hidden">
+
+            <span id="recordingTimer">
+                Recording voice message…
+            </span>
+
+            <button
+                type="button"
+                id="cancelRecordingButton"
+            >
+                Cancel
+            </button>
+
+        </div>
+
+
+        <!-- Message composer -->
+
+        <form id="messageForm">
+
+            <input
+                type="file"
+                id="imageInput"
+                accept="image/*"
+                hidden
+            >
+
+
+            <button
+                type="button"
+                id="attachImageButton"
+                aria-label="Attach image"
+                title="Attach image"
+            >
+                <i class="fa-regular fa-image"></i>
+            </button>
+
+
+            <button
+                type="button"
+                id="voiceNoteButton"
+                aria-label="Record voice message"
+                title="Voice message"
+            >
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+
+
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Message..."
+                autocomplete="off"
+                maxlength="5000"
+            >
+
+
+            <button
+                type="submit"
+                aria-label="Send message"
+                title="Send"
+            >
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+
+        </form>
+
+    </main>
+
+
+    <!-- =====================================================
+         NEW MESSAGE SCREEN
+    ====================================================== -->
+
+    <main id="newMessageView" class="hidden">
+
+        <header class="new-message-header">
+
+            <button
+                type="button"
+                id="closeNewMessage"
+                aria-label="Back"
+            >
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+            <h2>New message</h2>
+
+        </header>
+
+
+        <label class="people-search">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="search"
+                id="peopleSearchInput"
+                placeholder="Search people..."
+                autocomplete="off"
+            >
+
+        </label>
+
+
+        <section id="peopleResults">
+
+            <p class="subtle-message">
+                Search for someone to start a conversation.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================================
+         BLOCKED USERS SCREEN
+    ====================================================== -->
+
+    <main id="blockedUsersScreen" class="hidden">
 
         <header class="blocked-users-header">
 
             <button
-                id="closeBlockedUsers"
                 type="button"
-                aria-label="Close blocked users"
+                id="closeBlockedUsers"
+                aria-label="Back"
             >
                 <i class="fa-solid fa-arrow-left"></i>
             </button>
@@ -267,35 +332,45 @@
 
         </header>
 
-        <div id="blockedUsersList"></div>
 
-    </section>
+        <section id="blockedUsersList">
+
+            <p class="subtle-message">
+                Your blocked users will appear here.
+            </p>
+
+        </section>
+
+    </main>
 
 
-    <!-- =============================================
+    <!-- =====================================================
          CALL PREPARATION SCREEN
-    ============================================== -->
+    ====================================================== -->
 
     <section
         id="callPreparingScreen"
-        class="call-preparing-screen hidden"
+        class="hidden"
+        aria-label="Preparing call"
     >
 
         <img
             id="preparingCallAvatar"
             src="https://ui-avatars.com/api/?name=User"
-            alt="Profile"
+            alt="Profile picture"
         >
 
-        <h2 id="preparingCallName">Preparing call</h2>
+        <h2 id="preparingCallName">
+            Preparing call
+        </h2>
 
         <p id="preparingCallStatus">
-            Preparing your connection…
+            Preparing your call…
         </p>
 
         <button
-            id="cancelPreparingCallButton"
             type="button"
+            id="cancelPreparingCallButton"
         >
             Cancel
         </button>
@@ -303,35 +378,56 @@
     </section>
 
 
-    <!-- =============================================
+    <!-- =====================================================
          INCOMING CALL SCREEN
-    ============================================== -->
+    ====================================================== -->
 
     <section
         id="incomingCallScreen"
-        class="call-screen hidden"
+        class="hidden"
+        aria-label="Incoming call"
     >
 
         <img
             id="incomingCallerAvatar"
             src="https://ui-avatars.com/api/?name=User"
-            alt="Caller"
+            alt="Caller profile picture"
         >
 
-        <h2 id="incomingCallerName">Incoming call</h2>
+        <h2 id="incomingCallerName">
+            Incoming call
+        </h2>
 
-        <p id="incomingCallType">Incoming audio call</p>
+        <p id="incomingCallType">
+            Incoming audio call
+        </p>
 
-        <div class="call-actions">
 
-            <button id="declineCallButton" type="button">
+        <div class="incoming-call-actions">
+
+            <button
+                type="button"
+                id="declineCallButton"
+                aria-label="Decline call"
+            >
+
                 <i class="fa-solid fa-phone-slash"></i>
+
                 <span>Decline</span>
+
             </button>
 
-            <button id="acceptCallButton" type="button">
+
+            <button
+                type="button"
+                id="acceptCallButton"
+                aria-label="Accept call"
+            >
+
                 <i class="fa-solid fa-phone"></i>
+
                 <span>Accept</span>
+
             </button>
 
         </div>
@@ -339,64 +435,105 @@
     </section>
 
 
-    <!-- =============================================
+    <!-- =====================================================
          ACTIVE CALL SCREEN
-    ============================================== -->
+    ====================================================== -->
 
     <section
         id="activeCallScreen"
-        class="active-call-screen hidden"
+        class="hidden"
+        aria-label="Active call"
     >
+
+        <!-- Remote video -->
 
         <video
             id="remoteVideo"
+            class="hidden"
             autoplay
             playsinline
         ></video>
 
+
+        <!-- Local video -->
+
         <video
             id="localVideo"
+            class="hidden"
             autoplay
             muted
             playsinline
         ></video>
 
+
+        <!-- Remote audio -->
+
         <audio
             id="remoteAudio"
             autoplay
+            playsinline
         ></audio>
 
 
-        <div class="active-call-info">
+        <!-- Audio call profile -->
 
-            <img
-                id="activeCallAvatar"
-                src="https://ui-avatars.com/api/?name=User"
-                alt="Caller"
+        <img
+            id="activeCallAvatar"
+            src="https://ui-avatars.com/api/?name=User"
+            alt="Profile picture"
+        >
+
+
+        <h2 id="activeCallName">
+            User
+        </h2>
+
+
+        <p id="activeCallStatus">
+            Connecting…
+        </p>
+
+
+        <!-- Call controls -->
+
+        <div class="active-call-controls">
+
+            <button
+                type="button"
+                id="muteCallButton"
+                aria-label="Mute microphone"
             >
 
-            <strong id="activeCallName">Calling</strong>
-
-            <span id="activeCallStatus">Connecting…</span>
-
-        </div>
-
-
-        <div class="call-controls">
-
-            <button id="muteCallButton" type="button">
                 <i class="fa-solid fa-microphone"></i>
+
                 <span>Mute</span>
+
             </button>
 
-            <button id="speakerCallButton" type="button">
+
+            <button
+                type="button"
+                id="speakerCallButton"
+                aria-label="Toggle remote audio"
+            >
+
                 <i class="fa-solid fa-volume-high"></i>
+
                 <span>Audio</span>
+
             </button>
 
-            <button id="endCallButton" type="button">
+
+            <button
+                type="button"
+                id="endCallButton"
+                aria-label="End call"
+            >
+
                 <i class="fa-solid fa-phone-slash"></i>
+
                 <span>End</span>
+
             </button>
 
         </div>
@@ -404,9 +541,9 @@
     </section>
 
 
-    <!-- =============================================
-         TOAST
-    ============================================== -->
+    <!-- =====================================================
+         TOAST NOTIFICATIONS
+    ====================================================== -->
 
     <div
         id="messagesToast"
@@ -415,18 +552,19 @@
     ></div>
 
 
-    <!-- =============================================
+    <!-- =====================================================
          SHARED COMMUNITY NAVIGATION
-    ============================================== -->
+    ====================================================== -->
 
     <div id="communityNavMount"></div>
 
 
-    <!-- =============================================
-         SCRIPTS
-    ============================================== -->
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
 
-    <script type="module" src="messages.js?v=3"></script>
+    <script type="module" src="messages.js?v=4"></script>
+
     <script type="module" src="community-nav.js?v=1"></script>
 
 </body>
