@@ -1,21 +1,20 @@
 
 /* ============================================================
-   IQRANIX — NEW HOMEPAGE JAVASCRIPT
+   IQRANIX — HOMEPAGE JAVASCRIPT
    File: home.js
 
    Features:
-   1. Firebase welcome name
-   2. Mobile side navigation
-   3. Gregorian date
-   4. Hijri date
-   5. Next prayer detection
-   6. Live prayer countdown
-   7. Dhikr counter display
-   8. Daily goal progress
-   9. Worship streak
-   10. Homepage refresh events
+   • Side navigation menu
+   • Firebase user greeting
+   • Gregorian date
+   • Hijri date
+   • Next prayer countdown
+   • Dhikr counter display
+   • Daily goal progress
+   • Worship streak
+   • Prayer schedule update listeners
 
-   Firebase configuration remains unchanged.
+   Firebase authentication is READ ONLY here.
 ============================================================ */
 
 import { auth, db } from "./firebase-config.js";
@@ -30,1027 +29,794 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
-document.addEventListener("DOMContentLoaded", () => {
+/* ============================================================
+   1. ELEMENTS
+============================================================ */
 
-    "use strict";
+const elements = {
+    welcomeName: document.getElementById("welcome-name"),
+
+    currentDate: document.getElementById("current-date"),
+    hijriDate: document.getElementById("hijri-date"),
+
+    nextPrayer: document.getElementById("next-prayer"),
+    nextPrayerTime: document.getElementById("next-prayer-time"),
+    countdown: document.getElementById("prayer-countdown"),
+    worshipNextPrayer: document.getElementById("worship-next-prayer"),
+
+    dhikrCount: document.getElementById("dhikr-count"),
+    goalProgress: document.getElementById("goal-progress"),
+    streakCount: document.getElementById("streak-count"),
+
+    menu: document.querySelector(".home-menu"),
+    backdrop: document.querySelector(".menu-backdrop"),
+
+    menuOpen: document.querySelector("[data-menu-open]"),
+    menuClose: document.querySelector("[data-menu-close]")
+};
 
 
-    /* ========================================================
-       1. HELPERS
-    ======================================================== */
+/* ============================================================
+   2. GENERAL HELPERS
+============================================================ */
 
-    const $ = (selector, parent = document) =>
-        parent.querySelector(selector);
+function safeJSON(value) {
+    if (!value) return null;
 
-    const $$ = (selector, parent = document) =>
-        [...parent.querySelectorAll(selector)];
+    try {
+        return JSON.parse(value);
+    } catch {
+        return null;
+    }
+}
 
-    const setText = (selector, value) => {
-        const element = $(selector);
 
-        if (element) {
-            element.textContent = value;
-        }
-    };
-
-    function readStorage(key, fallback = null) {
+function getStoredValue(keys) {
+    for (const key of keys) {
         try {
             const value = localStorage.getItem(key);
 
-            return value === null ? fallback : value;
-
-        } catch {
-            return fallback;
-        }
-    }
-
-    function writeStorage(key, value) {
-        try {
-            localStorage.setItem(key, value);
-        } catch {
-            // Storage may be unavailable.
-        }
-    }
-
-    function toNumber(value, fallback = 0) {
-        const number = Number(value);
-
-        return Number.isFinite(number)
-            ? number
-            : fallback;
-    }
-
-
-    /* ========================================================
-       2. FIREBASE USER AND WELCOME NAME
-    ======================================================== */
-
-    function setWelcomeName(name) {
-
-        if (!name || typeof name !== "string") {
-            setText("#welcome-name", "Friend");
-            return;
-        }
-
-        const cleanName = name
-            .trim()
-            .replace(/^@/, "");
-
-        if (!cleanName) {
-            setText("#welcome-name", "Friend");
-            return;
-        }
-
-        const firstName = cleanName.split(/\s+/)[0];
-
-        setText("#welcome-name", firstName);
-    }
-
-
-    onAuthStateChanged(auth, async (user) => {
-
-        if (!user) {
-            setWelcomeName("Friend");
-            return;
-        }
-
-        // Show a name from Firebase Authentication first.
-        setWelcomeName(
-            user.displayName ||
-            user.email?.split("@")[0] ||
-            "Friend"
-        );
-
-        try {
-
-            const userRef = doc(db, "users", user.uid);
-            const userSnapshot = await getDoc(userRef);
-
-            if (!userSnapshot.exists()) return;
-
-            const userData = userSnapshot.data();
-
-            const displayName =
-                userData.name ||
-                userData.displayName ||
-                userData.fullName ||
-                userData.username ||
-                user.displayName ||
-                "Friend";
-
-            setWelcomeName(displayName);
-
+            if (value !== null && value !== "") {
+                return value;
+            }
         } catch (error) {
-
-            console.error(
-                "IQRANIX: Could not load user profile:",
-                error
-            );
-
+            console.warn("Could not read local storage:", key);
         }
-
-    });
-
-
-    /* ========================================================
-       3. SIDE MENU
-    ======================================================== */
-
-    const menu = $(".home-menu");
-    const backdrop = $(".menu-backdrop");
-
-    const openButtons = $$(
-        "[data-menu-open], .menu-toggle, .menu-open"
-    );
-
-    const closeButtons = $$(
-        "[data-menu-close], .menu-close"
-    );
-
-
-    function openMenu() {
-
-        if (!menu) return;
-
-        menu.classList.add("active");
-
-        backdrop?.classList.add("active");
-
-        menu.setAttribute("aria-hidden", "false");
-
-        document.body.classList.add("menu-open");
-
-        openButtons.forEach(button => {
-            button.setAttribute("aria-expanded", "true");
-        });
-
     }
 
+    return null;
+}
 
-    function closeMenu() {
 
-        if (!menu) return;
+function getStoredNumber(keys, fallback = 0) {
+    const value = getStoredValue(keys);
 
-        menu.classList.remove("active");
+    if (value === null) return fallback;
 
-        backdrop?.classList.remove("active");
+    const parsed = Number(value);
 
-        menu.setAttribute("aria-hidden", "true");
+    return Number.isFinite(parsed) ? parsed : fallback;
+}
 
-        document.body.classList.remove("menu-open");
 
-        openButtons.forEach(button => {
-            button.setAttribute("aria-expanded", "false");
-        });
+function setText(element, value) {
+    if (element) {
+        element.textContent = value;
+    }
+}
 
+
+/* ============================================================
+   3. SIDE MENU
+============================================================ */
+
+function openMenu() {
+    if (!elements.menu || !elements.backdrop) return;
+
+    elements.menu.classList.add("active");
+    elements.backdrop.classList.add("active");
+
+    elements.menu.setAttribute("aria-hidden", "false");
+
+    document.body.classList.add("menu-open");
+}
+
+
+function closeMenu() {
+    if (!elements.menu || !elements.backdrop) return;
+
+    elements.menu.classList.remove("active");
+    elements.backdrop.classList.remove("active");
+
+    elements.menu.setAttribute("aria-hidden", "true");
+
+    document.body.classList.remove("menu-open");
+}
+
+
+elements.menuOpen?.addEventListener("click", openMenu);
+elements.menuClose?.addEventListener("click", closeMenu);
+elements.backdrop?.addEventListener("click", closeMenu);
+
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeMenu();
+    }
+});
+
+
+/* ============================================================
+   4. GREETING AND FIREBASE PROFILE
+============================================================ */
+
+function getGreetingName(user, profile = {}) {
+    const possibleNames = [
+        profile.name,
+        profile.displayName,
+        profile.fullName,
+        profile.username,
+        user?.displayName,
+        user?.email?.split("@")[0]
+    ];
+
+    for (const name of possibleNames) {
+        if (typeof name === "string" && name.trim()) {
+            return name.trim();
+        }
     }
 
-
-    openButtons.forEach(button => {
-        button.addEventListener("click", openMenu);
-    });
-
-    closeButtons.forEach(button => {
-        button.addEventListener("click", closeMenu);
-    });
-
-    backdrop?.addEventListener("click", closeMenu);
+    return "Friend";
+}
 
 
-    document.addEventListener("keydown", event => {
+async function loadUserGreeting(user) {
+    if (!elements.welcomeName) return;
 
-        if (event.key === "Escape") {
-            closeMenu();
+    if (!user) {
+        setText(elements.welcomeName, "Friend");
+        return;
+    }
+
+    let profile = {};
+
+    try {
+        const profileRef = doc(db, "users", user.uid);
+        const profileSnapshot = await getDoc(profileRef);
+
+        if (profileSnapshot.exists()) {
+            profile = profileSnapshot.data();
         }
+    } catch (error) {
+        console.warn("Could not load homepage profile:", error);
+    }
 
-    });
+    setText(
+        elements.welcomeName,
+        getGreetingName(user, profile)
+    );
+}
 
 
-    $$(".home-menu a").forEach(link => {
-
-        link.addEventListener("click", closeMenu);
-
-    });
+onAuthStateChanged(auth, user => {
+    loadUserGreeting(user);
+});
 
 
-    /* ========================================================
-       4. GREGORIAN DATE
-    ======================================================== */
+/* ============================================================
+   5. GREGORIAN DATE
+============================================================ */
 
-    function updateGregorianDate() {
+function updateGregorianDate() {
+    if (!elements.currentDate) return;
 
-        const now = new Date();
+    const now = new Date();
 
-        const formattedDate = new Intl.DateTimeFormat(
-            "en-GB",
+    const formatted = new Intl.DateTimeFormat("en-GB", {
+        weekday: "short",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    }).format(now);
+
+    setText(elements.currentDate, formatted);
+}
+
+
+/* ============================================================
+   6. HIJRI DATE
+============================================================ */
+
+function updateHijriDateFallback() {
+    if (!elements.hijriDate) return;
+
+    try {
+        const hijri = new Intl.DateTimeFormat(
+            "en-TN-u-ca-islamic-umalqura",
             {
-                weekday: "short",
                 day: "numeric",
                 month: "long",
                 year: "numeric"
             }
-        ).format(now);
+        ).format(new Date());
 
+        setText(elements.hijriDate, hijri + " AH");
 
-        setText("#current-date", formattedDate);
-
+    } catch (error) {
+        setText(elements.hijriDate, "Hijri date unavailable");
     }
+}
 
 
-    /* ========================================================
-       5. HIJRI DATE
-    ======================================================== */
+async function updateHijriDate() {
+    if (!elements.hijriDate) return;
 
-    function getLocalHijriDate() {
+    const now = new Date();
+
+    const day = now.getDate();
+    const month = now.getMonth() + 1;
+    const year = now.getFullYear();
+
+    updateHijriDateFallback();
+
+    try {
+        const url =
+            `https://api.aladhan.com/v1/gToH/${day}-${month}-${year}`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Hijri date request failed");
+        }
+
+        const result = await response.json();
+
+        const hijri = result?.data?.hijri;
+
+        if (!hijri) return;
+
+        const formatted =
+            `${hijri.day} ${hijri.month.en} ${hijri.year} AH`;
+
+        setText(elements.hijriDate, formatted);
 
         try {
+            localStorage.setItem("iqranixHijriDate", formatted);
+        } catch {}
 
-            return new Intl.DateTimeFormat(
-                "en-TN-u-ca-islamic-umalqura",
-                {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric"
-                }
-            ).format(new Date());
+    } catch (error) {
+        console.warn("Using local Hijri date fallback:", error);
+    }
+}
 
-        } catch {
 
-            return "Hijri date unavailable";
+/* ============================================================
+   7. PRAYER SCHEDULE
+============================================================ */
 
-        }
+const PRAYERS = [
+    { name: "Fajr", key: "Fajr" },
+    { name: "Dhuhr", key: "Dhuhr" },
+    { name: "Asr", key: "Asr" },
+    { name: "Maghrib", key: "Maghrib" },
+    { name: "Isha", key: "Isha" }
+];
 
+
+function getPrayerSchedule() {
+    /*
+       Read the schedule supplied by the existing
+       IQRANIX prayer system first.
+    */
+
+    if (window.iqranixPrayerTimes) {
+        return window.iqranixPrayerTimes;
     }
 
-
-    async function updateHijriDate() {
-
-        const savedDate = readStorage("iqranixHijriDate");
-
-        if (savedDate) {
-            setText("#hijri-date", savedDate);
-        } else {
-            setText("#hijri-date", getLocalHijriDate());
-        }
-
-
-        const now = new Date();
-
-        const day = String(now.getDate()).padStart(2, "0");
-
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-
-        const year = now.getFullYear();
-
-        const dateString = `${day}-${month}-${year}`;
-
-
-        try {
-
-            const response = await fetch(
-                `https://api.aladhan.com/v1/gToH/${dateString}`
-            );
-
-            if (!response.ok) {
-                throw new Error("Hijri date request failed");
-            }
-
-            const result = await response.json();
-
-            const hijri = result?.data?.hijri;
-
-            if (!hijri) {
-                throw new Error("Hijri date not found");
-            }
-
-            const formattedDate =
-                `${hijri.day} ${hijri.month.en} ${hijri.year} AH`;
-
-
-            writeStorage(
-                "iqranixHijriDate",
-                formattedDate
-            );
-
-            setText("#hijri-date", formattedDate);
-
-        } catch (error) {
-
-            console.warn(
-                "IQRANIX: Using local Hijri date:",
-                error
-            );
-
-            setText("#hijri-date", getLocalHijriDate());
-
-        }
-
+    if (window.iqranixPrayerData?.times) {
+        return window.iqranixPrayerData.times;
     }
 
+    if (window.iqranixPrayerData?.data?.timings) {
+        return window.iqranixPrayerData.data.timings;
+    }
 
-    /* ========================================================
-       6. GET PRAYER SCHEDULE
-    ======================================================== */
+    /*
+       Local storage fallback.
+    */
 
-    function getPrayerSchedule() {
+    const stored = getStoredValue([
+        "iqranixPrayerSchedule",
+        "iqranixPrayerTimes",
+        "prayerSchedule"
+    ]);
 
-        // First: prayer data already loaded by IQRANIX.
-        if (window.iqranixPrayerTimes) {
+    if (stored) {
+        const parsed = safeJSON(stored);
 
-            const data = window.iqranixPrayerTimes;
-
-            return data.times || data;
-
+        if (parsed) {
+            return parsed;
         }
+    }
+
+    return null;
+}
 
 
-        // Second: prayer data exposed by another app module.
-        if (window.iqranixPrayerData?.times) {
+function extractPrayerTimes(schedule) {
+    if (!schedule) return null;
 
-            return window.iqranixPrayerData.times;
+    /*
+       Support common schedule structures.
+    */
 
+    if (schedule.times) {
+        schedule = schedule.times;
+    }
+
+    if (schedule.data?.timings) {
+        schedule = schedule.data.timings;
+    }
+
+    if (schedule.timings) {
+        schedule = schedule.timings;
+    }
+
+    if (Array.isArray(schedule)) {
+        const first = schedule[0];
+
+        if (first?.timings) {
+            schedule = first.timings;
+        } else if (first?.times) {
+            schedule = first.times;
         }
+    }
 
-
-        // Third: previously saved schedule.
-        try {
-
-            const saved = localStorage.getItem(
-                "iqranixPrayerSchedule"
-            );
-
-            if (saved) {
-
-                const parsed = JSON.parse(saved);
-
-                return parsed.times || parsed;
-
-            }
-
-        } catch (error) {
-
-            console.warn(
-                "IQRANIX: Could not read saved prayer schedule:",
-                error
-            );
-
-        }
-
+    if (typeof schedule !== "object") {
         return null;
-
     }
 
-
-    /* ========================================================
-       7. PARSE PRAYER TIMES
-    ======================================================== */
-
-    function parsePrayerTime(value) {
-
-        if (!value) return null;
+    return schedule;
+}
 
 
-        if (typeof value === "object") {
+function findPrayerTime(schedule, prayerKey) {
+    if (!schedule) return null;
 
-            value =
-                value.time ||
-                value.start ||
-                value.prayerTime ||
-                value.value;
+    const target = prayerKey.toLowerCase();
 
-        }
+    const key = Object.keys(schedule).find(item => {
+        return item.toLowerCase() === target;
+    });
 
+    if (!key) return null;
 
-        if (typeof value !== "string") {
-            return null;
-        }
-
-
-        const match = value.match(
-            /(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i
-        );
-
-        if (!match) return null;
+    return schedule[key];
+}
 
 
-        let hours = Number(match[1]);
-
-        const minutes = Number(match[2]);
-
-        const period = match[3]?.toUpperCase();
-
-
-        if (period === "PM" && hours !== 12) {
-            hours += 12;
-        }
-
-        if (period === "AM" && hours === 12) {
-            hours = 0;
-        }
-
-
-        if (
-            hours < 0 ||
-            hours > 23 ||
-            minutes < 0 ||
-            minutes > 59
-        ) {
-            return null;
-        }
-
-
-        const date = new Date();
-
-        date.setHours(hours, minutes, 0, 0);
-
-        return date;
-
+function parsePrayerTime(value) {
+    if (typeof value !== "string" && typeof value !== "number") {
+        return null;
     }
 
+    /*
+       Accept values such as:
+       05:20
+       05:20 (EAT)
+       5:20 AM
+       17:20
+    */
 
-    /* ========================================================
-       8. FIND NEXT PRAYER
-    ======================================================== */
+    const text = String(value).trim();
 
-    const prayerOrder = [
-        {
-            name: "Fajr",
-            key: "Fajr"
-        },
-        {
-            name: "Dhuhr",
-            key: "Dhuhr"
-        },
-        {
-            name: "Asr",
-            key: "Asr"
-        },
-        {
-            name: "Maghrib",
-            key: "Maghrib"
-        },
-        {
-            name: "Isha",
-            key: "Isha"
-        }
-    ];
+    const match = text.match(
+        /(\d{1,2}):(\d{2})(?:\s*([APap][Mm]))?/
+    );
 
+    if (!match) return null;
 
-    let nextPrayerData = null;
+    let hours = Number(match[1]);
+    const minutes = Number(match[2]);
 
+    const period = match[3]?.toUpperCase();
 
-    function getNextPrayer() {
-
-        const schedule = getPrayerSchedule();
-
-        if (!schedule) return null;
-
-
-        const now = new Date();
-
-
-        for (const prayer of prayerOrder) {
-
-            const value =
-                schedule[prayer.key] ||
-                schedule[prayer.key.toLowerCase()];
-
-
-            if (!value) continue;
-
-
-            const prayerDate = parsePrayerTime(value);
-
-            if (!prayerDate) continue;
-
-
-            if (prayerDate > now) {
-
-                return {
-                    name: prayer.name,
-                    time: prayerDate
-                };
-
-            }
-
-        }
-
-
-        // All today's prayers have passed.
-        // The next prayer is tomorrow's Fajr.
-
-        const fajrValue =
-            schedule.Fajr ||
-            schedule.fajr;
-
-
-        if (!fajrValue) return null;
-
-
-        const fajrTomorrow = parsePrayerTime(fajrValue);
-
-        if (!fajrTomorrow) return null;
-
-
-        fajrTomorrow.setDate(
-            fajrTomorrow.getDate() + 1
-        );
-
-
-        return {
-            name: "Fajr",
-            time: fajrTomorrow
-        };
-
+    if (minutes > 59 || hours > 23) {
+        if (!period || hours > 12) return null;
     }
 
-
-    /* ========================================================
-       9. FORMAT COUNTDOWN
-    ======================================================== */
-
-    function formatCountdown(milliseconds) {
-
-        const totalSeconds = Math.max(
-            0,
-            Math.floor(milliseconds / 1000)
-        );
-
-
-        const hours = Math.floor(
-            totalSeconds / 3600
-        );
-
-        const minutes = Math.floor(
-            (totalSeconds % 3600) / 60
-        );
-
-        const seconds = totalSeconds % 60;
-
-
-        return [
-            String(hours).padStart(2, "0"),
-            String(minutes).padStart(2, "0"),
-            String(seconds).padStart(2, "0")
-        ].join(":");
-
+    if (period === "PM" && hours < 12) {
+        hours += 12;
     }
 
-
-    function formatPrayerClock(date) {
-
-        return date.toLocaleTimeString(
-            [],
-            {
-                hour: "numeric",
-                minute: "2-digit"
-            }
-        );
-
+    if (period === "AM" && hours === 12) {
+        hours = 0;
     }
 
+    if (hours > 23 || minutes > 59) {
+        return null;
+    }
 
-    /* ========================================================
-       10. LIVE PRAYER COUNTDOWN
-    ======================================================== */
-
-    function updatePrayerCountdown() {
-
-        nextPrayerData = getNextPrayer();
-
-
-        const prayerName = $("#next-prayer");
-
-        const prayerTime = $("#next-prayer-time");
-
-        const countdown = $("#prayer-countdown");
+    return {
+        hours,
+        minutes,
+        display: formatTime(hours, minutes)
+    };
+}
 
 
-        if (!nextPrayerData) {
+function formatTime(hours, minutes) {
+    const date = new Date();
 
-            if (prayerName) {
-                prayerName.textContent = "Unavailable";
-            }
+    date.setHours(hours, minutes, 0, 0);
 
-            if (prayerTime) {
-                prayerTime.textContent =
-                    "Prayer schedule not loaded";
-            }
+    return new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    }).format(date);
+}
 
-            if (countdown) {
-                countdown.textContent = "--:--:--";
-            }
 
-            setText(
-                "#worship-next-prayer",
-                "Unavailable"
+function getPrayerDate(time, tomorrow = false) {
+    const date = new Date();
+
+    if (tomorrow) {
+        date.setDate(date.getDate() + 1);
+    }
+
+    date.setHours(time.hours, time.minutes, 0, 0);
+
+    return date;
+}
+
+
+/* ============================================================
+   8. FIND NEXT PRAYER
+============================================================ */
+
+function getNextPrayer() {
+    const schedule = extractPrayerTimes(getPrayerSchedule());
+
+    if (!schedule) return null;
+
+    const now = new Date();
+    const todayPrayers = [];
+
+    for (const prayer of PRAYERS) {
+        const rawTime = findPrayerTime(schedule, prayer.key);
+
+        const parsedTime = parsePrayerTime(rawTime);
+
+        if (!parsedTime) continue;
+
+        todayPrayers.push({
+            name: prayer.name,
+            time: parsedTime.display,
+            date: getPrayerDate(parsedTime)
+        });
+    }
+
+    if (todayPrayers.length === 0) {
+        return null;
+    }
+
+    todayPrayers.sort((a, b) => a.date - b.date);
+
+    const nextToday = todayPrayers.find(prayer => {
+        return prayer.date.getTime() > now.getTime();
+    });
+
+    if (nextToday) {
+        return nextToday;
+    }
+
+    /*
+       If all today's prayers have passed,
+       use tomorrow's Fajr.
+    */
+
+    const fajrRaw = findPrayerTime(schedule, "Fajr");
+    const fajrTime = parsePrayerTime(fajrRaw);
+
+    if (!fajrTime) return null;
+
+    return {
+        name: "Fajr",
+        time: fajrTime.display,
+        date: getPrayerDate(fajrTime, true)
+    };
+}
+
+
+/* ============================================================
+   9. PRAYER COUNTDOWN
+============================================================ */
+
+let prayerTimer = null;
+
+
+function showPrayerUnavailable() {
+    setText(elements.nextPrayer, "Unavailable");
+    setText(elements.nextPrayerTime, "Prayer schedule not loaded");
+    setText(elements.countdown, "--:--:--");
+    setText(elements.worshipNextPrayer, "--");
+}
+
+
+function updatePrayerCountdown() {
+    const next = getNextPrayer();
+
+    if (!next) {
+        showPrayerUnavailable();
+        return;
+    }
+
+    const now = new Date();
+    const difference = next.date.getTime() - now.getTime();
+
+    if (difference <= 0) {
+        showPrayerUnavailable();
+        return;
+    }
+
+    const totalSeconds = Math.floor(difference / 1000);
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    const formattedCountdown = [
+        String(hours).padStart(2, "0"),
+        String(minutes).padStart(2, "0"),
+        String(seconds).padStart(2, "0")
+    ].join(":");
+
+    setText(elements.nextPrayer, next.name);
+    setText(elements.nextPrayerTime, next.time);
+    setText(elements.countdown, formattedCountdown);
+    setText(elements.worshipNextPrayer, next.name);
+}
+
+
+function startPrayerCountdown() {
+    if (prayerTimer) {
+        clearInterval(prayerTimer);
+    }
+
+    updatePrayerCountdown();
+
+    prayerTimer = setInterval(() => {
+        updatePrayerCountdown();
+    }, 1000);
+}
+
+
+/* ============================================================
+   10. DHIKR COUNT
+============================================================ */
+
+function updateDhikrCount() {
+    const count = getStoredNumber([
+        "iqranixDhikrCount",
+        "dailyDhikrCount",
+        "dhikrCount",
+        "tasbihCount",
+        "iqranixTasbihCount"
+    ]);
+
+    setText(elements.dhikrCount, Math.max(0, count));
+}
+
+
+/* ============================================================
+   11. DAILY GOAL PROGRESS
+============================================================ */
+
+function updateGoalProgress() {
+    const directValue = getStoredValue([
+        "iqranixGoalProgress",
+        "dailyGoalProgress",
+        "goalProgress"
+    ]);
+
+    if (directValue !== null) {
+        const number = Number(directValue);
+
+        if (Number.isFinite(number)) {
+            const percentage = Math.max(
+                0,
+                Math.min(100, Math.round(number))
             );
 
+            setText(elements.goalProgress, percentage + "%");
             return;
-
         }
+    }
 
+    /*
+       Try calculating from completed and total goals.
+    */
 
-        const now = new Date();
+    const completed = getStoredNumber([
+        "iqranixCompletedGoals",
+        "completedGoals",
+        "dailyGoalsCompleted"
+    ]);
 
-        const remaining =
-            nextPrayerData.time.getTime() - now.getTime();
+    const total = getStoredNumber([
+        "iqranixTotalGoals",
+        "totalGoals",
+        "dailyGoalsTotal"
+    ]);
 
-
-        if (prayerName) {
-            prayerName.textContent = nextPrayerData.name;
-        }
-
-        if (prayerTime) {
-            prayerTime.textContent =
-                formatPrayerClock(nextPrayerData.time);
-        }
-
-        if (countdown) {
-            countdown.textContent =
-                formatCountdown(remaining);
-        }
-
+    if (total > 0) {
+        const percentage = Math.round(
+            (completed / total) * 100
+        );
 
         setText(
-            "#worship-next-prayer",
-            nextPrayerData.name
+            elements.goalProgress,
+            Math.max(0, Math.min(100, percentage)) + "%"
         );
 
+        return;
     }
 
-
-    /* ========================================================
-       11. DHIKR COUNTER
-    ======================================================== */
-
-    function updateDhikrCount() {
-
-        const possibleKeys = [
-            "iqranixDhikrCount",
-            "dhikrCount",
-            "tasbihCount",
-            "iqranixTasbihCount",
-            "todayDhikrCount"
-        ];
+    setText(elements.goalProgress, "0%");
+}
 
 
-        let count = 0;
+/* ============================================================
+   12. WORSHIP STREAK
+============================================================ */
+
+function updateStreak() {
+    const streak = getStoredNumber([
+        "iqranixStreak",
+        "iqranixDailyStreak",
+        "dailyStreak",
+        "streakCount",
+        "currentStreak"
+    ]);
+
+    setText(elements.streakCount, Math.max(0, streak));
+}
 
 
-        for (const key of possibleKeys) {
+/* ============================================================
+   13. REFRESH HOMEPAGE DATA
+============================================================ */
 
-            const stored = readStorage(key);
+function refreshHomepage() {
+    updateGregorianDate();
+    updateDhikrCount();
+    updateGoalProgress();
+    updateStreak();
+    updatePrayerCountdown();
+}
 
-            if (stored === null) continue;
 
+/* ============================================================
+   14. PRAYER SYSTEM EVENTS
+============================================================ */
 
-            try {
+/*
+   Listen for the existing prayer system.
 
-                const parsed = JSON.parse(stored);
+   These events allow the prayer page or prayer module
+   to notify the homepage when a new schedule is ready.
+*/
 
-                if (typeof parsed === "object" && parsed !== null) {
-
-                    count = toNumber(
-                        parsed.count ??
-                        parsed.total ??
-                        parsed.value,
-                        0
-                    );
-
-                } else {
-
-                    count = toNumber(parsed, 0);
-
-                }
-
-            } catch {
-
-                count = toNumber(stored, 0);
-
-            }
-
-            break;
-
+window.addEventListener(
+    "iqranix:prayer-times-updated",
+    event => {
+        if (event.detail) {
+            window.iqranixPrayerTimes =
+                event.detail.times ||
+                event.detail.timings ||
+                event.detail;
         }
-
-
-        count = Math.max(0, count);
-
-
-        const formatted = count.toLocaleString();
-
-        setText("#dhikr-count", formatted);
-
-    }
-
-
-    /* ========================================================
-       12. DAILY GOAL
-    ======================================================== */
-
-    function updateDailyGoal() {
-
-        const possibleKeys = [
-            "iqranixGoalProgress",
-            "dailyGoalProgress",
-            "iqranixDailyGoal",
-            "goalProgress"
-        ];
-
-
-        let progress = 0;
-
-
-        for (const key of possibleKeys) {
-
-            const stored = readStorage(key);
-
-            if (stored === null) continue;
-
-
-            try {
-
-                const parsed = JSON.parse(stored);
-
-                if (typeof parsed === "object" && parsed !== null) {
-
-                    if (
-                        parsed.progress !== undefined
-                    ) {
-                        progress = toNumber(parsed.progress);
-
-                    } else if (
-                        parsed.completed !== undefined &&
-                        parsed.target
-                    ) {
-
-                        progress =
-                            (
-                                toNumber(parsed.completed) /
-                                toNumber(parsed.target)
-                            ) * 100;
-
-                    } else if (
-                        parsed.percentage !== undefined
-                    ) {
-
-                        progress = toNumber(parsed.percentage);
-
-                    }
-
-                } else {
-
-                    progress = toNumber(parsed);
-
-                }
-
-            } catch {
-
-                progress = toNumber(stored);
-
-            }
-
-            break;
-
-        }
-
-
-        progress = Math.max(
-            0,
-            Math.min(100, progress)
-        );
-
-
-        setText(
-            "#goal-progress",
-            `${Math.round(progress)}%`
-        );
-
-    }
-
-
-    /* ========================================================
-       13. WORSHIP STREAK
-    ======================================================== */
-
-    function updateStreak() {
-
-        const possibleKeys = [
-            "iqranixStreak",
-            "dailyStreak",
-            "streakCount",
-            "iqranixDailyStreak"
-        ];
-
-
-        let streak = 0;
-
-
-        for (const key of possibleKeys) {
-
-            const stored = readStorage(key);
-
-            if (stored === null) continue;
-
-
-            try {
-
-                const parsed = JSON.parse(stored);
-
-                if (typeof parsed === "object" && parsed !== null) {
-
-                    streak = toNumber(
-                        parsed.streak ??
-                        parsed.count ??
-                        parsed.days ??
-                        parsed.value,
-                        0
-                    );
-
-                } else {
-
-                    streak = toNumber(parsed);
-
-                }
-
-            } catch {
-
-                streak = toNumber(stored);
-
-            }
-
-            break;
-
-        }
-
-
-        streak = Math.max(0, streak);
-
-
-        setText(
-            "#streak-count",
-            streak.toLocaleString()
-        );
-
-    }
-
-
-    /* ========================================================
-       14. HOMEPAGE REFRESH
-    ======================================================== */
-
-    function refreshHomepage() {
-
-        updateGregorianDate();
 
         updatePrayerCountdown();
+    }
+);
 
-        updateDhikrCount();
 
-        updateDailyGoal();
+window.addEventListener(
+    "iqranix:scheduler-updated",
+    () => {
+        updatePrayerCountdown();
+    }
+);
 
-        updateStreak();
 
+/* ============================================================
+   15. LOCAL STORAGE UPDATES
+============================================================ */
+
+window.addEventListener("storage", event => {
+    if (!event.key) {
+        refreshHomepage();
+        return;
     }
 
+    const relevantKeys = [
+        "iqranixDhikrCount",
+        "dailyDhikrCount",
+        "dhikrCount",
+        "tasbihCount",
+        "iqranixTasbihCount",
 
-    /* ========================================================
-       15. LISTEN FOR PRAYER UPDATES
-    ======================================================== */
+        "iqranixGoalProgress",
+        "dailyGoalProgress",
+        "goalProgress",
 
-    window.addEventListener(
-        "iqranix:prayer-times-updated",
-        updatePrayerCountdown
-    );
+        "iqranixCompletedGoals",
+        "completedGoals",
+        "dailyGoalsCompleted",
 
+        "iqranixTotalGoals",
+        "totalGoals",
+        "dailyGoalsTotal",
 
-    window.addEventListener(
-        "iqranix:scheduler-updated",
-        updatePrayerCountdown
-    );
+        "iqranixStreak",
+        "iqranixDailyStreak",
+        "dailyStreak",
+        "streakCount",
+        "currentStreak",
 
+        "iqranixPrayerSchedule",
+        "iqranixPrayerTimes",
+        "prayerSchedule"
+    ];
 
-    window.addEventListener(
-        "storage",
-        event => {
-
-            if (!event.key) return;
-
-
-            const relevantKeys = [
-
-                "iqranixDhikrCount",
-                "dhikrCount",
-                "tasbihCount",
-                "iqranixTasbihCount",
-                "todayDhikrCount",
-
-                "iqranixGoalProgress",
-                "dailyGoalProgress",
-                "iqranixDailyGoal",
-                "goalProgress",
-
-                "iqranixStreak",
-                "dailyStreak",
-                "streakCount",
-                "iqranixDailyStreak",
-
-                "iqranixPrayerSchedule"
-
-            ];
+    if (relevantKeys.includes(event.key)) {
+        refreshHomepage();
+    }
+});
 
 
-            if (relevantKeys.includes(event.key)) {
-                refreshHomepage();
-            }
+/* ============================================================
+   16. WHEN USER RETURNS TO THE APP
+============================================================ */
 
-        }
-    );
-
-
-    /* ========================================================
-       16. REFRESH WHEN RETURNING TO THE APP
-    ======================================================== */
-
-    document.addEventListener(
-        "visibilitychange",
-        () => {
-
-            if (
-                document.visibilityState === "visible"
-            ) {
-
-                refreshHomepage();
-
-                updateHijriDate();
-
-            }
-
-        }
-    );
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        refreshHomepage();
+        updateHijriDate();
+    }
+});
 
 
-    /* ========================================================
-       17. START HOMEPAGE
-    ======================================================== */
+/* ============================================================
+   17. PUBLIC HOMEPAGE FUNCTIONS
+============================================================ */
 
+window.IqranixHome = {
+    refresh: refreshHomepage,
+
+    updatePrayerCountdown,
+
+    updateHijriDate,
+
+    getPrayerSchedule,
+
+    getNextPrayer
+};
+
+
+/* ============================================================
+   18. INITIALISE
+============================================================ */
+
+function initialiseHomepage() {
     refreshHomepage();
 
     updateHijriDate();
 
-
-    // Live countdown: update every second.
-    window.setInterval(
-        updatePrayerCountdown,
-        1000
-    );
+    startPrayerCountdown();
+}
 
 
-    // Refresh other homepage information periodically.
-    window.setInterval(
-        () => {
-
-            updateGregorianDate();
-
-            updateDhikrCount();
-
-            updateDailyGoal();
-
-            updateStreak();
-
-        },
-        60000
-    );
-
-
-    /* ========================================================
-       18. PUBLIC HOMEPAGE FUNCTIONS
-    ======================================================== */
-
-    window.IqranixHome = {
-
-        refresh: refreshHomepage,
-
-        getPrayerSchedule,
-
-        getNextPrayer,
-
-        updateGregorianDate,
-
-        updateHijriDate,
-
-        updatePrayerCountdown,
-
-        updateDhikrCount,
-
-        updateDailyGoal,
-
-        updateStreak
-
-    };
-
-
-    console.log("IQRANIX homepage initialized.");
-
-});
+initialiseHomepage();
