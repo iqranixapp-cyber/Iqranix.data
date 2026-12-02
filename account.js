@@ -2,7 +2,7 @@
 /* =========================================================
    IQRANIX ACCOUNT
    Firebase JS SDK 12.17.1
-   Uses existing firebase-config.js
+   Shared Community Navigation
 ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -24,7 +24,6 @@ import {
     setDoc,
     deleteDoc,
     arrayUnion,
-    arrayRemove,
     writeBatch
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
@@ -45,8 +44,6 @@ const el = {
 
     accountAvatar: $("accountAvatar"),
     avatarFallback: $("avatarFallback"),
-    bottomNavAvatar: $("bottomNavAvatar"),
-    bottomNavFallback: $("bottomNavFallback"),
 
     accountName: $("accountName"),
     accountUsername: $("accountUsername"),
@@ -226,6 +223,7 @@ onAuthStateChanged(auth, async user => {
     currentUser = user;
 
     try {
+
         await loadAccount();
 
         await Promise.all([
@@ -240,6 +238,7 @@ onAuthStateChanged(auth, async user => {
         }
 
     } catch (error) {
+
         console.error("Account loading error:", error);
 
         alert(
@@ -308,46 +307,32 @@ function renderAccount() {
 
         el.accountAvatar.onerror = () => {
             el.accountAvatar.hidden = true;
+
+            if (el.avatarFallback) {
+                el.avatarFallback.textContent =
+                    name.charAt(0).toUpperCase();
+                el.avatarFallback.hidden = false;
+            }
         };
 
         if (photo) {
+
             el.accountAvatar.src = photo;
             el.accountAvatar.hidden = false;
+
+            if (el.avatarFallback) {
+                el.avatarFallback.hidden = true;
+            }
+
         } else {
+
             el.accountAvatar.removeAttribute("src");
             el.accountAvatar.hidden = true;
-        }
-    }
 
-    if (el.avatarFallback) {
-        el.avatarFallback.hidden = true;
-    }
-
-    /* BOTTOM NAV PROFILE IMAGE */
-
-    if (el.bottomNavAvatar) {
-
-        el.bottomNavAvatar.onerror = () => {
-            el.bottomNavAvatar.hidden = true;
-
-            if (el.bottomNavFallback) {
-                el.bottomNavFallback.hidden = false;
-            }
-        };
-
-        if (photo) {
-            el.bottomNavAvatar.src = photo;
-            el.bottomNavAvatar.hidden = false;
-
-            if (el.bottomNavFallback) {
-                el.bottomNavFallback.hidden = true;
-            }
-        } else {
-            el.bottomNavAvatar.removeAttribute("src");
-            el.bottomNavAvatar.hidden = true;
-
-            if (el.bottomNavFallback) {
-                el.bottomNavFallback.hidden = false;
+            if (el.avatarFallback) {
+                el.avatarFallback.textContent =
+                    name.charAt(0).toUpperCase();
+                el.avatarFallback.hidden = false;
             }
         }
     }
