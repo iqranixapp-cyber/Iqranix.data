@@ -19,9 +19,7 @@ import {
     orderBy,
     limit,
     onSnapshot,
-    serverTimestamp,
-    arrayUnion,
-    arrayRemove
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 import {
@@ -34,7 +32,7 @@ import {
 /* =========================================================
    IQRANIX MESSAGES
    Firebase SDK 12.17.1
-   Text • Images • Voice Notes • Audio • Video
+   Text • Images • Voice • Audio • Video
 ========================================================= */
 
 const storage = getStorage();
@@ -58,6 +56,7 @@ let unsubscribeMessages = null;
 let unsubscribeIncomingCalls = null;
 let unsubscribeCall = null;
 let unsubscribeCandidates = null;
+let unsubscribeBlockStatus = null;
 
 let conversationSnapshot = null;
 
@@ -85,6 +84,13 @@ let isRemoteAudioMuted = false;
 let isBlocked = false;
 let callPreparing = false;
 let callGeneration = 0;
+
+let peopleSearchTimer = null;
+let currentBlockStatus = {
+    blockedByMe: false,
+    blockedByThem: false,
+    blocked: false
+};
 
 /* =========================================================
    HELPERS
@@ -121,7 +127,10 @@ function userUsername(data = {}) {
 }
 
 function userAvatar(data = {}) {
-    return data.avatar || data.photoURL || data.photoUrl || DEFAULT_AVATAR;
+    return data.avatar ||
+        data.photoURL ||
+        data.photoUrl ||
+        DEFAULT_AVATAR;
 }
 
 function formatTime(timestamp) {
@@ -162,6 +171,16 @@ function hiddenConversationRef(conversationId) {
     );
 }
 
+function conversationStateRef(uid, conversationId) {
+    return doc(
+        db,
+        "users",
+        uid,
+        "conversationStates",
+        conversationId
+    );
+}
+
 function blockRef(blockerUid, blockedUid) {
     return doc(
         db,
@@ -172,10 +191,13 @@ function blockRef(blockerUid, blockedUid) {
     );
 }
 
+function stopBlockListener() {
+    unsubscribeBlockStatus?.();
+    unsubscribeBlockStatus = null;
+}
+
 /* =========================================================
    BLOCK STATUS
-   Block records are stored under:
-   blocks/{blockerUid}/users/{blockedUid}
 ========================================================= */
 
 async function checkBlockStatus(otherUid) {
@@ -210,7 +232,7 @@ function updateChatAvailability() {
     let notice = $("blockedChatNotice");
 
     if (isBlocked) {
-        if (!notice) {
+        if (!notice && $("chatView")) {
             notice = document.createElement("div");
             notice.id = "blockedChatNotice";
             notice.className = "blocked-chat-notice";
@@ -220,9 +242,9 @@ function updateChatAvailability() {
             $("chatView").appendChild(notice);
         }
 
-        notice.classList.remove("hidden");
-    } else if (notice) {
-        notice.classList.add("hidden");
+        notice?.classList.remove("hidden");
+    } else {
+        notice?.classList.add("hidden");
     }
 }
 
@@ -230,22 +252,65 @@ async function refreshBlockStatus() {
     if (!activeOtherUser) return;
 
     try {
-        const status = await checkBlockStatus(activeOtherUser.uid);
-        isBlocked = status.blocked;
+        currentBlockStatus = await checkBlockStatus(activeOtherUser.uid);
+        isBlocked = currentBlockStatus.blocked;
 
         updateChatAvailability();
 
-        if (status.blockedByMe) {
+        if (currentBlockStatus.blockedByMe) {
             toast("You have blocked this user.");
-        } else if (status.blockedByThem) {
+        } else if (currentBlockStatus.blockedByThem) {
             toast("You cannot message or call this user.");
         }
     } catch (error) {
         console.error("Block status error:", error);
+
         isBlocked = true;
         updateChatAvailability();
+
         toast("Could not verify messaging permissions.");
     }
+}
+
+function listenForBlockChanges(otherUid) {
+    stopBlockListener();
+
+    let mineBlocked = currentBlockStatus.blockedByMe;
+    let theyBlocked = currentBlockStatus.blockedByThem;
+
+    const apply = () => {
+        currentBlockStatus = {
+            blockedByMe: mineBlocked,
+            blockedByThem: theyBlocked,
+            blocked: mineBlocked || theyBlocked
+        };
+
+        isBlocked = currentBlockStatus.blocked;
+        updateChatAvailability();
+    };
+
+    const stopMine = onSnapshot(
+        blockRef(currentUser.uid, otherUid),
+        snapshot => {
+            mineBlocked = snapshot.exists();
+            apply();
+        },
+        error => console.error("Own block listener:", error)
+    );
+
+    const stopTheirs = onSnapshot(
+        blockRef(otherUid, currentUser.uid),
+        snapshot => {
+            theyBlocked = snapshot.exists();
+            apply();
+        },
+        error => console.error("Other block listener:", error)
+    );
+
+    unsubscribeBlockStatus = () => {
+        stopMine();
+        stopTheirs();
+    };
 }
 
 /* =========================================================
@@ -253,55 +318,55 @@ async function refreshBlockStatus() {
 ========================================================= */
 
 function showInbox() {
-    $("inboxView").classList.remove("hidden");
-    $("chatView").classList.add("hidden");
-    $("newMessageView").classList.add("hidden");
+    $("inboxView")?.classList.remove("hidden");
+    $("chatView")?.classList.add("hidden");
+    $("newMessageView")?.classList.add("hidden");
+    $("blockedUsersScreen")?.classList.add("hidden");
 
     activeConversationId = null;
     activeOtherUser = null;
     isBlocked = false;
+    currentBlockStatus = {
+        blockedByMe: false,
+        blockedByThem: false,
+        blocked: false
+    };
 
-    if (unsubscribeMessages) {
-        unsubscribeMessages();
-        unsubscribeMessages = null;
-    }
+    unsubscribeMessages?.();
+    unsubscribeMessages = null;
 
-    if (unsubscribeBlockStatus) {
-        unsubscribeBlockStatus();
-        unsubscribeBlockStatus = null;
-    }
+    stopBlockListener();
 
-    const nav = $("communityNavMount");
-    if (nav) nav.classList.remove("hidden");
+    $("communityNavMount")?.classList.remove("hidden");
+
+    document.body.classList.remove("chat-keyboard-open");
 }
 
 function showChat() {
-    $("inboxView").classList.add("hidden");
-    $("newMessageView").classList.add("hidden");
-    $("chatView").classList.remove("hidden");
+    $("inboxView")?.classList.add("hidden");
+    $("newMessageView")?.classList.add("hidden");
+    $("blockedUsersScreen")?.classList.add("hidden");
+    $("chatView")?.classList.remove("hidden");
 
-    const nav = $("communityNavMount");
-    if (nav) nav.classList.add("hidden");
+    $("communityNavMount")?.classList.add("hidden");
 
-    setTimeout(() => {
-        $("messageInput")?.focus();
-    }, 100);
+    updateChatAvailability();
 }
 
 function showNewMessage() {
-    $("inboxView").classList.add("hidden");
-    $("chatView").classList.add("hidden");
-    $("newMessageView").classList.remove("hidden");
+    $("inboxView")?.classList.add("hidden");
+    $("chatView")?.classList.add("hidden");
+    $("newMessageView")?.classList.remove("hidden");
 
     $("peopleSearchInput").value = "";
 
     $("peopleResults").innerHTML =
         '<p class="subtle-message">Search for someone to start a conversation.</p>';
 
+    $("communityNavMount")?.classList.add("hidden");
+
     $("peopleSearchInput").focus();
 }
-
-let unsubscribeBlockStatus = null;
 
 /* =========================================================
    AUTHENTICATION
@@ -311,6 +376,7 @@ onAuthStateChanged(auth, async user => {
     if (!user) {
         unsubscribeConversations?.();
         unsubscribeIncomingCalls?.();
+        stopBlockListener();
 
         toast("Please sign in to use Messages.");
 
@@ -374,30 +440,50 @@ function listenForConversations() {
 }
 
 async function renderConversationList() {
-    if (!conversationSnapshot) return;
+    if (!conversationSnapshot || !currentUser) return;
 
     const list = $("conversationList");
+    if (!list) return;
+
     list.innerHTML = "";
 
     const search = safeText(
-        $("conversationSearch").value
+        $("conversationSearch")?.value
     ).toLowerCase();
 
-    let hiddenIds = new Set();
+    const hiddenIds = new Set();
+    const unreadIds = new Set();
 
     try {
-        const hiddenSnap = await getDocs(
-            collection(
-                db,
-                "users",
-                currentUser.uid,
-                "hiddenConversations"
+        const [hiddenSnap, stateSnap] = await Promise.all([
+            getDocs(
+                collection(
+                    db,
+                    "users",
+                    currentUser.uid,
+                    "hiddenConversations"
+                )
+            ),
+            getDocs(
+                collection(
+                    db,
+                    "users",
+                    currentUser.uid,
+                    "conversationStates"
+                )
             )
-        );
+        ]);
 
         hiddenSnap.forEach(item => hiddenIds.add(item.id));
+
+        stateSnap.forEach(item => {
+            if (item.data().unread === true) {
+                unreadIds.add(item.id);
+            }
+        });
+
     } catch (error) {
-        console.warn("Hidden conversations unavailable:", error);
+        console.warn("Private conversation states unavailable:", error);
     }
 
     let visibleCount = 0;
@@ -428,13 +514,19 @@ async function renderConversationList() {
         if (
             search &&
             !`${name} ${username} ${preview}`.toLowerCase().includes(search)
-        ) continue;
+        ) {
+            continue;
+        }
 
         visibleCount++;
 
         const item = document.createElement("button");
         item.className = "conversation-item";
         item.type = "button";
+
+        if (unreadIds.has(conversationDoc.id)) {
+            item.classList.add("unread");
+        }
 
         const image = document.createElement("img");
         image.className = "conversation-avatar";
@@ -465,6 +557,14 @@ async function renderConversationList() {
         previewElement.textContent = preview;
 
         bottom.appendChild(previewElement);
+
+        if (unreadIds.has(conversationDoc.id)) {
+            const unreadDot = document.createElement("span");
+            unreadDot.className = "conversation-unread-dot";
+            unreadDot.setAttribute("aria-label", "Unread");
+            bottom.appendChild(unreadDot);
+        }
+
         details.append(top, bottom);
         item.append(image, details);
 
@@ -472,12 +572,18 @@ async function renderConversationList() {
             openConversation(conversationDoc.id, otherUid);
         });
 
-        installConversationLongPress(item, conversationDoc.id, otherUid);
+        installConversationLongPress(
+            item,
+            conversationDoc.id,
+            otherUid
+        );
 
         list.appendChild(item);
     }
 
-    $("conversationCount").textContent = visibleCount;
+    if ($("conversationCount")) {
+        $("conversationCount").textContent = visibleCount;
+    }
 
     if (!visibleCount) {
         list.innerHTML = `
@@ -494,7 +600,10 @@ async function renderConversationList() {
     }
 }
 
-$("conversationSearch").addEventListener("input", renderConversationList);
+$("conversationSearch")?.addEventListener(
+    "input",
+    renderConversationList
+);
 
 /* =========================================================
    LONG-PRESS CONVERSATION MENU
@@ -513,7 +622,9 @@ function installConversationLongPress(element, conversationId, otherUid) {
         }, 550);
     };
 
-    const cancel = () => clearTimeout(timer);
+    const cancel = () => {
+        clearTimeout(timer);
+    };
 
     element.addEventListener("touchstart", start, { passive: true });
     element.addEventListener("touchend", cancel);
@@ -546,10 +657,26 @@ function showConversationMenu(conversationId, otherUid) {
     panel.className = "conversation-action-panel";
 
     const actions = [
-        ["Open chat", "fa-comment", () => openConversation(conversationId, otherUid)],
-        ["Mark as unread", "fa-envelope", () => markConversationUnread(conversationId)],
-        ["Block user", "fa-ban", () => blockUser(otherUid)],
-        ["Delete conversation", "fa-trash", () => hideConversation(conversationId)]
+        [
+            "Open chat",
+            "fa-comment",
+            () => openConversation(conversationId, otherUid)
+        ],
+        [
+            "Mark as unread",
+            "fa-envelope",
+            () => markConversationUnread(conversationId)
+        ],
+        [
+            "Block user",
+            "fa-ban",
+            () => blockUser(otherUid)
+        ],
+        [
+            "Delete conversation",
+            "fa-trash",
+            () => hideConversation(conversationId)
+        ]
     ];
 
     actions.forEach(([label, icon, action]) => {
@@ -557,11 +684,16 @@ function showConversationMenu(conversationId, otherUid) {
         button.type = "button";
         button.className = "conversation-action-button";
 
-        if (label === "Block user" || label === "Delete conversation") {
+        if (
+            label === "Block user" ||
+            label === "Delete conversation"
+        ) {
             button.classList.add("danger");
         }
 
-        button.innerHTML = `<i class="fa-solid ${icon}"></i><span></span>`;
+        button.innerHTML =
+            `<i class="fa-solid ${icon}"></i><span></span>`;
+
         button.querySelector("span").textContent = label;
 
         button.addEventListener("click", async () => {
@@ -587,21 +719,49 @@ function showConversationMenu(conversationId, otherUid) {
     document.body.appendChild(menu);
 }
 
+/* =========================================================
+   PRIVATE UNREAD STATE
+========================================================= */
+
 async function markConversationUnread(conversationId) {
     try {
-        await updateDoc(doc(db, "conversations", conversationId), {
-            unreadFor: arrayUnion(currentUser.uid)
-        });
+        await setDoc(
+            conversationStateRef(currentUser.uid, conversationId),
+            {
+                unread: true,
+                updatedAt: serverTimestamp()
+            },
+            { merge: true }
+        );
 
         toast("Marked as unread.");
+        renderConversationList();
+
     } catch (error) {
-        console.error(error);
+        console.error("Mark unread error:", error);
         toast("Could not mark as unread.");
     }
 }
 
+async function clearConversationUnread(conversationId) {
+    await setDoc(
+        conversationStateRef(currentUser.uid, conversationId),
+        {
+            unread: false,
+            updatedAt: serverTimestamp()
+        },
+        { merge: true }
+    );
+}
+
+/* =========================================================
+   HIDE CONVERSATION
+========================================================= */
+
 async function hideConversation(conversationId) {
-    if (!confirm("Delete this conversation from your inbox? The other person will still have their copy.")) {
+    if (!confirm(
+        "Delete this conversation from your inbox? The other person will still have their copy."
+    )) {
         return;
     }
 
@@ -612,6 +772,7 @@ async function hideConversation(conversationId) {
 
         toast("Conversation removed from your inbox.");
         renderConversationList();
+
     } catch (error) {
         console.error(error);
         toast("Could not delete conversation.");
@@ -623,7 +784,9 @@ async function hideConversation(conversationId) {
 ========================================================= */
 
 async function blockUser(otherUid) {
-    if (!confirm("Block this user? They will not be able to message or call you.")) {
+    if (!confirm(
+        "Block this user? They will not be able to message or call you."
+    )) {
         return;
     }
 
@@ -635,6 +798,8 @@ async function blockUser(otherUid) {
         });
 
         if (activeOtherUser?.uid === otherUid) {
+            currentBlockStatus.blockedByMe = true;
+            currentBlockStatus.blocked = true;
             isBlocked = true;
             updateChatAvailability();
         }
@@ -660,6 +825,7 @@ async function unblockUser(otherUid) {
 
         toast("User unblocked.");
         renderBlockedUsers();
+
     } catch (error) {
         console.error("Unblock error:", error);
         toast("Could not unblock user.");
@@ -670,7 +836,8 @@ async function renderBlockedUsers() {
     const container = $("blockedUsersList");
     if (!container) return;
 
-    container.innerHTML = '<p class="subtle-message">Loading blocked users…</p>';
+    container.innerHTML =
+        '<p class="subtle-message">Loading blocked users…</p>';
 
     try {
         const snapshot = await getDocs(
@@ -691,6 +858,7 @@ async function renderBlockedUsers() {
             );
 
             const data = userSnap.exists() ? userSnap.data() : {};
+
             const row = document.createElement("div");
             row.className = "blocked-user-row";
 
@@ -702,14 +870,20 @@ async function renderBlockedUsers() {
             name.textContent = userName(data);
 
             const button = document.createElement("button");
+            button.type = "button";
             button.textContent = "Unblock";
-            button.addEventListener("click", () => unblockUser(blockedDoc.id));
+            button.addEventListener(
+                "click",
+                () => unblockUser(blockedDoc.id)
+            );
 
             row.append(image, name, button);
             container.appendChild(row);
         }
+
     } catch (error) {
         console.error(error);
+
         container.innerHTML =
             '<p class="subtle-message">Could not load blocked users.</p>';
     }
@@ -743,15 +917,11 @@ async function openConversation(conversationId, otherUid) {
 
         await refreshBlockStatus();
 
-        listenForMessages(conversationId);
+        listenForBlockChanges(otherUid);
 
-        try {
-            await updateDoc(doc(db, "conversations", conversationId), {
-                unreadFor: arrayRemove(currentUser.uid)
-            });
-        } catch (error) {
-            console.warn("Could not clear unread state:", error);
-        }
+        await clearConversationUnread(conversationId);
+
+        listenForMessages(conversationId);
 
     } catch (error) {
         console.error("Open conversation error:", error);
@@ -776,6 +946,8 @@ function listenForMessages(conversationId) {
         messagesQuery,
         snapshot => {
             const list = $("messageList");
+            if (!list) return;
+
             list.innerHTML = "";
 
             if (snapshot.empty) {
@@ -872,11 +1044,15 @@ function renderMessage(messageId, data) {
 ========================================================= */
 
 async function unsendMessage(messageId) {
-    if (!confirm("Unsend this message for everyone in the conversation?")) {
+    if (!confirm(
+        "Unsend this message for everyone in the conversation?"
+    )) {
         return;
     }
 
     try {
+        if (!activeConversationId) return;
+
         const messageRef = doc(
             db,
             "conversations",
@@ -916,9 +1092,13 @@ async function saveMessage(messageData) {
     const status = await checkBlockStatus(activeOtherUser.uid);
 
     if (status.blocked) {
+        currentBlockStatus = status;
         isBlocked = true;
         updateChatAvailability();
-        throw new Error("Messaging is unavailable because one of you has blocked the other.");
+
+        throw new Error(
+            "Messaging is unavailable because one of you has blocked the other."
+        );
     }
 
     const conversationRef = doc(
@@ -947,8 +1127,6 @@ async function saveMessage(messageData) {
 
         lastMessageAt: serverTimestamp(),
 
-        unreadFor: arrayUnion(activeOtherUser.uid),
-
         participantNames: {
             [currentUser.uid]: userName(currentUserData),
             [activeOtherUser.uid]: userName(activeOtherUser)
@@ -964,13 +1142,25 @@ async function saveMessage(messageData) {
             [activeOtherUser.uid]: userAvatar(activeOtherUser)
         }
     });
+
+    await setDoc(
+        conversationStateRef(
+            activeOtherUser.uid,
+            activeConversationId
+        ),
+        {
+            unread: true,
+            updatedAt: serverTimestamp()
+        },
+        { merge: true }
+    );
 }
 
 /* =========================================================
    TEXT MESSAGE
 ========================================================= */
 
-$("messageForm").addEventListener("submit", async event => {
+$("messageForm")?.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (isBlocked) {
@@ -979,7 +1169,7 @@ $("messageForm").addEventListener("submit", async event => {
     }
 
     const input = $("messageInput");
-    const message = safeText(input.value);
+    const message = safeText(input?.value);
 
     if (!message) return;
 
@@ -993,6 +1183,7 @@ $("messageForm").addEventListener("submit", async event => {
 
     } catch (error) {
         console.error("Send message error:", error);
+
         input.value = message;
         toast(error.message || "Message could not be sent.");
     }
@@ -1002,12 +1193,12 @@ $("messageForm").addEventListener("submit", async event => {
    IMAGE MESSAGE
 ========================================================= */
 
-$("attachImageButton").addEventListener("click", () => {
+$("attachImageButton")?.addEventListener("click", () => {
     if (isBlocked) return;
-    $("imageInput").click();
+    $("imageInput")?.click();
 });
 
-$("imageInput").addEventListener("change", async event => {
+$("imageInput")?.addEventListener("change", async event => {
     const file = event.target.files[0];
 
     if (!file) return;
@@ -1064,7 +1255,7 @@ $("imageInput").addEventListener("change", async event => {
    VOICE NOTES
 ========================================================= */
 
-$("voiceNoteButton").addEventListener("click", async () => {
+$("voiceNoteButton")?.addEventListener("click", async () => {
     if (isBlocked) {
         toast("Messaging is unavailable.");
         return;
@@ -1091,7 +1282,9 @@ $("voiceNoteButton").addEventListener("click", async () => {
         mediaRecorder = new MediaRecorder(recordingStream, { mimeType });
 
         mediaRecorder.ondataavailable = event => {
-            if (event.data.size > 0) recordedChunks.push(event.data);
+            if (event.data.size > 0) {
+                recordedChunks.push(event.data);
+            }
         };
 
         mediaRecorder.onstop = async () => {
@@ -1106,7 +1299,9 @@ $("voiceNoteButton").addEventListener("click", async () => {
                 toast("Uploading voice message…");
 
                 const fileId = crypto.randomUUID();
-                const path = `voice-notes/${currentUser.uid}/${fileId}.webm`;
+                const path =
+                    `voice-notes/${currentUser.uid}/${fileId}.webm`;
+
                 const fileRef = ref(storage, path);
 
                 await uploadBytes(fileRef, blob, {
@@ -1132,7 +1327,7 @@ $("voiceNoteButton").addEventListener("click", async () => {
 
         mediaRecorder.start();
 
-        $("recordingNotice").classList.remove("hidden");
+        $("recordingNotice")?.classList.remove("hidden");
 
         $("voiceNoteButton").innerHTML =
             '<i class="fa-solid fa-stop"></i>';
@@ -1140,9 +1335,14 @@ $("voiceNoteButton").addEventListener("click", async () => {
         const startedAt = Date.now();
 
         recordingInterval = setInterval(() => {
-            const seconds = Math.floor((Date.now() - startedAt) / 1000);
-            $("recordingTimer").textContent =
-                `Recording voice message… ${seconds}s`;
+            const seconds = Math.floor(
+                (Date.now() - startedAt) / 1000
+            );
+
+            if ($("recordingTimer")) {
+                $("recordingTimer").textContent =
+                    `Recording voice message… ${seconds}s`;
+            }
         }, 500);
 
     } catch (error) {
@@ -1154,39 +1354,41 @@ $("voiceNoteButton").addEventListener("click", async () => {
 function stopVoiceRecording() {
     clearInterval(recordingInterval);
 
-    $("recordingNotice").classList.add("hidden");
+    $("recordingNotice")?.classList.add("hidden");
 
-    $("voiceNoteButton").innerHTML =
-        '<i class="fa-solid fa-microphone"></i>';
+    if ($("voiceNoteButton")) {
+        $("voiceNoteButton").innerHTML =
+            '<i class="fa-solid fa-microphone"></i>';
+    }
 
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
         mediaRecorder.stop();
     }
 }
 
-$("cancelRecordingButton").addEventListener("click", () => {
+$("cancelRecordingButton")?.addEventListener("click", () => {
     recordingCancelled = true;
     stopVoiceRecording();
     toast("Recording cancelled.");
 });
 
 /* =========================================================
-   NEW MESSAGE
+   NEW MESSAGE / PEOPLE SEARCH
 ========================================================= */
 
-$("newMessageButton").addEventListener("click", showNewMessage);
-$("closeNewMessage").addEventListener("click", showInbox);
-$("backToInbox").addEventListener("click", showInbox);
+$("newMessageButton")?.addEventListener("click", showNewMessage);
+$("closeNewMessage")?.addEventListener("click", showInbox);
+$("backToInbox")?.addEventListener("click", showInbox);
 
-let peopleSearchTimer = null;
-
-$("peopleSearchInput").addEventListener("input", () => {
+$("peopleSearchInput")?.addEventListener("input", () => {
     clearTimeout(peopleSearchTimer);
     peopleSearchTimer = setTimeout(searchPeople, 350);
 });
 
 async function searchPeople() {
-    const term = safeText($("peopleSearchInput").value).toLowerCase();
+    const term = safeText(
+        $("peopleSearchInput")?.value
+    ).toLowerCase();
 
     if (term.length < 2) {
         $("peopleResults").innerHTML =
@@ -1217,7 +1419,9 @@ async function searchPeople() {
             if (
                 !name.toLowerCase().includes(term) &&
                 !username.toLowerCase().includes(term)
-            ) continue;
+            ) {
+                continue;
+            }
 
             const status = await checkBlockStatus(userDoc.id);
             if (status.blocked) continue;
@@ -1226,6 +1430,7 @@ async function searchPeople() {
 
             const button = document.createElement("button");
             button.className = "person-result";
+            button.type = "button";
 
             const image = document.createElement("img");
             image.src = userAvatar(data);
@@ -1237,7 +1442,8 @@ async function searchPeople() {
             strong.textContent = name;
 
             const span = document.createElement("span");
-            span.textContent = `@${username.replace(/^@/, "")}`;
+            span.textContent =
+                `@${username.replace(/^@/, "")}`;
 
             details.append(strong, span);
             button.append(image, details);
@@ -1256,6 +1462,7 @@ async function searchPeople() {
 
     } catch (error) {
         console.error("People search error:", error);
+
         $("peopleResults").innerHTML =
             '<p class="subtle-message">Could not search users.</p>';
     }
@@ -1274,8 +1481,12 @@ async function startConversation(otherUid, otherData) {
             return;
         }
 
-        const conversationId = conversationIdFor(currentUser.uid, otherUid);
-        const conversationRef = doc(db, "conversations", conversationId);
+        const conversationId =
+            conversationIdFor(currentUser.uid, otherUid);
+
+        const conversationRef =
+            doc(db, "conversations", conversationId);
+
         const conversationSnap = await getDoc(conversationRef);
 
         if (!conversationSnap.exists()) {
@@ -1299,8 +1510,7 @@ async function startConversation(otherUid, otherData) {
 
                 lastMessage: "",
                 lastMessageAt: serverTimestamp(),
-                createdAt: serverTimestamp(),
-                unreadFor: []
+                createdAt: serverTimestamp()
             });
         }
 
@@ -1335,7 +1545,9 @@ async function getTurnIceServers() {
         !Array.isArray(data.iceServers) ||
         !data.iceServers.length
     ) {
-        throw new Error(data.error || "TURN server configuration unavailable.");
+        throw new Error(
+            data.error || "TURN server configuration unavailable."
+        );
     }
 
     return data.iceServers;
@@ -1343,7 +1555,6 @@ async function getTurnIceServers() {
 
 /* =========================================================
    CALL PREPARATION UI
-   Requires #callPreparingScreen in messages.html
 ========================================================= */
 
 function showPreparingCall(type) {
@@ -1356,8 +1567,11 @@ function showPreparingCall(type) {
 
     $("preparingCallName").textContent = userName(activeOtherUser);
     $("preparingCallAvatar").src = userAvatar(activeOtherUser);
+
     $("preparingCallStatus").textContent =
-        type === "video" ? "Preparing video call…" : "Preparing audio call…";
+        type === "video"
+            ? "Preparing video call…"
+            : "Preparing audio call…";
 
     screen.classList.remove("hidden");
 }
@@ -1366,12 +1580,15 @@ function hidePreparingCall() {
     $("callPreparingScreen")?.classList.add("hidden");
 }
 
-$("cancelPreparingCallButton")?.addEventListener("click", async () => {
-    callGeneration++;
-    callPreparing = false;
-    hidePreparingCall();
-    await cleanupCall(true);
-});
+$("cancelPreparingCallButton")?.addEventListener(
+    "click",
+    async () => {
+        callGeneration++;
+        callPreparing = false;
+        hidePreparingCall();
+        await cleanupCall(true);
+    }
+);
 
 /* =========================================================
    CALL UI
@@ -1382,7 +1599,9 @@ function showIncomingCall(data, callerData) {
     $("incomingCallerAvatar").src = userAvatar(callerData);
 
     $("incomingCallType").textContent =
-        data.type === "video" ? "Incoming video call" : "Incoming audio call";
+        data.type === "video"
+            ? "Incoming video call"
+            : "Incoming audio call";
 
     $("incomingCallScreen").classList.remove("hidden");
 }
@@ -1402,13 +1621,13 @@ function showActiveCall(name, avatar, status = "Connecting") {
 }
 
 function hideCallScreens() {
-    $("incomingCallScreen").classList.add("hidden");
-    $("activeCallScreen").classList.add("hidden");
+    $("incomingCallScreen")?.classList.add("hidden");
+    $("activeCallScreen")?.classList.add("hidden");
     hidePreparingCall();
 
-    $("remoteVideo").srcObject = null;
-    $("localVideo").srcObject = null;
-    $("remoteAudio").srcObject = null;
+    if ($("remoteVideo")) $("remoteVideo").srcObject = null;
+    if ($("localVideo")) $("localVideo").srcObject = null;
+    if ($("remoteAudio")) $("remoteAudio").srcObject = null;
 }
 
 /* =========================================================
@@ -1430,26 +1649,41 @@ function listenForIncomingCalls() {
             if (activeCallId || callPreparing) return;
 
             for (const callDoc of snapshot.docs) {
+                if (activeCallId || callPreparing) return;
+
                 const data = callDoc.data();
 
                 if (data.calleeId !== currentUser.uid) continue;
 
-                const blockStatus = await checkBlockStatus(data.callerId);
+                const blockStatus =
+                    await checkBlockStatus(data.callerId);
 
                 if (blockStatus.blocked) {
                     try {
-                        await updateDoc(doc(db, "calls", callDoc.id), {
-                            status: "rejected",
-                            endedAt: serverTimestamp()
-                        });
+                        await updateDoc(
+                            doc(db, "calls", callDoc.id),
+                            {
+                                status: "rejected",
+                                endedAt: serverTimestamp()
+                            }
+                        );
                     } catch (error) {
-                        console.warn("Could not reject blocked call:", error);
+                        console.warn(
+                            "Could not reject blocked call:",
+                            error
+                        );
                     }
+
                     continue;
                 }
 
-                const callerSnap = await getDoc(doc(db, "users", data.callerId));
-                const callerData = callerSnap.exists() ? callerSnap.data() : {};
+                const callerSnap = await getDoc(
+                    doc(db, "users", data.callerId)
+                );
+
+                const callerData = callerSnap.exists()
+                    ? callerSnap.data()
+                    : {};
 
                 activeCallId = callDoc.id;
                 activeCallRole = "callee";
@@ -1478,10 +1712,15 @@ async function createPeerConnection(callId, role) {
     remoteStream = new MediaStream();
 
     peerConnection.ontrack = event => {
-        const tracks = event.streams[0]?.getTracks() || [event.track];
+        const tracks =
+            event.streams[0]?.getTracks() || [event.track];
 
         tracks.forEach(track => {
-            if (!remoteStream.getTracks().some(t => t.id === track.id)) {
+            if (
+                !remoteStream.getTracks().some(
+                    existing => existing.id === track.id
+                )
+            ) {
                 remoteStream.addTrack(track);
             }
         });
@@ -1506,7 +1745,9 @@ async function createPeerConnection(callId, role) {
     };
 
     const ownCandidateCollection =
-        role === "caller" ? "callerCandidates" : "calleeCandidates";
+        role === "caller"
+            ? "callerCandidates"
+            : "calleeCandidates";
 
     peerConnection.onicecandidate = async event => {
         if (!event.candidate) return;
@@ -1515,9 +1756,15 @@ async function createPeerConnection(callId, role) {
             await signalReady;
 
             await addDoc(
-                collection(db, "calls", callId, ownCandidateCollection),
+                collection(
+                    db,
+                    "calls",
+                    callId,
+                    ownCandidateCollection
+                ),
                 event.candidate.toJSON()
             );
+
         } catch (error) {
             console.error("ICE candidate write error:", error);
         }
@@ -1572,10 +1819,17 @@ function listenForRemoteCandidates(callId, remoteRole) {
     unsubscribeCandidates?.();
 
     const remoteCandidateCollection =
-        remoteRole === "caller" ? "callerCandidates" : "calleeCandidates";
+        remoteRole === "caller"
+            ? "callerCandidates"
+            : "calleeCandidates";
 
     unsubscribeCandidates = onSnapshot(
-        collection(db, "calls", callId, remoteCandidateCollection),
+        collection(
+            db,
+            "calls",
+            callId,
+            remoteCandidateCollection
+        ),
         snapshot => {
             snapshot.docChanges().forEach(change => {
                 if (change.type === "added") {
@@ -1583,7 +1837,10 @@ function listenForRemoteCandidates(callId, remoteRole) {
                 }
             });
         },
-        error => console.error("Remote candidate listener error:", error)
+        error => console.error(
+            "Remote candidate listener error:",
+            error
+        )
     );
 }
 
@@ -1626,7 +1883,9 @@ function listenForCallChanges(callId, role) {
                     );
 
                     await flushCandidateQueue();
-                    $("activeCallStatus").textContent = "Connecting…";
+
+                    $("activeCallStatus").textContent =
+                        "Connecting…";
 
                 } catch (error) {
                     console.error("Apply answer error:", error);
@@ -1665,7 +1924,8 @@ async function startCall(type) {
     showPreparingCall(type);
 
     try {
-        const blockStatus = await checkBlockStatus(activeOtherUser.uid);
+        const blockStatus =
+            await checkBlockStatus(activeOtherUser.uid);
 
         if (blockStatus.blocked) {
             throw new Error("You cannot call this user.");
@@ -1673,7 +1933,9 @@ async function startCall(type) {
 
         localStream = await navigator.mediaDevices.getUserMedia({
             audio: true,
-            video: type === "video" ? { facingMode: "user" } : false
+            video: type === "video"
+                ? { facingMode: "user" }
+                : false
         });
 
         if (thisGeneration !== callGeneration) {
@@ -1757,109 +2019,134 @@ async function startCall(type) {
    ACCEPT INCOMING CALL
 ========================================================= */
 
-$("acceptCallButton").addEventListener("click", async () => {
-    if (!activeCallId || !activeCallData) return;
+$("acceptCallButton")?.addEventListener(
+    "click",
+    async () => {
+        if (!activeCallId || !activeCallData) return;
 
-    try {
-        const status = await checkBlockStatus(activeCallData.callerId);
+        try {
+            const status =
+                await checkBlockStatus(activeCallData.callerId);
 
-        if (status.blocked) {
-            toast("This call is unavailable.");
+            if (status.blocked) {
+                toast("This call is unavailable.");
+                await cleanupCall(true);
+                return;
+            }
+
+            localStream =
+                await navigator.mediaDevices.getUserMedia({
+                    audio: true,
+                    video: activeCallData.type === "video"
+                        ? { facingMode: "user" }
+                        : false
+                });
+
+            let releaseSignal;
+
+            signalReady = new Promise(resolve => {
+                releaseSignal = resolve;
+            });
+
+            await createPeerConnection(activeCallId, "callee");
+
+            const callRef = doc(db, "calls", activeCallId);
+            const callSnap = await getDoc(callRef);
+
+            if (!callSnap.exists()) {
+                throw new Error(
+                    "This call is no longer available."
+                );
+            }
+
+            const data = callSnap.data();
+
+            if (data.status !== "ringing") {
+                throw new Error(
+                    "This call is no longer ringing."
+                );
+            }
+
+            await peerConnection.setRemoteDescription(
+                new RTCSessionDescription(data.offer)
+            );
+
+            await flushCandidateQueue();
+
+            const answer = await peerConnection.createAnswer();
+
+            await peerConnection.setLocalDescription(answer);
+
+            await updateDoc(callRef, {
+                status: "answered",
+                answer: {
+                    type: peerConnection.localDescription.type,
+                    sdp: peerConnection.localDescription.sdp
+                },
+                answeredAt: serverTimestamp()
+            });
+
+            releaseSignal();
+
+            const callerSnap = await getDoc(
+                doc(db, "users", data.callerId)
+            );
+
+            const callerData = callerSnap.exists()
+                ? callerSnap.data()
+                : {};
+
+            if (data.type === "video") {
+                $("localVideo").srcObject = localStream;
+            }
+
+            showActiveCall(
+                userName(callerData),
+                userAvatar(callerData),
+                "Connecting…"
+            );
+
+            listenForRemoteCandidates(activeCallId, "caller");
+            listenForCallChanges(activeCallId, "callee");
+
+        } catch (error) {
+            console.error("Accept call error:", error);
+            toast(error.message || "Could not answer the call.");
             await cleanupCall(true);
-            return;
         }
-
-        localStream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: activeCallData.type === "video"
-                ? { facingMode: "user" }
-                : false
-        });
-
-        let releaseSignal;
-
-        signalReady = new Promise(resolve => {
-            releaseSignal = resolve;
-        });
-
-        await createPeerConnection(activeCallId, "callee");
-
-        const callRef = doc(db, "calls", activeCallId);
-        const callSnap = await getDoc(callRef);
-
-        if (!callSnap.exists()) {
-            throw new Error("This call is no longer available.");
-        }
-
-        const data = callSnap.data();
-
-        await peerConnection.setRemoteDescription(
-            new RTCSessionDescription(data.offer)
-        );
-
-        await flushCandidateQueue();
-
-        const answer = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answer);
-
-        await updateDoc(callRef, {
-            status: "answered",
-            answer: {
-                type: peerConnection.localDescription.type,
-                sdp: peerConnection.localDescription.sdp
-            },
-            answeredAt: serverTimestamp()
-        });
-
-        releaseSignal();
-
-        const callerSnap = await getDoc(doc(db, "users", data.callerId));
-        const callerData = callerSnap.exists() ? callerSnap.data() : {};
-
-        if (data.type === "video") {
-            $("localVideo").srcObject = localStream;
-        }
-
-        showActiveCall(
-            userName(callerData),
-            userAvatar(callerData),
-            "Connecting…"
-        );
-
-        listenForRemoteCandidates(activeCallId, "caller");
-        listenForCallChanges(activeCallId, "callee");
-
-    } catch (error) {
-        console.error("Accept call error:", error);
-        toast(error.message || "Could not answer the call.");
-        await cleanupCall(true);
     }
-});
+);
 
 /* =========================================================
    DECLINE INCOMING CALL
 ========================================================= */
 
-$("declineCallButton").addEventListener("click", async () => {
-    if (!activeCallId) return;
+$("declineCallButton")?.addEventListener(
+    "click",
+    async () => {
+        if (!activeCallId) return;
 
-    try {
-        await updateDoc(doc(db, "calls", activeCallId), {
-            status: "rejected",
-            endedAt: serverTimestamp()
-        });
-    } catch (error) {
-        console.error("Decline call error:", error);
+        try {
+            await updateDoc(
+                doc(db, "calls", activeCallId),
+                {
+                    status: "rejected",
+                    endedAt: serverTimestamp()
+                }
+            );
+        } catch (error) {
+            console.error("Decline call error:", error);
+        }
+
+        await cleanupCall(false);
     }
-
-    await cleanupCall(false);
-});
+);
 
 /* =========================================================
    CALL CONTROLS
 ========================================================= */
 
-$("muteCallButton").addEventListener("click", () => {
+$("muteCallButton")?.addEventListener("click", () => {
     if (!localStream) return;
 
     isMuted = !isMuted;
@@ -1873,7 +2160,7 @@ $("muteCallButton").addEventListener("click", () => {
         : '<i class="fa-solid fa-microphone"></i><span>Mute</span>';
 });
 
-$("speakerCallButton").addEventListener("click", () => {
+$("speakerCallButton")?.addEventListener("click", () => {
     isRemoteAudioMuted = !isRemoteAudioMuted;
 
     $("remoteAudio").muted = isRemoteAudioMuted;
@@ -1884,15 +2171,25 @@ $("speakerCallButton").addEventListener("click", () => {
         : '<i class="fa-solid fa-volume-high"></i><span>Audio</span>';
 });
 
-$("endCallButton").addEventListener("click", async () => {
-    await cleanupCall(true);
-});
+$("endCallButton")?.addEventListener(
+    "click",
+    async () => {
+        await cleanupCall(true);
+    }
+);
 
-$("audioCallButton").addEventListener("click", () => startCall("audio"));
-$("videoCallButton").addEventListener("click", () => startCall("video"));
+$("audioCallButton")?.addEventListener(
+    "click",
+    () => startCall("audio")
+);
+
+$("videoCallButton")?.addEventListener(
+    "click",
+    () => startCall("video")
+);
 
 /* =========================================================
-   CLEANUP
+   CALL CLEANUP
 ========================================================= */
 
 async function cleanupCall(notifyOtherUser) {
@@ -1906,7 +2203,10 @@ async function cleanupCall(notifyOtherUser) {
             if (snap.exists()) {
                 const status = snap.data().status;
 
-                if (status === "ringing" || status === "answered") {
+                if (
+                    status === "ringing" ||
+                    status === "answered"
+                ) {
                     await updateDoc(callRef, {
                         status: "ended",
                         endedAt: serverTimestamp()
@@ -1937,9 +2237,9 @@ async function cleanupCall(notifyOtherUser) {
     localStream = null;
     remoteStream = null;
 
-    $("remoteAudio").srcObject = null;
-    $("remoteVideo").srcObject = null;
-    $("localVideo").srcObject = null;
+    if ($("remoteAudio")) $("remoteAudio").srcObject = null;
+    if ($("remoteVideo")) $("remoteVideo").srcObject = null;
+    if ($("localVideo")) $("localVideo").srcObject = null;
 
     activeCallId = null;
     activeCallRole = null;
@@ -1953,6 +2253,17 @@ async function cleanupCall(notifyOtherUser) {
     isRemoteAudioMuted = false;
 
     callPreparing = false;
+
+    if ($("muteCallButton")) {
+        $("muteCallButton").innerHTML =
+            '<i class="fa-solid fa-microphone"></i><span>Mute</span>';
+    }
+
+    if ($("speakerCallButton")) {
+        $("speakerCallButton").innerHTML =
+            '<i class="fa-solid fa-volume-high"></i><span>Audio</span>';
+    }
+
     hideCallScreens();
 }
 
@@ -1968,7 +2279,9 @@ function setupKeyboardViewport() {
     const update = () => {
         const keyboardHeight = Math.max(
             0,
-            window.innerHeight - viewport.height - viewport.offsetTop
+            window.innerHeight -
+            viewport.height -
+            viewport.offsetTop
         );
 
         document.documentElement.style.setProperty(
@@ -1979,6 +2292,12 @@ function setupKeyboardViewport() {
         document.documentElement.style.setProperty(
             "--visual-height",
             `${viewport.height}px`
+        );
+
+        document.body.classList.toggle(
+            "chat-keyboard-open",
+            keyboardHeight > 100 &&
+            !$("chatView")?.classList.contains("hidden")
         );
     };
 
@@ -1992,24 +2311,34 @@ function setupKeyboardViewport() {
 setupKeyboardViewport();
 
 /* =========================================================
-   BLOCKED USERS ACCESS
+   BLOCKED USERS SCREEN
 ========================================================= */
 
-const blockedUsersButton = $("blockedUsersButton");
-
-blockedUsersButton?.addEventListener("click", () => {
+$("blockedUsersButton")?.addEventListener("click", () => {
     const screen = $("blockedUsersScreen");
+
     if (!screen) {
-        toast("Blocked users screen will be added in the HTML update.");
+        toast("Blocked users screen is missing from the HTML.");
         return;
     }
 
+    $("inboxView")?.classList.add("hidden");
+    $("chatView")?.classList.add("hidden");
+    $("newMessageView")?.classList.add("hidden");
+
     screen.classList.remove("hidden");
+
+    $("communityNavMount")?.classList.add("hidden");
+
     renderBlockedUsers();
 });
 
 $("closeBlockedUsers")?.addEventListener("click", () => {
     $("blockedUsersScreen")?.classList.add("hidden");
+    $("inboxView")?.classList.remove("hidden");
+
+    $("communityNavMount")?.classList.remove("hidden");
+    renderConversationList();
 });
 
 /* =========================================================
@@ -2022,12 +2351,15 @@ window.addEventListener("beforeunload", () => {
     unsubscribeIncomingCalls?.();
     unsubscribeCall?.();
     unsubscribeCandidates?.();
-    unsubscribeBlockStatus?.();
+    stopBlockListener();
 
     peerConnection?.close();
 
     localStream?.getTracks().forEach(track => track.stop());
+    remoteStream?.getTracks().forEach(track => track.stop());
     recordingStream?.getTracks().forEach(track => track.stop());
+
+    clearInterval(recordingInterval);
 });
 
 /* =========================================================
