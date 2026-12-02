@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050f20">
+    <meta name="description" content="Calculate your estimated Zakat with the IQRANIX Zakat Calculator.">
+
+    <title>Zakat Calculator | IQRANIX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="zakat.css">
+</head>
+
+<body>
+
+    <div class="page-glow glow-one"></div>
+    <div class="page-glow glow-two"></div>
+
+    <main class="zakat-page">
+
+        <!-- HEADER -->
+        <header class="page-header">
+            <a href="ibaadah.html" class="back-button" aria-label="Back to Ibaadah">
+                <span>‹</span>
+            </a>
+
+            <div class="header-brand">
+                <span class="brand-mark">I</span>
+                <span>IQRANIX</span>
+            </div>
+
+            <div class="header-spacer"></div>
+        </header>
+
+
+        <!-- INTRO -->
+        <section class="intro-section">
+            <div class="intro-icon">✧</div>
+
+            <p class="eyebrow">PURIFICATION OF WEALTH</p>
+
+            <h1>Zakat <span>Calculator</span></h1>
+
+            <p class="intro-description">
+                Calculate your estimated Zakat with clarity, care and confidence.
+            </p>
+        </section>
+
+
+        <!-- CURRENCY -->
+        <section class="currency-section">
+            <div>
+                <span class="section-kicker">YOUR CURRENCY</span>
+                <p class="currency-description">Choose the currency for your entries.</p>
+            </div>
+
+            <select id="currencySelect" class="currency-select" aria-label="Select currency">
+                <option value="KES">KES</option>
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+                <option value="EUR">EUR</option>
+                <option value="SAR">SAR</option>
+            </select>
+        </section>
+
+        <p class="currency-notice">
+            Currency selection does not convert existing amounts. Enter all amounts
+            using your selected currency.
+        </p>
+
+
+        <!-- NISAB STANDARD -->
+        <section class="panel nisab-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">STEP 01</span>
+                    <h2>Choose your Nisab standard</h2>
+                    <p>Select the standard you follow.</p>
+                </div>
+
+                <span class="heading-symbol">◈</span>
+            </div>
+
+            <div class="nisab-options">
+
+                <label class="nisab-option">
+                    <input type="radio" name="nisabStandard" value="silver" checked>
+
+                    <span class="custom-radio"></span>
+
+                    <span class="nisab-option-content">
+                        <strong>Silver Nisab</strong>
+                        <small>612.36 grams of silver</small>
+                    </span>
+
+                    <span class="recommended-tag">Common choice</span>
+                </label>
+
+                <label class="nisab-option">
+                    <input type="radio" name="nisabStandard" value="gold">
+
+                    <span class="custom-radio"></span>
+
+                    <span class="nisab-option-content">
+                        <strong>Gold Nisab</strong>
+                        <small>87.48 grams of gold</small>
+                    </span>
+                </label>
+
+            </div>
+
+            <div class="nisab-explanation">
+                Gold and silver Nisab values change with market prices. Enter the
+                current prices below. Scholars differ on which standard should be followed.
+            </div>
+
+        </section>
+
+
+        <!-- ASSET FORM -->
+        <section class="panel assets-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">STEP 02</span>
+                    <h2>Your zakatable wealth</h2>
+                    <p>Enter the value of the assets you own.</p>
+                </div>
+
+                <span class="heading-symbol">✧</span>
+            </div>
+
+
+            <!-- CASH -->
+            <div class="asset-category">
+                <div class="category-heading">
+                    <span class="category-icon">◉</span>
+                    <div>
+                        <h3>Cash and savings</h3>
+                        <p>Include balances you own.</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+
+                    <div class="field">
+                        <label for="cash">Cash in hand</label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">KES</span>
+                            <input type="number" id="cash" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="bank">Bank accounts</label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">KES</span>
+                            <input type="number" id="bank" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="mobileMoney">M-Pesa / mobile money</label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">KES</span>
+                            <input type="number" id="mobileMoney" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="otherSavings">Other savings</label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">KES</span>
+                            <input type="number" id="otherSavings" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- GOLD -->
+            <div class="asset-category">
+                <div class="category-heading">
+                    <span class="category-icon gold-icon">✧</span>
+                    <div>
+                        <h3>Gold</h3>
+                        <p>Enter the weight and current 24K price per gram.</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+
+                    <div class="field">
+                        <label for="goldGrams">Gold weight (grams)</label>
+                        <input type="number" id="goldGrams" min="0" step="0.01" placeholder="0">
+                    </div>
+
+                    <div class="field">
+                        <label for="goldPurity">Gold purity</label>
+                        <select id="goldPurity">
+                            <option value="24">24 karat</option>
+                            <option value="22" selected>22 karat</option>
+                            <option value="21">21 karat</option>
+                            <option value="18">18 karat</option>
+                            <option value="14">14 karat</option>
+                            <option value="9">9 karat</option>
+                        </select>
+                    </div>
+
+                    <div class="field full-field">
+                        <label for="goldPrice">Current 24K gold price per gram</label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">KES</span>
+                            <input type="number" id="goldPrice" min="0" step="0.01" placeholder="Enter current price">
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="field-hint">
+                    The calculator adjusts the entered gold weight according to the
+                    selected purity. Jewellery rules can differ between scholars.
+                </p>
+            </div>
+
+
+            <!-- SILVER -->
+            <div class="asset-category">
+                <div class="category-heading">
+                    <span class="category-icon silver-icon">◇</span>
+                    <div>
+                        <h3>Silver</h3>
+                        <p>Enter the weight and current pure silver price.</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+
+                    <div class="field">
+                        <label for="silverGrams">Silver weight (grams)</label>
+                        <input type="number" id="silverGrams" min="0" step="0.01" placeholder="0">
+                    </div>
+
+                    <div class="field">
+                        <label for="silverPrice">Pure silver price per gram</label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">KES</span>
+                            <input type="number" id="silverPrice" min="0" step="0.01" placeholder="Enter current price">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- INVESTMENTS -->
+            <div class="asset-category">
+                <div class="category-heading">
+                    <span class="category-icon">▥</span>
+                    <div>
+                        <h3>Investments and business</h3>
+                        <p>Enter eligible zakatable values.</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+
+                    <div class="field">
+                        <label for="investments">Eligible investments</label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">KES</span>
+                            <input type="number" id="investments" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="businessStock">Business stock for sale</label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">KES</span>
+                            <input type="number" id="businessStock" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="field full-field">
+                        <label for="receivables">Money owed to you (expected to be received)</label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">KES</span>
+                            <input type="number" id="receivables" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="field-hint">
+                    Investment and receivable rules can vary. Include only amounts
+                    considered zakatable under the guidance you follow.
+                </p>
+            </div>
+
+
+            <!-- DEBTS -->
+            <div class="asset-category debt-category">
+                <div class="category-heading">
+                    <span class="category-icon debt-icon">−</span>
+                    <div>
+                        <h3>Eligible debts and liabilities</h3>
+                        <p>Enter debts currently due or payable soon.</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="debts">Eligible amount to deduct</label>
+                    <div class="input-wrap">
+                        <span class="currency-prefix">KES</span>
+                        <input type="number" id="debts" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+
+                <p class="field-hint">
+                    Debt deduction rules differ. Long-term loans and future instalments
+                    may require individual scholarly guidance.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- LUNAR YEAR -->
+        <section class="panel year-panel">
+            <div class="year-content">
+                <span class="year-icon">☾</span>
+                <div>
+                    <h3>Has one lunar year passed?</h3>
+                    <p>
+                        Confirm whether the relevant Zakat year has been completed
+                        for your wealth.
+                    </p>
+                </div>
+            </div>
+
+            <label class="switch">
+                <input type="checkbox" id="lunarYear">
+                <span class="switch-slider"></span>
+            </label>
+        </section>
+
+
+        <!-- CALCULATE -->
+        <button type="button" id="calculateButton" class="calculate-button">
+            Calculate my Zakat
+            <span>→</span>
+        </button>
+
+
+        <!-- RESULTS -->
+        <section id="resultsSection" class="results-section" aria-live="polite" hidden>
+
+            <div class="results-heading">
+                <span class="section-kicker">YOUR CALCULATION</span>
+                <h2>Zakat summary</h2>
+            </div>
+
+            <div class="result-card">
+
+                <div class="result-top">
+                    <span>Estimated Zakat due</span>
+                    <span class="result-star">✧</span>
+                </div>
+
+                <div id="zakatAmount" class="zakat-amount">KES 0.00</div>
+
+                <p id="resultStatus" class="result-status">
+                    Complete your details to view your result.
+                </p>
+
+            </div>
+
+            <div class="breakdown-card">
+
+                <div class="breakdown-row">
+                    <span>Total eligible assets</span>
+                    <strong id="totalAssets">KES 0.00</strong>
+                </div>
+
+                <div class="breakdown-row">
+                    <span>Eligible deductions</span>
+                    <strong id="totalDebts">KES 0.00</strong>
+                </div>
+
+                <div class="breakdown-row">
+                    <span>Net zakatable wealth</span>
+                    <strong id="netWealth">KES 0.00</strong>
+                </div>
+
+                <div class="breakdown-row">
+                    <span>Selected Nisab threshold</span>
+                    <strong id="nisabAmount">KES 0.00</strong>
+                </div>
+
+                <div class="breakdown-row">
+                    <span>Calculation rate</span>
+                    <strong>2.5%</strong>
+                </div>
+
+            </div>
+
+            <div id="resultMessage" class="result-message"></div>
+
+            <button type="button" id="resetButton" class="reset-button">
+                ↻ Reset calculator
+            </button>
+
+        </section>
+
+
+        <!-- LIVESTOCK GUIDE -->
+        <section class="guide-section">
+
+            <div class="guide-heading">
+                <span class="section-kicker">KNOW YOUR NISAB</span>
+                <h2>Livestock Zakat guide</h2>
+                <p>
+                    Livestock has its own Nisab thresholds and prescribed amounts.
+                    These are not calculated using the ordinary 2.5% wealth formula.
+                </p>
+            </div>
+
+
+            <!-- SHEEP AND GOATS -->
+            <article class="guide-card">
+                <div class="guide-card-heading">
+                    <span class="guide-icon">🐑</span>
+                    <div>
+                        <h3>Sheep and goats</h3>
+                        <p>Minimum Nisab: 40 animals</p>
+                    </div>
+                </div>
+
+                <div class="guide-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Herd size</th>
+                                <th>Zakat due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1–39</td><td>None</td></tr>
+                            <tr><td>40–120</td><td>1 sheep or goat</td></tr>
+                            <tr><td>121–200</td><td>2 sheep or goats</td></tr>
+                            <tr><td>201–399</td><td>3 sheep or goats</td></tr>
+                            <tr><td>400–499</td><td>4 sheep or goats</td></tr>
+                            <tr><td>500–599</td><td>5 sheep or goats</td></tr>
+                            <tr><td>Each additional 100</td><td>1 additional animal</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+
+            <!-- CATTLE -->
+            <article class="guide-card">
+                <div class="guide-card-heading">
+                    <span class="guide-icon">🐄</span>
+                    <div>
+                        <h3>Cattle and buffalo</h3>
+                        <p>Minimum Nisab: 30 animals</p>
+                    </div>
+                </div>
+
+                <div class="guide-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Herd size</th>
+                                <th>Zakat due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1–29</td><td>None</td></tr>
+                            <tr><td>30–39</td><td>1 Tabi'</td></tr>
+                            <tr><td>40–59</td><td>1 Musinnah</td></tr>
+                            <tr><td>60–69</td><td>2 Tabi'</td></tr>
+                            <tr><td>70–79</td><td>1 Tabi' + 1 Musinnah</td></tr>
+                            <tr><td>80–89</td><td>2 Musinnah</td></tr>
+                            <tr><td>90–99</td><td>3 Tabi'</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="animal-note">
+                    <strong>Animal age terms</strong>
+                    <p>
+                        Tabi': a calf that has completed one year and entered its
+                        second year. Musinnah: a cow that has completed two years
+                        and entered its third year.
+                    </p>
+                </div>
+            </article>
+
+
+            <!-- CAMELS -->
+            <article class="guide-card">
+                <div class="guide-card-heading">
+                    <span class="guide-icon">🐪</span>
+                    <div>
+                        <h3>Camels</h3>
+                        <p>Minimum Nisab: 5 camels</p>
+                    </div>
+                </div>
+
+                <div class="guide-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Herd size</th>
+                                <th>Zakat due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1–4</td><td>None</td></tr>
+                            <tr><td>5–9</td><td>1 sheep or goat</td></tr>
+                            <tr><td>10–14</td><td>2 sheep or goats</td></tr>
+                            <tr><td>15–19</td><td>3 sheep or goats</td></tr>
+                            <tr><td>20–24</td><td>4 sheep or goats</td></tr>
+                            <tr><td>25–35</td><td>1 Bint Makhad</td></tr>
+                            <tr><td>36–45</td><td>1 Bint Labun</td></tr>
+                            <tr><td>46–60</td><td>1 Hiqqah</td></tr>
+                            <tr><td>61–75</td><td>1 Jadha'ah</td></tr>
+                            <tr><td>76–90</td><td>2 Bint Labun</td></tr>
+                            <tr><td>91–120</td><td>2 Hiqqah</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="animal-note">
+                    <strong>Animal age terms</strong>
+                    <p>
+                        Bint Makhad: completed 1 year. Bint Labun: completed 2 years.
+                        Hiqqah: completed 3 years. Jadha'ah: completed 4 years.
+                    </p>
+                </div>
+            </article>
+
+
+            <!-- LIVESTOCK CONDITIONS -->
+            <div class="guide-note">
+                <span class="note-symbol">ⓘ</span>
+                <div>
+                    <strong>Important livestock conditions</strong>
+                    <p>
+                        These traditional tables generally concern qualifying grazing
+                        livestock held for a lunar year. Rules concerning stall-fed
+                        animals, working animals, mixed herds and other details differ
+                        among scholars and schools of jurisprudence. Animals raised
+                        for trade may instead be treated as business merchandise.
+                        Consult a qualified scholar for your herd.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- OTHER ZAKAT NOTES -->
+        <section class="guide-section other-notes">
+
+            <div class="guide-heading">
+                <span class="section-kicker">QUICK REFERENCE</span>
+                <h2>Other Zakat notes</h2>
+            </div>
+
+            <article class="note-card">
+                <span class="note-number">01</span>
+                <div>
+                    <h3>Agricultural produce</h3>
+                    <p>
+                        A commonly taught rate is 10% for crops naturally watered
+                        without significant irrigation cost, and 5% where irrigation
+                        involves cost or effort. Agricultural rules have further
+                        conditions and scholarly differences.
+                    </p>
+                </div>
+            </article>
+
+            <article class="note-card">
+                <span class="note-number">02</span>
+                <div>
+                    <h3>Personal-use belongings</h3>
+                    <p>
+                        A personal home, everyday clothing, household furniture and
+                        a personal-use vehicle are generally not treated as zakatable
+                        trade assets.
+                    </p>
+                </div>
+            </article>
+
+            <article class="note-card">
+                <span class="note-number">03</span>
+                <div>
+                    <h3>Business merchandise</h3>
+                    <p>
+                        Goods held for sale are generally valued at their current
+                        market value on the Zakat date, subject to applicable rules.
+                    </p>
+                </div>
+            </article>
+
+            <article class="note-card">
+                <span class="note-number">04</span>
+                <div>
+                    <h3>The lunar year</h3>
+                    <p>
+                        Monetary wealth generally requires the passage of one lunar
+                        year after reaching Nisab. Agricultural produce has different
+                        timing rules.
+                    </p>
+                </div>
+            </article>
+
+        </section>
+
+
+        <!-- DISCLAIMER -->
+        <section class="disclaimer-card">
+            <div class="disclaimer-icon">ⓘ</div>
+
+            <div>
+                <h3>Important disclaimer</h3>
+
+                <p>
+                    This calculator is provided for educational and estimation
+                    purposes only. Zakat rulings may differ according to your
+                    circumstances and school of Islamic jurisprudence. Please consult
+                    a qualified Islamic scholar or trusted local Zakat authority to
+                    verify your obligations before making payment. IQRANIX does not
+                    issue religious rulings.
+                </p>
+            </div>
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="page-footer">
+            <div class="footer-brand">IQRANIX</div>
+            <p>Worship with knowledge. Give with sincerity.</p>
+            <span>© IQRANIX — Islamic Companion</span>
+        </footer>
+
+    </main>
+
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+
+        <a href="index.html">
+            <span class="nav-icon">⌂</span>
+            <small>Home</small>
+        </a>
+
+        <a href="ibaadah.html" class="active">
+            <span class="nav-icon">☾</span>
+            <small>Ibaadah</small>
+        </a>
+
+        <a href="community.html">
+            <span class="nav-icon">◎</span>
+            <small>Community</small>
+        </a>
+
+        <a href="discover.html">
+            <span class="nav-icon">✧</span>
+            <small>Discover</small>
+        </a>
+
+        <a href="profile.html">
+            <span class="nav-icon">○</span>
+            <small>Profile</small>
+        </a>
+
+    </nav>
+
+    <script src="zakat.js"></script>
+
+</body>
+</html>
