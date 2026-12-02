@@ -4,16 +4,15 @@
    Midnight Navy + Champagne Gold
 
    Features:
-   - GPS-based prayer times
+   - GPS-based local prayer times
    - Live prayer countdown
    - Animated circular prayer progress
-   - Gregorian and Hijri dates
+   - Correct Hijri date from AlAdhan
+   - Prayer-based rotating welcome messages
    - Tasbih and daily goal display
    - Side navigation menu
    - Theme toggle
    - Firebase authenticated welcome name
-
-   Prayer API: AlAdhan
    ============================================================ */
 
 import { auth } from "./firebase-config.js";
@@ -47,6 +46,38 @@ const PRAYER_API = "https://api.aladhan.com/v1";
 
 
 /* ============================================================
+   PRAYER-BASED WELCOME MESSAGES
+============================================================ */
+
+const WELCOME_MESSAGES = {
+    Fajr: {
+        message: "Start your day with remembrance.",
+        reference: "Qur’an 13:28"
+    },
+
+    Dhuhr: {
+        message: "Let prayer guide your day.",
+        reference: "Qur’an 29:45"
+    },
+
+    Asr: {
+        message: "Make every moment count.",
+        reference: "Qur’an 103:1–3"
+    },
+
+    Maghrib: {
+        message: "Remember Allah, find peace.",
+        reference: "Qur’an 2:152"
+    },
+
+    Isha: {
+        message: "A complete light awaits those who walk to the mosque in darkness.",
+        reference: "Sunan Abi Dawud 561"
+    }
+};
+
+
+/* ============================================================
    ELEMENTS
 ============================================================ */
 
@@ -59,6 +90,7 @@ const elements = {
     themeToggle: document.getElementById("theme-toggle"),
 
     welcomeName: document.getElementById("welcome-name"),
+    welcomeMessage: document.querySelector(".welcome-message"),
 
     nextPrayer: document.getElementById("next-prayer"),
     prayerCountdown: document.getElementById("prayer-countdown"),
@@ -82,6 +114,7 @@ const elements = {
 ============================================================ */
 
 let prayerSchedules = {
+    yesterday: null,
     today: null,
     tomorrow: null
 };
@@ -92,15 +125,13 @@ let prayerEvents = [];
 
 let countdownInterval = null;
 let locationLoaded = false;
+let prayerLoadPromise = null;
+let lastLoadedLocalDate = null;
 
 
 /* ============================================================
    GENERAL HELPERS
 ============================================================ */
-
-function getElement(id) {
-    return document.getElementById(id);
-}
 
 function safeStorageGet(key) {
     try {
@@ -114,7 +145,9 @@ function formatTwoDigits(number) {
     return String(number).padStart(2, "0");
 }
 
-function getLocationDate(timezone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
+function getLocationDate(
+    timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+) {
     const parts = new Intl.DateTimeFormat("en-CA", {
         timeZone: timezone,
         year: "numeric",
@@ -185,10 +218,43 @@ if (auth) {
 
 
 /* ============================================================
-   DATE DISPLAY
+   HIJRI AND GREGORIAN DATE DISPLAY
 ============================================================ */
 
-function updateDates() {
+function getHijriFallbackDate() {
+    try {
+        const parts = new Intl.DateTimeFormat(
+            "en",
+            {
+                calendar: "islamic-umalqura",
+                numberingSystem: "latn",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            }
+        ).formatToParts(new Date());
+
+        const values = {};
+
+        parts.forEach(part => {
+            if (part.type !== "literal") {
+                values[part.type] = part.value;
+            }
+        });
+
+        if (values.day && values.month && values.year) {
+            return `${values.day} ${values.month} ${values.year} AH`;
+        }
+
+    } catch (error) {
+        console.warn("Hijri fallback unavailable:", error);
+    }
+
+    return "Hijri date unavailable";
+}
+
+
+function updateDates(hijriData = null) {
     const now = new Date();
 
     if (elements.gregorianDate) {
@@ -201,21 +267,25 @@ function updateDates() {
             }).format(now);
     }
 
-    if (elements.hijriDate) {
-        try {
-            elements.hijriDate.textContent =
-                new Intl.DateTimeFormat(
-                    "en-GB-u-ca-islamic-umalqura",
-                    {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric"
-                    }
-                ).format(now) + " AH";
-        } catch {
-            elements.hijriDate.textContent = "Hijri date unavailable";
-        }
+    if (!elements.hijriDate) return;
+
+    /*
+       Prefer AlAdhan's Hijri calendar data.
+       This avoids incorrect Gregorian-era suffixes.
+    */
+
+    if (
+        hijriData?.day &&
+        hijriData?.month?.en &&
+        hijriData?.year
+    ) {
+        elements.hijriDate.textContent =
+            `${hijriData.day} ${hijriData.month.en} ${hijriData.year} AH`;
+
+        return;
     }
+
+    elements.hijriDate.textContent = getHijriFallbackDate();
 }
 
 
@@ -284,7 +354,7 @@ elements.themeToggle?.addEventListener("click", () => {
     try {
         localStorage.setItem("iqranixHomeTheme", nextTheme);
     } catch {
-        // Continue even if storage is unavailable.
+        // Continue if storage is unavailable.
     }
 
     applyTheme(nextTheme);
@@ -353,7 +423,9 @@ document.head.appendChild(lightThemeStyles);
 function requestUserLocation() {
     return new Promise((resolve, reject) => {
         if (!navigator.geolocation) {
-            reject(new Error("Geolocation is not supported by this browser."));
+            reject(new Error(
+                "Geolocation is not supported by this browser."
+            ));
             return;
         }
 
@@ -364,19 +436,23 @@ function requestUserLocation() {
                     longitude: position.coords.longitude
                 });
             },
+
             error => {
                 let message = "Unable to access your location.";
 
                 if (error.code === 1) {
-                    message = "Location permission denied. Allow location access to load local prayer times.";
+                    message =
+                        "Location permission denied. Allow location access to load local prayer times.";
                 } else if (error.code === 2) {
                     message = "Your location could not be determined.";
                 } else if (error.code === 3) {
-                    message = "Location request timed out. Please try again.";
+                    message =
+                        "Location request timed out. Please try again.";
                 }
 
                 reject(new Error(message));
             },
+
             {
                 enableHighAccuracy: true,
                 timeout: CONFIG.locationTimeout,
@@ -391,12 +467,14 @@ function requestUserLocation() {
    TIMEZONE CONVERSION
 ============================================================ */
 
-/*
-   Converts a local date and time in a specified timezone
-   into a JavaScript Date representing the correct instant.
-*/
-
-function zonedTimeToDate(year, month, day, hour, minute, timezone) {
+function zonedTimeToDate(
+    year,
+    month,
+    day,
+    hour,
+    minute,
+    timezone
+) {
     const targetAsUTC = Date.UTC(
         year,
         month - 1,
@@ -470,7 +548,9 @@ async function fetchPrayerSchedule(date) {
     });
 
     if (!response.ok) {
-        throw new Error("Prayer-time service is currently unavailable.");
+        throw new Error(
+            "Prayer-time service is currently unavailable."
+        );
     }
 
     const result = await response.json();
@@ -502,9 +582,8 @@ function cleanPrayerTime(value) {
     return { hour, minute };
 }
 
-function createPrayerEvents(schedule, date) {
-    const timezone = userTimezone;
 
+function createPrayerEvents(schedule, date) {
     return PRAYERS.map(prayer => {
         const parsed = cleanPrayerTime(
             schedule.timings[prayer]
@@ -514,97 +593,146 @@ function createPrayerEvents(schedule, date) {
 
         return {
             name: prayer,
+
             time: zonedTimeToDate(
                 date.year,
                 date.month,
                 date.day,
                 parsed.hour,
                 parsed.minute,
-                timezone
+                userTimezone
             )
         };
+
     }).filter(Boolean);
 }
 
 
 /* ============================================================
-   LOAD TODAY AND TOMORROW'S PRAYERS
+   LOAD YESTERDAY, TODAY AND TOMORROW
 ============================================================ */
 
 async function loadPrayerTimes() {
-    if (!userCoordinates) return;
-
-    if (elements.prayerLocationStatus) {
-        elements.prayerLocationStatus.textContent =
-            "Loading prayer times for your location…";
+    if (!userCoordinates || prayerLoadPromise) {
+        return prayerLoadPromise;
     }
 
-    try {
-        const today = getLocationDate(userTimezone);
-        const tomorrow = addDays(today, 1);
-
-        const [todaySchedule, tomorrowSchedule] = await Promise.all([
-            fetchPrayerSchedule(today),
-            fetchPrayerSchedule(tomorrow)
-        ]);
-
-        prayerSchedules.today = todaySchedule;
-        prayerSchedules.tomorrow = tomorrowSchedule;
-
-        const todayEvents = createPrayerEvents(todaySchedule, today);
-        const tomorrowEvents = createPrayerEvents(tomorrowSchedule, tomorrow);
-
-        prayerEvents = [
-            ...todayEvents,
-            ...tomorrowEvents
-        ].sort((a, b) => a.time - b.time);
-
-        if (!prayerEvents.length) {
-            throw new Error("No valid prayer times were returned.");
-        }
-
+    prayerLoadPromise = (async () => {
         if (elements.prayerLocationStatus) {
             elements.prayerLocationStatus.textContent =
-                `Prayer times for your location · ${userTimezone}`;
+                "Loading prayer times for your location…";
         }
 
-        locationLoaded = true;
+        try {
+            const today = getLocationDate(userTimezone);
+            const yesterday = addDays(today, -1);
+            const tomorrow = addDays(today, 1);
 
-        updatePrayerDisplay();
+            const [
+                yesterdaySchedule,
+                todaySchedule,
+                tomorrowSchedule
+            ] = await Promise.all([
+                fetchPrayerSchedule(yesterday),
+                fetchPrayerSchedule(today),
+                fetchPrayerSchedule(tomorrow)
+            ]);
 
-    } catch (error) {
-        console.error("IQRANIX prayer loading error:", error);
+            prayerSchedules.yesterday = yesterdaySchedule;
+            prayerSchedules.today = todaySchedule;
+            prayerSchedules.tomorrow = tomorrowSchedule;
 
-        if (elements.prayerLocationStatus) {
-            elements.prayerLocationStatus.textContent =
-                "Prayer times could not be loaded. Please check your connection and try again.";
+            /*
+               Yesterday's prayers are included so the
+               correct message appears before Fajr too.
+            */
+
+            const yesterdayEvents = createPrayerEvents(
+                yesterdaySchedule,
+                yesterday
+            );
+
+            const todayEvents = createPrayerEvents(
+                todaySchedule,
+                today
+            );
+
+            const tomorrowEvents = createPrayerEvents(
+                tomorrowSchedule,
+                tomorrow
+            );
+
+            prayerEvents = [
+                ...yesterdayEvents,
+                ...todayEvents,
+                ...tomorrowEvents
+            ].sort((a, b) => a.time - b.time);
+
+            if (!prayerEvents.length) {
+                throw new Error(
+                    "No valid prayer times were returned."
+                );
+            }
+
+            lastLoadedLocalDate =
+                `${today.year}-${today.month}-${today.day}`;
+
+            locationLoaded = true;
+
+            if (elements.prayerLocationStatus) {
+                elements.prayerLocationStatus.textContent =
+                    `Prayer times for your location · ${userTimezone}`;
+            }
+
+            updateDates(todaySchedule.date?.hijri);
+
+            updatePrayerDisplay();
+
+        } catch (error) {
+            console.error(
+                "IQRANIX prayer loading error:",
+                error
+            );
+
+            if (elements.prayerLocationStatus) {
+                elements.prayerLocationStatus.textContent =
+                    "Prayer times could not be loaded. Please check your connection and try again.";
+            }
+
+            if (elements.nextPrayer) {
+                elements.nextPrayer.textContent = "Unavailable";
+            }
+
+            if (elements.prayerCountdown) {
+                elements.prayerCountdown.textContent = "--:--:--";
+            }
+
+            if (elements.nextPrayerTime) {
+                elements.nextPrayerTime.textContent =
+                    "Schedule unavailable";
+            }
+
+            setPrayerRing(0);
+
+        } finally {
+            prayerLoadPromise = null;
         }
+    })();
 
-        if (elements.nextPrayer) {
-            elements.nextPrayer.textContent = "Unavailable";
-        }
-
-        if (elements.prayerCountdown) {
-            elements.prayerCountdown.textContent = "--:--:--";
-        }
-
-        if (elements.nextPrayerTime) {
-            elements.nextPrayerTime.textContent = "Schedule unavailable";
-        }
-
-        setPrayerRing(0);
-    }
+    return prayerLoadPromise;
 }
 
 
 /* ============================================================
-   PRAYER COUNTDOWN
+   FIND CURRENT AND NEXT PRAYER
 ============================================================ */
 
 function findCurrentAndNextPrayer() {
     const now = new Date();
 
-    const nextIndex = prayerEvents.findIndex(event => event.time > now);
+    const nextIndex = prayerEvents.findIndex(
+        event => event.time > now
+    );
 
     if (nextIndex === -1) {
         return null;
@@ -618,6 +746,44 @@ function findCurrentAndNextPrayer() {
         next: prayerEvents[nextIndex]
     };
 }
+
+
+/* ============================================================
+   ROTATING WELCOME MESSAGE
+============================================================ */
+
+function updateWelcomeMessage(previousPrayer) {
+    if (!elements.welcomeMessage) return;
+
+    /*
+       The message changes after the latest prayer
+       that has passed according to local prayer times.
+    */
+
+    const prayerName = previousPrayer?.name || "Isha";
+
+    const selectedMessage =
+        WELCOME_MESSAGES[prayerName] ||
+        WELCOME_MESSAGES.Fajr;
+
+    elements.welcomeMessage.textContent =
+        selectedMessage.message;
+
+    elements.welcomeMessage.setAttribute(
+        "title",
+        selectedMessage.reference
+    );
+
+    elements.welcomeMessage.setAttribute(
+        "aria-label",
+        `${selectedMessage.message} ${selectedMessage.reference}`
+    );
+}
+
+
+/* ============================================================
+   COUNTDOWN HELPERS
+============================================================ */
 
 function formatCountdown(milliseconds) {
     const totalSeconds = Math.max(
@@ -636,6 +802,7 @@ function formatCountdown(milliseconds) {
     ].join(":");
 }
 
+
 function formatPrayerClock(date) {
     return new Intl.DateTimeFormat("en-GB", {
         timeZone: userTimezone,
@@ -644,6 +811,11 @@ function formatPrayerClock(date) {
         hour12: true
     }).format(date);
 }
+
+
+/* ============================================================
+   CIRCULAR PRAYER PROGRESS
+============================================================ */
 
 function setPrayerRing(progress) {
     if (!elements.prayerProgress) return;
@@ -662,21 +834,25 @@ function setPrayerRing(progress) {
         circumference * (1 - safeProgress);
 }
 
+
+/* ============================================================
+   UPDATE PRAYER DISPLAY
+============================================================ */
+
 function updatePrayerDisplay() {
     if (!locationLoaded || !prayerEvents.length) return;
 
     const current = findCurrentAndNextPrayer();
 
-    if (!current) {
-        setPrayerRing(0);
-        return;
-    }
+    if (!current) return;
 
     const now = new Date();
+
     const next = current.next;
     const previous = current.previous;
 
-    const remaining = next.time.getTime() - now.getTime();
+    const remaining =
+        next.time.getTime() - now.getTime();
 
     if (elements.nextPrayer) {
         elements.nextPrayer.textContent = next.name;
@@ -698,8 +874,14 @@ function updatePrayerDisplay() {
     }
 
     /*
-       The ring begins empty after the previous prayer
-       and gradually fills as the next prayer approaches.
+       Update the short welcome message.
+    */
+
+    updateWelcomeMessage(previous);
+
+    /*
+       Progress ring fills gradually between
+       the previous prayer and the next prayer.
     */
 
     if (previous) {
@@ -714,27 +896,22 @@ function updatePrayerDisplay() {
             : 0;
 
         setPrayerRing(progress);
+
     } else {
         setPrayerRing(0);
     }
 
     /*
-       Reload tomorrow's schedule after the day changes.
+       Check whether the local date has changed.
+       Reload the prayer schedules when necessary.
     */
 
-    const expectedTomorrow = addDays(
-        getLocationDate(userTimezone),
-        1
-    );
+    const today = getLocationDate(userTimezone);
 
-    const loadedTomorrowDate =
-        prayerSchedules.tomorrow?.date?.gregorian?.date;
+    const currentDateKey =
+        `${today.year}-${today.month}-${today.day}`;
 
-    if (!loadedTomorrowDate) return;
-
-    const expectedDate = formatApiDate(expectedTomorrow);
-
-    if (loadedTomorrowDate !== expectedDate) {
+    if (currentDateKey !== lastLoadedLocalDate) {
         loadPrayerTimes();
     }
 }
@@ -758,7 +935,10 @@ function updateTasbihCount() {
     for (const key of possibleKeys) {
         const value = safeStorageGet(key);
 
-        if (value !== null && Number.isFinite(Number(value))) {
+        if (
+            value !== null &&
+            Number.isFinite(Number(value))
+        ) {
             count = Math.max(0, Number(value));
             break;
         }
@@ -787,7 +967,10 @@ function updateDailyGoal() {
     for (const key of possibleKeys) {
         const value = safeStorageGet(key);
 
-        if (value !== null && Number.isFinite(Number(value))) {
+        if (
+            value !== null &&
+            Number.isFinite(Number(value))
+        ) {
             progress = Number(value);
             break;
         }
@@ -855,7 +1038,10 @@ async function initialiseLocationAndPrayer() {
         }, CONFIG.refreshInterval);
 
     } catch (error) {
-        console.warn("IQRANIX location:", error.message);
+        console.warn(
+            "IQRANIX location:",
+            error.message
+        );
 
         if (elements.prayerLocationStatus) {
             elements.prayerLocationStatus.textContent =
@@ -921,9 +1107,11 @@ function startHomepage() {
 }
 
 if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startHomepage, {
-        once: true
-    });
+    document.addEventListener(
+        "DOMContentLoaded",
+        startHomepage,
+        { once: true }
+    );
 } else {
     startHomepage();
 }
