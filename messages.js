@@ -46,6 +46,72 @@ const $ = id => document.getElementById(id);
 const DEFAULT_AVATAR =
     "https://ui-avatars.com/api/?name=User&background=eaf3ed&color=27865b";
 
+/* =========================================================
+   IQRANIX SIGNATURE CALLING SOUNDS
+========================================================= */
+
+const incomingRingtone = new Audio(
+    "./iqranix-incoming-islamic.wav"
+);
+
+const outgoingRingback = new Audio(
+    "./iqranix-outgoing-islamic-ringback-v2.wav"
+);
+
+incomingRingtone.loop = true;
+outgoingRingback.loop = true;
+
+incomingRingtone.preload = "auto";
+outgoingRingback.preload = "auto";
+
+incomingRingtone.volume = 0.85;
+outgoingRingback.volume = 0.75;
+
+function playIncomingRingtone() {
+    stopOutgoingRingback();
+
+    incomingRingtone.currentTime = 0;
+
+    incomingRingtone.play().catch(error => {
+        console.warn(
+            "Incoming ringtone playback blocked:",
+            error
+        );
+    });
+}
+
+function stopIncomingRingtone() {
+    incomingRingtone.pause();
+    incomingRingtone.currentTime = 0;
+}
+
+function playOutgoingRingback() {
+    stopIncomingRingtone();
+
+    outgoingRingback.currentTime = 0;
+
+    outgoingRingback.play().catch(error => {
+        console.warn(
+            "Outgoing ringback playback blocked:",
+            error
+        );
+    });
+}
+
+function stopOutgoingRingback() {
+    outgoingRingback.pause();
+    outgoingRingback.currentTime = 0;
+}
+
+function stopAllCallSounds() {
+    stopIncomingRingtone();
+    stopOutgoingRingback();
+}
+
+/* =========================================================
+   GLOBAL STATE
+========================================================= */
+
 let currentUser = null;
 let currentUserData = {};
 
@@ -214,13 +280,6 @@ function stopBlockListener() {
 
 /* =========================================================
    BLOCK STATUS
-
-   IMPORTANT:
-   Firestore rules only let a user read their own block
-   records. We therefore check our own block record here.
-
-   The Firestore security rules still check BOTH directions
-   before allowing messages and calls.
 ========================================================= */
 
 async function checkBlockStatus(otherUid) {
@@ -322,12 +381,6 @@ function showInbox() {
     activeOtherUser = null;
     isBlocked = false;
 
-    currentBlockStatus = {
-        blockedByMe: false,
-        blockedByThem: false,
-        blocked: false
-    };
-
     unsubscribeMessages?.();
     unsubscribeMessages = null;
 
@@ -377,6 +430,7 @@ onAuthStateChanged(auth, async user => {
         unsubscribeConversations?.();
         unsubscribeIncomingCalls?.();
         stopBlockListener();
+        stopAllCallSounds();
 
         toast("Please sign in to use Messages.");
 
@@ -1066,10 +1120,6 @@ async function unsendMessage(messageId) {
 
 /* =========================================================
    SAVE MESSAGE
-
-   Uses a batch so the message and conversation preview
-   are saved together. It never writes to the recipient's
-   private conversationStates collection.
 ========================================================= */
 
 async function saveMessage(messageData) {
@@ -1459,9 +1509,6 @@ async function searchPeople() {
 
 /* =========================================================
    CREATE CONVERSATION
-
-   Uses setDoc with merge instead of first reading a
-   possibly nonexistent conversation document.
 ========================================================= */
 
 async function startConversation(otherUid, otherData) {
@@ -1681,6 +1728,13 @@ function listenForIncomingCalls() {
                 activeCallData = data;
 
                 showIncomingCall(data, callerData);
+
+                // Play the receiver's own ringtone.
+                playIncomingRingtone();
+
+                // Monitor the call in case the caller cancels or ends it.
+                listenForCallChanges(activeCallId, "callee");
+
                 break;
             }
         },
@@ -1850,13 +1904,25 @@ function listenForCallChanges(callId, role) {
 
             const data = snapshot.data();
 
+            // Caller stops hearing ringback once the receiver answers.
+            if (
+                role === "caller" &&
+                data.status === "answered"
+            ) {
+                stopOutgoingRingback();
+            }
+
+            // Both sides stop ringing when the call is rejected.
             if (data.status === "rejected") {
+                stopAllCallSounds();
                 toast("Call declined.");
                 await cleanupCall(false);
                 return;
             }
 
+            // Both sides stop ringing when the call ends.
             if (data.status === "ended") {
+                stopAllCallSounds();
                 toast("Call ended.");
                 await cleanupCall(false);
                 return;
@@ -1914,6 +1980,7 @@ async function startCall(type) {
     const thisGeneration = ++callGeneration;
     callPreparing = true;
 
+    stopAllCallSounds();
     showPreparingCall(type);
 
     try {
@@ -1995,6 +2062,9 @@ async function startCall(type) {
             "Calling…"
         );
 
+        // Play the caller's separate outgoing ringback.
+        playOutgoingRingback();
+
         listenForRemoteCandidates(activeCallId, "callee");
         listenForCallChanges(activeCallId, "caller");
 
@@ -2003,6 +2073,8 @@ async function startCall(type) {
 
         callPreparing = false;
         hidePreparingCall();
+
+        stopAllCallSounds();
 
         if (error.name === "NotAllowedError") {
             toast("Allow microphone and camera permissions.");
@@ -2024,6 +2096,9 @@ $("acceptCallButton")?.addEventListener(
     "click",
     async () => {
         if (!activeCallId || !activeCallData) return;
+
+        // Stop the receiver's ringtone immediately on answer.
+        stopIncomingRingtone();
 
         try {
             const status =
@@ -2123,6 +2198,8 @@ $("declineCallButton")?.addEventListener(
     async () => {
         if (!activeCallId) return;
 
+        stopIncomingRingtone();
+
         try {
             await updateDoc(
                 doc(db, "calls", activeCallId),
@@ -2190,6 +2267,9 @@ $("videoCallButton")?.addEventListener(
 ========================================================= */
 
 async function cleanupCall(notifyOtherUser) {
+    // Always stop both signature sounds.
+    stopAllCallSounds();
+
     const callId = activeCallId;
 
     if (notifyOtherUser && callId) {
@@ -2344,6 +2424,8 @@ $("closeBlockedUsers")?.addEventListener("click", () => {
 ========================================================= */
 
 window.addEventListener("beforeunload", () => {
+    stopAllCallSounds();
+
     unsubscribeConversations?.();
     unsubscribeMessages?.();
     unsubscribeIncomingCalls?.();
