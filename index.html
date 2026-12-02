@@ -1,12 +1,10 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-
-    <meta name="theme-color" content="#041b15">
+    <meta name="theme-color" content="#031b14">
     <meta name="description" content="IQRANIX — Your Islamic companion for worship, knowledge and community.">
 
     <title>IQRANIX — Islamic Companion</title>
@@ -17,234 +15,212 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
 
+<div class="app-shell">
+
     <!-- HEADER -->
     <header class="topbar">
 
-        <button class="icon-button menu-toggle" data-menu-open aria-label="Open menu">
+        <button class="header-icon" id="menu-open" aria-label="Open menu">
             <i class="fa-solid fa-bars"></i>
         </button>
 
         <a href="index.html" class="brand">
             <img src="logo.png" alt="IQRANIX logo">
-
-            <span class="brand-copy">
+            <span>
                 <strong>IQRANIX</strong>
                 <small>Your Islamic journey</small>
             </span>
         </a>
 
-        <div class="top-actions">
-
-            <a href="settings.html" class="icon-button" aria-label="Settings">
+        <div class="header-actions">
+            <button class="header-icon" id="theme-toggle" aria-label="Toggle theme">
                 <i class="fa-solid fa-moon"></i>
-            </a>
+            </button>
 
-            <a href="notifications.html" class="icon-button notification-button" aria-label="Notifications">
+            <a href="notifications.html" class="header-icon notification-icon" aria-label="Notifications">
                 <i class="fa-regular fa-bell"></i>
                 <span class="notification-dot"></span>
             </a>
 
-            <a href="profile.html" class="icon-button" aria-label="Profile">
+            <a href="profile.html" class="header-icon" aria-label="Profile">
                 <i class="fa-regular fa-user"></i>
             </a>
-
         </div>
 
     </header>
 
 
     <!-- SIDE MENU -->
-    <div class="menu-backdrop"></div>
+    <div class="menu-backdrop" id="menu-backdrop"></div>
 
-    <aside class="home-menu" aria-hidden="true">
+    <aside class="side-menu" id="side-menu" aria-hidden="true">
 
-        <div class="home-menu-header">
-
-            <div class="menu-brand">
-                <img src="logo.png" alt="IQRANIX">
+        <div class="side-menu-heading">
+            <div class="side-brand">
+                <img src="logo.png" alt="">
                 <div>
                     <strong>IQRANIX</strong>
-                    <small>Your Islamic journey</small>
+                    <small>Islamic Companion</small>
                 </div>
             </div>
 
-            <button class="menu-close" data-menu-close aria-label="Close menu">
+            <button class="close-menu" id="menu-close" aria-label="Close menu">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-
         </div>
 
-        <nav class="home-menu-links">
+        <div class="menu-user">
+            <div class="menu-avatar">
+                <i class="fa-regular fa-user"></i>
+            </div>
+            <div>
+                <strong id="menu-user-name">Assalamu Alaikum</strong>
+                <small>Your spiritual journey starts here</small>
+            </div>
+        </div>
 
+        <nav class="side-links">
             <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
             <a href="prayer.html"><i class="fa-solid fa-mosque"></i> Prayer Times</a>
             <a href="quran.html"><i class="fa-solid fa-book-quran"></i> Quran</a>
             <a href="tasbih.html"><i class="fa-solid fa-circle-dot"></i> Dhikr</a>
             <a href="community.html"><i class="fa-solid fa-users"></i> Community</a>
-            <a href="discover.html"><i class="fa-solid fa-compass"></i> Discover</a>
-            <a href="messages.html"><i class="fa-solid fa-message"></i> Messages</a>
-            <a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a>
-            <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
-
+            <a href="discover.html"><i class="fa-regular fa-compass"></i> Discover</a>
+            <a href="messages.html"><i class="fa-regular fa-message"></i> Messages</a>
+            <a href="profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
         </nav>
 
         <div class="menu-footer">
-            <span>Made with purpose.</span>
-            <strong>IQRANIX</strong>
+            <a href="about.html">About IQRANIX</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="contact.html">Contact</a>
         </div>
 
     </aside>
 
 
-    <main class="app-shell">
+    <main>
 
         <!-- HERO -->
         <section class="hero-section">
 
             <div class="hero-background"></div>
-            <div class="hero-shade"></div>
+            <div class="hero-overlay"></div>
 
-            <div class="hero-inner">
+            <div class="hero-content">
 
-                <div class="hero-welcome">
-
-                    <p class="welcome-eyebrow">
+                <div class="welcome-content">
+                    <div class="welcome-eyebrow">
                         <span></span>
                         Assalamu Alaikum
                         <span></span>
-                    </p>
+                    </div>
 
                     <h1>
-                        Welcome back,
+                        أهلاً وسهلاً
                         <em id="welcome-name">Friend</em>
                     </h1>
 
-                    <p class="welcome-message">
-                        May Allah fill your day with iman, peace and barakah.
+                    <p>
+                        May Allah fill your day with iman,
+                        peace and barakah.
                     </p>
-
                 </div>
 
+                <div class="prayer-countdown-card" id="prayer-circle">
 
-                <!-- PRAYER COUNTDOWN -->
-                <div class="prayer-countdown-card">
+                    <div class="prayer-circle-inner">
 
-                    <div class="prayer-decoration">
-                        <i class="fa-solid fa-mosque"></i>
+                        <i class="fa-solid fa-mosque prayer-symbol"></i>
+
+                        <span class="prayer-caption">Next Prayer</span>
+
+                        <h2 id="next-prayer">Loading</h2>
+
+                        <div class="countdown" id="prayer-countdown">
+                            --:--:--
+                        </div>
+
+                        <span class="prayer-time" id="next-prayer-time">
+                            Finding prayer times
+                        </span>
+
                     </div>
-
-                    <span class="prayer-label">Next Prayer</span>
-
-                    <h2 id="next-prayer">Loading</h2>
-
-                    <div class="countdown" id="prayer-countdown">
-                        --:--:--
-                    </div>
-
-                    <span class="prayer-time" id="next-prayer-time">
-                        Checking prayer times
-                    </span>
 
                 </div>
 
             </div>
 
+            <div class="hero-bottom">
 
-            <a href="prayer.html" class="prayer-button">
-                View Prayer Times
-                <i class="fa-solid fa-chevron-right"></i>
-            </a>
-
-
-            <!-- DATE -->
-            <div class="date-pill">
-
-                <div class="date-icon">
+                <div class="date-pill">
                     <i class="fa-regular fa-calendar-days"></i>
+
+                    <div>
+                        <strong id="current-date">Loading date...</strong>
+                        <small id="hijri-date">Loading Hijri date...</small>
+                    </div>
                 </div>
 
-                <div class="date-details">
-                    <strong id="current-date">Loading date...</strong>
-                    <span id="hijri-date">Loading Hijri date...</span>
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- WORSHIP -->
-        <section class="section worship-section">
-
-            <div class="section-heading">
-
-                <h2>
-                    <i class="fa-solid fa-star"></i>
-                    Your Worship
-                </h2>
-
-                <a href="activity.html">
-                    View Activity
+                <a href="prayer.html" class="prayer-button">
+                    View Prayer Times
                     <i class="fa-solid fa-chevron-right"></i>
                 </a>
 
             </div>
 
+            <div class="location-status" id="location-status">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Finding your location...</span>
+            </div>
+
+            <button class="location-retry" id="location-retry" hidden>
+                <i class="fa-solid fa-location-crosshairs"></i>
+                Try location again
+            </button>
+
+        </section>
+
+
+        <!-- WORSHIP -->
+        <section class="content-section">
+
+            <div class="section-heading">
+                <h2><i class="fa-solid fa-star"></i> Your Worship</h2>
+                <a href="profile.html">View Activity <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
 
             <div class="worship-grid">
 
                 <a href="prayer.html" class="worship-card">
-
-                    <div class="worship-icon">
-                        <i class="fa-solid fa-kaaba"></i>
-                    </div>
-
+                    <i class="fa-solid fa-kaaba"></i>
                     <strong>Prayer</strong>
-                    <span>Next: <span id="worship-next-prayer">--</span></span>
-
+                    <small>Next: <span id="worship-next-prayer">--</span></small>
                 </a>
-
 
                 <a href="tasbih.html" class="worship-card">
-
-                    <div class="worship-icon">
-                        <i class="fa-solid fa-circle-dot"></i>
-                    </div>
-
+                    <i class="fa-solid fa-circle-dot"></i>
                     <strong>Dhikr</strong>
-                    <span><span id="dhikr-count">0</span> today</span>
-
+                    <small><span id="dhikr-count">0</span> today</small>
                 </a>
-
 
                 <a href="goals.html" class="worship-card">
-
-                    <div class="worship-icon">
-                        <i class="fa-solid fa-bullseye"></i>
-                    </div>
-
+                    <i class="fa-solid fa-bullseye"></i>
                     <strong>Daily Goals</strong>
-                    <span id="goal-progress">0%</span>
-
+                    <small id="goal-progress">0%</small>
                 </a>
 
-
                 <a href="reminders.html" class="worship-card">
-
-                    <div class="worship-icon">
-                        <i class="fa-solid fa-bell"></i>
-                    </div>
-
+                    <i class="fa-solid fa-bell"></i>
                     <strong>Reminder</strong>
-                    <span>Stay mindful</span>
-
+                    <small>Stay mindful</small>
                 </a>
 
             </div>
@@ -253,104 +229,61 @@
 
 
         <!-- STREAK -->
-        <section class="streak-banner">
+        <section class="streak-card">
 
-            <div class="streak-main">
+            <div class="streak-icon">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+            </div>
 
-                <div class="streak-flame">
-                    <i class="fa-solid fa-fire-flame-curved"></i>
-                </div>
-
-                <div class="streak-number">
-                    <span>YOUR STREAK</span>
-                    <strong><span id="streak-count">0</span> days</strong>
-                </div>
-
+            <div class="streak-number">
+                <small>YOUR STREAK</small>
+                <strong><span id="streak-count">0</span> days</strong>
             </div>
 
             <div class="streak-divider"></div>
 
-            <div class="streak-message">
-                <strong>Keep going.</strong>
-                <span>Consistency is beloved.</span>
-            </div>
+            <p>
+                Keep going.<br>
+                Consistency is beloved.
+            </p>
 
-            <div class="streak-decoration">
-                <i class="fa-solid fa-arrow-trend-up"></i>
-            </div>
+            <i class="fa-solid fa-arrow-trend-up streak-decoration"></i>
 
         </section>
 
 
         <!-- QUICK ACCESS -->
-        <section class="section quick-section">
+        <section class="content-section">
 
             <div class="section-heading">
-
-                <h2>
-                    <i class="fa-solid fa-grip"></i>
-                    Quick Access
-                </h2>
-
-                <a href="discover.html">
-                    Continue Your Journey
-                    <i class="fa-solid fa-chevron-right"></i>
-                </a>
-
+                <h2><i class="fa-solid fa-border-all"></i> Quick Access</h2>
+                <a href="discover.html">Continue Your Journey <i class="fa-solid fa-chevron-right"></i></a>
             </div>
-
 
             <div class="quick-grid">
 
                 <a href="quran.html" class="quick-card quran-card">
-
-                    <div class="quick-image"></div>
-
-                    <div class="quick-content">
-                        <i class="fa-solid fa-book-quran"></i>
-                        <strong>QURAN</strong>
-                        <span>Continue Reading</span>
-                    </div>
-
+                    <i class="fa-solid fa-book-quran"></i>
+                    <strong>QURAN</strong>
+                    <small>Continue Reading</small>
                 </a>
-
 
                 <a href="duas.html" class="quick-card duas-card">
-
-                    <div class="quick-image"></div>
-
-                    <div class="quick-content">
-                        <i class="fa-solid fa-hands-praying"></i>
-                        <strong>DUAS</strong>
-                        <span>Daily Supplications</span>
-                    </div>
-
+                    <i class="fa-solid fa-hands-praying"></i>
+                    <strong>DUAS</strong>
+                    <small>Daily Supplications</small>
                 </a>
-
 
                 <a href="calendar.html" class="quick-card calendar-card">
-
-                    <div class="quick-image"></div>
-
-                    <div class="quick-content">
-                        <i class="fa-regular fa-calendar-days"></i>
-                        <strong>CALENDAR</strong>
-                        <span>Islamic Dates</span>
-                    </div>
-
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <strong>CALENDAR</strong>
+                    <small>Islamic Dates</small>
                 </a>
-
 
                 <a href="qibla.html" class="quick-card qibla-card">
-
-                    <div class="quick-image"></div>
-
-                    <div class="quick-content">
-                        <i class="fa-regular fa-compass"></i>
-                        <strong>QIBLA</strong>
-                        <span>Find Qibla</span>
-                    </div>
-
+                    <i class="fa-regular fa-compass"></i>
+                    <strong>QIBLA</strong>
+                    <small>Find Qibla</small>
                 </a>
 
             </div>
@@ -358,74 +291,54 @@
         </section>
 
 
-        <!-- QURAN COMMUNITY -->
-        <section class="community-banner">
+        <!-- COMMUNITY BANNER -->
+        <a href="community.html" class="community-banner">
 
-            <div class="community-art"></div>
-
-            <div class="community-content">
-
-                <div class="community-trophy">
-                    <i class="fa-solid fa-trophy"></i>
-                </div>
-
-                <div class="community-text">
-                    <h2>Quran Community</h2>
-                    <p>Join the global reading community.</p>
-                </div>
-
-                <a href="community.html" class="gold-button">
-                    Explore Community
-                    <i class="fa-solid fa-chevron-right"></i>
-                </a>
-
+            <div class="community-banner-icon">
+                <i class="fa-solid fa-trophy"></i>
             </div>
 
-        </section>
+            <div class="community-banner-content">
+                <strong>Quran Community</strong>
+                <small>Join the global reading community</small>
+                <span>Explore Community <i class="fa-solid fa-chevron-right"></i></span>
+            </div>
+
+        </a>
 
 
         <!-- DISCOVER -->
-        <section class="section discover-section">
+        <section class="content-section">
 
             <div class="section-heading">
-
-                <h2>
-                    <i class="fa-solid fa-book-open"></i>
-                    Discover
-                </h2>
-
-                <a href="discover.html">
-                    See all
-                    <i class="fa-solid fa-chevron-right"></i>
-                </a>
-
+                <h2><i class="fa-solid fa-book-open"></i> Discover</h2>
+                <a href="discover.html">See all <i class="fa-solid fa-chevron-right"></i></a>
             </div>
-
 
             <div class="discover-grid">
 
                 <a href="seerah.html" class="discover-card seerah-card">
                     <i class="fa-solid fa-mosque"></i>
                     <strong>Seerah</strong>
-                    <span>Life of the Prophet ﷺ</span>
+                    <small>Life of the Prophet ﷺ</small>
                 </a>
 
                 <a href="prophets.html" class="discover-card prophets-card">
                     <i class="fa-solid fa-moon"></i>
                     <strong>Stories</strong>
-                    <span>Prophets & Messengers</span>
+                    <small>Prophets & Messengers</small>
                 </a>
 
                 <a href="fiqh.html" class="discover-card fiqh-card">
                     <i class="fa-solid fa-scale-balanced"></i>
                     <strong>Fiqh</strong>
-                    <span>Islamic Guidance</span>
+                    <small>Islamic Guidance</small>
                 </a>
 
                 <a href="quiz.html" class="discover-card quiz-card">
                     <i class="fa-solid fa-brain"></i>
                     <strong>Quiz</strong>
-                    <span>Test Your Knowledge</span>
+                    <small>Test Your Knowledge</small>
                 </a>
 
             </div>
@@ -433,77 +346,63 @@
         </section>
 
 
-        <!-- BOTTOM FEATURE BANNERS -->
-        <section class="feature-banners">
+        <!-- BOTTOM PROMOTIONS -->
+        <section class="promotion-grid">
 
-            <a href="achievements.html" class="feature-banner achievements-banner">
-
-                <div class="feature-icon">
-                    <i class="fa-solid fa-medal"></i>
-                </div>
-
-                <div class="feature-copy">
+            <a href="achievements.html" class="promotion-card achievements-card">
+                <i class="fa-solid fa-medal"></i>
+                <span>
                     <strong>Achievements</strong>
-                    <span>Your Journey</span>
-                </div>
-
-                <i class="fa-solid fa-star feature-decoration"></i>
-
+                    <small>Your Journey</small>
+                </span>
             </a>
 
-
-            <a href="premium.html" class="feature-banner premium-banner">
-
-                <div class="feature-icon">
-                    <i class="fa-solid fa-crown"></i>
-                </div>
-
-                <div class="feature-copy">
+            <a href="premium.html" class="promotion-card premium-card">
+                <i class="fa-solid fa-crown"></i>
+                <span>
                     <strong>IQRANIX Premium</strong>
-                    <span>Go beyond the ordinary</span>
-                </div>
-
-                <span class="premium-label">Explore Premium</span>
-
+                    <small>Go beyond the ordinary</small>
+                </span>
             </a>
 
         </section>
 
-
-        <!-- BOTTOM NAVIGATION -->
-        <nav class="bottom-nav">
-
-            <a href="index.html" class="nav-item active">
-                <i class="fa-solid fa-house"></i>
-                <span>Home</span>
-            </a>
-
-            <a href="quran.html" class="nav-item">
-                <i class="fa-solid fa-book-open"></i>
-                <span>Quran</span>
-            </a>
-
-            <a href="community.html" class="nav-item">
-                <i class="fa-solid fa-users"></i>
-                <span>Community</span>
-            </a>
-
-            <a href="discover.html" class="nav-item">
-                <i class="fa-regular fa-compass"></i>
-                <span>Discover</span>
-            </a>
-
-            <a href="profile.html" class="nav-item">
-                <i class="fa-regular fa-user"></i>
-                <span>Profile</span>
-            </a>
-
-        </nav>
-
     </main>
 
 
-    <script type="module" src="home.js"></script>
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+
+        <a href="index.html" class="nav-item active">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="quran.html" class="nav-item">
+            <i class="fa-solid fa-book-open"></i>
+            <span>Quran</span>
+        </a>
+
+        <a href="community.html" class="nav-item">
+            <i class="fa-solid fa-users"></i>
+            <span>Community</span>
+        </a>
+
+        <a href="discover.html" class="nav-item">
+            <i class="fa-regular fa-compass"></i>
+            <span>Discover</span>
+        </a>
+
+        <a href="profile.html" class="nav-item">
+            <i class="fa-regular fa-user"></i>
+            <span>Profile</span>
+        </a>
+
+    </nav>
+
+</div>
+
+<script type="module" src="home.js"></script>
 
 </body>
 </html>
