@@ -19,12 +19,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Ensure hidden elements stay hidden -->
+    <style>
+        #communityAccessLoader[hidden],
+        #communityApp[hidden],
+        #authRequired[hidden] {
+            display: none !important;
+        }
+    </style>
+
 </head>
 
 <body>
 
-    <!-- LOADER -->
-    <div id="communityAccessLoader" class="loader">
+    <!-- LOADER: Starts hidden -->
+    <div id="communityAccessLoader" class="loader" hidden>
         <div class="loader-logo">IQ</div>
         <p>Loading IQRANIX...</p>
     </div>
@@ -32,14 +42,19 @@
 
     <!-- AUTH REQUIRED -->
     <section id="authRequired" hidden>
+
         <h2>Welcome to IQRANIX</h2>
+
         <p>Please log in to access the community.</p>
+
         <a href="login.html">Go to Login</a>
+
     </section>
 
 
     <!-- COMMUNITY APP -->
     <div id="communityApp" hidden>
+
 
         <!-- TOP HEADER -->
         <header class="topbar">
@@ -62,8 +77,10 @@
         <!-- MAIN CONTENT -->
         <main>
 
+
             <!-- HOME PAGE -->
             <section id="homePage" class="page active">
+
 
                 <!-- STORIES -->
                 <section class="stories-section">
@@ -85,9 +102,13 @@
                         <h3>Community</h3>
 
                         <select id="feedFilter">
+
                             <option value="latest">Latest</option>
+
                             <option value="popular">Popular</option>
+
                             <option value="following">Following</option>
+
                         </select>
 
                     </div>
@@ -103,8 +124,10 @@
             </section>
 
 
+
             <!-- PROFILE PAGE -->
             <section id="profilePage" class="page">
+
 
                 <!-- PROFILE TOP HEADER -->
                 <div class="profile-topbar">
@@ -125,6 +148,7 @@
                 </div>
 
 
+
                 <!-- PROFILE INFORMATION -->
                 <section class="profile-header">
 
@@ -132,9 +156,14 @@
 
                         <div class="profile-avatar-wrapper">
 
-                            <img id="profileAvatar" src="" alt="Profile picture">
+                            <img
+                                id="profileAvatar"
+                                src=""
+                                alt="Profile picture"
+                            >
 
                         </div>
+
 
                         <div class="profile-stats">
 
@@ -158,6 +187,7 @@
                     </div>
 
 
+
                     <div class="profile-bio">
 
                         <h3 id="profileName">Your Name</h3>
@@ -167,6 +197,7 @@
                         </p>
 
                     </div>
+
 
 
                     <div class="profile-buttons">
@@ -188,6 +219,7 @@
                 </section>
 
 
+
                 <!-- DISCOVER PEOPLE -->
                 <section class="discover-section">
 
@@ -204,21 +236,26 @@
                 </section>
 
 
+
                 <!-- STORY HIGHLIGHTS -->
                 <section class="highlights-section">
 
                     <div id="profileHighlights" class="highlights-container">
 
                         <button class="highlight-add" id="createHighlightBtn">
+
                             <span>
                                 <i class="fa-solid fa-plus"></i>
                             </span>
+
                             <small>New</small>
+
                         </button>
 
                     </div>
 
                 </section>
+
 
 
                 <!-- PROFILE CONTENT TABS -->
@@ -239,6 +276,7 @@
                 </div>
 
 
+
                 <!-- PROFILE POSTS -->
                 <section id="profilePosts" class="profile-posts">
 
@@ -251,35 +289,57 @@
         </main>
 
 
-        
-<!-- BOTTOM NAVIGATION -->
-<nav class="mobile-bottom-nav">
 
-    <button class="active" data-page="home" aria-label="Home">
-        <i class="fa-solid fa-house"></i>
-    </button>
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="mobile-bottom-nav" aria-label="Community navigation">
 
-    <a href="search.html" aria-label="Search">
-        <i class="fa-solid fa-magnifying-glass"></i>
-    </a>
+            <button
+                class="active"
+                data-page="home"
+                aria-label="Home"
+                type="button"
+            >
+                <i class="fa-solid fa-house"></i>
+            </button>
 
-    <a href="reels.html" aria-label="Reels">
-        <i class="fa-solid fa-clapperboard"></i>
-    </a>
 
-    <a href="messages.html" aria-label="Messages">
-        <i class="fa-regular fa-paper-plane"></i>
-    </a>
+            <a href="search.html" aria-label="Search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </a>
 
-    <a href="account.html" aria-label="Account">
-        <img id="bottomNavAvatar" src="" alt="Account">
-    </a>
 
-</nav>
+            <a href="reels.html" aria-label="Reels">
+                <i class="fa-solid fa-clapperboard"></i>
+            </a>
 
-        
+
+            <a href="messages.html" aria-label="Messages">
+                <i class="fa-regular fa-paper-plane"></i>
+            </a>
+
+
+            <a href="account.html" aria-label="Account">
+
+                <img
+                    id="bottomNavAvatar"
+                    src=""
+                    alt="Account"
+                    hidden
+                >
+
+                <i
+                    id="bottomNavAvatarFallback"
+                    class="fa-regular fa-user"
+                    aria-hidden="true"
+                ></i>
+
+            </a>
+
+        </nav>
+
 
     </div>
+
 
 
     <!-- PHONE GALLERY PICKER FOR STORIES -->
@@ -289,6 +349,7 @@
         accept="image/*,video/*"
         hidden
     >
+
 
 
     <!-- USERNAME MODAL -->
@@ -324,6 +385,7 @@
     </div>
 
 
+
     <!-- CREATE CONTENT MODAL -->
     <div id="createModal" class="modal" hidden>
 
@@ -342,9 +404,13 @@
 
             <div class="create-type-selector">
 
-                <button class="active" data-create-type="post">Post</button>
+                <button class="active" data-create-type="post">
+                    Post
+                </button>
 
-                <button data-create-type="group">Group</button>
+                <button data-create-type="group">
+                    Group
+                </button>
 
             </div>
 
@@ -364,14 +430,20 @@
 
                 <div id="storyFields" hidden>
 
-                    <p>Choose a photo or video from your gallery to share a story.</p>
+                    <p>
+                        Choose a photo or video from your gallery to share a story.
+                    </p>
 
                 </div>
 
 
                 <div id="groupFields" hidden>
 
-                    <input id="groupName" type="text" placeholder="Group name">
+                    <input
+                        id="groupName"
+                        type="text"
+                        placeholder="Group name"
+                    >
 
                     <textarea
                         id="groupDescription"
@@ -381,9 +453,13 @@
                     <select id="groupCategory">
 
                         <option value="General">General</option>
+
                         <option value="Quran">Quran</option>
+
                         <option value="Hadith">Hadith</option>
+
                         <option value="Knowledge">Islamic Knowledge</option>
+
                         <option value="Community">Community</option>
 
                     </select>
@@ -404,6 +480,7 @@
     </div>
 
 
+
     <!-- EDIT PROFILE MODAL -->
     <div id="editProfileModal" class="modal" hidden>
 
@@ -419,19 +496,35 @@
 
             </div>
 
+
             <form id="editProfileForm">
 
                 <label for="editName">Display Name</label>
 
-                <input id="editName" type="text" placeholder="Your name">
+                <input
+                    id="editName"
+                    type="text"
+                    placeholder="Your name"
+                >
+
 
                 <label for="editAvatar">Profile Picture URL</label>
 
-                <input id="editAvatar" type="url" placeholder="Image URL">
+                <input
+                    id="editAvatar"
+                    type="url"
+                    placeholder="Image URL"
+                >
+
 
                 <label for="editBio">Bio</label>
 
-                <textarea id="editBio" rows="4" placeholder="Your bio"></textarea>
+                <textarea
+                    id="editBio"
+                    rows="4"
+                    placeholder="Your bio"
+                ></textarea>
+
 
                 <p id="editProfileError" class="error-message"></p>
 
@@ -444,6 +537,7 @@
         </div>
 
     </div>
+
 
 
     <!-- STORY VIEWER -->
@@ -462,8 +556,10 @@
     </div>
 
 
+
     <!-- TOAST -->
     <div id="toast" class="toast"></div>
+
 
 
     <!-- JAVASCRIPT -->
