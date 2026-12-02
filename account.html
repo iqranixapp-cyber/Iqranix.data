@@ -10,13 +10,15 @@
     <title>Account • IQRANIX</title>
 
     <link rel="stylesheet" href="account.css">
+    <link rel="stylesheet" href="community-nav.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
 
 <div class="app-shell">
 
-    <!-- HEADER -->
     <header class="account-header">
 
         <button id="backButton" class="header-icon" type="button" aria-label="Back">
@@ -28,16 +30,13 @@
         <h1 id="headerUsername" class="header-username">Account</h1>
 
         <div class="header-actions">
-
             <button id="settingsButton" class="header-icon" type="button" aria-label="Settings">
-                <!-- Three vertical lines -->
                 <svg viewBox="0 0 24 24">
                     <path d="M6 4v16"/>
                     <path d="M12 4v16"/>
                     <path d="M18 4v16"/>
                 </svg>
             </button>
-
         </div>
 
         <div id="settingsMenu" class="settings-menu hidden">
@@ -47,8 +46,6 @@
 
     </header>
 
-
-    <!-- PROFILE -->
     <section class="profile-section">
 
         <div class="profile-main">
@@ -100,8 +97,6 @@
 
     </section>
 
-
-    <!-- DISCOVER PEOPLE -->
     <section class="discover-section">
 
         <div class="section-heading">
@@ -117,8 +112,6 @@
 
     </section>
 
-
-    <!-- POSTS AND REELS -->
     <section class="content-section">
 
         <div class="content-tabs">
@@ -157,8 +150,6 @@
 
     </section>
 
-
-    <!-- EDIT ACCOUNT MODAL -->
     <div id="editModal" class="modal-overlay hidden">
 
         <div class="modal-card">
@@ -187,8 +178,6 @@
 
     </div>
 
-
-    <!-- SHARE PROFILE MODAL -->
     <div id="shareModal" class="modal-overlay hidden">
 
         <div class="modal-card share-card">
@@ -212,60 +201,13 @@
 
     </div>
 
-
-    <!-- BOTTOM NAVIGATION -->
-    <nav class="bottom-nav">
-
-        <!-- HOME -->
-        <a href="community.html" class="bottom-nav-item" aria-label="Home">
-            <svg viewBox="0 0 24 24">
-                <path d="M3 10.5L12 3l9 7.5"/>
-                <path d="M5 9.5V21h14V9.5"/>
-                <path d="M9 21v-7h6v7"/>
-            </svg>
-        </a>
-
-        <!-- SEARCH -->
-        <a href="search.html" class="bottom-nav-item" aria-label="Search">
-            <svg viewBox="0 0 24 24">
-                <circle cx="10.8" cy="10.8" r="7"/>
-                <path d="m16 16 5 5"/>
-            </svg>
-        </a>
-
-        <!-- REELS -->
-        <a href="reels.html" class="bottom-nav-item" aria-label="Reels">
-            <svg viewBox="0 0 24 24">
-                <path d="M4 7h16v14H4z"/>
-                <path d="M4 7l4-4h12l-4 4"/>
-                <path d="M9 3l4 4"/>
-                <path d="M15 3l4 4"/>
-                <path d="M10 11l5 3-5 3z"/>
-            </svg>
-        </a>
-
-        <!-- MESSAGES -->
-        <a href="messages.html" class="bottom-nav-item" aria-label="Messages">
-            <svg viewBox="0 0 24 24">
-                <path d="M22 2L11 13"/>
-                <path d="M22 2l-7 20-4-9-9-4z"/>
-            </svg>
-        </a>
-
-        <!-- ACCOUNT -->
-        <a href="account.html" class="bottom-nav-item active" aria-label="Account">
-            <img id="bottomNavAvatar" src="" alt="Account" hidden>
-            <svg id="bottomNavFallback" viewBox="0 0 24 24">
-                <circle cx="12" cy="8" r="4"/>
-                <path d="M4 21a8 8 0 0 1 16 0"/>
-            </svg>
-        </a>
-
-    </nav>
+    <!-- SHARED COMMUNITY NAVIGATION -->
+    <div id="communityNavMount"></div>
 
 </div>
 
 <script type="module" src="account.js"></script>
+<script type="module" src="community-nav.js"></script>
 
 </body>
 </html>
