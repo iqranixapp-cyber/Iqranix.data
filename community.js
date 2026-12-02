@@ -9,14 +9,15 @@
    - Cloud Firestore
    - Firebase Storage
 
-   Existing firebase-config.js exports:
-   app, auth, db
-
    Community Account:
    account.html
 
    Main Spiritual Profile:
-   profile.html (kept separate)
+   profile.html
+
+   LOADING SCREEN:
+   - Shows on first successful Community entry.
+   - Does not show when navigating between Community pages.
 ============================================================ */
 
 import { app, auth, db } from "./firebase-config.js";
@@ -188,6 +189,30 @@ let initialized = false;
 
 
 /* ============================================================
+   COMMUNITY FIRST-ENTRY LOADER
+============================================================ */
+
+const COMMUNITY_ENTRY_KEY = "iqranix_community_entered";
+
+function hasEnteredCommunity() {
+    try {
+        return sessionStorage.getItem(COMMUNITY_ENTRY_KEY) === "true";
+    } catch (error) {
+        console.warn("Session storage unavailable:", error);
+        return false;
+    }
+}
+
+function markCommunityEntered() {
+    try {
+        sessionStorage.setItem(COMMUNITY_ENTRY_KEY, "true");
+    } catch (error) {
+        console.warn("Could not save Community entry state:", error);
+    }
+}
+
+
+/* ============================================================
    FIRESTORE LISTENER CLEANUP
 ============================================================ */
 
@@ -229,7 +254,15 @@ onAuthStateChanged(auth, async user => {
     }
 
     if (authRequired) authRequired.hidden = true;
-    if (loader) loader.hidden = false;
+
+    // Show loader only if Community has not yet been
+    // successfully entered during this tab session.
+
+    const firstCommunityEntry = !hasEnteredCommunity();
+
+    if (loader) {
+        loader.hidden = !firstCommunityEntry;
+    }
 
     try {
 
@@ -421,6 +454,11 @@ function setupUsernameForm() {
 
 function initializeCommunity() {
 
+    // Mark successful Community entry.
+    // Subsequent Community navigation skips the loader.
+
+    markCommunityEntered();
+
     updateProfileUI();
 
     if (!initialized) {
@@ -508,15 +546,6 @@ function updateProfileStats() {
 
 /* ============================================================
    NAVIGATION
-
-   The Community bottom navigation now uses:
-   Home      -> community home
-   Search    -> search.html
-   Reels     -> reels.html
-   Messages  -> messages.html
-   Account   -> account.html
-
-   The main spiritual profile remains profile.html.
 ============================================================ */
 
 function setupNavigation() {
@@ -543,9 +572,6 @@ function setupNavigation() {
 
 
 function showPage(page) {
-
-    // Community only manages its Home page.
-    // Other destinations are separate HTML files.
 
     if (page !== "home") return;
 
@@ -852,7 +878,6 @@ function setupStoryGallery() {
 
         if (!file) return;
 
-        // Allow the same file to be selected again.
         storyFileInput.value = "";
 
         await uploadStory(file);
@@ -887,9 +912,6 @@ async function uploadStory(file) {
         return;
 
     }
-
-    // Maximum image size: 15 MB.
-    // Maximum video size: 100 MB.
 
     const maxSize = allowedVideo
         ? 100 * 1024 * 1024
@@ -1308,7 +1330,6 @@ async function deletePost(postId) {
 
     try {
 
-        // Verify ownership using the current Firestore document.
         const postRef = doc(db, "posts", postId);
         const snapshot = await getDoc(postRef);
 
@@ -1761,9 +1782,6 @@ function listenToOwnProfile() {
 
 /* ============================================================
    PROFILE EDITING
-   Legacy Community profile editor.
-   The separate account.html page handles the main
-   Community Account screen.
 ============================================================ */
 
 function setupProfileEditor() {
@@ -1828,9 +1846,6 @@ async function saveProfile(event) {
     }
 
     try {
-
-        // Keep both fields in sync for compatibility
-        // with older Community data and account.html.
 
         await updateDoc(
             doc(db, "users", currentUser.uid),
@@ -2033,7 +2048,7 @@ function renderProfilePosts() {
 function setupLogout() {
 
     // Logout is handled separately.
-    // No authentication configuration is changed here.
+    // Firebase authentication configuration remains unchanged.
 
 }
 
