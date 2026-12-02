@@ -1,39 +1,57 @@
 
-/* =========================================================
+/* ============================================================
    IQRANIX — PREMIUM HOMEPAGE
-   Deep Emerald • Champagne Gold • Elegant Islamic Design
-========================================================= */
+   File: home.css
+   Design: Emerald • Champagne Gold • Islamic Luxury
+============================================================ */
+
+
+/* ============================================================
+   1. ROOT VARIABLES
+============================================================ */
 
 :root {
-    --bg: #071a14;
-    --bg-deep: #04110d;
-    --surface: #0d241b;
-    --surface-light: #122d22;
-    --surface-glass: rgba(17, 43, 32, .88);
+    --bg: #031b16;
+    --bg-deep: #02130f;
+    --bg-card: #08251e;
+    --bg-card-light: #10362b;
 
-    --gold: #d6b879;
-    --gold-light: #ead5a5;
-    --gold-dark: #9d7d43;
+    --gold: #e6c46d;
+    --gold-light: #ffe8a0;
+    --gold-dark: #a77b2e;
 
-    --text: #f4f1e9;
-    --muted: #a8b5aa;
-    --muted-dark: #75877b;
+    --text: #f8f3e5;
+    --text-soft: #c8d1c9;
+    --text-muted: #94a79b;
 
-    --border: rgba(214, 184, 121, .15);
-    --border-light: rgba(255,255,255,.075);
+    --border: rgba(230, 196, 109, 0.38);
+    --border-soft: rgba(255, 255, 255, 0.12);
 
-    --radius-xl: 28px;
-    --radius-lg: 22px;
-    --radius-md: 16px;
+    --radius-sm: 12px;
+    --radius-md: 20px;
+    --radius-lg: 28px;
 
-    --shadow: 0 20px 55px rgba(0,0,0,.24);
-    --font: "DM Sans", sans-serif;
-    --serif: "Playfair Display", serif;
+    --shadow-gold:
+        0 0 18px rgba(230, 196, 109, 0.13);
+
+    --shadow-card:
+        0 12px 35px rgba(0, 0, 0, 0.25);
+
+    --font-body: "DM Sans", sans-serif;
+    --font-heading: "Playfair Display", serif;
+
+    --nav-height: 76px;
 }
 
+
+/* ============================================================
+   2. GLOBAL RESET
+============================================================ */
+
 * {
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -42,30 +60,39 @@ html {
 }
 
 body {
-    margin: 0;
     min-height: 100vh;
     background:
-        radial-gradient(ellipse at 50% 0%, rgba(37, 88, 60, .17), transparent 40%),
-        var(--bg);
+        radial-gradient(
+            circle at 50% 10%,
+            rgba(22, 76, 57, 0.28),
+            transparent 38%
+        ),
+        linear-gradient(
+            180deg,
+            #031b16 0%,
+            #041c16 45%,
+            #02140f 100%
+        );
+
     color: var(--text);
-    font-family: var(--font);
-    font-size: 14px;
+    font-family: var(--font-body);
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
 }
 
-body,
-button,
-a {
-    font-family: var(--font);
+body.menu-open {
+    overflow: hidden;
 }
 
 button,
 a {
+    font: inherit;
     -webkit-tap-highlight-color: transparent;
 }
 
 button {
-    color: inherit;
+    border: none;
+    cursor: pointer;
 }
 
 a {
@@ -73,150 +100,189 @@ a {
     text-decoration: none;
 }
 
-button:focus-visible,
-a:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 4px;
-}
-
-[hidden] {
-    display: none !important;
+img {
+    max-width: 100%;
+    display: block;
 }
 
 .app-shell {
     width: 100%;
-    max-width: 1180px;
+    max-width: 1100px;
     min-height: 100vh;
     margin: 0 auto;
-    padding-bottom: 110px;
+    padding-bottom: calc(var(--nav-height) + 28px);
+    position: relative;
+    overflow: hidden;
 }
 
-.home-main {
-    padding: 0 24px;
-}
 
-/* =========================================================
-   HEADER
-========================================================= */
+/* ============================================================
+   3. HEADER
+============================================================ */
 
 .topbar {
-    height: 78px;
-    padding: 0 28px;
+    height: 76px;
+    width: 100%;
+    padding: 0 20px;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 14px;
+
     position: relative;
-    z-index: 30;
-    background: rgba(7,26,20,.82);
-    border-bottom: 1px solid rgba(255,255,255,.045);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    z-index: 20;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(2, 21, 16, 0.96),
+            rgba(2, 21, 16, 0.72)
+        );
+
+    border-bottom: 1px solid rgba(230, 196, 109, 0.09);
+    backdrop-filter: blur(16px);
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    min-width: 0;
 }
 
 .brand-mark {
     width: 43px;
     height: 43px;
+
     display: grid;
     place-items: center;
-    border-radius: 14px;
-    color: var(--gold-light);
-    background: linear-gradient(145deg, #1b3d2b, #0b2117);
-    border: 1px solid var(--border);
-    font-size: 18px;
-    box-shadow: 0 6px 20px rgba(0,0,0,.2);
+
+    color: var(--gold);
+    font-size: 30px;
+
+    filter: drop-shadow(0 0 9px rgba(230, 196, 109, 0.3));
 }
 
 .brand-text {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 1px;
 }
 
-.brand-text strong {
-    font-family: var(--serif);
-    font-size: 20px;
-    letter-spacing: 2px;
+.brand-name {
     color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: 2px;
 }
 
-.brand-text span {
-    color: var(--muted);
-    font-size: 9px;
-    letter-spacing: .8px;
+.brand-tagline {
+    color: var(--text-soft);
+    font-size: 10px;
+    letter-spacing: 0.3px;
+}
+
+.icon-button {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--gold-light);
+    background: rgba(255, 255, 255, 0.035);
+
+    border: 1px solid rgba(230, 196, 109, 0.18);
+    border-radius: 50%;
+
+    font-size: 18px;
+
+    transition: 0.25s ease;
+}
+
+.icon-button:active {
+    transform: scale(0.92);
+    background: rgba(230, 196, 109, 0.15);
 }
 
 .top-actions {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 9px;
 }
 
-.icon-button,
-.profile-button {
-    width: 41px;
-    height: 41px;
-    display: grid;
-    place-items: center;
-    border-radius: 13px;
-    background: rgba(255,255,255,.045);
-    border: 1px solid var(--border-light);
-    color: #d9e0d8;
-    font-size: 15px;
-    cursor: pointer;
+.notification-button {
     position: relative;
-    transition: .25s ease;
-}
-
-.icon-button:hover,
-.profile-button:hover {
-    background: rgba(214,184,121,.12);
-    border-color: var(--border);
-    color: var(--gold-light);
-}
-
-.profile-button {
-    background: linear-gradient(145deg, #1c3c2b, #10271c);
-    border-color: var(--border);
-    color: var(--gold-light);
 }
 
 .notification-dot {
+    width: 9px;
+    height: 9px;
+
     position: absolute;
-    width: 7px;
-    height: 7px;
-    top: 8px;
-    right: 8px;
-    border-radius: 50%;
-    background: var(--gold);
+    top: 5px;
+    right: 5px;
+
+    background: #f04450;
     border: 1px solid var(--bg);
+    border-radius: 50%;
 }
 
-/* =========================================================
-   SIDE MENU
-========================================================= */
+
+/* ============================================================
+   4. SIDE MENU
+============================================================ */
+
+.menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(4px);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: 0.3s ease;
+}
+
+.menu-backdrop.active {
+    opacity: 1;
+    visibility: visible;
+}
 
 .home-menu {
+    width: min(310px, 85vw);
+    height: 100dvh;
+
     position: fixed;
     top: 0;
     left: 0;
-    bottom: 0;
-    z-index: 1002;
-    width: min(340px, 86vw);
-    padding: 30px 22px;
-    background: #0b2118;
+    z-index: 100;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 22px 18px;
+
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(230, 196, 109, 0.11),
+            transparent 40%
+        ),
+        #061e17;
+
     border-right: 1px solid var(--border);
-    box-shadow: 25px 0 70px rgba(0,0,0,.4);
-    transform: translateX(-110%);
-    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+
+    transform: translateX(-105%);
+    transition: transform 0.35s ease;
 }
 
-.home-menu.open,
 .home-menu.active {
     transform: translateX(0);
 }
@@ -225,604 +291,739 @@ a:focus-visible {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--border-light);
-}
 
-.home-menu-header h2 {
-    margin: 5px 0 0;
-    font-family: var(--serif);
-    font-size: 27px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-soft);
 }
 
 .menu-close {
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--border-light);
-    border-radius: 12px;
-    background: rgba(255,255,255,.05);
-    color: var(--gold-light);
-    font-size: 17px;
-    cursor: pointer;
+    color: var(--text);
 }
 
 .home-menu-links {
-    display: grid;
-    gap: 9px;
-    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    padding-top: 20px;
+    overflow-y: auto;
 }
 
 .home-menu-links a {
+    min-height: 47px;
+    padding: 0 13px;
+
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 15px 13px;
-    border-radius: 14px;
-    color: #dce4dc;
-    background: rgba(255,255,255,.025);
-    transition: .2s ease;
+    gap: 13px;
+
+    color: var(--text-soft);
+    font-size: 14px;
+
+    border-radius: 12px;
+    transition: 0.2s ease;
 }
 
-.home-menu-links a:hover {
-    background: rgba(214,184,121,.09);
-    color: var(--gold-light);
-}
-
-.home-menu-links a i:first-child {
+.home-menu-links a i {
     width: 20px;
     color: var(--gold);
+    text-align: center;
 }
 
-.home-menu-links a span {
-    flex: 1;
-    font-size: 12px;
-    font-weight: 600;
+.home-menu-links a:active,
+.home-menu-links a:hover {
+    color: var(--gold-light);
+    background: rgba(230, 196, 109, 0.09);
 }
 
-.home-menu-links a i:last-child {
-    font-size: 10px;
-    color: var(--muted-dark);
+.menu-divider {
+    height: 1px;
+    margin: 12px 0;
+    background: var(--border-soft);
 }
 
-.menu-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1001;
-    background: rgba(0,0,0,.65);
-    backdrop-filter: blur(4px);
+.menu-footer {
+    margin-top: auto;
+    padding-top: 20px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    color: var(--text-muted);
+    font-size: 11px;
 }
 
-/* =========================================================
-   GENERAL SECTION STYLING
-========================================================= */
+.menu-footer span:first-child {
+    color: var(--gold);
+    font-family: var(--font-heading);
+    font-size: 17px;
+    letter-spacing: 2px;
+}
+
+
+/* ============================================================
+   5. MAIN CONTENT
+============================================================ */
+
+.home-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
 
 .section {
-    margin-top: 38px;
+    width: 100%;
+    padding: 0 20px;
 }
 
-.section-top {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 18px;
-}
 
-.eyebrow {
-    display: block;
-    color: var(--gold);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    line-height: 1.5;
-}
-
-.section-top h2,
-.salah-heading h2 {
-    margin: 6px 0 0;
-    font-family: var(--serif);
-    font-size: clamp(20px, 4vw, 26px);
-    font-weight: 700;
-    letter-spacing: -.4px;
-}
-
-.section-top > a,
-.salah-view-link {
-    flex-shrink: 0;
-    color: var(--gold);
-    font-size: 10px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.section-top > a i {
-    font-size: 10px;
-}
-
-/* =========================================================
-   WELCOME HERO
-========================================================= */
+/* ============================================================
+   6. HERO SECTION
+============================================================ */
 
 .hero-section {
-    min-height: 270px;
+    min-height: 470px;
+    width: 100%;
+
     position: relative;
     overflow: hidden;
-    isolation: isolate;
+
     display: flex;
-    align-items: flex-end;
-    padding: 30px;
-    margin-top: 22px;
-    border-radius: var(--radius-xl);
-    border: 1px solid rgba(214,184,121,.17);
-    background: #102b1d;
-    box-shadow: var(--shadow);
+    align-items: flex-start;
+
+    background: #06271e;
 }
 
 .hero-image {
     position: absolute;
     inset: 0;
-    z-index: -3;
-    background:
-        url("homepage-hero.jpg")
-        center 45% / cover no-repeat;
+
+    background-image:
+        url("home-hero.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    transform: scale(1.01);
 }
 
 .hero-overlay {
     position: absolute;
     inset: 0;
-    z-index: -2;
+
     background:
-        linear-gradient(90deg, rgba(3,17,11,.95), rgba(3,17,11,.66) 55%, rgba(3,17,11,.18)),
-        linear-gradient(0deg, rgba(3,17,11,.85), transparent 80%);
+        linear-gradient(
+            90deg,
+            rgba(1, 18, 13, 0.78) 0%,
+            rgba(1, 18, 13, 0.35) 48%,
+            rgba(1, 18, 13, 0.08) 100%
+        ),
+        linear-gradient(
+            0deg,
+            rgba(2, 20, 14, 0.88) 0%,
+            transparent 55%
+        );
 }
 
 .hero-glow {
     position: absolute;
-    width: 300px;
-    height: 300px;
-    top: -160px;
-    right: -70px;
+
+    width: 260px;
+    height: 260px;
+
+    top: 10px;
+    right: -100px;
+
     border-radius: 50%;
-    background: rgba(214,184,121,.13);
-    filter: blur(65px);
-    pointer-events: none;
+
+    background: rgba(230, 196, 109, 0.12);
+    filter: blur(70px);
 }
 
 .hero-content {
-    max-width: 580px;
+    width: 100%;
+    min-height: 470px;
+
     position: relative;
-    z-index: 1;
-}
+    z-index: 2;
 
-.hero-content h1 {
-    margin: 13px 0 10px;
-    font-family: var(--serif);
-    font-size: clamp(29px, 6vw, 43px);
-    line-height: 1.16;
-    font-weight: 700;
-    color: #fffdf7;
-}
+    padding: 38px 20px 17px;
 
-.hero-content h1 span {
-    display: inline;
-    color: var(--gold-light);
-}
-
-.hero-content p {
-    max-width: 380px;
-    margin: 0;
-    color: rgba(244,241,233,.77);
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-.hero-date {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.hero-welcome {
+    width: 58%;
+    max-width: 360px;
+}
+
+.eyebrow {
+    display: flex;
     align-items: center;
-    gap: 9px;
-    margin-top: 22px;
-    color: #e1d5b8;
-    font-size: 10px;
+    gap: 8px;
+
+    margin-bottom: 13px;
+
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 14px;
+}
+
+.eyebrow-line {
+    width: 15px;
+    height: 1px;
+    background: var(--gold);
+}
+
+.hero-welcome h1 {
+    color: #fff8e7;
+    font-family: var(--font-heading);
+    font-size: clamp(27px, 7vw, 39px);
+    line-height: 1.15;
     font-weight: 600;
 }
 
-.date-divider {
-    color: var(--gold);
-}
-
-/* =========================================================
-   SALAH COUNTDOWN
-========================================================= */
-
-.salah-feature {
-    margin-top: 34px;
-}
-
-.salah-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 17px;
-}
-
-.salah-heading h2 {
-    font-size: 23px;
-}
-
-.salah-view-link {
-    margin-bottom: 4px;
-}
-
-.salah-countdown-card {
-    position: relative;
-    overflow: hidden;
-    min-height: 220px;
-    padding: 24px 26px 17px;
-    display: grid;
-    grid-template-columns: 1fr 190px;
-    align-items: center;
-    gap: 15px;
-    border-radius: 25px;
-    background:
-        radial-gradient(circle at 82% 42%, rgba(214,184,121,.13), transparent 35%),
-        linear-gradient(125deg, #173b29, #0d291d 60%, #091d15);
-    border: 1px solid rgba(214,184,121,.25);
-    box-shadow: 0 18px 45px rgba(0,0,0,.22);
-}
-
-.salah-countdown-card::before {
-    content: "";
-    position: absolute;
-    width: 240px;
-    height: 240px;
-    top: -150px;
-    right: 50px;
-    border: 1px solid rgba(214,184,121,.09);
-    border-radius: 50%;
-    box-shadow: 0 0 0 25px rgba(214,184,121,.025),
-                0 0 0 50px rgba(214,184,121,.02);
-    pointer-events: none;
-}
-
-.salah-countdown-copy {
-    position: relative;
-    z-index: 1;
-}
-
-.salah-overline {
-    color: var(--gold);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 1.8px;
-}
-
-.salah-countdown-copy h3 {
-    margin: 11px 0 7px;
-    font-family: var(--serif);
-    font-size: clamp(27px, 5vw, 36px);
-    color: #fff8e9;
-}
-
-.salah-countdown-copy p {
-    margin: 0;
-    color: rgba(236,239,226,.67);
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-.next-prayer-compat {
+.hero-welcome h1 span {
     display: block;
-    margin-top: 12px;
-    color: var(--gold-light);
-    font-size: 12px;
+
+    margin-top: 4px;
+
+    color: var(--gold);
+    font-size: 1.18em;
+    font-style: italic;
 }
 
-.salah-ring-wrap {
-    display: grid;
-    place-items: center;
-    position: relative;
-    z-index: 1;
+.hero-welcome p {
+    max-width: 245px;
+    margin-top: 13px;
+
+    color: #e2e8dd;
+    font-size: 13px;
+    line-height: 1.65;
 }
 
-.salah-ring {
-    --progress: 0deg;
-    width: 166px;
-    height: 166px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background:
-        conic-gradient(
-            from -90deg,
-            var(--gold) var(--progress),
-            rgba(255,255,255,.10) var(--progress)
-        );
-    box-shadow: 0 0 32px rgba(214,184,121,.13);
-    position: relative;
-}
 
-.salah-ring::before {
-    content: "";
+/* ============================================================
+   7. PRAYER COUNTDOWN
+============================================================ */
+
+.prayer-countdown-card {
+    width: 230px;
+    height: 230px;
+
     position: absolute;
-    inset: 7px;
+    top: 28px;
+    right: 17px;
+
+    padding: 5px;
+
+    display: grid;
+    place-items: center;
+
     border-radius: 50%;
-    background: #102e20;
-    border: 1px solid rgba(255,255,255,.07);
+
+    background:
+        linear-gradient(
+            145deg,
+            #fff1a8,
+            #b78936 35%,
+            #f9e49b 60%,
+            #8e6424
+        );
+
+    box-shadow:
+        0 0 18px rgba(255, 214, 111, 0.42),
+        inset 0 0 8px rgba(255, 255, 255, 0.5);
 }
 
-.salah-ring-inner {
-    position: relative;
-    z-index: 1;
+.prayer-countdown-inner {
+    width: 100%;
+    height: 100%;
+
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex-direction: column;
+
+    padding: 15px 8px;
+
+    border: 2px solid rgba(255, 238, 172, 0.8);
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(16, 57, 41, 0.95),
+            rgba(2, 25, 18, 0.98)
+        );
+
     text-align: center;
 }
 
-.salah-ring-label {
-    color: var(--gold);
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1.6px;
+.prayer-mosque-icon {
+    margin-bottom: 5px;
+    color: var(--gold-light);
+    font-size: 24px;
 }
 
-.salah-ring-inner strong {
-    margin: 7px 0;
-    color: #fff9e9;
-    font-size: 23px;
-    font-weight: 700;
+.prayer-caption {
+    color: #e5e8d9;
+    font-size: 12px;
+}
+
+.prayer-countdown-inner h2 {
+    margin: 4px 0 2px;
+
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 24px;
+}
+
+.countdown-time {
+    color: #fff;
+    font-size: clamp(25px, 6vw, 34px);
+    font-weight: 500;
+    letter-spacing: 1px;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -.8px;
 }
 
-.salah-ring-caption {
-    color: rgba(233,235,221,.55);
-    font-size: 9px;
+.prayer-clock {
+    margin-top: 3px;
+    color: #e5e9e2;
+    font-size: 13px;
 }
 
-.salah-card-footer {
-    grid-column: 1 / -1;
+.prayer-times-button {
+    position: absolute;
+    top: 258px;
+    right: 35px;
+
+    min-height: 39px;
+    padding: 0 17px;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #211706;
+    background: linear-gradient(
+        135deg,
+        #fff0a7,
+        #d7a844
+    );
+
+    border: 1px solid #ffe6a0;
+    border-radius: 30px;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.prayer-times-button:active {
+    transform: scale(0.96);
+}
+
+
+/* ============================================================
+   8. HERO DATE
+============================================================ */
+
+.hero-date-card {
+    width: fit-content;
+    min-width: 225px;
+
+    margin-top: auto;
+    padding: 10px 15px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    background: rgba(3, 31, 23, 0.83);
+    border: 1px solid rgba(230, 196, 109, 0.38);
+    border-radius: 17px;
+
+    backdrop-filter: blur(12px);
+}
+
+.date-icon {
+    color: var(--gold-light);
+    font-size: 24px;
+}
+
+.date-information {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.date-information span {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.date-information small {
+    color: var(--text-soft);
+    font-size: 10px;
+}
+
+
+/* ============================================================
+   9. SECTION HEADINGS
+============================================================ */
+
+.section-heading,
+.section-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-top: 14px;
-    margin-top: 4px;
-    border-top: 1px solid rgba(255,255,255,.09);
-    color: var(--muted);
-    font-size: 9px;
+
+    margin-bottom: 13px;
 }
 
-.salah-card-footer span,
-.salah-card-footer a {
+.section-heading h2,
+.section-top h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.section-heading h2 > i,
+.section-top h2 > i {
+    color: var(--gold);
+    font-size: 18px;
+}
+
+.section-heading > a,
+.section-top > a {
     display: flex;
     align-items: center;
     gap: 7px;
+
+    color: var(--text-soft);
+    font-size: 11px;
+    white-space: nowrap;
 }
 
-.salah-card-footer span i {
+.section-heading > a i,
+.section-top > a i {
     color: var(--gold);
+    font-size: 11px;
 }
 
-.salah-card-footer a {
-    color: var(--gold-light);
-    font-weight: 700;
-}
 
-/* =========================================================
-   WORSHIP OVERVIEW
-========================================================= */
+/* ============================================================
+   10. WORSHIP CARD
+============================================================ */
 
 .worship-card {
-    margin-top: 34px;
-    padding: 23px;
-    border-radius: var(--radius-xl);
+    margin: -4px 16px 0;
+    padding: 17px 14px 15px;
+
+    position: relative;
+    z-index: 3;
+
     background:
-        linear-gradient(145deg, rgba(19,48,34,.98), rgba(11,32,23,.98));
-    border: 1px solid var(--border-light);
-    box-shadow: var(--shadow);
+        linear-gradient(
+            145deg,
+            rgba(14, 54, 41, 0.96),
+            rgba(4, 29, 21, 0.97)
+        );
+
+    border: 1px solid var(--border);
+    border-radius: 25px;
+
+    box-shadow:
+        var(--shadow-card),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.worship-card .section-top {
+    margin-bottom: 13px;
 }
 
 .worship-grid {
     display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 11px;
-    margin-top: 21px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
 }
 
 .worship-item {
     min-width: 0;
+    min-height: 123px;
+
+    padding: 11px 4px 9px;
+
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 11px;
-    padding: 14px 11px;
-    border-radius: 16px;
-    background: rgba(255,255,255,.035);
-    border: 1px solid rgba(255,255,255,.045);
-    transition: .2s ease;
+    justify-content: center;
+
+    text-align: center;
+
+    background:
+        linear-gradient(
+            150deg,
+            rgba(19, 67, 51, 0.95),
+            rgba(4, 31, 23, 0.96)
+        );
+
+    border: 1px solid rgba(230, 196, 109, 0.2);
+    border-radius: 19px;
+
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.18);
+
+    transition: 0.25s ease;
 }
 
-.worship-item:hover {
-    background: rgba(214,184,121,.07);
-    border-color: var(--border);
+.worship-item:active {
+    transform: scale(0.96);
+    border-color: var(--gold);
 }
 
 .worship-icon {
-    width: 39px;
-    height: 39px;
-    flex-shrink: 0;
+    height: 45px;
+    margin-bottom: 6px;
+
     display: grid;
     place-items: center;
-    border-radius: 13px;
-    font-size: 15px;
+
+    color: var(--gold-light);
+    font-size: 31px;
+
+    filter: drop-shadow(0 0 7px rgba(230, 196, 109, 0.35));
 }
 
 .prayer-icon {
-    color: #e8ce8d;
-    background: rgba(214,184,121,.12);
+    color: #e9c76e;
 }
 
 .dhikr-icon {
-    color: #92d1ad;
-    background: rgba(91,172,122,.13);
+    color: #f2d58b;
 }
 
 .goal-icon {
-    color: #a7c9ef;
-    background: rgba(102,150,204,.13);
+    color: #f5d77d;
 }
 
 .reminder-icon {
-    color: #d7a8e4;
-    background: rgba(174,109,195,.13);
-}
-
-.worship-item > div:nth-child(2) {
-    flex: 1;
-    min-width: 0;
-}
-
-.worship-item span {
-    display: block;
-    color: var(--muted);
-    font-size: 9px;
-    margin-bottom: 5px;
+    color: #e8c26b;
 }
 
 .worship-item strong {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--text);
-    font-size: 11px;
+    color: #fff;
+    font-size: 12px;
     font-weight: 700;
 }
 
-.worship-item > i:last-child {
-    color: var(--muted-dark);
-    font-size: 9px;
+.worship-item > span {
+    margin-top: 4px;
+    color: var(--text-soft);
+    font-size: 10px;
+    line-height: 1.35;
 }
 
-/* =========================================================
-   STREAK CARD
-========================================================= */
+
+/* ============================================================
+   11. STREAK CARD
+============================================================ */
 
 .streak-card {
+    min-height: 112px;
+    margin: 0 19px;
+
+    position: relative;
+    overflow: hidden;
+
+    padding: 14px 15px;
+
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-top: 19px;
-    padding: 19px;
-    border-radius: 20px;
+    gap: 13px;
+
     background:
-        linear-gradient(110deg, #2a3020, #17291c 65%, #10241a);
-    border: 1px solid rgba(214,184,121,.17);
-    box-shadow: var(--shadow);
+        radial-gradient(
+            circle at 15% 50%,
+            rgba(222, 174, 65, 0.18),
+            transparent 35%
+        ),
+        linear-gradient(
+            115deg,
+            #0b3023,
+            #041c15 70%
+        );
+
+    border: 1px solid rgba(255, 222, 130, 0.75);
+    border-radius: 23px;
+
+    box-shadow:
+        0 0 14px rgba(230, 196, 109, 0.2),
+        inset 0 0 16px rgba(230, 196, 109, 0.08);
+}
+
+.streak-decoration {
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(
+            135deg,
+            transparent 65%,
+            rgba(230, 196, 109, 0.08)
+        );
 }
 
 .streak-fire {
-    width: 48px;
-    height: 48px;
+    width: 65px;
     flex-shrink: 0;
+
     display: grid;
     place-items: center;
-    border-radius: 16px;
-    color: #f0c77d;
-    background: rgba(214,184,121,.13);
-    font-size: 22px;
+
+    color: var(--gold-light);
+    font-size: 46px;
+
+    filter: drop-shadow(0 0 12px rgba(255, 193, 55, 0.5));
 }
 
 .streak-info {
-    flex: 1;
-    min-width: 0;
+    min-width: 100px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
 }
 
-.streak-info > span {
-    display: block;
-    color: var(--gold);
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1.7px;
+.streak-label {
+    color: var(--text-soft);
+    font-size: 11px;
+    letter-spacing: 0.6px;
 }
 
 .streak-info strong {
-    display: block;
-    margin: 4px 0;
-    color: #fff8e8;
-    font-family: var(--serif);
-    font-size: 24px;
-}
-
-.streak-info small {
-    display: block;
-    color: var(--muted);
-    font-size: 9px;
-}
-
-.streak-week {
-    display: flex;
-    gap: 5px;
-}
-
-.streak-week .day {
-    width: 22px;
-    height: 25px;
-    display: grid;
-    place-items: center;
-    border-radius: 7px;
-    background: rgba(255,255,255,.055);
-    color: #b9c2b9;
-    font-size: 8px;
+    color: var(--gold-light);
+    font-size: 30px;
     font-weight: 700;
 }
 
-/* =========================================================
-   QUICK ACCESS CARDS
-========================================================= */
+.streak-info strong small {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.streak-divider {
+    width: 1px;
+    height: 53px;
+    flex-shrink: 0;
+
+    background: linear-gradient(
+        transparent,
+        var(--gold),
+        transparent
+    );
+}
+
+.streak-message {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    position: relative;
+    z-index: 1;
+}
+
+.streak-message strong {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.streak-message span {
+    max-width: 130px;
+    color: var(--text-soft);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.streak-chart {
+    margin-left: auto;
+    align-self: flex-start;
+
+    color: var(--gold-light);
+    font-size: 23px;
+}
+
+
+/* ============================================================
+   12. QUICK ACCESS
+============================================================ */
+
+.quick-access-section {
+    padding-top: 1px;
+}
 
 .quick-grid {
     display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 14px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
 }
 
 .quick-card {
-    min-height: 220px;
+    min-width: 0;
+    min-height: 139px;
+
     position: relative;
     overflow: hidden;
+
     display: flex;
     align-items: flex-end;
-    padding: 17px;
-    border-radius: 21px;
-    border: 1px solid rgba(255,255,255,.08);
-    background: #183525;
-    isolation: isolate;
-    transition: transform .25s ease,border-color .25s ease;
+    justify-content: center;
+
+    border: 1px solid rgba(230, 196, 109, 0.4);
+    border-radius: 18px;
+
+    background: #0b3024;
+
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.2);
+
+    transition: 0.25s ease;
 }
 
-.quick-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--border);
+.quick-card:active {
+    transform: scale(0.96);
+    border-color: var(--gold-light);
 }
 
 .card-image {
     position: absolute;
     inset: 0;
-    z-index: -3;
-    background-position: center;
+
     background-size: cover;
+    background-position: center;
     background-repeat: no-repeat;
-    transition: transform .5s ease;
+
+    transition: transform 0.5s ease;
 }
 
 .quick-card:hover .card-image {
-    transform: scale(1.06);
+    transform: scale(1.07);
 }
 
 .quran-card .card-image {
@@ -844,992 +1045,963 @@ a:focus-visible {
 .card-overlay {
     position: absolute;
     inset: 0;
-    z-index: -2;
-    background: linear-gradient(0deg, rgba(3,15,9,.97), rgba(3,15,9,.2) 90%);
+
+    background:
+        linear-gradient(
+            0deg,
+            rgba(1, 19, 13, 0.95),
+            rgba(2, 25, 18, 0.25) 75%
+        );
 }
 
 .quick-card-content {
-    position: relative;
-    z-index: 1;
     width: 100%;
+    min-height: 100px;
+
+    position: relative;
+    z-index: 2;
+
+    padding: 9px 3px 11px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+
+    text-align: center;
 }
 
 .quick-icon {
-    width: 37px;
-    height: 37px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 15px;
-    border-radius: 12px;
-    color: var(--gold-light);
-    background: rgba(7,26,20,.65);
-    border: 1px solid rgba(214,184,121,.24);
-    backdrop-filter: blur(8px);
-}
+    margin-bottom: 9px;
 
-.quick-card-content > span {
-    display: block;
     color: var(--gold-light);
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1.8px;
+    font-size: 34px;
+
+    filter: drop-shadow(0 0 8px rgba(255, 219, 117, 0.45));
 }
 
 .quick-card-content strong {
-    display: block;
-    margin-top: 6px;
-    color: #fffdf6;
-    font-family: var(--serif);
-    font-size: 17px;
-    line-height: 1.25;
-}
-
-.quick-card-content small {
-    display: block;
-    margin-top: 5px;
-    color: rgba(241,242,231,.7);
-    font-size: 9px;
-    line-height: 1.5;
-}
-
-/* =========================================================
-   COMMUNITY
-========================================================= */
-
-.leaderboard-section {
-    margin-top: 39px;
-}
-
-.leaderboard-card {
-    overflow: hidden;
-    border-radius: 23px;
-    background: linear-gradient(145deg,#173727,#0c251a);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-}
-
-.leaderboard-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 19px 21px;
-    background: rgba(255,255,255,.025);
-    border-bottom: 1px solid rgba(255,255,255,.07);
-}
-
-.leaderboard-header span {
-    display: block;
-    color: var(--gold);
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1.6px;
-}
-
-.leaderboard-header strong {
-    display: block;
-    margin-top: 7px;
-    font-family: var(--serif);
-    font-size: 17px;
-}
-
-.trophy {
-    width: 43px;
-    height: 43px;
-    display: grid;
-    place-items: center;
-    border-radius: 14px;
-    background: rgba(214,184,121,.12);
-    color: var(--gold-light);
-    font-size: 18px;
-}
-
-.community-empty {
-    padding: 30px 22px;
-    text-align: center;
-}
-
-.community-empty-icon {
-    width: 58px;
-    height: 58px;
-    display: grid;
-    place-items: center;
-    margin: 0 auto 14px;
-    border-radius: 19px;
-    background: rgba(214,184,121,.09);
-    border: 1px solid var(--border);
-    color: var(--gold);
-    font-size: 22px;
-}
-
-.community-empty h3 {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 20px;
-}
-
-.community-empty p {
-    max-width: 400px;
-    margin: 10px auto 19px;
-    color: var(--muted);
+    color: #fff;
     font-size: 11px;
-    line-height: 1.8;
+    font-weight: 700;
 }
 
-.community-button {
-    min-height: 43px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 0 18px;
-    border-radius: 12px;
-    background: linear-gradient(135deg,#d6bd83,#a78951);
-    color: #142017;
-    font-size: 10px;
-    font-weight: 800;
-}
+.quick-card-content span {
+    margin-top: 4px;
 
-/* =========================================================
-   DAILY GOAL
-========================================================= */
-
-.goal-card {
-    display: flex;
-    align-items: center;
-    gap: 19px;
-    margin-top: 30px;
-    padding: 25px;
-    border-radius: 23px;
-    background:
-        radial-gradient(circle at 100% 0%,rgba(214,184,121,.15),transparent 45%),
-        linear-gradient(120deg,#203a2a,#13291d);
-    border: 1px solid rgba(214,184,121,.2);
-    box-shadow: var(--shadow);
-    transition: transform .2s ease;
-}
-
-.goal-card:hover {
-    transform: translateY(-2px);
-}
-
-.goal-icon-large {
-    width: 55px;
-    height: 55px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    border-radius: 18px;
-    color: var(--gold-light);
-    background: rgba(214,184,121,.13);
-    font-size: 22px;
-}
-
-.goal-content > span:first-child {
-    color: var(--gold);
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1.7px;
-}
-
-.goal-content h2 {
-    margin: 8px 0;
-    font-family: var(--serif);
-    font-size: 22px;
-}
-
-.goal-content p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 10px;
-    line-height: 1.7;
-}
-
-.goal-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 13px;
-    color: var(--gold-light);
-    font-size: 10px;
-    font-weight: 800;
-}
-
-/* =========================================================
-   DISCOVER
-========================================================= */
-
-.discovery-grid {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 12px;
-}
-
-.discovery-card {
-    min-height: 145px;
-    padding: 17px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    border-radius: 19px;
-    background: linear-gradient(145deg,#153425,#0c241a);
-    border: 1px solid rgba(255,255,255,.065);
-    transition: .25s ease;
-}
-
-.discovery-card:hover {
-    border-color: var(--border);
-    transform: translateY(-3px);
-}
-
-.discovery-card > div {
-    width: 39px;
-    height: 39px;
-    display: grid;
-    place-items: center;
-    border-radius: 13px;
-    color: var(--gold-light);
-    background: rgba(214,184,121,.11);
-    font-size: 16px;
-}
-
-.discovery-card > span {
-    margin-top: 17px;
-    color: var(--gold);
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1.6px;
-}
-
-.discovery-card strong {
-    display: block;
-    margin-top: 5px;
-    color: var(--text);
-    font-family: var(--serif);
-    font-size: 15px;
+    color: #e0e4d9;
+    font-size: 9px;
     line-height: 1.35;
 }
 
-/* =========================================================
-   ACHIEVEMENTS
-========================================================= */
 
-.achievement-scroll {
-    display: grid;
-    grid-auto-columns: minmax(125px,1fr);
-    grid-auto-flow: column;
-    gap: 11px;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    scrollbar-width: none;
+/* ============================================================
+   13. COMMUNITY BANNER
+============================================================ */
+
+.leaderboard-section {
+    padding: 0 19px;
 }
 
-.achievement-scroll::-webkit-scrollbar {
-    display: none;
-}
+.leaderboard-card {
+    min-height: 112px;
 
-.achievement-card {
-    min-width: 125px;
-    min-height: 147px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 15px 10px;
-    text-align: center;
-    border-radius: 18px;
-    background: linear-gradient(145deg,#173426,#0c2118);
-    border: 1px solid rgba(255,255,255,.065);
-}
-
-.achievement-card.unlocked {
-    border-color: rgba(214,184,121,.3);
-    background: linear-gradient(145deg,#2a3925,#172a1c);
-}
-
-.achievement-image {
-    width: 49px;
-    height: 49px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 12px;
-    border-radius: 16px;
-    background: rgba(214,184,121,.1);
-    font-size: 23px;
-}
-
-.achievement-card strong {
-    font-family: var(--serif);
-    font-size: 13px;
-}
-
-.achievement-card span {
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: 8px;
-}
-
-/* =========================================================
-   PREMIUM
-========================================================= */
-
-.premium-section {
-    margin-top: 39px;
-}
-
-.premium-card {
-    min-height: 310px;
     position: relative;
-    isolation: isolate;
     overflow: hidden;
+
     display: flex;
     align-items: center;
-    padding: 29px;
-    border-radius: 25px;
-    background: #382b17;
-    border: 1px solid rgba(214,184,121,.28);
-    box-shadow: var(--shadow);
+
+    background: #0b3024;
+    border: 1px solid rgba(230, 196, 109, 0.55);
+    border-radius: 22px;
+
+    box-shadow: var(--shadow-card);
 }
 
-.premium-image {
+.leaderboard-image {
     position: absolute;
     inset: 0;
-    z-index: -3;
-    background: url("premium-card.jpg") center / cover no-repeat;
+
+    background-image: url("community-banner.jpg");
+    background-size: cover;
+    background-position: center;
 }
 
-.premium-overlay {
+.leaderboard-overlay {
     position: absolute;
     inset: 0;
-    z-index: -2;
-    background: linear-gradient(90deg,rgba(12,18,12,.96),rgba(19,22,14,.76) 58%,rgba(19,22,14,.25));
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(2, 25, 18, 0.9),
+            rgba(2, 25, 18, 0.55),
+            rgba(2, 25, 18, 0.12)
+        );
 }
 
-.premium-content {
-    max-width: 470px;
+.leaderboard-content {
+    width: 100%;
+    min-height: 112px;
+
     position: relative;
-    z-index: 1;
-}
+    z-index: 2;
 
-.premium-stars {
-    color: var(--gold-light);
-    letter-spacing: 8px;
-    font-size: 17px;
-    margin-bottom: 10px;
-}
+    padding: 13px 14px;
 
-.premium-crown {
-    width: 41px;
-    height: 41px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 15px;
-    border-radius: 13px;
-    color: #f4d99b;
-    background: rgba(214,184,121,.14);
-    border: 1px solid rgba(214,184,121,.24);
-    font-size: 17px;
-}
-
-.premium-content h2 {
-    margin: 10px 0;
-    font-family: var(--serif);
-    font-size: clamp(27px,5vw,36px);
-    line-height: 1.15;
-    color: #fff6df;
-}
-
-.premium-content p {
-    max-width: 390px;
-    margin: 0;
-    color: rgba(245,239,219,.75);
-    font-size: 10px;
-    line-height: 1.8;
-}
-
-.premium-button {
-    min-height: 43px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 20px;
-    padding: 0 17px;
-    border-radius: 12px;
-    background: linear-gradient(135deg,#e5cc92,#b39458);
-    color: #211b10;
-    font-size: 10px;
-    font-weight: 800;
-}
-
-/* =========================================================
-   ACCOUNT
-========================================================= */
-
-.account-card {
-    margin-top: 37px;
-    padding: 24px;
-    border-radius: 23px;
-    background: linear-gradient(145deg,#142e21,#0b2118);
-    border: 1px solid var(--border-light);
-    box-shadow: var(--shadow);
-}
-
-.account-icon {
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 17px;
-    border-radius: 15px;
-    color: var(--gold-light);
-    background: rgba(214,184,121,.11);
-    font-size: 18px;
-}
-
-.account-main h2 {
-    margin: 8px 0;
-    font-family: var(--serif);
-    font-size: 23px;
-}
-
-.account-main p {
-    margin: 0;
-    max-width: 550px;
-    color: var(--muted);
-    font-size: 10px;
-    line-height: 1.8;
-}
-
-.account-user {
     display: flex;
     align-items: center;
-    gap: 13px;
-    margin-top: 19px;
-    padding: 13px;
-    border-radius: 15px;
-    background: rgba(255,255,255,.04);
+    gap: 12px;
 }
 
-.account-user img {
-    width: 43px;
-    height: 43px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1px solid var(--border);
+.trophy {
+    width: 55px;
+    flex-shrink: 0;
+
+    color: var(--gold-light);
+    font-size: 43px;
+
+    filter: drop-shadow(0 0 9px rgba(255, 208, 90, 0.4));
 }
 
-.account-user div {
+.leaderboard-text {
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
 }
 
-.account-user strong {
-    font-size: 12px;
-}
-
-.account-user span {
-    overflow-wrap: anywhere;
-    color: var(--muted);
-    font-size: 9px;
-}
-
-.account-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.primary-button,
-.secondary-button {
-    min-height: 43px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 17px;
-    border-radius: 12px;
-    font-size: 10px;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.primary-button {
-    background: linear-gradient(135deg,#d9c18c,#b18f53);
-    color: #182015;
-    border: 0;
-}
-
-.secondary-button {
-    background: rgba(255,255,255,.045);
-    color: var(--gold-light);
-    border: 1px solid var(--border);
-}
-
-/* =========================================================
-   BOTTOM NAVIGATION
-========================================================= */
-
-.bottom-nav {
-    position: fixed;
-    z-index: 900;
-    left: 50%;
-    bottom: 0;
-    transform: translateX(-50%);
-    width: min(100%,760px);
-    min-height: 75px;
-    display: grid;
-    grid-template-columns: repeat(5,1fr);
-    align-items: center;
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-    background: rgba(6,24,17,.96);
-    border: 1px solid rgba(214,184,121,.12);
-    border-bottom: 0;
-    border-radius: 21px 21px 0 0;
-    box-shadow: 0 -12px 40px rgba(0,0,0,.27);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-}
-
-.bottom-nav a {
-    min-width: 0;
-    min-height: 55px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    border-radius: 13px;
-    color: #819187;
-    transition: .2s ease;
-}
-
-.bottom-nav a i {
-    font-size: 17px;
-}
-
-.bottom-nav a span {
-    font-size: 8px;
+.leaderboard-text h2 {
+    color: #fff;
+    font-family: var(--font-heading);
+    font-size: 16px;
     font-weight: 600;
 }
 
-.bottom-nav a.active {
+.leaderboard-text p {
+    margin-top: 5px;
+    color: var(--text-soft);
+    font-size: 10px;
+}
+
+.community-button {
+    min-height: 34px;
+    margin-left: auto;
+    padding: 0 12px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #241a08;
+    background: linear-gradient(
+        135deg,
+        #ffeba0,
+        #d4a33e
+    );
+
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   14. DISCOVER
+============================================================ */
+
+.discover-section {
+    padding-top: 1px;
+}
+
+.discovery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.discovery-card {
+    min-width: 0;
+    min-height: 105px;
+
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: flex-end;
+
+    background: #0c3025;
+    border: 1px solid rgba(230, 196, 109, 0.35);
+    border-radius: 15px;
+
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.17);
+
+    transition: 0.25s ease;
+}
+
+.discovery-card:active {
+    transform: scale(0.96);
+}
+
+.discovery-image {
+    position: absolute;
+    inset: 0;
+
+    background-size: cover;
+    background-position: center;
+}
+
+.seerah-card .discovery-image {
+    background-image: url("seerah-card.jpg");
+}
+
+.stories-card .discovery-image {
+    background-image: url("stories-card.jpg");
+}
+
+.fiqh-card .discovery-image {
+    background-image: url("fiqh-card.jpg");
+}
+
+.quiz-card .discovery-image {
+    background-image: url("quiz-card.jpg");
+}
+
+.discovery-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        0deg,
+        rgba(1, 17, 12, 0.96),
+        rgba(1, 20, 14, 0.12)
+    );
+}
+
+.discovery-content {
+    width: 100%;
+
+    position: relative;
+    z-index: 2;
+
+    padding: 8px 3px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+}
+
+.discovery-content i {
+    margin-bottom: 5px;
+
+    color: var(--gold-light);
+    font-size: 23px;
+
+    filter: drop-shadow(0 0 6px rgba(230, 196, 109, 0.4));
+}
+
+.discovery-content strong {
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.discovery-content span {
+    margin-top: 3px;
+
+    color: #e1e4dc;
+    font-size: 8px;
+    line-height: 1.3;
+}
+
+
+/* ============================================================
+   15. ACHIEVEMENTS AND PREMIUM
+============================================================ */
+
+.feature-banner-grid {
+    padding: 0 19px;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.feature-banner {
+    min-height: 105px;
+
+    position: relative;
+    overflow: hidden;
+
+    padding: 12px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    background: #0a2b20;
+
+    border: 1px solid rgba(230, 196, 109, 0.42);
+    border-radius: 19px;
+
+    box-shadow: var(--shadow-card);
+}
+
+.achievement-image,
+.premium-image {
+    position: absolute;
+    inset: 0;
+
+    background-size: cover;
+    background-position: center;
+}
+
+.achievement-image {
+    background-image: url("achievements-banner.jpg");
+}
+
+.premium-image {
+    background-image: url("premium-banner.jpg");
+}
+
+.feature-banner-overlay {
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(2, 22, 15, 0.9),
+            rgba(2, 22, 15, 0.48),
+            rgba(2, 22, 15, 0.2)
+        );
+}
+
+.feature-banner-content {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.feature-banner-content > i {
+    color: var(--gold-light);
+    font-size: 26px;
+
+    filter: drop-shadow(0 0 8px rgba(230, 196, 109, 0.45));
+}
+
+.feature-banner-content div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.feature-banner-content strong {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.feature-banner-content span {
+    color: var(--text-soft);
+    font-size: 9px;
+}
+
+.achievement-star {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    color: var(--gold-light);
+    font-size: 33px;
+
+    filter: drop-shadow(0 0 10px rgba(255, 209, 80, 0.55));
+}
+
+.premium-button {
+    width: fit-content;
+
+    position: relative;
+    z-index: 2;
+
+    margin: 8px 0 0 34px;
+    padding: 5px 10px;
+
+    color: #251b08;
+    background: linear-gradient(
+        135deg,
+        #fff0a8,
+        #d4a13b
+    );
+
+    border-radius: 20px;
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   16. BOTTOM NAVIGATION
+============================================================ */
+
+.bottom-nav {
+    width: 100%;
+    max-width: 1100px;
+
+    min-height: var(--nav-height);
+
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 50;
+
+    transform: translateX(-50%);
+
+    padding:
+        9px 10px
+        calc(9px + env(safe-area-inset-bottom));
+
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(7, 38, 29, 0.96),
+            rgba(2, 20, 15, 0.99)
+        );
+
+    border: 1px solid rgba(230, 196, 109, 0.35);
+    border-bottom: none;
+
+    border-radius: 25px 25px 0 0;
+
+    box-shadow:
+        0 -8px 30px rgba(0, 0, 0, 0.32),
+        0 0 18px rgba(230, 196, 109, 0.08);
+
+    backdrop-filter: blur(20px);
+}
+
+.nav-item {
+    min-width: 0;
+    min-height: 54px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    position: relative;
+
+    color: #b8c4bd;
+    transition: 0.25s ease;
+}
+
+.nav-item:not(:last-child)::after {
+    content: "";
+
+    position: absolute;
+    top: 10px;
+    right: 0;
+
+    width: 1px;
+    height: 31px;
+
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.nav-item i {
+    font-size: 23px;
+}
+
+.nav-item span {
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.nav-item.active {
     color: var(--gold-light);
 }
 
-.bottom-nav a.active i {
-    filter: drop-shadow(0 0 7px rgba(214,184,121,.3));
+.nav-item.active i {
+    filter: drop-shadow(0 0 8px rgba(255, 216, 110, 0.65));
 }
 
-/* =========================================================
-   RESPONSIVE — TABLETS
-========================================================= */
+.nav-item.active::before {
+    content: "";
 
-@media (min-width: 760px) {
-    .home-main {
-        padding: 0 36px;
-    }
+    position: absolute;
+    top: -9px;
 
-    .hero-section {
-        min-height: 330px;
-        padding: 42px;
-    }
+    width: 31px;
+    height: 3px;
 
-    .quick-grid {
-        grid-template-columns: repeat(4,minmax(0,1fr));
-    }
+    background: var(--gold);
+    border-radius: 10px;
 
-    .quick-card {
-        min-height: 250px;
-    }
-
-    .discovery-grid {
-        grid-template-columns: repeat(4,minmax(0,1fr));
-    }
-
-    .worship-grid {
-        grid-template-columns: repeat(4,minmax(0,1fr));
-    }
-
-    .salah-countdown-card {
-        grid-template-columns: 1fr 210px;
-        padding: 30px 36px 18px;
-    }
-
-    .salah-ring {
-        width: 185px;
-        height: 185px;
-    }
-
-    .salah-ring-inner strong {
-        font-size: 26px;
-    }
-
-    .account-card {
-        padding: 30px;
-    }
+    box-shadow: 0 0 12px var(--gold);
 }
 
-/* =========================================================
-   RESPONSIVE — MOBILE
-========================================================= */
 
-@media (max-width: 600px) {
-    .app-shell {
-        padding-bottom: 100px;
+/* ============================================================
+   17. INTERACTIONS
+============================================================ */
+
+a,
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 3px;
+}
+
+.quick-card,
+.discovery-card,
+.worship-item,
+.feature-banner {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+
+/* ============================================================
+   18. TABLET RESPONSIVENESS
+============================================================ */
+
+@media (min-width: 600px) {
+
+    .home-content {
+        gap: 25px;
     }
 
-    .topbar {
-        height: 69px;
-        padding: 0 17px;
+    .hero-section,
+    .hero-content {
+        min-height: 530px;
     }
 
-    .brand-mark {
-        width: 39px;
-        height: 39px;
+    .hero-content {
+        padding: 55px 35px 22px;
     }
 
-    .brand-text strong {
-        font-size: 18px;
+    .prayer-countdown-card {
+        width: 270px;
+        height: 270px;
+        right: 55px;
+        top: 40px;
     }
 
-    .top-actions {
-        gap: 7px;
+    .prayer-times-button {
+        top: 335px;
+        right: 80px;
     }
 
-    .icon-button,
-    .profile-button {
-        width: 37px;
-        height: 37px;
-        border-radius: 12px;
+    .hero-welcome {
+        width: 48%;
     }
 
-    .home-main {
-        padding: 0 15px;
-    }
-
-    .hero-section {
-        min-height: 245px;
-        margin-top: 15px;
-        padding: 23px 19px;
-        border-radius: 22px;
-    }
-
-    .hero-content h1 {
-        font-size: 30px;
-    }
-
-    .hero-content p {
-        font-size: 11px;
-    }
-
-    .hero-date {
-        font-size: 9px;
-        gap: 7px;
-    }
-
-    .section {
-        margin-top: 31px;
-    }
-
-    .section-top h2,
-    .salah-heading h2 {
-        font-size: 21px;
-    }
-
-    .section-top > a,
-    .salah-view-link {
-        font-size: 9px;
-    }
-
-    .salah-feature {
-        margin-top: 28px;
-    }
-
-    .salah-countdown-card {
-        grid-template-columns: minmax(0,1fr) 128px;
-        min-height: 190px;
-        padding: 19px 14px 14px 17px;
-        gap: 7px;
-        border-radius: 21px;
-    }
-
-    .salah-countdown-copy h3 {
-        font-size: 25px;
-    }
-
-    .salah-countdown-copy p {
-        font-size: 9px;
-    }
-
-    .salah-ring {
-        width: 124px;
-        height: 124px;
-    }
-
-    .salah-ring::before {
-        inset: 6px;
-    }
-
-    .salah-ring-inner strong {
-        font-size: 18px;
-    }
-
-    .salah-ring-label {
-        font-size: 7px;
-    }
-
-    .salah-ring-caption {
-        font-size: 8px;
-    }
-
-    .salah-card-footer {
-        font-size: 8px;
+    .hero-welcome h1 {
+        font-size: 45px;
     }
 
     .worship-card {
-        margin-top: 27px;
-        padding: 18px 14px;
-        border-radius: 21px;
-    }
-
-    .worship-grid {
-        gap: 8px;
-        margin-top: 17px;
+        margin-left: 25px;
+        margin-right: 25px;
+        padding: 22px;
     }
 
     .worship-item {
-        gap: 8px;
-        padding: 12px 8px;
-        border-radius: 13px;
-    }
-
-    .worship-icon {
-        width: 33px;
-        height: 33px;
-        border-radius: 11px;
-        font-size: 13px;
-    }
-
-    .worship-item span {
-        font-size: 8px;
-    }
-
-    .worship-item strong {
-        font-size: 9px;
-    }
-
-    .worship-item > i:last-child {
-        font-size: 7px;
-    }
-
-    .streak-card {
-        gap: 10px;
-        padding: 15px 12px;
-        border-radius: 17px;
-    }
-
-    .streak-fire {
-        width: 39px;
-        height: 39px;
-        font-size: 18px;
-    }
-
-    .streak-info strong {
-        font-size: 21px;
-    }
-
-    .streak-info small {
-        font-size: 8px;
-    }
-
-    .streak-week {
-        gap: 3px;
-    }
-
-    .streak-week .day {
-        width: 18px;
-        height: 22px;
-        font-size: 7px;
-    }
-
-    .quick-grid {
-        gap: 10px;
+        min-height: 145px;
     }
 
     .quick-card {
-        min-height: 190px;
-        padding: 13px;
-        border-radius: 17px;
-    }
-
-    .quick-card-content strong {
-        font-size: 14px;
-    }
-
-    .quick-card-content small {
-        font-size: 8px;
-    }
-
-    .quick-icon {
-        width: 33px;
-        height: 33px;
-        margin-bottom: 12px;
-        border-radius: 10px;
-        font-size: 13px;
-    }
-
-    .leaderboard-section {
-        margin-top: 32px;
-    }
-
-    .goal-card {
-        gap: 13px;
-        padding: 18px 15px;
-        margin-top: 25px;
-        border-radius: 19px;
-    }
-
-    .goal-icon-large {
-        width: 43px;
-        height: 43px;
-        border-radius: 14px;
-        font-size: 17px;
-    }
-
-    .goal-content h2 {
-        font-size: 19px;
-    }
-
-    .goal-content p {
-        font-size: 9px;
-    }
-
-    .discovery-grid {
-        gap: 9px;
+        min-height: 180px;
     }
 
     .discovery-card {
-        min-height: 135px;
-        padding: 13px;
-        border-radius: 16px;
+        min-height: 145px;
     }
 
-    .discovery-card > div {
-        width: 34px;
-        height: 34px;
-        font-size: 14px;
-    }
-
-    .discovery-card strong {
+    .quick-card-content strong,
+    .discovery-content strong {
         font-size: 13px;
     }
 
-    .premium-card {
-        min-height: 295px;
-        padding: 22px 19px;
-        border-radius: 21px;
+    .quick-card-content span,
+    .discovery-content span {
+        font-size: 11px;
     }
 
-    .premium-content h2 {
+    .section {
+        padding-left: 25px;
+        padding-right: 25px;
+    }
+
+    .leaderboard-section,
+    .feature-banner-grid {
+        padding-left: 25px;
+        padding-right: 25px;
+    }
+
+    .feature-banner {
+        min-height: 135px;
+    }
+}
+
+
+/* ============================================================
+   19. DESKTOP RESPONSIVENESS
+============================================================ */
+
+@media (min-width: 900px) {
+
+    .app-shell {
+        border-left: 1px solid rgba(230, 196, 109, 0.08);
+        border-right: 1px solid rgba(230, 196, 109, 0.08);
+    }
+
+    .topbar {
+        height: 85px;
+        padding: 0 35px;
+    }
+
+    .hero-section,
+    .hero-content {
+        min-height: 570px;
+    }
+
+    .hero-content {
+        padding: 65px 50px 25px;
+    }
+
+    .hero-welcome h1 {
+        font-size: 55px;
+    }
+
+    .hero-welcome p {
+        font-size: 15px;
+    }
+
+    .prayer-countdown-card {
+        width: 300px;
+        height: 300px;
+        right: 100px;
+        top: 45px;
+    }
+
+    .prayer-countdown-inner h2 {
         font-size: 29px;
     }
 
-    .premium-content p {
-        font-size: 9px;
+    .countdown-time {
+        font-size: 40px;
     }
 
-    .account-card {
-        margin-top: 30px;
-        padding: 19px;
-        border-radius: 20px;
+    .prayer-times-button {
+        top: 365px;
+        right: 130px;
     }
 
-    .account-main h2 {
-        font-size: 21px;
+    .worship-grid {
+        gap: 15px;
     }
 
-    .bottom-nav {
-        min-height: 70px;
-        padding-left: 5px;
-        padding-right: 5px;
-        border-radius: 18px 18px 0 0;
-    }
-
-    .bottom-nav a {
-        min-height: 52px;
-    }
-
-    .bottom-nav a i {
-        font-size: 16px;
-    }
-
-    .bottom-nav a span {
-        font-size: 7px;
-    }
-}
-
-/* =========================================================
-   VERY SMALL PHONES
-========================================================= */
-
-@media (max-width: 360px) {
-    .home-main {
-        padding: 0 11px;
-    }
-
-    .hero-content h1 {
-        font-size: 27px;
-    }
-
-    .salah-countdown-card {
-        grid-template-columns: minmax(0,1fr) 112px;
-        padding-left: 12px;
-        padding-right: 10px;
-    }
-
-    .salah-ring {
-        width: 108px;
-        height: 108px;
-    }
-
-    .salah-ring-inner strong {
-        font-size: 16px;
-    }
-
-    .worship-item {
-        gap: 6px;
-        padding: 10px 6px;
-    }
-
-    .worship-icon {
-        width: 29px;
-        height: 29px;
-    }
-
-    .streak-week .day {
-        width: 16px;
+    .quick-grid {
+        gap: 16px;
     }
 
     .quick-card {
+        min-height: 210px;
+    }
+
+    .discovery-grid {
+        gap: 15px;
+    }
+
+    .discovery-card {
         min-height: 175px;
-        padding: 11px;
+    }
+
+    .bottom-nav {
+        border-radius: 20px 20px 0 0;
     }
 }
 
-/* =========================================================
-   ACCESSIBILITY & MOTION
-========================================================= */
+
+/* ============================================================
+   20. SMALL PHONE RESPONSIVENESS
+============================================================ */
+
+@media (max-width: 380px) {
+
+    .topbar {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .brand-mark {
+        width: 34px;
+        font-size: 25px;
+    }
+
+    .brand-name {
+        font-size: 18px;
+    }
+
+    .brand-tagline {
+        font-size: 9px;
+    }
+
+    .top-actions {
+        gap: 5px;
+    }
+
+    .icon-button {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+
+    .hero-section,
+    .hero-content {
+        min-height: 430px;
+    }
+
+    .hero-content {
+        padding: 30px 13px 15px;
+    }
+
+    .hero-welcome {
+        width: 57%;
+    }
+
+    .hero-welcome h1 {
+        font-size: 25px;
+    }
+
+    .hero-welcome p {
+        max-width: 170px;
+        font-size: 11px;
+    }
+
+    .prayer-countdown-card {
+        width: 180px;
+        height: 180px;
+        top: 28px;
+        right: 9px;
+    }
+
+    .prayer-mosque-icon {
+        font-size: 19px;
+    }
+
+    .prayer-countdown-inner h2 {
+        font-size: 20px;
+    }
+
+    .countdown-time {
+        font-size: 25px;
+    }
+
+    .prayer-times-button {
+        top: 211px;
+        right: 15px;
+        min-height: 34px;
+        padding: 0 11px;
+        font-size: 10px;
+    }
+
+    .hero-date-card {
+        min-width: 200px;
+        padding: 8px 10px;
+    }
+
+    .worship-card {
+        margin-left: 10px;
+        margin-right: 10px;
+        padding: 13px 9px;
+    }
+
+    .worship-grid {
+        gap: 6px;
+    }
+
+    .worship-item {
+        min-height: 112px;
+        border-radius: 14px;
+    }
+
+    .worship-item strong {
+        font-size: 10px;
+    }
+
+    .worship-item > span {
+        font-size: 9px;
+    }
+
+    .worship-icon {
+        font-size: 26px;
+    }
+
+    .section {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .section-heading h2,
+    .section-top h2 {
+        font-size: 16px;
+    }
+
+    .section-heading > a,
+    .section-top > a {
+        font-size: 9px;
+    }
+
+    .quick-grid,
+    .discovery-grid {
+        gap: 7px;
+    }
+
+    .quick-card {
+        min-height: 125px;
+        border-radius: 14px;
+    }
+
+    .quick-icon {
+        font-size: 28px;
+    }
+
+    .quick-card-content strong {
+        font-size: 9px;
+    }
+
+    .quick-card-content span {
+        font-size: 8px;
+    }
+
+    .discovery-card {
+        min-height: 94px;
+        border-radius: 12px;
+    }
+
+    .discovery-content i {
+        font-size: 19px;
+    }
+
+    .discovery-content strong {
+        font-size: 9px;
+    }
+
+    .discovery-content span {
+        font-size: 7px;
+    }
+
+    .leaderboard-section,
+    .feature-banner-grid {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .leaderboard-content {
+        padding: 10px;
+        gap: 7px;
+    }
+
+    .trophy {
+        width: 38px;
+        font-size: 32px;
+    }
+
+    .leaderboard-text h2 {
+        font-size: 12px;
+    }
+
+    .leaderboard-text p {
+        font-size: 8px;
+    }
+
+    .community-button {
+        padding: 0 8px;
+        font-size: 8px;
+    }
+
+    .feature-banner-grid {
+        gap: 7px;
+    }
+
+    .feature-banner {
+        min-height: 100px;
+        padding: 8px;
+    }
+
+    .feature-banner-content {
+        gap: 6px;
+    }
+
+    .feature-banner-content > i {
+        font-size: 21px;
+    }
+
+    .feature-banner-content strong {
+        font-size: 10px;
+    }
+
+    .feature-banner-content span {
+        font-size: 8px;
+    }
+
+    .achievement-star {
+        font-size: 24px;
+        right: 6px;
+    }
+
+    .premium-button {
+        margin-left: 27px;
+        font-size: 8px;
+    }
+
+    .bottom-nav {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    .nav-item i {
+        font-size: 20px;
+    }
+
+    .nav-item span {
+        font-size: 9px;
+    }
+}
+
+
+/* ============================================================
+   21. REDUCED MOTION
+============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
         scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
+        animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
+        transition-duration: 0.01ms !important;
     }
+
 }
