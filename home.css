@@ -1,8 +1,8 @@
 
 /* ============================================================
-   IQRANIX — PREMIUM HOMEPAGE
+   IQRANIX — PREMIUM HOMEPAGE DESIGN
    File: home.css
-   Design: Emerald • Champagne Gold • Islamic Luxury
+   Theme: Deep Forest Green • Antique Gold • Islamic Luxury
 ============================================================ */
 
 
@@ -11,41 +11,35 @@
 ============================================================ */
 
 :root {
-    --bg: #031b16;
+    --bg: #041b15;
     --bg-deep: #02130f;
-    --bg-card: #08251e;
-    --bg-card-light: #10362b;
+    --bg-card: #092a20;
+    --bg-card-light: #10392c;
 
-    --gold: #e6c46d;
-    --gold-light: #ffe8a0;
-    --gold-dark: #a77b2e;
+    --gold: #e8c66c;
+    --gold-light: #ffe7a0;
+    --gold-dark: #a98235;
 
-    --text: #f8f3e5;
-    --text-soft: #c8d1c9;
-    --text-muted: #94a79b;
+    --text: #fff8e8;
+    --text-soft: #d0d8d1;
+    --text-muted: #9eafa5;
 
-    --border: rgba(230, 196, 109, 0.38);
-    --border-soft: rgba(255, 255, 255, 0.12);
+    --border: rgba(232, 198, 108, 0.35);
+    --border-light: rgba(255, 255, 255, 0.12);
 
-    --radius-sm: 12px;
-    --radius-md: 20px;
-    --radius-lg: 28px;
+    --shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
 
-    --shadow-gold:
-        0 0 18px rgba(230, 196, 109, 0.13);
+    --radius-lg: 25px;
+    --radius-md: 18px;
+    --radius-sm: 13px;
 
-    --shadow-card:
-        0 12px 35px rgba(0, 0, 0, 0.25);
-
-    --font-body: "DM Sans", sans-serif;
+    --font-main: "DM Sans", sans-serif;
     --font-heading: "Playfair Display", serif;
-
-    --nav-height: 76px;
 }
 
 
 /* ============================================================
-   2. GLOBAL RESET
+   2. RESET
 ============================================================ */
 
 * {
@@ -56,43 +50,26 @@
 
 html {
     scroll-behavior: smooth;
-    background: var(--bg);
+    background: var(--bg-deep);
 }
 
 body {
     min-height: 100vh;
+    min-height: 100dvh;
     background:
         radial-gradient(
-            circle at 50% 10%,
-            rgba(22, 76, 57, 0.28),
-            transparent 38%
+            ellipse at 50% 20%,
+            rgba(15, 74, 52, 0.3),
+            transparent 55%
         ),
-        linear-gradient(
-            180deg,
-            #031b16 0%,
-            #041c16 45%,
-            #02140f 100%
-        );
-
+        var(--bg);
     color: var(--text);
-    font-family: var(--font-body);
+    font-family: var(--font-main);
     overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
 }
 
 body.menu-open {
     overflow: hidden;
-}
-
-button,
-a {
-    font: inherit;
-    -webkit-tap-highlight-color: transparent;
-}
-
-button {
-    border: none;
-    cursor: pointer;
 }
 
 a {
@@ -100,19 +77,19 @@ a {
     text-decoration: none;
 }
 
+button {
+    color: inherit;
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
 img {
     max-width: 100%;
     display: block;
-}
-
-.app-shell {
-    width: 100%;
-    max-width: 1100px;
-    min-height: 100vh;
-    margin: 0 auto;
-    padding-bottom: calc(var(--nav-height) + 28px);
-    position: relative;
-    overflow: hidden;
 }
 
 
@@ -121,97 +98,94 @@ img {
 ============================================================ */
 
 .topbar {
-    height: 76px;
+    height: 92px;
     width: 100%;
-    padding: 0 20px;
+    padding: 0 22px;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 13px;
+
+    background: rgba(3, 25, 19, 0.96);
+    border-bottom: 1px solid rgba(232, 198, 108, 0.12);
 
     position: relative;
     z-index: 20;
-
-    background:
-        linear-gradient(
-            180deg,
-            rgba(2, 21, 16, 0.96),
-            rgba(2, 21, 16, 0.72)
-        );
-
-    border-bottom: 1px solid rgba(230, 196, 109, 0.09);
-    backdrop-filter: blur(16px);
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
-.brand-mark {
-    width: 43px;
-    height: 43px;
-
-    display: grid;
-    place-items: center;
-
-    color: var(--gold);
-    font-size: 30px;
-
-    filter: drop-shadow(0 0 9px rgba(230, 196, 109, 0.3));
-}
-
-.brand-text {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-}
-
-.brand-name {
-    color: var(--gold-light);
-    font-family: var(--font-heading);
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: 2px;
-}
-
-.brand-tagline {
-    color: var(--text-soft);
-    font-size: 10px;
-    letter-spacing: 0.3px;
 }
 
 .icon-button {
-    width: 39px;
-    height: 39px;
-    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
 
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    color: var(--gold-light);
-    background: rgba(255, 255, 255, 0.035);
-
-    border: 1px solid rgba(230, 196, 109, 0.18);
+    border: 1px solid var(--border);
     border-radius: 50%;
 
-    font-size: 18px;
+    background: rgba(255, 255, 255, 0.045);
 
-    transition: 0.25s ease;
+    color: var(--gold-light);
+    font-size: 19px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .icon-button:active {
-    transform: scale(0.92);
-    background: rgba(230, 196, 109, 0.15);
+    transform: scale(0.93);
+    background: rgba(232, 198, 108, 0.15);
+}
+
+.menu-toggle {
+    font-size: 21px;
+}
+
+.brand {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.brand-copy strong {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 23px;
+    letter-spacing: 2px;
+    line-height: 1.1;
+}
+
+.brand-copy small {
+    color: var(--text-soft);
+    font-size: 10px;
+    margin-top: 4px;
+    white-space: nowrap;
 }
 
 .top-actions {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
 }
 
 .notification-button {
@@ -223,12 +197,13 @@ img {
     height: 9px;
 
     position: absolute;
-    top: 5px;
-    right: 5px;
+    top: 7px;
+    right: 7px;
 
-    background: #f04450;
-    border: 1px solid var(--bg);
     border-radius: 50%;
+    background: #ef4050;
+
+    border: 1px solid var(--bg);
 }
 
 
@@ -239,10 +214,10 @@ img {
 .menu-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 90;
+
+    z-index: 40;
 
     background: rgba(0, 0, 0, 0.68);
-    backdrop-filter: blur(4px);
 
     opacity: 0;
     visibility: hidden;
@@ -256,31 +231,28 @@ img {
 }
 
 .home-menu {
-    width: min(310px, 85vw);
-    height: 100dvh;
-
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 100;
+
+    width: min(320px, 85vw);
+    height: 100%;
+    height: 100dvh;
+
+    z-index: 50;
 
     display: flex;
     flex-direction: column;
 
-    padding: 22px 18px;
+    padding: 25px 20px;
 
-    background:
-        radial-gradient(
-            circle at top left,
-            rgba(230, 196, 109, 0.11),
-            transparent 40%
-        ),
-        #061e17;
-
+    background: #062219;
     border-right: 1px solid var(--border);
 
     transform: translateX(-105%);
-    transition: transform 0.35s ease;
+    transition: transform 0.3s ease;
+
+    overflow-y: auto;
 }
 
 .home-menu.active {
@@ -289,93 +261,121 @@ img {
 
 .home-menu-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
 
     padding-bottom: 24px;
-    border-bottom: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border);
+}
+
+.menu-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.menu-brand img {
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+}
+
+.menu-brand div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.menu-brand strong {
+    color: var(--gold);
+    font-family: var(--font-heading);
+    letter-spacing: 1px;
+}
+
+.menu-brand small {
+    color: var(--text-muted);
+    font-size: 11px;
 }
 
 .menu-close {
-    color: var(--text);
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid var(--border);
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--gold);
+
+    font-size: 19px;
+    cursor: pointer;
 }
 
 .home-menu-links {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 7px;
 
-    padding-top: 20px;
-    overflow-y: auto;
+    padding-top: 25px;
 }
 
 .home-menu-links a {
-    min-height: 47px;
-    padding: 0 13px;
+    min-height: 48px;
+    padding: 0 14px;
 
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 14px;
 
     color: var(--text-soft);
     font-size: 14px;
 
     border-radius: 12px;
+
     transition: 0.2s ease;
 }
 
 .home-menu-links a i {
-    width: 20px;
+    width: 21px;
     color: var(--gold);
+    font-size: 17px;
     text-align: center;
 }
 
-.home-menu-links a:active,
 .home-menu-links a:hover {
+    background: rgba(232, 198, 108, 0.1);
     color: var(--gold-light);
-    background: rgba(230, 196, 109, 0.09);
-}
-
-.menu-divider {
-    height: 1px;
-    margin: 12px 0;
-    background: var(--border-soft);
 }
 
 .menu-footer {
     margin-top: auto;
-    padding-top: 20px;
+    padding-top: 25px;
 
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    justify-content: space-between;
 
     color: var(--text-muted);
     font-size: 11px;
 }
 
-.menu-footer span:first-child {
+.menu-footer strong {
     color: var(--gold);
-    font-family: var(--font-heading);
-    font-size: 17px;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
 }
 
 
 /* ============================================================
-   5. MAIN CONTENT
+   5. MAIN APP
 ============================================================ */
 
-.home-content {
+.app-shell {
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
+    max-width: 900px;
+    margin: 0 auto;
 
-.section {
-    width: 100%;
-    padding: 0 20px;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+
+    position: relative;
 }
 
 
@@ -384,332 +384,337 @@ img {
 ============================================================ */
 
 .hero-section {
-    min-height: 470px;
-    width: 100%;
+    min-height: 510px;
+
+    padding: 34px 22px 22px;
 
     position: relative;
-    overflow: hidden;
+    isolation: isolate;
 
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    justify-content: space-between;
 
-    background: #06271e;
+    overflow: hidden;
 }
 
-.hero-image {
+.hero-background {
     position: absolute;
     inset: 0;
+
+    z-index: -2;
 
     background-image:
         url("home-hero.jpg");
 
     background-size: cover;
-    background-position: center;
+    background-position: center 48%;
     background-repeat: no-repeat;
 
     transform: scale(1.01);
 }
 
-.hero-overlay {
+.hero-shade {
     position: absolute;
     inset: 0;
+
+    z-index: -1;
 
     background:
         linear-gradient(
             90deg,
-            rgba(1, 18, 13, 0.78) 0%,
-            rgba(1, 18, 13, 0.35) 48%,
-            rgba(1, 18, 13, 0.08) 100%
+            rgba(2, 19, 14, 0.95) 0%,
+            rgba(2, 19, 14, 0.77) 39%,
+            rgba(2, 19, 14, 0.25) 100%
         ),
         linear-gradient(
             0deg,
-            rgba(2, 20, 14, 0.88) 0%,
-            transparent 55%
+            var(--bg) 0%,
+            transparent 36%,
+            rgba(2, 19, 14, 0.2) 100%
         );
 }
 
-.hero-glow {
-    position: absolute;
+.hero-inner {
+    display: grid;
 
-    width: 260px;
-    height: 260px;
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(150px, 0.9fr);
 
-    top: 10px;
-    right: -100px;
+    align-items: center;
+    gap: 13px;
 
-    border-radius: 50%;
-
-    background: rgba(230, 196, 109, 0.12);
-    filter: blur(70px);
-}
-
-.hero-content {
     width: 100%;
-    min-height: 470px;
-
-    position: relative;
-    z-index: 2;
-
-    padding: 38px 20px 17px;
-
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    margin-top: 8px;
 }
 
 .hero-welcome {
-    width: 58%;
-    max-width: 360px;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
 }
 
-.eyebrow {
+.welcome-eyebrow {
     display: flex;
     align-items: center;
     gap: 8px;
 
-    margin-bottom: 13px;
+    margin-bottom: 19px;
 
     color: var(--gold-light);
     font-family: var(--font-heading);
-    font-size: 14px;
+    font-size: clamp(12px, 3vw, 17px);
+
+    white-space: nowrap;
 }
 
-.eyebrow-line {
+.welcome-eyebrow span {
     width: 15px;
     height: 1px;
     background: var(--gold);
 }
 
 .hero-welcome h1 {
-    color: #fff8e7;
     font-family: var(--font-heading);
-    font-size: clamp(27px, 7vw, 39px);
-    line-height: 1.15;
+    font-size: clamp(27px, 5.8vw, 43px);
+    line-height: 1.18;
     font-weight: 600;
+    letter-spacing: -0.8px;
 }
 
-.hero-welcome h1 span {
+.hero-welcome h1 em {
     display: block;
 
     margin-top: 4px;
 
     color: var(--gold);
-    font-size: 1.18em;
-    font-style: italic;
+    font-size: 1.15em;
+    font-weight: 600;
 }
 
-.hero-welcome p {
-    max-width: 245px;
-    margin-top: 13px;
+.welcome-message {
+    max-width: 280px;
 
-    color: #e2e8dd;
+    margin-top: 19px;
+
+    color: var(--text-soft);
     font-size: 13px;
-    line-height: 1.65;
+    line-height: 1.8;
 }
 
 
 /* ============================================================
-   7. PRAYER COUNTDOWN
+   7. PRAYER COUNTDOWN CIRCLE
 ============================================================ */
 
 .prayer-countdown-card {
-    width: 230px;
-    height: 230px;
-
-    position: absolute;
-    top: 28px;
-    right: 17px;
-
-    padding: 5px;
-
-    display: grid;
-    place-items: center;
-
-    border-radius: 50%;
-
-    background:
-        linear-gradient(
-            145deg,
-            #fff1a8,
-            #b78936 35%,
-            #f9e49b 60%,
-            #8e6424
-        );
-
-    box-shadow:
-        0 0 18px rgba(255, 214, 111, 0.42),
-        inset 0 0 8px rgba(255, 255, 255, 0.5);
-}
-
-.prayer-countdown-inner {
     width: 100%;
-    height: 100%;
+    aspect-ratio: 1 / 1;
+
+    min-width: 0;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
 
-    padding: 15px 8px;
+    padding: 12px 7px;
 
-    border: 2px solid rgba(255, 238, 172, 0.8);
+    border: 3px solid var(--gold);
     border-radius: 50%;
 
     background:
         radial-gradient(
-            circle,
-            rgba(16, 57, 41, 0.95),
-            rgba(2, 25, 18, 0.98)
+            circle at center,
+            rgba(9, 52, 37, 0.96),
+            rgba(2, 25, 18, 0.96)
         );
+
+    box-shadow:
+        0 0 0 5px rgba(232, 198, 108, 0.1),
+        0 0 28px rgba(232, 198, 108, 0.23),
+        inset 0 0 30px rgba(232, 198, 108, 0.08);
 
     text-align: center;
 }
 
-.prayer-mosque-icon {
-    margin-bottom: 5px;
-    color: var(--gold-light);
-    font-size: 24px;
+.prayer-decoration {
+    color: var(--gold);
+    font-size: 25px;
+    margin-bottom: 7px;
 }
 
-.prayer-caption {
-    color: #e5e8d9;
+.prayer-label {
+    color: var(--text-soft);
     font-size: 12px;
 }
 
-.prayer-countdown-inner h2 {
-    margin: 4px 0 2px;
+.prayer-countdown-card h2 {
+    margin-top: 8px;
 
     color: var(--gold-light);
     font-family: var(--font-heading);
-    font-size: 24px;
+    font-size: clamp(17px, 3.8vw, 25px);
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
 }
 
-.countdown-time {
-    color: #fff;
-    font-size: clamp(25px, 6vw, 34px);
+.countdown {
+    margin-top: 8px;
+
+    color: #fffdf4;
+
+    font-size: clamp(20px, 5vw, 36px);
     font-weight: 500;
-    letter-spacing: 1px;
+
+    letter-spacing: -1px;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
-.prayer-clock {
-    margin-top: 3px;
-    color: #e5e9e2;
-    font-size: 13px;
-}
+.prayer-time {
+    margin-top: 7px;
 
-.prayer-times-button {
-    position: absolute;
-    top: 258px;
-    right: 35px;
-
-    min-height: 39px;
-    padding: 0 17px;
-
-    display: flex;
-    align-items: center;
-    gap: 9px;
-
-    color: #211706;
-    background: linear-gradient(
-        135deg,
-        #fff0a7,
-        #d7a844
-    );
-
-    border: 1px solid #ffe6a0;
-    border-radius: 30px;
-
-    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
-
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.prayer-times-button:active {
-    transform: scale(0.96);
+    color: var(--text-soft);
+    font-size: 11px;
 }
 
 
 /* ============================================================
-   8. HERO DATE
+   8. PRAYER BUTTON
 ============================================================ */
 
-.hero-date-card {
-    width: fit-content;
-    min-width: 225px;
+.prayer-button {
+    align-self: flex-end;
 
-    margin-top: auto;
-    padding: 10px 15px;
+    min-height: 45px;
+    padding: 0 19px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin-top: 15px;
+    margin-right: 4px;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 30px;
+
+    background: linear-gradient(
+        135deg,
+        #ffe7a0,
+        #d9aa45
+    );
+
+    color: #1d190d;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    box-shadow: 0 5px 20px rgba(232, 198, 108, 0.2);
+
+    transition: transform 0.2s ease;
+}
+
+.prayer-button:active {
+    transform: scale(0.96);
+}
+
+.prayer-button i {
+    font-size: 11px;
+}
+
+
+/* ============================================================
+   9. DATE PILL
+============================================================ */
+
+.date-pill {
+    width: fit-content;
+    max-width: 100%;
 
     display: flex;
     align-items: center;
     gap: 12px;
 
-    background: rgba(3, 31, 23, 0.83);
-    border: 1px solid rgba(230, 196, 109, 0.38);
-    border-radius: 17px;
+    margin-top: 20px;
+    padding: 10px 15px;
 
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    background: rgba(2, 25, 18, 0.77);
     backdrop-filter: blur(12px);
 }
 
 .date-icon {
-    color: var(--gold-light);
+    width: 35px;
+    height: 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--gold);
     font-size: 24px;
 }
 
-.date-information {
+.date-details {
     display: flex;
     flex-direction: column;
     gap: 3px;
 }
 
-.date-information span {
-    color: #fff;
+.date-details strong {
+    color: var(--text);
     font-size: 12px;
     font-weight: 600;
 }
 
-.date-information small {
-    color: var(--text-soft);
-    font-size: 10px;
+.date-details span {
+    color: var(--text-muted);
+    font-size: 11px;
 }
 
 
 /* ============================================================
-   9. SECTION HEADINGS
+   10. GENERAL SECTIONS
 ============================================================ */
 
-.section-heading,
-.section-top {
+.section {
+    padding: 0 20px;
+    margin-top: 25px;
+}
+
+.section-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
 
-    margin-bottom: 13px;
+    margin-bottom: 14px;
 }
 
-.section-heading h2,
-.section-top h2 {
+.section-heading h2 {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
 
     color: var(--gold-light);
     font-family: var(--font-heading);
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 600;
 }
 
-.section-heading h2 > i,
-.section-top h2 > i {
+.section-heading h2 i {
     color: var(--gold);
-    font-size: 18px;
+    font-size: 19px;
 }
 
-.section-heading > a,
-.section-top > a {
+.section-heading > a {
     display: flex;
     align-items: center;
     gap: 7px;
@@ -719,225 +724,173 @@ img {
     white-space: nowrap;
 }
 
-.section-heading > a i,
-.section-top > a i {
+.section-heading > a i {
     color: var(--gold);
     font-size: 11px;
 }
 
 
 /* ============================================================
-   10. WORSHIP CARD
+   11. WORSHIP SECTION
 ============================================================ */
 
-.worship-card {
-    margin: -4px 16px 0;
-    padding: 17px 14px 15px;
-
-    position: relative;
-    z-index: 3;
-
-    background:
-        linear-gradient(
-            145deg,
-            rgba(14, 54, 41, 0.96),
-            rgba(4, 29, 21, 0.97)
-        );
+.worship-section {
+    margin-top: 25px;
+    padding: 20px 17px;
 
     border: 1px solid var(--border);
     border-radius: 25px;
 
-    box-shadow:
-        var(--shadow-card),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(13, 57, 42, 0.93),
+            rgba(3, 28, 20, 0.97)
+        );
+
+    box-shadow: var(--shadow);
 }
 
-.worship-card .section-top {
-    margin-bottom: 13px;
+.worship-section .section-heading {
+    margin-bottom: 17px;
 }
 
 .worship-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 9px;
+    gap: 10px;
 }
 
-.worship-item {
+.worship-card {
     min-width: 0;
-    min-height: 123px;
+    min-height: 119px;
 
-    padding: 11px 4px 9px;
+    padding: 12px 5px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
 
-    text-align: center;
+    border: 1px solid rgba(232, 198, 108, 0.2);
+    border-radius: 18px;
 
     background:
         linear-gradient(
-            150deg,
-            rgba(19, 67, 51, 0.95),
-            rgba(4, 31, 23, 0.96)
+            145deg,
+            rgba(23, 71, 52, 0.82),
+            rgba(5, 36, 26, 0.95)
         );
 
-    border: 1px solid rgba(230, 196, 109, 0.2);
-    border-radius: 19px;
+    text-align: center;
 
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.18);
-
-    transition: 0.25s ease;
+    transition: 0.2s ease;
 }
 
-.worship-item:active {
+.worship-card:active {
     transform: scale(0.96);
-    border-color: var(--gold);
 }
 
 .worship-icon {
-    height: 45px;
-    margin-bottom: 6px;
+    width: 44px;
+    height: 44px;
 
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    color: var(--gold-light);
-    font-size: 31px;
+    margin-bottom: 8px;
 
-    filter: drop-shadow(0 0 7px rgba(230, 196, 109, 0.35));
+    color: var(--gold);
+    font-size: 29px;
+
+    filter: drop-shadow(0 0 8px rgba(232, 198, 108, 0.28));
 }
 
-.prayer-icon {
-    color: #e9c76e;
-}
-
-.dhikr-icon {
-    color: #f2d58b;
-}
-
-.goal-icon {
-    color: #f5d77d;
-}
-
-.reminder-icon {
-    color: #e8c26b;
-}
-
-.worship-item strong {
-    color: #fff;
-    font-size: 12px;
+.worship-card strong {
+    color: var(--text);
+    font-size: 11px;
     font-weight: 700;
 }
 
-.worship-item > span {
+.worship-card > span {
     margin-top: 4px;
-    color: var(--text-soft);
+
+    color: var(--text-muted);
     font-size: 10px;
-    line-height: 1.35;
+    line-height: 1.3;
 }
 
 
 /* ============================================================
-   11. STREAK CARD
+   12. STREAK BANNER
 ============================================================ */
 
-.streak-card {
-    min-height: 112px;
-    margin: 0 19px;
+.streak-banner {
+    min-height: 105px;
 
     position: relative;
     overflow: hidden;
 
-    padding: 14px 15px;
+    margin: 24px 20px 0;
+    padding: 15px 17px;
 
     display: flex;
     align-items: center;
-    gap: 13px;
+    justify-content: space-between;
+    gap: 12px;
+
+    border: 1px solid var(--gold);
+    border-radius: 20px;
 
     background:
-        radial-gradient(
-            circle at 15% 50%,
-            rgba(222, 174, 65, 0.18),
-            transparent 35%
-        ),
         linear-gradient(
-            115deg,
-            #0b3023,
-            #041c15 70%
+            100deg,
+            rgba(76, 62, 22, 0.92),
+            rgba(5, 35, 24, 0.97) 55%,
+            rgba(13, 49, 33, 0.94)
         );
-
-    border: 1px solid rgba(255, 222, 130, 0.75);
-    border-radius: 23px;
 
     box-shadow:
-        0 0 14px rgba(230, 196, 109, 0.2),
-        inset 0 0 16px rgba(230, 196, 109, 0.08);
+        0 0 16px rgba(232, 198, 108, 0.12),
+        inset 0 0 25px rgba(232, 198, 108, 0.08);
 }
 
-.streak-decoration {
-    position: absolute;
-    inset: 0;
-
-    pointer-events: none;
-
-    background-image:
-        linear-gradient(
-            135deg,
-            transparent 65%,
-            rgba(230, 196, 109, 0.08)
-        );
+.streak-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.streak-fire {
-    width: 65px;
-    flex-shrink: 0;
+.streak-flame {
+    color: var(--gold);
+    font-size: 43px;
 
-    display: grid;
-    place-items: center;
-
-    color: var(--gold-light);
-    font-size: 46px;
-
-    filter: drop-shadow(0 0 12px rgba(255, 193, 55, 0.5));
+    filter: drop-shadow(0 0 9px rgba(232, 198, 108, 0.5));
 }
 
-.streak-info {
-    min-width: 100px;
-
+.streak-number {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
 }
 
-.streak-label {
+.streak-number > span {
     color: var(--text-soft);
-    font-size: 11px;
-    letter-spacing: 0.6px;
+    font-size: 10px;
+    letter-spacing: 1px;
 }
 
-.streak-info strong {
+.streak-number strong {
     color: var(--gold-light);
-    font-size: 30px;
-    font-weight: 700;
-}
-
-.streak-info strong small {
-    color: var(--text);
-    font-size: 15px;
-    font-weight: 500;
+    font-size: 21px;
+    white-space: nowrap;
 }
 
 .streak-divider {
     width: 1px;
-    height: 53px;
-    flex-shrink: 0;
-
-    background: linear-gradient(
-        transparent,
-        var(--gold),
-        transparent
-    );
+    height: 48px;
+    background: rgba(255, 231, 160, 0.55);
 }
 
 .streak-message {
@@ -950,551 +903,492 @@ img {
 }
 
 .streak-message strong {
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12px;
+    color: var(--text);
 }
 
 .streak-message span {
     max-width: 130px;
     color: var(--text-soft);
-    font-size: 11px;
-    line-height: 1.45;
+    font-size: 10px;
+    line-height: 1.5;
 }
 
-.streak-chart {
-    margin-left: auto;
-    align-self: flex-start;
+.streak-decoration {
+    position: absolute;
+    right: 13px;
+    top: 9px;
 
-    color: var(--gold-light);
-    font-size: 23px;
+    color: var(--gold);
+    opacity: 0.7;
+    font-size: 18px;
 }
 
 
 /* ============================================================
-   12. QUICK ACCESS
+   13. QUICK ACCESS
 ============================================================ */
 
-.quick-access-section {
-    padding-top: 1px;
+.quick-section {
+    margin-top: 26px;
 }
 
 .quick-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 11px;
+    gap: 9px;
 }
 
 .quick-card {
     min-width: 0;
-    min-height: 139px;
+    min-height: 135px;
 
     position: relative;
+    isolation: isolate;
     overflow: hidden;
 
     display: flex;
     align-items: flex-end;
     justify-content: center;
 
-    border: 1px solid rgba(230, 196, 109, 0.4);
-    border-radius: 18px;
+    padding: 10px 4px;
 
-    background: #0b3024;
+    border: 1px solid var(--border);
+    border-radius: 17px;
 
-    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.2);
+    background: var(--bg-card);
 
-    transition: 0.25s ease;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.2);
+
+    text-align: center;
 }
 
-.quick-card:active {
-    transform: scale(0.96);
-    border-color: var(--gold-light);
-}
-
-.card-image {
+.quick-image {
     position: absolute;
     inset: 0;
+    z-index: -2;
 
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
 
-    transition: transform 0.5s ease;
+    transition: transform 0.4s ease;
 }
 
-.quick-card:hover .card-image {
-    transform: scale(1.07);
+.quick-card:active .quick-image {
+    transform: scale(1.08);
 }
 
-.quran-card .card-image {
-    background-image: url("quran-card.jpg");
-}
+.quick-card::after {
+    content: "";
 
-.duas-card .card-image {
-    background-image: url("duas-card.jpg");
-}
-
-.calendar-card .card-image {
-    background-image: url("calendar-card.jpg");
-}
-
-.qibla-card .card-image {
-    background-image: url("qibla-card.jpg");
-}
-
-.card-overlay {
     position: absolute;
     inset: 0;
+
+    z-index: -1;
 
     background:
         linear-gradient(
             0deg,
-            rgba(1, 19, 13, 0.95),
-            rgba(2, 25, 18, 0.25) 75%
+            rgba(1, 17, 12, 0.98),
+            rgba(2, 25, 17, 0.65) 48%,
+            rgba(2, 25, 17, 0.15)
         );
 }
 
-.quick-card-content {
+.quran-card .quick-image {
+    background-image: url("quran-card.jpg");
+}
+
+.duas-card .quick-image {
+    background-image: url("duas-card.jpg");
+}
+
+.calendar-card .quick-image {
+    background-image: url("calendar-card.jpg");
+}
+
+.qibla-card .quick-image {
+    background-image: url("qibla-card.jpg");
+}
+
+.quick-content {
     width: 100%;
-    min-height: 100px;
-
-    position: relative;
-    z-index: 2;
-
-    padding: 9px 3px 11px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
-
-    text-align: center;
+    gap: 4px;
 }
 
-.quick-icon {
-    margin-bottom: 9px;
+.quick-content > i {
+    margin-bottom: 6px;
 
-    color: var(--gold-light);
-    font-size: 34px;
+    color: var(--gold);
+    font-size: 31px;
 
-    filter: drop-shadow(0 0 8px rgba(255, 219, 117, 0.45));
+    filter: drop-shadow(0 0 8px rgba(232, 198, 108, 0.5));
 }
 
-.quick-card-content strong {
-    color: #fff;
+.quick-content strong {
+    color: #fff9e8;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
-.quick-card-content span {
-    margin-top: 4px;
-
-    color: #e0e4d9;
+.quick-content span {
+    color: var(--text-soft);
     font-size: 9px;
-    line-height: 1.35;
+    line-height: 1.3;
 }
 
 
 /* ============================================================
-   13. COMMUNITY BANNER
+   14. COMMUNITY BANNER
 ============================================================ */
 
-.leaderboard-section {
-    padding: 0 19px;
-}
-
-.leaderboard-card {
-    min-height: 112px;
+.community-banner {
+    min-height: 110px;
 
     position: relative;
+    isolation: isolate;
     overflow: hidden;
 
-    display: flex;
-    align-items: center;
+    margin: 26px 20px 0;
+    padding: 15px;
 
-    background: #0b3024;
-    border: 1px solid rgba(230, 196, 109, 0.55);
-    border-radius: 22px;
+    border: 1px solid var(--border);
+    border-radius: 19px;
 
-    box-shadow: var(--shadow-card);
+    background: #0b3929;
+    box-shadow: var(--shadow);
 }
 
-.leaderboard-image {
+.community-art {
     position: absolute;
     inset: 0;
+    z-index: -2;
 
     background-image: url("community-banner.jpg");
     background-size: cover;
     background-position: center;
 }
 
-.leaderboard-overlay {
+.community-banner::after {
+    content: "";
+
     position: absolute;
     inset: 0;
+    z-index: -1;
 
     background:
         linear-gradient(
             90deg,
-            rgba(2, 25, 18, 0.9),
-            rgba(2, 25, 18, 0.55),
-            rgba(2, 25, 18, 0.12)
+            rgba(2, 27, 19, 0.95),
+            rgba(2, 27, 19, 0.65) 55%,
+            rgba(2, 27, 19, 0.2)
         );
 }
 
-.leaderboard-content {
-    width: 100%;
-    min-height: 112px;
-
-    position: relative;
-    z-index: 2;
-
-    padding: 13px 14px;
+.community-content {
+    min-height: 78px;
 
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.trophy {
-    width: 55px;
-    flex-shrink: 0;
+.community-trophy {
+    width: 52px;
+    flex: 0 0 52px;
 
-    color: var(--gold-light);
-    font-size: 43px;
+    color: var(--gold);
+    font-size: 39px;
+    text-align: center;
 
-    filter: drop-shadow(0 0 9px rgba(255, 208, 90, 0.4));
+    filter: drop-shadow(0 0 8px rgba(232, 198, 108, 0.5));
 }
 
-.leaderboard-text {
+.community-text {
+    flex: 1;
     min-width: 0;
 }
 
-.leaderboard-text h2 {
-    color: #fff;
-    font-family: var(--font-heading);
-    font-size: 16px;
-    font-weight: 600;
+.community-text h2 {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 800;
 }
 
-.leaderboard-text p {
+.community-text p {
     margin-top: 5px;
+
     color: var(--text-soft);
     font-size: 10px;
+    line-height: 1.4;
 }
 
-.community-button {
-    min-height: 34px;
-    margin-left: auto;
-    padding: 0 12px;
-
-    flex-shrink: 0;
+.gold-button {
+    min-height: 35px;
+    padding: 0 11px;
 
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
 
-    color: #241a08;
+    flex-shrink: 0;
+
+    border-radius: 25px;
+
     background: linear-gradient(
         135deg,
-        #ffeba0,
-        #d4a33e
+        #ffe7a0,
+        #d7a43c
     );
 
-    border-radius: 30px;
-    font-size: 10px;
-    font-weight: 700;
+    color: #1c1709;
+    font-size: 9px;
+    font-weight: 800;
 }
 
 
 /* ============================================================
-   14. DISCOVER
+   15. DISCOVER
 ============================================================ */
 
 .discover-section {
-    padding-top: 1px;
+    margin-top: 26px;
 }
 
-.discovery-grid {
+.discover-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    gap: 9px;
 }
 
-.discovery-card {
+.discover-card {
     min-width: 0;
     min-height: 105px;
-
-    position: relative;
-    overflow: hidden;
-
-    display: flex;
-    align-items: flex-end;
-
-    background: #0c3025;
-    border: 1px solid rgba(230, 196, 109, 0.35);
-    border-radius: 15px;
-
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.17);
-
-    transition: 0.25s ease;
-}
-
-.discovery-card:active {
-    transform: scale(0.96);
-}
-
-.discovery-image {
-    position: absolute;
-    inset: 0;
-
-    background-size: cover;
-    background-position: center;
-}
-
-.seerah-card .discovery-image {
-    background-image: url("seerah-card.jpg");
-}
-
-.stories-card .discovery-image {
-    background-image: url("stories-card.jpg");
-}
-
-.fiqh-card .discovery-image {
-    background-image: url("fiqh-card.jpg");
-}
-
-.quiz-card .discovery-image {
-    background-image: url("quiz-card.jpg");
-}
-
-.discovery-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-
-    background: linear-gradient(
-        0deg,
-        rgba(1, 17, 12, 0.96),
-        rgba(1, 20, 14, 0.12)
-    );
-}
-
-.discovery-content {
-    width: 100%;
-
-    position: relative;
-    z-index: 2;
-
-    padding: 8px 3px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+
+    padding: 10px 4px;
+
+    border: 1px solid rgba(232, 198, 108, 0.28);
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #124331,
+            #06261b
+        );
 
     text-align: center;
+
+    transition: transform 0.2s ease;
 }
 
-.discovery-content i {
-    margin-bottom: 5px;
-
-    color: var(--gold-light);
-    font-size: 23px;
-
-    filter: drop-shadow(0 0 6px rgba(230, 196, 109, 0.4));
+.discover-card:active {
+    transform: scale(0.95);
 }
 
-.discovery-content strong {
-    color: #fff;
+.discover-card > i {
+    margin-bottom: 9px;
+
+    color: var(--gold);
+    font-size: 25px;
+
+    filter: drop-shadow(0 0 6px rgba(232, 198, 108, 0.3));
+}
+
+.discover-card strong {
+    color: var(--text);
     font-size: 10px;
-    font-weight: 700;
 }
 
-.discovery-content span {
-    margin-top: 3px;
+.discover-card span {
+    margin-top: 4px;
 
-    color: #e1e4dc;
+    color: var(--text-muted);
     font-size: 8px;
     line-height: 1.3;
 }
 
 
 /* ============================================================
-   15. ACHIEVEMENTS AND PREMIUM
+   16. FEATURE BANNERS
 ============================================================ */
 
-.feature-banner-grid {
-    padding: 0 19px;
-
+.feature-banners {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 11px;
+    gap: 10px;
+
+    margin: 22px 20px 0;
 }
 
 .feature-banner {
-    min-height: 105px;
+    min-width: 0;
+    min-height: 94px;
 
     position: relative;
+    isolation: isolate;
     overflow: hidden;
 
-    padding: 12px;
-
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    align-items: center;
+    gap: 9px;
 
-    background: #0a2b20;
+    padding: 11px;
 
-    border: 1px solid rgba(230, 196, 109, 0.42);
-    border-radius: 19px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
 
-    box-shadow: var(--shadow-card);
+    background: #0b3526;
 }
 
-.achievement-image,
-.premium-image {
+.feature-banner::before {
+    content: "";
+
     position: absolute;
     inset: 0;
+    z-index: -2;
 
     background-size: cover;
     background-position: center;
 }
 
-.achievement-image {
+.achievements-banner::before {
     background-image: url("achievements-banner.jpg");
 }
 
-.premium-image {
+.premium-banner::before {
     background-image: url("premium-banner.jpg");
 }
 
-.feature-banner-overlay {
+.feature-banner::after {
+    content: "";
+
     position: absolute;
     inset: 0;
+    z-index: -1;
 
-    background:
-        linear-gradient(
-            90deg,
-            rgba(2, 22, 15, 0.9),
-            rgba(2, 22, 15, 0.48),
-            rgba(2, 22, 15, 0.2)
-        );
+    background: linear-gradient(
+        90deg,
+        rgba(2, 22, 15, 0.94),
+        rgba(2, 22, 15, 0.65)
+    );
 }
 
-.feature-banner-content {
-    position: relative;
-    z-index: 2;
+.feature-icon {
+    width: 32px;
+    flex: 0 0 32px;
 
-    display: flex;
-    align-items: center;
-    gap: 9px;
+    color: var(--gold);
+    font-size: 25px;
 }
 
-.feature-banner-content > i {
-    color: var(--gold-light);
-    font-size: 26px;
+.feature-copy {
+    min-width: 0;
 
-    filter: drop-shadow(0 0 8px rgba(230, 196, 109, 0.45));
-}
-
-.feature-banner-content div {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
 }
 
-.feature-banner-content strong {
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
+.feature-copy strong {
+    color: var(--text);
+    font-size: 11px;
+    line-height: 1.2;
 }
 
-.feature-banner-content span {
+.feature-copy span {
     color: var(--text-soft);
     font-size: 9px;
 }
 
-.achievement-star {
+.feature-decoration {
     position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
+    right: 10px;
+    bottom: 8px;
 
-    color: var(--gold-light);
-    font-size: 33px;
-
-    filter: drop-shadow(0 0 10px rgba(255, 209, 80, 0.55));
+    color: var(--gold);
+    opacity: 0.45;
+    font-size: 24px;
 }
 
-.premium-button {
-    width: fit-content;
+.premium-label {
+    position: absolute;
+    left: 49px;
+    bottom: 7px;
 
-    position: relative;
-    z-index: 2;
-
-    margin: 8px 0 0 34px;
-    padding: 5px 10px;
-
-    color: #251b08;
-    background: linear-gradient(
-        135deg,
-        #fff0a8,
-        #d4a13b
-    );
+    padding: 4px 8px;
 
     border-radius: 20px;
 
-    font-size: 9px;
-    font-weight: 700;
+    background: linear-gradient(
+        135deg,
+        #ffe7a0,
+        #d6a43e
+    );
+
+    color: #241b08;
+    font-size: 8px;
+    font-weight: 800;
 }
 
 
 /* ============================================================
-   16. BOTTOM NAVIGATION
+   17. BOTTOM NAVIGATION
 ============================================================ */
 
 .bottom-nav {
     width: 100%;
-    max-width: 1100px;
-
-    min-height: var(--nav-height);
+    max-width: 900px;
 
     position: fixed;
+    z-index: 30;
+
     left: 50%;
     bottom: 0;
-    z-index: 50;
 
     transform: translateX(-50%);
 
-    padding:
-        9px 10px
-        calc(9px + env(safe-area-inset-bottom));
+    min-height: 83px;
 
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    align-items: center;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
 
-    background:
-        linear-gradient(
-            180deg,
-            rgba(7, 38, 29, 0.96),
-            rgba(2, 20, 15, 0.99)
-        );
+    padding: 9px 7px calc(9px + env(safe-area-inset-bottom));
 
-    border: 1px solid rgba(230, 196, 109, 0.35);
+    border: 1px solid rgba(232, 198, 108, 0.3);
     border-bottom: none;
 
     border-radius: 25px 25px 0 0;
 
-    box-shadow:
-        0 -8px 30px rgba(0, 0, 0, 0.32),
-        0 0 18px rgba(230, 196, 109, 0.08);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(7, 44, 32, 0.98),
+            rgba(2, 23, 17, 0.99)
+        );
 
-    backdrop-filter: blur(20px);
+    box-shadow:
+        0 -8px 30px rgba(0, 0, 0, 0.3),
+        0 -2px 15px rgba(232, 198, 108, 0.06);
+
+    backdrop-filter: blur(18px);
 }
 
 .nav-item {
     min-width: 0;
-    min-height: 54px;
+
+    position: relative;
 
     display: flex;
     flex-direction: column;
@@ -1502,26 +1396,26 @@ img {
     justify-content: center;
     gap: 5px;
 
-    position: relative;
+    color: #b8c6bf;
 
-    color: #b8c4bd;
-    transition: 0.25s ease;
+    transition: color 0.2s ease;
 }
 
 .nav-item:not(:last-child)::after {
     content: "";
 
     position: absolute;
-    top: 10px;
+
     right: 0;
+    top: 13px;
 
+    height: 34px;
     width: 1px;
-    height: 31px;
 
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.13);
 }
 
-.nav-item i {
+.nav-item > i {
     font-size: 23px;
 }
 
@@ -1534,8 +1428,8 @@ img {
     color: var(--gold-light);
 }
 
-.nav-item.active i {
-    filter: drop-shadow(0 0 8px rgba(255, 216, 110, 0.65));
+.nav-item.active > i {
+    filter: drop-shadow(0 0 8px rgba(232, 198, 108, 0.65));
 }
 
 .nav-item.active::before {
@@ -1544,453 +1438,341 @@ img {
     position: absolute;
     top: -9px;
 
-    width: 31px;
+    width: 35px;
     height: 3px;
 
+    border-radius: 5px;
+
     background: var(--gold);
-    border-radius: 10px;
-
-    box-shadow: 0 0 12px var(--gold);
+    box-shadow: 0 0 10px var(--gold);
 }
 
 
 /* ============================================================
-   17. INTERACTIONS
-============================================================ */
-
-a,
-button {
-    -webkit-tap-highlight-color: transparent;
-}
-
-a:focus-visible,
-button:focus-visible {
-    outline: 2px solid var(--gold-light);
-    outline-offset: 3px;
-}
-
-.quick-card,
-.discovery-card,
-.worship-item,
-.feature-banner {
-    -webkit-user-select: none;
-    user-select: none;
-}
-
-
-/* ============================================================
-   18. TABLET RESPONSIVENESS
+   18. TABLET
 ============================================================ */
 
 @media (min-width: 600px) {
 
-    .home-content {
-        gap: 25px;
-    }
-
-    .hero-section,
-    .hero-content {
-        min-height: 530px;
-    }
-
-    .hero-content {
-        padding: 55px 35px 22px;
-    }
-
-    .prayer-countdown-card {
-        width: 270px;
-        height: 270px;
-        right: 55px;
-        top: 40px;
-    }
-
-    .prayer-times-button {
-        top: 335px;
-        right: 80px;
-    }
-
-    .hero-welcome {
-        width: 48%;
-    }
-
-    .hero-welcome h1 {
-        font-size: 45px;
-    }
-
-    .worship-card {
-        margin-left: 25px;
-        margin-right: 25px;
-        padding: 22px;
-    }
-
-    .worship-item {
-        min-height: 145px;
-    }
-
-    .quick-card {
-        min-height: 180px;
-    }
-
-    .discovery-card {
-        min-height: 145px;
-    }
-
-    .quick-card-content strong,
-    .discovery-content strong {
-        font-size: 13px;
-    }
-
-    .quick-card-content span,
-    .discovery-content span {
-        font-size: 11px;
-    }
-
-    .section {
-        padding-left: 25px;
-        padding-right: 25px;
-    }
-
-    .leaderboard-section,
-    .feature-banner-grid {
-        padding-left: 25px;
-        padding-right: 25px;
-    }
-
-    .feature-banner {
-        min-height: 135px;
-    }
-}
-
-
-/* ============================================================
-   19. DESKTOP RESPONSIVENESS
-============================================================ */
-
-@media (min-width: 900px) {
-
-    .app-shell {
-        border-left: 1px solid rgba(230, 196, 109, 0.08);
-        border-right: 1px solid rgba(230, 196, 109, 0.08);
-    }
-
     .topbar {
-        height: 85px;
         padding: 0 35px;
     }
 
-    .hero-section,
-    .hero-content {
-        min-height: 570px;
+    .hero-section {
+        min-height: 560px;
+        padding: 45px 35px 25px;
     }
 
-    .hero-content {
-        padding: 65px 50px 25px;
-    }
-
-    .hero-welcome h1 {
-        font-size: 55px;
-    }
-
-    .hero-welcome p {
-        font-size: 15px;
+    .hero-inner {
+        grid-template-columns: 1fr 250px;
+        gap: 30px;
     }
 
     .prayer-countdown-card {
-        width: 300px;
-        height: 300px;
-        right: 100px;
-        top: 45px;
+        max-width: 250px;
     }
 
-    .prayer-countdown-inner h2 {
-        font-size: 29px;
+    .welcome-message {
+        font-size: 15px;
     }
 
-    .countdown-time {
-        font-size: 40px;
-    }
-
-    .prayer-times-button {
-        top: 365px;
-        right: 130px;
-    }
-
-    .worship-grid {
-        gap: 15px;
-    }
-
-    .quick-grid {
-        gap: 16px;
+    .worship-card {
+        min-height: 140px;
     }
 
     .quick-card {
-        min-height: 210px;
+        min-height: 165px;
     }
 
-    .discovery-grid {
-        gap: 15px;
+    .discover-card {
+        min-height: 125px;
     }
 
-    .discovery-card {
-        min-height: 175px;
+    .section {
+        padding-left: 30px;
+        padding-right: 30px;
     }
 
-    .bottom-nav {
-        border-radius: 20px 20px 0 0;
+    .streak-banner,
+    .community-banner,
+    .feature-banners {
+        margin-left: 30px;
+        margin-right: 30px;
     }
+
 }
 
 
 /* ============================================================
-   20. SMALL PHONE RESPONSIVENESS
+   19. SMALL PHONES
 ============================================================ */
 
 @media (max-width: 380px) {
 
     .topbar {
+        height: 76px;
         padding: 0 12px;
-        gap: 8px;
+        gap: 7px;
     }
 
-    .brand-mark {
-        width: 34px;
-        font-size: 25px;
-    }
-
-    .brand-name {
-        font-size: 18px;
-    }
-
-    .brand-tagline {
-        font-size: 9px;
+    .icon-button {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+        font-size: 16px;
     }
 
     .top-actions {
         gap: 5px;
     }
 
-    .icon-button {
-        width: 34px;
-        height: 34px;
-        font-size: 15px;
+    .brand {
+        gap: 5px;
     }
 
-    .hero-section,
-    .hero-content {
-        min-height: 430px;
+    .brand img {
+        width: 36px;
+        height: 36px;
     }
 
-    .hero-content {
-        padding: 30px 13px 15px;
+    .brand-copy strong {
+        font-size: 18px;
+        letter-spacing: 1px;
     }
 
-    .hero-welcome {
-        width: 57%;
+    .brand-copy small {
+        font-size: 8px;
+    }
+
+    .hero-section {
+        min-height: 440px;
+        padding: 27px 14px 19px;
+    }
+
+    .hero-inner {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(132px, 0.85fr);
+        gap: 7px;
+    }
+
+    .welcome-eyebrow {
+        font-size: 11px;
+        gap: 5px;
+    }
+
+    .welcome-eyebrow span {
+        width: 9px;
     }
 
     .hero-welcome h1 {
         font-size: 25px;
     }
 
-    .hero-welcome p {
-        max-width: 170px;
+    .welcome-message {
         font-size: 11px;
+        line-height: 1.6;
     }
 
     .prayer-countdown-card {
-        width: 180px;
-        height: 180px;
-        top: 28px;
-        right: 9px;
+        border-width: 2px;
     }
 
-    .prayer-mosque-icon {
-        font-size: 19px;
-    }
-
-    .prayer-countdown-inner h2 {
+    .prayer-decoration {
         font-size: 20px;
     }
 
-    .countdown-time {
-        font-size: 25px;
-    }
-
-    .prayer-times-button {
-        top: 211px;
-        right: 15px;
-        min-height: 34px;
-        padding: 0 11px;
+    .prayer-label {
         font-size: 10px;
     }
 
-    .hero-date-card {
-        min-width: 200px;
-        padding: 8px 10px;
+    .prayer-countdown-card h2 {
+        font-size: 16px;
     }
 
-    .worship-card {
-        margin-left: 10px;
-        margin-right: 10px;
-        padding: 13px 9px;
+    .countdown {
+        font-size: 20px;
+    }
+
+    .prayer-time {
+        font-size: 9px;
+    }
+
+    .date-pill {
+        padding: 9px 11px;
+    }
+
+    .date-details strong {
+        font-size: 10px;
+    }
+
+    .date-details span {
+        font-size: 9px;
+    }
+
+    .section {
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    .worship-section {
+        padding: 15px 10px;
     }
 
     .worship-grid {
         gap: 6px;
     }
 
-    .worship-item {
-        min-height: 112px;
+    .worship-card {
+        min-height: 108px;
         border-radius: 14px;
-    }
-
-    .worship-item strong {
-        font-size: 10px;
-    }
-
-    .worship-item > span {
-        font-size: 9px;
     }
 
     .worship-icon {
-        font-size: 26px;
+        font-size: 24px;
     }
 
-    .section {
-        padding-left: 12px;
-        padding-right: 12px;
-    }
-
-    .section-heading h2,
-    .section-top h2 {
-        font-size: 16px;
-    }
-
-    .section-heading > a,
-    .section-top > a {
+    .worship-card strong {
         font-size: 9px;
+    }
+
+    .worship-card > span {
+        font-size: 8px;
+    }
+
+    .streak-banner,
+    .community-banner,
+    .feature-banners {
+        margin-left: 13px;
+        margin-right: 13px;
+    }
+
+    .streak-banner {
+        padding: 12px 10px;
+        gap: 8px;
+    }
+
+    .streak-flame {
+        font-size: 34px;
+    }
+
+    .streak-number strong {
+        font-size: 17px;
+    }
+
+    .streak-message strong {
+        font-size: 10px;
+    }
+
+    .streak-message span {
+        font-size: 8px;
     }
 
     .quick-grid,
-    .discovery-grid {
-        gap: 7px;
+    .discover-grid {
+        gap: 6px;
     }
 
     .quick-card {
-        min-height: 125px;
-        border-radius: 14px;
+        min-height: 115px;
     }
 
-    .quick-icon {
-        font-size: 28px;
+    .quick-content > i {
+        font-size: 25px;
     }
 
-    .quick-card-content strong {
+    .quick-content strong {
         font-size: 9px;
     }
 
-    .quick-card-content span {
+    .quick-content span {
         font-size: 8px;
     }
 
-    .discovery-card {
-        min-height: 94px;
-        border-radius: 12px;
+    .discover-card {
+        min-height: 93px;
     }
 
-    .discovery-content i {
-        font-size: 19px;
+    .discover-card > i {
+        font-size: 21px;
     }
 
-    .discovery-content strong {
+    .discover-card strong {
         font-size: 9px;
     }
 
-    .discovery-content span {
+    .discover-card span {
         font-size: 7px;
     }
 
-    .leaderboard-section,
-    .feature-banner-grid {
-        padding-left: 12px;
-        padding-right: 12px;
-    }
-
-    .leaderboard-content {
-        padding: 10px;
+    .community-content {
         gap: 7px;
     }
 
-    .trophy {
-        width: 38px;
-        font-size: 32px;
+    .community-trophy {
+        width: 35px;
+        flex-basis: 35px;
+        font-size: 29px;
     }
 
-    .leaderboard-text h2 {
-        font-size: 12px;
+    .community-text h2 {
+        font-size: 11px;
     }
 
-    .leaderboard-text p {
+    .community-text p {
         font-size: 8px;
     }
 
-    .community-button {
+    .gold-button {
         padding: 0 8px;
         font-size: 8px;
     }
 
-    .feature-banner-grid {
+    .feature-banners {
         gap: 7px;
     }
 
     .feature-banner {
-        min-height: 100px;
         padding: 8px;
-    }
-
-    .feature-banner-content {
         gap: 6px;
     }
 
-    .feature-banner-content > i {
-        font-size: 21px;
+    .feature-icon {
+        width: 25px;
+        flex-basis: 25px;
+        font-size: 20px;
     }
 
-    .feature-banner-content strong {
-        font-size: 10px;
+    .feature-copy strong {
+        font-size: 9px;
     }
 
-    .feature-banner-content span {
+    .feature-copy span {
         font-size: 8px;
     }
 
-    .achievement-star {
-        font-size: 24px;
-        right: 6px;
-    }
-
-    .premium-button {
-        margin-left: 27px;
-        font-size: 8px;
+    .premium-label {
+        left: 39px;
+        font-size: 7px;
     }
 
     .bottom-nav {
-        padding-left: 5px;
-        padding-right: 5px;
+        min-height: 76px;
     }
 
-    .nav-item i {
+    .nav-item > i {
         font-size: 20px;
     }
 
     .nav-item span {
         font-size: 9px;
     }
+
 }
 
 
 /* ============================================================
-   21. REDUCED MOTION
+   20. REDUCED MOTION
 ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1999,9 +1781,8 @@ button:focus-visible {
     *::before,
     *::after {
         scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
     }
 
 }
