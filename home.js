@@ -1,246 +1,359 @@
 
 /* ============================================================
    IQRANIX — HOMEPAGE JAVASCRIPT
-   Location-based prayer times + live circular countdown
-============================================================ */
+   Midnight Navy + Champagne Gold
 
-import { auth, db } from "./firebase-config.js";
+   Features:
+   - GPS-based prayer times
+   - Live prayer countdown
+   - Animated circular prayer progress
+   - Gregorian and Hijri dates
+   - Tasbih and daily goal display
+   - Side navigation menu
+   - Theme toggle
+   - Firebase authenticated welcome name
+
+   Prayer API: AlAdhan
+   ============================================================ */
+
+import { auth } from "./firebase-config.js";
 
 import {
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
-import {
-    doc,
-    getDoc
-} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+/* ============================================================
+   CONFIGURATION
+============================================================ */
+
+const CONFIG = {
+    prayerMethod: 3,
+    asrSchool: 0,
+    refreshInterval: 1000,
+    locationTimeout: 15000,
+    locationMaximumAge: 300000
+};
+
+const PRAYERS = [
+    "Fajr",
+    "Dhuhr",
+    "Asr",
+    "Maghrib",
+    "Isha"
+];
+
+const PRAYER_API = "https://api.aladhan.com/v1";
 
 
 /* ============================================================
-   1. ELEMENTS
+   ELEMENTS
 ============================================================ */
 
-const $ = id => document.getElementById(id);
-
 const elements = {
-    welcomeName: $("welcome-name"),
-    menuUserName: $("menu-user-name"),
+    menuToggle: document.getElementById("menu-toggle"),
+    menuClose: document.getElementById("menu-close"),
+    homeMenu: document.getElementById("home-menu"),
+    menuBackdrop: document.getElementById("menu-backdrop"),
 
-    currentDate: $("current-date"),
-    hijriDate: $("hijri-date"),
+    themeToggle: document.getElementById("theme-toggle"),
 
-    nextPrayer: $("next-prayer"),
-    nextPrayerTime: $("next-prayer-time"),
-    countdown: $("prayer-countdown"),
-    prayerCircle: $("prayer-circle"),
-    worshipNextPrayer: $("worship-next-prayer"),
+    welcomeName: document.getElementById("welcome-name"),
 
-    dhikrCount: $("dhikr-count"),
-    goalProgress: $("goal-progress"),
-    streakCount: $("streak-count"),
+    nextPrayer: document.getElementById("next-prayer"),
+    prayerCountdown: document.getElementById("prayer-countdown"),
+    nextPrayerTime: document.getElementById("next-prayer-time"),
+    prayerProgress: document.getElementById("prayer-progress-circle"),
+    prayerLocationStatus: document.getElementById("prayer-location-status"),
 
-    locationStatus: $("location-status"),
-    locationRetry: $("location-retry"),
+    gregorianDate: document.getElementById("gregorian-date"),
+    hijriDate: document.getElementById("hijri-date"),
 
-    menu: $("side-menu"),
-    menuBackdrop: $("menu-backdrop"),
-    menuOpen: $("menu-open"),
-    menuClose: $("menu-close"),
-    themeToggle: $("theme-toggle")
+    worshipNextPrayer: document.getElementById("worship-next-prayer"),
+    tasbihCount: document.getElementById("tasbih-count"),
+    dailyGoalProgress: document.getElementById("daily-goal-progress"),
+
+    quranLastRead: document.getElementById("quran-last-read")
 };
 
 
 /* ============================================================
-   2. GENERAL HELPERS
+   STATE
 ============================================================ */
 
-function setText(element, value) {
-    if (element) element.textContent = value;
+let prayerSchedules = {
+    today: null,
+    tomorrow: null
+};
+
+let userCoordinates = null;
+let userTimezone = null;
+let prayerEvents = [];
+
+let countdownInterval = null;
+let locationLoaded = false;
+
+
+/* ============================================================
+   GENERAL HELPERS
+============================================================ */
+
+function getElement(id) {
+    return document.getElementById(id);
 }
 
-function readNumber(keys, fallback = 0) {
-    for (const key of keys) {
-        try {
-            const value = localStorage.getItem(key);
-
-            if (value !== null && value !== "") {
-                const number = Number(value);
-
-                if (Number.isFinite(number)) {
-                    return number;
-                }
-            }
-        } catch {}
+function safeStorageGet(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
     }
-
-    return fallback;
 }
 
-function readStored(keys) {
-    for (const key of keys) {
-        try {
-            const value = localStorage.getItem(key);
+function formatTwoDigits(number) {
+    return String(number).padStart(2, "0");
+}
 
-            if (value) return value;
-        } catch {}
-    }
+function getLocationDate(timezone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
 
-    return null;
+    const values = {};
+
+    parts.forEach(part => {
+        values[part.type] = part.value;
+    });
+
+    return {
+        year: Number(values.year),
+        month: Number(values.month),
+        day: Number(values.day)
+    };
+}
+
+function formatApiDate(date) {
+    return [
+        formatTwoDigits(date.day),
+        formatTwoDigits(date.month),
+        date.year
+    ].join("-");
+}
+
+function addDays(date, amount) {
+    const result = new Date(Date.UTC(
+        date.year,
+        date.month - 1,
+        date.day + amount
+    ));
+
+    return {
+        year: result.getUTCFullYear(),
+        month: result.getUTCMonth() + 1,
+        day: result.getUTCDate()
+    };
 }
 
 
 /* ============================================================
-   3. SIDE MENU
+   PERSONAL WELCOME
+============================================================ */
+
+function updateWelcomeName(user) {
+    if (!elements.welcomeName) return;
+
+    let name = "Your Journey";
+
+    if (user) {
+        name =
+            user.displayName ||
+            user.email?.split("@")[0] ||
+            "Your Journey";
+    }
+
+    elements.welcomeName.textContent = name;
+}
+
+if (auth) {
+    onAuthStateChanged(auth, user => {
+        updateWelcomeName(user);
+    });
+}
+
+
+/* ============================================================
+   DATE DISPLAY
+============================================================ */
+
+function updateDates() {
+    const now = new Date();
+
+    if (elements.gregorianDate) {
+        elements.gregorianDate.textContent =
+            new Intl.DateTimeFormat("en-GB", {
+                weekday: "short",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            }).format(now);
+    }
+
+    if (elements.hijriDate) {
+        try {
+            elements.hijriDate.textContent =
+                new Intl.DateTimeFormat(
+                    "en-GB-u-ca-islamic-umalqura",
+                    {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    }
+                ).format(now) + " AH";
+        } catch {
+            elements.hijriDate.textContent = "Hijri date unavailable";
+        }
+    }
+}
+
+
+/* ============================================================
+   SIDE MENU
 ============================================================ */
 
 function openMenu() {
-    elements.menu?.classList.add("active");
-    elements.menuBackdrop?.classList.add("active");
+    if (!elements.homeMenu || !elements.menuBackdrop) return;
 
-    elements.menu?.setAttribute("aria-hidden", "false");
+    elements.homeMenu.classList.add("open");
+    elements.menuBackdrop.classList.add("show");
+
+    elements.homeMenu.setAttribute("aria-hidden", "false");
+
+    document.body.style.overflow = "hidden";
 }
 
 function closeMenu() {
-    elements.menu?.classList.remove("active");
-    elements.menuBackdrop?.classList.remove("active");
+    if (!elements.homeMenu || !elements.menuBackdrop) return;
 
-    elements.menu?.setAttribute("aria-hidden", "true");
+    elements.homeMenu.classList.remove("open");
+    elements.menuBackdrop.classList.remove("show");
+
+    elements.homeMenu.setAttribute("aria-hidden", "true");
+
+    document.body.style.overflow = "";
 }
 
-elements.menuOpen?.addEventListener("click", openMenu);
+elements.menuToggle?.addEventListener("click", openMenu);
 elements.menuClose?.addEventListener("click", closeMenu);
 elements.menuBackdrop?.addEventListener("click", closeMenu);
 
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeMenu();
+    if (event.key === "Escape") {
+        closeMenu();
+    }
 });
 
 
 /* ============================================================
-   4. FIREBASE PROFILE
+   THEME TOGGLE
 ============================================================ */
 
-async function loadProfile(user) {
-    if (!user) {
-        setText(elements.welcomeName, "Friend");
-        setText(elements.menuUserName, "Assalamu Alaikum");
-        return;
+function applyTheme(theme) {
+    const light = theme === "light";
+
+    document.body.classList.toggle("light-theme", light);
+
+    if (elements.themeToggle) {
+        elements.themeToggle.innerHTML = light
+            ? '<i class="fa-solid fa-sun"></i>'
+            : '<i class="fa-solid fa-moon"></i>';
     }
-
-    let profile = {};
-
-    try {
-        const snapshot = await getDoc(
-            doc(db, "users", user.uid)
-        );
-
-        if (snapshot.exists()) {
-            profile = snapshot.data();
-        }
-    } catch (error) {
-        console.warn("Homepage profile could not be loaded:", error);
-    }
-
-    const name =
-        profile.name ||
-        profile.displayName ||
-        profile.fullName ||
-        profile.username ||
-        user.displayName ||
-        user.email?.split("@")[0] ||
-        "Friend";
-
-    setText(elements.welcomeName, name);
-    setText(elements.menuUserName, name);
 }
 
-onAuthStateChanged(auth, loadProfile);
+const savedTheme = safeStorageGet("iqranixHomeTheme") || "dark";
 
+applyTheme(savedTheme);
 
-/* ============================================================
-   5. DATE DISPLAY
-============================================================ */
+elements.themeToggle?.addEventListener("click", () => {
+    const nextTheme = document.body.classList.contains("light-theme")
+        ? "dark"
+        : "light";
 
-function updateGregorianDate() {
-    const now = new Date();
-
-    setText(
-        elements.currentDate,
-        new Intl.DateTimeFormat("en-GB", {
-            weekday: "short",
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        }).format(now)
-    );
-}
-
-function updateHijriFallback() {
     try {
-        const hijri = new Intl.DateTimeFormat(
-            "en-TN-u-ca-islamic-umalqura",
-            {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            }
-        ).format(new Date());
-
-        setText(elements.hijriDate, hijri + " AH");
+        localStorage.setItem("iqranixHomeTheme", nextTheme);
     } catch {
-        setText(elements.hijriDate, "Hijri date unavailable");
+        // Continue even if storage is unavailable.
     }
-}
+
+    applyTheme(nextTheme);
+});
 
 
 /* ============================================================
-   6. LOCATION AND PRAYER DATA
+   LIGHT THEME STYLES
 ============================================================ */
 
-const CALCULATION_METHOD = 3;
-// AlAdhan method 3 = Muslim World League.
+const lightThemeStyles = document.createElement("style");
 
-let userCoordinates = null;
-let prayerSchedule = null;
-let prayerTimer = null;
-let lastScheduleDate = null;
-let locationRequestRunning = false;
-
-
-function setLocationMessage(message, showRetry = false) {
-    if (elements.locationStatus) {
-        elements.locationStatus.innerHTML =
-            `<i class="fa-solid fa-location-dot"></i><span></span>`;
-
-        elements.locationStatus.querySelector("span").textContent = message;
+lightThemeStyles.textContent = `
+    body.light-theme {
+        background: #f1eee6;
+        color: #17243a;
     }
 
-    if (elements.locationRetry) {
-        elements.locationRetry.hidden = !showRetry;
+    body.light-theme .topbar,
+    body.light-theme .bottom-nav,
+    body.light-theme .side-menu {
+        background: rgba(247, 244, 235, 0.98);
+        color: #17243a;
     }
-}
+
+    body.light-theme .brand-copy strong,
+    body.light-theme .section-heading h2,
+    body.light-theme .welcome-copy h1 {
+        color: #24334a;
+    }
+
+    body.light-theme .brand-copy small,
+    body.light-theme .section-heading > a {
+        color: #536176;
+    }
+
+    body.light-theme .worship-section,
+    body.light-theme .worship-card {
+        background: linear-gradient(145deg, #fffdf7, #e8e1d2);
+    }
+
+    body.light-theme .worship-card strong {
+        color: #17243a;
+    }
+
+    body.light-theme .bottom-nav {
+        border-color: rgba(169, 130, 62, 0.5);
+    }
+
+    body.light-theme .nav-item {
+        color: #596579;
+    }
+
+    body.light-theme .nav-item.active {
+        color: #99712e;
+    }
+`;
+
+document.head.appendChild(lightThemeStyles);
 
 
-function getLocalDateKey() {
-    const now = new Date();
+/* ============================================================
+   GPS LOCATION
+============================================================ */
 
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-}
-
-
-function getCurrentTimestamp() {
-    return Math.floor(Date.now() / 1000);
-}
-
-
-function getLocation() {
+function requestUserLocation() {
     return new Promise((resolve, reject) => {
         if (!navigator.geolocation) {
-            reject(new Error("Your browser does not support location."));
+            reject(new Error("Geolocation is not supported by this browser."));
             return;
         }
 
@@ -251,12 +364,11 @@ function getLocation() {
                     longitude: position.coords.longitude
                 });
             },
-
             error => {
                 let message = "Unable to access your location.";
 
                 if (error.code === 1) {
-                    message = "Location permission was denied. Allow location access in Chrome.";
+                    message = "Location permission denied. Allow location access to load local prayer times.";
                 } else if (error.code === 2) {
                     message = "Your location could not be determined.";
                 } else if (error.code === 3) {
@@ -265,11 +377,10 @@ function getLocation() {
 
                 reject(new Error(message));
             },
-
             {
-                enableHighAccuracy: false,
-                timeout: 15000,
-                maximumAge: 300000
+                enableHighAccuracy: true,
+                timeout: CONFIG.locationTimeout,
+                maximumAge: CONFIG.locationMaximumAge
             }
         );
     });
@@ -277,487 +388,557 @@ function getLocation() {
 
 
 /* ============================================================
-   7. FETCH PRAYER TIMES FROM ALADHAN
+   TIMEZONE CONVERSION
 ============================================================ */
 
-async function fetchPrayerTimes(coordinates) {
-    const url = new URL(
-        `https://api.aladhan.com/v1/timings/${getCurrentTimestamp()}`
+/*
+   Converts a local date and time in a specified timezone
+   into a JavaScript Date representing the correct instant.
+*/
+
+function zonedTimeToDate(year, month, day, hour, minute, timezone) {
+    const targetAsUTC = Date.UTC(
+        year,
+        month - 1,
+        day,
+        hour,
+        minute,
+        0
     );
 
-    url.searchParams.set("latitude", coordinates.latitude);
-    url.searchParams.set("longitude", coordinates.longitude);
-    url.searchParams.set("method", CALCULATION_METHOD);
+    let guess = targetAsUTC;
+
+    for (let i = 0; i < 4; i++) {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: timezone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23"
+        }).formatToParts(new Date(guess));
+
+        const values = {};
+
+        parts.forEach(part => {
+            values[part.type] = Number(part.value);
+        });
+
+        const representedAsUTC = Date.UTC(
+            values.year,
+            values.month - 1,
+            values.day,
+            values.hour,
+            values.minute,
+            values.second
+        );
+
+        const difference = targetAsUTC - representedAsUTC;
+
+        guess += difference;
+
+        if (difference === 0) break;
+    }
+
+    return new Date(guess);
+}
+
+
+/* ============================================================
+   ALADHAN PRAYER API
+============================================================ */
+
+async function fetchPrayerSchedule(date) {
+    const dateString = formatApiDate(date);
+
+    const url = new URL(
+        `${PRAYER_API}/timings/${dateString}`
+    );
+
+    url.searchParams.set("latitude", userCoordinates.latitude);
+    url.searchParams.set("longitude", userCoordinates.longitude);
+    url.searchParams.set("method", CONFIG.prayerMethod);
+    url.searchParams.set("school", CONFIG.asrSchool);
 
     const response = await fetch(url.toString(), {
-        cache: "no-store"
+        method: "GET",
+        headers: {
+            "Accept": "application/json"
+        }
     });
 
     if (!response.ok) {
-        throw new Error("Prayer-time service could not be reached.");
+        throw new Error("Prayer-time service is currently unavailable.");
     }
 
     const result = await response.json();
 
     if (result.code !== 200 || !result.data?.timings) {
-        throw new Error("Prayer times were not returned.");
+        throw new Error("Prayer times could not be loaded.");
     }
 
     return result.data;
 }
 
 
-function updateHijriFromAPI(data) {
-    const hijri = data?.date?.hijri;
-
-    if (!hijri) {
-        updateHijriFallback();
-        return;
-    }
-
-    const formatted =
-        `${hijri.day} ${hijri.month.en} ${hijri.year} AH`;
-
-    setText(elements.hijriDate, formatted);
-}
-
-
-async function loadPrayerSchedule() {
-    if (!userCoordinates) return;
-
-    try {
-        setLocationMessage("Updating prayer times...");
-
-        const data = await fetchPrayerTimes(userCoordinates);
-
-        prayerSchedule = data.timings;
-        lastScheduleDate = getLocalDateKey();
-
-        updateHijriFromAPI(data);
-        updatePrayerCountdown();
-
-        const timezone = data.meta?.timezone;
-
-        setLocationMessage(
-            timezone
-                ? `Prayer times for your location · ${timezone}`
-                : "Prayer times updated for your location"
-        );
-
-    } catch (error) {
-        console.error("Prayer schedule error:", error);
-
-        setLocationMessage(
-            "Could not load prayer times. Check your connection and retry.",
-            true
-        );
-
-        showPrayerUnavailable();
-    }
-}
-
-
 /* ============================================================
-   8. PRAYER TIME PARSING
+   PRAYER TIME PARSING
 ============================================================ */
 
-const PRAYER_NAMES = [
-    "Fajr",
-    "Dhuhr",
-    "Asr",
-    "Maghrib",
-    "Isha"
-];
-
-
-function parsePrayerTime(value) {
+function cleanPrayerTime(value) {
     if (!value) return null;
 
-    const match = String(value).match(
-        /(\d{1,2}):(\d{2})(?:\s*([APap][Mm]))?/
-    );
+    const match = String(value).match(/(\d{1,2}):(\d{2})/);
 
     if (!match) return null;
 
-    let hours = Number(match[1]);
-    const minutes = Number(match[2]);
-    const period = match[3]?.toUpperCase();
+    const hour = Number(match[1]);
+    const minute = Number(match[2]);
 
-    if (minutes > 59 || hours > 23) return null;
+    if (hour > 23 || minute > 59) return null;
 
-    if (period === "PM" && hours < 12) hours += 12;
-    if (period === "AM" && hours === 12) hours = 0;
-
-    if (hours > 23) return null;
-
-    return { hours, minutes };
+    return { hour, minute };
 }
 
+function createPrayerEvents(schedule, date) {
+    const timezone = userTimezone;
 
-function makePrayerDate(time, offset = 0) {
-    const date = new Date();
-
-    date.setDate(date.getDate() + offset);
-    date.setHours(time.hours, time.minutes, 0, 0);
-
-    return date;
-}
-
-
-function getPrayerWindow() {
-    if (!prayerSchedule) return null;
-
-    const today = [];
-
-    for (const name of PRAYER_NAMES) {
-        const parsed = parsePrayerTime(prayerSchedule[name]);
+    return PRAYERS.map(prayer => {
+        const parsed = cleanPrayerTime(
+            schedule.timings[prayer]
+        );
 
         if (!parsed) return null;
 
-        today.push({
-            name,
-            date: makePrayerDate(parsed)
-        });
-    }
-
-    const now = new Date();
-
-    const nextIndex = today.findIndex(
-        prayer => prayer.date.getTime() > now.getTime()
-    );
-
-    if (nextIndex === -1) {
-        const fajrTime = parsePrayerTime(prayerSchedule.Fajr);
-
         return {
-            previous: today[4],
-            next: {
-                name: "Fajr",
-                date: makePrayerDate(fajrTime, 1)
-            }
+            name: prayer,
+            time: zonedTimeToDate(
+                date.year,
+                date.month,
+                date.day,
+                parsed.hour,
+                parsed.minute,
+                timezone
+            )
         };
-    }
-
-    if (nextIndex === 0) {
-        const yesterdayIsha = parsePrayerTime(prayerSchedule.Isha);
-
-        return {
-            previous: {
-                name: "Isha",
-                date: makePrayerDate(yesterdayIsha, -1)
-            },
-            next: today[0]
-        };
-    }
-
-    return {
-        previous: today[nextIndex - 1],
-        next: today[nextIndex]
-    };
+    }).filter(Boolean);
 }
 
 
 /* ============================================================
-   9. LIVE COUNTDOWN AND CIRCULAR PROGRESS
+   LOAD TODAY AND TOMORROW'S PRAYERS
 ============================================================ */
 
-function formatPrayerTime(date) {
+async function loadPrayerTimes() {
+    if (!userCoordinates) return;
+
+    if (elements.prayerLocationStatus) {
+        elements.prayerLocationStatus.textContent =
+            "Loading prayer times for your location…";
+    }
+
+    try {
+        const today = getLocationDate(userTimezone);
+        const tomorrow = addDays(today, 1);
+
+        const [todaySchedule, tomorrowSchedule] = await Promise.all([
+            fetchPrayerSchedule(today),
+            fetchPrayerSchedule(tomorrow)
+        ]);
+
+        prayerSchedules.today = todaySchedule;
+        prayerSchedules.tomorrow = tomorrowSchedule;
+
+        const todayEvents = createPrayerEvents(todaySchedule, today);
+        const tomorrowEvents = createPrayerEvents(tomorrowSchedule, tomorrow);
+
+        prayerEvents = [
+            ...todayEvents,
+            ...tomorrowEvents
+        ].sort((a, b) => a.time - b.time);
+
+        if (!prayerEvents.length) {
+            throw new Error("No valid prayer times were returned.");
+        }
+
+        if (elements.prayerLocationStatus) {
+            elements.prayerLocationStatus.textContent =
+                `Prayer times for your location · ${userTimezone}`;
+        }
+
+        locationLoaded = true;
+
+        updatePrayerDisplay();
+
+    } catch (error) {
+        console.error("IQRANIX prayer loading error:", error);
+
+        if (elements.prayerLocationStatus) {
+            elements.prayerLocationStatus.textContent =
+                "Prayer times could not be loaded. Please check your connection and try again.";
+        }
+
+        if (elements.nextPrayer) {
+            elements.nextPrayer.textContent = "Unavailable";
+        }
+
+        if (elements.prayerCountdown) {
+            elements.prayerCountdown.textContent = "--:--:--";
+        }
+
+        if (elements.nextPrayerTime) {
+            elements.nextPrayerTime.textContent = "Schedule unavailable";
+        }
+
+        setPrayerRing(0);
+    }
+}
+
+
+/* ============================================================
+   PRAYER COUNTDOWN
+============================================================ */
+
+function findCurrentAndNextPrayer() {
+    const now = new Date();
+
+    const nextIndex = prayerEvents.findIndex(event => event.time > now);
+
+    if (nextIndex === -1) {
+        return null;
+    }
+
+    return {
+        previous: nextIndex > 0
+            ? prayerEvents[nextIndex - 1]
+            : null,
+
+        next: prayerEvents[nextIndex]
+    };
+}
+
+function formatCountdown(milliseconds) {
+    const totalSeconds = Math.max(
+        0,
+        Math.floor(milliseconds / 1000)
+    );
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    return [
+        formatTwoDigits(hours),
+        formatTwoDigits(minutes),
+        formatTwoDigits(seconds)
+    ].join(":");
+}
+
+function formatPrayerClock(date) {
     return new Intl.DateTimeFormat("en-GB", {
+        timeZone: userTimezone,
         hour: "2-digit",
         minute: "2-digit",
         hour12: true
     }).format(date);
 }
 
+function setPrayerRing(progress) {
+    if (!elements.prayerProgress) return;
 
-function showPrayerUnavailable() {
-    setText(elements.nextPrayer, "Unavailable");
-    setText(elements.nextPrayerTime, "Schedule not loaded");
-    setText(elements.countdown, "--:--:--");
-    setText(elements.worshipNextPrayer, "--");
+    const circumference = 2 * Math.PI * 101;
 
-    elements.prayerCircle?.style.setProperty(
-        "--prayer-progress",
-        "0%"
+    const safeProgress = Math.max(
+        0,
+        Math.min(1, progress)
     );
+
+    elements.prayerProgress.style.strokeDasharray =
+        circumference;
+
+    elements.prayerProgress.style.strokeDashoffset =
+        circumference * (1 - safeProgress);
 }
 
+function updatePrayerDisplay() {
+    if (!locationLoaded || !prayerEvents.length) return;
 
-function updatePrayerCountdown() {
-    const windowData = getPrayerWindow();
+    const current = findCurrentAndNextPrayer();
 
-    if (!windowData) {
-        showPrayerUnavailable();
+    if (!current) {
+        setPrayerRing(0);
         return;
     }
 
-    const now = Date.now();
+    const now = new Date();
+    const next = current.next;
+    const previous = current.previous;
 
-    const start = windowData.previous.date.getTime();
-    const end = windowData.next.date.getTime();
+    const remaining = next.time.getTime() - now.getTime();
 
-    const totalDuration = end - start;
-    const elapsed = now - start;
-
-    const progress = Math.max(
-        0,
-        Math.min(100, (elapsed / totalDuration) * 100)
-    );
-
-    elements.prayerCircle?.style.setProperty(
-        "--prayer-progress",
-        `${progress}%`
-    );
-
-    const remaining = Math.max(0, end - now);
-    const secondsRemaining = Math.floor(remaining / 1000);
-
-    const hours = Math.floor(secondsRemaining / 3600);
-    const minutes = Math.floor((secondsRemaining % 3600) / 60);
-    const seconds = secondsRemaining % 60;
-
-    const countdown = [
-        String(hours).padStart(2, "0"),
-        String(minutes).padStart(2, "0"),
-        String(seconds).padStart(2, "0")
-    ].join(":");
-
-    setText(elements.nextPrayer, windowData.next.name);
-    setText(elements.nextPrayerTime, formatPrayerTime(windowData.next.date));
-    setText(elements.countdown, countdown);
-    setText(elements.worshipNextPrayer, windowData.next.name);
-}
-
-
-function startPrayerCountdown() {
-    if (prayerTimer) {
-        clearInterval(prayerTimer);
+    if (elements.nextPrayer) {
+        elements.nextPrayer.textContent = next.name;
     }
 
-    updatePrayerCountdown();
+    if (elements.prayerCountdown) {
+        elements.prayerCountdown.textContent =
+            formatCountdown(remaining);
+    }
 
-    prayerTimer = setInterval(() => {
-        updatePrayerCountdown();
+    if (elements.nextPrayerTime) {
+        elements.nextPrayerTime.textContent =
+            formatPrayerClock(next.time);
+    }
 
-        /*
-           Check for a new local day.
-           If the date changes, fetch the new schedule.
-        */
+    if (elements.worshipNextPrayer) {
+        elements.worshipNextPrayer.textContent =
+            `Next: ${next.name}`;
+    }
 
-        if (
-            userCoordinates &&
-            lastScheduleDate !== getLocalDateKey()
-        ) {
-            loadPrayerSchedule();
-        }
+    /*
+       The ring begins empty after the previous prayer
+       and gradually fills as the next prayer approaches.
+    */
 
-    }, 1000);
-}
+    if (previous) {
+        const totalDuration =
+            next.time.getTime() - previous.time.getTime();
 
+        const elapsed =
+            now.getTime() - previous.time.getTime();
 
-/* ============================================================
-   10. REQUEST LOCATION AND INITIALISE PRAYER TIMES
-============================================================ */
+        const progress = totalDuration > 0
+            ? elapsed / totalDuration
+            : 0;
 
-async function initialiseLocationPrayerTimes() {
-    if (locationRequestRunning) return;
+        setPrayerRing(progress);
+    } else {
+        setPrayerRing(0);
+    }
 
-    locationRequestRunning = true;
+    /*
+       Reload tomorrow's schedule after the day changes.
+    */
 
-    setLocationMessage("Requesting your location...");
+    const expectedTomorrow = addDays(
+        getLocationDate(userTimezone),
+        1
+    );
 
-    try {
-        userCoordinates = await getLocation();
+    const loadedTomorrowDate =
+        prayerSchedules.tomorrow?.date?.gregorian?.date;
 
-        await loadPrayerSchedule();
+    if (!loadedTomorrowDate) return;
 
-    } catch (error) {
-        console.warn("Location unavailable:", error);
+    const expectedDate = formatApiDate(expectedTomorrow);
 
-        setLocationMessage(error.message, true);
-
-        showPrayerUnavailable();
-
-    } finally {
-        locationRequestRunning = false;
+    if (loadedTomorrowDate !== expectedDate) {
+        loadPrayerTimes();
     }
 }
 
 
-elements.locationRetry?.addEventListener("click", () => {
-    initialiseLocationPrayerTimes();
-});
-
-
 /* ============================================================
-   11. DHIKR, GOALS AND STREAK
+   TASBIH COUNTER
 ============================================================ */
 
-function updateDhikrCount() {
-    const count = readNumber([
-        "iqranixDhikrCount",
-        "dailyDhikrCount",
-        "dhikrCount",
+function updateTasbihCount() {
+    if (!elements.tasbihCount) return;
+
+    const possibleKeys = [
+        "iqranixTasbihCount",
         "tasbihCount",
-        "iqranixTasbihCount"
-    ]);
+        "dhikrCount"
+    ];
 
-    setText(elements.dhikrCount, Math.max(0, count));
+    let count = 0;
+
+    for (const key of possibleKeys) {
+        const value = safeStorageGet(key);
+
+        if (value !== null && Number.isFinite(Number(value))) {
+            count = Math.max(0, Number(value));
+            break;
+        }
+    }
+
+    elements.tasbihCount.textContent =
+        `${count.toLocaleString()} today`;
 }
 
 
-function updateGoalProgress() {
-    const direct = readStored([
-        "iqranixGoalProgress",
+/* ============================================================
+   DAILY GOAL PROGRESS
+============================================================ */
+
+function updateDailyGoal() {
+    if (!elements.dailyGoalProgress) return;
+
+    const possibleKeys = [
+        "iqranixDailyGoalProgress",
         "dailyGoalProgress",
         "goalProgress"
-    ]);
+    ];
 
-    if (direct !== null && Number.isFinite(Number(direct))) {
-        const percentage = Math.max(
-            0,
-            Math.min(100, Math.round(Number(direct)))
-        );
+    let progress = 0;
 
-        setText(elements.goalProgress, percentage + "%");
-        return;
+    for (const key of possibleKeys) {
+        const value = safeStorageGet(key);
+
+        if (value !== null && Number.isFinite(Number(value))) {
+            progress = Number(value);
+            break;
+        }
     }
 
-    const completed = readNumber([
-        "iqranixCompletedGoals",
-        "completedGoals",
-        "dailyGoalsCompleted"
-    ]);
+    progress = Math.max(0, Math.min(100, progress));
 
-    const total = readNumber([
-        "iqranixTotalGoals",
-        "totalGoals",
-        "dailyGoalsTotal"
-    ]);
-
-    const percentage = total > 0
-        ? Math.round((completed / total) * 100)
-        : 0;
-
-    setText(
-        elements.goalProgress,
-        Math.max(0, Math.min(100, percentage)) + "%"
-    );
-}
-
-
-function updateStreak() {
-    const streak = readNumber([
-        "iqranixStreak",
-        "iqranixDailyStreak",
-        "dailyStreak",
-        "streakCount",
-        "currentStreak"
-    ]);
-
-    setText(elements.streakCount, Math.max(0, streak));
+    elements.dailyGoalProgress.textContent =
+        `${Math.round(progress)}%`;
 }
 
 
 /* ============================================================
-   12. THEME BUTTON
+   QURAN LAST READ
 ============================================================ */
 
-elements.themeToggle?.addEventListener("click", () => {
-    document.body.classList.toggle("light-mode");
+function updateQuranLastRead() {
+    if (!elements.quranLastRead) return;
 
-    const icon = elements.themeToggle.querySelector("i");
+    const possibleKeys = [
+        "iqranixQuranLastRead",
+        "quranLastRead",
+        "lastReadAyah"
+    ];
 
-    if (icon) {
-        icon.classList.toggle("fa-moon");
-        icon.classList.toggle("fa-sun");
+    for (const key of possibleKeys) {
+        const value = safeStorageGet(key);
+
+        if (value) {
+            elements.quranLastRead.textContent = value;
+            return;
+        }
     }
-});
+
+    elements.quranLastRead.textContent =
+        "Continue your Quran journey";
+}
 
 
 /* ============================================================
-   13. REFRESH EVENTS
+   START LOCATION AND PRAYER TIMES
+============================================================ */
+
+async function initialiseLocationAndPrayer() {
+    if (elements.prayerLocationStatus) {
+        elements.prayerLocationStatus.textContent =
+            "Requesting your location for accurate prayer times…";
+    }
+
+    try {
+        userCoordinates = await requestUserLocation();
+
+        userTimezone =
+            Intl.DateTimeFormat().resolvedOptions().timeZone ||
+            "UTC";
+
+        await loadPrayerTimes();
+
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+        }
+
+        countdownInterval = setInterval(() => {
+            updatePrayerDisplay();
+        }, CONFIG.refreshInterval);
+
+    } catch (error) {
+        console.warn("IQRANIX location:", error.message);
+
+        if (elements.prayerLocationStatus) {
+            elements.prayerLocationStatus.textContent =
+                error.message;
+        }
+
+        if (elements.nextPrayer) {
+            elements.nextPrayer.textContent = "Unavailable";
+        }
+
+        if (elements.prayerCountdown) {
+            elements.prayerCountdown.textContent = "--:--:--";
+        }
+
+        if (elements.nextPrayerTime) {
+            elements.nextPrayerTime.textContent =
+                "Location required";
+        }
+
+        setPrayerRing(0);
+    }
+}
+
+
+/* ============================================================
+   PAGE REFRESH
 ============================================================ */
 
 function refreshHomepage() {
-    updateGregorianDate();
-    updateDhikrCount();
-    updateGoalProgress();
-    updateStreak();
-    updatePrayerCountdown();
+    updateDates();
+    updateTasbihCount();
+    updateDailyGoal();
+    updateQuranLastRead();
+
+    if (locationLoaded) {
+        updatePrayerDisplay();
+    }
 }
 
 
-window.addEventListener("storage", refreshHomepage);
+/* ============================================================
+   VISIBILITY REFRESH
+============================================================ */
 
 document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
+    if (!document.hidden) {
         refreshHomepage();
 
-        if (
-            userCoordinates &&
-            lastScheduleDate !== getLocalDateKey()
-        ) {
-            loadPrayerSchedule();
+        if (userCoordinates) {
+            loadPrayerTimes();
         }
     }
 });
 
 
-window.addEventListener("iqranix:prayer-times-updated", event => {
-    const timings =
-        event.detail?.times ||
-        event.detail?.timings ||
-        event.detail;
+/* ============================================================
+   START IQRANIX HOMEPAGE
+============================================================ */
 
-    if (timings) {
-        prayerSchedule = timings;
-        updatePrayerCountdown();
-    }
-});
+function startHomepage() {
+    refreshHomepage();
+    initialiseLocationAndPrayer();
+}
 
-
-window.addEventListener("iqranix:scheduler-updated", () => {
-    updatePrayerCountdown();
-});
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startHomepage, {
+        once: true
+    });
+} else {
+    startHomepage();
+}
 
 
 /* ============================================================
-   14. PUBLIC HOMEPAGE API
+   PUBLIC HOMEPAGE FUNCTIONS
 ============================================================ */
 
 window.IqranixHome = {
     refresh: refreshHomepage,
 
-    updatePrayerCountdown,
+    reloadPrayerTimes: loadPrayerTimes,
 
-    loadPrayerSchedule,
+    getPrayerSchedule: () => prayerSchedules,
 
-    requestLocation: initialiseLocationPrayerTimes,
-
-    getPrayerSchedule: () => prayerSchedule,
-
-    getCoordinates: () => userCoordinates
+    getLocation: () => userCoordinates
 };
-
-
-/* ============================================================
-   15. START HOMEPAGE
-============================================================ */
-
-function initialiseHomepage() {
-    updateGregorianDate();
-    updateHijriFallback();
-
-    updateDhikrCount();
-    updateGoalProgress();
-    updateStreak();
-
-    showPrayerUnavailable();
-
-    startPrayerCountdown();
-
-    initialiseLocationPrayerTimes();
-}
-
-initialiseHomepage();
