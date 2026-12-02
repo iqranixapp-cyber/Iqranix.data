@@ -9,16 +9,20 @@
 
     <title>Account • IQRANIX</title>
 
-    <link rel="stylesheet" href="account.css">
-    <link rel="stylesheet" href="community-nav.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="account.css">
+    <link rel="stylesheet" href="community-nav.css">
 </head>
 
 <body>
 
 <div class="app-shell">
 
+    <!-- HEADER -->
     <header class="account-header">
 
         <button id="backButton" class="header-icon" type="button" aria-label="Back">
@@ -46,6 +50,7 @@
 
     </header>
 
+    <!-- PROFILE -->
     <section class="profile-section">
 
         <div class="profile-main">
@@ -97,6 +102,7 @@
 
     </section>
 
+    <!-- DISCOVER PEOPLE -->
     <section class="discover-section">
 
         <div class="section-heading">
@@ -112,6 +118,7 @@
 
     </section>
 
+    <!-- POSTS AND REELS -->
     <section class="content-section">
 
         <div class="content-tabs">
@@ -150,6 +157,7 @@
 
     </section>
 
+    <!-- EDIT PROFILE MODAL -->
     <div id="editModal" class="modal-overlay hidden">
 
         <div class="modal-card">
@@ -178,6 +186,7 @@
 
     </div>
 
+    <!-- SHARE PROFILE MODAL -->
     <div id="shareModal" class="modal-overlay hidden">
 
         <div class="modal-card share-card">
@@ -201,7 +210,7 @@
 
     </div>
 
-    <!-- SHARED COMMUNITY NAVIGATION -->
+    <!-- SHARED BOTTOM NAVIGATION -->
     <div id="communityNavMount"></div>
 
 </div>
