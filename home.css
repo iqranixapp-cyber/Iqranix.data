@@ -1,2638 +1,1835 @@
+
 /* =========================================================
-   IQRANIX — HOMEPAGE
-   Stable Premium Islamic UI
+   IQRANIX — PREMIUM HOMEPAGE
+   Deep Emerald • Champagne Gold • Elegant Islamic Design
 ========================================================= */
 
 :root {
+    --bg: #071a14;
+    --bg-deep: #04110d;
+    --surface: #0d241b;
+    --surface-light: #122d22;
+    --surface-glass: rgba(17, 43, 32, .88);
 
-    --green-950: #03110d;
-    --green-900: #071a14;
-    --green-850: #09241b;
-    --green-800: #0b3024;
-    --green-700: #0b6e4f;
-    --green-600: #0b8457;
-    --green-500: #18a36f;
+    --gold: #d6b879;
+    --gold-light: #ead5a5;
+    --gold-dark: #9d7d43;
 
-    --gold: #d8b76a;
-    --gold-light: #f0d895;
+    --text: #f4f1e9;
+    --muted: #a8b5aa;
+    --muted-dark: #75877b;
 
-    --white: #ffffff;
-    --text: #f5faf7;
-    --muted: #a8bcb4;
-    --muted-2: #71867d;
+    --border: rgba(214, 184, 121, .15);
+    --border-light: rgba(255,255,255,.075);
 
-    --border: rgba(255,255,255,.08);
+    --radius-xl: 28px;
+    --radius-lg: 22px;
+    --radius-md: 16px;
 
-    --card:
-        rgba(11, 35, 28, .88);
-
-    --radius-lg: 28px;
-    --radius-md: 20px;
-    --radius-sm: 15px;
-
-    --shadow:
-        0 20px 60px rgba(0,0,0,.25);
-
+    --shadow: 0 20px 55px rgba(0,0,0,.24);
+    --font: "DM Sans", sans-serif;
+    --serif: "Playfair Display", serif;
 }
-
 
 * {
-
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-
+    -webkit-tap-highlight-color: transparent;
 }
-
 
 html {
-
     scroll-behavior: smooth;
-
+    background: var(--bg);
 }
-
 
 body {
-
-    background:
-        radial-gradient(
-            circle at top,
-            #0b2d22 0%,
-            #071a14 35%,
-            #03110d 100%
-        );
-
-    color: var(--text);
-
-    font-family:
-        "DM Sans",
-        sans-serif;
-
+    margin: 0;
     min-height: 100vh;
-
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(37, 88, 60, .17), transparent 40%),
+        var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
     overflow-x: hidden;
-
 }
 
-
+body,
+button,
 a {
-
-    color: inherit;
-    text-decoration: none;
-
+    font-family: var(--font);
 }
 
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
 
 button {
-
-    font: inherit;
-
+    color: inherit;
 }
 
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+}
+
+[hidden] {
+    display: none !important;
+}
 
 .app-shell {
-
     width: 100%;
+    max-width: 1180px;
     min-height: 100vh;
-
-    padding-bottom: 100px;
-
-}
-
-
-main {
-
-    width: min(
-        1120px,
-        calc(100% - 30px)
-    );
-
     margin: 0 auto;
-
+    padding-bottom: 110px;
 }
 
-
-.eyebrow {
-
-    display: inline-block;
-
-    font-size: 10px;
-
-    font-weight: 800;
-
-    letter-spacing: 2px;
-
-    color: var(--gold-light);
-
+.home-main {
+    padding: 0 24px;
 }
-
 
 /* =========================================================
-   TOP BAR
+   HEADER
 ========================================================= */
 
 .topbar {
-
-    width: min(
-        1120px,
-        calc(100% - 30px)
-    );
-
-    margin: auto;
-
-    min-height: 76px;
-
+    height: 78px;
+    padding: 0 28px;
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
-
-    gap: 15px;
-
+    position: relative;
+    z-index: 30;
+    background: rgba(7,26,20,.82);
+    border-bottom: 1px solid rgba(255,255,255,.045);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
 }
-
 
 .brand {
-
     display: flex;
-
     align-items: center;
-
-    gap: 11px;
-
+    gap: 12px;
 }
-
 
 .brand-mark {
-
     width: 43px;
     height: 43px;
-
-    border-radius: 14px;
-
     display: grid;
     place-items: center;
-
-    background:
-        linear-gradient(
-            145deg,
-            #0f8a63,
-            #064a36
-        );
-
-    border: 1px solid
-        rgba(255,255,255,.1);
-
-    box-shadow:
-        0 10px 30px
-        rgba(0,0,0,.25);
-
+    border-radius: 14px;
+    color: var(--gold-light);
+    background: linear-gradient(145deg, #1b3d2b, #0b2117);
+    border: 1px solid var(--border);
+    font-size: 18px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.2);
 }
-
-
-.brand-mark i {
-
-    font-size: 19px;
-
-    color: #fff;
-
-}
-
 
 .brand-text {
-
     display: flex;
-
     flex-direction: column;
-
+    gap: 3px;
 }
-
 
 .brand-text strong {
-
-    font-size: 17px;
-
+    font-family: var(--serif);
+    font-size: 20px;
     letter-spacing: 2px;
-
+    color: var(--gold-light);
 }
-
 
 .brand-text span {
-
     color: var(--muted);
-
-    font-size: 10px;
-
+    font-size: 9px;
+    letter-spacing: .8px;
 }
-
 
 .top-actions {
-
     display: flex;
-
     align-items: center;
-
-    gap: 8px;
-
+    gap: 11px;
 }
-
 
 .icon-button,
 .profile-button {
-
-    width: 43px;
-    height: 43px;
-
-    border: 1px solid var(--border);
-
-    border-radius: 14px;
-
-    background:
-        rgba(255,255,255,.045);
-
+    width: 41px;
+    height: 41px;
     display: grid;
     place-items: center;
-
-    color: var(--text);
-
+    border-radius: 13px;
+    background: rgba(255,255,255,.045);
+    border: 1px solid var(--border-light);
+    color: #d9e0d8;
+    font-size: 15px;
     cursor: pointer;
-
-    transition:
-        transform .2s ease,
-        background .2s ease;
-
+    position: relative;
+    transition: .25s ease;
 }
-
 
 .icon-button:hover,
 .profile-button:hover {
-
-    transform: translateY(-2px);
-
-    background:
-        rgba(255,255,255,.08);
-
+    background: rgba(214,184,121,.12);
+    border-color: var(--border);
+    color: var(--gold-light);
 }
-
 
 .profile-button {
-
-    background:
-        linear-gradient(
-            145deg,
-            var(--green-600),
-            var(--green-800)
-        );
-
+    background: linear-gradient(145deg, #1c3c2b, #10271c);
+    border-color: var(--border);
+    color: var(--gold-light);
 }
-
-
-.notification-button {
-
-    position: relative;
-
-}
-
 
 .notification-dot {
-
     position: absolute;
-
     width: 7px;
     height: 7px;
-
-    border-radius: 50%;
-
-    background: #e9c875;
-
     top: 8px;
-    right: 9px;
-
-    box-shadow:
-        0 0 0 3px var(--green-900);
-
+    right: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 1px solid var(--bg);
 }
 
-
 /* =========================================================
-   MENU
+   SIDE MENU
 ========================================================= */
 
 .home-menu {
-
     position: fixed;
-
-    z-index: 1000;
-
     top: 0;
-    right: 0;
-
-    width: min(
-        340px,
-        88vw
-    );
-
-    height: 100vh;
-
-    padding: 25px;
-
-    background:
-        linear-gradient(
-            180deg,
-            #0b3024,
-            #04140f
-        );
-
-    border-left:
-        1px solid var(--border);
-
-    transform:
-        translateX(105%);
-
-    transition:
-        transform .3s ease;
-
-    box-shadow:
-        -25px 0 70px
-        rgba(0,0,0,.35);
-
+    left: 0;
+    bottom: 0;
+    z-index: 1002;
+    width: min(340px, 86vw);
+    padding: 30px 22px;
+    background: #0b2118;
+    border-right: 1px solid var(--border);
+    box-shadow: 25px 0 70px rgba(0,0,0,.4);
+    transform: translateX(-110%);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
 }
 
-
-.home-menu.open {
-
-    transform:
-        translateX(0);
-
+.home-menu.open,
+.home-menu.active {
+    transform: translateX(0);
 }
-
 
 .home-menu-header {
-
     display: flex;
-
     justify-content: space-between;
-
     align-items: center;
-
-    margin-bottom: 35px;
-
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border-light);
 }
-
 
 .home-menu-header h2 {
-
-    font-family:
-        "Playfair Display",
-        serif;
-
-    font-size: 28px;
-
-    margin-top: 4px;
-
+    margin: 5px 0 0;
+    font-family: var(--serif);
+    font-size: 27px;
 }
-
 
 .menu-close {
-
-    width: 42px;
-    height: 42px;
-
-    border-radius: 13px;
-
-    border: 1px solid var(--border);
-
-    background:
-        rgba(255,255,255,.05);
-
-    color: #fff;
-
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background: rgba(255,255,255,.05);
+    color: var(--gold-light);
+    font-size: 17px;
     cursor: pointer;
-
 }
-
 
 .home-menu-links {
-
     display: grid;
-
     gap: 9px;
-
+    margin-top: 25px;
 }
-
 
 .home-menu-links a {
-
-    display: grid;
-
-    grid-template-columns:
-        25px 1fr 16px;
-
+    display: flex;
     align-items: center;
-
-    gap: 12px;
-
-    padding: 15px;
-
-    border-radius: 15px;
-
-    color: var(--muted);
-
-    background:
-        rgba(255,255,255,.025);
-
-    border:
-        1px solid transparent;
-
+    gap: 14px;
+    padding: 15px 13px;
+    border-radius: 14px;
+    color: #dce4dc;
+    background: rgba(255,255,255,.025);
+    transition: .2s ease;
 }
-
 
 .home-menu-links a:hover {
-
-    color: #fff;
-
-    border-color:
-        rgba(255,255,255,.08);
-
-    background:
-        rgba(255,255,255,.055);
-
+    background: rgba(214,184,121,.09);
+    color: var(--gold-light);
 }
 
+.home-menu-links a i:first-child {
+    width: 20px;
+    color: var(--gold);
+}
+
+.home-menu-links a span {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.home-menu-links a i:last-child {
+    font-size: 10px;
+    color: var(--muted-dark);
+}
 
 .menu-backdrop {
-
     position: fixed;
-
     inset: 0;
-
-    z-index: 999;
-
-    background:
-        rgba(0,0,0,.6);
-
-    backdrop-filter:
-        blur(5px);
-
+    z-index: 1001;
+    background: rgba(0,0,0,.65);
+    backdrop-filter: blur(4px);
 }
 
+/* =========================================================
+   GENERAL SECTION STYLING
+========================================================= */
+
+.section {
+    margin-top: 38px;
+}
+
+.section-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.eyebrow {
+    display: block;
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    line-height: 1.5;
+}
+
+.section-top h2,
+.salah-heading h2 {
+    margin: 6px 0 0;
+    font-family: var(--serif);
+    font-size: clamp(20px, 4vw, 26px);
+    font-weight: 700;
+    letter-spacing: -.4px;
+}
+
+.section-top > a,
+.salah-view-link {
+    flex-shrink: 0;
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.section-top > a i {
+    font-size: 10px;
+}
 
 /* =========================================================
-   HERO
+   WELCOME HERO
 ========================================================= */
 
 .hero-section {
-
+    min-height: 270px;
     position: relative;
-
-    min-height: 330px;
-
-    border-radius:
-        var(--radius-lg);
-
     overflow: hidden;
-
-    margin-bottom: 22px;
-
+    isolation: isolate;
     display: flex;
-
-    align-items: center;
-
-    padding: 40px;
-
-    background:
-        linear-gradient(
-            145deg,
-            #0d503b,
-            #071a14
-        );
-
-    border:
-        1px solid var(--border);
-
-    box-shadow:
-        var(--shadow);
-
+    align-items: flex-end;
+    padding: 30px;
+    margin-top: 22px;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(214,184,121,.17);
+    background: #102b1d;
+    box-shadow: var(--shadow);
 }
-
 
 .hero-image {
-
     position: absolute;
-
     inset: 0;
-
-    background-image:
-        url("welcome-banner.jpg");
-
-    background-size: cover;
-
-    background-position: center;
-
-    opacity: .65;
-
+    z-index: -3;
+    background:
+        url("homepage-hero.jpg")
+        center 45% / cover no-repeat;
 }
-
 
 .hero-overlay {
-
     position: absolute;
-
     inset: 0;
-
+    z-index: -2;
     background:
-        linear-gradient(
-            90deg,
-            rgba(3,17,13,.96) 0%,
-            rgba(3,17,13,.76) 45%,
-            rgba(3,17,13,.28) 100%
-        );
-
+        linear-gradient(90deg, rgba(3,17,11,.95), rgba(3,17,11,.66) 55%, rgba(3,17,11,.18)),
+        linear-gradient(0deg, rgba(3,17,11,.85), transparent 80%);
 }
-
 
 .hero-glow {
-
     position: absolute;
-
     width: 300px;
     height: 300px;
-
-    right: -80px;
-    top: -100px;
-
+    top: -160px;
+    right: -70px;
     border-radius: 50%;
-
-    background:
-        rgba(23,157,108,.25);
-
-    filter: blur(30px);
-
+    background: rgba(214,184,121,.13);
+    filter: blur(65px);
+    pointer-events: none;
 }
-
 
 .hero-content {
-
+    max-width: 580px;
     position: relative;
-
-    z-index: 2;
-
-    max-width: 650px;
-
+    z-index: 1;
 }
-
 
 .hero-content h1 {
-
-    font-family:
-        "Playfair Display",
-        serif;
-
-    font-size:
-        clamp(34px, 6vw, 62px);
-
-    line-height: 1.05;
-
-    margin: 12px 0;
-
+    margin: 13px 0 10px;
+    font-family: var(--serif);
+    font-size: clamp(29px, 6vw, 43px);
+    line-height: 1.16;
+    font-weight: 700;
+    color: #fffdf7;
 }
-
 
 .hero-content h1 span {
-
-    color:
-        var(--gold-light);
-
+    display: inline;
+    color: var(--gold-light);
 }
-
 
 .hero-content p {
-
-    max-width: 530px;
-
-    color:
-        rgba(255,255,255,.76);
-
-    font-size: 15px;
-
+    max-width: 380px;
+    margin: 0;
+    color: rgba(244,241,233,.77);
+    font-size: 12px;
     line-height: 1.7;
-
 }
-
 
 .hero-date {
-
     display: flex;
-
-    align-items: center;
-
-    gap: 9px;
-
-    margin-top: 25px;
-
     flex-wrap: wrap;
-
-    color: #d6e4df;
-
-    font-size: 12px;
-
+    align-items: center;
+    gap: 9px;
+    margin-top: 22px;
+    color: #e1d5b8;
+    font-size: 10px;
+    font-weight: 600;
 }
-
 
 .date-divider {
-
-    color:
-        var(--gold);
-
+    color: var(--gold);
 }
-
-
-.hero-moon {
-
-    position: absolute;
-
-    right: 8%;
-
-    bottom: 35px;
-
-    z-index: 2;
-
-}
-
-
-.moon-glow {
-
-    width: 105px;
-    height: 105px;
-
-    border-radius: 50%;
-
-    display: grid;
-    place-items: center;
-
-    background:
-        rgba(255,255,255,.04);
-
-    box-shadow:
-        0 0 80px
-        rgba(238,213,141,.2);
-
-}
-
-
-.moon-glow i {
-
-    font-size: 65px;
-
-    color:
-        var(--gold-light);
-
-}
-
 
 /* =========================================================
-   SECTIONS
+   SALAH COUNTDOWN
 ========================================================= */
 
-.section,
-.leaderboard-section,
-.premium-section,
-.forgotten-ummah-section {
-
-    margin-top: 35px;
-
+.salah-feature {
+    margin-top: 34px;
 }
 
-
-.section-top {
-
+.salah-heading {
     display: flex;
-
     align-items: flex-end;
-
     justify-content: space-between;
-
-    gap: 20px;
-
+    gap: 12px;
     margin-bottom: 17px;
-
 }
 
-
-.section-top h2 {
-
-    font-family:
-        "Playfair Display",
-        serif;
-
-    font-size: 27px;
-
-    margin-top: 5px;
-
+.salah-heading h2 {
+    font-size: 23px;
 }
 
+.salah-view-link {
+    margin-bottom: 4px;
+}
 
-.section-top > a {
+.salah-countdown-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 220px;
+    padding: 24px 26px 17px;
+    display: grid;
+    grid-template-columns: 1fr 190px;
+    align-items: center;
+    gap: 15px;
+    border-radius: 25px;
+    background:
+        radial-gradient(circle at 82% 42%, rgba(214,184,121,.13), transparent 35%),
+        linear-gradient(125deg, #173b29, #0d291d 60%, #091d15);
+    border: 1px solid rgba(214,184,121,.25);
+    box-shadow: 0 18px 45px rgba(0,0,0,.22);
+}
 
-    color:
-        var(--gold-light);
+.salah-countdown-card::before {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    top: -150px;
+    right: 50px;
+    border: 1px solid rgba(214,184,121,.09);
+    border-radius: 50%;
+    box-shadow: 0 0 0 25px rgba(214,184,121,.025),
+                0 0 0 50px rgba(214,184,121,.02);
+    pointer-events: none;
+}
 
+.salah-countdown-copy {
+    position: relative;
+    z-index: 1;
+}
+
+.salah-overline {
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.salah-countdown-copy h3 {
+    margin: 11px 0 7px;
+    font-family: var(--serif);
+    font-size: clamp(27px, 5vw, 36px);
+    color: #fff8e9;
+}
+
+.salah-countdown-copy p {
+    margin: 0;
+    color: rgba(236,239,226,.67);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.next-prayer-compat {
+    display: block;
+    margin-top: 12px;
+    color: var(--gold-light);
     font-size: 12px;
+}
 
+.salah-ring-wrap {
+    display: grid;
+    place-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.salah-ring {
+    --progress: 0deg;
+    width: 166px;
+    height: 166px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background:
+        conic-gradient(
+            from -90deg,
+            var(--gold) var(--progress),
+            rgba(255,255,255,.10) var(--progress)
+        );
+    box-shadow: 0 0 32px rgba(214,184,121,.13);
+    position: relative;
+}
+
+.salah-ring::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: #102e20;
+    border: 1px solid rgba(255,255,255,.07);
+}
+
+.salah-ring-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+.salah-ring-label {
+    color: var(--gold);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.salah-ring-inner strong {
+    margin: 7px 0;
+    color: #fff9e9;
+    font-size: 23px;
     font-weight: 700;
-
-    white-space: nowrap;
-
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.8px;
 }
 
-
-.section-top > a i {
-
-    margin-left: 4px;
-
+.salah-ring-caption {
+    color: rgba(233,235,221,.55);
+    font-size: 9px;
 }
 
+.salah-card-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    margin-top: 4px;
+    border-top: 1px solid rgba(255,255,255,.09);
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.salah-card-footer span,
+.salah-card-footer a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.salah-card-footer span i {
+    color: var(--gold);
+}
+
+.salah-card-footer a {
+    color: var(--gold-light);
+    font-weight: 700;
+}
 
 /* =========================================================
-   WORSHIP
+   WORSHIP OVERVIEW
 ========================================================= */
 
 .worship-card {
-
-    padding: 25px;
-
-    border-radius:
-        var(--radius-lg);
-
+    margin-top: 34px;
+    padding: 23px;
+    border-radius: var(--radius-xl);
     background:
-        linear-gradient(
-            145deg,
-            rgba(16,55,43,.92),
-            rgba(6,24,18,.96)
-        );
-
-    border:
-        1px solid var(--border);
-
+        linear-gradient(145deg, rgba(19,48,34,.98), rgba(11,32,23,.98));
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow);
 }
-
 
 .worship-grid {
-
     display: grid;
-
-    grid-template-columns:
-        repeat(2, 1fr);
-
-    gap: 10px;
-
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 11px;
+    margin-top: 21px;
 }
-
 
 .worship-item {
-
-    display: grid;
-
-    grid-template-columns:
-        48px 1fr 16px;
-
-    gap: 11px;
-
+    min-width: 0;
+    display: flex;
     align-items: center;
-
-    padding: 13px;
-
-    border-radius: 17px;
-
-    background:
-        rgba(255,255,255,.035);
-
-    border:
-        1px solid rgba(255,255,255,.055);
-
-    transition:
-        transform .2s ease,
-        background .2s ease;
-
+    gap: 11px;
+    padding: 14px 11px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.045);
+    transition: .2s ease;
 }
-
 
 .worship-item:hover {
-
-    transform:
-        translateY(-2px);
-
-    background:
-        rgba(255,255,255,.065);
-
+    background: rgba(214,184,121,.07);
+    border-color: var(--border);
 }
-
-
-.worship-item > div:nth-child(2) {
-
-    min-width: 0;
-
-}
-
-
-.worship-item span {
-
-    display: block;
-
-    color: var(--muted);
-
-    font-size: 10px;
-
-    text-transform: uppercase;
-
-    letter-spacing: 1px;
-
-}
-
-
-.worship-item strong {
-
-    display: block;
-
-    margin-top: 3px;
-
-    font-size: 13px;
-
-}
-
-
-.worship-item > i:last-child {
-
-    color:
-        var(--muted-2);
-
-    font-size: 10px;
-
-}
-
 
 .worship-icon {
-
-    width: 48px;
-    height: 48px;
-
-    border-radius: 15px;
-
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
     display: grid;
     place-items: center;
-
+    border-radius: 13px;
+    font-size: 15px;
 }
-
 
 .prayer-icon {
-
-    background:
-        rgba(19,165,112,.16);
-
-    color:
-        #5bd7a6;
-
+    color: #e8ce8d;
+    background: rgba(214,184,121,.12);
 }
-
 
 .dhikr-icon {
-
-    background:
-        rgba(216,183,106,.14);
-
-    color:
-        var(--gold-light);
-
+    color: #92d1ad;
+    background: rgba(91,172,122,.13);
 }
-
 
 .goal-icon {
-
-    background:
-        rgba(88,139,219,.15);
-
-    color:
-        #8bb5ff;
-
+    color: #a7c9ef;
+    background: rgba(102,150,204,.13);
 }
-
 
 .reminder-icon {
-
-    background:
-        rgba(180,110,210,.15);
-
-    color:
-        #d39ae9;
-
+    color: #d7a8e4;
+    background: rgba(174,109,195,.13);
 }
 
+.worship-item > div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+
+.worship-item span {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+    margin-bottom: 5px;
+}
+
+.worship-item strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.worship-item > i:last-child {
+    color: var(--muted-dark);
+    font-size: 9px;
+}
 
 /* =========================================================
-   STREAK
+   STREAK CARD
 ========================================================= */
 
 .streak-card {
-
-    margin-top: 20px;
-
-    padding: 20px;
-
-    border-radius:
-        var(--radius-lg);
-
-    display: grid;
-
-    grid-template-columns:
-        auto 1fr auto;
-
+    display: flex;
     align-items: center;
-
-    gap: 15px;
-
+    gap: 16px;
+    margin-top: 19px;
+    padding: 19px;
+    border-radius: 20px;
     background:
-        linear-gradient(
-            135deg,
-            rgba(89,57,22,.72),
-            rgba(25,20,11,.96)
-        );
-
-    border:
-        1px solid rgba(216,183,106,.15);
-
+        linear-gradient(110deg, #2a3020, #17291c 65%, #10241a);
+    border: 1px solid rgba(214,184,121,.17);
+    box-shadow: var(--shadow);
 }
-
 
 .streak-fire {
-
-    width: 55px;
-    height: 55px;
-
-    border-radius: 18px;
-
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
     display: grid;
     place-items: center;
-
-    background:
-        rgba(231,151,47,.12);
-
-    color:
-        #f3b34e;
-
-    font-size: 24px;
-
+    border-radius: 16px;
+    color: #f0c77d;
+    background: rgba(214,184,121,.13);
+    font-size: 22px;
 }
 
+.streak-info {
+    flex: 1;
+    min-width: 0;
+}
 
-.streak-info span {
-
-    color:
-        var(--gold-light);
-
-    font-size: 9px;
-
-    letter-spacing: 1.5px;
-
+.streak-info > span {
+    display: block;
+    color: var(--gold);
+    font-size: 8px;
     font-weight: 800;
-
+    letter-spacing: 1.7px;
 }
-
 
 .streak-info strong {
-
     display: block;
-
-    font-size: 21px;
-
-    margin-top: 3px;
-
+    margin: 4px 0;
+    color: #fff8e8;
+    font-family: var(--serif);
+    font-size: 24px;
 }
-
 
 .streak-info small {
-
-    color:
-        var(--muted);
-
-    font-size: 10px;
-
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
 }
-
 
 .streak-week {
-
     display: flex;
-
     gap: 5px;
-
 }
 
-
-.day {
-
-    width: 25px;
+.streak-week .day {
+    width: 22px;
     height: 25px;
-
     display: grid;
     place-items: center;
-
-    border-radius: 50%;
-
-    border:
-        1px solid rgba(255,255,255,.08);
-
-    color:
-        var(--muted-2);
-
+    border-radius: 7px;
+    background: rgba(255,255,255,.055);
+    color: #b9c2b9;
     font-size: 8px;
-
+    font-weight: 700;
 }
 
-
 /* =========================================================
-   IMAGE QUICK CARDS
+   QUICK ACCESS CARDS
 ========================================================= */
 
 .quick-grid {
-
     display: grid;
-
-    grid-template-columns:
-        repeat(2, 1fr);
-
+    grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 14px;
-
 }
-
 
 .quick-card {
-
-    position: relative;
-
     min-height: 220px;
-
+    position: relative;
     overflow: hidden;
-
-    border-radius:
-        var(--radius-md);
-
-    border:
-        1px solid var(--border);
-
-    background:
-        linear-gradient(
-            145deg,
-            #104533,
-            #061710
-        );
-
-    transition:
-        transform .25s ease,
-        border-color .25s ease;
-
+    display: flex;
+    align-items: flex-end;
+    padding: 17px;
+    border-radius: 21px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: #183525;
+    isolation: isolate;
+    transition: transform .25s ease,border-color .25s ease;
 }
-
 
 .quick-card:hover {
-
-    transform:
-        translateY(-4px);
-
-    border-color:
-        rgba(255,255,255,.16);
-
+    transform: translateY(-3px);
+    border-color: var(--border);
 }
-
 
 .card-image {
-
     position: absolute;
-
     inset: 0;
-
-    background-size: cover;
-
+    z-index: -3;
     background-position: center;
-
-    transition:
-        transform .5s ease;
-
+    background-size: cover;
+    background-repeat: no-repeat;
+    transition: transform .5s ease;
 }
-
 
 .quick-card:hover .card-image {
-
-    transform:
-        scale(1.05);
-
+    transform: scale(1.06);
 }
-
-
-.card-overlay {
-
-    position: absolute;
-
-    inset: 0;
-
-    background:
-        linear-gradient(
-            180deg,
-            rgba(2,12,9,.1),
-            rgba(2,12,9,.92)
-        );
-
-}
-
-
-.quick-card-content {
-
-    position: relative;
-
-    z-index: 2;
-
-    min-height: 220px;
-
-    display: flex;
-
-    flex-direction: column;
-
-    justify-content: flex-end;
-
-    padding: 20px;
-
-}
-
 
 .quran-card .card-image {
-
-    background-image:
-        url("quran-card.jpg");
-
+    background-image: url("quran-card.jpg");
 }
-
 
 .duas-card .card-image {
-
-    background-image:
-        url("duas-card.jpg");
-
+    background-image: url("duas-card.jpg");
 }
-
 
 .calendar-card .card-image {
-
-    background-image:
-        url("calendar-card.jpg");
-
+    background-image: url("calendar-card.jpg");
 }
-
 
 .qibla-card .card-image {
-
-    background-image:
-        url("qibla-card.jpg");
-
+    background-image: url("qibla-card.jpg");
 }
 
+.card-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: linear-gradient(0deg, rgba(3,15,9,.97), rgba(3,15,9,.2) 90%);
+}
+
+.quick-card-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
 
 .quick-icon {
-
-    width: 45px;
-    height: 45px;
-
+    width: 37px;
+    height: 37px;
     display: grid;
     place-items: center;
-
-    border-radius: 14px;
-
-    margin-bottom: auto;
-
-    background:
-        rgba(255,255,255,.1);
-
-    border:
-        1px solid rgba(255,255,255,.13);
-
-    backdrop-filter:
-        blur(8px);
-
+    margin-bottom: 15px;
+    border-radius: 12px;
+    color: var(--gold-light);
+    background: rgba(7,26,20,.65);
+    border: 1px solid rgba(214,184,121,.24);
+    backdrop-filter: blur(8px);
 }
-
 
 .quick-card-content > span {
-
-    color:
-        var(--gold-light);
-
-    font-size: 9px;
-
-    letter-spacing: 1.8px;
-
+    display: block;
+    color: var(--gold-light);
+    font-size: 8px;
     font-weight: 800;
-
-    margin-bottom: 5px;
-
+    letter-spacing: 1.8px;
 }
-
 
 .quick-card-content strong {
-
-    font-family:
-        "Playfair Display",
-        serif;
-
-    font-size: 21px;
-
+    display: block;
+    margin-top: 6px;
+    color: #fffdf6;
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.25;
 }
-
 
 .quick-card-content small {
-
-    color:
-        rgba(255,255,255,.7);
-
+    display: block;
     margin-top: 5px;
-
-    font-size: 11px;
-
+    color: rgba(241,242,231,.7);
+    font-size: 9px;
+    line-height: 1.5;
 }
 
-
 /* =========================================================
-   LEADERBOARD
+   COMMUNITY
 ========================================================= */
 
-.leaderboard-card {
-
-    overflow: hidden;
-
-    border-radius:
-        var(--radius-lg);
-
-    border:
-        1px solid var(--border);
-
-    background:
-        linear-gradient(
-            145deg,
-            rgba(14,48,37,.95),
-            rgba(4,17,13,.98)
-        );
-
+.leaderboard-section {
+    margin-top: 39px;
 }
 
+.leaderboard-card {
+    overflow: hidden;
+    border-radius: 23px;
+    background: linear-gradient(145deg,#173727,#0c251a);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
 
 .leaderboard-header {
-
-    padding: 21px;
-
     display: flex;
-
-    justify-content: space-between;
-
     align-items: center;
-
-    border-bottom:
-        1px solid var(--border);
-
+    justify-content: space-between;
+    padding: 19px 21px;
+    background: rgba(255,255,255,.025);
+    border-bottom: 1px solid rgba(255,255,255,.07);
 }
-
 
 .leaderboard-header span {
-
     display: block;
-
-    color:
-        var(--gold-light);
-
-    font-size: 9px;
-
-    letter-spacing: 1.5px;
-
+    color: var(--gold);
+    font-size: 8px;
     font-weight: 800;
-
+    letter-spacing: 1.6px;
 }
-
 
 .leaderboard-header strong {
-
     display: block;
-
-    margin-top: 4px;
-
-    font-size: 15px;
-
+    margin-top: 7px;
+    font-family: var(--serif);
+    font-size: 17px;
 }
-
 
 .trophy {
-
-    width: 48px;
-    height: 48px;
-
-    border-radius: 15px;
-
+    width: 43px;
+    height: 43px;
     display: grid;
     place-items: center;
-
-    color:
-        var(--gold-light);
-
-    background:
-        rgba(216,183,106,.1);
-
+    border-radius: 14px;
+    background: rgba(214,184,121,.12);
+    color: var(--gold-light);
+    font-size: 18px;
 }
-
 
 .community-empty {
-
-    padding: 38px 25px;
-
+    padding: 30px 22px;
     text-align: center;
-
 }
-
 
 .community-empty-icon {
-
-    width: 65px;
-    height: 65px;
-
-    margin: auto;
-
-    border-radius: 22px;
-
+    width: 58px;
+    height: 58px;
     display: grid;
     place-items: center;
-
-    color:
-        #68d7aa;
-
-    background:
-        rgba(24,163,111,.1);
-
-    font-size: 25px;
-
+    margin: 0 auto 14px;
+    border-radius: 19px;
+    background: rgba(214,184,121,.09);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-size: 22px;
 }
-
 
 .community-empty h3 {
-
-    margin-top: 17px;
-
-    font-family:
-        "Playfair Display",
-        serif;
-
-    font-size: 21px;
-
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 20px;
 }
-
 
 .community-empty p {
-
-    max-width: 490px;
-
-    margin: 8px auto 20px;
-
-    color:
-        var(--muted);
-
-    font-size: 12px;
-
-    line-height: 1.7;
-
+    max-width: 400px;
+    margin: 10px auto 19px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
 }
-
 
 .community-button {
-
+    min-height: 43px;
     display: inline-flex;
-
     align-items: center;
-
-    gap: 8px;
-
-    padding: 12px 18px;
-
-    border-radius: 13px;
-
-    background:
-        var(--green-600);
-
-    font-size: 11px;
-
+    justify-content: center;
+    gap: 10px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#d6bd83,#a78951);
+    color: #142017;
+    font-size: 10px;
     font-weight: 800;
-
 }
 
-
 /* =========================================================
-   GOAL
+   DAILY GOAL
 ========================================================= */
 
 .goal-card {
-
-    margin-top: 35px;
-
-    padding: 27px;
-
     display: flex;
-
     align-items: center;
-
-    gap: 20px;
-
-    border-radius:
-        var(--radius-lg);
-
+    gap: 19px;
+    margin-top: 30px;
+    padding: 25px;
+    border-radius: 23px;
     background:
-        linear-gradient(
-            135deg,
-            #145b43,
-            #09251c
-        );
-
-    border:
-        1px solid rgba(255,255,255,.08);
-
-    transition:
-        transform .2s ease;
-
+        radial-gradient(circle at 100% 0%,rgba(214,184,121,.15),transparent 45%),
+        linear-gradient(120deg,#203a2a,#13291d);
+    border: 1px solid rgba(214,184,121,.2);
+    box-shadow: var(--shadow);
+    transition: transform .2s ease;
 }
-
 
 .goal-card:hover {
-
-    transform:
-        translateY(-3px);
-
+    transform: translateY(-2px);
 }
-
 
 .goal-icon-large {
-
-    flex: 0 0 auto;
-
-    width: 65px;
-    height: 65px;
-
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
     display: grid;
     place-items: center;
-
-    border-radius: 20px;
-
-    color:
-        var(--gold-light);
-
-    background:
-        rgba(216,183,106,.1);
-
-    font-size: 26px;
-
+    border-radius: 18px;
+    color: var(--gold-light);
+    background: rgba(214,184,121,.13);
+    font-size: 22px;
 }
 
-
-.goal-content span:first-child {
-
-    color:
-        var(--gold-light);
-
-    font-size: 9px;
-
+.goal-content > span:first-child {
+    color: var(--gold);
+    font-size: 8px;
     font-weight: 800;
-
-    letter-spacing: 1.5px;
-
+    letter-spacing: 1.7px;
 }
-
 
 .goal-content h2 {
-
-    font-family:
-        "Playfair Display",
-        serif;
-
+    margin: 8px 0;
+    font-family: var(--serif);
     font-size: 22px;
-
-    margin: 5px 0;
-
 }
-
 
 .goal-content p {
-
-    color:
-        var(--muted);
-
-    font-size: 12px;
-
-    line-height: 1.6;
-
+    margin: 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.7;
 }
-
 
 .goal-link {
-
     display: inline-flex;
-
-    margin-top: 13px;
-
-    color:
-        var(--gold-light);
-
-    font-size: 11px;
-
-    font-weight: 800;
-
-    gap: 6px;
-
-}
-
-
-/* =========================================================
-   FORGOTTEN UMMAH
-========================================================= */
-
-.forgotten-ummah-card {
-
-    position: relative;
-
-    min-height: 300px;
-
-    display: flex;
-
-    align-items: flex-end;
-
-    overflow: hidden;
-
-    border-radius:
-        var(--radius-lg);
-
-    border:
-        1px solid var(--border);
-
-}
-
-
-.forgotten-image {
-
-    position: absolute;
-
-    inset: 0;
-
-    background-image:
-        url("forgotten-ummah.jpg");
-
-    background-size: cover;
-
-    background-position: center;
-
-}
-
-
-.forgotten-overlay {
-
-    position: absolute;
-
-    inset: 0;
-
-    background:
-        linear-gradient(
-            90deg,
-            rgba(3,17,13,.95),
-            rgba(3,17,13,.52),
-            rgba(3,17,13,.2)
-        );
-
-}
-
-
-.forgotten-ummah-content {
-
-    position: relative;
-
-    z-index: 2;
-
-    max-width: 600px;
-
-    padding: 30px;
-
-}
-
-
-.forgotten-ummah-content h2 {
-
-    font-family:
-        "Playfair Display",
-        serif;
-
-    font-size: 30px;
-
-    margin: 8px 0;
-
-}
-
-
-.forgotten-ummah-content p {
-
-    color:
-        rgba(255,255,255,.75);
-
-    max-width: 470px;
-
-    font-size: 13px;
-
-    line-height: 1.6;
-
-}
-
-
-.forgotten-ummah-button {
-
-    display: inline-flex;
-
     align-items: center;
-
     gap: 8px;
-
-    margin-top: 20px;
-
-    padding: 12px 16px;
-
-    border-radius: 13px;
-
-    background:
-        rgba(255,255,255,.09);
-
-    border:
-        1px solid rgba(255,255,255,.1);
-
-    font-size: 11px;
-
+    margin-top: 13px;
+    color: var(--gold-light);
+    font-size: 10px;
     font-weight: 800;
-
 }
 
-
 /* =========================================================
-   DISCOVERY
+   DISCOVER
 ========================================================= */
 
 .discovery-grid {
-
     display: grid;
-
-    grid-template-columns:
-        repeat(4, 1fr);
-
-    gap: 11px;
-
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
 }
-
 
 .discovery-card {
-
-    min-height: 150px;
-
+    min-height: 145px;
     padding: 17px;
-
     display: flex;
-
     flex-direction: column;
-
-    justify-content: flex-end;
-
+    align-items: flex-start;
+    justify-content: space-between;
     border-radius: 19px;
-
-    background:
-        rgba(255,255,255,.035);
-
-    border:
-        1px solid var(--border);
-
-    transition:
-        transform .2s ease;
-
+    background: linear-gradient(145deg,#153425,#0c241a);
+    border: 1px solid rgba(255,255,255,.065);
+    transition: .25s ease;
 }
-
 
 .discovery-card:hover {
-
-    transform:
-        translateY(-3px);
-
+    border-color: var(--border);
+    transform: translateY(-3px);
 }
-
 
 .discovery-card > div {
-
-    width: 40px;
-    height: 40px;
-
+    width: 39px;
+    height: 39px;
     display: grid;
     place-items: center;
-
     border-radius: 13px;
-
-    margin-bottom: auto;
-
-    color:
-        #72d6ae;
-
-    background:
-        rgba(24,163,111,.1);
-
+    color: var(--gold-light);
+    background: rgba(214,184,121,.11);
+    font-size: 16px;
 }
 
-
-.discovery-card span {
-
-    color:
-        var(--gold-light);
-
+.discovery-card > span {
+    margin-top: 17px;
+    color: var(--gold);
     font-size: 8px;
-
     font-weight: 800;
-
-    letter-spacing: 1.4px;
-
-    margin-bottom: 5px;
-
+    letter-spacing: 1.6px;
 }
-
 
 .discovery-card strong {
-
-    font-size: 13px;
-
+    display: block;
+    margin-top: 5px;
+    color: var(--text);
+    font-family: var(--serif);
+    font-size: 15px;
     line-height: 1.35;
-
 }
-
 
 /* =========================================================
    ACHIEVEMENTS
 ========================================================= */
 
 .achievement-scroll {
-
-    display: flex;
-
-    gap: 12px;
-
+    display: grid;
+    grid-auto-columns: minmax(125px,1fr);
+    grid-auto-flow: column;
+    gap: 11px;
     overflow-x: auto;
-
     padding-bottom: 8px;
-
     scrollbar-width: none;
-
 }
-
 
 .achievement-scroll::-webkit-scrollbar {
-
     display: none;
-
 }
-
 
 .achievement-card {
-
-    flex: 0 0 165px;
-
-    min-height: 175px;
-
-    padding: 17px;
-
-    border-radius: 20px;
-
+    min-width: 125px;
+    min-height: 147px;
     display: flex;
-
     flex-direction: column;
-
-    justify-content: flex-end;
-
-    background:
-        rgba(255,255,255,.035);
-
-    border:
-        1px solid var(--border);
-
-    transition:
-        transform .2s ease,
-        border-color .2s ease;
-
+    align-items: center;
+    justify-content: center;
+    padding: 15px 10px;
+    text-align: center;
+    border-radius: 18px;
+    background: linear-gradient(145deg,#173426,#0c2118);
+    border: 1px solid rgba(255,255,255,.065);
 }
-
-
-.achievement-card:hover {
-
-    transform:
-        translateY(-4px);
-
-    border-color:
-        rgba(216,183,106,.3);
-
-}
-
 
 .achievement-card.unlocked {
-
-    background:
-        linear-gradient(
-            145deg,
-            rgba(22,89,65,.9),
-            rgba(7,28,21,.96)
-        );
-
+    border-color: rgba(214,184,121,.3);
+    background: linear-gradient(145deg,#2a3925,#172a1c);
 }
-
 
 .achievement-image {
-
-    width: 54px;
-    height: 54px;
-
+    width: 49px;
+    height: 49px;
     display: grid;
     place-items: center;
-
-    border-radius: 17px;
-
-    margin-bottom: auto;
-
-    font-size: 27px;
-
-    background:
-        rgba(255,255,255,.06);
-
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: rgba(214,184,121,.1);
+    font-size: 23px;
 }
-
 
 .achievement-card strong {
-
-    font-size: 14px;
-
+    font-family: var(--serif);
+    font-size: 13px;
 }
-
 
 .achievement-card span {
-
-    margin-top: 4px;
-
-    color:
-        var(--muted);
-
-    font-size: 10px;
-
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 8px;
 }
-
 
 /* =========================================================
    PREMIUM
 ========================================================= */
 
-.premium-card {
-
-    position: relative;
-
-    min-height: 330px;
-
-    overflow: hidden;
-
-    display: flex;
-
-    align-items: center;
-
-    border-radius:
-        var(--radius-lg);
-
-    border:
-        1px solid rgba(216,183,106,.22);
-
+.premium-section {
+    margin-top: 39px;
 }
 
+.premium-card {
+    min-height: 310px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 29px;
+    border-radius: 25px;
+    background: #382b17;
+    border: 1px solid rgba(214,184,121,.28);
+    box-shadow: var(--shadow);
+}
 
 .premium-image {
-
     position: absolute;
-
     inset: 0;
-
-    background-image:
-        url("premium-banner.jpg");
-
-    background-size: cover;
-
-    background-position: center;
-
+    z-index: -3;
+    background: url("premium-card.jpg") center / cover no-repeat;
 }
-
 
 .premium-overlay {
-
     position: absolute;
-
     inset: 0;
-
-    background:
-        linear-gradient(
-            90deg,
-            rgba(20,15,6,.96),
-            rgba(20,15,6,.65),
-            rgba(20,15,6,.25)
-        );
-
+    z-index: -2;
+    background: linear-gradient(90deg,rgba(12,18,12,.96),rgba(19,22,14,.76) 58%,rgba(19,22,14,.25));
 }
-
 
 .premium-content {
-
+    max-width: 470px;
     position: relative;
-
-    z-index: 2;
-
-    padding: 32px;
-
-    max-width: 650px;
-
+    z-index: 1;
 }
-
 
 .premium-stars {
-
-    color:
-        var(--gold-light);
-
+    color: var(--gold-light);
     letter-spacing: 8px;
-
-    margin-bottom: 8px;
-
+    font-size: 17px;
+    margin-bottom: 10px;
 }
-
 
 .premium-crown {
-
-    width: 55px;
-    height: 55px;
-
-    border-radius: 18px;
-
+    width: 41px;
+    height: 41px;
     display: grid;
     place-items: center;
-
     margin-bottom: 15px;
-
-    color:
-        var(--gold-light);
-
-    background:
-        rgba(216,183,106,.1);
-
-    font-size: 23px;
-
+    border-radius: 13px;
+    color: #f4d99b;
+    background: rgba(214,184,121,.14);
+    border: 1px solid rgba(214,184,121,.24);
+    font-size: 17px;
 }
-
 
 .premium-content h2 {
-
-    font-family:
-        "Playfair Display",
-        serif;
-
-    font-size: 31px;
-
-    margin: 8px 0;
-
+    margin: 10px 0;
+    font-family: var(--serif);
+    font-size: clamp(27px,5vw,36px);
+    line-height: 1.15;
+    color: #fff6df;
 }
-
 
 .premium-content p {
-
-    max-width: 550px;
-
-    color:
-        rgba(255,255,255,.72);
-
-    font-size: 12px;
-
-    line-height: 1.7;
-
+    max-width: 390px;
+    margin: 0;
+    color: rgba(245,239,219,.75);
+    font-size: 10px;
+    line-height: 1.8;
 }
-
 
 .premium-button {
-
+    min-height: 43px;
     display: inline-flex;
-
     align-items: center;
-
-    gap: 8px;
-
+    gap: 10px;
     margin-top: 20px;
-
-    padding: 12px 17px;
-
-    border-radius: 13px;
-
-    background:
-        var(--gold);
-
-    color:
-        #201a0d;
-
-    font-size: 11px;
-
+    padding: 0 17px;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#e5cc92,#b39458);
+    color: #211b10;
+    font-size: 10px;
     font-weight: 800;
-
 }
-
 
 /* =========================================================
    ACCOUNT
 ========================================================= */
 
 .account-card {
-
-    margin-top: 35px;
-
-    padding: 25px;
-
-    display: grid;
-
-    grid-template-columns:
-        auto 1fr;
-
-    gap: 18px;
-
-    align-items: center;
-
-    border-radius:
-        var(--radius-lg);
-
-    background:
-        rgba(255,255,255,.035);
-
-    border:
-        1px solid var(--border);
-
+    margin-top: 37px;
+    padding: 24px;
+    border-radius: 23px;
+    background: linear-gradient(145deg,#142e21,#0b2118);
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow);
 }
-
 
 .account-icon {
-
-    width: 58px;
-    height: 58px;
-
+    width: 46px;
+    height: 46px;
     display: grid;
     place-items: center;
-
-    border-radius: 18px;
-
-    color:
-        #77dcb2;
-
-    background:
-        rgba(24,163,111,.1);
-
-    font-size: 22px;
-
+    margin-bottom: 17px;
+    border-radius: 15px;
+    color: var(--gold-light);
+    background: rgba(214,184,121,.11);
+    font-size: 18px;
 }
-
 
 .account-main h2 {
-
-    font-family:
-        "Playfair Display",
-        serif;
-
+    margin: 8px 0;
+    font-family: var(--serif);
     font-size: 23px;
-
-    margin-top: 5px;
-
 }
-
 
 .account-main p {
-
-    color:
-        var(--muted);
-
-    font-size: 11px;
-
-    line-height: 1.6;
-
-    margin-top: 5px;
-
+    margin: 0;
+    max-width: 550px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
 }
-
 
 .account-user {
-
-    grid-column:
-        1 / -1;
-
     display: flex;
-
     align-items: center;
-
-    gap: 12px;
-
-    padding: 12px;
-
+    gap: 13px;
+    margin-top: 19px;
+    padding: 13px;
     border-radius: 15px;
-
-    background:
-        rgba(255,255,255,.04);
-
+    background: rgba(255,255,255,.04);
 }
-
 
 .account-user img {
-
-    width: 45px;
-    height: 45px;
-
+    width: 43px;
+    height: 43px;
     border-radius: 50%;
-
     object-fit: cover;
-
+    border: 1px solid var(--border);
 }
 
+.account-user div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
 
-.account-user strong,
+.account-user strong {
+    font-size: 12px;
+}
+
 .account-user span {
-
-    display: block;
-
+    overflow-wrap: anywhere;
+    color: var(--muted);
+    font-size: 9px;
 }
-
-
-.account-user span {
-
-    color:
-        var(--muted);
-
-    font-size: 10px;
-
-    margin-top: 3px;
-
-}
-
 
 .account-actions {
-
-    grid-column:
-        1 / -1;
-
     display: flex;
-
-    gap: 9px;
-
     flex-wrap: wrap;
-
+    gap: 10px;
+    margin-top: 20px;
 }
-
 
 .primary-button,
 .secondary-button {
-
-    min-height: 42px;
-
-    padding: 0 15px;
-
-    border-radius: 13px;
-
+    min-height: 43px;
     display: inline-flex;
-
     align-items: center;
-
     justify-content: center;
-
-    gap: 7px;
-
-    font-size: 11px;
-
+    gap: 8px;
+    padding: 0 17px;
+    border-radius: 12px;
+    font-size: 10px;
     font-weight: 800;
-
-    border: 0;
-
     cursor: pointer;
-
 }
-
 
 .primary-button {
-
-    background:
-        var(--green-600);
-
-    color: white;
-
+    background: linear-gradient(135deg,#d9c18c,#b18f53);
+    color: #182015;
+    border: 0;
 }
-
 
 .secondary-button {
-
-    background:
-        rgba(255,255,255,.06);
-
-    color:
-        white;
-
-    border:
-        1px solid var(--border);
-
+    background: rgba(255,255,255,.045);
+    color: var(--gold-light);
+    border: 1px solid var(--border);
 }
 
-
 /* =========================================================
-   BOTTOM NAV
+   BOTTOM NAVIGATION
 ========================================================= */
 
 .bottom-nav {
-
     position: fixed;
-
     z-index: 900;
-
     left: 50%;
-
-    bottom: 14px;
-
-    transform:
-        translateX(-50%);
-
-    width: min(
-        560px,
-        calc(100% - 22px)
-    );
-
-    padding: 8px;
-
+    bottom: 0;
+    transform: translateX(-50%);
+    width: min(100%,760px);
+    min-height: 75px;
     display: grid;
-
-    grid-template-columns:
-        repeat(5, 1fr);
-
-    border-radius: 21px;
-
-    background:
-        rgba(5,22,16,.92);
-
-    border:
-        1px solid rgba(255,255,255,.08);
-
-    box-shadow:
-        0 20px 60px rgba(0,0,0,.45);
-
-    backdrop-filter:
-        blur(20px);
-
+    grid-template-columns: repeat(5,1fr);
+    align-items: center;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(6,24,17,.96);
+    border: 1px solid rgba(214,184,121,.12);
+    border-bottom: 0;
+    border-radius: 21px 21px 0 0;
+    box-shadow: 0 -12px 40px rgba(0,0,0,.27);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
-
 
 .bottom-nav a {
-
-    min-height: 58px;
-
+    min-width: 0;
+    min-height: 55px;
     display: flex;
-
     flex-direction: column;
-
     align-items: center;
-
     justify-content: center;
-
-    gap: 4px;
-
-    border-radius: 15px;
-
-    color:
-        var(--muted-2);
-
-    font-size: 9px;
-
+    gap: 5px;
+    border-radius: 13px;
+    color: #819187;
+    transition: .2s ease;
 }
-
 
 .bottom-nav a i {
-
     font-size: 17px;
-
 }
 
+.bottom-nav a span {
+    font-size: 8px;
+    font-weight: 600;
+}
 
 .bottom-nav a.active {
-
-    color:
-        #fff;
-
-    background:
-        rgba(24,163,111,.15);
-
+    color: var(--gold-light);
 }
-
 
 .bottom-nav a.active i {
-
-    color:
-        #63d8aa;
-
+    filter: drop-shadow(0 0 7px rgba(214,184,121,.3));
 }
-
 
 /* =========================================================
-   RESPONSIVE
+   RESPONSIVE — TABLETS
 ========================================================= */
 
-@media (max-width: 760px) {
-
-    .topbar {
-
-        min-height: 68px;
-
+@media (min-width: 760px) {
+    .home-main {
+        padding: 0 36px;
     }
-
 
     .hero-section {
-
-        min-height: 365px;
-
-        padding: 28px;
-
-        align-items: flex-end;
-
+        min-height: 330px;
+        padding: 42px;
     }
-
-
-    .hero-moon {
-
-        right: 25px;
-
-        top: 30px;
-
-        bottom: auto;
-
-    }
-
-
-    .hero-moon .moon-glow {
-
-        width: 75px;
-        height: 75px;
-
-    }
-
-
-    .hero-moon i {
-
-        font-size: 44px;
-
-    }
-
-
-    .hero-content h1 {
-
-        font-size: 39px;
-
-    }
-
-
-    .discovery-grid {
-
-        grid-template-columns:
-            repeat(2, 1fr);
-
-    }
-
-
-    .streak-card {
-
-        grid-template-columns:
-            auto 1fr;
-
-    }
-
-
-    .streak-week {
-
-        grid-column:
-            1 / -1;
-
-        justify-content:
-            flex-start;
-
-    }
-
-}
-
-
-@media (max-width: 520px) {
-
-    main,
-    .topbar {
-
-        width:
-            calc(100% - 20px);
-
-    }
-
-
-    .worship-card {
-
-        padding: 17px;
-
-    }
-
-
-    .worship-grid {
-
-        grid-template-columns:
-            1fr;
-
-    }
-
 
     .quick-grid {
-
-        grid-template-columns:
-            1fr;
-
+        grid-template-columns: repeat(4,minmax(0,1fr));
     }
-
 
     .quick-card {
-
-        min-height: 205px;
-
+        min-height: 250px;
     }
 
-
-    .quick-card-content {
-
-        min-height: 205px;
-
+    .discovery-grid {
+        grid-template-columns: repeat(4,minmax(0,1fr));
     }
 
-
-    .hero-section {
-
-        min-height: 380px;
-
-        padding: 24px;
-
+    .worship-grid {
+        grid-template-columns: repeat(4,minmax(0,1fr));
     }
 
-
-    .hero-content h1 {
-
-        font-size: 35px;
-
+    .salah-countdown-card {
+        grid-template-columns: 1fr 210px;
+        padding: 30px 36px 18px;
     }
 
-
-    .hero-content p {
-
-        font-size: 13px;
-
+    .salah-ring {
+        width: 185px;
+        height: 185px;
     }
 
-
-    .section-top {
-
-        align-items: flex-start;
-
+    .salah-ring-inner strong {
+        font-size: 26px;
     }
-
-
-    .section-top h2 {
-
-        font-size: 23px;
-
-    }
-
-
-    .goal-card {
-
-        align-items: flex-start;
-
-        padding: 21px;
-
-    }
-
-
-    .goal-icon-large {
-
-        width: 50px;
-        height: 50px;
-
-    }
-
-
-    .forgotten-ummah-content {
-
-        padding: 23px;
-
-    }
-
-
-    .forgotten-ummah-content h2 {
-
-        font-size: 27px;
-
-    }
-
-
-    .premium-content {
-
-        padding: 24px;
-
-    }
-
-
-    .premium-content h2 {
-
-        font-size: 27px;
-
-    }
-
 
     .account-card {
-
-        grid-template-columns:
-            1fr;
-
+        padding: 30px;
     }
-
-
-    .account-icon {
-
-        width: 52px;
-        height: 52px;
-
-    }
-
-
-    .account-actions {
-
-        display: grid;
-
-        grid-template-columns:
-            1fr;
-
-    }
-
-
-    .bottom-nav {
-
-        bottom: 9px;
-
-    }
-
-
-    .bottom-nav a {
-
-        min-height: 53px;
-
-    }
-
 }
 
-
 /* =========================================================
-   ACCESSIBILITY
+   RESPONSIVE — MOBILE
 ========================================================= */
 
-button:focus-visible,
-a:focus-visible {
+@media (max-width: 600px) {
+    .app-shell {
+        padding-bottom: 100px;
+    }
 
-    outline:
-        2px solid var(--gold-light);
+    .topbar {
+        height: 69px;
+        padding: 0 17px;
+    }
 
-    outline-offset:
-        3px;
+    .brand-mark {
+        width: 39px;
+        height: 39px;
+    }
 
+    .brand-text strong {
+        font-size: 18px;
+    }
+
+    .top-actions {
+        gap: 7px;
+    }
+
+    .icon-button,
+    .profile-button {
+        width: 37px;
+        height: 37px;
+        border-radius: 12px;
+    }
+
+    .home-main {
+        padding: 0 15px;
+    }
+
+    .hero-section {
+        min-height: 245px;
+        margin-top: 15px;
+        padding: 23px 19px;
+        border-radius: 22px;
+    }
+
+    .hero-content h1 {
+        font-size: 30px;
+    }
+
+    .hero-content p {
+        font-size: 11px;
+    }
+
+    .hero-date {
+        font-size: 9px;
+        gap: 7px;
+    }
+
+    .section {
+        margin-top: 31px;
+    }
+
+    .section-top h2,
+    .salah-heading h2 {
+        font-size: 21px;
+    }
+
+    .section-top > a,
+    .salah-view-link {
+        font-size: 9px;
+    }
+
+    .salah-feature {
+        margin-top: 28px;
+    }
+
+    .salah-countdown-card {
+        grid-template-columns: minmax(0,1fr) 128px;
+        min-height: 190px;
+        padding: 19px 14px 14px 17px;
+        gap: 7px;
+        border-radius: 21px;
+    }
+
+    .salah-countdown-copy h3 {
+        font-size: 25px;
+    }
+
+    .salah-countdown-copy p {
+        font-size: 9px;
+    }
+
+    .salah-ring {
+        width: 124px;
+        height: 124px;
+    }
+
+    .salah-ring::before {
+        inset: 6px;
+    }
+
+    .salah-ring-inner strong {
+        font-size: 18px;
+    }
+
+    .salah-ring-label {
+        font-size: 7px;
+    }
+
+    .salah-ring-caption {
+        font-size: 8px;
+    }
+
+    .salah-card-footer {
+        font-size: 8px;
+    }
+
+    .worship-card {
+        margin-top: 27px;
+        padding: 18px 14px;
+        border-radius: 21px;
+    }
+
+    .worship-grid {
+        gap: 8px;
+        margin-top: 17px;
+    }
+
+    .worship-item {
+        gap: 8px;
+        padding: 12px 8px;
+        border-radius: 13px;
+    }
+
+    .worship-icon {
+        width: 33px;
+        height: 33px;
+        border-radius: 11px;
+        font-size: 13px;
+    }
+
+    .worship-item span {
+        font-size: 8px;
+    }
+
+    .worship-item strong {
+        font-size: 9px;
+    }
+
+    .worship-item > i:last-child {
+        font-size: 7px;
+    }
+
+    .streak-card {
+        gap: 10px;
+        padding: 15px 12px;
+        border-radius: 17px;
+    }
+
+    .streak-fire {
+        width: 39px;
+        height: 39px;
+        font-size: 18px;
+    }
+
+    .streak-info strong {
+        font-size: 21px;
+    }
+
+    .streak-info small {
+        font-size: 8px;
+    }
+
+    .streak-week {
+        gap: 3px;
+    }
+
+    .streak-week .day {
+        width: 18px;
+        height: 22px;
+        font-size: 7px;
+    }
+
+    .quick-grid {
+        gap: 10px;
+    }
+
+    .quick-card {
+        min-height: 190px;
+        padding: 13px;
+        border-radius: 17px;
+    }
+
+    .quick-card-content strong {
+        font-size: 14px;
+    }
+
+    .quick-card-content small {
+        font-size: 8px;
+    }
+
+    .quick-icon {
+        width: 33px;
+        height: 33px;
+        margin-bottom: 12px;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .leaderboard-section {
+        margin-top: 32px;
+    }
+
+    .goal-card {
+        gap: 13px;
+        padding: 18px 15px;
+        margin-top: 25px;
+        border-radius: 19px;
+    }
+
+    .goal-icon-large {
+        width: 43px;
+        height: 43px;
+        border-radius: 14px;
+        font-size: 17px;
+    }
+
+    .goal-content h2 {
+        font-size: 19px;
+    }
+
+    .goal-content p {
+        font-size: 9px;
+    }
+
+    .discovery-grid {
+        gap: 9px;
+    }
+
+    .discovery-card {
+        min-height: 135px;
+        padding: 13px;
+        border-radius: 16px;
+    }
+
+    .discovery-card > div {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+    }
+
+    .discovery-card strong {
+        font-size: 13px;
+    }
+
+    .premium-card {
+        min-height: 295px;
+        padding: 22px 19px;
+        border-radius: 21px;
+    }
+
+    .premium-content h2 {
+        font-size: 29px;
+    }
+
+    .premium-content p {
+        font-size: 9px;
+    }
+
+    .account-card {
+        margin-top: 30px;
+        padding: 19px;
+        border-radius: 20px;
+    }
+
+    .account-main h2 {
+        font-size: 21px;
+    }
+
+    .bottom-nav {
+        min-height: 70px;
+        padding-left: 5px;
+        padding-right: 5px;
+        border-radius: 18px 18px 0 0;
+    }
+
+    .bottom-nav a {
+        min-height: 52px;
+    }
+
+    .bottom-nav a i {
+        font-size: 16px;
+    }
+
+    .bottom-nav a span {
+        font-size: 7px;
+    }
 }
 
+/* =========================================================
+   VERY SMALL PHONES
+========================================================= */
+
+@media (max-width: 360px) {
+    .home-main {
+        padding: 0 11px;
+    }
+
+    .hero-content h1 {
+        font-size: 27px;
+    }
+
+    .salah-countdown-card {
+        grid-template-columns: minmax(0,1fr) 112px;
+        padding-left: 12px;
+        padding-right: 10px;
+    }
+
+    .salah-ring {
+        width: 108px;
+        height: 108px;
+    }
+
+    .salah-ring-inner strong {
+        font-size: 16px;
+    }
+
+    .worship-item {
+        gap: 6px;
+        padding: 10px 6px;
+    }
+
+    .worship-icon {
+        width: 29px;
+        height: 29px;
+    }
+
+    .streak-week .day {
+        width: 16px;
+    }
+
+    .quick-card {
+        min-height: 175px;
+        padding: 11px;
+    }
+}
 
 /* =========================================================
-   REDUCED MOTION
+   ACCESSIBILITY & MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
-
         scroll-behavior: auto !important;
-
-        transition: none !important;
-
-        animation: none !important;
-
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
     }
-
 }
