@@ -1,689 +1,598 @@
-"use strict";
 
-/* =========================================
-   IQRANIX ZAKAT CALCULATOR
-   Live prices: Cloudflare Worker
-========================================= */
+/* =====================================================
+   IQRANIX — ZAKAT CALCULATOR
+   Live prices: Cloudflare Worker + KV
+   Currency support: KES, USD, GBP, EUR, SAR
+===================================================== */
 
 const PRICE_API =
     "https://iqranix-zakat-prices.athmanbilal16.workers.dev/prices";
 
-const CURRENCY_LOCALES = {
-    KES: "en-KE",
-    USD: "en-US",
-    GBP: "en-GB",
-    EUR: "de-DE",
-    SAR: "en-SA"
+const CURRENCIES = {
+    KES: { symbol: "KES", locale: "en-KE" },
+    USD: { symbol: "$", locale: "en-US" },
+    GBP: { symbol: "£", locale: "en-GB" },
+    EUR: { symbol: "€", locale: "de-DE" },
+    SAR: { symbol: "SAR", locale: "en-SA" }
 };
 
-const NISAB_WEIGHTS = {
-    iqranix: {
-        gold: 87.48,
-        silver: 612.36
-    },
-    alternative: {
-        gold: 85,
-        silver: 595
-    }
-};
-
-const CURRENCY_NAMES = {
-    KES: "Kenyan Shillings",
-    USD: "US Dollars",
-    GBP: "British Pounds",
-    EUR: "Euros",
-    SAR: "Saudi Riyals"
-};
+const ZAKAT_RATE = 0.025;
+const GOLD_NISAB_GRAMS = 85;
+const SILVER_NISAB_GRAMS = 595;
 
 let currentCurrency = "KES";
 
-let marketPrices = {
+let metalPrices = {
     gold: null,
     silver: null,
-    goldUpdatedAt: null,
-    silverUpdatedAt: null,
-    retrievedAt: null
+    goldSource: "",
+    silverSource: "",
+    mode: "unavailable"
 };
 
-let manualPricesActive = false;
 
-const $ = (id) => document.getElementById(id);
+/* =====================================================
+   DOM ELEMENTS
+===================================================== */
 
+const currencySelect = document.getElementById("currencySelect");
 
-/* =========================================
-   ELEMENTS
-========================================= */
+const priceStatus = document.getElementById("priceStatus");
+const priceStatusText = document.getElementById("priceStatusText");
 
-const currencySelect = $("currencySelect");
+const goldPriceDisplay = document.getElementById("goldPriceDisplay");
+const silverPriceDisplay = document.getElementById("silverPriceDisplay");
+const nisabValue = document.getElementById("nisabValue");
 
-const priceStatus = $("priceStatus");
-const priceUpdated = $("priceUpdated");
-
-const goldMarketPrice = $("goldMarketPrice");
-const silverMarketPrice = $("silverMarketPrice");
-
-const manualPriceToggle = $("manualPriceToggle");
-const manualPriceBox = $("manualPriceBox");
-const manualGoldPrice = $("manualGoldPrice");
-const manualSilverPrice = $("manualSilverPrice");
-
-const applyManualPrices = $("applyManualPrices");
-const useLivePrices = $("useLivePrices");
-
-const calculateButton = $("calculateButton");
-const resultsSection = $("resultsSection");
-const resetButton = $("resetButton");
-
-const nisabMethod = $("nisabMethod");
-const metalValuePreview = $("metalValuePreview");
+const calculateButton = document.getElementById("calculateZakat");
+const resultsSection = document.getElementById("zakatResults");
+const resetButton = document.getElementById("resetCalculator");
 
 
-/* =========================================
-   CURRENCY FORMATTING
-========================================= */
+/* =====================================================
+   HELPER FUNCTIONS
+===================================================== */
 
-function formatMoney(amount, currency = currentCurrency) {
-    const safeAmount = Number.isFinite(amount) ? amount : 0;
-
-    try {
-        return new Intl.NumberFormat(
-            CURRENCY_LOCALES[currency] || "en",
-            {
-                style: "currency",
-                currency,
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }
-        ).format(safeAmount);
-    } catch (error) {
-        return `${currency} ${safeAmount.toFixed(2)}`;
-    }
-}
-
-function formatPrice(amount) {
-    if (!Number.isFinite(amount)) {
-        return "—";
-    }
-
-    return formatMoney(amount);
-}
-
-function formatDate(dateString) {
-    if (!dateString) {
-        return null;
-    }
-
-    const date = new Date(dateString);
-
-    if (Number.isNaN(date.getTime())) {
-        return null;
-    }
-
-    return new Intl.DateTimeFormat(
-        undefined,
-        {
-            dateStyle: "medium",
-            timeStyle: "short"
-        }
-    ).format(date);
+function getElement(id) {
+    return document.getElementById(id);
 }
 
 
-/* =========================================
-   PRICE STATUS
-========================================= */
+function getNumber(id) {
+    const element = getElement(id);
 
-function setPriceStatus(message, state = "") {
-    priceStatus.textContent = message;
+    if (!element) return 0;
 
-    const indicator = priceStatus.closest(".live-indicator");
+    const value = Number(element.value);
 
-    if (indicator) {
-        indicator.classList.remove("is-live", "is-error");
-
-        if (state === "live") {
-            indicator.classList.add("is-live");
-        }
-
-        if (state === "error") {
-            indicator.classList.add("is-error");
-        }
-    }
-}
-
-
-/* =========================================
-   DISPLAY MARKET PRICES
-========================================= */
-
-function displayMarketPrices() {
-    goldMarketPrice.textContent = formatPrice(marketPrices.gold);
-    silverMarketPrice.textContent = formatPrice(marketPrices.silver);
-
-    if (manualPricesActive) {
-        priceUpdated.textContent =
-            "Using manually entered prices. Check that your market quotes are current.";
-        return;
-    }
-
-    const goldDate = formatDate(marketPrices.goldUpdatedAt);
-    const silverDate = formatDate(marketPrices.silverUpdatedAt);
-
-    if (goldDate && silverDate && goldDate === silverDate) {
-        priceUpdated.textContent =
-            `Metal market data timestamp: ${goldDate}.`;
-    } else if (goldDate || silverDate) {
-        const details = [];
-
-        if (goldDate) {
-            details.push(`Gold: ${goldDate}`);
-        }
-
-        if (silverDate) {
-            details.push(`Silver: ${silverDate}`);
-        }
-
-        priceUpdated.textContent =
-            `Metal market data timestamps — ${details.join(" | ")}.`;
-    } else if (marketPrices.retrievedAt) {
-        const retrieved = formatDate(marketPrices.retrievedAt);
-
-        priceUpdated.textContent = retrieved
-            ? `Prices retrieved from the service: ${retrieved}. The market update time was not supplied.`
-            : "Market update time was not supplied by the service.";
-    } else {
-        priceUpdated.textContent =
-            "Market update time was not supplied by the service.";
-    }
-}
-
-
-/* =========================================
-   FETCH LIVE METAL PRICES
-========================================= */
-
-async function fetchMetalPrices() {
-    if (manualPricesActive) {
-        return;
-    }
-
-    setPriceStatus("Updating");
-
-    priceUpdated.textContent =
-        "Connecting to the IQRANIX price service…";
-
-    const requestUrl = new URL(PRICE_API);
-
-    requestUrl.searchParams.set("currency", currentCurrency);
-
-    const controller = new AbortController();
-
-    const timeout = setTimeout(() => {
-        controller.abort();
-    }, 15000);
-
-    try {
-        const response = await fetch(requestUrl.toString(), {
-            method: "GET",
-            cache: "no-store",
-            signal: controller.signal,
-            headers: {
-                "Accept": "application/json"
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error(
-                `Price service returned HTTP ${response.status}`
-            );
-        }
-
-        const data = await response.json();
-
-        const gold = Number(data.goldPricePerGram);
-        const silver = Number(data.silverPricePerGram);
-
-        if (
-            data.currency !== currentCurrency ||
-            !Number.isFinite(gold) ||
-            !Number.isFinite(silver) ||
-            gold <= 0 ||
-            silver <= 0
-        ) {
-            throw new Error("The price service returned invalid price data.");
-        }
-
-        marketPrices = {
-            gold,
-            silver,
-            goldUpdatedAt: data.goldUpdatedAt || null,
-            silverUpdatedAt: data.silverUpdatedAt || null,
-            retrievedAt: data.retrievedAt || null
-        };
-
-        setPriceStatus("Prices loaded", "live");
-
-        displayMarketPrices();
-        updateMetalPreview();
-        updateNisabLabels();
-
-    } catch (error) {
-        console.error("IQRANIX price service error:", error);
-
-        marketPrices = {
-            gold: null,
-            silver: null,
-            goldUpdatedAt: null,
-            silverUpdatedAt: null,
-            retrievedAt: null
-        };
-
-        goldMarketPrice.textContent = "Unavailable";
-        silverMarketPrice.textContent = "Unavailable";
-
-        setPriceStatus("Unavailable", "error");
-
-        priceUpdated.textContent =
-            "Live prices could not be loaded. You can enter current prices manually.";
-
-        updateMetalPreview();
-        updateNisabLabels();
-
-    } finally {
-        clearTimeout(timeout);
-    }
-}
-
-
-/* =========================================
-   MANUAL PRICE ENTRY
-========================================= */
-
-manualPriceToggle.addEventListener("click", () => {
-    manualPriceBox.hidden = !manualPriceBox.hidden;
-
-    manualPriceToggle.innerHTML = manualPriceBox.hidden
-        ? 'Enter prices manually <span aria-hidden="true">＋</span>'
-        : 'Hide manual prices <span aria-hidden="true">−</span>';
-});
-
-
-applyManualPrices.addEventListener("click", () => {
-    const gold = Number(manualGoldPrice.value);
-    const silver = Number(manualSilverPrice.value);
-
-    if (
-        manualGoldPrice.value.trim() === "" ||
-        manualSilverPrice.value.trim() === "" ||
-        !Number.isFinite(gold) ||
-        !Number.isFinite(silver) ||
-        gold <= 0 ||
-        silver <= 0
-    ) {
-        alert("Please enter valid positive gold and silver prices.");
-        return;
-    }
-
-    manualPricesActive = true;
-
-    marketPrices = {
-        gold,
-        silver,
-        goldUpdatedAt: null,
-        silverUpdatedAt: null,
-        retrievedAt: null
-    };
-
-    setPriceStatus("Manual prices");
-
-    displayMarketPrices();
-    updateMetalPreview();
-    updateNisabLabels();
-
-    manualPriceBox.hidden = true;
-
-    manualPriceToggle.innerHTML =
-        'Edit manual prices <span aria-hidden="true">＋</span>';
-});
-
-
-useLivePrices.addEventListener("click", () => {
-    manualPricesActive = false;
-
-    manualGoldPrice.value = "";
-    manualSilverPrice.value = "";
-
-    manualPriceBox.hidden = true;
-
-    manualPriceToggle.innerHTML =
-        'Enter prices manually <span aria-hidden="true">＋</span>';
-
-    fetchMetalPrices();
-});
-
-
-/* =========================================
-   CURRENCY CHANGES
-========================================= */
-
-currencySelect.addEventListener("change", () => {
-    currentCurrency = currencySelect.value;
-
-    manualPricesActive = false;
-
-    manualGoldPrice.value = "";
-    manualSilverPrice.value = "";
-
-    manualPriceBox.hidden = true;
-
-    manualPriceToggle.innerHTML =
-        'Enter prices manually <span aria-hidden="true">＋</span>';
-
-    fetchMetalPrices();
-});
-
-
-/* =========================================
-   SAFE INPUT READING
-========================================= */
-
-function readAmount(id) {
-    const input = $(id);
-    const raw = input.value.trim();
-
-    input.setCustomValidity("");
-
-    if (raw === "") {
-        return 0;
-    }
-
-    const value = Number(raw);
-
-    if (!Number.isFinite(value) || value < 0) {
-        input.setCustomValidity(
-            "Please enter a valid amount that is zero or greater."
-        );
-
-        input.reportValidity();
-
-        throw new Error("Invalid amount entered.");
-    }
+    if (!Number.isFinite(value)) return 0;
 
     return value;
 }
 
 
-/* =========================================
-   GET NISAB WEIGHTS
-========================================= */
+function formatMoney(amount) {
+    const currency = CURRENCIES[currentCurrency];
 
-function getNisabWeights() {
-    const method = nisabMethod.value;
-
-    return NISAB_WEIGHTS[method] || NISAB_WEIGHTS.iqranix;
+    return new Intl.NumberFormat(currency.locale, {
+        style: "currency",
+        currency: currentCurrency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(amount);
 }
 
 
-function getSelectedNisabStandard() {
+function formatPrice(amount) {
+    return formatMoney(amount) + " / gram";
+}
+
+
+function setPriceStatus(message, status = "normal") {
+    if (!priceStatus || !priceStatusText) return;
+
+    priceStatusText.textContent = message;
+
+    priceStatus.classList.remove("success", "error");
+
+    if (status === "success") {
+        priceStatus.classList.add("success");
+    }
+
+    if (status === "error") {
+        priceStatus.classList.add("error");
+    }
+}
+
+
+function getSelectedNisabMethod() {
     const selected = document.querySelector(
-        'input[name="nisabStandard"]:checked'
+        'input[name="nisabMethod"]:checked'
     );
 
     return selected ? selected.value : "silver";
 }
 
 
-/* =========================================
-   UPDATE NISAB LABELS
-========================================= */
+function getNisabAmount() {
+    if (metalPrices.gold === null || metalPrices.silver === null) {
+        return null;
+    }
 
-function updateNisabLabels() {
-    const weights = getNisabWeights();
+    if (getSelectedNisabMethod() === "gold") {
+        return metalPrices.gold * GOLD_NISAB_GRAMS;
+    }
 
-    $("goldNisabWeight").textContent =
-        `${weights.gold.toFixed(2)} g`;
-
-    $("silverNisabWeight").textContent =
-        `${weights.silver.toFixed(2)} g`;
+    return metalPrices.silver * SILVER_NISAB_GRAMS;
 }
 
 
-nisabMethod.addEventListener("change", updateNisabLabels);
+function updateCurrencyLabels() {
+    const currency = CURRENCIES[currentCurrency];
+
+    document.querySelectorAll("[data-currency-symbol]").forEach(element => {
+        element.textContent = currency.symbol;
+    });
+}
 
 
-/* =========================================
-   GOLD AND SILVER VALUATION
-========================================= */
-
-function calculateMetalValues() {
-    const goldGrams = readAmount("goldGrams");
-    const silverGrams = readAmount("silverGrams");
-
-    const purity = Number($("goldPurity").value);
-
-    if (
-        !Number.isFinite(purity) ||
-        purity <= 0 ||
-        purity > 24
-    ) {
-        throw new Error("Please select a valid gold purity.");
+function updateMetalDisplays() {
+    if (metalPrices.gold !== null) {
+        goldPriceDisplay.textContent = formatPrice(metalPrices.gold);
+    } else {
+        goldPriceDisplay.textContent = "Unavailable";
     }
 
-    if (goldGrams > 0 && (!marketPrices.gold || marketPrices.gold <= 0)) {
-        throw new Error(
-            "A valid gold price is needed to value your gold. Load live prices or enter a manual price."
+    if (metalPrices.silver !== null) {
+        silverPriceDisplay.textContent = formatPrice(metalPrices.silver);
+    } else {
+        silverPriceDisplay.textContent = "Unavailable";
+    }
+
+    const nisab = getNisabAmount();
+
+    nisabValue.textContent =
+        nisab === null ? "Unavailable" : formatMoney(nisab);
+}
+
+
+function isValidPrice(value) {
+    return (
+        typeof value === "number" &&
+        Number.isFinite(value) &&
+        value > 0
+    );
+}
+
+
+/* =====================================================
+   MANUAL PRICE FALLBACK
+===================================================== */
+
+function createManualPricePanel() {
+    if (getElement("manualPricePanel")) return;
+
+    const panel = document.createElement("div");
+
+    panel.id = "manualPricePanel";
+    panel.hidden = true;
+
+    panel.style.cssText = `
+        margin-top: 14px;
+        padding: 15px;
+        border: 1px solid rgba(232,201,135,.22);
+        border-radius: 13px;
+        background: rgba(232,201,135,.045);
+    `;
+
+    const heading = document.createElement("strong");
+
+    heading.textContent = "Manual metal prices";
+    heading.style.cssText = `
+        display:block;
+        color:#e8c987;
+        font-size:12px;
+        margin-bottom:7px;
+    `;
+
+    const description = document.createElement("p");
+
+    description.textContent =
+        "Live prices are unavailable. Enter verified current market prices per gram in your selected currency. Do not guess these values.";
+
+    description.style.cssText = `
+        color:#a5afba;
+        font-size:10px;
+        line-height:1.7;
+        margin-bottom:13px;
+    `;
+
+    const goldLabel = document.createElement("label");
+
+    goldLabel.htmlFor = "manualGoldPrice";
+    goldLabel.textContent = "Gold price per gram";
+    goldLabel.style.cssText = `
+        display:block;
+        color:#dce1e5;
+        font-size:11px;
+        margin-bottom:6px;
+    `;
+
+    const goldInput = document.createElement("input");
+
+    goldInput.id = "manualGoldPrice";
+    goldInput.type = "number";
+    goldInput.min = "0";
+    goldInput.step = "0.01";
+    goldInput.inputMode = "decimal";
+    goldInput.placeholder = "Enter verified gold price";
+
+    const silverLabel = document.createElement("label");
+
+    silverLabel.htmlFor = "manualSilverPrice";
+    silverLabel.textContent = "Silver price per gram";
+    silverLabel.style.cssText = `
+        display:block;
+        color:#dce1e5;
+        font-size:11px;
+        margin:14px 0 6px;
+    `;
+
+    const silverInput = document.createElement("input");
+
+    silverInput.id = "manualSilverPrice";
+    silverInput.type = "number";
+    silverInput.min = "0";
+    silverInput.step = "0.01";
+    silverInput.inputMode = "decimal";
+    silverInput.placeholder = "Enter verified silver price";
+
+    [goldInput, silverInput].forEach(input => {
+        input.style.cssText = `
+            width:100%;
+            min-height:48px;
+            padding:0 12px;
+            border:1px solid rgba(255,255,255,.1);
+            border-radius:10px;
+            background:#0b1928;
+            color:#f8f7f2;
+            font:600 13px 'DM Sans',sans-serif;
+            outline:none;
+        `;
+
+        input.addEventListener("input", applyManualPrices);
+    });
+
+    const note = document.createElement("p");
+
+    note.textContent =
+        "Manual prices are used only for this calculation and are not verified by IQRANIX.";
+
+    note.style.cssText = `
+        margin-top:12px;
+        color:#a5afba;
+        font-size:9px;
+        line-height:1.7;
+    `;
+
+    panel.append(
+        heading,
+        description,
+        goldLabel,
+        goldInput,
+        silverLabel,
+        silverInput,
+        note
+    );
+
+    priceStatus.insertAdjacentElement("afterend", panel);
+}
+
+
+function showManualPricePanel() {
+    createManualPricePanel();
+
+    const panel = getElement("manualPricePanel");
+
+    if (panel) panel.hidden = false;
+}
+
+
+function hideManualPricePanel() {
+    const panel = getElement("manualPricePanel");
+
+    if (panel) panel.hidden = true;
+}
+
+
+function applyManualPrices() {
+    const gold = Number(getElement("manualGoldPrice")?.value);
+    const silver = Number(getElement("manualSilverPrice")?.value);
+
+    metalPrices.gold = isValidPrice(gold) ? gold : null;
+    metalPrices.silver = isValidPrice(silver) ? silver : null;
+
+    metalPrices.goldSource = "Manually entered";
+    metalPrices.silverSource = "Manually entered";
+    metalPrices.mode = "manual";
+
+    updateMetalDisplays();
+
+    if (metalPrices.gold !== null && metalPrices.silver !== null) {
+        setPriceStatus(
+            "Using manually entered prices. Please verify their accuracy.",
+            "error"
+        );
+    } else {
+        setPriceStatus(
+            "Enter both verified gold and silver prices to continue.",
+            "error"
         );
     }
+}
 
-    if (silverGrams > 0 && (!marketPrices.silver || marketPrices.silver <= 0)) {
-        throw new Error(
-            "A valid silver price is needed to value your silver. Load live prices or enter a manual price."
+
+/* =====================================================
+   FETCH LIVE PRICES
+===================================================== */
+
+async function fetchMetalPrices() {
+    currentCurrency = currencySelect.value;
+
+    updateCurrencyLabels();
+
+    metalPrices = {
+        gold: null,
+        silver: null,
+        goldSource: "",
+        silverSource: "",
+        mode: "unavailable"
+    };
+
+    updateMetalDisplays();
+
+    setPriceStatus("Checking live metal prices...");
+
+    hideManualPricePanel();
+
+    const url =
+        `${PRICE_API}?currency=${encodeURIComponent(currentCurrency)}`;
+
+    try {
+        const response = await fetch(url, {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(
+                data.message || data.error || "Price service unavailable."
+            );
+        }
+
+        /*
+          Supports either a flat response or a nested prices object.
+        */
+
+        const prices = data.prices || data.data || data;
+
+        const returnedCurrency =
+            data.currency || prices.currency || currentCurrency;
+
+        if (returnedCurrency !== currentCurrency) {
+            throw new Error("The price service returned a different currency.");
+        }
+
+        const gold = Number(prices.goldPricePerGram);
+        const silver = Number(prices.silverPricePerGram);
+
+        if (!isValidPrice(gold) || !isValidPrice(silver)) {
+            throw new Error("The returned metal prices are invalid.");
+        }
+
+        metalPrices = {
+            gold,
+            silver,
+            goldSource:
+                prices.goldSource || data.goldSource || "Price provider",
+            silverSource:
+                prices.silverSource || data.silverSource || "Price provider",
+            mode: "live"
+        };
+
+        updateMetalDisplays();
+
+        setPriceStatus(
+            `Live prices loaded successfully. Gold: ${metalPrices.goldSource}. Silver: ${metalPrices.silverSource}.`,
+            "success"
         );
+
+    } catch (error) {
+        console.error("IQRANIX price service:", error);
+
+        metalPrices = {
+            gold: null,
+            silver: null,
+            goldSource: "",
+            silverSource: "",
+            mode: "unavailable"
+        };
+
+        updateMetalDisplays();
+
+        setPriceStatus(
+            "Live prices are unavailable. You can enter verified prices manually.",
+            "error"
+        );
+
+        showManualPricePanel();
     }
+}
 
-    const pureGoldEquivalent = goldGrams * (purity / 24);
 
-    const goldValue =
-        pureGoldEquivalent * (marketPrices.gold || 0);
+/* =====================================================
+   CALCULATE ASSETS
+===================================================== */
 
-    const silverValue =
-        silverGrams * (marketPrices.silver || 0);
+function calculateGoldValue() {
+    const grams = getNumber("goldGrams");
+    const purity = getNumber("goldPurity");
+
+    if (grams <= 0 || metalPrices.gold === null) return 0;
+
+    /*
+      The API gold price is treated as a 24K price per gram.
+      Purity adjusts the value of lower-karat gold.
+    */
+
+    return grams * metalPrices.gold * (purity / 24);
+}
+
+
+function calculateSilverValue() {
+    const grams = getNumber("silverGrams");
+
+    if (grams <= 0 || metalPrices.silver === null) return 0;
+
+    return grams * metalPrices.silver;
+}
+
+
+function calculateTotalAssets() {
+    const cash =
+        getNumber("cashSavings") +
+        getNumber("bankSavings") +
+        getNumber("otherCash");
+
+    const gold = calculateGoldValue();
+    const silver = calculateSilverValue();
+
+    const investments = getNumber("investmentValue");
+
+    const business =
+        getNumber("businessAssets") +
+        getNumber("businessReceivables");
 
     return {
-        goldGrams,
-        silverGrams,
-        purity,
-        pureGoldEquivalent,
-        goldValue,
-        silverValue
+        cash,
+        gold,
+        silver,
+        investments,
+        business,
+        total: cash + gold + silver + investments + business
     };
 }
 
 
-/* =========================================
-   LIVE METAL PREVIEW
-========================================= */
+/* =====================================================
+   INPUT VALIDATION
+===================================================== */
 
-function updateMetalPreview() {
-    if (
-        !marketPrices.gold ||
-        !marketPrices.silver
-    ) {
-        metalValuePreview.textContent =
-            "Metal prices are not currently available. Load live prices or enter manual prices to calculate your metal values and Nisab.";
-        return;
-    }
+function validateInputs() {
+    const inputs = document.querySelectorAll(
+        '.calculator-card input[type="number"]'
+    );
 
-    const goldInput = Number($("goldGrams").value) || 0;
-    const silverInput = Number($("silverGrams").value) || 0;
-    const purity = Number($("goldPurity").value) || 24;
+    for (const input of inputs) {
+        if (input.value.trim() === "") continue;
 
-    if (
-        goldInput < 0 ||
-        silverInput < 0 ||
-        !Number.isFinite(goldInput) ||
-        !Number.isFinite(silverInput)
-    ) {
-        metalValuePreview.textContent =
-            "Enter valid non-negative metal weights.";
-        return;
-    }
+        const value = Number(input.value);
 
-    const goldValue =
-        goldInput * (purity / 24) * marketPrices.gold;
+        if (!Number.isFinite(value) || value < 0) {
+            input.focus();
 
-    const silverValue =
-        silverInput * marketPrices.silver;
-
-    metalValuePreview.textContent =
-        `Estimated gold value: ${formatMoney(goldValue)}. ` +
-        `Estimated silver value: ${formatMoney(silverValue)}.`;
-}
-
-
-[
-    "goldGrams",
-    "goldPurity",
-    "silverGrams"
-].forEach((id) => {
-    $(id).addEventListener("input", updateMetalPreview);
-    $(id).addEventListener("change", updateMetalPreview);
-});
-
-
-/* =========================================
-   MAIN ZAKAT CALCULATION
-========================================= */
-
-function calculateZakat() {
-    try {
-        if (
-            !marketPrices.gold ||
-            !marketPrices.silver ||
-            marketPrices.gold <= 0 ||
-            marketPrices.silver <= 0
-        ) {
-            throw new Error(
-                "Current gold and silver prices are required to calculate the Nisab threshold. Please wait for live prices or enter manual prices."
+            alert(
+                "Please enter valid amounts. Negative values are not allowed."
             );
+
+            return false;
         }
-
-        const cash = readAmount("cash");
-        const bank = readAmount("bank");
-        const mobileMoney = readAmount("mobileMoney");
-        const otherSavings = readAmount("otherSavings");
-
-        const investments = readAmount("investments");
-        const businessStock = readAmount("businessStock");
-        const receivables = readAmount("receivables");
-
-        const debts = readAmount("debts");
-
-        const metals = calculateMetalValues();
-
-        const totalAssets =
-            cash +
-            bank +
-            mobileMoney +
-            otherSavings +
-            metals.goldValue +
-            metals.silverValue +
-            investments +
-            businessStock +
-            receivables;
-
-        const netWealth = Math.max(0, totalAssets - debts);
-
-        const nisabStandard = getSelectedNisabStandard();
-        const weights = getNisabWeights();
-
-        let nisabAmount;
-
-        if (nisabStandard === "gold") {
-            nisabAmount = weights.gold * marketPrices.gold;
-        } else {
-            nisabAmount = weights.silver * marketPrices.silver;
-        }
-
-        const meetsNisab = netWealth >= nisabAmount;
-
-        const lunarYearCompleted = $("lunarYear").checked;
-
-        const zakatDue = meetsNisab && lunarYearCompleted;
-
-        const zakatAmount = zakatDue
-            ? netWealth * 0.025
-            : 0;
-
-        displayResults({
-            totalAssets,
-            debts,
-            netWealth,
-            nisabAmount,
-            meetsNisab,
-            lunarYearCompleted,
-            zakatDue,
-            zakatAmount,
-            nisabStandard
-        });
-
-    } catch (error) {
-        alert(error.message || "Please check your entries and try again.");
     }
+
+    if (
+        metalPrices.gold === null ||
+        metalPrices.silver === null
+    ) {
+        alert(
+            "Gold and silver prices are required to calculate the Nisab threshold. Please load live prices or enter verified manual prices."
+        );
+
+        return false;
+    }
+
+    return true;
 }
 
 
-/* =========================================
+/* =====================================================
    DISPLAY RESULTS
-========================================= */
+===================================================== */
 
-function displayResults(data) {
-    $("totalAssets").textContent =
-        formatMoney(data.totalAssets);
+function displayResults() {
+    if (!validateInputs()) return;
 
-    $("totalDebts").textContent =
-        formatMoney(data.debts);
+    const assets = calculateTotalAssets();
 
-    $("netWealth").textContent =
-        formatMoney(data.netWealth);
+    const liabilities = getNumber("liabilities");
 
-    $("nisabAmount").textContent =
-        formatMoney(data.nisabAmount);
+    const netWealth = Math.max(
+        0,
+        assets.total - liabilities
+    );
 
-    $("zakatAmount").textContent =
-        formatMoney(data.zakatAmount);
+    const nisab = getNisabAmount();
 
-    $("breakdownZakat").textContent =
-        formatMoney(data.zakatAmount);
+    if (nisab === null || nisab <= 0) {
+        alert("The Nisab threshold could not be calculated.");
+        return;
+    }
 
-    const status = $("resultStatus");
-    const message = $("resultMessage");
-    const caveat = $("resultCaveat");
+    const eligible = netWealth >= nisab;
 
-    if (!data.meetsNisab) {
-        status.textContent = "Nisab not reached";
+    const zakatDue = eligible
+        ? netWealth * ZAKAT_RATE
+        : 0;
 
-        message.textContent =
-            "Based on the information entered, your net eligible wealth is below the selected Nisab threshold. This calculation does not indicate Zakat due under this method.";
+    getElement("zakatDue").textContent =
+        formatMoney(zakatDue);
 
-        caveat.textContent =
-            "Your net eligible wealth is below the selected threshold. Check that your asset values, debts, and chosen Nisab standard are correct.";
-    } else if (!data.lunarYearCompleted) {
-        status.textContent = "Nisab reached";
+    getElement("resultAssets").textContent =
+        formatMoney(assets.total);
 
-        message.textContent =
-            "Your net eligible wealth meets the selected Nisab threshold. You have not confirmed completion of the lunar-year condition.";
+    getElement("resultLiabilities").textContent =
+        formatMoney(liabilities);
 
-        caveat.textContent =
-            "The calculator has not included a Zakat payment because the lunar-year box was not ticked. Confirm whether the Hawl condition applies to your circumstances and when it was completed.";
+    getElement("resultNetWealth").textContent =
+        formatMoney(netWealth);
+
+    getElement("resultNisab").textContent =
+        formatMoney(nisab);
+
+    const eligibilityElement = getElement("zakatEligibility");
+
+    if (eligible) {
+        eligibilityElement.textContent =
+            "Your entered net wealth meets the selected Nisab threshold.";
+
+        eligibilityElement.style.color = "#79cba1";
+        eligibilityElement.style.background =
+            "rgba(121,203,161,.08)";
+        eligibilityElement.style.borderColor =
+            "rgba(121,203,161,.2)";
     } else {
-        status.textContent = "Zakat estimate ready";
+        eligibilityElement.textContent =
+            "Your entered net wealth is below the selected Nisab threshold.";
 
-        message.textContent =
-            "Your entered net eligible wealth meets the selected Nisab threshold, and you confirmed that the applicable lunar year has been completed.";
-
-        caveat.textContent =
-            "This estimate applies 2.5% to the net eligible wealth entered. It assumes the assets and deductions were correctly classified. Other Zakat categories and scholarly differences may require a separate calculation.";
+        eligibilityElement.style.color = "#e8c987";
+        eligibilityElement.style.background =
+            "rgba(232,201,135,.08)";
+        eligibilityElement.style.borderColor =
+            "rgba(232,201,135,.2)";
     }
 
     resultsSection.hidden = false;
@@ -695,62 +604,55 @@ function displayResults(data) {
 }
 
 
-calculateButton.addEventListener("click", calculateZakat);
-
-
-/* =========================================
+/* =====================================================
    RESET CALCULATOR
-========================================= */
+===================================================== */
 
-resetButton.addEventListener("click", () => {
-    const fields = [
-        "cash",
-        "bank",
-        "mobileMoney",
-        "otherSavings",
-        "goldGrams",
-        "silverGrams",
-        "investments",
-        "businessStock",
-        "receivables",
-        "debts"
-    ];
+function resetCalculator() {
+    const fields = document.querySelectorAll(
+        ".calculator-card input"
+    );
 
-    fields.forEach((id) => {
-        $(id).value = "";
-        $(id).setCustomValidity("");
+    fields.forEach(input => {
+        if (input.type === "radio") {
+            input.checked = input.value === "silver";
+        } else {
+            input.value = "";
+        }
     });
-
-    $("goldPurity").value = "24";
-    $("lunarYear").checked = false;
-
-    document.querySelector(
-        'input[name="nisabStandard"][value="silver"]'
-    ).checked = true;
-
-    nisabMethod.value = "iqranix";
 
     resultsSection.hidden = true;
 
-    updateNisabLabels();
-    updateMetalPreview();
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-});
-
-
-/* =========================================
-   INITIALISE
-========================================= */
-
-function initialiseZakatCalculator() {
-    currentCurrency = currencySelect.value || "KES";
-
-    updateNisabLabels();
     fetchMetalPrices();
 }
 
-initialiseZakatCalculator();
+
+/* =====================================================
+   EVENT LISTENERS
+===================================================== */
+
+if (currencySelect) {
+    currencySelect.addEventListener("change", () => {
+        fetchMetalPrices();
+    });
+}
+
+if (calculateButton) {
+    calculateButton.addEventListener("click", displayResults);
+}
+
+if (resetButton) {
+    resetButton.addEventListener("click", resetCalculator);
+}
+
+document.querySelectorAll('input[name="nisabMethod"]').forEach(input => {
+    input.addEventListener("change", updateMetalDisplays);
+});
+
+
+/* =====================================================
+   START
+===================================================== */
+
+createManualPricePanel();
+fetchMetalPrices();
