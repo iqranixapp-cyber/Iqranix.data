@@ -1,356 +1,155 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Tasbih — IQRANIX</title>
-
-    <meta
-        name="description"
-        content="A beautiful digital Tasbih counter for remembering Allah."
-    >
-
-    <meta
-        name="theme-color"
-        content="#078b68"
-    >
-
-    <link
-        rel="stylesheet"
-        href="tasbih.css"
-    >
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10130f">
+  <meta name="description" content="IQRANIX Tasbih — a beautiful space for daily dhikr.">
+  <title>Tasbih — IQRANIX</title>
+  <link rel="stylesheet" href="tasbih.css">
 </head>
-
 <body>
+  <div class="page-glow glow-one"></div>
+  <div class="page-glow glow-two"></div>
 
-    <!-- =====================================================
-         HEADER
-    ====================================================== -->
+  <header class="topbar">
+    <button id="backButton" class="back-button" type="button" aria-label="Go back">←</button>
+    <div class="brand-mark">I</div>
+    <div class="brand-copy">
+      <span class="eyebrow">IQRANIX</span>
+      <h1>Tasbih</h1>
+    </div>
+    <div class="header-pill"><span class="live-dot"></span> YOUR DHIKR SPACE</div>
+  </header>
 
-    <header class="tasbih-header">
+  <main class="tasbih-shell">
+    <section class="welcome-row">
+      <div>
+        <p class="eyebrow gold-text">A MOMENT OF REMEMBRANCE</p>
+        <h2>Let every count<br><em>bring you closer.</em></h2>
+        <p class="welcome-copy">A calm, beautiful space to keep track of your dhikr.</p>
+      </div>
+      <div class="ornament" aria-hidden="true">✦</div>
+    </section>
 
-        <button
-            id="backButton"
-            class="back-button"
-            type="button"
-            aria-label="Go back"
-        >
-            ←
-        </button>
-
-        <div class="header-content">
-
-            <div class="header-icon">
-                📿
-            </div>
-
-            <div>
-
-                <h1>
-                    Tasbih
-                </h1>
-
-                <p>
-                    Remember Allah with every count
-                </p>
-
-            </div>
-
+    <section class="mode-panel panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">CHOOSE YOUR COUNTER</p>
+          <h3>Your Tasbih style</h3>
         </div>
+        <span class="mode-caption">Two ways to count</span>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Tasbih mode">
+        <button class="mode-button active" id="beadModeButton" type="button" aria-pressed="true">
+          <span class="mode-symbol">◉</span><span><strong>Bead Tasbih</strong><small>Traditional beads</small></span>
+        </button>
+        <button class="mode-button" id="ringModeButton" type="button" aria-pressed="false">
+          <span class="mode-symbol ring-symbol">◎</span><span><strong>Digital Ring</strong><small>Finger counter</small></span>
+        </button>
+      </div>
+    </section>
 
-    </header>
+    <section class="visual-panel panel">
+      <div class="visual-topline">
+        <span class="eyebrow" id="visualModeLabel">AMBER BEAD SIMULATION</span>
+        <span class="mini-status"><span class="live-dot"></span> READY</span>
+      </div>
 
+      <div id="beadView" class="bead-view">
+        <div class="arabic-calligraphy" aria-label="SubhanAllah">سُبْحَانَ اللَّهِ</div>
+        <p class="visual-subtitle">A beautiful rhythm of remembrance</p>
+        <div class="bead-stage">
+          <div class="bead-string" id="beadString" aria-label="Animated Tasbih beads"></div>
+          <div class="bead-tassel"><span class="tassel-cap"></span><span class="tassel-thread"></span></div>
+        </div>
+        <div class="bead-caption">
+          <span class="caption-line"></span>
+          <span><small>BEAD PROGRESS</small><strong id="beadProgressLabel">0 / 33</strong></span>
+        </div>
+      </div>
 
-    <!-- =====================================================
-         MAIN
-    ====================================================== -->
-
-    <main class="tasbih-container">
-
-
-        <!-- =================================================
-             INTRO
-        ================================================== -->
-
-        <section class="intro-card">
-
-            <div class="intro-icon">
-                🤲
+      <div id="ringView" class="ring-view" hidden>
+        <div class="ring-stage">
+          <div class="ring-halo"></div>
+          <div class="digital-ring" aria-label="Digital Tasbih ring simulation">
+            <div class="ring-screen">
+              <span class="ring-screen-label">COUNT</span>
+              <strong id="ringCountDisplay">0</strong>
+              <span class="ring-screen-target">/ <span id="ringTargetDisplay">33</span></span>
             </div>
-
-            <div>
-
-                <h2>
-                    Digital Tasbih
-                </h2>
-
-                <p>
-                    Count your dhikr with ease and keep
-                    your heart connected to Allah.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- =================================================
-             DHIKR SELECTOR
-        ================================================== -->
-
-        <section class="settings-card">
-
-            <label for="dhikrSelect">
-                🌙 Choose Dhikr
-            </label>
-
-            <select id="dhikrSelect">
-
-                <option value="subhanallah">
-                    SubhanAllah
-                </option>
-
-                <option value="alhamdulillah">
-                    Alhamdulillah
-                </option>
-
-                <option value="allahu-akbar">
-                    Allahu Akbar
-                </option>
-
-                <option value="astaghfirullah">
-                    Astaghfirullah
-                </option>
-
-                <option value="la-ilaha-illallah">
-                    La ilaha illallah
-                </option>
-
-                <option value="salawat">
-                    Salawat
-                </option>
-
-            </select>
-
-
-            <label for="targetInput">
-                🎯 Target
-            </label>
-
-            <input
-                id="targetInput"
-                type="number"
-                min="1"
-                value="33"
-                inputmode="numeric"
-            >
-
-        </section>
-
-
-        <!-- =================================================
-             COUNTER
-        ================================================== -->
-
-        <section class="counter-card">
-
-            <div class="counter-decoration">
-                ✦
-            </div>
-
-            <p class="counter-label">
-                CURRENT COUNT
-            </p>
-
-
-            <div
-                id="countDisplay"
-                class="count-display"
-            >
-                0
-            </div>
-
-
-            <div class="target-display">
-
-                <span>
-                    Target:
-                </span>
-
-                <strong id="targetDisplay">
-                    33
-                </strong>
-
-            </div>
-
-
-            <!-- PROGRESS -->
-
-            <div class="progress-container">
-
-                <div class="progress-track">
-
-                    <div
-                        id="progressBar"
-                        class="progress-bar"
-                        style="width: 0%;"
-                    ></div>
-
-                </div>
-
-            </div>
-
-
-            <!-- DHIKR NAME -->
-
-            <div
-                id="currentDhikr"
-                class="current-dhikr"
-            >
-                SubhanAllah
-            </div>
-
-        </section>
-
-
-        <!-- =================================================
-             MAIN TAP BUTTON
-        ================================================== -->
-
-        <section class="tap-section">
-
-            <button
-                id="tapButton"
-                class="tap-button"
-                type="button"
-                aria-label="Count one dhikr"
-            >
-
-                <span class="tap-icon">
-                    📿
-                </span>
-
-                <span class="tap-text">
-                    TAP TO COUNT
-                </span>
-
-                <small>
-                    Tap once for each dhikr
-                </small>
-
-            </button>
-
-        </section>
-
-
-        <!-- =================================================
-             ACTION BUTTONS
-        ================================================== -->
-
-        <section class="action-buttons">
-
-            <button
-                id="microphoneButton"
-                class="microphone-button"
-                type="button"
-            >
-                🎤 Count with Microphone
-            </button>
-
-
-            <button
-                id="resetButton"
-                class="reset-button"
-                type="button"
-            >
-                🔄 Reset Counter
-            </button>
-
-        </section>
-
-
-        <!-- =================================================
-             MICROPHONE STATUS
-        ================================================== -->
-
-        <section class="voice-card">
-
-            <div class="voice-icon">
-                🎤
-            </div>
-
-            <div class="voice-content">
-
-                <h3>
-                    Voice Counting
-                </h3>
-
-                <p id="statusText">
-                    Tap the microphone to start.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- =================================================
-             INFORMATION
-        ================================================== -->
-
-        <section class="info-card">
-
-            <div class="info-icon">
-                💚
-            </div>
-
-            <div>
-
-                <h3>
-                    Keep Remembering Allah
-                </h3>
-
-                <p>
-                    "Verily, in the remembrance of Allah
-                    do hearts find rest."
-                </p>
-
-                <small>
-                    Qur'an 13:28
-                </small>
-
-            </div>
-
-        </section>
-
-
-    </main>
-
-
-    <!-- =====================================================
-         TOAST
-    ====================================================== -->
-
-    <div
-        id="toast"
-        class="toast"
-        role="status"
-        aria-live="polite"
-    ></div>
-
-
-    <!-- =====================================================
-         JAVASCRIPT
-    ====================================================== -->
-
-    <script src="tasbih.js"></script>
-
+            <div class="ring-button-dot"></div>
+          </div>
+        </div>
+        <p class="ring-caption">Digital ring simulation · Tap the ring or count button</p>
+      </div>
+
+      <div class="counter-readout">
+        <div class="readout-label">YOUR CURRENT COUNT</div>
+        <div class="count-line"><strong id="countDisplay">0</strong><span class="count-divider">/</span><span id="targetDisplay">33</span></div>
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        <div class="readout-bottom"><span id="currentDhikr">SubhanAllah</span><span id="progressPercent">0%</span></div>
+      </div>
+    </section>
+
+    <section class="dhikr-panel panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">PERSONALISE YOUR SESSION</p><h3>Dhikr & target</h3></div>
+        <span class="settings-icon">✧</span>
+      </div>
+      <div class="form-grid">
+        <label class="field-label">Select dhikr
+          <select id="dhikrSelect">
+            <option value="subhanallah">SubhanAllah</option>
+            <option value="alhamdulillah">Alhamdulillah</option>
+            <option value="allahu-akbar">Allahu Akbar</option>
+            <option value="astaghfirullah">Astaghfirullah</option>
+            <option value="la-ilaha-illallah">La ilaha illallah</option>
+            <option value="salawat">Salawat</option>
+          </select>
+        </label>
+        <label class="field-label">Target count
+          <input id="targetInput" type="number" min="1" max="99999" value="33" inputmode="numeric">
+        </label>
+      </div>
+      <div class="quick-targets" aria-label="Quick target choices">
+        <button type="button" class="target-chip" data-target="33">33</button>
+        <button type="button" class="target-chip" data-target="99">99</button>
+        <button type="button" class="target-chip" data-target="100">100</button>
+        <button type="button" class="target-chip" data-target="custom">Custom</button>
+      </div>
+    </section>
+
+    <section class="count-actions">
+      <button id="tapButton" class="main-count-button" type="button" aria-label="Count one dhikr">
+        <span class="button-bead">✦</span>
+        <strong>TAP TO COUNT</strong>
+        <small>One tap for each repetition</small>
+      </button>
+      <div class="secondary-actions">
+        <button id="microphoneButton" class="voice-button" type="button"><span>◖</span> Count with voice</button>
+        <button id="resetButton" class="reset-button" type="button">↺ Reset</button>
+      </div>
+    </section>
+
+    <section class="voice-panel panel">
+      <div class="voice-icon">♫</div>
+      <div class="voice-copy">
+        <div class="voice-title-row"><h3>Voice counting</h3><span id="voiceState" class="voice-badge">OFF</span></div>
+        <p id="statusText">Enable your microphone and say the selected dhikr clearly. You can stop listening at any time.</p>
+        <p class="voice-note">Voice recognition depends on browser and language support. Check each count; use the tap button if recognition is unavailable or uncertain.</p>
+      </div>
+    </section>
+
+    <section class="reminder-panel">
+      <span class="reminder-star">✧</span>
+      <div><p class="eyebrow gold-text">A GENTLE REMINDER</p><p class="reminder-quote">“Surely in the remembrance of Allah do hearts find comfort.”</p><span class="reminder-source">Qur’an 13:28</span></div>
+    </section>
+
+    <footer class="page-footer">Made for moments of remembrance <span>✦</span> IQRANIX</footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="tasbih.js"></script>
 </body>
 </html>
