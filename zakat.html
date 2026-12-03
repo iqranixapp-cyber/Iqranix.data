@@ -1,492 +1,561 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#071326">
-    <meta name="description" content="Calculate your Zakat with current gold and silver prices and a clear breakdown of your eligible wealth.">
+    <meta name="theme-color" content="#07111f">
 
-    <title>Zakat Calculator • IQRANIX</title>
+    <meta name="description" content="Calculate your Zakat with IQRANIX — a thoughtful, transparent Islamic wealth calculator.">
 
+    <title>Zakat Calculator | IQRANIX</title>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="zakat.css">
-    <script src="zakat.js" defer></script>
 </head>
 
 <body>
-    <div class="page-shell">
 
+    <div class="zakat-page">
+
+        <!-- TOP BAR -->
         <header class="topbar">
-            <a class="back-button" href="ibaadah.html" aria-label="Go back">
-                <span aria-hidden="true">←</span>
+            <a href="javascript:history.back()" class="back-button" aria-label="Go back">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
             </a>
 
-            <div class="topbar-title">
-                <span class="eyebrow">IQRANIX • IBAADAH</span>
-                <span class="topbar-heading">Zakat Calculator</span>
+            <div class="topbar-brand">
+                <span class="brand-name">IQRANIX</span>
+                <span class="brand-divider"></span>
+                <span class="page-label">ZAKAT</span>
             </div>
 
-            <div class="topbar-mark" aria-hidden="true">✦</div>
+            <div class="topbar-spacer"></div>
         </header>
 
-        <main>
-            <section class="hero">
-                <div class="hero-pattern" aria-hidden="true"></div>
-                <div class="hero-content">
-                    <span class="hero-kicker">PURIFICATION OF WEALTH</span>
-                    <h1>Calculate your<br><em>Zakat</em></h1>
-                    <p>A clear estimate of your Zakat, guided by your wealth and current precious-metal prices.</p>
-                    <div class="hero-decoration">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </div>
+
+        <!-- HERO -->
+        <section class="zakat-hero">
+
+            <img
+                src="zakat-header.jpg"
+                alt="Islamic Zakat and charitable giving"
+                class="hero-image"
+                onerror="this.style.display='none';"
+            >
+
+            <div class="hero-overlay"></div>
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    <span class="eyebrow-line"></span>
+                    PURIFICATION OF WEALTH
+                </span>
+
+                <h1>Calculate your <em>Zakat.</em></h1>
+
+                <p>
+                    A sacred responsibility. A meaningful contribution.
+                    Calculate your Zakat with clarity and confidence.
+                </p>
+
+                <div class="hero-bottom">
+                    <span class="hero-decoration">زكاة</span>
+                    <span class="hero-caption">A JOURNEY OF GIVING</span>
                 </div>
-                <div class="hero-symbol" aria-hidden="true">۞</div>
+
+            </div>
+
+        </section>
+
+
+        <!-- INTRODUCTION -->
+        <main class="calculator-container">
+
+            <section class="intro-section">
+                <div class="section-heading">
+                    <span class="section-kicker">YOUR WEALTH</span>
+                    <h2>Let's calculate</h2>
+                    <p>
+                        Enter your eligible assets and outstanding
+                        liabilities to estimate your Zakat.
+                    </p>
+                </div>
+
+                <div class="zakat-rate-card">
+                    <div class="rate-icon">%</div>
+                    <div class="rate-information">
+                        <span>STANDARD ZAKAT RATE</span>
+                        <strong>2.5%</strong>
+                    </div>
+                    <span class="rate-note">When applicable</span>
+                </div>
             </section>
 
-            <section class="price-panel panel">
-                <div class="section-heading price-heading">
+
+            <!-- CURRENCY -->
+            <section class="calculator-card currency-card">
+
+                <div class="card-heading">
                     <div>
-                        <span class="section-kicker">LIVE MARKET DATA</span>
-                        <h2>Today's metal prices</h2>
+                        <span class="section-kicker">PREFERENCES</span>
+                        <h3>Currency</h3>
                     </div>
-                    <span class="live-indicator">
-                        <span class="live-dot"></span>
-                        <span id="priceStatus">Connecting</span>
-                    </span>
+
+                    <span class="card-icon">◈</span>
                 </div>
 
-                <div class="currency-row">
-                    <label for="currencySelect">Display currency</label>
-                    <select id="currencySelect">
-                        <option value="KES" selected>KES — Kenyan Shilling</option>
-                        <option value="USD">USD — US Dollar</option>
-                        <option value="GBP">GBP — British Pound</option>
-                        <option value="EUR">EUR — Euro</option>
-                        <option value="SAR">SAR — Saudi Riyal</option>
+                <label for="currencySelect" class="field-label">
+                    Select your calculation currency
+                </label>
+
+                <select id="currencySelect" class="premium-select">
+                    <option value="KES">KES — Kenyan Shilling</option>
+                    <option value="USD">USD — US Dollar</option>
+                    <option value="GBP">GBP — British Pound</option>
+                    <option value="EUR">EUR — Euro</option>
+                    <option value="SAR">SAR — Saudi Riyal</option>
+                </select>
+
+                <div class="price-status" id="priceStatus">
+                    <span class="status-dot"></span>
+                    <span id="priceStatusText">Checking live gold and silver prices...</span>
+                </div>
+
+            </section>
+
+
+            <!-- CASH AND SAVINGS -->
+            <section class="calculator-card">
+
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">01 · LIQUID WEALTH</span>
+                        <h3>Cash & Savings</h3>
+                    </div>
+                    <span class="category-symbol">◉</span>
+                </div>
+
+                <p class="card-description">
+                    Include money you own in accounts and accessible savings.
+                </p>
+
+                <div class="input-group">
+                    <label for="cashSavings">Cash at home</label>
+                    <div class="amount-input">
+                        <span class="currency-symbol" data-currency-symbol>KES</span>
+                        <input
+                            type="number"
+                            id="cashSavings"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="0.00"
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="bankSavings">Bank savings & deposits</label>
+                    <div class="amount-input">
+                        <span class="currency-symbol" data-currency-symbol>KES</span>
+                        <input
+                            type="number"
+                            id="bankSavings"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="0.00"
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="otherCash">Other eligible cash</label>
+                    <div class="amount-input">
+                        <span class="currency-symbol" data-currency-symbol>KES</span>
+                        <input
+                            type="number"
+                            id="otherCash"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="0.00"
+                        >
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- GOLD -->
+            <section class="calculator-card">
+
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">02 · PRECIOUS METALS</span>
+                        <h3>Gold</h3>
+                    </div>
+                    <span class="category-symbol gold-symbol">✧</span>
+                </div>
+
+                <p class="card-description">
+                    Enter the weight of eligible gold you own.
+                </p>
+
+                <div class="input-group">
+                    <label for="goldGrams">Gold weight</label>
+                    <div class="amount-input">
+                        <input
+                            type="number"
+                            id="goldGrams"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="0.00"
+                        >
+                        <span class="input-suffix">grams</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="goldPurity">Gold purity</label>
+                    <select id="goldPurity" class="premium-select">
+                        <option value="24">24K — Pure gold</option>
+                        <option value="22">22K</option>
+                        <option value="21">21K</option>
+                        <option value="18">18K</option>
+                        <option value="14">14K</option>
                     </select>
                 </div>
 
-                <div class="metal-grid">
-                    <article class="metal-card gold-card">
-                        <div class="metal-top">
-                            <span class="metal-icon">Au</span>
-                            <span class="metal-name">24K GOLD</span>
-                        </div>
-                        <div class="metal-price" id="goldMarketPrice">—</div>
-                        <div class="metal-unit">per gram</div>
-                    </article>
-
-                    <article class="metal-card silver-card">
-                        <div class="metal-top">
-                            <span class="metal-icon">Ag</span>
-                            <span class="metal-name">SILVER</span>
-                        </div>
-                        <div class="metal-price" id="silverMarketPrice">—</div>
-                        <div class="metal-unit">per gram</div>
-                    </article>
+                <div class="metal-price-row">
+                    <span>Live gold price per gram</span>
+                    <strong id="goldPriceDisplay">Loading...</strong>
                 </div>
 
-                <p class="price-updated" id="priceUpdated">Waiting for market data…</p>
-                <p class="price-attribution">
-                    Metal price data by <a href="https://goldprice.dev/" target="_blank" rel="noopener noreferrer">GoldPrice.dev</a>.
-                </p>
-
-                <button type="button" class="text-button" id="manualPriceToggle">
-                    Enter prices manually
-                    <span aria-hidden="true">＋</span>
-                </button>
-
-                <div class="manual-price-box" id="manualPriceBox" hidden>
-                    <p class="helper-text">Use a current local market quote. Enter the price of one gram in your selected currency.</p>
-
-                    <div class="manual-grid">
-                        <div class="field">
-                            <label for="manualGoldPrice">24K gold per gram</label>
-                            <input type="number" id="manualGoldPrice" min="0" step="any" inputmode="decimal" placeholder="Enter gold price">
-                        </div>
-
-                        <div class="field">
-                            <label for="manualSilverPrice">Silver per gram</label>
-                            <input type="number" id="manualSilverPrice" min="0" step="any" inputmode="decimal" placeholder="Enter silver price">
-                        </div>
-                    </div>
-
-                    <button type="button" class="secondary-button" id="applyManualPrices">Use these prices</button>
-                    <button type="button" class="text-button small-text-button" id="useLivePrices">Return to live prices</button>
-                </div>
             </section>
 
-            <section class="panel calculator-panel">
-                <div class="section-heading">
+
+            <!-- SILVER -->
+            <section class="calculator-card">
+
+                <div class="card-heading">
                     <div>
-                        <span class="section-kicker">YOUR WEALTH</span>
-                        <h2>Enter your assets</h2>
+                        <span class="section-kicker">03 · PRECIOUS METALS</span>
+                        <h3>Silver</h3>
                     </div>
-                    <span class="step-number">01</span>
+                    <span class="category-symbol silver-symbol">◇</span>
                 </div>
 
-                <p class="section-description">
-                    Enter the value of assets that may be subject to Zakat. Use the same currency selected above.
+                <p class="card-description">
+                    Enter the weight of eligible silver you own.
                 </p>
 
-                <div class="input-section">
-                    <div class="input-section-title">
-                        <span class="input-icon">◈</span>
-                        <h3>Cash and savings</h3>
-                    </div>
-
-                    <div class="field-grid">
-                        <div class="field">
-                            <label for="cash">Cash in hand</label>
-                            <input type="number" id="cash" min="0" step="any" inputmode="decimal" placeholder="0">
-                        </div>
-
-                        <div class="field">
-                            <label for="bank">Bank balances</label>
-                            <input type="number" id="bank" min="0" step="any" inputmode="decimal" placeholder="0">
-                        </div>
-
-                        <div class="field">
-                            <label for="mobileMoney">Mobile money (e.g. M-Pesa)</label>
-                            <input type="number" id="mobileMoney" min="0" step="any" inputmode="decimal" placeholder="0">
-                        </div>
-
-                        <div class="field">
-                            <label for="otherSavings">Other cash savings</label>
-                            <input type="number" id="otherSavings" min="0" step="any" inputmode="decimal" placeholder="0">
-                        </div>
+                <div class="input-group">
+                    <label for="silverGrams">Silver weight</label>
+                    <div class="amount-input">
+                        <input
+                            type="number"
+                            id="silverGrams"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="0.00"
+                        >
+                        <span class="input-suffix">grams</span>
                     </div>
                 </div>
 
-                <div class="input-section">
-                    <div class="input-section-title">
-                        <span class="input-icon">✧</span>
-                        <h3>Gold and silver</h3>
+                <div class="metal-price-row">
+                    <span>Live silver price per gram</span>
+                    <strong id="silverPriceDisplay">Loading...</strong>
+                </div>
+
+            </section>
+
+
+            <!-- INVESTMENTS -->
+            <section class="calculator-card">
+
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">04 · FINANCIAL ASSETS</span>
+                        <h3>Investments</h3>
                     </div>
+                    <span class="category-symbol">↗</span>
+                </div>
 
-                    <p class="helper-text">Enter the weight of your gold and silver. Gold value is adjusted for its purity.</p>
+                <p class="card-description">
+                    Include eligible investment assets according to the
+                    applicable Zakat rules.
+                </p>
 
-                    <div class="field-grid">
-                        <div class="field">
-                            <label for="goldGrams">Gold weight (grams)</label>
-                            <input type="number" id="goldGrams" min="0" step="any" inputmode="decimal" placeholder="0">
-                        </div>
-
-                        <div class="field">
-                            <label for="goldPurity">Gold purity</label>
-                            <select id="goldPurity">
-                                <option value="24">24K — Pure gold</option>
-                                <option value="22">22K</option>
-                                <option value="21">21K</option>
-                                <option value="18">18K</option>
-                                <option value="14">14K</option>
-                                <option value="9">9K</option>
-                            </select>
-                        </div>
-
-                        <div class="field">
-                            <label for="silverGrams">Silver weight (grams)</label>
-                            <input type="number" id="silverGrams" min="0" step="any" inputmode="decimal" placeholder="0">
-                        </div>
-                    </div>
-
-                    <div class="calculated-note" id="metalValuePreview">
-                        Gold and silver values will be calculated using the selected market prices.
+                <div class="input-group">
+                    <label for="investmentValue">Eligible investments</label>
+                    <div class="amount-input">
+                        <span class="currency-symbol" data-currency-symbol>KES</span>
+                        <input
+                            type="number"
+                            id="investmentValue"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="0.00"
+                        >
                     </div>
                 </div>
 
-                <div class="input-section">
-                    <div class="input-section-title">
-                        <span class="input-icon">▤</span>
-                        <h3>Investments and business</h3>
+            </section>
+
+
+            <!-- BUSINESS ASSETS -->
+            <section class="calculator-card">
+
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">05 · BUSINESS WEALTH</span>
+                        <h3>Business Assets</h3>
                     </div>
+                    <span class="category-symbol">▤</span>
+                </div>
 
-                    <div class="field-grid">
-                        <div class="field">
-                            <label for="investments">Eligible investments</label>
-                            <input type="number" id="investments" min="0" step="any" inputmode="decimal" placeholder="0">
-                            <span class="field-hint">Enter the eligible Zakatable value, not necessarily the full market value of every investment.</span>
-                        </div>
+                <p class="card-description">
+                    Enter the value of eligible business trading assets
+                    and goods held for sale.
+                </p>
 
-                        <div class="field">
-                            <label for="businessStock">Business stock for sale</label>
-                            <input type="number" id="businessStock" min="0" step="any" inputmode="decimal" placeholder="0">
-                        </div>
-
-                        <div class="field">
-                            <label for="receivables">Recoverable money owed to you</label>
-                            <input type="number" id="receivables" min="0" step="any" inputmode="decimal" placeholder="0">
-                        </div>
+                <div class="input-group">
+                    <label for="businessAssets">Eligible business inventory & assets</label>
+                    <div class="amount-input">
+                        <span class="currency-symbol" data-currency-symbol>KES</span>
+                        <input
+                            type="number"
+                            id="businessAssets"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="0.00"
+                        >
                     </div>
                 </div>
 
-                <div class="input-section debt-section">
-                    <div class="input-section-title">
-                        <span class="input-icon">−</span>
-                        <h3>Eligible debts</h3>
-                    </div>
-
-                    <div class="field">
-                        <label for="debts">Debts due for payment</label>
-                        <input type="number" id="debts" min="0" step="any" inputmode="decimal" placeholder="0">
-                        <span class="field-hint">Enter debts that are eligible for deduction under the Zakat guidance you follow. Long-term debts may be treated differently.</span>
+                <div class="input-group">
+                    <label for="businessReceivables">Recoverable business debts</label>
+                    <div class="amount-input">
+                        <span class="currency-symbol" data-currency-symbol>KES</span>
+                        <input
+                            type="number"
+                            id="businessReceivables"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="0.00"
+                        >
                     </div>
                 </div>
 
-                <div class="input-section nisab-section">
-                    <div class="section-heading compact-heading">
-                        <div>
-                            <span class="section-kicker">NISAB SETTINGS</span>
-                            <h2>Choose your threshold</h2>
-                        </div>
-                        <span class="step-number">02</span>
-                    </div>
+            </section>
 
-                    <p class="section-description">
-                        Nisab is the minimum wealth threshold. Choose the precious metal standard you follow.
+
+            <!-- LIABILITIES -->
+            <section class="calculator-card liabilities-card">
+
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">06 · DEDUCTIONS</span>
+                        <h3>Liabilities</h3>
+                    </div>
+                    <span class="category-symbol">−</span>
+                </div>
+
+                <p class="card-description">
+                    Include eligible immediate debts and liabilities
+                    according to the calculation method you follow.
+                </p>
+
+                <div class="input-group">
+                    <label for="liabilities">Eligible outstanding liabilities</label>
+                    <div class="amount-input">
+                        <span class="currency-symbol" data-currency-symbol>KES</span>
+                        <input
+                            type="number"
+                            id="liabilities"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="0.00"
+                        >
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- NISAB -->
+            <section class="calculator-card nisab-card">
+
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">ELIGIBILITY</span>
+                        <h3>Nisab threshold</h3>
+                    </div>
+                    <span class="card-icon">✧</span>
+                </div>
+
+                <p class="card-description">
+                    The minimum wealth threshold used to determine
+                    whether Zakat is due.
+                </p>
+
+                <div class="nisab-options">
+
+                    <label class="nisab-option">
+                        <input type="radio" name="nisabMethod" value="silver" checked>
+                        <span class="nisab-option-content">
+                            <strong>Silver Nisab</strong>
+                            <small>595 grams of silver</small>
+                        </span>
+                        <span class="nisab-check"></span>
+                    </label>
+
+                    <label class="nisab-option">
+                        <input type="radio" name="nisabMethod" value="gold">
+                        <span class="nisab-option-content">
+                            <strong>Gold Nisab</strong>
+                            <small>85 grams of gold</small>
+                        </span>
+                        <span class="nisab-check"></span>
+                    </label>
+
+                </div>
+
+                <div class="nisab-value-row">
+                    <span>Estimated Nisab value</span>
+                    <strong id="nisabValue">Loading...</strong>
+                </div>
+
+            </section>
+
+
+            <!-- CALCULATE -->
+            <section class="calculate-section">
+
+                <div class="calculate-intro">
+                    <span class="section-kicker">YOUR ZAKAT SUMMARY</span>
+                    <h2>Ready to calculate?</h2>
+                    <p>
+                        Review your entries and calculate your estimated
+                        Zakat obligation.
                     </p>
-
-                    <div class="choice-grid">
-                        <label class="choice-card">
-                            <input type="radio" name="nisabStandard" value="silver" checked>
-                            <span class="choice-content">
-                                <span class="choice-title">Silver Nisab</span>
-                                <span class="choice-weight" id="silverNisabWeight">612.36 g</span>
-                                <span class="choice-description">Silver-based threshold</span>
-                            </span>
-                            <span class="choice-check">✓</span>
-                        </label>
-
-                        <label class="choice-card">
-                            <input type="radio" name="nisabStandard" value="gold">
-                            <span class="choice-content">
-                                <span class="choice-title">Gold Nisab</span>
-                                <span class="choice-weight" id="goldNisabWeight">87.48 g</span>
-                                <span class="choice-description">Gold-based threshold</span>
-                            </span>
-                            <span class="choice-check">✓</span>
-                        </label>
-                    </div>
-
-                    <div class="field standard-field">
-                        <label for="nisabMethod">Nisab weight standard</label>
-                        <select id="nisabMethod">
-                            <option value="iqranix">87.48g gold / 612.36g silver</option>
-                            <option value="alternative">85g gold / 595g silver</option>
-                        </select>
-                        <span class="field-hint">Different recognised conventions use slightly different weights. Follow the standard advised by your trusted scholar or Zakat authority.</span>
-                    </div>
                 </div>
 
-                <div class="input-section year-section">
-                    <div class="year-check">
-                        <input type="checkbox" id="lunarYear">
-                        <label for="lunarYear">
-                            <strong>A lunar year (Hawl) has been completed</strong>
-                            <span>Tick this if the wealth has remained at or above Nisab for the required lunar year, where the Hawl condition applies.</span>
-                        </label>
-                    </div>
-                    <p class="field-hint">Some categories, including agricultural produce, have different timing rules.</p>
-                </div>
-
-                <button type="button" class="calculate-button" id="calculateButton">
-                    Calculate my Zakat
-                    <span aria-hidden="true">→</span>
+                <button type="button" id="calculateZakat" class="calculate-button">
+                    <span>Calculate My Zakat</span>
+                    <span class="button-arrow">→</span>
                 </button>
 
-                <p class="calculation-footnote">Your entries are calculated in this browser. They are not sent to the price service.</p>
-            </section>
-
-            <section class="results-section" id="resultsSection" hidden>
-                <div class="result-hero">
-                    <span class="section-kicker">YOUR ZAKAT ESTIMATE</span>
-                    <h2 id="resultStatus">Calculation complete</h2>
-                    <div class="result-amount" id="zakatAmount">—</div>
-                    <p id="resultMessage">Your calculation summary will appear here.</p>
-                </div>
-
-                <div class="panel breakdown-panel">
-                    <div class="section-heading">
-                        <div>
-                            <span class="section-kicker">THE BREAKDOWN</span>
-                            <h2>Wealth summary</h2>
-                        </div>
-                    </div>
-
-                    <div class="summary-row">
-                        <span>Total included assets</span>
-                        <strong id="totalAssets">—</strong>
-                    </div>
-
-                    <div class="summary-row">
-                        <span>Eligible debts deducted</span>
-                        <strong id="totalDebts">—</strong>
-                    </div>
-
-                    <div class="summary-row">
-                        <span>Net eligible wealth</span>
-                        <strong id="netWealth">—</strong>
-                    </div>
-
-                    <div class="summary-row">
-                        <span>Selected Nisab threshold</span>
-                        <strong id="nisabAmount">—</strong>
-                    </div>
-
-                    <div class="summary-row summary-final">
-                        <span>Estimated Zakat (2.5%)</span>
-                        <strong id="breakdownZakat">—</strong>
-                    </div>
-
-                    <p class="result-caveat" id="resultCaveat"></p>
-
-                    <button type="button" class="secondary-button full-button" id="resetButton">
-                        Reset calculator
-                    </button>
-                </div>
-            </section>
-
-            <section class="panel guidance-panel">
-                <div class="section-heading">
-                    <div>
-                        <span class="section-kicker">LEARN THE BASICS</span>
-                        <h2>Zakat guidance</h2>
-                    </div>
-                    <span class="step-number">03</span>
-                </div>
-
-                <div class="guidance-item">
-                    <span class="guidance-number">01</span>
-                    <div>
-                        <h3>What is Nisab?</h3>
-                        <p>Nisab is the minimum amount of qualifying wealth a person must own before Zakat becomes due. Its monetary value changes with gold and silver market prices.</p>
-                    </div>
-                </div>
-
-                <div class="guidance-item">
-                    <span class="guidance-number">02</span>
-                    <div>
-                        <h3>How much Zakat is due?</h3>
-                        <p>For qualifying monetary wealth, the commonly applied rate is 2.5% after the applicable conditions, including Nisab and the lunar-year requirement, are met.</p>
-                    </div>
-                </div>
-
-                <div class="guidance-item">
-                    <span class="guidance-number">03</span>
-                    <div>
-                        <h3>What is generally included?</h3>
-                        <p>Common examples include cash, bank balances, eligible savings, qualifying gold and silver, trade goods, and certain investments and receivables.</p>
-                    </div>
-                </div>
-
-                <div class="guidance-item">
-                    <span class="guidance-number">04</span>
-                    <div>
-                        <h3>What is generally excluded?</h3>
-                        <p>Personal-use belongings such as your usual home, personal clothing, and household furniture are generally not included. Specific cases can differ.</p>
-                    </div>
-                </div>
-
-                <div class="guidance-item">
-                    <span class="guidance-number">05</span>
-                    <div>
-                        <h3>Business inventory</h3>
-                        <p>Goods held for sale are commonly valued at their current market value on the Zakat calculation date. Business assets used to operate the business are treated differently.</p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="panel livestock-panel">
-                <div class="section-heading">
-                    <div>
-                        <span class="section-kicker">SPECIAL ZAKAT CATEGORIES</span>
-                        <h2>Livestock and crops</h2>
-                    </div>
-                    <span class="step-number">04</span>
-                </div>
-
-                <p class="section-description">
-                    Livestock and agricultural produce have separate rules. They are not calculated using the ordinary 2.5% wealth formula above.
+                <p class="calculation-note">
+                    Your entries are used to calculate the estimate
+                    on this page.
                 </p>
 
-                <details class="reference-accordion">
-                    <summary>Sheep and goats</summary>
-                    <div class="accordion-content">
-                        <div class="reference-row"><span>1–39</span><strong>No Zakat</strong></div>
-                        <div class="reference-row"><span>40–120</span><strong>1 sheep or goat</strong></div>
-                        <div class="reference-row"><span>121–200</span><strong>2 sheep or goats</strong></div>
-                        <div class="reference-row"><span>201–399</span><strong>3 sheep or goats</strong></div>
-                        <div class="reference-row"><span>400–499</span><strong>4 sheep or goats</strong></div>
-                        <div class="reference-row"><span>500–599</span><strong>5 sheep or goats</strong></div>
-                        <p class="helper-text">Thereafter, one additional sheep or goat is due for each additional 100 animals.</p>
-                    </div>
-                </details>
-
-                <details class="reference-accordion">
-                    <summary>Cattle</summary>
-                    <div class="accordion-content">
-                        <div class="reference-row"><span>1–29</span><strong>No Zakat</strong></div>
-                        <div class="reference-row"><span>30–39</span><strong>1 Tabi'</strong></div>
-                        <div class="reference-row"><span>40–59</span><strong>1 Musinnah</strong></div>
-                        <div class="reference-row"><span>60–69</span><strong>2 Tabi'</strong></div>
-                        <div class="reference-row"><span>70–79</span><strong>1 Tabi' + 1 Musinnah</strong></div>
-                        <div class="reference-row"><span>80–89</span><strong>2 Musinnah</strong></div>
-                        <div class="reference-row"><span>90–99</span><strong>3 Tabi'</strong></div>
-                        <p class="helper-text">A Tabi' is a young bovine that has completed one year and entered its second. A Musinnah has completed two years and entered its third. Larger herds have further rules.</p>
-                    </div>
-                </details>
-
-                <details class="reference-accordion">
-                    <summary>Camels</summary>
-                    <div class="accordion-content">
-                        <div class="reference-row"><span>1–4</span><strong>No Zakat</strong></div>
-                        <div class="reference-row"><span>5–9</span><strong>1 sheep or goat</strong></div>
-                        <div class="reference-row"><span>10–14</span><strong>2 sheep or goats</strong></div>
-                        <div class="reference-row"><span>15–19</span><strong>3 sheep or goats</strong></div>
-                        <div class="reference-row"><span>20–24</span><strong>4 sheep or goats</strong></div>
-                        <div class="reference-row"><span>25–35</span><strong>1 Bint Makhad</strong></div>
-                        <div class="reference-row"><span>36–45</span><strong>1 Bint Labun</strong></div>
-                        <div class="reference-row"><span>46–60</span><strong>1 Hiqqah</strong></div>
-                        <div class="reference-row"><span>61–75</span><strong>1 Jadha'ah</strong></div>
-                        <div class="reference-row"><span>76–90</span><strong>2 Bint Labun</strong></div>
-                        <div class="reference-row"><span>91–120</span><strong>2 Hiqqah</strong></div>
-                        <p class="helper-text">The camel age categories have specific definitions. Herds above 120 follow additional calculations.</p>
-                    </div>
-                </details>
-
-                <details class="reference-accordion">
-                    <summary>Agricultural produce</summary>
-                    <div class="accordion-content">
-                        <div class="reference-row"><span>Naturally watered</span><strong>Commonly 10%</strong></div>
-                        <div class="reference-row"><span>Artificially irrigated with effort or cost</span><strong>Commonly 5%</strong></div>
-                        <p class="helper-text">Agricultural Zakat has its own Nisab, eligible produce, and payment-time rules. Consult a knowledgeable authority for your crop and circumstances.</p>
-                    </div>
-                </details>
-
-                <div class="notice-card">
-                    <strong>Important livestock conditions</strong>
-                    <p>Traditional livestock rules can depend on the animals being of qualifying grazing type and being owned for the required period. Working animals, stall-fed herds, mixed herds, and trade livestock may be treated differently. Ask a qualified scholar about your circumstances.</p>
-                </div>
             </section>
 
-            <section class="disclaimer">
-                <span class="disclaimer-icon">ⓘ</span>
+
+            <!-- RESULTS -->
+            <section class="results-section" id="zakatResults" hidden>
+
+                <div class="results-header">
+                    <span class="section-kicker">YOUR CALCULATION</span>
+                    <h2>Zakat summary</h2>
+                </div>
+
+                <div class="result-main-card">
+
+                    <span class="result-label">ESTIMATED ZAKAT DUE</span>
+
+                    <strong id="zakatDue">KES 0.00</strong>
+
+                    <span class="result-rate">Calculated at 2.5%</span>
+
+                    <div class="result-status" id="zakatEligibility">
+                        Calculation complete
+                    </div>
+
+                </div>
+
+                <div class="result-breakdown">
+
+                    <div class="breakdown-row">
+                        <span>Total eligible assets</span>
+                        <strong id="resultAssets">KES 0.00</strong>
+                    </div>
+
+                    <div class="breakdown-row">
+                        <span>Eligible liabilities</span>
+                        <strong id="resultLiabilities">KES 0.00</strong>
+                    </div>
+
+                    <div class="breakdown-row">
+                        <span>Net Zakatable wealth</span>
+                        <strong id="resultNetWealth">KES 0.00</strong>
+                    </div>
+
+                    <div class="breakdown-row">
+                        <span>Nisab threshold</span>
+                        <strong id="resultNisab">KES 0.00</strong>
+                    </div>
+
+                </div>
+
+                <button type="button" id="resetCalculator" class="reset-button">
+                    Start a new calculation
+                </button>
+
+            </section>
+
+
+            <!-- DISCLAIMER -->
+            <section class="disclaimer-section">
+
+                <div class="disclaimer-icon">ⓘ</div>
+
                 <div>
-                    <strong>Important guidance</strong>
-                    <p>This calculator provides an educational estimate, not a fatwa. Scholarly schools and Zakat authorities may differ on jewellery, debts, investments, receivables, combining assets, and other details. Confirm your calculation with a trusted scholar or recognised Zakat organisation.</p>
+                    <h3>Important guidance</h3>
+                    <p>
+                        This calculator provides an estimate based on
+                        the information entered and the selected Nisab
+                        method. Zakat rules can differ depending on the
+                        type of wealth and scholarly guidance. For
+                        complex financial circumstances, consult a
+                        knowledgeable Zakat scholar.
+                    </p>
                 </div>
+
             </section>
 
-            <footer class="page-footer">
-                <span class="footer-mark">IQRANIX</span>
-                <span>Worship • Knowledge • Community</span>
-            </footer>
         </main>
+
+
+        <!-- FOOTER -->
+        <footer class="zakat-footer">
+            <span class="footer-brand">IQRANIX</span>
+            <span>Worship · Knowledge · Community</span>
+            <span class="footer-arabic">بارك الله في مالك</span>
+        </footer>
+
     </div>
+
+    <script type="module" src="zakat.js"></script>
+
 </body>
 </html>
