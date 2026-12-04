@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101f38">
+
+  <title>Hifz Journey | IQRANIX</title>
+
+  <meta name="description" content="Your personal Quran memorisation and revision journey with IQRANIX.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="hifz.css">
+</head>
+
+<body>
+
+  <!-- PAGE LOADING -->
+  <div id="hifzLoader" class="hifz-loader">
+    <div class="loader-symbol">۞</div>
+    <p>Preparing your Hifz Journey...</p>
+  </div>
+
+  <!-- AUTHENTICATION MESSAGE -->
+  <div id="authRequired" class="auth-required" hidden>
+    <div class="auth-card">
+      <div class="auth-symbol">۞</div>
+      <h2>Your Hifz Journey</h2>
+      <p>Please sign in to save your Quran memorisation progress to your IQRANIX account.</p>
+      <a href="login.html" class="primary-button">Sign In</a>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="hifzApp" hidden>
+
+    <!-- HEADER -->
+    <header class="hifz-header">
+
+      <div class="header-top">
+
+        <a href="ibaadah.html" class="back-button" aria-label="Back to Ibaadah">
+          <span>←</span>
+        </a>
+
+        <div class="header-brand">
+          <span class="brand-symbol">۞</span>
+          <div>
+            <span class="brand-name">IQRANIX</span>
+            <span class="brand-subtitle">YOUR IBADAH COMPANION</span>
+          </div>
+        </div>
+
+        <button class="header-icon-button" id="hifzSettingsButton" aria-label="Hifz settings">
+          ⚙
+        </button>
+
+      </div>
+
+      <div class="header-title-area">
+        <span class="eyebrow">YOUR QURAN JOURNEY</span>
+        <h1>Hifz Journey</h1>
+        <p>A journey of memorisation, reflection and revision.</p>
+      </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="hifz-main">
+
+      <!-- WELCOME CARD -->
+      <section class="welcome-card">
+
+        <div class="welcome-decoration">۞</div>
+
+        <div class="welcome-content">
+          <span class="welcome-label">ASSALAMU ALAIKUM</span>
+
+          <h2 id="welcomeName">Your Hifz Journey</h2>
+
+          <p>
+            Every ayah you learn is a step forward.
+            Build a consistent relationship with the words of Allah.
+          </p>
+        </div>
+
+        <div class="welcome-footer">
+          <span>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+          <span>Begin with sincerity</span>
+        </div>
+
+      </section>
+
+
+      <!-- OVERALL PROGRESS -->
+      <section class="overview-section">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">YOUR PROGRESS</span>
+            <h2>Memorisation Overview</h2>
+          </div>
+
+          <span class="live-indicator">
+            <span class="live-dot"></span>
+            Synced account
+          </span>
+        </div>
+
+        <div class="overview-card">
+
+          <div class="progress-heading">
+            <div>
+              <span class="small-label">QURAN MEMORISATION</span>
+              <h3 id="overallProgress">0%</h3>
+            </div>
+
+            <div class="progress-emblem">۞</div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="overallProgressBar" style="width:0%"></div>
+          </div>
+
+          <p class="progress-caption" id="progressCaption">
+            Your memorisation journey starts here.
+          </p>
+
+          <div class="overview-divider"></div>
+
+          <div class="overview-stats">
+
+            <div class="overview-stat">
+              <strong id="memorisedAyahs">0</strong>
+              <span>Ayahs memorised</span>
+            </div>
+
+            <div class="overview-stat">
+              <strong id="completedSurahs">0</strong>
+              <span>Surahs completed</span>
+            </div>
+
+            <div class="overview-stat">
+              <strong id="completedJuz">0</strong>
+              <span>Juz completed</span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- DAILY GOAL -->
+      <section class="daily-goal-section">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">SMALL STEPS, GREAT CONSISTENCY</span>
+            <h2>Today's Hifz Goal</h2>
+          </div>
+
+          <span class="date-label" id="todayDate">Today</span>
+        </div>
+
+        <div class="daily-goal-card">
+
+          <div class="goal-top">
+            <div>
+              <span class="small-label">DAILY MEMORISATION TARGET</span>
+              <h3><span id="todayCompleted">0</span> / <span id="dailyTarget">3</span> Ayahs</h3>
+            </div>
+
+            <div class="goal-icon">✦</div>
+          </div>
+
+          <div class="goal-track">
+            <div class="goal-fill" id="dailyGoalBar" style="width:0%"></div>
+          </div>
+
+          <div class="goal-bottom">
+            <span id="goalRemaining">3 Ayahs remaining</span>
+            <button id="editDailyGoal" class="text-button">Change goal</button>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- STREAK -->
+      <section class="streak-section">
+
+        <div class="streak-card">
+
+          <div class="streak-icon">✧</div>
+
+          <div class="streak-content">
+            <span class="small-label">YOUR CONSISTENCY</span>
+            <h3><span id="hifzStreak">0</span> Day Streak</h3>
+            <p>Keep building a regular memorisation habit.</p>
+          </div>
+
+          <div class="streak-decoration">۞</div>
+
+        </div>
+
+      </section>
+
+
+      <!-- QUICK ACTIONS -->
+      <section class="quick-actions-section">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">CONTINUE YOUR JOURNEY</span>
+            <h2>Quick Actions</h2>
+          </div>
+        </div>
+
+        <div class="quick-actions-grid">
+
+          <button class="action-card" id="openMemorisation">
+            <span class="action-icon">📖</span>
+            <strong>Memorise</strong>
+            <small>Learn new Ayahs</small>
+            <span class="action-arrow">→</span>
+          </button>
+
+          <button class="action-card" id="openRevision">
+            <span class="action-icon">↻</span>
+            <strong>Revise</strong>
+            <small>Strengthen Hifz</small>
+            <span class="action-arrow">→</span>
+          </button>
+
+          <button class="action-card" id="openSurahTracker">
+            <span class="action-icon">☷</span>
+            <strong>Surah Tracker</strong>
+            <small>View all 114 Surahs</small>
+            <span class="action-arrow">→</span>
+          </button>
+
+          <button class="action-card" id="openJuzTracker">
+            <span class="action-icon">✧</span>
+            <strong>Juz Tracker</strong>
+            <small>Explore all 30 Juz</small>
+            <span class="action-arrow">→</span>
+          </button>
+
+        </div>
+
+      </section>
+
+
+      <!-- PART 2 WILL BE INSERTED HERE -->
+      <!-- PASTE PART 2 HERE -->
+
+
+    </main>
+
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="hifz-bottom-nav" aria-label="Main navigation">
+
+      <a href="index.html" class="nav-item">
+        <span class="nav-icon">⌂</span>
+        <span>Home</span>
+      </a>
+
+      <a href="ibaadah.html" class="nav-item active">
+        <span class="nav-icon">۞</span>
+        <span>Ibaadah</span>
+      </a>
+
+      <a href="community.html" class="nav-item">
+        <span class="nav-icon">♧</span>
+        <span>Community</span>
+      </a>
+
+      <a href="discover.html" class="nav-item">
+        <span class="nav-icon">⌕</span>
+        <span>Discover</span>
+      </a>
+
+      <a href="profile.html" class="nav-item">
+        <span class="nav-icon">♙</span>
+        <span>Profile</span>
+      </a>
+
+    </nav>
+
+  </div>
+
+
+  <script type="module" src="hifz.js"></script>
+
+</body>
+</html>
