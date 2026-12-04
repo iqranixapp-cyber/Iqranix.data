@@ -830,7 +830,141 @@
      PART 4 STARTS HERE
 ===================================================== -->
 
-<!-- PASTE PART 4 HERE -->
+
+<!-- =====================================================
+     PART 4: HIFZ SETTINGS PANEL
+===================================================== -->
+
+<section class="hifz-settings-panel" id="hifzSettingsPanel" hidden>
+
+    <div class="settings-panel-header">
+        <div>
+            <span class="eyebrow">PERSONALISE YOUR JOURNEY</span>
+            <h2>Hifz Settings</h2>
+        </div>
+
+        <button type="button" class="close-panel" id="closeHifzSettings" aria-label="Close settings">
+            ×
+        </button>
+    </div>
+
+    <div class="settings-option">
+        <div>
+            <strong>Daily memorisation goal</strong>
+            <p>Choose how many new Ayahs you want to memorise daily.</p>
+        </div>
+
+        <button type="button" id="settingsEditGoal">Edit</button>
+    </div>
+
+    <div class="settings-option">
+        <div>
+            <strong>Revision reminder</strong>
+            <p>Set a time to remind yourself to revise.</p>
+        </div>
+
+        <button type="button" id="settingsEditReminder">Edit</button>
+    </div>
+
+    <div class="settings-option">
+        <div>
+            <strong>Cloud synchronisation</strong>
+            <p id="cloudSyncStatus">Checking your account...</p>
+        </div>
+
+        <span class="sync-indicator" id="cloudSyncIndicator">●</span>
+    </div>
+
+</section>
+
+<!-- =====================================================
+     DAILY GOAL EDITOR
+===================================================== -->
+
+<div class="hifz-modal" id="dailyGoalModal" hidden>
+
+    <div class="modal-backdrop" data-close-modal="dailyGoalModal"></div>
+
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+
+        <button type="button" class="modal-close" data-close-modal="dailyGoalModal" aria-label="Close">
+            ×
+        </button>
+
+        <span class="modal-symbol">🎯</span>
+
+        <span class="eyebrow">YOUR DAILY TARGET</span>
+        <h2 id="goalModalTitle">Set Your Hifz Goal</h2>
+
+        <p>Choose how many new Ayahs you would like to memorise each day.</p>
+
+        <label for="dailyGoalInput">Daily Ayah target</label>
+
+        <input
+            type="number"
+            id="dailyGoalInput"
+            min="1"
+            max="100"
+            value="3"
+        >
+
+        <div class="goal-suggestions">
+            <button type="button" data-goal="1">1 Ayah</button>
+            <button type="button" data-goal="3">3 Ayahs</button>
+            <button type="button" data-goal="5">5 Ayahs</button>
+            <button type="button" data-goal="10">10 Ayahs</button>
+        </div>
+
+        <button type="button" class="primary-action" id="saveDailyGoal">
+            Save Daily Goal
+        </button>
+
+        <p class="modal-feedback" id="goalModalFeedback" aria-live="polite"></p>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     CONFIRMATION DIALOG
+===================================================== -->
+
+<div class="hifz-modal" id="hifzConfirmModal" hidden>
+
+    <div class="modal-backdrop" data-close-modal="hifzConfirmModal"></div>
+
+    <div class="modal-content confirmation-content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+
+        <span class="modal-symbol">۞</span>
+
+        <h2 id="confirmTitle">Confirm Action</h2>
+
+        <p id="confirmMessage">Are you sure you want to continue?</p>
+
+        <div class="confirmation-actions">
+            <button type="button" class="secondary-action" id="cancelHifzAction">
+                Cancel
+            </button>
+
+            <button type="button" class="primary-action" id="confirmHifzAction">
+                Confirm
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     NOTIFICATION MESSAGE
+===================================================== -->
+
+<div class="hifz-toast" id="hifzToast" role="status" aria-live="polite"></div>
+
+<!-- =====================================================
+     END OF HIFZ JOURNEY HTML
+===================================================== -->
+
 
 
 
