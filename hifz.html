@@ -393,7 +393,227 @@
      PART 3 STARTS HERE
 ===================================================== -->
 
-<!-- PASTE PART 3 HERE -->
+<!-- =====================================================
+     PART 3: REVISION TRACKER
+===================================================== -->
+
+<section class="hifz-section" id="revisionSection">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">PROTECT WHAT YOU HAVE LEARNED</span>
+            <h2>Revision Centre</h2>
+            <p>Keep your memorisation fresh through regular revision.</p>
+        </div>
+        <span class="section-icon">↻</span>
+    </div>
+
+    <div class="revision-summary">
+
+        <div class="revision-summary-main">
+            <span class="small-label">REVISION QUEUE</span>
+            <strong id="revisionDueCount">0</strong>
+            <p>Ayahs waiting for revision</p>
+        </div>
+
+        <div class="revision-summary-icon">🔁</div>
+
+    </div>
+
+    <div class="revision-controls">
+
+        <div>
+            <label for="revisionFilter">Show revision items</label>
+            <select id="revisionFilter">
+                <option value="all">All revision items</option>
+                <option value="due">Due for revision</option>
+                <option value="completed">Revised today</option>
+            </select>
+        </div>
+
+        <button type="button" class="secondary-action" id="startRevision">
+            Start Revision
+        </button>
+
+    </div>
+
+    <div class="revision-list" id="revisionList">
+
+        <div class="empty-state">
+            <span class="empty-icon">✦</span>
+            <h3>Your revision list is clear</h3>
+            <p>Ayahs marked for revision will appear here.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =====================================================
+     PART 3: COMPLETE SURAH TRACKER
+===================================================== -->
+
+<section class="hifz-section" id="surahTrackerSection">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">114 SURAHS</span>
+            <h2>Surah Progress</h2>
+            <p>Follow your memorisation progress across the Quran.</p>
+        </div>
+        <span class="section-icon">۞</span>
+    </div>
+
+    <div class="surah-tracker-summary">
+        <div>
+            <strong id="allSurahsCompleted">0</strong>
+            <span>Completed Surahs</span>
+        </div>
+
+        <div>
+            <strong id="allSurahsStarted">0</strong>
+            <span>Started Surahs</span>
+        </div>
+
+        <div>
+            <strong>114</strong>
+            <span>Total Surahs</span>
+        </div>
+    </div>
+
+    <div class="surah-search">
+        <span>⌕</span>
+        <input
+            type="search"
+            id="surahSearch"
+            placeholder="Search Surah by name or number..."
+            autocomplete="off"
+        >
+    </div>
+
+    <div class="surah-filter-tabs" id="surahFilterTabs">
+        <button type="button" class="active" data-filter="all">All</button>
+        <button type="button" data-filter="started">In Progress</button>
+        <button type="button" data-filter="completed">Completed</button>
+        <button type="button" data-filter="not-started">Not Started</button>
+    </div>
+
+    <div class="all-surahs-list" id="allSurahsList">
+
+        <div class="loading-placeholder">
+            Loading your Surah progress...
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =====================================================
+     PART 3: JUZ TRACKER
+===================================================== -->
+
+<section class="hifz-section" id="juzTrackerSection">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">30 JUZ OF THE QURAN</span>
+            <h2>Juz Progress</h2>
+            <p>Track your memorisation across all thirty Juz.</p>
+        </div>
+        <span class="section-icon">✧</span>
+    </div>
+
+    <div class="juz-overview">
+
+        <div class="juz-overview-number">
+            <strong id="completedJuzCount">0</strong>
+            <span>of 30 Juz completed</span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="juzProgressBar"></div>
+        </div>
+
+    </div>
+
+    <div class="juz-grid" id="juzGrid">
+
+        <div class="loading-placeholder">
+            Loading Juz progress...
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =====================================================
+     PART 3: REMINDERS AND ACTIVITY
+===================================================== -->
+
+<section class="hifz-section" id="hifzRemindersSection">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">BUILD A ROUTINE</span>
+            <h2>Hifz Reminders</h2>
+            <p>Create a routine that helps you stay consistent.</p>
+        </div>
+        <span class="section-icon">♧</span>
+    </div>
+
+    <div class="reminder-card">
+
+        <div class="reminder-card-info">
+            <span class="reminder-icon">🔔</span>
+            <div>
+                <strong>Revision Reminder</strong>
+                <p>Choose a daily time to remind yourself to revise.</p>
+            </div>
+        </div>
+
+        <label for="revisionReminderTime">Reminder time</label>
+
+        <div class="reminder-time-row">
+            <input type="time" id="revisionReminderTime">
+            <button type="button" id="saveRevisionReminder">
+                Save
+            </button>
+        </div>
+
+        <p class="reminder-note" id="reminderStatus">
+            Reminders are optional. You can change this time whenever you like.
+        </p>
+
+    </div>
+
+    <div class="activity-history-card">
+
+        <div class="activity-history-heading">
+            <div>
+                <span class="small-label">YOUR JOURNEY</span>
+                <h3>Recent Activity</h3>
+            </div>
+        </div>
+
+        <div id="hifzActivityHistory">
+
+            <div class="empty-state compact-empty">
+                <p>Your memorisation and revision activity will appear here.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =====================================================
+     PART 4 STARTS HERE
+===================================================== -->
+
+<!-- PASTE PART 4 HERE -->
+
+
 
 
 
