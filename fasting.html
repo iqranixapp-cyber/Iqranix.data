@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101B35">
+  <meta name="description" content="Track Ramadan, Sunnah and Qada fasts with IQRANIX.">
+  <title>Fasting Tracker | IQRANIX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="fasting.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="javascript:history.back()" class="back-button" aria-label="Go back">←</a>
+    <div class="brand">IQRANIX</div>
+    <div class="header-symbol">☾</div>
+  </header>
+
+  <main class="page">
+
+    <section class="hero">
+      <div class="hero-decoration">☾</div>
+      <p class="eyebrow">WORSHIP • DISCIPLINE • CONSISTENCY</p>
+      <h1>Fasting Tracker</h1>
+      <p class="hero-description">
+        Keep track of your fasts and build a record of your worship.
+      </p>
+      <div class="hijri-label" id="todayLabel">Your fasting journey</div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-icon">✦</span>
+        <p>Completed fasts</p>
+        <strong id="completedCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">☾</span>
+        <p>Ramadan fasts</p>
+        <strong id="ramadanCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">◇</span>
+        <p>Sunnah fasts</p>
+        <strong id="sunnahCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">✧</span>
+        <p>Qada completed</p>
+        <strong id="qadaCount">0</strong>
+      </article>
+    </section>
+
+    <section class="panel qada-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MAKE-UP FASTS</p>
+          <h2>Qada progress</h2>
+        </div>
+        <span class="heading-icon">◇</span>
+      </div>
+      <p class="muted">
+        Set the number of obligatory fasts you need to make up. Your completed Qada fasts will count towards this target.
+      </p>
+      <div class="qada-progress-row">
+        <div>
+          <strong id="qadaProgressText">0 of 0</strong>
+          <span class="muted small">completed</span>
+        </div>
+        <strong id="qadaRemaining">0 remaining</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="qadaProgressBar"></div>
+      </div>
+      <form id="qadaTargetForm" class="qada-target-form">
+        <label for="qadaTarget">Total Qada fasts to make up</label>
+        <div class="inline-form">
+          <input type="number" id="qadaTarget" min="0" max="365" value="0" required>
+          <button type="submit" class="small-button">Save target</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel calendar-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR FASTING RECORD</p>
+          <h2>Fasting calendar</h2>
+        </div>
+        <div class="month-controls">
+          <button id="previousMonth" aria-label="Previous month">‹</button>
+          <button id="nextMonth" aria-label="Next month">›</button>
+        </div>
+      </div>
+
+      <div class="calendar-month" id="calendarMonth"></div>
+      <div class="calendar-weekdays">
+        <span>Mon</span><span>Tue</span><span>Wed</span>
+        <span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+      <div class="legend">
+        <span><i class="dot completed-dot"></i> Completed</span>
+        <span><i class="dot planned-dot"></i> Planned</span>
+        <span><i class="dot missed-dot"></i> Missed</span>
+      </div>
+    </section>
+
+    <section class="panel record-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ADD OR UPDATE</p>
+          <h2>Record a fast</h2>
+        </div>
+        <span class="heading-icon">✦</span>
+      </div>
+
+      <form id="fastingForm">
+        <label for="fastDate">Date</label>
+        <input type="date" id="fastDate" required>
+
+        <label for="fastType">Type of fast</label>
+        <select id="fastType" required>
+          <option value="ramadan">Ramadan</option>
+          <option value="qada">Qada (make-up fast)</option>
+          <option value="monday">Monday Sunnah</option>
+          <option value="thursday">Thursday Sunnah</option>
+          <option value="white-days">Three White Days</option>
+          <option value="arafah">Day of Arafah</option>
+          <option value="ashura">Ashura</option>
+          <option value="shawwal">Six days of Shawwal</option>
+          <option value="other-sunnah">Other Sunnah fast</option>
+        </select>
+
+        <label for="fastStatus">Status</label>
+        <select id="fastStatus" required>
+          <option value="completed">Completed</option>
+          <option value="planned">Planned</option>
+          <option value="missed">Missed</option>
+        </select>
+
+        <button type="submit" class="primary-button" id="saveFastButton">
+          Save fasting record
+        </button>
+        <p class="form-message" id="formMessage" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel sunnah-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">VOLUNTARY WORSHIP</p>
+          <h2>Sunnah fasts</h2>
+        </div>
+        <span class="heading-icon">☾</span>
+      </div>
+
+      <div class="sunnah-item">
+        <div class="sunnah-symbol">M</div>
+        <div><strong>Mondays</strong><p>Weekly voluntary fasting</p></div>
+      </div>
+      <div class="sunnah-item">
+        <div class="sunnah-symbol">T</div>
+        <div><strong>Thursdays</strong><p>Weekly voluntary fasting</p></div>
+      </div>
+      <div class="sunnah-item">
+        <div class="sunnah-symbol">13–15</div>
+        <div><strong>The White Days</strong><p>13th, 14th and 15th of each Hijri month</p></div>
+      </div>
+      <div class="sunnah-item">
+        <div class="sunnah-symbol">9</div>
+        <div><strong>Day of Arafah</strong><p>9th of Dhul Hijjah</p></div>
+      </div>
+      <div class="sunnah-item">
+        <div class="sunnah-symbol">10</div>
+        <div><strong>Ashura</strong><p>10th of Muharram, with the 9th or 11th</p></div>
+      </div>
+      <div class="sunnah-item">
+        <div class="sunnah-symbol">6</div>
+        <div><strong>Six days of Shawwal</strong><p>Voluntary fasts during Shawwal</p></div>
+      </div>
+      <p class="sunnah-note">
+        Special Islamic dates can vary according to local moon-sighting and calendar announcements. Check your local religious authority for the applicable dates.
+      </p>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR ACTIVITY</p>
+          <h2>Recent records</h2>
+        </div>
+      </div>
+      <div id="recordsList" class="records-list">
+        <p class="muted">Your fasting records will appear here.</p>
+      </div>
+    </section>
+
+    <div class="save-indicator" id="saveIndicator">
+      <span>✓</span> Your records are synced with your account
+    </div>
+
+  </main>
+
+  <div class="auth-message" id="authMessage">
+    <div class="auth-card">
+      <div class="auth-moon">☾</div>
+      <h2>Sign in to continue</h2>
+      <p>Your fasting progress is saved to your IQRANIX account.</p>
+      <a href="login.html" class="primary-button">Sign in</a>
+    </div>
+  </div>
+
+  <script type="module" src="fasting.js"></script>
+</body>
+</html>
