@@ -1,0 +1,1543 @@
+
+/* =========================================================
+   IQRANIX — HIFZ JOURNEY
+   Theme: Midnight Navy & Champagne Gold
+========================================================= */
+
+:root {
+    --navy: #071321;
+    --navy-light: #0d2035;
+    --navy-card: #10263d;
+    --navy-soft: #172f48;
+    --gold: #d6b878;
+    --gold-light: #ecd9a7;
+    --ivory: #f5f0e5;
+    --muted: #9baaba;
+    --white: #ffffff;
+    --green: #75b99a;
+    --red: #d98585;
+    --border: rgba(214, 184, 120, 0.18);
+    --shadow: 0 14px 35px rgba(0, 0, 0, 0.22);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+html {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+body {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: hidden;
+    background:
+        radial-gradient(ellipse at top right, rgba(214,184,120,0.08), transparent 35%),
+        var(--navy);
+    color: var(--ivory);
+    font-family: "DM Sans", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img,
+video {
+    max-width: 100%;
+}
+
+/* =========================================================
+   LOADING & AUTHENTICATION
+========================================================= */
+
+#hifzLoader,
+#authRequired {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 15px;
+    padding: 25px;
+    text-align: center;
+    background: var(--navy);
+}
+
+#hifzLoader::before {
+    content: "۞";
+    font-family: "Amiri", serif;
+    color: var(--gold);
+    font-size: 55px;
+    animation: gentlePulse 1.6s infinite ease-in-out;
+}
+
+#hifzLoader::after {
+    content: "Preparing your Hifz journey...";
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+@keyframes gentlePulse {
+    50% {
+        opacity: 0.45;
+        transform: scale(0.94);
+    }
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* =========================================================
+   MAIN APP
+========================================================= */
+
+#hifzApp {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 22px 24px 110px;
+}
+
+#hifzApp > * {
+    min-width: 0;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.hifz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 10px 0 25px;
+}
+
+.hifz-header button,
+.hifz-header a {
+    border: 0;
+    background: transparent;
+}
+
+.back-button,
+.hifz-settings-button,
+#hifzSettingsButton {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--gold);
+    background: var(--navy-card);
+    font-size: 20px;
+}
+
+.brand-name {
+    color: var(--gold);
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+}
+
+.brand-subtitle {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    text-align: center;
+}
+
+/* =========================================================
+   WELCOME SECTION
+========================================================= */
+
+.welcome-card {
+    position: relative;
+    overflow: hidden;
+    padding: 27px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(214,184,120,0.16), transparent 35%),
+        linear-gradient(135deg, #122a42, #0b1b2d);
+    box-shadow: var(--shadow);
+}
+
+.welcome-card::after {
+    content: "۞";
+    position: absolute;
+    right: 18px;
+    bottom: -30px;
+    color: rgba(214,184,120,0.09);
+    font-family: "Amiri", serif;
+    font-size: 145px;
+    pointer-events: none;
+}
+
+.welcome-card h1 {
+    position: relative;
+    z-index: 1;
+    margin: 5px 0 8px;
+    font-family: "Playfair Display", serif;
+    font-size: clamp(25px, 5vw, 35px);
+    font-weight: 500;
+}
+
+.welcome-card p {
+    position: relative;
+    z-index: 1;
+    max-width: 470px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.eyebrow,
+.small-label {
+    display: block;
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+/* =========================================================
+   SECTION HEADINGS
+========================================================= */
+
+.hifz-section {
+    margin: 32px 0;
+    scroll-margin-top: 20px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.section-heading h2 {
+    margin: 4px 0;
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.section-icon {
+    color: var(--gold);
+    font-family: "Amiri", serif;
+    font-size: 38px;
+}
+
+/* =========================================================
+   OVERVIEW STATISTICS
+========================================================= */
+
+.overview-card,
+.overview-stats,
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.overview-stat,
+.stat-card,
+.progress-stat {
+    min-width: 0;
+    padding: 17px 13px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--navy-card);
+}
+
+.overview-stat strong,
+.stat-card strong,
+.progress-stat strong {
+    display: block;
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.overview-stat span,
+.stat-card span,
+.progress-stat span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    margin-top: 12px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+}
+
+.progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #a88a50, var(--gold-light));
+    transition: width 0.4s ease;
+}
+
+/* =========================================================
+   DAILY GOAL
+========================================================= */
+
+.daily-goal-card,
+.goal-card {
+    padding: 21px;
+    margin-top: 17px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: linear-gradient(135deg, #122a42, #102238);
+}
+
+.daily-goal-card h3,
+.goal-card h3 {
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.goal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+#todayCompleted,
+#dailyTarget {
+    color: var(--gold-light);
+    font-size: 23px;
+    font-weight: 700;
+}
+
+#editDailyGoal {
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--gold);
+    font-size: 11px;
+}
+
+#goalRemaining {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* =========================================================
+   STREAK
+========================================================= */
+
+.streak-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 20px;
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--navy-card);
+}
+
+.streak-card strong {
+    display: block;
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 27px;
+}
+
+.streak-card span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* =========================================================
+   QUICK ACTIONS
+========================================================= */
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.quick-action,
+.quick-action-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 82px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--navy-card);
+    color: var(--ivory);
+    text-align: left;
+    transition: 0.2s ease;
+}
+
+.quick-action:hover,
+.quick-action-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+}
+
+.quick-action-icon {
+    color: var(--gold);
+    font-size: 25px;
+}
+
+.quick-action strong {
+    display: block;
+    font-size: 12px;
+}
+
+.quick-action span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* =========================================================
+   MEMORISATION WORKSPACE
+========================================================= */
+
+.memorisation-card {
+    padding: 21px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: linear-gradient(145deg, #10263d, #0b1b2d);
+    box-shadow: var(--shadow);
+}
+
+.card-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.status-pill {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    color: var(--gold);
+    font-size: 10px;
+}
+
+.memorisation-card label,
+.reminder-card label,
+.hifz-modal label {
+    display: block;
+    margin: 14px 0 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.memorisation-card select,
+.revision-controls select,
+.hifz-modal input,
+.reminder-card input,
+.surah-search input {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    background: #091a2b;
+    color: var(--ivory);
+}
+
+.memorisation-card select:focus,
+.revision-controls select:focus,
+.hifz-modal input:focus,
+.reminder-card input:focus,
+.surah-search input:focus {
+    border-color: var(--gold);
+}
+
+.surah-information {
+    min-height: 65px;
+    margin-top: 16px;
+}
+
+.surah-placeholder {
+    display: grid;
+    min-height: 65px;
+    place-items: center;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.selected-surah {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(214,184,120,0.06);
+}
+
+.selected-surah h3 {
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+}
+
+.selected-surah p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.ayah-progress-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 19px;
+    text-align: center;
+}
+
+.ayah-progress-summary strong {
+    display: block;
+    color: var(--gold-light);
+    font-size: 20px;
+}
+
+.ayah-progress-summary span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.ayah-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 25px 0 13px;
+}
+
+.ayah-toolbar h3 {
+    font-family: "Playfair Display", serif;
+    font-size: 19px;
+    font-weight: 500;
+}
+
+.ayah-toolbar span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.ayah-list {
+    display: grid;
+    gap: 9px;
+}
+
+.ayah-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: rgba(255,255,255,0.025);
+}
+
+.ayah-item-info strong {
+    display: block;
+    color: var(--ivory);
+    font-size: 12px;
+}
+
+.ayah-item-info span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.ayah-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.ayah-item button {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--navy-soft);
+    color: var(--ivory);
+    font-size: 10px;
+}
+
+.ayah-item button:hover {
+    border-color: var(--gold);
+}
+
+.ayah-item.is-memorised {
+    border-color: rgba(117,185,154,0.4);
+    background: rgba(117,185,154,0.07);
+}
+
+.ayah-item.is-revision {
+    border-color: rgba(214,184,120,0.4);
+    background: rgba(214,184,120,0.06);
+}
+
+.memorisation-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 18px;
+}
+
+.memorisation-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border-radius: 50%;
+}
+
+.memorised-dot {
+    background: var(--green);
+}
+
+.revision-dot {
+    background: var(--gold);
+}
+
+.pending-dot {
+    background: #718195;
+}
+
+/* =========================================================
+   TIPS
+========================================================= */
+
+.memorisation-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 17px;
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: rgba(214,184,120,0.055);
+}
+
+.tip-icon {
+    color: var(--gold);
+    font-size: 22px;
+}
+
+.memorisation-tip strong {
+    display: block;
+    color: var(--gold-light);
+    font-size: 12px;
+}
+
+.memorisation-tip p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* =========================================================
+   ACTIVITY OVERVIEW
+========================================================= */
+
+.activity-overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 11px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 12px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--navy-card);
+}
+
+.activity-icon {
+    font-size: 22px;
+}
+
+.activity-item strong {
+    display: block;
+    color: var(--gold-light);
+    font-size: 16px;
+}
+
+.activity-item span:last-child {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+/* =========================================================
+   REVISION CENTRE
+========================================================= */
+
+.revision-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    background: linear-gradient(120deg, #172f48, #102238);
+}
+
+.revision-summary-main strong {
+    display: block;
+    margin: 7px 0;
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 36px;
+}
+
+.revision-summary-main p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.revision-summary-icon {
+    font-size: 35px;
+}
+
+.revision-controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 12px;
+    margin: 17px 0;
+}
+
+.revision-controls label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.secondary-action,
+.primary-action {
+    min-height: 43px;
+    padding: 10px 17px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.secondary-action {
+    background: var(--navy-soft);
+    color: var(--gold-light);
+}
+
+.primary-action {
+    border-color: transparent;
+    background: linear-gradient(135deg, #b9995e, #e1c98f);
+    color: #142033;
+}
+
+.revision-list {
+    display: grid;
+    gap: 10px;
+}
+
+.revision-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--navy-card);
+}
+
+.revision-item strong {
+    display: block;
+    font-size: 12px;
+}
+
+.revision-item span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* =========================================================
+   SURAH TRACKER
+========================================================= */
+
+.surah-tracker-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.surah-tracker-summary > div {
+    padding: 15px 10px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--navy-card);
+    text-align: center;
+}
+
+.surah-tracker-summary strong {
+    display: block;
+    color: var(--gold-light);
+    font-size: 23px;
+}
+
+.surah-tracker-summary span {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.surah-search {
+    position: relative;
+    margin-bottom: 14px;
+}
+
+.surah-search > span {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    color: var(--gold);
+    font-size: 20px;
+    transform: translateY(-50%);
+}
+
+.surah-search input {
+    padding-left: 43px;
+}
+
+.surah-filter-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 3px 1px 12px;
+    scrollbar-width: thin;
+}
+
+.surah-filter-tabs button {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    background: var(--navy-card);
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.surah-filter-tabs button.active {
+    border-color: var(--gold);
+    background: rgba(214,184,120,0.12);
+    color: var(--gold-light);
+}
+
+.all-surahs-list {
+    display: grid;
+    gap: 9px;
+}
+
+.surah-row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--navy-card);
+}
+
+.surah-number {
+    width: 37px;
+    height: 37px;
+    flex: 0 0 37px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--gold);
+    font-size: 11px;
+}
+
+.surah-row-info {
+    flex: 1;
+}
+
+.surah-row-info strong {
+    display: block;
+    font-size: 12px;
+}
+
+.surah-row-info span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.surah-row-progress {
+    width: 75px;
+    text-align: right;
+}
+
+.surah-row-progress strong {
+    color: var(--gold-light);
+    font-size: 11px;
+}
+
+.surah-row-progress .progress-track {
+    height: 5px;
+    margin-top: 5px;
+}
+
+.surah-row button {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--navy-soft);
+    color: var(--gold-light);
+    font-size: 10px;
+}
+
+/* =========================================================
+   JUZ TRACKER
+========================================================= */
+
+.juz-overview {
+    padding: 19px;
+    margin-bottom: 17px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--navy-card);
+}
+
+.juz-overview-number strong {
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 29px;
+}
+
+.juz-overview-number span {
+    margin-left: 6px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.juz-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.juz-item {
+    min-height: 95px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 5px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--navy-card);
+    color: var(--ivory);
+    text-align: center;
+}
+
+.juz-item strong {
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 22px;
+}
+
+.juz-item span {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.juz-item.completed {
+    border-color: rgba(117,185,154,0.55);
+    background: rgba(117,185,154,0.08);
+}
+
+.juz-item.completed strong {
+    color: var(--green);
+}
+
+/* =========================================================
+   REMINDERS
+========================================================= */
+
+.reminder-card,
+.activity-history-card {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    background: var(--navy-card);
+}
+
+.reminder-card-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.reminder-icon {
+    font-size: 27px;
+}
+
+.reminder-card-info strong {
+    font-size: 13px;
+}
+
+.reminder-card-info p {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.reminder-time-row {
+    display: flex;
+    gap: 10px;
+}
+
+.reminder-time-row input {
+    flex: 1;
+}
+
+.reminder-time-row button {
+    min-width: 75px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.reminder-note {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.activity-history-card {
+    margin-top: 15px;
+}
+
+.activity-history-heading h3 {
+    margin-top: 5px;
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.history-item:last-child {
+    border-bottom: 0;
+}
+
+.history-item strong {
+    display: block;
+    font-size: 11px;
+}
+
+.history-item span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* =========================================================
+   SETTINGS PANEL
+========================================================= */
+
+.hifz-settings-panel {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    overflow-y: auto;
+    padding: 25px;
+    background: var(--navy);
+}
+
+.settings-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+.settings-panel-header h2 {
+    margin-top: 5px;
+    font-family: "Playfair Display", serif;
+    font-size: 27px;
+}
+
+.close-panel,
+.modal-close {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--navy-card);
+    color: var(--gold);
+    font-size: 23px;
+}
+
+.settings-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    max-width: 650px;
+    padding: 19px 0;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+}
+
+.settings-option strong {
+    font-size: 13px;
+}
+
+.settings-option p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.settings-option button {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--navy-card);
+    color: var(--gold);
+    font-size: 10px;
+}
+
+.sync-indicator {
+    color: var(--green);
+}
+
+/* =========================================================
+   MODALS
+========================================================= */
+
+.hifz-modal {
+    position: fixed;
+    z-index: 2000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.76);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 430px;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 23px;
+    background: linear-gradient(145deg, #122a42, #091a2b);
+    box-shadow: var(--shadow);
+}
+
+.modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+}
+
+.modal-symbol {
+    display: block;
+    margin-bottom: 13px;
+    color: var(--gold);
+    font-family: "Amiri", serif;
+    font-size: 39px;
+}
+
+.modal-content h2 {
+    margin: 5px 0 9px;
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.modal-content > p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.goal-suggestions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin: 13px 0 18px;
+}
+
+.goal-suggestions button {
+    padding: 9px 4px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--navy-soft);
+    color: var(--gold-light);
+    font-size: 10px;
+}
+
+.modal-content > .primary-action {
+    width: 100%;
+}
+
+.modal-feedback {
+    min-height: 17px;
+    margin-top: 9px;
+    color: var(--green);
+    font-size: 11px;
+}
+
+.confirmation-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.confirmation-actions button {
+    flex: 1;
+}
+
+/* =========================================================
+   EMPTY STATES & PLACEHOLDERS
+========================================================= */
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 30px 18px;
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    text-align: center;
+}
+
+.empty-icon {
+    margin-bottom: 9px;
+    color: var(--gold);
+    font-family: "Amiri", serif;
+    font-size: 35px;
+}
+
+.empty-state h3 {
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.empty-state p {
+    max-width: 300px;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.compact-empty {
+    padding: 20px;
+}
+
+.loading-placeholder {
+    padding: 25px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* =========================================================
+   TOAST NOTIFICATION
+========================================================= */
+
+.hifz-toast {
+    position: fixed;
+    z-index: 3000;
+    right: 20px;
+    bottom: 25px;
+    left: 20px;
+    width: fit-content;
+    max-width: calc(100% - 40px);
+    padding: 13px 19px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #172f48;
+    color: var(--gold-light);
+    font-size: 12px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(15px);
+    transition: 0.25s ease;
+}
+
+.hifz-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* =========================================================
+   BOTTOM NAVIGATION
+========================================================= */
+
+.bottom-nav {
+    position: fixed;
+    z-index: 900;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    justify-content: space-around;
+    gap: 5px;
+    padding: 11px 8px calc(11px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: rgba(7,19,33,0.96);
+    backdrop-filter: blur(16px);
+}
+
+.bottom-nav a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.bottom-nav a.active {
+    color: var(--gold-light);
+}
+
+.bottom-nav a span:first-child {
+    font-size: 20px;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (min-width: 760px) {
+
+    #hifzApp {
+        padding-top: 35px;
+    }
+
+    .hifz-dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    .hifz-section {
+        margin: 38px 0;
+    }
+
+    .all-surahs-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .juz-grid {
+        grid-template-columns: repeat(10, 1fr);
+    }
+
+    .bottom-nav {
+        right: 50%;
+        bottom: 12px;
+        left: auto;
+        width: min(620px, calc(100% - 30px));
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        transform: translateX(50%);
+    }
+}
+
+@media (max-width: 520px) {
+
+    #hifzApp {
+        padding: 15px 14px 105px;
+    }
+
+    .welcome-card {
+        padding: 22px 19px;
+    }
+
+    .section-heading h2 {
+        font-size: 22px;
+    }
+
+    .overview-stats,
+    .overview-card,
+    .stats-grid {
+        gap: 7px;
+    }
+
+    .overview-stat,
+    .stat-card,
+    .progress-stat {
+        padding: 13px 9px;
+    }
+
+    .overview-stat strong,
+    .stat-card strong,
+    .progress-stat strong {
+        font-size: 21px;
+    }
+
+    .activity-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-item {
+        padding: 12px;
+    }
+
+    .juz-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 7px;
+    }
+
+    .juz-item {
+        min-height: 78px;
+    }
+
+    .revision-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .revision-controls button {
+        width: 100%;
+    }
+
+    .memorisation-card {
+        padding: 16px;
+    }
+
+    .ayah-progress-summary strong {
+        font-size: 17px;
+    }
+
+    .surah-row-progress {
+        width: 58px;
+    }
+}
+
+@media (max-width: 350px) {
+
+    .juz-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .ayah-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ayah-item-actions {
+        justify-content: flex-start;
+    }
+
+    .goal-suggestions {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
