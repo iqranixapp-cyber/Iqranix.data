@@ -1,190 +1,299 @@
 
 /* =========================================================
-   IQRANIX — SWALAH GUIDE
-   Copyright © 2026 IQRANIX
+   IQRANIX — GUIDE TO SWALAH
+   swalah.js
    ========================================================= */
 
-"use strict";
-
 document.addEventListener("DOMContentLoaded", () => {
+  "use strict";
 
-    // -----------------------------------------------------
-    // 1. PRINT GUIDE
-    // -----------------------------------------------------
+  /* ---------------------------------------------------------
+     1. SMOOTH TABLE OF CONTENTS NAVIGATION
+  --------------------------------------------------------- */
 
-    window.printGuide = function () {
-        window.print();
-    };
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener("click", event => {
+      const targetId = link.getAttribute("href");
 
-    const printButtons = document.querySelectorAll(".print-button");
+      if (!targetId || targetId === "#") return;
 
-    printButtons.forEach(button => {
-        // Avoid duplicate print dialogs if HTML already has
-        // onclick="window.print()".
-        if (!button.hasAttribute("onclick")) {
-            button.addEventListener("click", window.printGuide);
-        }
+      const target = document.querySelector(targetId);
+
+      if (!target) return;
+
+      event.preventDefault();
+
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      history.replaceState(null, "", targetId);
     });
+  });
 
 
-    // -----------------------------------------------------
-    // 2. TABLE OF CONTENTS NAVIGATION
-    // -----------------------------------------------------
+  /* ---------------------------------------------------------
+     2. ACTIVE CHAPTER HIGHLIGHTING
+  --------------------------------------------------------- */
 
-    const contentsLinks = document.querySelectorAll(
-        '.contents-list a[href^="#"]'
+  const chapters = document.querySelectorAll(
+    ".guide-chapter[id]"
+  );
+
+  const tocLinks = document.querySelectorAll(
+    '.toc a[href^="#"]'
+  );
+
+  if ("IntersectionObserver" in window && chapters.length) {
+    const chapterObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+
+          const activeId = entry.target.id;
+
+          tocLinks.forEach(link => {
+            const isActive =
+              link.getAttribute("href") === `#${activeId}`;
+
+            link.classList.toggle("active", isActive);
+
+            if (isActive) {
+              link.setAttribute("aria-current", "location");
+            } else {
+              link.removeAttribute("aria-current");
+            }
+          });
+        });
+      },
+      {
+        root: null,
+        rootMargin: "-20% 0px -65% 0px",
+        threshold: 0
+      }
     );
 
-    contentsLinks.forEach(link => {
-
-        link.addEventListener("click", event => {
-
-            const targetId = link.getAttribute("href").slice(1);
-            const targetSection = document.getElementById(targetId);
-
-            if (!targetSection) return;
-
-            event.preventDefault();
-
-            targetSection.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-
-            // Update the browser URL without reloading.
-            history.replaceState(null, "", `#${targetId}`);
-
-        });
-
+    chapters.forEach(chapter => {
+      chapterObserver.observe(chapter);
     });
+  }
 
 
-    // -----------------------------------------------------
-    // 3. ACTIVE LESSON HIGHLIGHTING
-    // -----------------------------------------------------
+  /* ---------------------------------------------------------
+     3. PRINT / SAVE AS PDF
+  --------------------------------------------------------- */
 
-    const guideSections = document.querySelectorAll(
-        ".guide-section[id]"
-    );
-
-    if ("IntersectionObserver" in window && guideSections.length) {
-
-        const sectionObserver = new IntersectionObserver(entries => {
-
-            entries.forEach(entry => {
-
-                if (!entry.isIntersecting) return;
-
-                const activeId = entry.target.id;
-
-                contentsLinks.forEach(link => {
-
-                    const linkTarget = link.getAttribute("href");
-
-                    if (linkTarget === `#${activeId}`) {
-                        link.classList.add("active");
-                        link.setAttribute("aria-current", "location");
-                    } else {
-                        link.classList.remove("active");
-                        link.removeAttribute("aria-current");
-                    }
-
-                });
-
-            });
-
-        }, {
-            root: null,
-            rootMargin: "-20% 0px -65% 0px",
-            threshold: 0
-        });
-
-        guideSections.forEach(section => {
-            sectionObserver.observe(section);
-        });
-
-    }
+  document.querySelectorAll(
+    ".print-button, [data-print-guide]"
+  ).forEach(button => {
+    button.addEventListener("click", () => {
+      window.print();
+    });
+  });
 
 
-    // -----------------------------------------------------
-    // 4. OPEN A SECTION WHEN A HASH LINK IS PROVIDED
-    // -----------------------------------------------------
+  /* ---------------------------------------------------------
+     4. COLLAPSIBLE CONTENT
+     Works with elements using:
+     data-collapsible
+     data-collapse-button
+     data-collapse-content
+  --------------------------------------------------------- */
 
-    function openHashSection() {
+  document.querySelectorAll("[data-collapse-button]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        const contentId =
+          button.getAttribute("aria-controls");
 
-        const hash = decodeURIComponent(
-            window.location.hash.substring(1)
+        const content = contentId
+          ? document.getElementById(contentId)
+          : button.parentElement?.querySelector(
+              "[data-collapse-content]"
+            );
+
+        if (!content) return;
+
+        const isExpanded =
+          button.getAttribute("aria-expanded") === "true";
+
+        button.setAttribute(
+          "aria-expanded",
+          String(!isExpanded)
         );
 
-        if (!hash) return;
+        content.hidden = isExpanded;
+      });
+    });
 
-        const section = document.getElementById(hash);
 
-        if (section) {
-            section.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        }
+  /* ---------------------------------------------------------
+     5. COPY ARABIC / TRANSLITERATION TEXT
+     Add class="copy-text" to a button.
+     Put the text to copy in data-copy.
+  --------------------------------------------------------- */
 
+  document.querySelectorAll(".copy-text").forEach(button => {
+    button.addEventListener("click", async () => {
+      const textToCopy =
+        button.getAttribute("data-copy") ||
+        button.closest(".recitation-card")
+          ?.querySelector(".arabic-text, .transliteration")
+          ?.textContent;
+
+      if (!textToCopy) return;
+
+      const originalText = button.textContent;
+
+      try {
+        await navigator.clipboard.writeText(
+          textToCopy.trim()
+        );
+
+        button.textContent = "Copied!";
+
+        setTimeout(() => {
+          button.textContent = originalText;
+        }, 1600);
+
+      } catch (error) {
+        button.textContent = "Unable to copy";
+
+        setTimeout(() => {
+          button.textContent = originalText;
+        }, 1600);
+      }
+    });
+  });
+
+
+  /* ---------------------------------------------------------
+     6. READING PROGRESS
+  --------------------------------------------------------- */
+
+  const progressBar = document.querySelector(
+    ".reading-progress-bar"
+  );
+
+  if (progressBar) {
+    const updateProgress = () => {
+      const scrollableHeight =
+        document.documentElement.scrollHeight -
+        window.innerHeight;
+
+      const progress = scrollableHeight > 0
+        ? (window.scrollY / scrollableHeight) * 100
+        : 0;
+
+      progressBar.style.width =
+        `${Math.min(100, Math.max(0, progress))}%`;
+    };
+
+    window.addEventListener("scroll", updateProgress, {
+      passive: true
+    });
+
+    window.addEventListener("resize", updateProgress);
+
+    updateProgress();
+  }
+
+
+  /* ---------------------------------------------------------
+     7. READING CHECKLISTS
+     Checklist state is saved on this device.
+  --------------------------------------------------------- */
+
+  document.querySelectorAll(
+    ".learning-checklist input[type='checkbox']"
+  ).forEach((checkbox, index) => {
+    const section =
+      checkbox.closest(".guide-chapter");
+
+    const sectionId =
+      section?.id || "general";
+
+    const storageKey =
+      `iqranix-swalah-${sectionId}-${index}`;
+
+    try {
+      const savedState =
+        localStorage.getItem(storageKey);
+
+      if (savedState !== null) {
+        checkbox.checked = savedState === "true";
+      }
+
+      checkbox.addEventListener("change", () => {
+        localStorage.setItem(
+          storageKey,
+          String(checkbox.checked)
+        );
+      });
+    } catch (error) {
+      // Checklist still works for the current page session.
     }
-
-    // Allow the page to finish rendering before scrolling.
-    if (window.location.hash) {
-        setTimeout(openHashSection, 150);
-    }
+  });
 
 
-    // -----------------------------------------------------
-    // 5. ACCESSIBILITY FOR CONTENTS LINKS
-    // -----------------------------------------------------
+  /* ---------------------------------------------------------
+     8. BACK TO TOP BUTTON
+     Add a button with id="backToTop" to use this feature.
+  --------------------------------------------------------- */
 
-    contentsLinks.forEach(link => {
+  const backToTop = document.getElementById("backToTop");
 
-        if (!link.hasAttribute("aria-label")) {
-            const text = link.textContent.trim();
+  if (backToTop) {
+    const updateBackToTop = () => {
+      backToTop.hidden = window.scrollY < 500;
+    };
 
-            if (text) {
-                link.setAttribute("aria-label", `Go to ${text}`);
-            }
-        }
+    window.addEventListener("scroll", updateBackToTop, {
+      passive: true
+    });
 
+    backToTop.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    });
+
+    updateBackToTop();
+  }
+
+
+  /* ---------------------------------------------------------
+     9. EXTERNAL REFERENCE LINKS
+     Open external references safely in a new tab.
+  --------------------------------------------------------- */
+
+  document.querySelectorAll(
+    'a[href^="http"]'
+  ).forEach(link => {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  });
+
+
+  /* ---------------------------------------------------------
+     10. CURRENT YEAR
+  --------------------------------------------------------- */
+
+  document.querySelectorAll("[data-current-year]")
+    .forEach(element => {
+      element.textContent = new Date().getFullYear();
     });
 
 
-    // -----------------------------------------------------
-    // 6. EXTERNAL REFERENCE LINKS
-    // -----------------------------------------------------
+  /* ---------------------------------------------------------
+     11. PAGE READY
+  --------------------------------------------------------- */
 
-    const externalLinks = document.querySelectorAll(
-        '.reference a[href^="http"], a.reference[href^="http"]'
-    );
+  document.documentElement.classList.add(
+    "swalah-guide-ready"
+  );
 
-    externalLinks.forEach(link => {
-
-        link.setAttribute("target", "_blank");
-        link.setAttribute("rel", "noopener noreferrer");
-
-    });
-
-
-    // -----------------------------------------------------
-    // 7. PRINT PREPARATION
-    // -----------------------------------------------------
-
-    window.addEventListener("beforeprint", () => {
-        document.body.classList.add("printing-guide");
-    });
-
-    window.addEventListener("afterprint", () => {
-        document.body.classList.remove("printing-guide");
-    });
-
-
-    // -----------------------------------------------------
-    // 8. PAGE READY
-    // -----------------------------------------------------
-
-    document.documentElement.classList.add("swalah-ready");
-
+  console.log("IQRANIX Guide to Swalah loaded successfully.");
 });
