@@ -1,1198 +1,473 @@
-"use strict";
-
-/*
-=========================================================
-IQRANIX — TASBIH COUNTER
-Advanced Voice Counting
-=========================================================
-*/
-
 document.addEventListener("DOMContentLoaded", () => {
+  const $ = id => document.getElementById(id);
 
-    /* =====================================================
-       ELEMENTS
-    ===================================================== */
+  const countNumber = $("countNumber");
+  const targetDisplay = $("targetDisplay");
+  const progressFill = $("progressFill");
+  const remainingText = $("remainingText");
+  const percentageText = $("percentageText");
+  const tapBtn = $("tapBtn");
+  const resetBtn = $("resetBtn");
+  const undoBtn = $("undoBtn");
+  const targetBtn = $("targetBtn");
+  const dhikrSelect = $("dhikrSelect");
+  const arabicText = $("arabicText");
+  const translationText = $("translationText");
+  const voiceBtn = $("voiceBtn");
+  const voiceStatus = $("voiceStatus");
+  const ringNumber = $("ringNumber");
+  const beadOrbit = $("beadOrbit");
+  const toastElement = $("toast");
 
-    const countDisplay =
-        document.getElementById("countDisplay");
+  const dhikrData = {
+    "SubhanAllah": {
+      arabic: "سُبْحَانَ اللَّهِ",
+      translation: "Glory be to Allah",
+      phrases: ["subhanallah", "subhan allah", "subhanallah"]
+    },
+    "Alhamdulillah": {
+      arabic: "الْحَمْدُ لِلَّهِ",
+      translation: "All praise is due to Allah",
+      phrases: ["alhamdulillah", "alhamdulilah", "al hamdulillah"]
+    },
+    "Allahu Akbar": {
+      arabic: "اللَّهُ أَكْبَرُ",
+      translation: "Allah is the Greatest",
+      phrases: ["allahu akbar", "allah akbar", "allahuakbar"]
+    },
+    "Astaghfirullah": {
+      arabic: "أَسْتَغْفِرُ اللَّهَ",
+      translation: "I seek forgiveness from Allah",
+      phrases: ["astaghfirullah", "astagfirullah", "astaghfir allah"]
+    },
+    "La ilaha illallah": {
+      arabic: "لَا إِلَٰهَ إِلَّا اللَّهُ",
+      translation: "There is no deity worthy of worship except Allah",
+      phrases: ["la ilaha illallah", "la ilaha ilallah", "la ilaha illa allah"]
+    },
+    "Salawat": {
+      arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",
+      translation: "O Allah, send blessings upon Muhammad",
+      phrases: [
+        "allahumma salli ala muhammad",
+        "allahumma salli ala nabi",
+        "salawat"
+      ]
+    }
+  };
 
-    const targetDisplay =
-        document.getElementById("targetDisplay");
+  const storageKey = "iqranix_tasbih_v2";
 
-    const tapButton =
-        document.getElementById("tapButton");
+  let count = 0;
+  let target = 33;
+  let currentMode = "journey";
+  let recognition = null;
+  let listening = false;
+  let toastTimer = null;
 
-    const resetButton =
-        document.getElementById("resetButton");
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
 
-    const microphoneButton =
-        document.getElementById("microphoneButton");
+      if (saved) {
+        count = Math.max(0, Number(saved.count) || 0);
+        target = Math.max(1, Number(saved.target) || 33);
 
-    const targetInput =
-        document.getElementById("targetInput");
+        if (dhikrData[saved.dhikr]) {
+          dhikrSelect.value = saved.dhikr;
+        }
+      }
+    } catch (error) {
+      console.warn("Could not load Tasbih progress:", error);
+    }
+  }
 
-    const dhikrSelect =
-        document.getElementById("dhikrSelect");
+  function saveProgress() {
+    localStorage.setItem(storageKey, JSON.stringify({
+      count,
+      target,
+      dhikr: dhikrSelect.value
+    }));
+  }
 
-    const progressBar =
-        document.getElementById("progressBar");
+  function showToast(message) {
+    toastElement.textContent = message;
+    toastElement.classList.add("show");
 
-    const statusText =
-        document.getElementById("statusText");
+    clearTimeout(toastTimer);
 
-    const currentDhikr =
-        document.getElementById("currentDhikr");
+    toastTimer = setTimeout(() => {
+      toastElement.classList.remove("show");
+    }, 2200);
+  }
 
-    const backButton =
-        document.getElementById("backButton");
+  function updateDhikr() {
+    const data = dhikrData[dhikrSelect.value];
 
-    const toast =
-        document.getElementById("toast");
+    arabicText.textContent = data.arabic;
+    translationText.textContent = data.translation;
 
+    const centerText = document.querySelector(".bead-center small");
 
-    /* =====================================================
-       STORAGE KEYS
-    ===================================================== */
-
-    const COUNT_KEY =
-        "iqranix-tasbih-count";
-
-    const TARGET_KEY =
-        "iqranix-tasbih-target";
-
-    const DHIKR_KEY =
-        "iqranix-tasbih-dhikr";
-
-
-    /* =====================================================
-       STATE
-    ===================================================== */
-
-    let count =
-        parseInt(
-            localStorage.getItem(COUNT_KEY),
-            10
-        ) || 0;
-
-    let target =
-        parseInt(
-            localStorage.getItem(TARGET_KEY),
-            10
-        ) || 33;
-
-    let listening = false;
-
-    let recognition = null;
-
-    let manuallyStopped = false;
-
-    let restartTimer = null;
-
-
-    /* =====================================================
-       DHIKR DICTIONARY
-    ===================================================== */
-
-    const dhikrDictionary = {
-
-        "subhanallah": [
-            "subhanallah",
-            "subhan allah",
-            "subhan Allah",
-            "سبحان الله"
-        ],
-
-        "alhamdulillah": [
-            "alhamdulillah",
-            "alhamdu lillah",
-            "al hamdulillah",
-            "al hamdu lillah",
-            "الحمد لله"
-        ],
-
-        "allahu-akbar": [
-            "allahu akbar",
-            "allah akbar",
-            "allahuakbar",
-            "الله أكبر"
-        ],
-
-        "astaghfirullah": [
-            "astaghfirullah",
-            "astaghfir allah",
-            "astagfirullah",
-            "astagfir allah",
-            "أستغفر الله"
-        ],
-
-        "la-ilaha-illallah": [
-            "la ilaha illallah",
-            "la ilaha illa allah",
-            "la ilaha illallah",
-            "there is no god but Allah",
-            "لا إله إلا الله"
-        ],
-
-        "salawat": [
-            "salawat",
-            "salawat ala nabi",
-            "sallallahu alayhi wa sallam",
-            "sallallahu alaihi wasallam",
-            "صل على النبي"
-        ]
-
-    };
-
-
-    /* =====================================================
-       NORMALIZE SPEECH
-    ===================================================== */
-
-    function normalizeSpeech(text) {
-
-        return String(text || "")
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[^\p{L}\p{N}\s]/gu, " ")
-            .replace(/\s+/g, " ")
-            .trim();
-
+    if (centerText) {
+      centerText.textContent = dhikrSelect.value.toUpperCase();
     }
 
+    saveProgress();
+  }
 
-    /* =====================================================
-       CURRENT DHIKR
-    ===================================================== */
+  function updateJourney() {
+    const progress = Math.min(count / target, 1);
+    const stage = Math.min(33, Math.round(progress * 33));
 
-    function getSelectedDhikr() {
+    $("sceneProgressFill").style.width = `${progress * 100}%`;
+    $("sceneStage").textContent = `${stage} / 33`;
 
-        if (!dhikrSelect) {
-            return "subhanallah";
-        }
+    const scene = $("sceneImage");
+    const glow = document.querySelector(".scene-glow");
 
-        return dhikrSelect.value;
+    scene.style.filter =
+      `brightness(${1 + progress * 0.28}) saturate(${1 + progress * 0.3})`;
 
+    glow.style.opacity = String(0.08 + progress * 0.55);
+
+    const titles = [
+      "A moment of remembrance",
+      "Continue your remembrance",
+      "Keep your heart present",
+      "A quieter moment",
+      "Your journey continues"
+    ];
+
+    const messages = [
+      "Take your time. Every moment of dhikr is an opportunity to reflect.",
+      "Continue at your own pace. Let your remembrance be sincere.",
+      "Pause, reflect and keep remembering Allah.",
+      "May this moment bring you peace and reflection.",
+      "You have reached your target. May Allah accept your remembrance."
+    ];
+
+    let messageIndex = 0;
+
+    if (progress >= 1) {
+      messageIndex = 4;
+    } else if (progress >= 0.75) {
+      messageIndex = 3;
+    } else if (progress >= 0.5) {
+      messageIndex = 2;
+    } else if (progress >= 0.2) {
+      messageIndex = 1;
     }
 
+    $("journeyTitle").textContent = titles[messageIndex];
+    $("journeyMessage").textContent = messages[messageIndex];
+  }
 
-    /* =====================================================
-       CHECK WHETHER SPEECH MATCHES DHIKR
-    ===================================================== */
+  function updateBeads() {
+    const beads = document.querySelectorAll(".bead");
 
-    function speechMatchesDhikr(text) {
+    beads.forEach((bead, index) => {
+      bead.classList.toggle("active", index < count % 33);
+    });
 
-        const selected =
-            getSelectedDhikr();
+    beadOrbit.style.transform =
+      `rotate(${(count % 33) * (360 / 33)}deg)`;
+  }
 
-        const normalized =
-            normalizeSpeech(text);
+  function render() {
+    const progress = Math.min(count / target, 1);
+    const percentage = Math.round(progress * 100);
+    const remaining = Math.max(0, target - count);
 
-        const phrases =
-            dhikrDictionary[selected] || [];
+    countNumber.textContent = count;
+    targetDisplay.textContent = target;
+    ringNumber.textContent = count;
 
-        for (const phrase of phrases) {
+    progressFill.style.width = `${percentage}%`;
+    remainingText.textContent =
+      remaining === 0 ? "Target completed" : `${remaining} remaining`;
 
-            const normalizedPhrase =
-                normalizeSpeech(phrase);
+    percentageText.textContent = `${percentage}%`;
 
-            if (
-                normalized === normalizedPhrase ||
-                normalized.includes(normalizedPhrase)
-            ) {
+    updateJourney();
+    updateBeads();
+    saveProgress();
+  }
 
-                return true;
+  function increment(source = "tap") {
+    count++;
+    render();
 
-            }
-
-        }
-
-        return false;
-
+    if (navigator.vibrate) {
+      navigator.vibrate(25);
     }
 
+    if (count === target) {
+      showToast("Target completed. May Allah accept your remembrance.");
+    } else if (source === "voice") {
+      showToast("Voice count recorded");
+    }
+  }
 
-    /* =====================================================
-       DISPLAY
-    ===================================================== */
-
-    function updateDisplay() {
-
-        if (countDisplay) {
-            countDisplay.textContent = count;
-        }
-
-        if (targetDisplay) {
-            targetDisplay.textContent = target;
-        }
-
-        if (targetInput) {
-            targetInput.value = target;
-        }
-
-        if (currentDhikr && dhikrSelect) {
-
-            const option =
-                dhikrSelect.options[
-                    dhikrSelect.selectedIndex
-                ];
-
-            if (option) {
-                currentDhikr.textContent =
-                    option.textContent.trim();
-            }
-
-        }
-
-        updateProgress();
-
-        save();
-
+  function undoCount() {
+    if (count <= 0) {
+      showToast("The counter is already at zero");
+      return;
     }
 
+    count--;
+    render();
+    showToast("Last count undone");
+  }
 
-    /* =====================================================
-       PROGRESS
-    ===================================================== */
-
-    function updateProgress() {
-
-        if (!progressBar) {
-            return;
-        }
-
-        if (target <= 0) {
-
-            progressBar.style.width =
-                "0%";
-
-            return;
-
-        }
-
-        const percentage =
-            Math.min(
-                100,
-                (count / target) * 100
-            );
-
-        progressBar.style.width =
-            percentage + "%";
-
-
-        const counterCard =
-            document.querySelector(
-                ".counter-card"
-            );
-
-        if (counterCard) {
-
-            if (count >= target) {
-                counterCard.classList.add(
-                    "completed"
-                );
-            } else {
-                counterCard.classList.remove(
-                    "completed"
-                );
-            }
-
-        }
-
+  function resetCount() {
+    if (count === 0) {
+      showToast("Your counter is already at zero");
+      return;
     }
 
-
-    /* =====================================================
-       SAVE
-    ===================================================== */
-
-    function save() {
-
-        localStorage.setItem(
-            COUNT_KEY,
-            String(count)
-        );
-
-        localStorage.setItem(
-            TARGET_KEY,
-            String(target)
-        );
-
-        if (dhikrSelect) {
-
-            localStorage.setItem(
-                DHIKR_KEY,
-                dhikrSelect.value
-            );
-
-        }
-
+    if (!confirm("Reset your Tasbih count to zero?")) {
+      return;
     }
 
+    count = 0;
+    render();
+    showToast("Counter reset");
+  }
 
-    /* =====================================================
-       TOAST
-    ===================================================== */
+  function changeTarget() {
+    const answer = prompt(
+      "Choose your Tasbih target (33, 99, 100 or another number):",
+      String(target)
+    );
 
-    function showToast(message) {
+    if (answer === null) return;
 
-        if (!toast) {
-            return;
-        }
+    const newTarget = Number(answer);
 
-        toast.textContent =
-            message;
-
-        toast.classList.add(
-            "show"
-        );
-
-        clearTimeout(
-            showToast.timer
-        );
-
-        showToast.timer =
-            setTimeout(() => {
-
-                toast.classList.remove(
-                    "show"
-                );
-
-            }, 1500);
-
+    if (!Number.isInteger(newTarget) || newTarget < 1 || newTarget > 10000) {
+      showToast("Please enter a valid target between 1 and 10,000");
+      return;
     }
 
+    target = newTarget;
+    render();
+    showToast(`New target set to ${target}`);
+  }
 
-    /* =====================================================
-       ADD COUNT
-    ===================================================== */
+  function setMode(mode) {
+    currentMode = mode;
 
-    function addCount(amount = 1) {
+    document.querySelectorAll(".mode-btn").forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.mode === mode
+      );
+    });
 
-        amount =
-            Number.parseInt(
-                amount,
-                10
-            );
+    $("journeyScene").classList.toggle("hidden", mode !== "journey");
+    $("beadsScene").classList.toggle("hidden", mode !== "beads");
+    $("ringScene").classList.toggle("hidden", mode !== "ring");
+  }
 
-        if (
-            !Number.isFinite(amount) ||
-            amount < 1
-        ) {
-            amount = 1;
-        }
+  function createBeads() {
+    beadOrbit.querySelectorAll(".bead").forEach(bead => bead.remove());
 
+    const totalBeads = 33;
+    const radius = 108;
+    const center = 115;
 
-        /* Prevent counting beyond target */
+    for (let i = 0; i < totalBeads; i++) {
+      const angle = (i / totalBeads) * Math.PI * 2 - Math.PI / 2;
 
-        if (
-            target > 0 &&
-            count >= target
-        ) {
+      const bead = document.createElement("div");
+      bead.className = "bead";
 
-            count = target;
+      bead.style.left =
+        `${center + Math.cos(angle) * radius}px`;
 
-            updateDisplay();
+      bead.style.top =
+        `${center + Math.sin(angle) * radius}px`;
 
-            stopListening();
+      beadOrbit.appendChild(bead);
+    }
+  }
 
-            showToast(
-                "🤲 Alhamdulillah! Target reached."
-            );
+  function normalizeSpeech(text) {
+    return text
+      .toLowerCase()
+      .replace(/[.,!?;:]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
-            return;
+  function matchesDhikr(transcript) {
+    const normalized = normalizeSpeech(transcript);
+    const phrases = dhikrData[dhikrSelect.value].phrases;
 
-        }
+    return phrases.some(phrase => {
+      const normalizedPhrase = normalizeSpeech(phrase);
 
+      return normalized === normalizedPhrase ||
+        normalized.includes(normalizedPhrase);
+    });
+  }
 
-        if (
-            target > 0 &&
-            count + amount > target
-        ) {
+  function stopVoice() {
+    listening = false;
 
-            amount =
-                target - count;
-
-        }
-
-
-        if (amount <= 0) {
-            return;
-        }
-
-
-        count += amount;
-
-        updateDisplay();
-
-
-        /* Vibration */
-
-        if (
-            navigator.vibrate &&
-            amount === 1
-        ) {
-
-            navigator.vibrate(20);
-
-        }
-
-
-        /* Target reached */
-
-        if (
-            target > 0 &&
-            count >= target
-        ) {
-
-            count = target;
-
-            updateDisplay();
-
-            stopListening();
-
-            showToast(
-                "🤲 Alhamdulillah! Target reached."
-            );
-
-            if (navigator.vibrate) {
-
-                navigator.vibrate([
-                    80,
-                    50,
-                    80
-                ]);
-
-            }
-
-            return;
-
-        }
-
-
-        if (amount === 1) {
-
-            showToast(
-                "+1"
-            );
-
-        } else {
-
-            showToast(
-                "+" + amount
-            );
-
-        }
-
+    if (recognition) {
+      recognition.stop();
     }
 
+    voiceBtn.textContent = "Start";
+    voiceBtn.classList.remove("listening");
+    voiceStatus.textContent = "Voice counting is off";
+  }
 
-    /* =====================================================
-       TAP BUTTON
-    ===================================================== */
-
-    if (tapButton) {
-
-        tapButton.addEventListener(
-            "click",
-            event => {
-
-                event.preventDefault();
-
-                addCount(1);
-
-            }
-        );
-
-    }
-
-
-    /* =====================================================
-       RESET
-    ===================================================== */
-
-    if (resetButton) {
-
-        resetButton.addEventListener(
-            "click",
-            event => {
-
-                event.preventDefault();
-
-                count = 0;
-
-                updateDisplay();
-
-                showToast(
-                    "Counter reset"
-                );
-
-            }
-        );
-
-    }
-
-
-    /* =====================================================
-       TARGET
-    ===================================================== */
-
-    if (targetInput) {
-
-        targetInput.addEventListener(
-            "change",
-            () => {
-
-                let value =
-                    Number.parseInt(
-                        targetInput.value,
-                        10
-                    );
-
-                if (
-                    !Number.isFinite(value) ||
-                    value < 1
-                ) {
-
-                    value = 33;
-
-                }
-
-                target = value;
-
-                updateDisplay();
-
-            }
-        );
-
-    }
-
-
-    /* =====================================================
-       DHIKR SELECT
-    ===================================================== */
-
-    if (dhikrSelect) {
-
-        const saved =
-            localStorage.getItem(
-                DHIKR_KEY
-            );
-
-        if (saved) {
-
-            const exists =
-                [...dhikrSelect.options]
-                    .some(
-                        option =>
-                            option.value === saved
-                    );
-
-            if (exists) {
-                dhikrSelect.value = saved;
-            }
-
-        }
-
-
-        dhikrSelect.addEventListener(
-            "change",
-            () => {
-
-                save();
-
-                updateDisplay();
-
-                if (listening) {
-
-                    stopListening();
-
-                    setTimeout(
-                        startListening,
-                        400
-                    );
-
-                }
-
-                showToast(
-                    "Dhikr selected"
-                );
-
-            }
-        );
-
-    }
-
-
-    /* =====================================================
-       SPEECH RECOGNITION
-    ===================================================== */
-
+  function startVoice() {
     const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
+      window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
+      showToast("Voice counting is not supported in this browser");
+      voiceStatus.textContent =
+        "Try a browser that supports speech recognition.";
+      return;
+    }
 
-        if (microphoneButton) {
+    if (listening) {
+      stopVoice();
+      return;
+    }
 
-            microphoneButton.disabled =
-                false;
+    recognition = new SpeechRecognition();
 
-            microphoneButton.addEventListener(
-                "click",
-                () => {
+    recognition.lang = "en-US";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
 
-                    if (statusText) {
+    listening = true;
 
-                        statusText.textContent =
-                            "🎤 Speech recognition is not available in this browser. Try Chrome on Android.";
+    voiceBtn.textContent = "Stop";
+    voiceBtn.classList.add("listening");
+    voiceStatus.textContent = "Listening for your selected dhikr...";
 
-                    }
+    recognition.onresult = event => {
+      for (
+        let i = event.resultIndex;
+        i < event.results.length;
+        i++
+      ) {
+        if (!event.results[i].isFinal) continue;
 
-                    showToast(
-                        "Voice counting is unavailable here."
-                    );
+        const alternatives = Array.from(event.results[i])
+          .map(result => result.transcript);
 
-                }
-            );
+        const matched = alternatives.some(matchesDhikr);
 
+        if (matched) {
+          increment("voice");
         }
+      }
+    };
 
+    recognition.onerror = event => {
+      if (event.error === "not-allowed" ||
+          event.error === "service-not-allowed") {
+        listening = false;
+        voiceBtn.textContent = "Start";
+        voiceBtn.classList.remove("listening");
+        voiceStatus.textContent = "Microphone permission was denied.";
+        showToast("Please allow microphone access in your browser");
+        return;
+      }
+
+      if (event.error !== "no-speech" && event.error !== "aborted") {
+        voiceStatus.textContent = "Voice recognition encountered an error.";
+      }
+    };
+
+    recognition.onend = () => {
+      if (listening) {
+        try {
+          recognition.start();
+        } catch (error) {
+          // Recognition may already be restarting.
+        }
+      } else {
+        voiceBtn.textContent = "Start";
+        voiceBtn.classList.remove("listening");
+      }
+    };
+
+    try {
+      recognition.start();
+    } catch (error) {
+      listening = false;
+      voiceBtn.textContent = "Start";
+      voiceBtn.classList.remove("listening");
+      voiceStatus.textContent = "Could not start voice recognition.";
+      showToast("Could not start the microphone");
+    }
+  }
+
+  // Main controls
+  tapBtn.addEventListener("click", () => increment("tap"));
+  undoBtn.addEventListener("click", undoCount);
+  resetBtn.addEventListener("click", resetCount);
+  targetBtn.addEventListener("click", changeTarget);
+  voiceBtn.addEventListener("click", startVoice);
+
+  dhikrSelect.addEventListener("change", () => {
+    updateDhikr();
+
+    if (listening) {
+      stopVoice();
+      showToast("Voice counting stopped. Start again for the new dhikr.");
+    }
+
+    render();
+  });
+
+  document.querySelectorAll(".mode-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      setMode(button.dataset.mode);
+    });
+  });
+
+  $("backBtn").addEventListener("click", () => {
+    if (window.history.length > 1) {
+      window.history.back();
     } else {
-
-        recognition =
-            new SpeechRecognition();
-
-
-        /*
-        -----------------------------------------------------
-        RECOGNITION SETTINGS
-        -----------------------------------------------------
-        */
-
-        recognition.continuous = true;
-
-        recognition.interimResults = false;
-
-        recognition.maxAlternatives = 3;
-
-        recognition.lang = "en-US";
-
-
-        /*
-        -----------------------------------------------------
-        START
-        -----------------------------------------------------
-        */
-
-        recognition.onstart =
-            () => {
-
-                listening = true;
-
-                if (microphoneButton) {
-
-                    microphoneButton.classList.add(
-                        "active"
-                    );
-
-                    microphoneButton.classList.add(
-                        "listening"
-                    );
-
-                    microphoneButton.textContent =
-                        "🛑 Stop Listening";
-
-                }
-
-                if (statusText) {
-
-                    statusText.textContent =
-                        "🎤 Listening for your selected dhikr…";
-
-                }
-
-            };
-
-
-        /*
-        -----------------------------------------------------
-        RESULT
-        -----------------------------------------------------
-        */
-
-        recognition.onresult =
-            event => {
-
-                for (
-                    let i = event.resultIndex;
-                    i < event.results.length;
-                    i++
-                ) {
-
-                    const result =
-                        event.results[i];
-
-                    if (!result.isFinal) {
-                        continue;
-                    }
-
-
-                    /*
-                    Try all available alternatives.
-                    */
-
-                    let matched = false;
-
-                    for (
-                        let j = 0;
-                        j < result.length;
-                        j++
-                    ) {
-
-                        const transcript =
-                            result[j]
-                                .transcript
-                                .trim();
-
-                        console.log(
-                            "IQRANIX heard:",
-                            transcript
-                        );
-
-
-                        if (
-                            speechMatchesDhikr(
-                                transcript
-                            )
-                        ) {
-
-                            addCount(1);
-
-                            matched = true;
-
-                            if (statusText) {
-
-                                statusText.textContent =
-                                    "✓ Dhikr recognized — +1";
-
-                            }
-
-                            break;
-
-                        }
-
-                    }
-
-
-                    if (!matched) {
-
-                        if (statusText) {
-
-                            statusText.textContent =
-                                "🎤 Listening… say the selected dhikr.";
-
-                        }
-
-                    }
-
-                }
-
-            };
-
-
-        /*
-        -----------------------------------------------------
-        ERROR
-        -----------------------------------------------------
-        */
-
-        recognition.onerror =
-            event => {
-
-                console.warn(
-                    "IQRANIX Speech:",
-                    event.error
-                );
-
-
-                if (
-                    event.error ===
-                    "not-allowed"
-                ) {
-
-                    listening = false;
-
-                    if (statusText) {
-
-                        statusText.textContent =
-                            "🎤 Microphone permission was denied. Allow microphone access and try again.";
-
-                    }
-
-                    updateMicrophoneButton();
-
-                    return;
-
-                }
-
-
-                if (
-                    event.error ===
-                    "no-speech"
-                ) {
-
-                    if (statusText) {
-
-                        statusText.textContent =
-                            "🎤 No speech detected. Listening again…";
-
-                    }
-
-                    return;
-
-                }
-
-
-                if (
-                    event.error ===
-                    "audio-capture"
-                ) {
-
-                    listening = false;
-
-                    if (statusText) {
-
-                        statusText.textContent =
-                            "🎤 No microphone was detected.";
-
-                    }
-
-                    updateMicrophoneButton();
-
-                    return;
-
-                }
-
-
-                if (statusText) {
-
-                    statusText.textContent =
-                        "🎤 Microphone error: " +
-                        event.error;
-
-                }
-
-            };
-
-
-        /*
-        -----------------------------------------------------
-        END
-        -----------------------------------------------------
-        */
-
-        recognition.onend =
-            () => {
-
-                listening = false;
-
-                updateMicrophoneButton();
-
-
-                /*
-                Android/Chrome may automatically terminate
-                speech recognition. Restart it while the
-                user still wants voice counting.
-                */
-
-                if (
-                    !manuallyStopped &&
-                    count < target
-                ) {
-
-                    clearTimeout(
-                        restartTimer
-                    );
-
-                    restartTimer =
-                        setTimeout(
-                            () => {
-
-                                if (
-                                    !manuallyStopped &&
-                                    !listening
-                                ) {
-
-                                    try {
-
-                                        recognition.start();
-
-                                    } catch (error) {
-
-                                        console.warn(
-                                            "Recognition restart:",
-                                            error
-                                        );
-
-                                    }
-
-                                }
-
-                            },
-                            350
-                        );
-
-                } else {
-
-                    if (statusText) {
-
-                        statusText.textContent =
-                            "Tap the microphone to start.";
-
-                    }
-
-                }
-
-            };
-
-
-        /*
-        -----------------------------------------------------
-        UPDATE BUTTON
-        -----------------------------------------------------
-        */
-
-        function updateMicrophoneButton() {
-
-            if (!microphoneButton) {
-                return;
-            }
-
-            if (listening) {
-
-                microphoneButton.classList.add(
-                    "active"
-                );
-
-                microphoneButton.classList.add(
-                    "listening"
-                );
-
-                microphoneButton.textContent =
-                    "🛑 Stop Listening";
-
-            } else {
-
-                microphoneButton.classList.remove(
-                    "active"
-                );
-
-                microphoneButton.classList.remove(
-                    "listening"
-                );
-
-                microphoneButton.textContent =
-                    "🎤 Count with Microphone";
-
-            }
-
-        }
-
-
-        /*
-        -----------------------------------------------------
-        START LISTENING
-        -----------------------------------------------------
-        */
-
-        function startListening() {
-
-            if (!recognition) {
-                return;
-            }
-
-            manuallyStopped = false;
-
-
-            if (
-                target > 0 &&
-                count >= target
-            ) {
-
-                showToast(
-                    "Target already reached."
-                );
-
-                return;
-
-            }
-
-
-            try {
-
-                recognition.start();
-
-            } catch (error) {
-
-                /*
-                Recognition may already be starting.
-                */
-
-                console.warn(
-                    "Recognition start:",
-                    error
-                );
-
-            }
-
-        }
-
-
-        /*
-        -----------------------------------------------------
-        STOP LISTENING
-        -----------------------------------------------------
-        */
-
-        function stopListening() {
-
-            manuallyStopped = true;
-
-            clearTimeout(
-                restartTimer
-            );
-
-            if (!recognition) {
-                return;
-            }
-
-            try {
-
-                recognition.stop();
-
-            } catch (error) {
-
-                console.warn(
-                    "Recognition stop:",
-                    error
-                );
-
-            }
-
-            listening = false;
-
-            updateMicrophoneButton();
-
-        }
-
-
-        /*
-        -----------------------------------------------------
-        MICROPHONE BUTTON
-        -----------------------------------------------------
-        */
-
-        if (microphoneButton) {
-
-            microphoneButton.addEventListener(
-                "click",
-                event => {
-
-                    event.preventDefault();
-
-                    if (listening) {
-
-                        stopListening();
-
-                        if (statusText) {
-
-                            statusText.textContent =
-                                "Voice counting stopped.";
-
-                        }
-
-                    } else {
-
-                        startListening();
-
-                    }
-
-                }
-            );
-
-        }
-
+      window.location.href = "index.html";
     }
+  });
 
+  // Spacebar counting, without interfering with buttons or inputs
+  document.addEventListener("keydown", event => {
+    const tag = document.activeElement.tagName;
 
-    /* =====================================================
-       BACK BUTTON
-    ===================================================== */
-
-    if (backButton) {
-
-        backButton.addEventListener(
-            "click",
-            () => {
-
-                if (
-                    window.history.length > 1
-                ) {
-
-                    window.history.back();
-
-                } else {
-
-                    window.location.href =
-                        "index.html";
-
-                }
-
-            }
-        );
-
+    if (
+      event.code === "Space" &&
+      !["BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(tag)
+    ) {
+      event.preventDefault();
+      increment("tap");
     }
+  });
 
+  // Initialise page
+  loadProgress();
+  createBeads();
+  updateDhikr();
+  setMode("journey");
+  render();
 
-    /* =====================================================
-       SPACEBAR
-    ===================================================== */
-
-    document.addEventListener(
-        "keydown",
-        event => {
-
-            const tag =
-                document.activeElement?.tagName;
-
-            if (
-                event.code === "Space" &&
-                tag !== "INPUT" &&
-                tag !== "SELECT" &&
-                tag !== "TEXTAREA"
-            ) {
-
-                event.preventDefault();
-
-                addCount(1);
-
-            }
-
-        }
-    );
-
-
-    /* =====================================================
-       INITIAL DISPLAY
-    ===================================================== */
-
-    updateDisplay();
-
-    console.log(
-        "IQRANIX Tasbih ready."
-    );
-
+  window.addEventListener("beforeunload", () => {
+    if (listening) {
+      stopVoice();
+    }
+  });
 });
