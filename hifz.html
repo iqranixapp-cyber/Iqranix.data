@@ -4,977 +4,899 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101f38">
+  <meta name="theme-color" content="#081321">
 
-  <title>Hifz Journey | IQRANIX</title>
-
-  <meta name="description" content="Your personal Quran memorisation and revision journey with IQRANIX.">
+  <title>My Hifz Journey | IQRANIX</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="hifz.css">
 </head>
 
 <body>
 
-  <!-- PAGE LOADING -->
+  <!-- ======================================
+       LOADING SCREEN
+  ======================================= -->
+
   <div id="hifzLoader" class="hifz-loader">
     <div class="loader-symbol">۞</div>
-    <p>Preparing your Hifz Journey...</p>
+    <h2>IQRANIX</h2>
+    <p>Preparing your Hifz journey...</p>
   </div>
 
-  <!-- AUTHENTICATION MESSAGE -->
+
+  <!-- ======================================
+       AUTHENTICATION REQUIRED
+  ======================================= -->
+
   <div id="authRequired" class="auth-required" hidden>
-    <div class="auth-card">
-      <div class="auth-symbol">۞</div>
+    <div class="auth-required-card">
+      <div class="auth-icon">۞</div>
       <h2>Your Hifz Journey</h2>
-      <p>Please sign in to save your Quran memorisation progress to your IQRANIX account.</p>
-      <a href="login.html" class="primary-button">Sign In</a>
+      <p>Please sign in to access and save your Quran memorisation progress.</p>
+      <a href="login.html" class="primary-button">Sign in to continue</a>
+      <a href="ibaadah.html" class="back-link">Back to Ibaadah</a>
     </div>
   </div>
 
-  <!-- MAIN APPLICATION -->
-  <div id="hifzApp" hidden>
+
+  <!-- ======================================
+       MAIN APPLICATION
+  ======================================= -->
+
+  <main id="hifzApp" class="hifz-app" hidden>
+
 
     <!-- HEADER -->
+
     <header class="hifz-header">
 
-      <div class="header-top">
+      <a href="ibaadah.html" class="header-back" aria-label="Back to Ibaadah">
+        <span>‹</span>
+      </a>
 
-        <a href="ibaadah.html" class="back-button" aria-label="Back to Ibaadah">
-          <span>←</span>
-        </a>
-
-        <div class="header-brand">
-          <span class="brand-symbol">۞</span>
-          <div>
-            <span class="brand-name">IQRANIX</span>
-            <span class="brand-subtitle">YOUR IBADAH COMPANION</span>
-          </div>
-        </div>
-
-        <button class="header-icon-button" id="hifzSettingsButton" aria-label="Hifz settings">
-          ⚙
-        </button>
-
+      <div class="header-title">
+        <span class="eyebrow">IQRANIX • IBAADAH</span>
+        <h1>My Hifz Journey</h1>
       </div>
 
-      <div class="header-title-area">
-        <span class="eyebrow">YOUR QURAN JOURNEY</span>
-        <h1>Hifz Journey</h1>
-        <p>A journey of memorisation, reflection and revision.</p>
-      </div>
+      <button
+        id="hifzSettingsButton"
+        class="header-icon-button"
+        type="button"
+        aria-label="Open settings">
+        ⚙
+      </button>
 
     </header>
 
 
-    <!-- MAIN CONTENT -->
-    <main class="hifz-main">
+    <!-- ======================================
+         HERO
+    ======================================= -->
 
-      <!-- WELCOME CARD -->
-      <section class="welcome-card">
+    <section class="hifz-hero">
 
-        <div class="welcome-decoration">۞</div>
+      <div class="hero-overlay"></div>
 
-        <div class="welcome-content">
-          <span class="welcome-label">ASSALAMU ALAIKUM</span>
+      <div class="hero-content">
 
-          <h2 id="welcomeName">Your Hifz Journey</h2>
+        <span class="hero-label">A JOURNEY WITH THE QURAN</span>
 
-          <p>
-            Every ayah you learn is a step forward.
-            Build a consistent relationship with the words of Allah.
-          </p>
-        </div>
+        <h2>Every Ayah brings<br>you closer.</h2>
 
-        <div class="welcome-footer">
-          <span>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
-          <span>Begin with sincerity</span>
-        </div>
+        <p>
+          Build a lasting connection with the words of Allah,
+          one Ayah at a time.
+        </p>
 
-      </section>
+        <div class="hero-decoration">۞</div>
 
+      </div>
 
-      <!-- OVERALL PROGRESS -->
-      <section class="overview-section">
-
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">YOUR PROGRESS</span>
-            <h2>Memorisation Overview</h2>
-          </div>
-
-          <span class="live-indicator">
-            <span class="live-dot"></span>
-            Synced account
-          </span>
-        </div>
-
-        <div class="overview-card">
-
-          <div class="progress-heading">
-            <div>
-              <span class="small-label">QURAN MEMORISATION</span>
-              <h3 id="overallProgress">0%</h3>
-            </div>
-
-            <div class="progress-emblem">۞</div>
-          </div>
-
-          <div class="progress-track">
-            <div class="progress-fill" id="overallProgressBar" style="width:0%"></div>
-          </div>
-
-          <p class="progress-caption" id="progressCaption">
-            Your memorisation journey starts here.
-          </p>
-
-          <div class="overview-divider"></div>
-
-          <div class="overview-stats">
-
-            <div class="overview-stat">
-              <strong id="memorisedAyahs">0</strong>
-              <span>Ayahs memorised</span>
-            </div>
-
-            <div class="overview-stat">
-              <strong id="completedSurahs">0</strong>
-              <span>Surahs completed</span>
-            </div>
-
-            <div class="overview-stat">
-              <strong id="completedJuz">0</strong>
-              <span>Juz completed</span>
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
+    </section>
 
 
-      <!-- DAILY GOAL -->
-      <section class="daily-goal-section">
+    <!-- ======================================
+         OVERALL PROGRESS
+    ======================================= -->
 
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">SMALL STEPS, GREAT CONSISTENCY</span>
-            <h2>Today's Hifz Goal</h2>
-          </div>
+    <section class="progress-section">
 
-          <span class="date-label" id="todayDate">Today</span>
-        </div>
-
-        <div class="daily-goal-card">
-
-          <div class="goal-top">
-            <div>
-              <span class="small-label">DAILY MEMORISATION TARGET</span>
-              <h3><span id="todayCompleted">0</span> / <span id="dailyTarget">3</span> Ayahs</h3>
-            </div>
-
-            <div class="goal-icon">✦</div>
-          </div>
-
-          <div class="goal-track">
-            <div class="goal-fill" id="dailyGoalBar" style="width:0%"></div>
-          </div>
-
-          <div class="goal-bottom">
-            <span id="goalRemaining">3 Ayahs remaining</span>
-            <button id="editDailyGoal" class="text-button">Change goal</button>
-          </div>
-
-        </div>
-
-      </section>
-
-
-      <!-- STREAK -->
-      <section class="streak-section">
-
-        <div class="streak-card">
-
-          <div class="streak-icon">✧</div>
-
-          <div class="streak-content">
-            <span class="small-label">YOUR CONSISTENCY</span>
-            <h3><span id="hifzStreak">0</span> Day Streak</h3>
-            <p>Keep building a regular memorisation habit.</p>
-          </div>
-
-          <div class="streak-decoration">۞</div>
-
-        </div>
-
-      </section>
-
-
-      <!-- QUICK ACTIONS -->
-      <section class="quick-actions-section">
-
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">CONTINUE YOUR JOURNEY</span>
-            <h2>Quick Actions</h2>
-          </div>
-        </div>
-
-        <div class="quick-actions-grid">
-
-          <button class="action-card" id="openMemorisation">
-            <span class="action-icon">📖</span>
-            <strong>Memorise</strong>
-            <small>Learn new Ayahs</small>
-            <span class="action-arrow">→</span>
-          </button>
-
-          <button class="action-card" id="openRevision">
-            <span class="action-icon">↻</span>
-            <strong>Revise</strong>
-            <small>Strengthen Hifz</small>
-            <span class="action-arrow">→</span>
-          </button>
-
-          <button class="action-card" id="openSurahTracker">
-            <span class="action-icon">☷</span>
-            <strong>Surah Tracker</strong>
-            <small>View all 114 Surahs</small>
-            <span class="action-arrow">→</span>
-          </button>
-
-          <button class="action-card" id="openJuzTracker">
-            <span class="action-icon">✧</span>
-            <strong>Juz Tracker</strong>
-            <small>Explore all 30 Juz</small>
-            <span class="action-arrow">→</span>
-          </button>
-
-        </div>
-
-      </section>
-
-
-      <!-- PART 2 WILL BE INSERTED HERE -->
-      
-<!-- =====================================================
-     PART 2: MEMORISATION WORKSPACE
-===================================================== -->
-
-<section class="hifz-section" id="memorisationSection">
-
-    <div class="section-heading">
+      <div class="section-heading">
         <div>
-            <span class="eyebrow">YOUR QURAN JOURNEY</span>
-            <h2>Memorisation</h2>
-            <p>Build your Hifz one Ayah at a time.</p>
+          <span class="eyebrow">YOUR ACHIEVEMENT</span>
+          <h2>Memorisation Progress</h2>
         </div>
-        <span class="section-icon">۞</span>
-    </div>
 
-    <div class="memorisation-card">
+        <span class="progress-tag">ALL QURAN</span>
+      </div>
 
-        <div class="card-topline">
-            <span class="small-label">START MEMORISING</span>
-            <span class="status-pill">Your progress</span>
+
+      <div class="progress-main-card">
+
+        <div class="progress-ring-area">
+
+          <div class="hifz-progress-circle">
+
+            <svg class="progress-ring" viewBox="0 0 220 220"
+              role="img" aria-label="Overall Quran memorisation progress">
+
+              <circle
+                class="progress-ring-track"
+                cx="110"
+                cy="110"
+                r="94">
+              </circle>
+
+              <circle
+                id="overallProgressBar"
+                class="progress-ring-fill"
+                cx="110"
+                cy="110"
+                r="94"
+                stroke-dasharray="590.62"
+                stroke-dashoffset="590.62">
+              </circle>
+
+            </svg>
+
+            <div class="progress-circle-content">
+              <span class="circle-small-label">COMPLETED</span>
+              <strong id="overallProgress">0%</strong>
+              <span class="circle-bottom-label">OF THE QURAN</span>
+            </div>
+
+          </div>
+
+
+          <div class="progress-description">
+            <h3>Your journey so far</h3>
+            <p id="progressCaption">
+              Your memorisation journey starts with your first Ayah.
+            </p>
+          </div>
+
         </div>
+
+
+        <div class="progress-stat-grid">
+
+          <div class="progress-stat">
+            <span class="stat-icon">۞</span>
+            <strong id="memorisedAyahs">0</strong>
+            <span>Ayahs memorised</span>
+          </div>
+
+          <div class="progress-stat">
+            <span class="stat-icon">◈</span>
+            <strong id="completedSurahs">0</strong>
+            <span>Surahs completed</span>
+          </div>
+
+          <div class="progress-stat">
+            <span class="stat-icon">✧</span>
+            <strong id="completedJuz">0</strong>
+            <span>Juz completed</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================
+         CONTINUE HIFZ
+    ======================================= -->
+
+    <section class="continue-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span>
+          <h2>Continue Hifz</h2>
+        </div>
+      </div>
+
+
+      <div class="continue-card">
+
+        <div class="continue-card-top">
+          <span class="continue-icon">۞</span>
+          <span class="continue-status">YOUR CURRENT SESSION</span>
+        </div>
+
+        <h3 id="continueSurahName">Begin your journey</h3>
+
+        <p id="continueAyahInfo">
+          Choose a Surah and start memorising your first Ayah.
+        </p>
+
+        <div class="continue-progress-track">
+          <div id="continueProgressBar" class="continue-progress-fill"></div>
+        </div>
+
+        <div class="continue-progress-label">
+          <span id="continueProgressText">0% completed</span>
+          <span id="continueAyahCount">0 Ayahs</span>
+        </div>
+
+        <button id="openMemorisation" class="primary-button" type="button">
+          Start memorising <span>→</span>
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================
+         DAILY GOAL
+    ======================================= -->
+
+    <section class="daily-goal-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">CONSISTENCY IS KEY</span>
+          <h2>Today's Hifz Goal</h2>
+        </div>
+
+        <button id="editDailyGoal" class="text-button" type="button">
+          Edit goal
+        </button>
+      </div>
+
+
+      <div class="daily-goal-card">
+
+        <div class="daily-goal-top">
+          <div>
+            <span class="goal-date" id="todayDate">TODAY</span>
+            <h3>Keep moving forward</h3>
+          </div>
+
+          <div class="goal-symbol">✧</div>
+        </div>
+
+
+        <div class="goal-numbers">
+
+          <div>
+            <strong id="todayCompleted">0</strong>
+            <span>Completed today</span>
+          </div>
+
+          <div class="goal-target">
+            <strong id="dailyTarget">5</strong>
+            <span>Daily target</span>
+          </div>
+
+        </div>
+
+
+        <div class="daily-goal-track">
+          <div id="dailyGoalBar" class="daily-goal-fill"></div>
+        </div>
+
+        <p id="goalRemaining">
+          5 more Ayahs to reach today's goal.
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================
+         STREAK
+    ======================================= -->
+
+    <section class="streak-section">
+
+      <div class="streak-card">
+
+        <div class="streak-symbol">✧</div>
+
+        <div class="streak-content">
+          <span class="eyebrow">YOUR CONSISTENCY</span>
+          <h3><span id="hifzStreak">0</span> Day Streak</h3>
+          <p>Keep your connection with the Quran growing.</p>
+        </div>
+
+        <div class="streak-decoration">۞</div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================
+         QUICK ACCESS
+    ======================================= -->
+
+    <section class="quick-access-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">YOUR HIFZ TOOLS</span>
+          <h2>Explore Your Journey</h2>
+        </div>
+      </div>
+
+
+      <div class="quick-access-grid">
+
+        <button id="openRevision" class="quick-access-card" type="button">
+          <span class="quick-access-icon">↻</span>
+          <strong>Revision Centre</strong>
+          <span>Review memorised Ayahs</span>
+          <span class="quick-arrow">→</span>
+        </button>
+
+        <button id="openSurahTracker" class="quick-access-card" type="button">
+          <span class="quick-access-icon">۞</span>
+          <strong>114 Surahs</strong>
+          <span>Track every Surah</span>
+          <span class="quick-arrow">→</span>
+        </button>
+
+        <button id="openJuzTracker" class="quick-access-card" type="button">
+          <span class="quick-access-icon">◈</span>
+          <strong>30 Juz Journey</strong>
+          <span>Explore your Juz progress</span>
+          <span class="quick-arrow">→</span>
+        </button>
+
+        <button id="openHifzHistory" class="quick-access-card" type="button">
+          <span class="quick-access-icon">◷</span>
+          <strong>Hifz History</strong>
+          <span>Look back at your progress</span>
+          <span class="quick-arrow">→</span>
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================
+         MEMORISATION WORKSPACE
+    ======================================= -->
+
+    <section id="memorisationSection" class="hifz-content-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">YOUR NEXT STEP</span>
+          <h2>Memorisation Workspace</h2>
+        </div>
+      </div>
+
+
+      <div class="workspace-card">
+
+        <div class="workspace-intro">
+          <span class="workspace-symbol">۞</span>
+          <div>
+            <h3>Choose your Surah</h3>
+            <p>Select a Surah to manage your memorisation.</p>
+          </div>
+        </div>
+
 
         <label for="memorisationSurah">Select Surah</label>
-        <select id="memorisationSurah">
-            <option value="">Choose a Surah</option>
+
+        <select id="memorisationSurah" class="hifz-select">
+          <option value="">Choose a Surah...</option>
         </select>
 
-        <div class="surah-information" id="selectedSurahInfo">
-            <div class="surah-placeholder">
-                Select a Surah to view its Ayahs.
-            </div>
-        </div>
 
-        <div class="ayah-progress-summary" id="ayahProgressSummary">
+        <div id="selectedSurahInfo" class="selected-surah-info">
+
+          <div class="surah-info-heading">
             <div>
-                <strong id="surahMemorisedCount">0</strong>
-                <span>Memorised</span>
+              <span class="eyebrow">SELECTED SURAH</span>
+              <h3 id="selectedSurahName">No Surah selected</h3>
             </div>
+
+            <span id="selectedSurahArabic" class="arabic-surah-name">—</span>
+          </div>
+
+          <div class="ayah-progress-summary">
             <div>
-                <strong id="surahTotalCount">0</strong>
-                <span>Total Ayahs</span>
+              <strong id="surahMemorisedCount">0</strong>
+              <span>Memorised</span>
             </div>
+
             <div>
-                <strong id="surahPercentage">0%</strong>
-                <span>Completed</span>
+              <strong id="surahTotalCount">0</strong>
+              <span>Total Ayahs</span>
             </div>
-        </div>
 
-        <div class="progress-track">
-            <div class="progress-fill" id="surahProgressBar"></div>
-        </div>
-
-        <div class="ayah-toolbar">
-            <h3>Ayah Tracker</h3>
-            <span id="ayahTrackerHint">Choose a Surah first</span>
-        </div>
-
-        <div class="ayah-list" id="ayahList">
-            <div class="empty-state">
-                <span class="empty-icon">۞</span>
-                <h3>Your memorisation starts here</h3>
-                <p>Select a Surah above to track your memorised Ayahs.</p>
+            <div>
+              <strong id="surahPercentage">0%</strong>
+              <span>Progress</span>
             </div>
+          </div>
+
+          <div class="surah-progress-track">
+            <div id="surahProgressBar" class="surah-progress-fill"></div>
+          </div>
+
         </div>
 
-        <div class="memorisation-legend">
-            <span><i class="legend-dot memorised-dot"></i> Memorised</span>
-            <span><i class="legend-dot revision-dot"></i> Needs revision</span>
-            <span><i class="legend-dot pending-dot"></i> Not memorised</span>
+
+        <div class="ayah-workspace-heading">
+          <h3>Ayah Tracker</h3>
+          <p id="ayahTrackerHint">
+            Select a Surah to see its Ayahs.
+          </p>
         </div>
 
-    </div>
 
-    <div class="memorisation-tip">
-        <span class="tip-icon">✦</span>
+        <div id="ayahList" class="ayah-list">
+
+          <div class="empty-state">
+            <span>۞</span>
+            <h3>Your memorisation starts here</h3>
+            <p>Choose a Surah above to begin tracking your Ayahs.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================
+         REVISION CENTRE
+    ======================================= -->
+
+    <section id="revisionSection" class="hifz-content-section">
+
+      <div class="section-heading">
         <div>
-            <strong>A reminder for your journey</strong>
-            <p>Consistency matters. Memorise at a steady pace and regularly revise what you have learned.</p>
-        </div>
-    </div>
-
-</section>
-
-<!-- =====================================================
-     QUICK MEMORISATION ACTIONS
-===================================================== -->
-
-<section class="hifz-section" id="memorisationTools">
-
-    <div class="section-heading">
-        <div>
-            <span class="eyebrow">STAY CONSISTENT</span>
-            <h2>My Hifz Activity</h2>
-            <p>Keep track of your daily learning.</p>
-        </div>
-    </div>
-
-    <div class="activity-overview">
-
-        <div class="activity-item">
-            <span class="activity-icon">📖</span>
-            <div>
-                <strong id="activityNewAyahs">0</strong>
-                <span>New Ayahs today</span>
-            </div>
+          <span class="eyebrow">PROTECT WHAT YOU MEMORISE</span>
+          <h2>Revision Centre</h2>
         </div>
 
-        <div class="activity-item">
-            <span class="activity-icon">🔁</span>
-            <div>
-                <strong id="activityRevisedAyahs">0</strong>
-                <span>Ayahs revised today</span>
-            </div>
-        </div>
+        <span class="revision-count" id="revisionDueCount">0 due</span>
+      </div>
 
-        <div class="activity-item">
-            <span class="activity-icon">🎯</span>
-            <div>
-                <strong id="activityGoalStatus">Not started</strong>
-                <span>Daily goal status</span>
-            </div>
-        </div>
 
-    </div>
-
-</section>
-
-<!-- =====================================================
-     PART 3 STARTS HERE
-===================================================== -->
-
-<!-- =====================================================
-     PART 3: REVISION TRACKER
-===================================================== -->
-
-<section class="hifz-section" id="revisionSection">
-
-    <div class="section-heading">
-        <div>
-            <span class="eyebrow">PROTECT WHAT YOU HAVE LEARNED</span>
-            <h2>Revision Centre</h2>
-            <p>Keep your memorisation fresh through regular revision.</p>
-        </div>
-        <span class="section-icon">↻</span>
-    </div>
-
-    <div class="revision-summary">
-
-        <div class="revision-summary-main">
-            <span class="small-label">REVISION QUEUE</span>
-            <strong id="revisionDueCount">0</strong>
-            <p>Ayahs waiting for revision</p>
-        </div>
-
-        <div class="revision-summary-icon">🔁</div>
-
-    </div>
-
-    <div class="revision-controls">
+      <div class="revision-intro-card">
+        <div class="revision-symbol">↻</div>
 
         <div>
-            <label for="revisionFilter">Show revision items</label>
-            <select id="revisionFilter">
-                <option value="all">All revision items</option>
-                <option value="due">Due for revision</option>
-                <option value="completed">Revised today</option>
-            </select>
+          <h3>Keep your memorisation strong</h3>
+          <p>
+            Regular revision helps you retain the Ayahs
+            you have already memorised.
+          </p>
         </div>
+      </div>
 
-        <button type="button" class="secondary-action" id="startRevision">
-            Start Revision
-        </button>
 
-    </div>
+      <div class="revision-controls">
 
-    <div class="revision-list" id="revisionList">
+        <label for="revisionFilter">Show</label>
+
+        <select id="revisionFilter" class="hifz-select">
+          <option value="all">All revision Ayahs</option>
+          <option value="due">Due for revision</option>
+          <option value="recent">Recently memorised</option>
+        </select>
+
+      </div>
+
+
+      <div id="revisionList" class="revision-list">
 
         <div class="empty-state">
-            <span class="empty-icon">✦</span>
-            <h3>Your revision list is clear</h3>
-            <p>Ayahs marked for revision will appear here.</p>
+          <span>۞</span>
+          <h3>No revision entries yet</h3>
+          <p>Ayahs you mark for revision will appear here.</p>
         </div>
 
-    </div>
+      </div>
 
-</section>
 
-<!-- =====================================================
-     PART 3: COMPLETE SURAH TRACKER
-===================================================== -->
+      <button id="startRevision" class="primary-button" type="button">
+        Start revision
+      </button>
 
-<section class="hifz-section" id="surahTrackerSection">
+    </section>
 
-    <div class="section-heading">
+
+    <!-- ======================================
+         ALL 114 SURAHS
+    ======================================= -->
+
+    <section id="surahTrackerSection" class="hifz-content-section">
+
+      <div class="section-heading">
         <div>
-            <span class="eyebrow">114 SURAHS</span>
-            <h2>Surah Progress</h2>
-            <p>Follow your memorisation progress across the Quran.</p>
+          <span class="eyebrow">THE COMPLETE QURAN</span>
+          <h2>114 Surahs</h2>
         </div>
-        <span class="section-icon">۞</span>
-    </div>
+      </div>
 
-    <div class="surah-tracker-summary">
-        <div>
-            <strong id="allSurahsCompleted">0</strong>
-            <span>Completed Surahs</span>
-        </div>
 
-        <div>
-            <strong id="allSurahsStarted">0</strong>
-            <span>Started Surahs</span>
-        </div>
+      <div class="tracker-summary">
 
         <div>
-            <strong>114</strong>
-            <span>Total Surahs</span>
+          <strong id="allSurahsCompleted">0</strong>
+          <span>Completed</span>
         </div>
-    </div>
 
-    <div class="surah-search">
+        <div>
+          <strong id="allSurahsStarted">0</strong>
+          <span>In progress</span>
+        </div>
+
+        <div>
+          <strong>114</strong>
+          <span>Total Surahs</span>
+        </div>
+
+      </div>
+
+
+      <div class="surah-search-wrapper">
         <span>⌕</span>
         <input
-            type="search"
-            id="surahSearch"
-            placeholder="Search Surah by name or number..."
-            autocomplete="off"
-        >
-    </div>
-
-    <div class="surah-filter-tabs" id="surahFilterTabs">
-        <button type="button" class="active" data-filter="all">All</button>
-        <button type="button" data-filter="started">In Progress</button>
-        <button type="button" data-filter="completed">Completed</button>
-        <button type="button" data-filter="not-started">Not Started</button>
-    </div>
-
-    <div class="all-surahs-list" id="allSurahsList">
-
-        <div class="loading-placeholder">
-            Loading your Surah progress...
-        </div>
-
-    </div>
-
-</section>
-
-<!-- =====================================================
-     PART 3: JUZ TRACKER
-===================================================== -->
-
-<section class="hifz-section" id="juzTrackerSection">
-
-    <div class="section-heading">
-        <div>
-            <span class="eyebrow">30 JUZ OF THE QURAN</span>
-            <h2>Juz Progress</h2>
-            <p>Track your memorisation across all thirty Juz.</p>
-        </div>
-        <span class="section-icon">✧</span>
-    </div>
-
-    <div class="juz-overview">
-
-        <div class="juz-overview-number">
-            <strong id="completedJuzCount">0</strong>
-            <span>of 30 Juz completed</span>
-        </div>
-
-        <div class="progress-track">
-            <div class="progress-fill" id="juzProgressBar"></div>
-        </div>
-
-    </div>
-
-    <div class="juz-grid" id="juzGrid">
-
-        <div class="loading-placeholder">
-            Loading Juz progress...
-        </div>
-
-    </div>
-
-</section>
-
-<!-- =====================================================
-     PART 3: REMINDERS AND ACTIVITY
-===================================================== -->
-
-<section class="hifz-section" id="hifzRemindersSection">
-
-    <div class="section-heading">
-        <div>
-            <span class="eyebrow">BUILD A ROUTINE</span>
-            <h2>Hifz Reminders</h2>
-            <p>Create a routine that helps you stay consistent.</p>
-        </div>
-        <span class="section-icon">♧</span>
-    </div>
-
-    <div class="reminder-card">
-
-        <div class="reminder-card-info">
-            <span class="reminder-icon">🔔</span>
-            <div>
-                <strong>Revision Reminder</strong>
-                <p>Choose a daily time to remind yourself to revise.</p>
-            </div>
-        </div>
-
-        <label for="revisionReminderTime">Reminder time</label>
-
-        <div class="reminder-time-row">
-            <input type="time" id="revisionReminderTime">
-            <button type="button" id="saveRevisionReminder">
-                Save
-            </button>
-        </div>
-
-        <p class="reminder-note" id="reminderStatus">
-            Reminders are optional. You can change this time whenever you like.
-        </p>
-
-    </div>
-
-    <div class="activity-history-card">
-
-        <div class="activity-history-heading">
-            <div>
-                <span class="small-label">YOUR JOURNEY</span>
-                <h3>Recent Activity</h3>
-            </div>
-        </div>
-
-        <div id="hifzActivityHistory">
-
-            <div class="empty-state compact-empty">
-                <p>Your memorisation and revision activity will appear here.</p>
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- =====================================================
-     PART 4 STARTS HERE
-===================================================== -->
+          type="search"
+          id="surahSearch"
+          placeholder="Search Surah..."
+          autocomplete="off">
+      </div>
 
 
-<!-- =====================================================
-     PART 3: REVISION TRACKER
-===================================================== -->
+      <div id="surahFilterTabs" class="filter-tabs">
 
-<section class="hifz-section" id="revisionSection">
-
-    <div class="section-heading">
-        <div>
-            <span class="eyebrow">PROTECT WHAT YOU HAVE LEARNED</span>
-            <h2>Revision Centre</h2>
-            <p>Keep your memorisation fresh through regular revision.</p>
-        </div>
-        <span class="section-icon">↻</span>
-    </div>
-
-    <div class="revision-summary">
-
-        <div class="revision-summary-main">
-            <span class="small-label">REVISION QUEUE</span>
-            <strong id="revisionDueCount">0</strong>
-            <p>Ayahs waiting for revision</p>
-        </div>
-
-        <div class="revision-summary-icon">🔁</div>
-
-    </div>
-
-    <div class="revision-controls">
-
-        <div>
-            <label for="revisionFilter">Show revision items</label>
-            <select id="revisionFilter">
-                <option value="all">All revision items</option>
-                <option value="due">Due for revision</option>
-                <option value="completed">Revised today</option>
-            </select>
-        </div>
-
-        <button type="button" class="secondary-action" id="startRevision">
-            Start Revision
+        <button type="button" class="filter-tab active" data-filter="all">
+          All
         </button>
 
-    </div>
+        <button type="button" class="filter-tab" data-filter="started">
+          In progress
+        </button>
 
-    <div class="revision-list" id="revisionList">
+        <button type="button" class="filter-tab" data-filter="completed">
+          Completed
+        </button>
+
+        <button type="button" class="filter-tab" data-filter="not-started">
+          Not started
+        </button>
+
+      </div>
+
+
+      <div id="allSurahsList" class="all-surahs-list">
 
         <div class="empty-state">
-            <span class="empty-icon">✦</span>
-            <h3>Your revision list is clear</h3>
-            <p>Ayahs marked for revision will appear here.</p>
+          <span>۞</span>
+          <h3>Loading your Surah tracker</h3>
+          <p>Your Surah progress will appear here.</p>
         </div>
 
-    </div>
+      </div>
 
-</section>
+    </section>
 
-<!-- =====================================================
-     PART 3: COMPLETE SURAH TRACKER
-===================================================== -->
 
-<section class="hifz-section" id="surahTrackerSection">
+    <!-- ======================================
+         30 JUZ TRACKER
+    ======================================= -->
 
-    <div class="section-heading">
+    <section id="juzTrackerSection" class="hifz-content-section">
+
+      <div class="section-heading">
         <div>
-            <span class="eyebrow">114 SURAHS</span>
-            <h2>Surah Progress</h2>
-            <p>Follow your memorisation progress across the Quran.</p>
+          <span class="eyebrow">THIRTY PARTS OF THE QURAN</span>
+          <h2>My 30 Juz Journey</h2>
         </div>
-        <span class="section-icon">۞</span>
-    </div>
+      </div>
 
-    <div class="surah-tracker-summary">
+
+      <div class="juz-summary-card">
+
+        <div class="juz-summary-number">
+          <strong id="completedJuzCount">0</strong>
+          <span>of 30 Juz completed</span>
+        </div>
+
+        <div class="juz-progress-track">
+          <div id="juzProgressBar" class="juz-progress-fill"></div>
+        </div>
+
+      </div>
+
+
+      <div id="juzGrid" class="juz-grid">
+
+        <div class="empty-state">
+          <span>◈</span>
+          <h3>Your Juz tracker</h3>
+          <p>Your progress across all 30 Juz will appear here.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================
+         DAILY ACTIVITY
+    ======================================= -->
+
+    <section id="hifzHistorySection" class="hifz-content-section">
+
+      <div class="section-heading">
         <div>
-            <strong id="allSurahsCompleted">0</strong>
-            <span>Completed Surahs</span>
+          <span class="eyebrow">YOUR DAILY EFFORT</span>
+          <h2>Hifz Activity</h2>
+        </div>
+      </div>
+
+
+      <div class="activity-summary-card">
+
+        <div class="activity-summary-item">
+          <span class="activity-summary-icon">✧</span>
+          <div>
+            <strong id="activityNewAyahs">0</strong>
+            <span>New Ayahs today</span>
+          </div>
         </div>
 
+        <div class="activity-summary-item">
+          <span class="activity-summary-icon">↻</span>
+          <div>
+            <strong id="activityRevisedAyahs">0</strong>
+            <span>Ayahs revised today</span>
+          </div>
+        </div>
+
+        <div class="activity-summary-item">
+          <span class="activity-summary-icon">✓</span>
+          <div>
+            <strong id="activityGoalStatus">Not reached</strong>
+            <span>Daily goal status</span>
+          </div>
+        </div>
+
+      </div>
+
+
+      <div class="history-heading">
+        <h3>Recent Activity</h3>
+        <span>Latest first</span>
+      </div>
+
+
+      <div id="hifzActivityHistory" class="hifz-activity-history">
+
+        <div class="empty-state">
+          <span>◷</span>
+          <h3>Your history will appear here</h3>
+          <p>As you memorise and revise, your activity will be recorded.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================
+         REVISION REMINDERS
+    ======================================= -->
+
+    <section id="hifzRemindersSection" class="hifz-content-section">
+
+      <div class="section-heading">
         <div>
-            <strong id="allSurahsStarted">0</strong>
-            <span>Started Surahs</span>
+          <span class="eyebrow">STAY CONSISTENT</span>
+          <h2>Revision Reminders</h2>
         </div>
+      </div>
 
-        <div>
-            <strong>114</strong>
-            <span>Total Surahs</span>
-        </div>
-    </div>
 
-    <div class="surah-search">
-        <span>⌕</span>
-        <input
-            type="search"
-            id="surahSearch"
-            placeholder="Search Surah by name or number..."
-            autocomplete="off"
-        >
-    </div>
+      <div class="reminder-card">
 
-    <div class="surah-filter-tabs" id="surahFilterTabs">
-        <button type="button" class="active" data-filter="all">All</button>
-        <button type="button" data-filter="started">In Progress</button>
-        <button type="button" data-filter="completed">Completed</button>
-        <button type="button" data-filter="not-started">Not Started</button>
-    </div>
+        <div class="reminder-icon">◷</div>
 
-    <div class="all-surahs-list" id="allSurahsList">
+        <h3>Make time for revision</h3>
 
-        <div class="loading-placeholder">
-            Loading your Surah progress...
-        </div>
-
-    </div>
-
-</section>
-
-<!-- =====================================================
-     PART 3: JUZ TRACKER
-===================================================== -->
-
-<section class="hifz-section" id="juzTrackerSection">
-
-    <div class="section-heading">
-        <div>
-            <span class="eyebrow">30 JUZ OF THE QURAN</span>
-            <h2>Juz Progress</h2>
-            <p>Track your memorisation across all thirty Juz.</p>
-        </div>
-        <span class="section-icon">✧</span>
-    </div>
-
-    <div class="juz-overview">
-
-        <div class="juz-overview-number">
-            <strong id="completedJuzCount">0</strong>
-            <span>of 30 Juz completed</span>
-        </div>
-
-        <div class="progress-track">
-            <div class="progress-fill" id="juzProgressBar"></div>
-        </div>
-
-    </div>
-
-    <div class="juz-grid" id="juzGrid">
-
-        <div class="loading-placeholder">
-            Loading Juz progress...
-        </div>
-
-    </div>
-
-</section>
-
-<!-- =====================================================
-     PART 3: REMINDERS AND ACTIVITY
-===================================================== -->
-
-<section class="hifz-section" id="hifzRemindersSection">
-
-    <div class="section-heading">
-        <div>
-            <span class="eyebrow">BUILD A ROUTINE</span>
-            <h2>Hifz Reminders</h2>
-            <p>Create a routine that helps you stay consistent.</p>
-        </div>
-        <span class="section-icon">♧</span>
-    </div>
-
-    <div class="reminder-card">
-
-        <div class="reminder-card-info">
-            <span class="reminder-icon">🔔</span>
-            <div>
-                <strong>Revision Reminder</strong>
-                <p>Choose a daily time to remind yourself to revise.</p>
-            </div>
-        </div>
-
-        <label for="revisionReminderTime">Reminder time</label>
-
-        <div class="reminder-time-row">
-            <input type="time" id="revisionReminderTime">
-            <button type="button" id="saveRevisionReminder">
-                Save
-            </button>
-        </div>
-
-        <p class="reminder-note" id="reminderStatus">
-            Reminders are optional. You can change this time whenever you like.
+        <p>
+          Choose a preferred time to remind yourself
+          to revisit your memorised Ayahs.
         </p>
 
-    </div>
+        <label for="revisionReminderTime">Preferred reminder time</label>
 
-    <div class="activity-history-card">
+        <input
+          type="time"
+          id="revisionReminderTime"
+          class="hifz-time-input">
 
-        <div class="activity-history-heading">
-            <div>
-                <span class="small-label">YOUR JOURNEY</span>
-                <h3>Recent Activity</h3>
-            </div>
-        </div>
+        <button id="saveRevisionReminder" class="primary-button" type="button">
+          Save reminder preference
+        </button>
 
-        <div id="hifzActivityHistory">
+        <p id="reminderStatus" class="reminder-status">
+          No reminder preference saved.
+        </p>
 
-            <div class="empty-state compact-empty">
-                <p>Your memorisation and revision activity will appear here.</p>
-            </div>
+        <p class="reminder-note">
+          Saving a time records your preference. It does not automatically
+          schedule a device notification.
+        </p>
 
-        </div>
+      </div>
 
-    </div>
-
-</section>
-
-<!-- =====================================================
-     PART 4 STARTS HERE
-===================================================== -->
+    </section>
 
 
-<!-- =====================================================
-     PART 4: HIFZ SETTINGS PANEL
-===================================================== -->
+    <!-- ======================================
+         SETTINGS PANEL
+    ======================================= -->
 
-<section class="hifz-settings-panel" id="hifzSettingsPanel" hidden>
+    <div id="hifzSettingsPanel" class="hifz-settings-panel" hidden>
 
-    <div class="settings-panel-header">
-        <div>
+      <div class="settings-panel-content">
+
+        <div class="settings-heading">
+          <div>
             <span class="eyebrow">PERSONALISE YOUR JOURNEY</span>
             <h2>Hifz Settings</h2>
+          </div>
+
+          <button id="closeHifzSettings" type="button"
+            class="close-button" aria-label="Close settings">
+            ×
+          </button>
         </div>
 
-        <button type="button" class="close-panel" id="closeHifzSettings" aria-label="Close settings">
-            ×
-        </button>
-    </div>
 
-    <div class="settings-option">
-        <div>
+        <div class="settings-option">
+          <div>
             <strong>Daily memorisation goal</strong>
-            <p>Choose how many new Ayahs you want to memorise daily.</p>
+            <p>Choose how many new Ayahs to memorise daily.</p>
+          </div>
+
+          <button id="settingsEditGoal" class="text-button" type="button">
+            Change
+          </button>
         </div>
 
-        <button type="button" id="settingsEditGoal">Edit</button>
-    </div>
 
-    <div class="settings-option">
-        <div>
+        <div class="settings-option">
+          <div>
             <strong>Revision reminder</strong>
-            <p>Set a time to remind yourself to revise.</p>
+            <p>Set your preferred revision time.</p>
+          </div>
+
+          <button id="settingsEditReminder" class="text-button" type="button">
+            Change
+          </button>
         </div>
 
-        <button type="button" id="settingsEditReminder">Edit</button>
-    </div>
 
-    <div class="settings-option">
-        <div>
+        <div class="settings-option">
+          <div>
             <strong>Cloud synchronisation</strong>
-            <p id="cloudSyncStatus">Checking your account...</p>
+            <p id="cloudSyncStatus">Checking your sync status...</p>
+          </div>
+
+          <span id="cloudSyncIndicator" class="sync-indicator">●</span>
         </div>
 
-        <span class="sync-indicator" id="cloudSyncIndicator">●</span>
+
+        <a href="ibaadah.html" class="settings-back-link">
+          Return to Ibaadah
+        </a>
+
+      </div>
+
     </div>
 
-</section>
 
-<!-- =====================================================
-     DAILY GOAL EDITOR
-===================================================== -->
+    <!-- ======================================
+         DAILY GOAL MODAL
+    ======================================= -->
 
-<div class="hifz-modal" id="dailyGoalModal" hidden>
+    <div id="dailyGoalModal" class="hifz-modal" hidden>
 
-    <div class="modal-backdrop" data-close-modal="dailyGoalModal"></div>
+      <div class="hifz-modal-card">
 
-    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
-
-        <button type="button" class="modal-close" data-close-modal="dailyGoalModal" aria-label="Close">
-            ×
+        <button type="button" class="modal-close"
+          data-close-modal="dailyGoalModal" aria-label="Close">
+          ×
         </button>
 
-        <span class="modal-symbol">🎯</span>
+        <span class="modal-symbol">✧</span>
 
         <span class="eyebrow">YOUR DAILY TARGET</span>
-        <h2 id="goalModalTitle">Set Your Hifz Goal</h2>
 
-        <p>Choose how many new Ayahs you would like to memorise each day.</p>
+        <h2>Set your Hifz goal</h2>
+
+        <p>Choose the number of new Ayahs you want to memorise each day.</p>
 
         <label for="dailyGoalInput">Daily Ayah target</label>
 
         <input
-            type="number"
-            id="dailyGoalInput"
-            min="1"
-            max="100"
-            value="3"
-        >
+          type="number"
+          id="dailyGoalInput"
+          min="1"
+          max="100"
+          value="5">
 
-        <div class="goal-suggestions">
-            <button type="button" data-goal="1">1 Ayah</button>
-            <button type="button" data-goal="3">3 Ayahs</button>
-            <button type="button" data-goal="5">5 Ayahs</button>
-            <button type="button" data-goal="10">10 Ayahs</button>
-        </div>
+        <p id="goalModalFeedback" class="modal-feedback"></p>
 
-        <button type="button" class="primary-action" id="saveDailyGoal">
-            Save Daily Goal
+        <button id="saveDailyGoal" class="primary-button" type="button">
+          Save daily goal
         </button>
 
-        <p class="modal-feedback" id="goalModalFeedback" aria-live="polite"></p>
+      </div>
 
     </div>
 
-</div>
 
-<!-- =====================================================
-     CONFIRMATION DIALOG
-===================================================== -->
+    <!-- ======================================
+         CONFIRMATION MODAL
+    ======================================= -->
 
-<div class="hifz-modal" id="hifzConfirmModal" hidden>
+    <div id="hifzConfirmModal" class="hifz-modal" hidden>
 
-    <div class="modal-backdrop" data-close-modal="hifzConfirmModal"></div>
-
-    <div class="modal-content confirmation-content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="hifz-modal-card">
 
         <span class="modal-symbol">۞</span>
 
-        <h2 id="confirmTitle">Confirm Action</h2>
+        <h2 id="confirmTitle">Confirm action</h2>
 
         <p id="confirmMessage">Are you sure you want to continue?</p>
 
-        <div class="confirmation-actions">
-            <button type="button" class="secondary-action" id="cancelHifzAction">
-                Cancel
-            </button>
+        <div class="modal-actions">
 
-            <button type="button" class="primary-action" id="confirmHifzAction">
-                Confirm
-            </button>
+          <button id="cancelHifzAction" class="secondary-button" type="button">
+            Cancel
+          </button>
+
+          <button id="confirmHifzAction" class="primary-button" type="button">
+            Confirm
+          </button>
+
         </div>
+
+      </div>
 
     </div>
 
-</div>
 
-<!-- =====================================================
-     NOTIFICATION MESSAGE
-===================================================== -->
+    <!-- ======================================
+         TOAST MESSAGE
+    ======================================= -->
 
-<div class="hifz-toast" id="hifzToast" role="status" aria-live="polite"></div>
-
-<!-- =====================================================
-     END OF HIFZ JOURNEY HTML
-===================================================== -->
+    <div id="hifzToast" class="hifz-toast" role="status"
+      aria-live="polite">
+    </div>
 
 
+    <!-- ======================================
+         BOTTOM NAVIGATION
+    ======================================= -->
 
-
-
-
-    </main>
-
-
-    <!-- BOTTOM NAVIGATION -->
-    <nav class="hifz-bottom-nav" aria-label="Main navigation">
+    <nav class="bottom-nav" aria-label="Main navigation">
 
       <a href="index.html" class="nav-item">
         <span class="nav-icon">⌂</span>
@@ -997,15 +919,16 @@
       </a>
 
       <a href="profile.html" class="nav-item">
-        <span class="nav-icon">♙</span>
+        <span class="nav-icon">◉</span>
         <span>Profile</span>
       </a>
 
     </nav>
 
-  </div>
+  </main>
 
 
+  <!-- JAVASCRIPT -->
   <script type="module" src="hifz.js"></script>
 
 </body>
