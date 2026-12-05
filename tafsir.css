@@ -1127,3 +1127,162 @@ select:focus-visible {
     padding: 7px 0;
   }
 }
+
+/* =========================================================
+   IQRANIX — TAFSIR SOURCE & THEME SELECTORS
+   ========================================================= */
+
+.tafsir-source-selector,
+.tafsir-theme-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    width: 100%;
+    margin-top: 12px;
+}
+
+.tafsir-source-selector label,
+.tafsir-theme-selector label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted-text, #a9a6a0);
+}
+
+.tafsir-source-select,
+.tafsir-theme-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 38px 0 13px;
+    border: 1px solid var(--selector-border, #b99a61);
+    border-radius: 10px;
+    background-color: var(--selector-background, #101e35);
+    color: var(--selector-text, #f0e5cc);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+    color-scheme: dark;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.tafsir-source-select:focus,
+.tafsir-theme-select:focus {
+    border-color: var(--gold, #c9a96e);
+    box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.15);
+}
+
+.tafsir-source-select option,
+.tafsir-theme-select option {
+    background: var(--selector-background, #101e35);
+    color: var(--selector-text, #f0e5cc);
+}
+
+.tafsir-source-select optgroup {
+    color: var(--gold, #c9a96e);
+    font-weight: 700;
+}
+
+/* Sapphire theme */
+
+body[data-theme="sapphire"] {
+    --selector-background: #101e35;
+    --selector-text: #f0e5cc;
+    --selector-border: #92784d;
+    --gold: #c9a96e;
+    --muted-text: #a9a6a0;
+}
+
+/* Emerald theme */
+
+body[data-theme="emerald"] {
+    --selector-background: #10271f;
+    --selector-text: #f0eadb;
+    --selector-border: #a38b57;
+    --gold: #c5a66c;
+    --muted-text: #b0b9af;
+}
+
+/* White theme */
+
+body[data-theme="white"] {
+    --selector-background: #ffffff;
+    --selector-text: #202a35;
+    --selector-border: #c5ad7c;
+    --gold: #9b783d;
+    --muted-text: #727b84;
+}
+
+body[data-theme="white"] .tafsir-source-select,
+body[data-theme="white"] .tafsir-theme-select {
+    color-scheme: light;
+}
+
+/* Black theme */
+
+body[data-theme="black"] {
+    --selector-background: #171717;
+    --selector-text: #f3eee4;
+    --selector-border: #806c49;
+    --gold: #c4a66c;
+    --muted-text: #a5a5a5;
+}
+
+/* Layout */
+
+.tafsir-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tafsir-source-selector,
+.tafsir-theme-selector {
+    max-width: 100%;
+}
+
+/* Small screens */
+
+@media (max-width: 480px) {
+    .tafsir-source-select,
+    .tafsir-theme-select {
+        min-height: 42px;
+        font-size: 12px;
+    }
+
+    .tafsir-source-selector label,
+    .tafsir-theme-selector label {
+        font-size: 10px;
+    }
+}
+
+/* Toast notification */
+
+.tafsir-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 25px;
+    transform: translate(-50%, 20px);
+    z-index: 9999;
+    max-width: calc(100% - 32px);
+    padding: 12px 18px;
+    border: 1px solid var(--selector-border, #92784d);
+    border-radius: 10px;
+    background: var(--selector-background, #101e35);
+    color: var(--selector-text, #f0e5cc);
+    font-size: 13px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease,
+                transform 0.2s ease;
+}
+
+.tafsir-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
