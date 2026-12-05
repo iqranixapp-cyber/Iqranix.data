@@ -1,972 +1,1107 @@
 
+/* ============================================================
+   IQRANIX — TRANSLATION & TAFSIR
+   Quran Foundation API
+   ============================================================ */
+
 "use strict";
 
-/* =========================================================
-   IQRANIX — TRANSLATION & TAFSIR
-   Royal Sapphire / Champagne Gold
-========================================================= */
+const API_BASE =
+  "https://iqranix-quran.athmanbilal16.workers.dev/api";
 
-const API_BASE = "https://iqranix-quran.athmanbilal16.workers.dev/api";
+const DEFAULT_TAFSIR_ID = "169";
+const DEFAULT_TRANSLATION_ID = "131";
 
-const DEFAULT_THEME = "sapphire";
-const THEME_KEY = "iqranixTafsirTheme";
-const FONT_KEY = "iqranixTafsirFontSize";
-const DEFAULT_TAFSIR_ID = 169;
-
-const ROUTES = {
-    chapters: "/chapters",
-    translations: "/translations",
-    tafsirs: "/tafsirs",
-    verses: "/verses/by_chapter",
-    tafsir: "/tafsirs/by_ayah"
+const STORAGE = {
+  tafsir: "iqranix_preferred_tafsir",
+  translation: "iqranix_preferred_translation",
+  theme: "iqranix_tafsir_theme",
+  fontSize: "iqranix_tafsir_font_size"
 };
 
-/* =========================================================
-   ELEMENTS
-========================================================= */
+const THEMES = [
+  { id: "sapphire", name: "Royal Sapphire" },
+  { id: "emerald", name: "Emerald" },
+  { id: "white", name: "White" },
+  { id: "black", name: "Black" }
+];
+
+let chapters = [];
+let translations = [];
+let tafsirSources = [];
+let verses = [];
+
+let currentChapter = 1;
+let currentTafsirId =
+  localStorage.getItem(STORAGE.tafsir) || DEFAULT_TAFSIR_ID;
+
+let currentTranslationId =
+  localStorage.getItem(STORAGE.translation) ||
+  DEFAULT_TRANSLATION_ID;
+
+let currentFontSize = Number(
+  localStorage.getItem(STORAGE.fontSize) || 17
+);
+
+let currentSearch = "";
+let currentTafsirVerse = null;
+let isLoadingVerses = false;
+
+/* ============================================================
+   DOM ELEMENTS
+   ============================================================ */
+
+const $ = (selector) => document.querySelector(selector);
 
 const el = {
-    surahSelect: document.getElementById("surahSelect"),
-    translationSelect: document.getElementById("translationSelect"),
+  surahSelect: $("#surahSelect"),
+  translationSelect: $("#translationSelect"),
 
-    verseSearch: document.getElementById("verseSearch"),
-    clearSearch: document.getElementById("clearSearch"),
+  verseSearch: $("#verseSearch"),
+  clearSearch: $("#clearSearch"),
+  fontDecrease: $("#fontDecrease"),
+  fontIncrease: $("#fontIncrease"),
 
-    fontDecrease: document.getElementById("fontDecrease"),
-    fontIncrease: document.getElementById("fontIncrease"),
+  surahNumber: $("#surahNumber"),
+  surahName: $("#surahName"),
+  surahEnglishName: $("#surahEnglishName"),
+  surahRevelation: $("#surahRevelation"),
+  surahVerseCount: $("#surahVerseCount"),
+  surahArabicName: $("#surahArabicName"),
 
-    surahNumber: document.getElementById("surahNumber"),
-    surahName: document.getElementById("surahName"),
-    surahEnglishName: document.getElementById("surahEnglishName"),
-    surahRevelation: document.getElementById("surahRevelation"),
-    surahVerseCount: document.getElementById("surahVerseCount"),
-    surahArabicName: document.getElementById("surahArabicName"),
+  readingStatusText: $("#readingStatusText"),
 
-    readingStatusText: document.getElementById("readingStatusText"),
+  loading: $("#versesLoading"),
+  error: $("#versesError"),
+  errorMessage: $("#versesErrorMessage"),
+  retry: $("#retryVerses"),
+  empty: $("#versesEmpty"),
+  versesContainer: $("#versesContainer"),
+  versesList: $("#versesList"),
 
-    versesLoading: document.getElementById("versesLoading"),
-    versesError: document.getElementById("versesError"),
-    versesErrorMessage: document.getElementById("versesErrorMessage"),
-    retryVerses: document.getElementById("retryVerses"),
-    versesEmpty: document.getElementById("versesEmpty"),
-    versesContainer: document.getElementById("versesContainer"),
-    versesList: document.getElementById("versesList"),
+  previousSurah: $("#previousSurah"),
+  nextSurah: $("#nextSurah"),
 
-    previousSurah: document.getElementById("previousSurah"),
-    nextSurah: document.getElementById("nextSurah"),
+  tafsirModal: $("#tafsirModal"),
+  modalBackdrop: $("#modalBackdrop"),
+  closeTafsir: $("#closeTafsir"),
 
-    tafsirModal: document.getElementById("tafsirModal"),
-    modalBackdrop: document.getElementById("modalBackdrop"),
-    closeTafsir: document.getElementById("closeTafsir"),
+  tafsirVerseReference: $("#tafsirVerseReference"),
+  tafsirArabicVerse: $("#tafsirArabicVerse"),
+  tafsirSourceName: $("#tafsirSourceName"),
+  tafsirSourceLanguage: $("#tafsirSourceLanguage"),
 
-    tafsirVerseReference: document.getElementById("tafsirVerseReference"),
-    tafsirArabicVerse: document.getElementById("tafsirArabicVerse"),
-    tafsirSourceName: document.getElementById("tafsirSourceName"),
-    tafsirSourceLanguage: document.getElementById("tafsirSourceLanguage"),
-
-    tafsirLoading: document.getElementById("tafsirLoading"),
-    tafsirError: document.getElementById("tafsirError"),
-    tafsirErrorMessage: document.getElementById("tafsirErrorMessage"),
-    retryTafsir: document.getElementById("retryTafsir"),
-    tafsirText: document.getElementById("tafsirText")
+  tafsirLoading: $("#tafsirLoading"),
+  tafsirError: $("#tafsirError"),
+  tafsirErrorMessage: $("#tafsirErrorMessage"),
+  retryTafsir: $("#retryTafsir"),
+  tafsirText: $("#tafsirText")
 };
 
-/* =========================================================
-   STATE
-========================================================= */
+/* ============================================================
+   API HELPERS
+   ============================================================ */
 
-const state = {
-    chapters: [],
-    translations: [],
-    tafsirs: [],
-    verses: [],
+async function apiRequest(endpoint) {
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    method: "GET",
+    headers: {
+      Accept: "application/json"
+    }
+  });
 
-    currentSurah: 1,
-    currentTranslation: "",
-    currentTafsir: DEFAULT_TAFSIR_ID,
-    currentTafsirVerse: null,
+  let data;
 
-    searchTerm: "",
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("The server returned an invalid response.");
+  }
 
-    fontSize: Number(localStorage.getItem(FONT_KEY)) || 28,
+  if (!response.ok || data?.error) {
+    throw new Error(
+      data?.error ||
+      data?.message ||
+      `Request failed (${response.status}).`
+    );
+  }
 
-    verseRequest: 0,
-    tafsirRequest: 0
-};
-
-/* =========================================================
-   HELPERS
-========================================================= */
-
-function setText(element, value) {
-    if (element) element.textContent = value ?? "";
-}
-
-function show(element, visible) {
-    if (element) element.hidden = !visible;
+  return data;
 }
 
 function getArray(data, keys = []) {
-    if (Array.isArray(data)) return data;
+  if (Array.isArray(data)) return data;
 
-    if (!data || typeof data !== "object") return [];
+  for (const key of keys) {
+    if (Array.isArray(data?.[key])) {
+      return data[key];
+    }
+  }
 
-    for (const key of keys) {
-        if (Array.isArray(data[key])) return data[key];
+  return [];
+}
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+/* Allow safe formatting from the Tafsir API. */
+
+function cleanTafsirHTML(html = "") {
+  const template = document.createElement("template");
+  template.innerHTML = String(html);
+
+  const allowed = new Set([
+    "P", "BR", "B", "STRONG", "I", "EM",
+    "UL", "OL", "LI", "BLOCKQUOTE",
+    "SUB", "SUP", "H3", "H4"
+  ]);
+
+  function clean(parent) {
+    [...parent.childNodes].forEach((node) => {
+      if (node.nodeType === Node.COMMENT_NODE) {
+        node.remove();
+        return;
+      }
+
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+      if (!allowed.has(node.tagName)) {
+        node.replaceWith(...node.childNodes);
+        return;
+      }
+
+      [...node.attributes].forEach((attribute) => {
+        node.removeAttribute(attribute.name);
+      });
+
+      clean(node);
+    });
+  }
+
+  clean(template.content);
+  return template.innerHTML;
+}
+
+function displayName(item) {
+  return (
+    item?.translated_name?.name ||
+    item?.name ||
+    "Unknown source"
+  );
+}
+
+function languageName(item) {
+  return (
+    item?.language_name ||
+    item?.language ||
+    item?.translated_name?.language_name ||
+    "Other"
+  );
+}
+
+/* ============================================================
+   INITIALIZATION
+   ============================================================ */
+
+document.addEventListener("DOMContentLoaded", initialize);
+
+async function initialize() {
+  setupThemeSelector();
+  setupFontControls();
+  setupEvents();
+
+  applyTheme(
+    localStorage.getItem(STORAGE.theme) || "sapphire"
+  );
+
+  applyFontSize();
+
+  showVersesLoading();
+
+  try {
+    await Promise.all([
+      loadChapters(),
+      loadTranslations(),
+      loadTafsirSources()
+    ]);
+
+    await loadChapter(currentChapter);
+  } catch (error) {
+    console.error("IQRANIX initialization:", error);
+    showVersesError(error.message);
+  }
+}
+
+/* ============================================================
+   CHAPTERS
+   ============================================================ */
+
+async function loadChapters() {
+  const response = await apiRequest("/chapters");
+
+  chapters = getArray(response, ["chapters", "data"]);
+
+  if (!chapters.length) {
+    throw new Error("No Quran chapters were returned.");
+  }
+
+  if (el.surahSelect) {
+    el.surahSelect.innerHTML = "";
+
+    chapters.forEach((chapter) => {
+      const option = document.createElement("option");
+      option.value = chapter.id;
+      option.textContent =
+        `${chapter.id}. ${chapter.name_simple || chapter.name}`;
+
+      el.surahSelect.appendChild(option);
+    });
+
+    el.surahSelect.value = String(currentChapter);
+  }
+}
+
+function updateChapterInformation(chapter) {
+  if (!chapter) return;
+
+  if (el.surahNumber) {
+    el.surahNumber.textContent =
+      String(chapter.id).padStart(3, "0");
+  }
+
+  if (el.surahName) {
+    el.surahName.textContent =
+      chapter.name_simple || chapter.name || "";
+  }
+
+  if (el.surahEnglishName) {
+    el.surahEnglishName.textContent =
+      chapter.translated_name?.name ||
+      chapter.name_simple ||
+      "";
+  }
+
+  if (el.surahArabicName) {
+    el.surahArabicName.textContent =
+      chapter.name_arabic || "";
+  }
+
+  if (el.surahRevelation) {
+    el.surahRevelation.textContent =
+      chapter.revelation_place || "";
+  }
+
+  if (el.surahVerseCount) {
+    el.surahVerseCount.textContent =
+      `${chapter.verses_count || 0} verses`;
+  }
+
+  if (el.previousSurah) {
+    el.previousSurah.disabled = chapter.id <= 1;
+  }
+
+  if (el.nextSurah) {
+    el.nextSurah.disabled =
+      chapter.id >= chapters.length;
+  }
+}
+
+/* ============================================================
+   TRANSLATIONS
+   ============================================================ */
+
+async function loadTranslations() {
+  const response = await apiRequest("/translations");
+
+  translations = getArray(response, [
+    "translations",
+    "data"
+  ]);
+
+  if (!translations.length) {
+    throw new Error("No translations were returned.");
+  }
+
+  if (!el.translationSelect) return;
+
+  el.translationSelect.innerHTML = "";
+
+  translations.forEach((translation) => {
+    const option = document.createElement("option");
+
+    option.value = translation.id;
+    option.textContent =
+      `${displayName(translation)} (${languageName(translation)})`;
+
+    el.translationSelect.appendChild(option);
+  });
+
+  const exists = translations.some(
+    (item) =>
+      String(item.id) === String(currentTranslationId)
+  );
+
+  if (!exists) {
+    currentTranslationId = String(translations[0].id);
+  }
+
+  el.translationSelect.value = currentTranslationId;
+}
+
+/* ============================================================
+   TAFSIR SOURCES AND PREFERENCE
+   ============================================================ */
+
+async function loadTafsirSources() {
+  const response = await apiRequest("/tafsirs");
+
+  tafsirSources = getArray(response, [
+    "tafsirs",
+    "data"
+  ]);
+
+  if (!tafsirSources.length) {
+    throw new Error("No Tafsir sources were returned.");
+  }
+
+  createTafsirSelector();
+}
+
+function createTafsirSelector() {
+  const header = $(".tafsir-header");
+  if (!header) return;
+
+  let wrapper = $("#tafsirSourceSelector");
+
+  if (!wrapper) {
+    wrapper = document.createElement("div");
+    wrapper.id = "tafsirSourceSelector";
+    wrapper.className = "tafsir-source-selector";
+
+    const label = document.createElement("label");
+    label.htmlFor = "preferredTafsirSelect";
+    label.textContent = "Preferred Tafsir";
+
+    const select = document.createElement("select");
+    select.id = "preferredTafsirSelect";
+    select.className = "tafsir-source-select";
+
+    wrapper.append(label, select);
+    header.appendChild(wrapper);
+  }
+
+  const select = $("#preferredTafsirSelect");
+  select.innerHTML = "";
+
+  const sorted = [...tafsirSources].sort((a, b) => {
+    return languageName(a).localeCompare(languageName(b));
+  });
+
+  const groups = new Map();
+
+  sorted.forEach((source) => {
+    const language = languageName(source);
+
+    if (!groups.has(language)) {
+      groups.set(language, []);
     }
 
-    if (data.data) {
-        if (Array.isArray(data.data)) return data.data;
+    groups.get(language).push(source);
+  });
 
-        for (const key of keys) {
-            if (Array.isArray(data.data[key])) {
-                return data.data[key];
-            }
-        }
+  groups.forEach((sources, language) => {
+    const group = document.createElement("optgroup");
+    group.label = language;
+
+    sources.forEach((source) => {
+      const option = document.createElement("option");
+      option.value = source.id;
+
+      const author = source.author_name
+        ? ` — ${source.author_name}`
+        : "";
+
+      option.textContent =
+        `${displayName(source)}${author}`;
+
+      group.appendChild(option);
+    });
+
+    select.appendChild(group);
+  });
+
+  const savedExists = tafsirSources.some(
+    (source) =>
+      String(source.id) === String(currentTafsirId)
+  );
+
+  if (!savedExists) {
+    currentTafsirId = String(
+      tafsirSources.find(
+        (source) => String(source.id) === DEFAULT_TAFSIR_ID
+      )?.id || tafsirSources[0].id
+    );
+  }
+
+  select.value = currentTafsirId;
+
+  select.addEventListener("change", async () => {
+    currentTafsirId = select.value;
+
+    localStorage.setItem(
+      STORAGE.tafsir,
+      currentTafsirId
+    );
+
+    if (currentTafsirVerse) {
+      await openTafsir(currentTafsirVerse);
+    }
+  });
+}
+
+/* ============================================================
+   LOAD VERSES
+   ============================================================ */
+
+async function loadChapter(chapterNumber) {
+  if (isLoadingVerses) return;
+
+  isLoadingVerses = true;
+  currentChapter = Number(chapterNumber);
+  currentSearch = "";
+
+  if (el.verseSearch) el.verseSearch.value = "";
+  if (el.clearSearch) el.clearSearch.hidden = true;
+
+  showVersesLoading();
+
+  try {
+    const params = new URLSearchParams({
+      chapter_number: String(currentChapter),
+      translations: String(currentTranslationId),
+      language: "en",
+      words: "false",
+      per_page: "300"
+    });
+
+    const response = await apiRequest(
+      `/verses/by_chapter?${params.toString()}`
+    );
+
+    verses = getArray(response, ["verses", "data"]);
+
+    const chapter = chapters.find(
+      (item) => Number(item.id) === currentChapter
+    );
+
+    updateChapterInformation(chapter);
+
+    if (el.surahSelect) {
+      el.surahSelect.value = String(currentChapter);
     }
 
-    return [];
+    renderVerses();
+
+    if (el.readingStatusText) {
+      el.readingStatusText.textContent =
+        `${verses.length} verses loaded`;
+    }
+  } catch (error) {
+    console.error("Verse loading:", error);
+    showVersesError(error.message);
+  } finally {
+    isLoadingVerses = false;
+  }
 }
 
-function getSurahName(chapter) {
-    return chapter?.name_simple ||
-        chapter?.englishName ||
-        chapter?.name ||
-        `Surah ${chapter?.id || ""}`;
-}
-
-function getArabicSurahName(chapter) {
-    return chapter?.name_arabic ||
-        chapter?.arabicName ||
-        "";
-}
-
-function getVerseKey(verse) {
-    return verse?.verse_key ||
-        verse?.verseKey ||
-        verse?.key ||
-        "";
-}
-
-function getVerseNumber(verse) {
-    const key = getVerseKey(verse);
-
-    if (key.includes(":")) return key.split(":")[1];
-
-    return verse?.verse_number ||
-        verse?.verseNumber ||
-        verse?.number ||
-        "";
-}
+/* ============================================================
+   VERSE HELPERS
+   ============================================================ */
 
 function getArabicText(verse) {
-    return verse?.text_uthmani ||
-        verse?.text_indopak ||
-        verse?.text ||
-        verse?.arabic ||
-        "";
+  return (
+    verse.text_uthmani ||
+    verse.text_indopak ||
+    verse.text ||
+    ""
+  );
 }
 
 function getTranslationText(verse) {
-    if (Array.isArray(verse?.translations)) {
-        return verse.translations[0]?.text || "";
-    }
+  const list = verse.translations || [];
 
-    return verse?.translation ||
-        verse?.translation_text ||
-        verse?.text_translation ||
-        "";
+  const selected = list.find(
+    (item) =>
+      String(item.resource_id || item.id) ===
+      String(currentTranslationId)
+  );
+
+  return (
+    selected?.text ||
+    list[0]?.text ||
+    "Translation unavailable."
+  );
 }
 
-function stripHTML(value) {
-    const node = document.createElement("div");
-    node.innerHTML = String(value || "");
-
-    node.querySelectorAll(
-        "script,style,iframe,object,embed"
-    ).forEach(item => item.remove());
-
-    return node.textContent || "";
-}
-
-/* =========================================================
-   API
-========================================================= */
-
-async function apiRequest(route, params = {}) {
-    const url = new URL(API_BASE + route);
-
-    Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== "") {
-            url.searchParams.set(key, value);
-        }
-    });
-
-    const response = await fetch(url.toString(), {
-        method: "GET",
-        headers: {
-            Accept: "application/json"
-        }
-    });
-
-    const contentType = response.headers.get("content-type") || "";
-    let data;
-
-    if (contentType.includes("application/json")) {
-        data = await response.json();
-    } else {
-        data = { message: await response.text() };
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            data?.message ||
-            data?.error ||
-            `Server error: ${response.status}`
-        );
-    }
-
-    if (data?.error) {
-        throw new Error(
-            typeof data.error === "string"
-                ? data.error
-                : data.error.message || "API request failed"
-        );
-    }
-
-    return data;
-}
-
-/* =========================================================
-   THEMES
-========================================================= */
-
-const themes = [
-    { id: "sapphire", name: "Royal Sapphire" },
-    { id: "emerald", name: "Emerald" },
-    { id: "white", name: "Pearl White" },
-    { id: "black", name: "Midnight Black" }
-];
-
-function setupThemes() {
-    const header = document.querySelector(".tafsir-header");
-
-    if (!header) return;
-
-    const wrapper = document.createElement("div");
-    wrapper.className = "tafsir-theme-control";
-
-    const select = document.createElement("select");
-    select.id = "tafsirThemeSelect";
-    select.setAttribute("aria-label", "Choose theme");
-
-    themes.forEach(theme => {
-        const option = document.createElement("option");
-        option.value = theme.id;
-        option.textContent = theme.name;
-        select.appendChild(option);
-    });
-
-    wrapper.appendChild(select);
-    header.appendChild(wrapper);
-
-    const saved = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
-
-    applyTheme(saved);
-    select.value = themes.some(t => t.id === saved) ? saved : DEFAULT_THEME;
-
-    select.addEventListener("change", () => {
-        applyTheme(select.value);
-    });
-}
-
-function applyTheme(theme) {
-    const valid = themes.some(item => item.id === theme)
-        ? theme
-        : DEFAULT_THEME;
-
-    document.body.dataset.theme = valid;
-    localStorage.setItem(THEME_KEY, valid);
-
-    const selector = document.getElementById("tafsirThemeSelect");
-    if (selector) selector.value = valid;
-}
-
-/* =========================================================
-   FONT SIZE
-========================================================= */
-
-function applyFontSize() {
-    state.fontSize = Math.max(20, Math.min(42, state.fontSize));
-
-    document.documentElement.style.setProperty(
-        "--tafsir-arabic-size",
-        `${state.fontSize}px`
-    );
-
-    localStorage.setItem(FONT_KEY, state.fontSize);
-}
-
-function setupFontControls() {
-    el.fontIncrease?.addEventListener("click", () => {
-        state.fontSize += 2;
-        applyFontSize();
-    });
-
-    el.fontDecrease?.addEventListener("click", () => {
-        state.fontSize -= 2;
-        applyFontSize();
-    });
-
-    applyFontSize();
-}
-
-/* =========================================================
-   LOAD SURAH LIST
-========================================================= */
-
-async function loadChapters() {
-    const response = await apiRequest(ROUTES.chapters);
-
-    state.chapters = getArray(response, [
-        "chapters",
-        "chapter"
-    ]);
-
-    if (!state.chapters.length) {
-        throw new Error("No Surahs were returned.");
-    }
-
-    el.surahSelect.innerHTML = "";
-
-    state.chapters.forEach(chapter => {
-        const option = document.createElement("option");
-
-        option.value = chapter.id;
-        option.textContent =
-            `${chapter.id}. ${getSurahName(chapter)}`;
-
-        el.surahSelect.appendChild(option);
-    });
-
-    updateSurahInformation();
-    updateSurahNavigation();
-}
-
-/* =========================================================
-   LOAD TRANSLATIONS
-========================================================= */
-
-async function loadTranslations() {
-    if (!el.translationSelect) return;
-
-    try {
-        const response = await apiRequest(ROUTES.translations);
-
-        state.translations = getArray(response, [
-            "translations",
-            "resources"
-        ]);
-
-        el.translationSelect.innerHTML = "";
-
-        state.translations.forEach(item => {
-            const option = document.createElement("option");
-
-            const id = item.id ||
-                item.resource_id ||
-                item.resourceId;
-
-            option.value = id ?? "";
-
-            option.textContent =
-                item.name ||
-                item.translated_name?.name ||
-                item.author_name ||
-                `Translation ${id}`;
-
-            el.translationSelect.appendChild(option);
-        });
-
-        if (el.translationSelect.options.length) {
-            el.translationSelect.selectedIndex = 0;
-            state.currentTranslation = el.translationSelect.value;
-        }
-
-    } catch (error) {
-        console.error("Translation resources:", error);
-
-        el.translationSelect.innerHTML =
-            '<option value="">Translations unavailable</option>';
-    }
-}
-
-/* =========================================================
-   LOAD TAFSIR RESOURCES
-========================================================= */
-
-async function loadTafsirs() {
-    try {
-        const response = await apiRequest(ROUTES.tafsirs);
-
-        state.tafsirs = getArray(response, [
-            "tafsirs",
-            "resources"
-        ]);
-
-        const ibnKathir = state.tafsirs.find(item =>
-            String(item.id || item.resource_id || item.resourceId) ===
-            String(DEFAULT_TAFSIR_ID)
-        );
-
-        if (ibnKathir) {
-            state.currentTafsir = Number(
-                ibnKathir.id ||
-                ibnKathir.resource_id ||
-                ibnKathir.resourceId
-            );
-
-            setText(
-                el.tafsirSourceName,
-                ibnKathir.name ||
-                ibnKathir.translated_name?.name ||
-                "Tafsir Ibn Kathir"
-            );
-        }
-
-    } catch (error) {
-        console.error("Tafsir resources:", error);
-        setText(el.tafsirSourceName, "Tafsir Ibn Kathir");
-    }
-
-    setText(el.tafsirSourceLanguage, "English");
-}
-
-/* =========================================================
-   SURAH INFORMATION
-========================================================= */
-
-function updateSurahInformation() {
-    const chapter = state.chapters.find(
-        item => Number(item.id) === Number(state.currentSurah)
-    );
-
-    if (!chapter) return;
-
-    setText(el.surahNumber, chapter.id);
-    setText(el.surahName, getSurahName(chapter));
-    setText(
-        el.surahEnglishName,
-        chapter.translated_name?.name || ""
-    );
-    setText(el.surahArabicName, getArabicSurahName(chapter));
-
-    setText(
-        el.surahRevelation,
-        chapter.revelation_place || ""
-    );
-
-    setText(
-        el.surahVerseCount,
-        chapter.verses_count || ""
-    );
-
-    if (el.surahSelect) {
-        el.surahSelect.value = String(state.currentSurah);
-    }
-}
-
-function updateSurahNavigation() {
-    if (el.previousSurah) {
-        el.previousSurah.disabled = state.currentSurah <= 1;
-    }
-
-    if (el.nextSurah) {
-        el.nextSurah.disabled =
-            state.currentSurah >= state.chapters.length;
-    }
-}
-
-/* =========================================================
-   VERSE LOADING STATES
-========================================================= */
-
-function setVerseLoading(loading) {
-    show(el.versesLoading, loading);
-
-    if (loading) {
-        show(el.versesError, false);
-        show(el.versesEmpty, false);
-    }
-}
-
-function showVerseError(message) {
-    setVerseLoading(false);
-    setText(el.versesErrorMessage, message);
-    show(el.versesError, true);
-}
-
-function showVerseEmpty() {
-    setVerseLoading(false);
-    show(el.versesEmpty, true);
-}
-
-/* =========================================================
-   LOAD VERSES
-========================================================= */
-
-async function loadVerses() {
-    const requestId = ++state.verseRequest;
-
-    setVerseLoading(true);
-
-    if (el.versesList) {
-        el.versesList.innerHTML = "";
-    }
-
-    try {
-        const response = await apiRequest(ROUTES.verses, {
-            chapter_number: state.currentSurah,
-            language: "en",
-            words: "false",
-            translations: state.currentTranslation,
-            fields: "text_uthmani"
-        });
-
-        if (requestId !== state.verseRequest) return;
-
-        state.verses = getArray(response, [
-            "verses",
-            "ayahs"
-        ]);
-
-        setVerseLoading(false);
-
-        if (!state.verses.length) {
-            showVerseEmpty();
-            return;
-        }
-
-        renderVerses();
-
-        const chapter = state.chapters.find(
-            item => Number(item.id) === Number(state.currentSurah)
-        );
-
-        setText(
-            el.readingStatusText,
-            `${getSurahName(chapter)} • ${state.verses.length} verses`
-        );
-
-    } catch (error) {
-        if (requestId !== state.verseRequest) return;
-
-        console.error("Verse loading:", error);
-
-        showVerseError(
-            "Unable to load verses. Please check your connection and try again."
-        );
-    }
-}
-
-/* =========================================================
+/* ============================================================
    RENDER VERSES
-========================================================= */
+   ============================================================ */
 
 function renderVerses() {
-    if (!el.versesList) return;
+  if (!el.versesList) return;
 
-    const search = state.searchTerm.toLowerCase().trim();
+  el.versesList.innerHTML = "";
 
-    const filtered = state.verses.filter(verse => {
-        if (!search) return true;
+  const filtered = verses.filter((verse) => {
+    if (!currentSearch) return true;
 
-        return (
-            getVerseKey(verse).toLowerCase().includes(search) ||
-            String(getVerseNumber(verse)).includes(search) ||
-            stripHTML(getTranslationText(verse))
-                .toLowerCase()
-                .includes(search)
-        );
-    });
+    const search = currentSearch.toLowerCase();
 
-    el.versesList.innerHTML = "";
+    const key = String(
+      verse.verse_key || ""
+    ).toLowerCase();
 
-    if (!filtered.length) {
-        showVerseEmpty();
-        return;
-    }
+    const translation = getTranslationText(verse)
+      .replace(/<[^>]*>/g, "")
+      .toLowerCase();
 
-    show(el.versesEmpty, false);
+    return (
+      key.includes(search) ||
+      translation.includes(search) ||
+      getArabicText(verse).includes(currentSearch)
+    );
+  });
 
-    filtered.forEach(verse => {
-        const key = getVerseKey(verse);
-        const number = getVerseNumber(verse);
-        const arabic = getArabicText(verse);
-        const translation = getTranslationText(verse);
+  if (!filtered.length) {
+    showEmptyState();
+    return;
+  }
 
-        const card = document.createElement("article");
-        card.className = "verse-card";
+  hideEmptyState();
 
-        const header = document.createElement("div");
-        header.className = "verse-card-header";
+  filtered.forEach((verse) => {
+    const verseKey =
+      verse.verse_key ||
+      `${currentChapter}:${verse.verse_number}`;
 
-        const reference = document.createElement("div");
-        reference.className = "verse-reference";
+    const card = document.createElement("article");
+    card.className = "verse-card";
 
-        const referenceNumber = document.createElement("span");
-        referenceNumber.className = "verse-reference-number";
-        referenceNumber.textContent =
-            `${state.currentSurah}:${number}`;
+    const arabic = getArabicText(verse);
+    const translation = getTranslationText(verse);
 
-        reference.appendChild(referenceNumber);
+    card.innerHTML = `
+      <div class="verse-card-top">
+        <span class="verse-number">
+          ${escapeHTML(verseKey)}
+        </span>
 
-        const actions = document.createElement("div");
-        actions.className = "verse-actions";
+        <div class="verse-actions">
+          <button
+            type="button"
+            class="verse-action"
+            data-action="copy"
+            aria-label="Copy verse"
+            title="Copy verse"
+          >⧉</button>
 
-        const copyButton = document.createElement("button");
-        copyButton.type = "button";
-        copyButton.className = "verse-action-button";
-        copyButton.textContent = "Copy";
+          <button
+            type="button"
+            class="verse-action tafsir-open-button"
+            data-action="tafsir"
+          >Tafsir</button>
+        </div>
+      </div>
 
-        copyButton.addEventListener("click", () => {
-            copyVerse(arabic, translation, key);
+      <div class="verse-arabic" dir="rtl">
+        ${escapeHTML(arabic)}
+      </div>
+
+      <div class="verse-translation">
+        ${cleanTafsirHTML(translation)}
+      </div>
+
+      <div class="verse-card-bottom">
+        <span class="verse-reference">
+          ${escapeHTML(verseKey)}
+        </span>
+
+        <button
+          type="button"
+          class="read-tafsir-button"
+          data-action="tafsir"
+        >Read explanation</button>
+      </div>
+    `;
+
+    card.querySelectorAll('[data-action="tafsir"]')
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          openTafsir(verse);
         });
+      });
 
-        actions.appendChild(copyButton);
-        header.append(reference, actions);
+    card.querySelector('[data-action="copy"]')
+      .addEventListener("click", () => {
+        copyVerse(verse);
+      });
 
-        const arabicElement = document.createElement("p");
-        arabicElement.className = "verse-arabic";
-        arabicElement.dir = "rtl";
-        arabicElement.lang = "ar";
-        arabicElement.textContent = arabic || "Arabic unavailable";
+    el.versesList.appendChild(card);
+  });
 
-        const label = document.createElement("div");
-        label.className = "verse-translation-label";
-        label.textContent = "TRANSLATION";
-
-        const translationElement = document.createElement("p");
-        translationElement.className = "verse-translation";
-        translationElement.textContent =
-            stripHTML(translation) || "Translation unavailable";
-
-        const tafsirButton = document.createElement("button");
-        tafsirButton.type = "button";
-        tafsirButton.className = "verse-tafsir-button";
-        tafsirButton.textContent = "Read Tafsir";
-
-        tafsirButton.addEventListener("click", () => {
-            openTafsir(verse);
-        });
-
-        card.append(
-            header,
-            arabicElement,
-            label,
-            translationElement,
-            tafsirButton
-        );
-
-        el.versesList.appendChild(card);
-    });
+  showVerses();
 }
 
-/* =========================================================
+/* ============================================================
    COPY VERSE
-========================================================= */
+   ============================================================ */
 
-async function copyVerse(arabic, translation, key) {
-    const content = [
-        arabic,
-        stripHTML(translation),
-        `IQRANIX • ${key}`
-    ].filter(Boolean).join("\n\n");
+async function copyVerse(verse) {
+  const key =
+    verse.verse_key ||
+    `${currentChapter}:${verse.verse_number}`;
 
-    try {
-        await navigator.clipboard.writeText(content);
-        showToast("Verse copied");
-    } catch (error) {
-        console.error("Copy failed:", error);
-        showToast("Unable to copy verse");
-    }
+  const content = [
+    getArabicText(verse),
+    getTranslationText(verse).replace(/<[^>]*>/g, ""),
+    `(${key})`,
+    "IQRANIX"
+  ].join("\n\n");
+
+  try {
+    await navigator.clipboard.writeText(content);
+    showMessage("Verse copied successfully.");
+  } catch {
+    showMessage("Unable to copy this verse.");
+  }
 }
 
-function showToast(message) {
-    let toast = document.getElementById("tafsirToast");
-
-    if (!toast) {
-        toast = document.createElement("div");
-        toast.id = "tafsirToast";
-        toast.className = "tafsir-toast";
-        document.body.appendChild(toast);
-    }
-
-    toast.textContent = message;
-    toast.classList.add("visible");
-
-    clearTimeout(toast.timer);
-
-    toast.timer = setTimeout(() => {
-        toast.classList.remove("visible");
-    }, 2200);
-}
-
-/* =========================================================
+/* ============================================================
    OPEN TAFSIR
-========================================================= */
+   ============================================================ */
 
-function openTafsir(verse) {
-    state.currentTafsirVerse = verse;
+async function openTafsir(verse) {
+  currentTafsirVerse = verse;
 
-    setText(
-        el.tafsirVerseReference,
-        `Surah ${state.currentSurah} • Verse ${getVerseNumber(verse)}`
+  if (!el.tafsirModal) return;
+
+  const key =
+    verse.verse_key ||
+    `${currentChapter}:${verse.verse_number}`;
+
+  if (el.tafsirVerseReference) {
+    el.tafsirVerseReference.textContent =
+      `Surah ${currentChapter} · Verse ${key}`;
+  }
+
+  if (el.tafsirArabicVerse) {
+    el.tafsirArabicVerse.textContent =
+      getArabicText(verse);
+  }
+
+  updateTafsirSourceInformation();
+
+  el.tafsirModal.hidden = false;
+  document.body.classList.add("tafsir-modal-open");
+
+  await loadTafsirText(verse);
+}
+
+function updateTafsirSourceInformation() {
+  const source = tafsirSources.find(
+    (item) =>
+      String(item.id) === String(currentTafsirId)
+  );
+
+  if (el.tafsirSourceName) {
+    el.tafsirSourceName.textContent =
+      source ? displayName(source) : "Selected Tafsir";
+  }
+
+  if (el.tafsirSourceLanguage) {
+    el.tafsirSourceLanguage.textContent =
+      source ? languageName(source) : "";
+  }
+}
+
+/* ============================================================
+   LOAD TAFSIR TEXT
+   ============================================================ */
+
+async function loadTafsirText(verse) {
+  if (!verse) return;
+
+  setTafsirLoading(true);
+  hideTafsirError();
+
+  if (el.tafsirText) {
+    el.tafsirText.innerHTML = "";
+  }
+
+  const key =
+    verse.verse_key ||
+    `${currentChapter}:${verse.verse_number}`;
+
+  try {
+    const params = new URLSearchParams({
+      ayah_key: key,
+      tafsir_id: String(currentTafsirId)
+    });
+
+    const response = await apiRequest(
+      `/tafsirs/by_ayah?${params.toString()}`
     );
 
-    setText(el.tafsirArabicVerse, getArabicText(verse));
-    setText(el.tafsirSourceName, "Tafsir Ibn Kathir");
-    setText(el.tafsirSourceLanguage, "English");
+    const tafsir =
+      response?.tafsir ||
+      response?.data?.tafsir;
 
-    show(el.tafsirModal, true);
-    document.body.classList.add("tafsir-modal-open");
+    const text =
+      tafsir?.text ||
+      response?.text ||
+      "";
 
-    loadTafsir(getVerseKey(verse));
-}
-
-function closeTafsir() {
-    show(el.tafsirModal, false);
-    document.body.classList.remove("tafsir-modal-open");
-
-    state.currentTafsirVerse = null;
-}
-
-/* =========================================================
-   LOAD TAFSIR
-========================================================= */
-
-async function loadTafsir(ayahKey) {
-    if (!ayahKey) {
-        showTafsirError("Verse reference unavailable.");
-        return;
+    if (!text) {
+      throw new Error(
+        "This Tafsir is not available for this verse."
+      );
     }
 
-    const requestId = ++state.tafsirRequest;
+    updateTafsirSourceInformation();
 
-    show(el.tafsirLoading, true);
-    show(el.tafsirError, false);
+    if (tafsir?.resource_name && el.tafsirSourceName) {
+      el.tafsirSourceName.textContent =
+        tafsir.resource_name;
+    }
 
     if (el.tafsirText) {
-        el.tafsirText.textContent = "";
+      el.tafsirText.innerHTML = cleanTafsirHTML(text);
     }
-
-    try {
-        const response = await apiRequest(ROUTES.tafsir, {
-            ayah_key: ayahKey,
-            tafsir_id: state.currentTafsir
-        });
-
-        if (requestId !== state.tafsirRequest) return;
-
-        show(el.tafsirLoading, false);
-
-        const content = extractTafsirText(response);
-
-        if (!content) {
-            showTafsirError(
-                "No Tafsir explanation was returned for this verse."
-            );
-            return;
-        }
-
-        // Display returned content as text, not executable HTML.
-        if (el.tafsirText) {
-            el.tafsirText.textContent = content;
-        }
-
-    } catch (error) {
-        if (requestId !== state.tafsirRequest) return;
-
-        console.error("Tafsir loading:", error);
-
-        showTafsirError(
-            "Unable to load Tafsir. Please try again."
-        );
-    }
+  } catch (error) {
+    console.error("Tafsir loading:", error);
+    showTafsirError(error.message);
+  } finally {
+    setTafsirLoading(false);
+  }
 }
 
-function extractTafsirText(response) {
-    const candidates = [
-        response?.tafsir,
-        response?.resource,
-        response?.data?.tafsir,
-        response?.data,
-        response
-    ];
+/* ============================================================
+   TAFSIR MODAL CONTROLS
+   ============================================================ */
 
-    for (const item of candidates) {
-        if (typeof item === "string" && item.trim()) {
-            return stripHTML(item);
-        }
+function closeTafsirModal() {
+  if (!el.tafsirModal) return;
 
-        if (item && typeof item === "object") {
-            const text = item.text ||
-                item.content ||
-                item.tafsir_text ||
-                item.body;
+  el.tafsirModal.hidden = true;
+  document.body.classList.remove("tafsir-modal-open");
+}
 
-            if (typeof text === "string" && text.trim()) {
-                return stripHTML(text);
-            }
-        }
-    }
+function setTafsirLoading(loading) {
+  if (el.tafsirLoading) {
+    el.tafsirLoading.hidden = !loading;
+  }
 
-    return "";
+  if (el.tafsirText) {
+    el.tafsirText.hidden = loading;
+  }
 }
 
 function showTafsirError(message) {
-    show(el.tafsirLoading, false);
-    setText(el.tafsirErrorMessage, message);
-    show(el.tafsirError, true);
+  if (el.tafsirError) {
+    el.tafsirError.hidden = false;
+  }
+
+  if (el.tafsirErrorMessage) {
+    el.tafsirErrorMessage.textContent =
+      message || "Unable to load Tafsir.";
+  }
 }
 
-/* =========================================================
+function hideTafsirError() {
+  if (el.tafsirError) {
+    el.tafsirError.hidden = true;
+  }
+}
+
+/* ============================================================
+   VERSE LOADING STATES
+   ============================================================ */
+
+function showVersesLoading() {
+  if (el.loading) el.loading.hidden = false;
+  if (el.error) el.error.hidden = true;
+  if (el.empty) el.empty.hidden = true;
+
+  if (el.versesContainer) {
+    el.versesContainer.hidden = true;
+  }
+}
+
+function showVerses() {
+  if (el.loading) el.loading.hidden = true;
+  if (el.error) el.error.hidden = true;
+  if (el.empty) el.empty.hidden = true;
+
+  if (el.versesContainer) {
+    el.versesContainer.hidden = false;
+  }
+}
+
+function showVersesError(message) {
+  if (el.loading) el.loading.hidden = true;
+
+  if (el.versesContainer) {
+    el.versesContainer.hidden = true;
+  }
+
+  if (el.error) el.error.hidden = false;
+
+  if (el.errorMessage) {
+    el.errorMessage.textContent =
+      message || "Something went wrong.";
+  }
+}
+
+function showEmptyState() {
+  if (el.versesContainer) {
+    el.versesContainer.hidden = true;
+  }
+
+  if (el.empty) el.empty.hidden = false;
+}
+
+function hideEmptyState() {
+  if (el.empty) el.empty.hidden = true;
+}
+
+/* ============================================================
    SEARCH
-========================================================= */
+   ============================================================ */
 
-function setupSearch() {
-    el.verseSearch?.addEventListener("input", event => {
-        state.searchTerm = event.target.value || "";
+function searchVerses(value) {
+  currentSearch = String(value || "").trim();
 
-        show(el.clearSearch, Boolean(state.searchTerm));
+  if (el.clearSearch) {
+    el.clearSearch.hidden = !currentSearch;
+  }
 
-        renderVerses();
-    });
-
-    el.clearSearch?.addEventListener("click", () => {
-        el.verseSearch.value = "";
-        state.searchTerm = "";
-
-        show(el.clearSearch, false);
-
-        renderVerses();
-    });
+  renderVerses();
 }
 
-/* =========================================================
-   SURAH NAVIGATION
-========================================================= */
+/* ============================================================
+   THEME SELECTOR
+   ============================================================ */
 
-async function changeSurah(number) {
-    number = Number(number);
+function setupThemeSelector() {
+  const header = $(".tafsir-header");
+  if (!header) return;
 
-    if (
-        !Number.isInteger(number) ||
-        number < 1 ||
-        number > state.chapters.length
-    ) return;
+  let wrapper = $("#tafsirThemeSelector");
 
-    state.currentSurah = number;
-    state.searchTerm = "";
+  if (!wrapper) {
+    wrapper = document.createElement("div");
+    wrapper.id = "tafsirThemeSelector";
+    wrapper.className = "tafsir-theme-selector";
 
-    if (el.verseSearch) el.verseSearch.value = "";
+    const label = document.createElement("label");
+    label.htmlFor = "tafsirThemeSelect";
+    label.textContent = "Appearance";
 
-    show(el.clearSearch, false);
+    const select = document.createElement("select");
+    select.id = "tafsirThemeSelect";
+    select.className = "tafsir-theme-select";
 
-    updateSurahInformation();
-    updateSurahNavigation();
-
-    await loadVerses();
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+    THEMES.forEach((theme) => {
+      const option = document.createElement("option");
+      option.value = theme.id;
+      option.textContent = theme.name;
+      select.appendChild(option);
     });
+
+    wrapper.append(label, select);
+    header.appendChild(wrapper);
+  }
+
+  $("#tafsirThemeSelect")?.addEventListener(
+    "change",
+    (event) => applyTheme(event.target.value)
+  );
 }
 
-function setupNavigation() {
-    el.surahSelect?.addEventListener("change", event => {
-        changeSurah(event.target.value);
-    });
+function applyTheme(theme) {
+  const valid = THEMES.some(
+    (item) => item.id === theme
+  );
 
-    el.previousSurah?.addEventListener("click", () => {
-        changeSurah(state.currentSurah - 1);
-    });
+  const selected = valid ? theme : "sapphire";
 
-    el.nextSurah?.addEventListener("click", () => {
-        changeSurah(state.currentSurah + 1);
-    });
+  document.body.dataset.theme = selected;
 
-    el.translationSelect?.addEventListener("change", event => {
-        state.currentTranslation = event.target.value;
-        loadVerses();
-    });
+  localStorage.setItem(STORAGE.theme, selected);
+
+  const selector = $("#tafsirThemeSelect");
+
+  if (selector) {
+    selector.value = selected;
+  }
 }
 
-/* =========================================================
-   MODAL EVENTS
-========================================================= */
+/* ============================================================
+   FONT SIZE
+   ============================================================ */
 
-function setupModal() {
-    el.closeTafsir?.addEventListener("click", closeTafsir);
-    el.modalBackdrop?.addEventListener("click", closeTafsir);
+function applyFontSize() {
+  currentFontSize = Math.max(
+    13,
+    Math.min(26, currentFontSize)
+  );
 
-    el.retryTafsir?.addEventListener("click", () => {
-        if (state.currentTafsirVerse) {
-            loadTafsir(getVerseKey(state.currentTafsirVerse));
-        }
-    });
+  document.documentElement.style.setProperty(
+    "--tafsir-font-size",
+    `${currentFontSize}px`
+  );
 
-    document.addEventListener("keydown", event => {
-        if (
-            event.key === "Escape" &&
-            el.tafsirModal &&
-            !el.tafsirModal.hidden
-        ) {
-            closeTafsir();
-        }
-    });
+  localStorage.setItem(
+    STORAGE.fontSize,
+    String(currentFontSize)
+  );
 }
 
-/* =========================================================
-   RETRY
-========================================================= */
+function applySavedFontSize() {
+  const saved = Number(
+    localStorage.getItem(STORAGE.fontSize)
+  );
 
-function setupRetry() {
-    el.retryVerses?.addEventListener("click", loadVerses);
+  if (Number.isFinite(saved) && saved >= 13 && saved <= 26) {
+    currentFontSize = saved;
+  }
+
+  applyFontSize();
 }
 
-/* =========================================================
-   INITIALIZE
-========================================================= */
+function setupFontControls() {
+  el.fontDecrease?.addEventListener("click", () => {
+    currentFontSize--;
+    applyFontSize();
+  });
 
-async function initializeTafsir() {
-    setupThemes();
-    setupFontControls();
-    setupSearch();
-    setupNavigation();
-    setupModal();
-    setupRetry();
+  el.fontIncrease?.addEventListener("click", () => {
+    currentFontSize++;
+    applyFontSize();
+  });
+}
 
-    const results = await Promise.allSettled([
-        loadChapters(),
-        loadTranslations(),
-        loadTafsirs()
-    ]);
+/* ============================================================
+   EVENT LISTENERS
+   ============================================================ */
 
-    const chapterResult = results[0];
+function setupEvents() {
+  el.surahSelect?.addEventListener("change", (event) => {
+    loadChapter(Number(event.target.value));
+  });
 
-    if (chapterResult.status === "fulfilled" && state.chapters.length) {
-        await loadVerses();
-    } else {
-        showVerseError(
-            "Unable to initialize the Quran reader. Please refresh and try again."
-        );
+  el.translationSelect?.addEventListener(
+    "change",
+    async (event) => {
+      currentTranslationId = event.target.value;
+
+      localStorage.setItem(
+        STORAGE.translation,
+        currentTranslationId
+      );
+
+      await loadChapter(currentChapter);
     }
+  );
+
+  el.verseSearch?.addEventListener("input", (event) => {
+    searchVerses(event.target.value);
+  });
+
+  el.clearSearch?.addEventListener("click", () => {
+    if (el.verseSearch) {
+      el.verseSearch.value = "";
+    }
+
+    searchVerses("");
+  });
+
+  el.previousSurah?.addEventListener("click", () => {
+    if (currentChapter > 1) {
+      loadChapter(currentChapter - 1);
+    }
+  });
+
+  el.nextSurah?.addEventListener("click", () => {
+    if (currentChapter < chapters.length) {
+      loadChapter(currentChapter + 1);
+    }
+  });
+
+  el.retry?.addEventListener("click", () => {
+    loadChapter(currentChapter);
+  });
+
+  el.closeTafsir?.addEventListener(
+    "click",
+    closeTafsirModal
+  );
+
+  el.modalBackdrop?.addEventListener(
+    "click",
+    closeTafsirModal
+  );
+
+  el.retryTafsir?.addEventListener("click", () => {
+    if (currentTafsirVerse) {
+      loadTafsirText(currentTafsirVerse);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      el.tafsirModal &&
+      !el.tafsirModal.hidden
+    ) {
+      closeTafsirModal();
+    }
+  });
 }
 
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeTafsir);
-} else {
-    initializeTafsir();
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+
+function showMessage(message) {
+  let toast = $("#tafsirToast");
+
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "tafsirToast";
+    toast.className = "tafsir-toast";
+    document.body.appendChild(toast);
+  }
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(showMessage.timer);
+
+  showMessage.timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2500);
 }
+
+/* ============================================================
+   RESTORE SAVED FONT SIZE
+   ============================================================ */
+
+applySavedFontSize();
