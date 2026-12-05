@@ -3,220 +3,150 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071a14">
-
-  <title>Quran Audio | IQRANIX</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#091747">
+  <title>Quran Reciters | IQRANIX</title>
+  <link rel="stylesheet" href="quran-audio.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="quran-audio.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
+  <main class="reciters-page">
 
-  <main class="audio-home">
-
-    <!-- HEADER -->
-    <header class="audio-header">
-
+    <header class="reciters-header">
       <a href="index.html" class="back-button" aria-label="Go back">
-        <span>‹</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
       </a>
 
-      <div class="brand">
-        <span class="brand-name">IQRANIX</span>
-        <span class="brand-subtitle">THE BEAUTY OF QURAN</span>
+      <div class="brand-heading">
+        <h1>IQRANIX</h1>
+        <p>QURAN RECITATION</p>
       </div>
 
-      <div class="header-icon" aria-hidden="true">♫</div>
-
+      <div class="header-decoration" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>
+        </svg>
+      </div>
     </header>
 
-
-    <!-- INTRODUCTION -->
-    <section class="welcome-section">
-
-      <div class="welcome-label">
-        <span class="label-line"></span>
-        QURAN RECITATIONS
-        <span class="label-line"></span>
-      </div>
-
-      <h1>Listen. Reflect.<br><span>Reconnect.</span></h1>
-
-      <p>
-        Experience the beautiful recitations of renowned
-        Quran reciters from around the world.
-      </p>
-
+    <section class="reciters-intro">
+      <span class="eyebrow">THE NOBLE QURAN</span>
+      <h2>Choose Your Reciter</h2>
+      <p>Listen to beautiful Quran recitations</p>
     </section>
 
+    <section class="reciters-grid" aria-label="Available Quran reciters">
 
-    <!-- RECITER COLLECTION -->
-    <section class="reciters-section">
-
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">YOUR RECITATION LIBRARY</span>
-          <h2>Choose a reciter</h2>
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=yasser"
+         data-reciter="yasser" data-reciter-id="174">
+        <div class="reciter-image">
+          <img src="reciter-yasser-al-dosari.jpg" alt="Yasser Al-Dosari" loading="eager">
         </div>
+        <span class="reciter-name">Yasser Al-Dosari</span>
+      </a>
 
-        <span class="reciter-count">07 RECITERS</span>
-      </div>
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=abdulbasit"
+         data-reciter="abdulbasit" data-reciter-id="2">
+        <div class="reciter-image">
+          <img src="reciter-abdul-basit.jpg" alt="Abdul Basit" loading="eager">
+        </div>
+        <span class="reciter-name">Abdul Basit</span>
+      </a>
 
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=mishary"
+         data-reciter="mishary" data-reciter-id="7">
+        <div class="reciter-image">
+          <img src="reciter-mishary-alafasy.jpg" alt="Mishary Alafasy" loading="eager">
+        </div>
+        <span class="reciter-name">Mishary Alafasy</span>
+      </a>
 
-      <div class="reciters-grid">
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=sudais"
+         data-reciter="sudais" data-reciter-id="3">
+        <div class="reciter-image">
+          <img src="reciter-sudais.jpg" alt="Abdul Rahman Al-Sudais" loading="eager">
+        </div>
+        <span class="reciter-name">Abdul Rahman Al-Sudais</span>
+      </a>
 
-        <!-- YASSER AL-DOSARI -->
-        <a href="quran-audio-surahs.html?reciter=yasser"
-           class="reciter-card"
-           data-reciter="yasser">
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=shuraim"
+         data-reciter="shuraim" data-reciter-id="10">
+        <div class="reciter-image">
+          <img src="reciter-shuraim.jpg" alt="Saud Al-Shuraim" loading="eager">
+        </div>
+        <span class="reciter-name">Saud Al-Shuraim</span>
+      </a>
 
-          <div class="portrait-wrap">
-            <img src="reciter-yasser-al-dosari.jpg"
-                 alt="Yasser Al-Dosari"
-                 loading="lazy">
-            <span class="portrait-arrow">↗</span>
-          </div>
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=maher"
+         data-reciter="maher" data-reciter-id="159">
+        <div class="reciter-image">
+          <img src="reciter-maher-al-muaiqly.jpg" alt="Maher Al-Muaiqly" loading="eager">
+        </div>
+        <span class="reciter-name">Maher Al-Muaiqly</span>
+      </a>
 
-          <h3>Yasser Al-Dosari</h3>
-          <p>Saudi Arabia</p>
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=shatri"
+         data-reciter="shatri" data-reciter-id="4">
+        <div class="reciter-image">
+          <img src="reciter-abu-bakr-al-shatri.jpg" alt="Abu Bakr Al-Shatri" loading="eager">
+        </div>
+        <span class="reciter-name">Abu Bakr Al-Shatri</span>
+      </a>
 
-        </a>
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=husary"
+         data-reciter="husary" data-reciter-id="6">
+        <div class="reciter-image">
+          <img src="reciter-mahmoud-al-husary.jpg" alt="Mahmoud Al-Husary" loading="eager">
+        </div>
+        <span class="reciter-name">Mahmoud Al-Husary</span>
+      </a>
 
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=minshawi"
+         data-reciter="minshawi" data-reciter-id="9">
+        <div class="reciter-image">
+          <img src="reciter-muhammad-al-minshawi.jpg" alt="Muhammad Al-Minshawi" loading="eager">
+        </div>
+        <span class="reciter-name">Muhammad Al-Minshawi</span>
+      </a>
 
-        <!-- ABDUL BASIT -->
-        <a href="quran-audio-surahs.html?reciter=abdulbasit"
-           class="reciter-card"
-           data-reciter="abdulbasit">
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=ghamdi"
+         data-reciter="ghamdi" data-reciter-id="13">
+        <div class="reciter-image">
+          <img src="reciter-saad-al-ghamdi.jpg" alt="Saad Al-Ghamdi" loading="eager">
+        </div>
+        <span class="reciter-name">Saad Al-Ghamdi</span>
+      </a>
 
-          <div class="portrait-wrap">
-            <img src="reciter-abdul-basit.jpg"
-                 alt="Abdul Basit Abdul Samad"
-                 loading="lazy">
-            <span class="portrait-arrow">↗</span>
-          </div>
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=ajmy"
+         data-reciter="ajmy" data-reciter-id="19">
+        <div class="reciter-image">
+          <img src="reciter-ahmed-al-ajmy.jpg" alt="Ahmed Al-Ajmy" loading="eager">
+        </div>
+        <span class="reciter-name">Ahmed Al-Ajmy</span>
+      </a>
 
-          <h3>Abdul Basit</h3>
-          <p>Egypt</p>
-
-        </a>
-
-
-        <!-- MISHARY -->
-        <a href="quran-audio-surahs.html?reciter=mishary"
-           class="reciter-card"
-           data-reciter="mishary">
-
-          <div class="portrait-wrap">
-            <img src="reciter-mishary-alafasy.jpg"
-                 alt="Mishary Alafasy"
-                 loading="lazy">
-            <span class="portrait-arrow">↗</span>
-          </div>
-
-          <h3>Mishary Alafasy</h3>
-          <p>Kuwait</p>
-
-        </a>
-
-
-        <!-- SUDAIS -->
-        <a href="quran-audio-surahs.html?reciter=sudais"
-           class="reciter-card"
-           data-reciter="sudais">
-
-          <div class="portrait-wrap">
-            <img src="reciter-sudais.jpg"
-                 alt="Abdul Rahman Al-Sudais"
-                 loading="lazy">
-            <span class="portrait-arrow">↗</span>
-          </div>
-
-          <h3>Abdul Rahman Al-Sudais</h3>
-          <p>Saudi Arabia</p>
-
-        </a>
-
-
-        <!-- SHURAIM -->
-        <a href="quran-audio-surahs.html?reciter=shuraim"
-           class="reciter-card"
-           data-reciter="shuraim">
-
-          <div class="portrait-wrap">
-            <img src="reciter-shuraim.jpg"
-                 alt="Saud Al-Shuraim"
-                 loading="lazy">
-            <span class="portrait-arrow">↗</span>
-          </div>
-
-          <h3>Saud Al-Shuraim</h3>
-          <p>Saudi Arabia</p>
-
-        </a>
-
-
-        <!-- MAHER -->
-        <a href="quran-audio-surahs.html?reciter=maher"
-           class="reciter-card"
-           data-reciter="maher">
-
-          <div class="portrait-wrap">
-            <img src="reciter-maher-al-muaiqly.jpg"
-                 alt="Maher Al-Muaiqly"
-                 loading="lazy">
-            <span class="portrait-arrow">↗</span>
-          </div>
-
-          <h3>Maher Al-Muaiqly</h3>
-          <p>Saudi Arabia</p>
-
-        </a>
-
-
-        <!-- BADR AL-TURKI -->
-        <a href="quran-audio-surahs.html?reciter=badr"
-           class="reciter-card"
-           data-reciter="badr">
-
-          <div class="portrait-wrap">
-            <img src="reciter-badr-al-turki.jpg"
-                 alt="Badr Al-Turki"
-                 loading="lazy">
-            <span class="portrait-arrow">↗</span>
-          </div>
-
-          <h3>Badr Al-Turki</h3>
-          <p>Saudi Arabia</p>
-
-        </a>
-
-      </div>
+      <a class="reciter-card" href="quran-audio-surahs.html?reciter=rifai"
+         data-reciter="rifai" data-reciter-id="5">
+        <div class="reciter-image">
+          <img src="reciter-hani-ar-rifai.jpg" alt="Hani Ar-Rifai" loading="eager">
+        </div>
+        <span class="reciter-name">Hani Ar-Rifai</span>
+      </a>
 
     </section>
 
-
-    <!-- FOOTER -->
-    <footer class="audio-footer">
-
-      <div class="footer-decoration">۞</div>
-
-      <p>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</p>
-
-      <span>And recite the Quran with measured recitation.</span>
-
-      <div class="footer-brand">IQRANIX</div>
-
+    <footer class="reciters-footer">
+      <span>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+      <p>LISTEN · REFLECT · CONNECT</p>
     </footer>
 
   </main>
 
   <script src="quran-audio.js"></script>
-
 </body>
 </html>
