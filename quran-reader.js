@@ -1,2392 +1,741 @@
-/* =========================================================
-   IQRANIX QURAN READER
-   COMPLETE VERSION
-   =========================================================
-   Includes:
-   - 114 Surah selector
-   - Quran Uthmani text
-   - Multiple reciters
-   - Surah audio
-   - Previous / Next Surah
-   - Previous / Next Ayah
-   - Ayah selection
-   - Bookmark
-   - Font controls
-   - Reader settings
-   - Loading fix
-   - Error handling
-   ========================================================= */
 
-"use strict";
+/* =========================================
+   IQRANIX — QURAN READER
+   AlQuran Cloud API
+   604 Mushaf Pages
+========================================= */
 
 
-/* =========================================================
-   CONFIGURATION
-   ========================================================= */
+/* =========================================
+   API CONFIGURATION
+========================================= */
 
-const API_BASE =
-    "https://api.alquran.cloud/v1";
+const API_BASE = "https://api.alquran.cloud/v1";
 
-const AUDIO_BASE =
-    "https://cdn.islamic.network/quran/audio-surah/128";
-
-const DEFAULT_RECITER =
-    "ar.alafasy";
+const TOTAL_PAGES = 604;
+const TOTAL_SURAHS = 114;
 
 
-/* =========================================================
-   SURAH LIST
-   ========================================================= */
+/* =========================================
+   HTML ELEMENTS
+========================================= */
 
-const SURAHS = [
+const surahSelect = document.getElementById("surahSelect");
 
-    [1, "الفاتحة", "Al-Fatihah"],
-    [2, "البقرة", "Al-Baqarah"],
-    [3, "آل عمران", "Aal-E-Imran"],
-    [4, "النساء", "An-Nisa"],
-    [5, "المائدة", "Al-Ma'idah"],
-    [6, "الأنعام", "Al-An'am"],
-    [7, "الأعراف", "Al-A'raf"],
-    [8, "الأنفال", "Al-Anfal"],
-    [9, "التوبة", "At-Tawbah"],
-    [10, "يونس", "Yunus"],
-    [11, "هود", "Hud"],
-    [12, "يوسف", "Yusuf"],
-    [13, "الرعد", "Ar-Ra'd"],
-    [14, "إبراهيم", "Ibrahim"],
-    [15, "الحجر", "Al-Hijr"],
-    [16, "النحل", "An-Nahl"],
-    [17, "الإسراء", "Al-Isra"],
-    [18, "الكهف", "Al-Kahf"],
-    [19, "مريم", "Maryam"],
-    [20, "طه", "Taha"],
-    [21, "الأنبياء", "Al-Anbiya"],
-    [22, "الحج", "Al-Hajj"],
-    [23, "المؤمنون", "Al-Mu'minun"],
-    [24, "النور", "An-Nur"],
-    [25, "الفرقان", "Al-Furqan"],
-    [26, "الشعراء", "Ash-Shu'ara"],
-    [27, "النمل", "An-Naml"],
-    [28, "القصص", "Al-Qasas"],
-    [29, "العنكبوت", "Al-Ankabut"],
-    [30, "الروم", "Ar-Rum"],
-    [31, "لقمان", "Luqman"],
-    [32, "السجدة", "As-Sajdah"],
-    [33, "الأحزاب", "Al-Ahzab"],
-    [34, "سبأ", "Saba"],
-    [35, "فاطر", "Fatir"],
-    [36, "يس", "Ya-Sin"],
-    [37, "الصافات", "As-Saffat"],
-    [38, "ص", "Sad"],
-    [39, "الزمر", "Az-Zumar"],
-    [40, "غافر", "Ghafir"],
-    [41, "فصلت", "Fussilat"],
-    [42, "الشورى", "Ash-Shura"],
-    [43, "الزخرف", "Az-Zukhruf"],
-    [44, "الدخان", "Ad-Dukhan"],
-    [45, "الجاثية", "Al-Jathiyah"],
-    [46, "الأحقاف", "Al-Ahqaf"],
-    [47, "محمد", "Muhammad"],
-    [48, "الفتح", "Al-Fath"],
-    [49, "الحجرات", "Al-Hujurat"],
-    [50, "ق", "Qaf"],
-    [51, "الذاريات", "Adh-Dhariyat"],
-    [52, "الطور", "At-Tur"],
-    [53, "النجم", "An-Najm"],
-    [54, "القمر", "Al-Qamar"],
-    [55, "الرحمن", "Ar-Rahman"],
-    [56, "الواقعة", "Al-Waqi'ah"],
-    [57, "الحديد", "Al-Hadid"],
-    [58, "المجادلة", "Al-Mujadilah"],
-    [59, "الحشر", "Al-Hashr"],
-    [60, "الممتحنة", "Al-Mumtahanah"],
-    [61, "الصف", "As-Saff"],
-    [62, "الجمعة", "Al-Jumu'ah"],
-    [63, "المنافقون", "Al-Munafiqun"],
-    [64, "التغابن", "At-Taghabun"],
-    [65, "الطلاق", "At-Talaq"],
-    [66, "التحريم", "At-Tahrim"],
-    [67, "الملك", "Al-Mulk"],
-    [68, "القلم", "Al-Qalam"],
-    [69, "الحاقة", "Al-Haqqah"],
-    [70, "المعارج", "Al-Ma'arij"],
-    [71, "نوح", "Nuh"],
-    [72, "الجن", "Al-Jinn"],
-    [73, "المزمل", "Al-Muzzammil"],
-    [74, "المدثر", "Al-Muddaththir"],
-    [75, "القيامة", "Al-Qiyamah"],
-    [76, "الإنسان", "Al-Insan"],
-    [77, "المرسلات", "Al-Mursalat"],
-    [78, "النبأ", "An-Naba"],
-    [79, "النازعات", "An-Nazi'at"],
-    [80, "عبس", "Abasa"],
-    [81, "التكوير", "At-Takwir"],
-    [82, "الانفطار", "Al-Infitar"],
-    [83, "المطففين", "Al-Mutaffifin"],
-    [84, "الانشقاق", "Al-Inshiqaq"],
-    [85, "البروج", "Al-Buruj"],
-    [86, "الطارق", "At-Tariq"],
-    [87, "الأعلى", "Al-A'la"],
-    [88, "الغاشية", "Al-Ghashiyah"],
-    [89, "الفجر", "Al-Fajr"],
-    [90, "البلد", "Al-Balad"],
-    [91, "الشمس", "Ash-Shams"],
-    [92, "الليل", "Al-Layl"],
-    [93, "الضحى", "Ad-Duha"],
-    [94, "الشرح", "Ash-Sharh"],
-    [95, "التين", "At-Tin"],
-    [96, "العلق", "Al-Alaq"],
-    [97, "القدر", "Al-Qadr"],
-    [98, "البينة", "Al-Bayyinah"],
-    [99, "الزلزلة", "Az-Zalzalah"],
-    [100, "العاديات", "Al-Adiyat"],
-    [101, "القارعة", "Al-Qari'ah"],
-    [102, "التكاثر", "At-Takathur"],
-    [103, "العصر", "Al-Asr"],
-    [104, "الهمزة", "Al-Humazah"],
-    [105, "الفيل", "Al-Fil"],
-    [106, "قريش", "Quraysh"],
-    [107, "الماعون", "Al-Ma'un"],
-    [108, "الكوثر", "Al-Kawthar"],
-    [109, "الكافرون", "Al-Kafirun"],
-    [110, "النصر", "An-Nasr"],
-    [111, "المسد", "Al-Masad"],
-    [112, "الإخلاص", "Al-Ikhlas"],
-    [113, "الفلق", "Al-Falaq"],
-    [114, "الناس", "An-Nas"]
-];
+const surahEnglishName = document.getElementById("surahEnglishName");
+const surahTranslation = document.getElementById("surahTranslation");
+const surahArabicName = document.getElementById("surahArabicName");
+
+const currentPageDisplay = document.getElementById("currentPage");
+const totalPagesDisplay = document.getElementById("totalPages");
+
+const previousPageButton = document.getElementById("previousPage");
+const nextPageButton = document.getElementById("nextPage");
+
+const bottomPrevious = document.getElementById("bottomPrevious");
+const bottomNext = document.getElementById("bottomNext");
+
+const readerLoading = document.getElementById("readerLoading");
+const readerError = document.getElementById("readerError");
+const readerErrorMessage = document.getElementById("readerErrorMessage");
+
+const mushafPage = document.getElementById("mushafPage");
+
+const pageSurahName = document.getElementById("pageSurahName");
+const pageJuz = document.getElementById("pageJuz");
+const mushafPageNumber = document.getElementById("mushafPageNumber");
+
+const surahOpening = document.getElementById("surahOpening");
+const openingArabicName = document.getElementById("openingArabicName");
+const basmala = document.getElementById("basmala");
+
+const quranText = document.getElementById("quranText");
+
+const retryPage = document.getElementById("retryPage");
+
+const readerSettings = document.getElementById("readerSettings");
+const readerSettingsPanel = document.getElementById("readerSettingsPanel");
+const closeReaderSettings = document.getElementById("closeReaderSettings");
+const arabicFontSize = document.getElementById("arabicFontSize");
+
+const readerToast = document.getElementById("readerToast");
 
 
-/* =========================================================
-   RECITERS
-   ========================================================= */
+/* =========================================
+   READER STATE
+========================================= */
 
-const RECITERS = [
+let currentPage = 1;
 
-    {
-        id: "ar.alafasy",
-        name: "Mishary Alafasy"
-    },
+let surahs = [];
 
-    {
-        id: "ar.husary",
-        name: "Mahmoud Khalil Al-Husary"
-    },
+let currentPageData = [];
 
-    {
-        id: "ar.abdulbasitmurattal",
-        name: "Abdul Basit Abdul Samad"
-    },
+let isLoading = false;
 
-    {
-        id: "ar.minshawi",
-        name: "Mohamed Siddiq Al-Minshawi"
-    },
+let toastTimeout = null;
 
-    {
-        id: "ar.mahermuaiqly",
-        name: "Maher Al-Muaiqly"
-    },
 
-    {
-        id: "ar.saoodshuraym",
-        name: "Saud Al-Shuraim"
-    },
+/* =========================================
+   API REQUEST
+========================================= */
 
-    {
-        id: "ar.abdurrahmaansudais",
-        name: "Abdur-Rahmaan As-Sudais"
-    },
+async function fetchQuranAPI(endpoint) {
 
-    {
-        id: "ar.muhammadayyoub",
-        name: "Muhammad Ayyub"
-    },
+    const response = await fetch(`${API_BASE}${endpoint}`);
 
-    {
-        id: "ar.muhammadjibreel",
-        name: "Muhammad Jibreel"
+    if (!response.ok) {
+        throw new Error("Unable to connect to the Quran service.");
     }
 
-];
+    const result = await response.json();
+
+    if (result.code !== 200 || !result.data) {
+        throw new Error("The Quran service returned an invalid response.");
+    }
+
+    return result.data;
+}
 
 
-/* =========================================================
-   STATE
-   ========================================================= */
+/* =========================================
+   INITIALISE READER
+========================================= */
 
-let currentSurah = 1;
+async function initialiseReader() {
 
-let currentSurahData = null;
+    showLoading();
 
-let currentAyah = 1;
+    try {
 
-let isLoadingSurah = false;
+        const data = await fetchQuranAPI("/surah");
 
-let selectedReciter =
-    localStorage.getItem("iqranixReciter") ||
-    DEFAULT_RECITER;
+        surahs = data;
 
-let surahAudio = null;
+        populateSurahSelector();
 
+        await loadPage(1);
 
-/* =========================================================
-   DOM HELPERS
-   ========================================================= */
+    } catch (error) {
 
-function $(selector) {
+        console.error("Quran initialisation error:", error);
 
-    return document.querySelector(
-        selector
-    );
+        showError(
+            "Unable to load Quran information. Please check your internet connection."
+        );
+
+    }
 
 }
 
 
-function $all(selector) {
+/* =========================================
+   POPULATE SURAH SELECTOR
+========================================= */
 
-    return Array.from(
-        document.querySelectorAll(
-            selector
+function populateSurahSelector() {
+
+    surahSelect.innerHTML = "";
+
+    surahs.forEach(surah => {
+
+        const option = document.createElement("option");
+
+        option.value = surah.number;
+
+        option.textContent =
+            `${surah.number}. ${surah.englishName}`;
+
+        surahSelect.appendChild(option);
+
+    });
+
+    surahSelect.value = "1";
+
+    updateSurahInformation(surahs[0]);
+
+}
+
+
+/* =========================================
+   UPDATE SURAH INFORMATION
+========================================= */
+
+function updateSurahInformation(surah) {
+
+    if (!surah) return;
+
+    surahEnglishName.textContent = surah.englishName;
+
+    surahTranslation.textContent = surah.englishNameTranslation;
+
+    surahArabicName.textContent = surah.name;
+
+}
+
+
+/* =========================================
+   LOAD MUSHAF PAGE
+========================================= */
+
+async function loadPage(pageNumber, direction = null) {
+
+    if (isLoading) return;
+
+    if (pageNumber < 1 || pageNumber > TOTAL_PAGES) {
+        return;
+    }
+
+    isLoading = true;
+
+    showLoading();
+
+    try {
+
+        const data = await fetchQuranAPI(
+            `/page/${pageNumber}/quran-uthmani`
+        );
+
+        if (!data.ayahs || data.ayahs.length === 0) {
+            throw new Error("No Quran verses were found on this page.");
+        }
+
+        currentPage = pageNumber;
+
+        currentPageData = data.ayahs;
+
+        renderMushafPage(data);
+
+        updatePageControls();
+
+        updateSelectedSurah(data.ayahs);
+
+        hideLoading();
+
+        if (direction) {
+            animatePageTurn(direction);
+        }
+
+    } catch (error) {
+
+        console.error("Page loading error:", error);
+
+        showError(
+            "We could not load this Quran page. Please try again."
+        );
+
+    } finally {
+
+        isLoading = false;
+
+    }
+
+}
+
+
+/* =========================================
+   RENDER MUSHAF PAGE
+========================================= */
+
+function renderMushafPage(data) {
+
+    const ayahs = data.ayahs;
+
+    quranText.innerHTML = "";
+
+    const firstAyah = ayahs[0];
+
+    const firstSurah = firstAyah.surah;
+
+    const surahNumber = firstSurah.number;
+
+    const startsNewSurah = firstAyah.numberInSurah === 1;
+
+    /* Page header */
+
+    const surahNames = [
+        ...new Set(
+            ayahs.map(ayah => ayah.surah.name)
         )
-    );
+    ];
 
-}
+    pageSurahName.textContent = surahNames.join(" • ");
 
+    pageJuz.textContent = `Juz ${firstAyah.juz}`;
 
-/* =========================================================
-   TEXT HELPER
-   ========================================================= */
-
-function setText(
-    selector,
-    value
-) {
-
-    const element =
-        $(selector);
-
-    if (!element) return;
-
-    element.textContent =
-        value ?? "";
-
-}
-
-
-/* =========================================================
-   GET SURAH NUMBER
-   ========================================================= */
-
-function getSurahNumber() {
-
-    const params =
-        new URLSearchParams(
-            window.location.search
-        );
-
-    const value =
-        params.get("surah") ||
-        params.get("chapter") ||
-        params.get("id");
-
-    const number =
-        parseInt(
-            value,
-            10
-        );
+    /* Surah opening */
 
     if (
-        Number.isInteger(number) &&
-        number >= 1 &&
-        number <= 114
+        startsNewSurah &&
+        surahNumber !== 1 &&
+        surahNumber !== 9
     ) {
 
-        return number;
+        surahOpening.hidden = false;
+
+        openingArabicName.textContent = firstSurah.name;
+
+        basmala.hidden = false;
+
+    } else {
+
+        surahOpening.hidden = true;
 
     }
 
-    return 1;
+    /* Quran verses */
 
-}
+    ayahs.forEach((ayah, index) => {
 
-
-/* =========================================================
-   UPDATE URL
-   ========================================================= */
-
-function updateSurahUrl(
-    number
-) {
-
-    const url =
-        new URL(
-            window.location.href
+        const verseText = document.createTextNode(
+            ayah.text + " "
         );
 
-    url.searchParams.set(
-        "surah",
-        number
-    );
+        quranText.appendChild(verseText);
 
-    window.history.replaceState(
-        {},
-        "",
-        url.toString()
-    );
+        const marker = document.createElement("span");
 
-}
+        marker.className = "ayah-number";
 
-
-/* =========================================================
-   SURAH SELECTOR
-   ========================================================= */
-
-function setupSurahSelector() {
-
-    /*
-       Try to find an existing selector
-       first.
-    */
-
-    let select =
-        $("#surahSelect") ||
-        $("#surahSelector") ||
-        $(".surah-select");
-
-
-    /*
-       If there is no selector in the
-       HTML, create one automatically.
-    */
-
-    if (!select) {
-
-        const wrapper =
-            document.createElement(
-                "div"
-            );
-
-        wrapper.id =
-            "iqranixSurahSelector";
-
-        wrapper.style.cssText = `
-            width:100%;
-            margin:12px 0;
-        `;
-
-
-        const label =
-            document.createElement(
-                "label"
-            );
-
-        label.textContent =
-            "Choose Surah";
-
-        label.setAttribute(
-            "for",
-            "iqranixSurahSelect"
+        marker.textContent = convertToArabicNumbers(
+            ayah.numberInSurah
         );
 
-        label.style.cssText = `
-            display:block;
-            margin-bottom:6px;
-            font-family:Poppins,sans-serif;
-            font-size:13px;
-            font-weight:600;
-        `;
-
-
-        select =
-            document.createElement(
-                "select"
-            );
-
-        select.id =
-            "iqranixSurahSelect";
-
-        select.style.cssText = `
-            width:100%;
-            min-height:44px;
-            padding:10px 12px;
-            border:1px solid #07895b;
-            border-radius:10px;
-            background:#ffffff;
-            color:#222222;
-            font-family:Poppins,sans-serif;
-            font-size:14px;
-            outline:none;
-        `;
-
-
-        wrapper.appendChild(
-            label
+        marker.setAttribute(
+            "aria-label",
+            `Ayah ${ayah.numberInSurah}`
         );
 
-        wrapper.appendChild(
-            select
-        );
+        quranText.appendChild(marker);
 
+        if (index !== ayahs.length - 1) {
 
-        /*
-           Try to place the selector
-           near the Quran header.
-        */
-
-        const target =
-            $(".surah-header") ||
-            $(".quran-header") ||
-            $(".reader-header") ||
-            $(".quran-main") ||
-            $(".quran-content") ||
-            $("#quranContent") ||
-            document.body;
-
-
-        if (
-            target &&
-            target !== document.body
-        ) {
-
-            target.prepend(
-                wrapper
-            );
-
-        } else {
-
-            document.body.prepend(
-                wrapper
+            quranText.appendChild(
+                document.createTextNode(" ")
             );
 
         }
+
+    });
+
+    /* Page number */
+
+    currentPageDisplay.textContent = currentPage;
+
+    mushafPageNumber.textContent = currentPage;
+
+    totalPagesDisplay.textContent = `OF ${TOTAL_PAGES}`;
+
+    mushafPage.hidden = false;
+
+    readerError.hidden = true;
+
+}
+
+
+/* =========================================
+   ARABIC NUMBERS
+========================================= */
+
+function convertToArabicNumbers(number) {
+
+    const arabicNumbers = [
+        "٠", "١", "٢", "٣", "٤",
+        "٥", "٦", "٧", "٨", "٩"
+    ];
+
+    return String(number).replace(
+        /\d/g,
+        digit => arabicNumbers[Number(digit)]
+    );
+
+}
+
+
+/* =========================================
+   UPDATE SELECTED SURAH
+========================================= */
+
+function updateSelectedSurah(ayahs) {
+
+    if (!ayahs.length) return;
+
+    const surahNumber = ayahs[0].surah.number;
+
+    surahSelect.value = String(surahNumber);
+
+    const selectedSurah = surahs.find(
+        surah => surah.number === surahNumber
+    );
+
+    updateSurahInformation(selectedSurah);
+
+}
+
+
+/* =========================================
+   SURAH SELECTION
+========================================= */
+
+async function selectSurah(surahNumber) {
+
+    const surah = surahs.find(
+        item => item.number === Number(surahNumber)
+    );
+
+    if (!surah) return;
+
+    updateSurahInformation(surah);
+
+    showToast(`Opening ${surah.englishName}...`);
+
+    try {
+
+        const data = await fetchQuranAPI(
+            `/surah/${surah.number}/quran-uthmani`
+        );
+
+        if (!data.ayahs || !data.ayahs.length) {
+            throw new Error("Surah information unavailable.");
+        }
+
+        const startingPage = data.ayahs[0].page;
+
+        await loadPage(startingPage);
+
+    } catch (error) {
+
+        console.error("Surah selection error:", error);
+
+        showToast("Unable to open this Surah. Please try again.");
 
     }
 
-
-    /*
-       Clear old options.
-    */
-
-    select.innerHTML = "";
+}
 
 
-    /*
-       Add all 114 Surahs.
-    */
+/* =========================================
+   NEXT PAGE
+========================================= */
 
-    SURAHS.forEach(
-        surah => {
+function nextPage() {
 
-            const number =
-                surah[0];
+    if (currentPage >= TOTAL_PAGES) {
 
-            const arabic =
-                surah[1];
+        showToast("You have reached the final Quran page.");
 
-            const english =
-                surah[2];
+        return;
 
+    }
 
-            const option =
-                document.createElement(
-                    "option"
-                );
-
-
-            option.value =
-                number;
-
-
-            option.textContent =
-                `${number}. ${english} — ${arabic}`;
-
-
-            if (
-                number ===
-                currentSurah
-            ) {
-
-                option.selected =
-                    true;
-
-            }
-
-
-            select.appendChild(
-                option
-            );
-
-        }
-    );
-
-
-    /*
-       When user chooses a Surah.
-    */
-
-    select.addEventListener(
-        "change",
-        () => {
-
-            const number =
-                parseInt(
-                    select.value,
-                    10
-                );
-
-
-            if (
-                Number.isInteger(number) &&
-                number >= 1 &&
-                number <= 114
-            ) {
-
-                loadSurah(
-                    number
-                );
-
-            }
-
-        }
-    );
-
-
-    /*
-       Keep selector synchronized
-       with current Surah.
-    */
-
-    select.value =
-        String(
-            currentSurah
-        );
+    loadPage(currentPage + 1, "next");
 
 }
 
 
-/* =========================================================
-   UPDATE SURAH SELECTOR
-   ========================================================= */
+/* =========================================
+   PREVIOUS PAGE
+========================================= */
 
-function updateSurahSelector() {
+function previousPage() {
 
-    const select =
-        $("#surahSelect") ||
-        $("#surahSelector") ||
-        $(".surah-select") ||
-        $("#iqranixSurahSelect");
+    if (currentPage <= 1) {
 
+        showToast("You are already on the first page.");
 
-    if (!select) return;
+        return;
 
+    }
 
-    select.value =
-        String(
-            currentSurah
-        );
+    loadPage(currentPage - 1, "previous");
 
 }
 
 
-/* =========================================================
-   LOADING
-   ========================================================= */
+/* =========================================
+   PAGE CONTROL STATES
+========================================= */
+
+function updatePageControls() {
+
+    const isFirstPage = currentPage === 1;
+
+    const isLastPage = currentPage === TOTAL_PAGES;
+
+    previousPageButton.disabled = isFirstPage;
+
+    bottomPrevious.disabled = isFirstPage;
+
+    nextPageButton.disabled = isLastPage;
+
+    bottomNext.disabled = isLastPage;
+
+}
+
+
+/* =========================================
+   PAGE TURN ANIMATION
+========================================= */
+
+function animatePageTurn(direction) {
+
+    mushafPage.classList.remove(
+        "page-turn-next",
+        "page-turn-previous"
+    );
+
+    void mushafPage.offsetWidth;
+
+    mushafPage.classList.add(
+        direction === "next"
+            ? "page-turn-next"
+            : "page-turn-previous"
+    );
+
+}
+
+
+/* =========================================
+   LOADING DISPLAY
+========================================= */
 
 function showLoading() {
 
-    const container =
-        $("#ayahContainer") ||
-        $("#quranText") ||
-        $(".quran-text");
+    readerLoading.hidden = false;
 
+    readerError.hidden = true;
 
-    if (!container) return;
-
-
-    container.innerHTML = `
-        <div
-            class="temporary-quran-loading"
-            style="
-                text-align:center;
-                padding:35px 15px;
-                color:#07895b;
-                font-family:Poppins,sans-serif;
-                font-size:14px;
-            "
-        >
-            <i class="fas fa-spinner fa-spin"></i>
-            <span>Loading Quran...</span>
-        </div>
-    `;
+    mushafPage.hidden = true;
 
 }
 
 
 function hideLoading() {
 
-    $all(
-        ".temporary-quran-loading, " +
-        ".loading-message, " +
-        "#loadingMessage"
-    ).forEach(
-        element => {
-
-            element.remove();
-
-        }
-    );
+    readerLoading.hidden = true;
 
 }
 
 
-/* =========================================================
-   AUDIO ELEMENT
-   ========================================================= */
+/* =========================================
+   ERROR DISPLAY
+========================================= */
 
-function getAudioElement() {
+function showError(message) {
 
-    const selectors = [
+    readerLoading.hidden = true;
 
-        "#quranAudio",
+    mushafPage.hidden = true;
 
-        "#surahAudio",
+    readerError.hidden = false;
 
-        "#audioPlayer",
-
-        ".quran-audio",
-
-        ".audio-section audio",
-
-        "audio"
-
-    ];
-
-
-    for (
-        const selector of selectors
-    ) {
-
-        const audio =
-            $(selector);
-
-
-        if (audio) {
-
-            return audio;
-
-        }
-
-    }
-
-
-    return null;
+    readerErrorMessage.textContent = message;
 
 }
 
 
-/* =========================================================
-   ENSURE AUDIO
-   ========================================================= */
+/* =========================================
+   RETRY PAGE
+========================================= */
 
-function ensureAudioElement() {
+retryPage.addEventListener("click", () => {
 
-    let audio =
-        getAudioElement();
+    loadPage(currentPage);
 
-
-    if (audio) {
-
-        surahAudio =
-            audio;
-
-        return audio;
-
-    }
+});
 
 
-    const section =
-        $("#audioSection") ||
-        $(".audio-section");
+/* =========================================
+   SURAH SELECT EVENT
+========================================= */
+
+surahSelect.addEventListener("change", event => {
+
+    selectSurah(event.target.value);
+
+});
 
 
-    if (!section) {
+/* =========================================
+   PAGE BUTTON EVENTS
+========================================= */
 
-        return null;
+nextPageButton.addEventListener("click", nextPage);
 
-    }
+bottomNext.addEventListener("click", nextPage);
 
+previousPageButton.addEventListener("click", previousPage);
 
-    audio =
-        document.createElement(
-            "audio"
-        );
-
-
-    audio.id =
-        "quranAudio";
+bottomPrevious.addEventListener("click", previousPage);
 
 
-    audio.controls =
-        true;
+/* =========================================
+   SIDEWAYS SWIPING
+========================================= */
+
+let touchStartX = 0;
+
+let touchStartY = 0;
+
+let touchEndX = 0;
+
+let touchEndY = 0;
+
+const SWIPE_THRESHOLD = 55;
 
 
-    audio.preload =
-        "metadata";
+mushafPage.addEventListener("touchstart", event => {
+
+    const touch = event.changedTouches[0];
+
+    touchStartX = touch.screenX;
+
+    touchStartY = touch.screenY;
+
+}, { passive: true });
 
 
-    audio.style.width =
-        "100%";
+mushafPage.addEventListener("touchend", event => {
+
+    const touch = event.changedTouches[0];
+
+    touchEndX = touch.screenX;
+
+    touchEndY = touch.screenY;
+
+    handleSwipe();
+
+}, { passive: true });
 
 
-    section.appendChild(
-        audio
-    );
+function handleSwipe() {
 
+    const differenceX = touchEndX - touchStartX;
 
-    surahAudio =
-        audio;
+    const differenceY = touchEndY - touchStartY;
 
-
-    return audio;
-
-}
-
-
-/* =========================================================
-   LOAD RECITERS
-   ========================================================= */
-
-function loadReciters() {
-
-    const select =
-        $("#reciterSelect");
-
-
-    if (!select) {
-
-        console.warn(
-            "Reciter selector not found."
-        );
-
+    if (Math.abs(differenceX) < SWIPE_THRESHOLD) {
         return;
-
     }
 
+    /* Ignore vertical gestures */
 
-    select.innerHTML =
-        "";
-
-
-    RECITERS.forEach(
-        reciter => {
-
-            const option =
-                document.createElement(
-                    "option"
-                );
-
-
-            option.value =
-                reciter.id;
-
-
-            option.textContent =
-                reciter.name;
-
-
-            if (
-                reciter.id ===
-                selectedReciter
-            ) {
-
-                option.selected =
-                    true;
-
-            }
-
-
-            select.appendChild(
-                option
-            );
-
-        }
-    );
-
-
-    select.value =
-        selectedReciter;
-
-
-    select.addEventListener(
-        "change",
-        () => {
-
-            selectedReciter =
-                select.value;
-
-
-            localStorage.setItem(
-                "iqranixReciter",
-                selectedReciter
-            );
-
-
-            loadSurahAudio();
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   RECITER NAME
-   ========================================================= */
-
-function getReciterName(
-    id
-) {
-
-    const reciter =
-        RECITERS.find(
-            item =>
-                item.id === id
-        );
-
-
-    return reciter
-        ? reciter.name
-        : "Selected reciter";
-
-}
-
-
-/* =========================================================
-   AUDIO URL
-   ========================================================= */
-
-function getAudioUrl() {
-
-    return (
-        `${AUDIO_BASE}/` +
-        `${selectedReciter}/` +
-        `${currentSurah}.mp3`
-    );
-
-}
-
-
-/* =========================================================
-   AUDIO STATUS
-   ========================================================= */
-
-function updateAudioStatus(
-    type,
-    message
-) {
-
-    const subtitle =
-        $(".audio-heading p");
-
-
-    if (!subtitle) return;
-
-
-    if (
-        type === "loading"
-    ) {
-
-        subtitle.textContent =
-            "Loading audio...";
-
+    if (Math.abs(differenceY) > Math.abs(differenceX)) {
         return;
-
     }
 
-
-    if (
-        type === "ready"
-    ) {
-
-        subtitle.textContent =
-            `Full Surah • ${message}`;
-
-        return;
-
-    }
-
-
-    if (
-        type === "error"
-    ) {
-
-        subtitle.textContent =
-            message;
-
-        return;
-
-    }
-
-
-    subtitle.textContent =
-        "Listen to the Surah";
-
-}
-
-
-/* =========================================================
-   LOAD SURAH AUDIO
-   ========================================================= */
-
-function loadSurahAudio() {
-
-    const audio =
-        ensureAudioElement();
-
-
-    if (!audio) return;
-
-
-    const url =
-        getAudioUrl();
-
-
-    console.log(
-        "Loading Quran audio:",
-        url
-    );
-
-
-    try {
-
-        audio.pause();
-
-    } catch (error) {
-
-        console.warn(
-            error
-        );
-
-    }
-
-
-    audio.removeAttribute(
-        "src"
-    );
-
-
-    audio.load();
-
-
-    audio.src =
-        url;
-
-
-    audio.preload =
-        "metadata";
-
-
-    audio.dataset.surah =
-        currentSurah;
-
-
-    audio.dataset.reciter =
-        selectedReciter;
-
-
-    updateAudioStatus(
-        "loading",
-        "Loading audio..."
-    );
-
-
-    audio.load();
-
-
-    audio.onloadedmetadata =
-        () => {
-
-            updateAudioStatus(
-                "ready",
-                getReciterName(
-                    selectedReciter
-                )
-            );
-
-        };
-
-
-    audio.onerror =
-        () => {
-
-            console.error(
-                "Could not load audio:",
-                url
-            );
-
-
-            updateAudioStatus(
-                "error",
-                "Audio unavailable"
-            );
-
-        };
-
-}
-
-
-/* =========================================================
-   PLAY FULL SURAH
-   ========================================================= */
-
-async function playFullSurah() {
-
-    const audio =
-        ensureAudioElement();
-
-
-    if (!audio) return;
-
-
-    if (!audio.src) {
-
-        loadSurahAudio();
-
-    }
-
-
-    updateAudioStatus(
-        "loading",
-        "Loading audio..."
-    );
-
-
-    try {
-
-        await audio.play();
-
-    } catch (error) {
-
-        console.warn(
-            "Playback requires user interaction:",
-            error
-        );
-
-
-        updateAudioStatus(
-            "ready",
-            getReciterName(
-                selectedReciter
-            )
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   STOP AUDIO
-   ========================================================= */
-
-function stopAudio() {
-
-    const audio =
-        ensureAudioElement();
-
-
-    if (!audio) return;
-
-
-    audio.pause();
-
-    audio.currentTime =
-        0;
-
-}
-
-
-/* =========================================================
-   LOAD SURAH
-   ========================================================= */
-
-async function loadSurah(
-    surahNumber
-) {
-
-    if (isLoadingSurah) {
-
-        return;
-
-    }
-
-
-    if (
-        surahNumber < 1 ||
-        surahNumber > 114
-    ) {
-
-        return;
-
-    }
-
-
-    isLoadingSurah =
-        true;
-
-
-    currentSurah =
-        surahNumber;
-
-
-    currentAyah =
-        1;
-
-
-    updateSurahUrl(
-        surahNumber
-    );
-
-
-    updateSurahSelector();
-
-
-    showLoading();
-
-
-    setText(
-        "#surahEnglishName",
-        "Loading..."
-    );
-
-
-    try {
-
-        const response =
-            await fetch(
-                `${API_BASE}/surah/${surahNumber}/quran-uthmani`,
-                {
-                    cache:
-                        "no-cache"
-                }
-            );
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                `HTTP ${response.status}`
-            );
-
-        }
-
-
-        const json =
-            await response.json();
-
-
-        if (
-            !json ||
-            !json.data
-        ) {
-
-            throw new Error(
-                "Invalid Quran data"
-            );
-
-        }
-
-
-        currentSurahData =
-            json.data;
-
-
-        renderSurah(
-            currentSurahData
-        );
-
-
-        hideLoading();
-
-
-        loadSurahAudio();
-
-
-    } catch (error) {
-
-        console.error(
-            "Quran loading error:",
-            error
-        );
-
-
-        hideLoading();
-
-
-        showQuranError(
-            "Unable to load this Surah. Please check your internet connection and try again."
-        );
-
-
-    } finally {
-
-        isLoadingSurah =
-            false;
-
-    }
-
-}
-
-
-/* =========================================================
-   RENDER SURAH
-   ========================================================= */
-
-function renderSurah(
-    data
-) {
-
-    const englishName =
-        data.englishName ||
-        "Quran";
-
-
-    const arabicName =
-        data.name ||
-        "";
-
-
-    const totalAyahs =
-        data.numberOfAyahs ||
-        data.ayahs?.length ||
-        0;
-
-
-    const revelation =
-        data.revelationType ===
-        "Meccan"
-            ? "Makkah"
-            : data.revelationType ===
-              "Medinan"
-                ? "Madinah"
-                : "";
-
-
-    setText(
-        "#surahEnglishName",
-        englishName
-    );
-
-
-    setText(
-        "#surahHeaderInfo",
-        `${totalAyahs} Ayahs • ${revelation}`
-    );
-
-
-    setText(
-        "#surahArabicName",
-        arabicName
-    );
-
-
-    setText(
-        "#surahEnglishTitle",
-        englishName
-    );
-
-
-    setText(
-        "#surahDetails",
-        `${totalAyahs} Ayahs • ${revelation}`
-    );
-
-
-    const bismillah =
-        $("#bismillah");
-
-
-    if (bismillah) {
-
-        bismillah.hidden =
-            true;
-
-    }
-
-
-    renderAyahs(
-        data.ayahs || []
-    );
-
-
-    currentAyah =
-        1;
-
-
-    updateAyahCounter();
-
-    updateCurrentAyahLabel();
-
-    updateSurahSelector();
-
-}
-
-
-/* =========================================================
-   RENDER AYAHS
-   ========================================================= */
-
-function renderAyahs(
-    ayahs
-) {
-
-    const container =
-        $("#ayahContainer") ||
-        $("#quranText") ||
-        $(".quran-text");
-
-
-    if (!container) {
-
-        console.error(
-            "Quran text container not found."
-        );
-
-        return;
-
-    }
-
-
-    container.innerHTML =
-        "";
-
-
-    ayahs.forEach(
-        (ayah, index) => {
-
-            const span =
-                document.createElement(
-                    "span"
-                );
-
-
-            span.className =
-                "ayah";
-
-
-            span.dataset.ayah =
-                index + 1;
-
-
-            span.dataset.ayahGlobal =
-                ayah.number || "";
-
-
-            const textNode =
-                document.createTextNode(
-                    ayah.text + " "
-                );
-
-
-            span.appendChild(
-                textNode
-            );
-
-
-            const number =
-                document.createElement(
-                    "span"
-                );
-
-
-            number.className =
-                "ayah-number";
-
-
-            number.textContent =
-                toArabicNumber(
-                    index + 1
-                );
-
-
-            span.appendChild(
-                number
-            );
-
-
-            span.appendChild(
-                document.createTextNode(
-                    " "
-                )
-            );
-
-
-            span.addEventListener(
-                "click",
-                () => {
-
-                    setCurrentAyah(
-                        index + 1
-                    );
-
-                }
-            );
-
-
-            container.appendChild(
-                span
-            );
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   ARABIC NUMBERS
-   ========================================================= */
-
-function toArabicNumber(
-    number
-) {
-
-    return String(
-        number
-    ).replace(
-        /\d/g,
-        digit =>
-            "٠١٢٣٤٥٦٧٨٩"[
-                digit
-            ]
-    );
-
-}
-
-
-/* =========================================================
-   CURRENT AYAH
-   ========================================================= */
-
-function setCurrentAyah(
-    number
-) {
-
-    const total =
-        currentSurahData
-            ?.ayahs
-            ?.length || 0;
-
-
-    if (
-        number < 1 ||
-        number > total
-    ) {
-
-        return;
-
-    }
-
-
-    currentAyah =
-        number;
-
-
-    $all(
-        ".ayah.current"
-    ).forEach(
-        element => {
-
-            element.classList.remove(
-                "current"
-            );
-
-        }
-    );
-
-
-    const ayah =
-        document.querySelector(
-            `.ayah[data-ayah="${number}"]`
-        );
-
-
-    if (ayah) {
-
-        ayah.classList.add(
-            "current"
-        );
-
-
-        ayah.scrollIntoView({
-            behavior:
-                "smooth",
-            block:
-                "center"
-        });
-
-    }
-
-
-    updateAyahCounter();
-
-    updateCurrentAyahLabel();
-
-}
-
-
-/* =========================================================
-   AYAH COUNTER
-   ========================================================= */
-
-function updateAyahCounter() {
-
-    const total =
-        currentSurahData
-            ?.ayahs
-            ?.length || 0;
-
-
-    const counter =
-        $(".ayah-counter");
-
-
-    if (!counter) return;
-
-
-    const strong =
-        counter.querySelector(
-            "strong"
-        );
-
-
-    if (strong) {
-
-        strong.textContent =
-            currentAyah;
-
-    }
-
-
-    const spans =
-        counter.querySelectorAll(
-            "span"
-        );
-
-
-    if (spans.length >= 2) {
-
-        spans[1].textContent =
-            total;
-
-    }
-
-}
-
-
-/* =========================================================
-   CURRENT AYAH LABEL
-   ========================================================= */
-
-function updateCurrentAyahLabel() {
-
-    const label =
-        $("#currentAyahLabel");
-
-
-    if (!label) return;
-
-
-    label.textContent =
-        `Ayah ${currentAyah}`;
-
-}
-
-
-/* =========================================================
-   NEXT AYAH
-   ========================================================= */
-
-function nextAyah() {
-
-    const total =
-        currentSurahData
-            ?.ayahs
-            ?.length || 0;
-
-
-    if (
-        currentAyah <
-        total
-    ) {
-
-        setCurrentAyah(
-            currentAyah + 1
-        );
+    /*
+       Arabic reading direction:
+       Swipe left = next page.
+       Swipe right = previous page.
+    */
+
+    if (differenceX < 0) {
+
+        nextPage();
 
     } else {
 
-        nextSurah();
+        previousPage();
 
     }
 
 }
 
 
-/* =========================================================
-   PREVIOUS AYAH
-   ========================================================= */
+/* =========================================
+   KEYBOARD PAGE NAVIGATION
+========================================= */
 
-function previousAyah() {
-
-    if (
-        currentAyah > 1
-    ) {
-
-        setCurrentAyah(
-            currentAyah - 1
-        );
-
-    } else {
-
-        previousSurah();
-
-    }
-
-}
-
-
-/* =========================================================
-   NEXT SURAH
-   ========================================================= */
-
-function nextSurah() {
+document.addEventListener("keydown", event => {
 
     if (
-        currentSurah >= 114
+        event.target.tagName === "INPUT" ||
+        event.target.tagName === "SELECT"
     ) {
-
         return;
+    }
+
+    if (event.key === "ArrowLeft") {
+
+        nextPage();
 
     }
 
+    if (event.key === "ArrowRight") {
 
-    loadSurah(
-        currentSurah + 1
-    );
-
-}
-
-
-/* =========================================================
-   PREVIOUS SURAH
-   ========================================================= */
-
-function previousSurah() {
-
-    if (
-        currentSurah <= 1
-    ) {
-
-        return;
+        previousPage();
 
     }
 
-
-    loadSurah(
-        currentSurah - 1
-    );
-
-}
+});
 
 
-/* =========================================================
-   AUDIO BUTTONS
-   ========================================================= */
-
-function setupAudioButtons() {
-
-    $all(
-        "[data-action='play-audio'], " +
-        "#playAudio, " +
-        ".play-surah"
-    ).forEach(
-        button => {
-
-            button.addEventListener(
-                "click",
-                playFullSurah
-            );
-
-        }
-    );
-
-
-    $all(
-        "[data-action='stop-audio'], " +
-        "#stopAudio, " +
-        ".stop-audio"
-    ).forEach(
-        button => {
-
-            button.addEventListener(
-                "click",
-                stopAudio
-            );
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   NAVIGATION
-   ========================================================= */
-
-function setupNavigation() {
-
-    $all(
-        "#nextSurah, " +
-        "[data-action='next-surah'], " +
-        ".next-surah"
-    ).forEach(
-        button => {
-
-            button.addEventListener(
-                "click",
-                nextSurah
-            );
-
-        }
-    );
-
-
-    $all(
-        "#previousSurah, " +
-        "[data-action='previous-surah'], " +
-        ".previous-surah"
-    ).forEach(
-        button => {
-
-            button.addEventListener(
-                "click",
-                previousSurah
-            );
-
-        }
-    );
-
-
-    $all(
-        "#nextAyah, " +
-        "[data-action='next-ayah']"
-    ).forEach(
-        button => {
-
-            button.addEventListener(
-                "click",
-                nextAyah
-            );
-
-        }
-    );
-
-
-    $all(
-        "#previousAyah, " +
-        "[data-action='previous-ayah']"
-    ).forEach(
-        button => {
-
-            button.addEventListener(
-                "click",
-                previousAyah
-            );
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   BACK BUTTON
-   ========================================================= */
-
-function setupBackButton() {
-
-    const button =
-        $("#backButton");
-
-
-    if (!button) return;
-
-
-    button.addEventListener(
-        "click",
-        () => {
-
-            if (
-                window.history.length > 1
-            ) {
-
-                window.history.back();
-
-            } else {
-
-                window.location.href =
-                    "../pages/quran.html";
-
-            }
-
-        }
-    );
-
-}
-
-
-/* =========================================================
+/* =========================================
    READER SETTINGS
-   ========================================================= */
+========================================= */
 
-function setupReaderSettings() {
+readerSettings.addEventListener("click", () => {
 
-    const button =
-        $("#readerSettingsButton");
+    readerSettingsPanel.hidden = false;
 
-
-    const panel =
-        $("#readerSettings");
+});
 
 
-    const close =
-        $("#closeSettings");
+closeReaderSettings.addEventListener("click", () => {
+
+    readerSettingsPanel.hidden = true;
+
+});
 
 
-    if (
-        !button ||
-        !panel
-    ) {
+readerSettingsPanel.addEventListener("click", event => {
 
-        return;
+    if (event.target === readerSettingsPanel) {
 
-    }
-
-
-    button.addEventListener(
-        "click",
-        () => {
-
-            panel.hidden =
-                !panel.hidden;
-
-        }
-    );
-
-
-    if (close) {
-
-        close.addEventListener(
-            "click",
-            () => {
-
-                panel.hidden =
-                    true;
-
-            }
-        );
+        readerSettingsPanel.hidden = true;
 
     }
 
-}
+});
 
 
-/* =========================================================
-   FONT CONTROLS
-   ========================================================= */
+/* =========================================
+   ARABIC FONT SIZE
+========================================= */
 
-function setupFontControls() {
+arabicFontSize.addEventListener("input", event => {
 
-    const text =
-        $("#ayahContainer") ||
-        $(".quran-text");
+    const size = Number(event.target.value);
 
+    quranText.style.fontSize = `${size}px`;
 
-    if (!text) return;
-
-
-    const increase =
-        $("#fontIncrease");
+});
 
 
-    const decrease =
-        $("#fontDecrease");
+/* =========================================
+   TOAST NOTIFICATION
+========================================= */
 
+function showToast(message) {
 
-    const savedSize =
-        localStorage.getItem(
-            "iqranixQuranFontSize"
-        );
+    readerToast.textContent = message;
 
+    readerToast.classList.add("show");
 
-    if (savedSize) {
+    clearTimeout(toastTimeout);
 
-        const size =
-            parseFloat(
-                savedSize
-            );
+    toastTimeout = setTimeout(() => {
 
+        readerToast.classList.remove("show");
 
-        if (
-            Number.isFinite(size)
-        ) {
-
-            text.style.fontSize =
-                `${size}px`;
-
-        }
-
-    }
-
-
-    if (increase) {
-
-        increase.addEventListener(
-            "click",
-            () => {
-
-                const current =
-                    parseFloat(
-                        getComputedStyle(
-                            text
-                        ).fontSize
-                    );
-
-
-                const next =
-                    Math.min(
-                        60,
-                        current + 2
-                    );
-
-
-                text.style.fontSize =
-                    `${next}px`;
-
-
-                localStorage.setItem(
-                    "iqranixQuranFontSize",
-                    next
-                );
-
-            }
-        );
-
-    }
-
-
-    if (decrease) {
-
-        decrease.addEventListener(
-            "click",
-            () => {
-
-                const current =
-                    parseFloat(
-                        getComputedStyle(
-                            text
-                        ).fontSize
-                    );
-
-
-                const next =
-                    Math.max(
-                        24,
-                        current - 2
-                    );
-
-
-                text.style.fontSize =
-                    `${next}px`;
-
-
-                localStorage.setItem(
-                    "iqranixQuranFontSize",
-                    next
-                );
-
-            }
-        );
-
-    }
+    }, 2500);
 
 }
 
 
-/* =========================================================
-   BOOKMARK
-   ========================================================= */
-
-function setupBookmark() {
-
-    const button =
-        $("#bookmarkButton");
-
-
-    if (!button) return;
-
-
-    button.addEventListener(
-        "click",
-        () => {
-
-            const bookmark = {
-
-                surah:
-                    currentSurah,
-
-                ayah:
-                    currentAyah,
-
-                surahName:
-                    currentSurahData
-                        ?.englishName ||
-                    "",
-
-                savedAt:
-                    new Date()
-                        .toISOString()
-
-            };
-
-
-            localStorage.setItem(
-                "iqranixBookmark",
-                JSON.stringify(
-                    bookmark
-                )
-            );
-
-
-            const original =
-                button.innerHTML;
-
-
-            button.innerHTML =
-                `
-                <i class="fas fa-bookmark"></i>
-                Bookmarked
-                `;
-
-
-            setTimeout(
-                () => {
-
-                    button.innerHTML =
-                        original;
-
-                },
-                1400
-            );
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   AUDIO EVENTS
-   ========================================================= */
-
-function setupAudioEvents() {
-
-    const audio =
-        ensureAudioElement();
-
-
-    if (!audio) return;
-
-
-    audio.addEventListener(
-        "play",
-        () => {
-
-            updateAudioStatus(
-                "ready",
-                getReciterName(
-                    selectedReciter
-                )
-            );
-
-        }
-    );
-
-
-    audio.addEventListener(
-        "ended",
-        () => {
-
-            updateAudioStatus(
-                "ready",
-                getReciterName(
-                    selectedReciter
-                )
-            );
-
-        }
-    );
-
-
-    audio.addEventListener(
-        "error",
-        () => {
-
-            updateAudioStatus(
-                "error",
-                "Audio unavailable"
-            );
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   QURAN ERROR
-   ========================================================= */
-
-function showQuranError(
-    message
-) {
-
-    const container =
-        $("#ayahContainer") ||
-        $("#quranText") ||
-        $(".quran-text");
-
-
-    if (!container) return;
-
-
-    container.innerHTML = `
-        <div
-            class="quran-error"
-            style="
-                text-align:center;
-                padding:45px 20px;
-                color:#b3261e;
-                font-family:Poppins,sans-serif;
-                font-size:14px;
-            "
-        >
-
-            <i
-                class="fas fa-circle-exclamation"
-                style="
-                    font-size:30px;
-                    margin-bottom:12px;
-                    display:block;
-                "
-            ></i>
-
-            ${escapeHtml(message)}
-
-            <br><br>
-
-            <button
-                id="retryQuran"
-                type="button"
-                style="
-                    background:#07895b;
-                    color:white;
-                    border:0;
-                    border-radius:10px;
-                    padding:10px 18px;
-                    font-family:Poppins,sans-serif;
-                "
-            >
-                Try Again
-            </button>
-
-        </div>
-    `;
-
-
-    const retry =
-        $("#retryQuran");
-
-
-    if (retry) {
-
-        retry.addEventListener(
-            "click",
-            () => {
-
-                loadSurah(
-                    currentSurah
-                );
-
-            }
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   ESCAPE HTML
-   ========================================================= */
-
-function escapeHtml(
-    value
-) {
-
-    return String(
-        value
-    )
-
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-
-        .replace(
-            /</g,
-            "&lt;"
-        )
-
-        .replace(
-            />/g,
-            "&gt;"
-        )
-
-        .replace(
-            /"/g,
-            "&quot;"
-        )
-
-        .replace(
-            /'/g,
-            "&#039;"
-        );
-
-}
-
-
-/* =========================================================
-   INITIALIZE
-   ========================================================= */
-
-async function initQuranReader() {
-
-    console.log(
-        "IQRANIX Quran Reader starting..."
-    );
-
-
-    /*
-       IMPORTANT:
-       Get the Surah BEFORE creating
-       the selector so the correct
-       option is selected.
-    */
-
-    currentSurah =
-        getSurahNumber();
-
-
-    /*
-       Create the 114-Surah selector.
-    */
-
-    setupSurahSelector();
-
-
-    /*
-       Existing features.
-    */
-
-    loadReciters();
-
-    setupNavigation();
-
-    setupAudioButtons();
-
-    setupBackButton();
-
-    setupReaderSettings();
-
-    setupFontControls();
-
-    setupBookmark();
-
-    setupAudioEvents();
-
-
-    /*
-       Load selected Surah.
-    */
-
-    await loadSurah(
-        currentSurah
-    );
-
-
-    console.log(
-        "IQRANIX Quran Reader ready."
-    );
-
-}
-
-
-/* =========================================================
-   START
-   ========================================================= */
-
-if (
-    document.readyState ===
-    "loading"
-) {
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        initQuranReader
-    );
-
-} else {
-
-    initQuranReader();
-
-}
-
-
-/* =========================================================
-   GLOBAL API
-   ========================================================= */
-
-window.IqranixQuran = {
-
-    loadSurah,
-
-    nextSurah,
-
-    previousSurah,
-
-    nextAyah,
-
-    previousAyah,
-
-    playFullSurah,
-
-    stopAudio,
-
-    setCurrentAyah,
-
-    loadSurahAudio
-
-};
+/* =========================================
+   START READER
+========================================= */
+
+initialiseReader();
