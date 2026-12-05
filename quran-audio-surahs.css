@@ -1,0 +1,861 @@
+
+/* =========================================================
+   IQRANIX — QURAN AUDIO SURAH COLLECTION
+   Premium Islamic Audio Experience
+========================================================= */
+
+:root {
+    --background: #071a14;
+    --background-light: #0b241b;
+    --surface: #102b21;
+    --surface-light: #15372a;
+    --gold: #d7b878;
+    --gold-light: #f0d9a5;
+    --gold-muted: rgba(215, 184, 120, 0.15);
+    --white: #f7f5ef;
+    --muted: #a8b6ad;
+    --border: rgba(215, 184, 120, 0.19);
+    --danger: #e8a39a;
+    --radius: 20px;
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    scroll-behavior: smooth;
+    background: var(--background);
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(37, 83, 60, 0.30),
+            transparent 48%
+        ),
+        var(--background);
+
+    color: var(--white);
+    font-family: "DM Sans", sans-serif;
+    overflow-x: hidden;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   MAIN PAGE
+========================================================= */
+
+.audio-page {
+    width: 100%;
+    max-width: 1100px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.audio-header {
+    height: 82px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.back-button {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--gold-light);
+    font-size: 25px;
+    transition: 0.25s ease;
+}
+
+.back-button:hover {
+    background: var(--surface-light);
+    border-color: var(--gold);
+    transform: translateX(-3px);
+}
+
+.header-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.brand-name {
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--gold-light);
+}
+
+.brand-subtitle {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: var(--muted);
+}
+
+.header-spacer {
+    flex: 1;
+}
+
+
+/* =========================================================
+   RECITER PROFILE
+========================================================= */
+
+.reciter-profile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: 34px;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 25px;
+
+    background:
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(215, 184, 120, 0.12),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #153528,
+            #0c251b 70%
+        );
+
+    overflow: hidden;
+}
+
+.reciter-profile::after {
+    content: "۞";
+    position: absolute;
+    right: 20px;
+    bottom: -45px;
+    font-size: 170px;
+    color: rgba(215, 184, 120, 0.045);
+    pointer-events: none;
+}
+
+.reciter-image-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    width: 116px;
+    height: 116px;
+    border-radius: 50%;
+    padding: 4px;
+    border: 1px solid var(--gold);
+    background: var(--gold-muted);
+    z-index: 1;
+}
+
+.reciter-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--background);
+}
+
+.reciter-image-fallback {
+    position: absolute;
+    inset: 4px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--surface-light);
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 35px;
+    font-weight: 700;
+}
+
+.reciter-information {
+    position: relative;
+    z-index: 1;
+}
+
+.section-eyebrow {
+    display: block;
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    margin-bottom: 9px;
+}
+
+.reciter-information h1 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(24px, 4vw, 35px);
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--white);
+}
+
+.reciter-information > p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.reciter-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    background: rgba(7, 26, 20, 0.4);
+    color: var(--gold-light);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #82c99c;
+    box-shadow: 0 0 9px rgba(130, 201, 156, 0.6);
+}
+
+
+/* =========================================================
+   GOLD DIVIDER
+========================================================= */
+
+.gold-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 35px auto;
+    color: var(--gold);
+    font-size: 23px;
+}
+
+.gold-divider span {
+    width: 90px;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--gold)
+    );
+}
+
+.gold-divider span:last-child {
+    transform: rotate(180deg);
+}
+
+
+/* =========================================================
+   SURAH SECTION HEADING
+========================================================= */
+
+.surah-section {
+    padding-bottom: 30px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.section-heading h2 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(27px, 4vw, 34px);
+    font-weight: 600;
+    color: var(--white);
+}
+
+.section-heading p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.surah-counter {
+    min-width: 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 11px 15px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.surah-counter strong {
+    font-family: "Playfair Display", serif;
+    font-size: 23px;
+    color: var(--gold-light);
+}
+
+.surah-counter span {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+}
+
+
+/* =========================================================
+   SEARCH BAR
+========================================================= */
+
+.surah-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 54px;
+    margin-bottom: 24px;
+    padding: 0 17px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: rgba(16, 43, 33, 0.8);
+    transition: 0.25s ease;
+}
+
+.surah-search:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(215, 184, 120, 0.08);
+}
+
+.search-icon {
+    margin-right: 12px;
+    color: var(--gold);
+    font-size: 26px;
+}
+
+.surah-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    outline: none;
+    border: none;
+    background: transparent;
+    color: var(--white);
+    font-size: 13px;
+}
+
+.surah-search input::placeholder {
+    color: #84978b;
+}
+
+.clear-search {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: var(--surface-light);
+    color: var(--gold-light);
+    font-size: 19px;
+}
+
+.clear-search[hidden] {
+    display: none;
+}
+
+
+/* =========================================================
+   SURAH LIST
+========================================================= */
+
+.surah-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+/*
+   The JavaScript should create each Surah card
+   using the class: surah-card
+*/
+
+.surah-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 88px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background:
+        linear-gradient(
+            125deg,
+            rgba(21, 55, 42, 0.95),
+            rgba(13, 38, 28, 0.95)
+        );
+
+    cursor: pointer;
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+
+    overflow: hidden;
+}
+
+.surah-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(215, 184, 120, 0.65);
+    background: var(--surface-light);
+    box-shadow: 0 9px 25px rgba(0, 0, 0, 0.17);
+}
+
+.surah-card:active {
+    transform: scale(0.985);
+}
+
+.surah-number {
+    position: relative;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(215, 184, 120, 0.35);
+    border-radius: 13px;
+    background: rgba(215, 184, 120, 0.09);
+    color: var(--gold-light);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.surah-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.surah-details h3 {
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.surah-details p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.surah-arabic {
+    flex-shrink: 0;
+    max-width: 100px;
+    color: var(--gold-light);
+    font-family: serif;
+    font-size: 22px;
+    line-height: 1.5;
+    text-align: right;
+    direction: rtl;
+}
+
+.surah-play-icon {
+    flex-shrink: 0;
+    width: 31px;
+    height: 31px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: rgba(215, 184, 120, 0.08);
+    color: var(--gold-light);
+    font-size: 11px;
+    transition: 0.25s ease;
+}
+
+.surah-card:hover .surah-play-icon {
+    background: var(--gold);
+    color: var(--background);
+    border-color: var(--gold);
+}
+
+
+/* =========================================================
+   LOADING STATE
+========================================================= */
+
+.surah-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 230px;
+    text-align: center;
+}
+
+.loading-spinner {
+    width: 43px;
+    height: 43px;
+    border: 3px solid rgba(215, 184, 120, 0.15);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+.surah-loading p {
+    margin-top: 19px;
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.surah-loading span {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   ERROR STATE
+========================================================= */
+
+.surah-error {
+    padding: 35px 20px;
+    border: 1px solid rgba(232, 163, 154, 0.25);
+    border-radius: 18px;
+    background: rgba(110, 45, 40, 0.12);
+    text-align: center;
+}
+
+.error-symbol {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    border: 1px solid rgba(232, 163, 154, 0.4);
+    border-radius: 50%;
+    color: var(--danger);
+    font-size: 22px;
+}
+
+.surah-error h3 {
+    color: var(--white);
+    font-family: "Playfair Display", serif;
+    font-size: 22px;
+}
+
+.surah-error p {
+    margin: 9px 0 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.surah-error button {
+    padding: 11px 22px;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    background: var(--gold-muted);
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.surah-error button:hover {
+    background: var(--gold);
+    color: var(--background);
+}
+
+
+/* =========================================================
+   EMPTY SEARCH STATE
+========================================================= */
+
+.surah-empty {
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.surah-empty > span {
+    color: var(--gold);
+    font-size: 38px;
+}
+
+.surah-empty h3 {
+    margin-top: 12px;
+    color: var(--white);
+    font-family: "Playfair Display", serif;
+    font-size: 22px;
+}
+
+.surah-empty p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.audio-footer {
+    position: relative;
+    margin-top: 20px;
+    padding: 34px 15px 28px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+.footer-ornament {
+    color: var(--gold);
+    font-size: 25px;
+    margin-bottom: 13px;
+}
+
+.footer-arabic {
+    color: var(--gold-light);
+    font-family: serif;
+    font-size: 25px;
+    line-height: 1.8;
+}
+
+.footer-translation {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.footer-brand {
+    display: block;
+    margin-top: 24px;
+    color: rgba(215, 184, 120, 0.65);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.surah-card:focus-visible,
+.back-button:focus-visible,
+.surah-error button:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 4px;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 700px) {
+
+    .audio-page {
+        padding: 0 18px;
+    }
+
+    .surah-list {
+        grid-template-columns: 1fr;
+    }
+
+    .reciter-profile {
+        gap: 20px;
+        padding: 22px;
+    }
+
+    .reciter-image-wrapper {
+        width: 100px;
+        height: 100px;
+    }
+
+    .reciter-information h1 {
+        font-size: 26px;
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 430px) {
+
+    .audio-page {
+        padding: 0 15px;
+    }
+
+    .audio-header {
+        height: 72px;
+    }
+
+    .back-button {
+        width: 40px;
+        height: 40px;
+    }
+
+    .brand-name {
+        font-size: 19px;
+    }
+
+    .reciter-profile {
+        margin-top: 23px;
+        padding: 19px 15px;
+        gap: 15px;
+        border-radius: 20px;
+    }
+
+    .reciter-image-wrapper {
+        width: 83px;
+        height: 83px;
+    }
+
+    .reciter-information h1 {
+        font-size: 22px;
+    }
+
+    .reciter-information > p {
+        font-size: 11px;
+    }
+
+    .section-eyebrow {
+        font-size: 9px;
+    }
+
+    .reciter-status {
+        margin-top: 11px;
+        font-size: 8px;
+        padding: 6px 9px;
+    }
+
+    .gold-divider {
+        margin: 27px auto;
+    }
+
+    .section-heading h2 {
+        font-size: 27px;
+    }
+
+    .section-heading p {
+        font-size: 11px;
+    }
+
+    .surah-counter {
+        min-width: 61px;
+        padding: 9px 11px;
+    }
+
+    .surah-card {
+        min-height: 81px;
+        padding: 12px;
+        gap: 11px;
+    }
+
+    .surah-number {
+        width: 39px;
+        height: 39px;
+    }
+
+    .surah-details h3 {
+        font-size: 12px;
+    }
+
+    .surah-arabic {
+        font-size: 20px;
+        max-width: 85px;
+    }
+
+    .surah-play-icon {
+        width: 29px;
+        height: 29px;
+    }
+
+}
+
+
+/* =========================================================
+   VERY SMALL SCREENS
+========================================================= */
+
+@media (max-width: 340px) {
+
+    .reciter-profile {
+        gap: 11px;
+        padding: 15px 11px;
+    }
+
+    .reciter-image-wrapper {
+        width: 70px;
+        height: 70px;
+    }
+
+    .reciter-information h1 {
+        font-size: 19px;
+    }
+
+    .surah-arabic {
+        display: none;
+    }
+
+}
