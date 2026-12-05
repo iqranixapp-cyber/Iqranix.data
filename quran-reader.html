@@ -3,17 +3,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#081321">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <meta name="theme-color" content="#081a17">
 
     <title>Quran Reader | IQRANIX</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="quran-reader.css">
 </head>
@@ -25,230 +25,225 @@
     <!-- HEADER -->
     <header class="reader-header">
 
-        <a href="quran.html"
-           class="back-button"
-           aria-label="Back to Quran">
-            <i class="fa-solid fa-arrow-left"></i>
+        <a href="quran.html" class="back-button" aria-label="Go back">
+            <span>‹</span>
         </a>
 
         <div class="header-brand">
             <span class="brand-name">IQRANIX</span>
-            <span class="brand-subtitle">QURAN READER</span>
+            <span class="brand-subtitle">THE HOLY QURAN</span>
         </div>
 
-        <button class="header-icon"
+        <button class="settings-button"
                 id="openReaderSettings"
                 aria-label="Reader settings">
-            <i class="fa-solid fa-sliders"></i>
+            ⚙
         </button>
 
     </header>
 
 
-    <!-- SURAH AND JUZ SELECTORS -->
+    <!-- PAGE NAVIGATION -->
     <section class="reader-navigation">
 
         <div class="navigation-field">
-
-            <div class="select-wrapper">
-
-                <i class="fa-solid fa-book-open"></i>
-
-                <select id="surahSelect" aria-label="Select Surah">
-                    <option value="">Loading Surahs...</option>
-                </select>
-
-                <i class="fa-solid fa-chevron-down select-arrow"></i>
-
-            </div>
-
+            <label for="surahSelect">SURAH</label>
+            <select id="surahSelect">
+                <option value="1">Loading Surahs...</option>
+            </select>
         </div>
 
+        <div class="navigation-divider"></div>
 
         <div class="navigation-field">
+            <label for="juzSelect">JUZ</label>
+            <select id="juzSelect">
+                <option value="1">Juz 1</option>
+            </select>
+        </div>
 
-            <div class="select-wrapper">
+    </section>
 
-                <i class="fa-solid fa-layer-group"></i>
 
-                <select id="juzSelect" aria-label="Select Juz">
+    <!-- PAGE INFORMATION -->
+    <section class="page-information">
 
-                    <option value="">Select Juz</option>
+        <div class="page-info-line"></div>
 
-                    <option value="1">Juz 1</option>
-                    <option value="2">Juz 2</option>
-                    <option value="3">Juz 3</option>
-                    <option value="4">Juz 4</option>
-                    <option value="5">Juz 5</option>
-                    <option value="6">Juz 6</option>
-                    <option value="7">Juz 7</option>
-                    <option value="8">Juz 8</option>
-                    <option value="9">Juz 9</option>
-                    <option value="10">Juz 10</option>
-                    <option value="11">Juz 11</option>
-                    <option value="12">Juz 12</option>
-                    <option value="13">Juz 13</option>
-                    <option value="14">Juz 14</option>
-                    <option value="15">Juz 15</option>
-                    <option value="16">Juz 16</option>
-                    <option value="17">Juz 17</option>
-                    <option value="18">Juz 18</option>
-                    <option value="19">Juz 19</option>
-                    <option value="20">Juz 20</option>
-                    <option value="21">Juz 21</option>
-                    <option value="22">Juz 22</option>
-                    <option value="23">Juz 23</option>
-                    <option value="24">Juz 24</option>
-                    <option value="25">Juz 25</option>
-                    <option value="26">Juz 26</option>
-                    <option value="27">Juz 27</option>
-                    <option value="28">Juz 28</option>
-                    <option value="29">Juz 29</option>
-                    <option value="30">Juz 30</option>
+        <div class="page-info-content">
+            <span id="pageSurahName">AL-FATIHAH</span>
+            <span class="page-info-dot">✦</span>
+            <span id="pageJuz">JUZ 1</span>
+        </div>
 
-                </select>
+        <div class="page-info-line"></div>
 
-                <i class="fa-solid fa-chevron-down select-arrow"></i>
+    </section>
+
+
+    <!-- MUSHAF READING AREA -->
+    <main class="mushaf-container" id="mushafContainer">
+
+        <div class="reader-loading" id="readerLoading">
+            <div class="loading-ornament">۞</div>
+            <p>Preparing your Mushaf page...</p>
+        </div>
+
+        <div class="reader-error" id="readerError" hidden>
+            <span class="error-symbol">!</span>
+            <p id="readerErrorMessage">
+                Unable to load this page.
+            </p>
+            <button id="retryPage">Try Again</button>
+        </div>
+
+
+        <!-- DECORATIVE PAGE -->
+        <article class="mushaf-page" id="mushafPage">
+
+            <div class="page-outer-border">
+
+                <div class="page-inner-border">
+
+                    <div class="page-corner corner-top-left">❀</div>
+                    <div class="page-corner corner-top-right">❀</div>
+                    <div class="page-corner corner-bottom-left">❀</div>
+                    <div class="page-corner corner-bottom-right">❀</div>
+
+
+                    <!-- PAGE TOP -->
+                    <div class="mushaf-page-header">
+
+                        <div class="header-decoration-line"></div>
+
+                        <div class="page-number-ornament">
+                            <span id="mushafPageNumber">1</span>
+                        </div>
+
+                        <div class="header-decoration-line"></div>
+
+                    </div>
+
+
+                    <!-- SURAH TITLE -->
+                    <div class="surah-heading" id="surahHeading">
+                        <span class="surah-heading-decoration">۞</span>
+                        <span id="surahHeadingName">سُورَةُ الْفَاتِحَةِ</span>
+                        <span class="surah-heading-decoration">۞</span>
+                    </div>
+
+
+                    <!-- BASMALAH -->
+                    <div class="basmalah" id="basmalah">
+                        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                    </div>
+
+
+                    <!-- QURAN TEXT -->
+                    <div class="mushaf-text" id="mushafText"
+                         dir="rtl" lang="ar">
+
+                        <div class="quran-placeholder">
+                            ۞
+                        </div>
+
+                    </div>
+
+
+                    <!-- PAGE FOOTER -->
+                    <div class="mushaf-page-footer">
+                        <div class="footer-decoration"></div>
+                        <span>الْقُرْآنُ الْكَرِيم</span>
+                        <div class="footer-decoration"></div>
+                    </div>
+
+                </div>
 
             </div>
 
-        </div>
-
-    </section>
-
-
-    <!-- CURRENT PAGE INFORMATION -->
-    <section class="reading-topline">
-
-        <span id="pageJuz">JUZ 1</span>
-
-        <span class="reading-divider"></span>
-
-        <span id="pageSurahName">SURAH AL-FATIHAH</span>
-
-    </section>
-
-
-    <!-- READING AREA -->
-    <main class="reading-container">
-
-        <!-- LOADING -->
-        <div class="reader-loading" id="readerLoading">
-
-            <div class="loading-spinner"></div>
-
-            <p>Preparing your Mushaf...</p>
-
-        </div>
-
-
-        <!-- ERROR -->
-        <div class="reader-error" id="readerError" hidden>
-
-            <i class="fa-solid fa-circle-exclamation"></i>
-
-            <h3>Unable to load this page</h3>
-
-            <p id="readerErrorMessage">
-                Please check your internet connection.
-            </p>
-
-            <button id="retryPage" class="retry-button">
-                <i class="fa-solid fa-rotate-right"></i>
-                Try again
-            </button>
-
-        </div>
-
-
-        <!-- COMPLETE MUSHAF PAGE -->
-        <section class="mushaf-page" id="mushafPage" hidden>
-
-            <img
-                id="mushafPageImage"
-                class="mushaf-page-image"
-                src=""
-                alt="Complete Quran Mushaf page"
-                draggable="false"
-            >
-
-        </section>
+        </article>
 
     </main>
 
 
-    <!-- PAGE NAVIGATION -->
-    <footer class="page-navigation">
+    <!-- PAGE CONTROLS -->
+    <footer class="reader-controls">
 
-        <button class="page-control"
+        <button class="page-turn-button"
                 id="previousPage"
-                disabled>
-
-            <i class="fa-solid fa-chevron-left"></i>
-            <span>Previous</span>
-
+                aria-label="Previous page">
+            <span>‹</span>
         </button>
 
-
-        <div class="page-indicator">
-
-            <span class="page-indicator-label">PAGE</span>
-
-            <strong id="currentPage">1</strong>
-
-            <span class="page-indicator-divider">/</span>
-
-            <span id="totalPages">604</span>
-
+        <div class="page-counter">
+            <span class="page-counter-label">PAGE</span>
+            <div>
+                <span id="currentPage">1</span>
+                <span class="counter-divider">/</span>
+                <span id="totalPages">604</span>
+            </div>
         </div>
 
-
-        <button class="page-control" id="nextPage">
-
-            <span>Next</span>
-            <i class="fa-solid fa-chevron-right"></i>
-
+        <button class="page-turn-button"
+                id="nextPage"
+                aria-label="Next page">
+            <span>›</span>
         </button>
 
     </footer>
 
 
-    <!-- READING SETTINGS -->
-    <div class="settings-overlay"
-         id="readerSettingsOverlay"
-         hidden>
+    <!-- PAGE COLOUR SETTINGS -->
+    <div class="settings-overlay" id="readerSettingsOverlay">
 
-        <section class="settings-panel">
-
-            <div class="settings-handle"></div>
+        <div class="settings-panel">
 
             <div class="settings-heading">
-
                 <div>
-                    <span class="section-eyebrow">PERSONALISE</span>
-                    <h2>Reading settings</h2>
+                    <span class="settings-eyebrow">PERSONALISE</span>
+                    <h2>Reading Appearance</h2>
                 </div>
 
                 <button id="closeReaderSettings"
+                        class="close-settings"
                         aria-label="Close settings">
-                    <i class="fa-solid fa-xmark"></i>
+                    ×
+                </button>
+            </div>
+
+            <p class="settings-description">
+                Choose your preferred Mushaf page colour.
+            </p>
+
+            <div class="page-colour-options">
+
+                <button class="colour-option active"
+                        data-theme="cream">
+                    <span class="colour-preview cream-preview"></span>
+                    <span>Classic</span>
+                </button>
+
+                <button class="colour-option"
+                        data-theme="white">
+                    <span class="colour-preview white-preview"></span>
+                    <span>White</span>
+                </button>
+
+                <button class="colour-option"
+                        data-theme="green">
+                    <span class="colour-preview green-preview"></span>
+                    <span>Soft Green</span>
+                </button>
+
+                <button class="colour-option"
+                        data-theme="dark">
+                    <span class="colour-preview dark-preview"></span>
+                    <span>Night</span>
                 </button>
 
             </div>
 
-
-            <div class="setting-group">
-
-                <label>Page display</label>
-
-                <p>
-                    Read the original complete Mushaf page.
-                    The page proportions are preserved.
-                </p>
-
-            </div>
-
-        </section>
+        </div>
 
     </div>
 
