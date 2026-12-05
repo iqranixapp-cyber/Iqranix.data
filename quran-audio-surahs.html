@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#071a14">
+    <meta name="description" content="Explore Quran recitations by your favourite reciters on IQRANIX.">
+
+    <title>Surah Collection | IQRANIX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="quran-audio-surahs.css">
+</head>
+
+<body>
+
+    <div class="audio-page">
+
+        <!-- TOP NAVIGATION -->
+        <header class="audio-header">
+
+            <a href="quran-audio.html" class="back-button" aria-label="Back to reciters">
+                <span>←</span>
+            </a>
+
+            <div class="header-brand">
+                <span class="brand-name">IQRANIX</span>
+                <span class="brand-subtitle">QURAN AUDIO</span>
+            </div>
+
+            <div class="header-spacer"></div>
+
+        </header>
+
+
+        <!-- RECITER PROFILE -->
+        <section class="reciter-profile">
+
+            <div class="reciter-image-wrapper">
+
+                <img
+                    id="reciterImage"
+                    src=""
+                    alt="Selected Quran reciter"
+                    class="reciter-image"
+                >
+
+                <div class="reciter-image-fallback" id="reciterImageFallback">
+                    IQ
+                </div>
+
+            </div>
+
+            <div class="reciter-information">
+
+                <span class="section-eyebrow">
+                    NOW EXPLORING
+                </span>
+
+                <h1 id="reciterName">
+                    Quran Recitations
+                </h1>
+
+                <p id="reciterCountry">
+                    Discover beautiful Quran recitations
+                </p>
+
+                <div class="reciter-status">
+                    <span class="status-dot"></span>
+                    <span>RECITER COLLECTION</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- DECORATIVE DIVIDER -->
+        <div class="gold-divider">
+            <span></span>
+            <div>۞</div>
+            <span></span>
+        </div>
+
+
+        <!-- SURAH SECTION -->
+        <main class="surah-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-eyebrow">
+                        THE HOLY QURAN
+                    </span>
+
+                    <h2>Choose a Surah</h2>
+
+                    <p>
+                        Select a chapter and immerse yourself in its recitation.
+                    </p>
+                </div>
+
+                <div class="surah-counter">
+                    <strong id="surahCount">—</strong>
+                    <span>SURAHS</span>
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH -->
+            <div class="surah-search">
+
+                <span class="search-icon">⌕</span>
+
+                <input
+                    type="search"
+                    id="surahSearch"
+                    placeholder="Search Surah name or number..."
+                    autocomplete="off"
+                    aria-label="Search Surahs"
+                >
+
+                <button
+                    type="button"
+                    id="clearSearch"
+                    class="clear-search"
+                    aria-label="Clear search"
+                    hidden
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <!-- LOADING -->
+            <div id="surahLoading" class="surah-loading">
+
+                <div class="loading-spinner"></div>
+
+                <p>Preparing your Surah collection...</p>
+
+                <span>Please wait a moment</span>
+
+            </div>
+
+
+            <!-- ERROR -->
+            <div id="surahError" class="surah-error" hidden>
+
+                <div class="error-symbol">!</div>
+
+                <h3>Unable to load Surahs</h3>
+
+                <p id="surahErrorMessage">
+                    Please check your internet connection and try again.
+                </p>
+
+                <button type="button" id="retrySurahs">
+                    Try Again
+                </button>
+
+            </div>
+
+
+            <!-- EMPTY SEARCH RESULT -->
+            <div id="surahEmpty" class="surah-empty" hidden>
+
+                <span>⌕</span>
+
+                <h3>No Surah found</h3>
+
+                <p>Try another name or Surah number.</p>
+
+            </div>
+
+
+            <!-- SURAH LIST: POPULATED BY JAVASCRIPT -->
+            <div
+                id="surahList"
+                class="surah-list"
+                aria-live="polite"
+            ></div>
+
+        </main>
+
+
+        <!-- FOOTER -->
+        <footer class="audio-footer">
+
+            <div class="footer-ornament">۞</div>
+
+            <p class="footer-arabic" lang="ar" dir="rtl">
+                وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا
+            </p>
+
+            <p class="footer-translation">
+                And recite the Quran with measured recitation.
+            </p>
+
+            <span class="footer-brand">
+                IQRANIX — ISLAMIC COMPANION
+            </span>
+
+        </footer>
+
+    </div>
+
+
+    <script src="quran-audio-surahs.js"></script>
+
+</body>
+</html>
