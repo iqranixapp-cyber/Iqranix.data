@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#091747">
+
+  <title>Quran Translation & Tafsir | IQRANIX</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="tafsir.css">
+</head>
+
+<body>
+
+  <main class="tafsir-page">
+
+    <!-- HEADER -->
+    <header class="tafsir-header">
+
+      <a href="index.html" class="header-back" aria-label="Go back">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </a>
+
+      <div class="header-brand">
+        <span class="brand-name">IQRANIX</span>
+        <span class="brand-subtitle">QURAN STUDY</span>
+      </div>
+
+      <div class="header-symbol" aria-hidden="true">۞</div>
+
+    </header>
+
+
+    <!-- INTRODUCTION -->
+    <section class="tafsir-intro">
+
+      <div class="intro-decoration">۞</div>
+
+      <span class="section-eyebrow">UNDERSTAND THE MESSAGE</span>
+
+      <h1>Translation <span>&</span> Tafsir</h1>
+
+      <p>
+        Read the Noble Quran, explore its translation
+        and discover the wisdom behind every verse.
+      </p>
+
+      <div class="intro-line"></div>
+
+    </section>
+
+
+    <!-- SURAH SELECTION -->
+    <section class="surah-selection">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">YOUR READING</span>
+          <h2>Select a Surah</h2>
+        </div>
+
+        <span class="quran-mark">القرآن الكريم</span>
+      </div>
+
+
+      <div class="selection-controls">
+
+        <div class="select-wrapper">
+          <label for="surahSelect">SURAH</label>
+
+          <select id="surahSelect">
+            <option value="">Loading Surahs...</option>
+          </select>
+        </div>
+
+
+        <div class="select-wrapper">
+          <label for="translationSelect">TRANSLATION</label>
+
+          <select id="translationSelect">
+            <option value="">Loading translations...</option>
+          </select>
+        </div>
+
+      </div>
+
+
+      <div class="reading-tools">
+
+        <div class="verse-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+
+          <input
+            type="search"
+            id="verseSearch"
+            placeholder="Search this Surah..."
+            autocomplete="off"
+            aria-label="Search verses"
+          >
+
+          <button
+            type="button"
+            id="clearSearch"
+            aria-label="Clear search"
+            hidden
+          >
+            ×
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="fontDecrease"
+          class="font-button"
+          aria-label="Decrease Arabic font size"
+        >
+          A−
+        </button>
+
+        <button
+          type="button"
+          id="fontIncrease"
+          class="font-button"
+          aria-label="Increase Arabic font size"
+        >
+          A+
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- SURAH INFORMATION -->
+    <section class="surah-information" id="surahInformation">
+
+      <div class="surah-info-main">
+
+        <div class="surah-number" id="surahNumber">
+          01
+        </div>
+
+        <div class="surah-details">
+
+          <h2 id="surahName">Al-Fatihah</h2>
+
+          <span id="surahEnglishName">The Opening</span>
+
+          <div class="surah-meta">
+            <span id="surahRevelation">Meccan</span>
+            <span class="meta-dot"></span>
+            <span id="surahVerseCount">7 Verses</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="surah-arabic-name" id="surahArabicName" lang="ar">
+        الفاتحة
+      </div>
+
+    </section>
+
+
+    <!-- READING STATUS -->
+    <div class="reading-status">
+
+      <span class="status-decoration"></span>
+
+      <span id="readingStatusText">
+        Preparing Quran verses...
+      </span>
+
+      <span class="status-decoration"></span>
+
+    </div>
+
+
+    <!-- LOADING -->
+    <section class="reading-state" id="versesLoading">
+
+      <div class="loading-spinner"></div>
+
+      <h3>Loading Quran</h3>
+
+      <p>Preparing the verses and translation...</p>
+
+    </section>
+
+
+    <!-- ERROR -->
+    <section class="reading-state error-state" id="versesError" hidden>
+
+      <div class="state-icon">!</div>
+
+      <h3>Unable to load Quran</h3>
+
+      <p id="versesErrorMessage">
+        Something went wrong. Please check your connection.
+      </p>
+
+      <button type="button" id="retryVerses" class="retry-button">
+        Try Again
+      </button>
+
+    </section>
+
+
+    <!-- EMPTY SEARCH -->
+    <section class="reading-state" id="versesEmpty" hidden>
+
+      <div class="state-icon">⌕</div>
+
+      <h3>No matching verses</h3>
+
+      <p>Try another search term.</p>
+
+    </section>
+
+
+    <!-- VERSES -->
+    <section
+      class="verses-container"
+      id="versesContainer"
+      aria-label="Quran verses"
+    >
+
+      <div class="verses-list" id="versesList">
+
+        <!-- Quran verses are inserted here by tafsir.js -->
+
+      </div>
+
+    </section>
+
+
+    <!-- SURAH NAVIGATION -->
+    <nav class="surah-navigation" aria-label="Surah navigation">
+
+      <button type="button" id="previousSurah" class="nav-surah-button">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+
+        <span>
+          <small>PREVIOUS</small>
+          <strong>Surah</strong>
+        </span>
+
+      </button>
+
+
+      <div class="navigation-center">
+        <span>۞</span>
+      </div>
+
+
+      <button type="button" id="nextSurah" class="nav-surah-button">
+
+        <span>
+          <small>NEXT</small>
+          <strong>Surah</strong>
+        </span>
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+
+      </button>
+
+    </nav>
+
+
+    <!-- FOOTER -->
+    <footer class="tafsir-footer">
+      <span class="footer-line"></span>
+      <span>READ · UNDERSTAND · REFLECT</span>
+      <span class="footer-line"></span>
+    </footer>
+
+  </main>
+
+
+  <!-- =====================================================
+       TAFSIR MODAL
+  ====================================================== -->
+
+  <div
+    class="tafsir-modal"
+    id="tafsirModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tafsirModalTitle"
+    hidden
+  >
+
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+
+    <section class="tafsir-modal-content">
+
+      <header class="modal-header">
+
+        <div>
+          <span class="section-eyebrow">QURAN EXPLANATION</span>
+          <h2 id="tafsirModalTitle">Tafsir Ibn Kathir</h2>
+        </div>
+
+        <button
+          type="button"
+          id="closeTafsir"
+          class="modal-close"
+          aria-label="Close Tafsir"
+        >
+          ×
+        </button>
+
+      </header>
+
+
+      <div class="modal-verse-reference">
+
+        <span id="tafsirVerseReference">
+          Surah Al-Fatihah · Verse 1
+        </span>
+
+        <p id="tafsirArabicVerse" lang="ar" dir="rtl">
+          بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+        </p>
+
+      </div>
+
+
+      <div class="tafsir-source">
+
+        <span class="source-icon">۞</span>
+
+        <div>
+          <strong id="tafsirSourceName">Tafsir Ibn Kathir</strong>
+          <small id="tafsirSourceLanguage">English explanation</small>
+        </div>
+
+      </div>
+
+
+      <div class="tafsir-loading" id="tafsirLoading" hidden>
+
+        <div class="loading-spinner"></div>
+
+        <p>Loading Tafsir explanation...</p>
+
+      </div>
+
+
+      <div class="tafsir-error" id="tafsirError" hidden>
+
+        <p id="tafsirErrorMessage">
+          Unable to load Tafsir.
+        </p>
+
+        <button type="button" id="retryTafsir">
+          Try Again
+        </button>
+
+      </div>
+
+
+      <article class="tafsir-text" id="tafsirText">
+
+        <!-- Tafsir explanation is inserted here by tafsir.js -->
+
+      </article>
+
+
+      <div class="modal-footer">
+        <span>TAFSIR IBN KATHIR</span>
+        <span>۞</span>
+      </div>
+
+    </section>
+
+  </div>
+
+
+  <script src="tafsir.js"></script>
+
+</body>
+</html>
