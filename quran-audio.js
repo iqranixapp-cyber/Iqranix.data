@@ -1,159 +1,268 @@
 
 /* =========================================================
-   IQRANIX — QURAN AUDIO
+   IQRANIX QURAN AUDIO
    Reciter Selection
+   Quran Foundation Integration
 ========================================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+"use strict";
 
-  /* =======================================================
-     RECITER DATABASE
-  ======================================================= */
+const IQRANIX_RECITERS = {
+  yasser: {
+    key: "yasser",
+    name: "Yasser Al-Dosari",
+    apiId: 174,
+    image: "reciter-yasser-al-dosari.jpg",
+    style: "Murattal"
+  },
 
-  const RECITERS = {
-    yasser: {
-      name: "Yasser Al-Dosari",
-      country: "Saudi Arabia",
-      image: "reciter-yasser-al-dosari.jpg"
-    },
+  abdulbasit: {
+    key: "abdulbasit",
+    name: "Abdul Basit Abdul Samad",
+    apiId: 2,
+    image: "reciter-abdul-basit.jpg",
+    style: "Murattal"
+  },
 
-    abdulbasit: {
-      name: "Abdul Basit",
-      country: "Egypt",
-      image: "reciter-abdul-basit.jpg"
-    },
+  mishary: {
+    key: "mishary",
+    name: "Mishary Rashid Alafasy",
+    apiId: 7,
+    image: "reciter-mishary-alafasy.jpg",
+    style: "Murattal"
+  },
 
-    mishary: {
-      name: "Mishary Alafasy",
-      country: "Kuwait",
-      image: "reciter-mishary-alafasy.jpg"
-    },
+  sudais: {
+    key: "sudais",
+    name: "Abdul Rahman Al-Sudais",
+    apiId: 3,
+    image: "reciter-sudais.jpg",
+    style: "Murattal"
+  },
 
-    sudais: {
-      name: "Abdul Rahman Al-Sudais",
-      country: "Saudi Arabia",
-      image: "reciter-sudais.jpg"
-    },
+  shuraim: {
+    key: "shuraim",
+    name: "Saud Al-Shuraim",
+    apiId: 10,
+    image: "reciter-shuraim.jpg",
+    style: "Murattal"
+  },
 
-    shuraim: {
-      name: "Saud Al-Shuraim",
-      country: "Saudi Arabia",
-      image: "reciter-shuraim.jpg"
-    },
+  maher: {
+    key: "maher",
+    name: "Maher Al-Muaiqly",
+    apiId: 159,
+    image: "reciter-maher-al-muaiqly.jpg",
+    style: "Murattal"
+  },
 
-    maher: {
-      name: "Maher Al-Muaiqly",
-      country: "Saudi Arabia",
-      image: "reciter-maher-al-muaiqly.jpg"
-    },
+  shatri: {
+    key: "shatri",
+    name: "Abu Bakr Al-Shatri",
+    apiId: 4,
+    image: "reciter-abu-bakr-al-shatri.jpg",
+    style: "Murattal"
+  },
 
-    badr: {
-      name: "Badr Al-Turki",
-      country: "Saudi Arabia",
-      image: "reciter-badr-al-turki.jpg"
-    }
-  };
+  husary: {
+    key: "husary",
+    name: "Mahmoud Khalil Al-Husary",
+    apiId: 6,
+    image: "reciter-mahmoud-al-husary.jpg",
+    style: "Murattal"
+  },
 
+  minshawi: {
+    key: "minshawi",
+    name: "Muhammad Siddiq Al-Minshawi",
+    apiId: 9,
+    image: "reciter-muhammad-al-minshawi.jpg",
+    style: "Murattal"
+  },
 
-  /* =======================================================
-     ELEMENTS
-  ======================================================= */
+  ghamdi: {
+    key: "ghamdi",
+    name: "Saad Al-Ghamdi",
+    apiId: 13,
+    image: "reciter-saad-al-ghamdi.jpg",
+    style: "Murattal"
+  },
 
-  const reciterCards = document.querySelectorAll(".reciter-card");
+  ajmy: {
+    key: "ajmy",
+    name: "Ahmed Al-Ajmy",
+    apiId: 19,
+    image: "reciter-ahmed-al-ajmy.jpg",
+    style: "Murattal"
+  },
 
-
-  /* =======================================================
-     IMAGE FALLBACK
-     Handles missing or incorrectly named images.
-  ======================================================= */
-
-  document.querySelectorAll(".portrait-wrap img").forEach(image => {
-
-    image.addEventListener("error", () => {
-
-      const card = image.closest(".reciter-card");
-
-      const reciterId = card?.dataset.reciter;
-      const reciter = RECITERS[reciterId];
-
-      if (!reciter) return;
-
-      const initials = reciter.name
-        .split(" ")
-        .map(word => word.charAt(0))
-        .slice(0, 2)
-        .join("");
-
-      const fallback = document.createElement("div");
-
-      fallback.className = "portrait-fallback";
-      fallback.textContent = initials;
-
-      fallback.style.cssText = `
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        background: linear-gradient(145deg, #183b2b, #071a14);
-        color: #e6c98d;
-        font-family: Georgia, serif;
-        font-size: 30px;
-        font-weight: bold;
-      `;
-
-      image.replaceWith(fallback);
-
-    }, { once: true });
-
-  });
+  rifai: {
+    key: "rifai",
+    name: "Hani Ar-Rifai",
+    apiId: 5,
+    image: "reciter-hani-ar-rifai.jpg",
+    style: "Murattal"
+  }
+};
 
 
-  /* =======================================================
-     RECITER SELECTION
-  ======================================================= */
+/* =========================================================
+   STORAGE
+========================================================= */
 
-  reciterCards.forEach(card => {
+function saveSelectedReciter(reciter) {
+  try {
+    sessionStorage.setItem(
+      "iqranixSelectedReciter",
+      JSON.stringify(reciter)
+    );
 
-    card.addEventListener("click", event => {
+    return true;
 
-      const reciterId = card.dataset.reciter;
-      const reciter = RECITERS[reciterId];
+  } catch (error) {
+    console.error(
+      "IQRANIX: Could not save selected reciter:",
+      error
+    );
 
-      if (!reciter) {
-        event.preventDefault();
-        console.error("Unknown IQRANIX reciter:", reciterId);
+    return false;
+  }
+}
+
+
+/* =========================================================
+   IMAGE FALLBACK
+   Shows initials if a portrait cannot load.
+========================================================= */
+
+function setupReciterImages() {
+  const images = document.querySelectorAll(
+    ".reciter-image img"
+  );
+
+  images.forEach((img) => {
+    img.addEventListener("error", function () {
+      const container = this.parentElement;
+
+      if (!container || container.querySelector(".reciter-fallback")) {
         return;
       }
 
-      // Save selected reciter for the next screen.
-      try {
-        sessionStorage.setItem(
-          "iqranixSelectedReciter",
-          reciterId
-        );
-      } catch (error) {
-        console.warn("Session storage unavailable:", error);
-      }
+      const name = this.alt || "Quran Reciter";
 
-      // The link already contains the correct reciter ID.
-      // Navigation is handled by the browser.
+      const initials = name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(word => word.charAt(0))
+        .join("")
+        .toUpperCase();
 
+      this.style.display = "none";
+
+      const fallback = document.createElement("span");
+
+      fallback.className = "reciter-fallback";
+      fallback.textContent = initials;
+
+      fallback.style.width = "100%";
+      fallback.style.height = "100%";
+      fallback.style.display = "flex";
+      fallback.style.alignItems = "center";
+      fallback.style.justifyContent = "center";
+      fallback.style.borderRadius = "50%";
+      fallback.style.background = "#10265d";
+      fallback.style.color = "#f1d9a0";
+      fallback.style.fontFamily = "Georgia, serif";
+      fallback.style.fontSize = "23px";
+      fallback.style.fontWeight = "bold";
+
+      container.appendChild(fallback);
     });
-
   });
+}
 
 
-  /* =======================================================
-     PAGE INITIALISATION
-  ======================================================= */
+/* =========================================================
+   RECITER SELECTION
+========================================================= */
 
-  console.log("IQRANIX Quran Audio initialised.");
-
-  console.log(
-    "Available reciters:",
-    Object.keys(RECITERS).length
+function setupReciterSelection() {
+  const cards = document.querySelectorAll(
+    ".reciter-card"
   );
 
-});
+  cards.forEach((card) => {
+    card.addEventListener("click", function (event) {
+      const reciterKey = this.dataset.reciter;
+
+      const reciter = IQRANIX_RECITERS[reciterKey];
+
+      if (!reciter) {
+        event.preventDefault();
+
+        console.error(
+          "IQRANIX: Unknown reciter:",
+          reciterKey
+        );
+
+        return;
+      }
+
+      // Confirm that the HTML and JavaScript IDs match.
+      const htmlApiId = Number(
+        this.dataset.reciterId
+      );
+
+      if (htmlApiId !== reciter.apiId) {
+        event.preventDefault();
+
+        console.error(
+          "IQRANIX: Reciter ID mismatch:",
+          reciterKey
+        );
+
+        return;
+      }
+
+      // Save the selected reciter.
+      saveSelectedReciter(reciter);
+
+      // Keep the existing destination URL.
+      const destination = new URL(
+        this.href,
+        window.location.href
+      );
+
+      destination.searchParams.set(
+        "reciter",
+        reciter.key
+      );
+
+      this.href = destination.href;
+    });
+  });
+}
+
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+function initializeQuranReciters() {
+  setupReciterImages();
+  setupReciterSelection();
+
+  console.log(
+    "IQRANIX Quran Audio: 12 reciters loaded."
+  );
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializeQuranReciters
+  );
+} else {
+  initializeQuranReciters();
+}
