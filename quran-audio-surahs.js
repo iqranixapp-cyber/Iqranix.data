@@ -1,113 +1,99 @@
 
 /* =========================================================
-   IQRANIX — QURAN AUDIO SURAH COLLECTION
-   API: MP3Quran v3
-   Purpose: Reciter matching + available Surahs + audio URLs
+   IQRANIX — QURAN AUDIO
+   SURAH SELECTION
+   Quran Foundation API via Cloudflare Worker
 ========================================================= */
 
 "use strict";
 
-
 /* =========================================================
-   API CONFIGURATION
+   CONFIGURATION
 ========================================================= */
 
-const API_BASE = "https://mp3quran.net/api/v3";
+const API_BASE =
+  "https://iqranix-quran.athmanbilal16.workers.dev/api";
 
-const API_ENDPOINTS = {
-    reciters: `${API_BASE}/reciters?language=eng`,
-    surahsEnglish: `${API_BASE}/suwar?language=eng`,
-    surahsArabic: `${API_BASE}/suwar?language=ar`
-};
+const REQUEST_TIMEOUT = 20000;
 
 
 /* =========================================================
-   IQRANIX RECITER COLLECTION
-
-   These keys must match the links in quran-audio.html.
+   RECITER CATALOGUE
+   IDs are chapter-recitation IDs from your API catalogue.
 ========================================================= */
 
 const RECITERS = {
+  yasser: {
+    name: "Yasser Al-Dosari",
+    apiId: 174,
+    image: "reciter-yasser-al-dosari.jpg"
+  },
 
-    yasser: {
-        name: "Yasser Al-Dosari",
-        country: "Saudi Arabia",
-        image: "reciter-yasser-al-dosari.jpg",
-        aliases: [
-            "Yasser Al Dosari",
-            "Yasser Al-Dossari",
-            "ياسر الدوسري"
-        ]
-    },
+  abdulbasit: {
+    name: "Abdul Basit Abdul Samad",
+    apiId: 2,
+    image: "reciter-abdul-basit.jpg"
+  },
 
-    abdulbasit: {
-        name: "Abdul Basit Abdul Samad",
-        country: "Egypt",
-        image: "reciter-abdul-basit.jpg",
-        aliases: [
-            "Abdulbasit Abdulsamad",
-            "Abdul Basit Abdus Samad",
-            "عبد الباسط عبد الصمد"
-        ]
-    },
+  mishary: {
+    name: "Mishary Rashid Alafasy",
+    apiId: 7,
+    image: "reciter-mishary-alafasy.jpg"
+  },
 
-    mishary: {
-        name: "Mishary Rashid Alafasy",
-        country: "Kuwait",
-        image: "reciter-mishary-alafasy.jpg",
-        aliases: [
-            "Mishary Alafasy",
-            "Mishary Rashid Al Afasy",
-            "مشاري العفاسي"
-        ]
-    },
+  sudais: {
+    name: "Abdul Rahman Al-Sudais",
+    apiId: 3,
+    image: "reciter-sudais.jpg"
+  },
 
-    sudais: {
-        name: "Abdul Rahman Al-Sudais",
-        country: "Saudi Arabia",
-        image: "reciter-sudais.jpg",
-        aliases: [
-            "Abdurrahman As Sudais",
-            "Abdul Rahman As Sudais",
-            "Abdulrahman Al Sudais",
-            "عبدالرحمن السديس"
-        ]
-    },
+  shuraim: {
+    name: "Saud Al-Shuraim",
+    apiId: 10,
+    image: "reciter-shuraim.jpg"
+  },
 
-    shuraim: {
-        name: "Saud Al-Shuraim",
-        country: "Saudi Arabia",
-        image: "reciter-shuraim.jpg",
-        aliases: [
-            "Saud Al Shuraim",
-            "Saud Alshuraim",
-            "سعود الشريم"
-        ]
-    },
+  maher: {
+    name: "Maher Al-Muaiqly",
+    apiId: 159,
+    image: "reciter-maher-al-muaiqly.jpg"
+  },
 
-    maher: {
-        name: "Maher Al-Muaiqly",
-        country: "Saudi Arabia",
-        image: "reciter-maher-al-muaiqly.jpg",
-        aliases: [
-            "Maher Al Muaiqly",
-            "Maher Al Mueaqly",
-            "Maher Al-Mueaqly",
-            "ماهر المعيقلي"
-        ]
-    },
+  shatri: {
+    name: "Abu Bakr Al-Shatri",
+    apiId: 4,
+    image: "reciter-abu-bakr-al-shatri.jpg"
+  },
 
-    badr: {
-        name: "Badr Al-Turki",
-        country: "Saudi Arabia",
-        image: "reciter-badr-al-turki.jpg",
-        aliases: [
-            "Badr Al Turki",
-            "Badr Al-Turky",
-            "بدر التركي"
-        ]
-    }
+  husary: {
+    name: "Mahmoud Khalil Al-Husary",
+    apiId: 6,
+    image: "reciter-mahmoud-al-husary.jpg"
+  },
 
+  minshawi: {
+    name: "Muhammad Siddiq Al-Minshawi",
+    apiId: 9,
+    image: "reciter-muhammad-al-minshawi.jpg"
+  },
+
+  ghamdi: {
+    name: "Saad Al-Ghamdi",
+    apiId: 13,
+    image: "reciter-saad-al-ghamdi.jpg"
+  },
+
+  ajmy: {
+    name: "Ahmed Al-Ajmy",
+    apiId: 19,
+    image: "reciter-ahmed-al-ajmy.jpg"
+  },
+
+  rifai: {
+    name: "Hani Ar-Rifai",
+    apiId: 5,
+    image: "reciter-hani-ar-rifai.jpg"
+  }
 };
 
 
@@ -116,22 +102,22 @@ const RECITERS = {
 ========================================================= */
 
 const elements = {
-    reciterImage: document.getElementById("reciterImage"),
-    reciterImageFallback: document.getElementById("reciterImageFallback"),
-    reciterName: document.getElementById("reciterName"),
-    reciterCountry: document.getElementById("reciterCountry"),
+  reciterImage: document.getElementById("reciterImage"),
+  reciterImageFallback: document.getElementById("reciterImageFallback"),
+  reciterName: document.getElementById("reciterName"),
+  reciterCountry: document.getElementById("reciterCountry"),
 
-    surahCount: document.getElementById("surahCount"),
-    surahSearch: document.getElementById("surahSearch"),
-    clearSearch: document.getElementById("clearSearch"),
+  surahCount: document.getElementById("surahCount"),
+  surahSearch: document.getElementById("surahSearch"),
+  clearSearch: document.getElementById("clearSearch"),
 
-    surahList: document.getElementById("surahList"),
-    surahLoading: document.getElementById("surahLoading"),
-    surahError: document.getElementById("surahError"),
-    surahErrorMessage: document.getElementById("surahErrorMessage"),
-    surahEmpty: document.getElementById("surahEmpty"),
+  loading: document.getElementById("surahLoading"),
+  error: document.getElementById("surahError"),
+  errorMessage: document.getElementById("surahErrorMessage"),
+  retry: document.getElementById("retrySurahs"),
+  empty: document.getElementById("surahEmpty"),
 
-    retrySurahs: document.getElementById("retrySurahs")
+  list: document.getElementById("surahList")
 };
 
 
@@ -139,294 +125,298 @@ const elements = {
    PAGE STATE
 ========================================================= */
 
-let selectedReciterKey = null;
 let selectedReciter = null;
-let selectedApiReciter = null;
-let selectedMoshaf = null;
-
-let allSurahs = [];
 let availableSurahs = [];
+let requestController = null;
 
 
 /* =========================================================
-   TEXT NORMALIZATION
+   SAFE API REQUEST
 ========================================================= */
 
-function normalizeName(value) {
+async function apiRequest(endpoint, signal) {
+  const controller = new AbortController();
 
-    return String(value || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[’']/g, "")
-        .replace(/[^a-z0-9\u0600-\u06FF]/g, "");
+  const timeout = setTimeout(
+    () => controller.abort(),
+    REQUEST_TIMEOUT
+  );
 
-}
-
-
-/* =========================================================
-   URL PARAMETERS
-========================================================= */
-
-function getSelectedReciterKey() {
-
-    const params = new URLSearchParams(window.location.search);
-
-    const urlReciter = params.get("reciter");
-
-    if (urlReciter && RECITERS[urlReciter]) {
-        return urlReciter;
+  if (signal) {
+    if (signal.aborted) {
+      controller.abort();
+    } else {
+      signal.addEventListener(
+        "abort",
+        () => controller.abort(),
+        { once: true }
+      );
     }
+  }
 
-    // Fallback to the selection saved on the first page.
-    const savedReciter = sessionStorage.getItem(
-        "iqranixSelectedReciter"
-    );
-
-    if (savedReciter && RECITERS[savedReciter]) {
-        return savedReciter;
-    }
-
-    return null;
-
-}
-
-
-/* =========================================================
-   DISPLAY HELPERS
-========================================================= */
-
-function showLoading() {
-
-    elements.surahLoading.hidden = false;
-    elements.surahError.hidden = true;
-    elements.surahEmpty.hidden = true;
-
-    elements.surahList.innerHTML = "";
-
-}
-
-
-function hideLoading() {
-
-    elements.surahLoading.hidden = true;
-
-}
-
-
-function showError(message) {
-
-    hideLoading();
-
-    elements.surahList.innerHTML = "";
-    elements.surahEmpty.hidden = true;
-
-    elements.surahErrorMessage.textContent = message;
-    elements.surahError.hidden = false;
-
-}
-
-
-function hideError() {
-
-    elements.surahError.hidden = true;
-
-}
-
-
-/* =========================================================
-   RECITER PROFILE
-========================================================= */
-
-function loadReciterProfile() {
-
-    elements.reciterName.textContent = selectedReciter.name;
-
-    elements.reciterCountry.textContent =
-        `Quran recitations · ${selectedReciter.country}`;
-
-    elements.reciterImage.alt =
-        `${selectedReciter.name} portrait`;
-
-    elements.reciterImageFallback.textContent =
-        selectedReciter.name
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map(word => word[0])
-            .join("")
-            .toUpperCase();
-
-    elements.reciterImageFallback.style.display = "none";
-    elements.reciterImage.style.display = "block";
-
-    elements.reciterImage.onerror = function () {
-
-        this.style.display = "none";
-
-        elements.reciterImageFallback.style.display = "flex";
-
-    };
-
-    elements.reciterImage.src = selectedReciter.image;
-
-}
-
-
-/* =========================================================
-   FETCH API DATA
-========================================================= */
-
-async function fetchJSON(url) {
-
-    const response = await fetch(url, {
+  try {
+    const response = await fetch(
+      `${API_BASE}${endpoint}`,
+      {
         method: "GET",
         headers: {
-            "Accept": "application/json"
-        }
-    });
+          "Accept": "application/json"
+        },
+        signal: controller.signal,
+        cache: "no-store"
+      }
+    );
 
     if (!response.ok) {
-        throw new Error(
-            `API request failed (${response.status}).`
-        );
+      throw new Error(
+        `Server returned HTTP ${response.status}`
+      );
     }
 
     return await response.json();
 
-}
-
-
-/* =========================================================
-   MATCH RECITER WITH API CATALOGUE
-
-   We use names and aliases instead of invented IDs.
-========================================================= */
-
-function findMatchingReciter(apiReciters) {
-
-    const targetNames = [
-        selectedReciter.name,
-        ...selectedReciter.aliases
-    ].map(normalizeName);
-
-    const matches = apiReciters.filter(reciter => {
-
-        const apiName = normalizeName(reciter.name);
-
-        return targetNames.some(target => {
-
-            return apiName === target;
-
-        });
-
-    });
-
-    if (matches.length === 0) {
-        return null;
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error(
+        "The request timed out. Please check your connection and try again."
+      );
     }
 
-    return matches[0];
+    throw error;
 
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 
 /* =========================================================
-   SELECT BEST AVAILABLE RECITATION
-
-   Prefer the recording with the largest available
-   Surah collection. Do not invent missing Surahs.
+   RESPONSE NORMALIZATION
 ========================================================= */
 
-function selectBestMoshaf(apiReciter) {
+function getChapterArray(data) {
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  if (Array.isArray(data?.chapters)) {
+    return data.chapters;
+  }
+
+  throw new Error(
+    "The Quran chapter catalogue has an unexpected format."
+  );
+}
+
+
+function getAudioArray(data) {
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  if (Array.isArray(data?.audio_files)) {
+    return data.audio_files;
+  }
+
+  if (Array.isArray(data?.recitations)) {
+    return data.recitations;
+  }
+
+  throw new Error(
+    "The reciter audio catalogue has an unexpected format."
+  );
+}
+
+
+/* =========================================================
+   SURAH DATA HELPERS
+========================================================= */
+
+function getChapterName(chapter) {
+  return (
+    chapter.name_simple ||
+    chapter.translated_name?.name ||
+    chapter.name ||
+    `Surah ${chapter.id}`
+  );
+}
+
+
+function getChapterArabic(chapter) {
+  return chapter.name_arabic || "";
+}
+
+
+function getChapterTranslation(chapter) {
+  return (
+    chapter.translated_name?.name ||
+    chapter.name_simple ||
+    ""
+  );
+}
+
+
+function getRevelationPlace(chapter) {
+  const place = chapter.revelation_place;
+
+  if (!place) {
+    return "Quran chapter";
+  }
+
+  return (
+    place.charAt(0).toUpperCase() +
+    place.slice(1)
+  );
+}
+
+
+/* =========================================================
+   RECITER INFORMATION
+========================================================= */
+
+function loadReciterInformation() {
+  const reciter = selectedReciter;
+
+  elements.reciterName.textContent = reciter.name;
+
+  elements.reciterCountry.textContent =
+    "QURAN RECITER";
+
+  elements.reciterImage.src = reciter.image;
+  elements.reciterImage.alt = reciter.name;
+
+  elements.reciterImage.hidden = false;
+  elements.reciterImage.style.display = "block";
+
+  elements.reciterImageFallback.hidden = true;
+
+  elements.reciterImage.onerror = function () {
+    this.style.display = "none";
+
+    const initials = reciter.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(word => word.charAt(0))
+      .join("")
+      .toUpperCase();
+
+    elements.reciterImageFallback.textContent =
+      initials;
+
+    elements.reciterImageFallback.hidden = false;
+    elements.reciterImageFallback.style.display =
+      "flex";
+  };
+}
+
+
+/* =========================================================
+   LOADING / ERROR STATES
+========================================================= */
+
+function showLoading() {
+  elements.loading.hidden = false;
+  elements.error.hidden = true;
+  elements.empty.hidden = true;
+  elements.list.hidden = true;
+
+  elements.list.innerHTML = "";
+}
+
+
+function showError(message) {
+  elements.loading.hidden = true;
+  elements.error.hidden = false;
+  elements.empty.hidden = true;
+  elements.list.hidden = true;
+
+  elements.errorMessage.textContent = message;
+}
+
+
+function showResults() {
+  elements.loading.hidden = true;
+  elements.error.hidden = true;
+  elements.list.hidden = false;
+}
+
+
+/* =========================================================
+   FORMAT AUDIO DURATION
+   Quran Foundation duration is supplied in milliseconds.
+========================================================= */
+
+function formatDuration(milliseconds) {
+  const totalSeconds = Math.floor(
+    Number(milliseconds || 0) / 1000
+  );
+
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+
+/* =========================================================
+   MATCH CHAPTERS TO AUDIO RECORDINGS
+========================================================= */
+
+function matchSurahs(chapters, recordings) {
+  const audioByChapter = new Map();
+
+  recordings.forEach(recording => {
+    const chapterId = Number(recording.chapter_id);
+
+    const audioUrl = recording.audio_url;
 
     if (
-        !apiReciter ||
-        !Array.isArray(apiReciter.moshaf) ||
-        apiReciter.moshaf.length === 0
+      !Number.isInteger(chapterId) ||
+      chapterId < 1 ||
+      chapterId > 114 ||
+      typeof audioUrl !== "string"
     ) {
-        return null;
+      return;
     }
 
-    const validMoshafs = apiReciter.moshaf.filter(moshaf => {
+    try {
+      const parsedUrl = new URL(audioUrl);
 
-        return (
-            moshaf.server &&
-            moshaf.surah_list
-        );
+      if (parsedUrl.protocol !== "https:") {
+        return;
+      }
 
-    });
+      audioByChapter.set(chapterId, recording);
 
-    if (validMoshafs.length === 0) {
-        return null;
+    } catch {
+      // Ignore invalid audio URLs.
     }
+  });
 
-    validMoshafs.sort((a, b) => {
+  return chapters
+    .map(chapter => {
+      const chapterId = Number(chapter.id);
 
-        const countA = Number(a.surah_total) || 0;
-        const countB = Number(b.surah_total) || 0;
+      const recording = audioByChapter.get(chapterId);
 
-        return countB - countA;
+      if (!recording) {
+        return null;
+      }
 
-    });
-
-    return validMoshafs[0];
-
-}
-
-
-/* =========================================================
-   PREPARE SURAH DATA
-========================================================= */
-
-function prepareSurahs(englishData, arabicData, moshaf) {
-
-    const englishSurahs = englishData.suwar || [];
-    const arabicSurahs = arabicData.suwar || [];
-
-    const arabicMap = new Map();
-
-    arabicSurahs.forEach(surah => {
-
-        arabicMap.set(Number(surah.id), surah);
-
-    });
-
-    // Only include Surahs actually listed for this recitation.
-    const availableIds = String(moshaf.surah_list)
-        .split(",")
-        .map(value => Number(value.trim()))
-        .filter(value => Number.isInteger(value) && value >= 1 && value <= 114);
-
-    const uniqueIds = [...new Set(availableIds)];
-
-    return uniqueIds
-        .map(id => {
-
-            const english = englishSurahs.find(
-                item => Number(item.id) === id
-            );
-
-            const arabic = arabicMap.get(id);
-
-            if (!english) {
-                return null;
-            }
-
-            return {
-                id: id,
-                name: String(english.name || `Surah ${id}`).trim(),
-                arabicName: String(arabic?.name || "").trim(),
-                revelation:
-                    Number(english.makkia) === 1
-                        ? "Makki"
-                        : "Madani"
-            };
-
-        })
-        .filter(Boolean)
-        .sort((a, b) => a.id - b.id);
-
+      return {
+        id: chapterId,
+        name: getChapterName(chapter),
+        arabic: getChapterArabic(chapter),
+        translation: getChapterTranslation(chapter),
+        revelation: getRevelationPlace(chapter),
+        verses: Number(chapter.verses_count || 0),
+        audioUrl: recording.audio_url,
+        duration: Number(recording.duration || 0)
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.id - b.id);
 }
 
 
@@ -435,349 +425,341 @@ function prepareSurahs(englishData, arabicData, moshaf) {
 ========================================================= */
 
 function createSurahCard(surah) {
+  const card = document.createElement("a");
 
-    const card = document.createElement("button");
+  card.className = "surah-card";
 
-    card.type = "button";
-    card.className = "surah-card";
+  card.href = "#";
 
-    card.setAttribute(
-        "aria-label",
-        `Play Surah ${surah.name}`
-    );
+  card.setAttribute(
+    "aria-label",
+    `Play ${surah.name}`
+  );
 
-    const number = document.createElement("div");
-    number.className = "surah-number";
-    number.textContent = String(surah.id).padStart(2, "0");
+  // Surah number
+  const number = document.createElement("span");
 
-    const details = document.createElement("div");
-    details.className = "surah-details";
+  number.className = "surah-number";
 
-    const title = document.createElement("h3");
-    title.textContent = surah.name;
+  number.textContent = String(surah.id).padStart(3, "0");
 
-    const description = document.createElement("p");
-    description.textContent =
-        `${surah.revelation} · Surah ${surah.id}`;
+  // Surah information
+  const information = document.createElement("div");
 
-    details.append(title, description);
+  information.className = "surah-information";
 
-    const arabic = document.createElement("div");
-    arabic.className = "surah-arabic";
-    arabic.dir = "rtl";
-    arabic.lang = "ar";
-    arabic.textContent = surah.arabicName;
+  const name = document.createElement("h3");
 
-    const play = document.createElement("div");
-    play.className = "surah-play-icon";
-    play.textContent = "▶";
+  name.textContent = surah.name;
 
-    card.append(number, details);
+  const details = document.createElement("p");
 
-    if (surah.arabicName) {
-        card.append(arabic);
-    }
+  const durationText = surah.duration
+    ? ` · ${formatDuration(surah.duration)}`
+    : "";
 
-    card.append(play);
+  details.textContent =
+    `${surah.revelation} · ${surah.verses} verses${durationText}`;
 
-    card.addEventListener("click", () => {
+  information.appendChild(name);
+  information.appendChild(details);
 
-        openSurahPlayer(surah);
+  // Arabic name
+  const arabic = document.createElement("span");
 
-    });
+  arabic.className = "surah-arabic";
 
-    return card;
+  arabic.lang = "ar";
+  arabic.dir = "rtl";
+  arabic.textContent = surah.arabic;
 
+  // Play icon
+  const play = document.createElement("span");
+
+  play.className = "surah-play-icon";
+
+  play.innerHTML = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 5v14l11-7z"></path>
+    </svg>
+  `;
+
+  card.appendChild(number);
+  card.appendChild(information);
+  card.appendChild(arabic);
+  card.appendChild(play);
+
+  card.addEventListener("click", event => {
+    event.preventDefault();
+
+    openPlayer(surah);
+  });
+
+  return card;
 }
 
 
 /* =========================================================
-   DISPLAY SURAH COLLECTION
+   RENDER SURAH LIST
 ========================================================= */
 
 function renderSurahs(surahs) {
+  elements.list.innerHTML = "";
 
-    elements.surahList.innerHTML = "";
+  elements.surahCount.textContent =
+    surahs.length;
 
-    elements.surahEmpty.hidden = surahs.length !== 0;
+  if (!surahs.length) {
+    elements.list.hidden = true;
+    elements.empty.hidden = false;
+    return;
+  }
 
-    elements.surahCount.textContent = surahs.length;
+  elements.empty.hidden = true;
+  elements.list.hidden = false;
 
-    if (surahs.length === 0) {
-        return;
-    }
+  const fragment = document.createDocumentFragment();
 
-    const fragment = document.createDocumentFragment();
+  surahs.forEach(surah => {
+    fragment.appendChild(
+      createSurahCard(surah)
+    );
+  });
 
-    surahs.forEach(surah => {
-
-        fragment.appendChild(
-            createSurahCard(surah)
-        );
-
-    });
-
-    elements.surahList.appendChild(fragment);
-
+  elements.list.appendChild(fragment);
 }
 
 
 /* =========================================================
-   SEARCH SURAH
+   SEARCH
 ========================================================= */
 
 function searchSurahs() {
+  const query = elements.surahSearch.value
+    .trim()
+    .toLowerCase();
 
-    const query = elements.surahSearch.value
-        .trim()
-        .toLowerCase();
+  elements.clearSearch.hidden = !query;
 
-    elements.clearSearch.hidden = query.length === 0;
+  const filtered = availableSurahs.filter(surah => {
+    return (
+      surah.name.toLowerCase().includes(query) ||
+      surah.arabic.includes(query) ||
+      String(surah.id).includes(query) ||
+      surah.translation.toLowerCase().includes(query)
+    );
+  });
 
-    if (!query) {
+  renderSurahs(filtered);
+}
 
-        renderSurahs(availableSurahs);
-        return;
 
+function setupSearch() {
+  elements.surahSearch.addEventListener(
+    "input",
+    searchSurahs
+  );
+
+  elements.clearSearch.addEventListener(
+    "click",
+    () => {
+      elements.surahSearch.value = "";
+
+      searchSurahs();
+
+      elements.surahSearch.focus();
     }
-
-    const normalizedQuery = normalizeName(query);
-
-    const filtered = availableSurahs.filter(surah => {
-
-        const englishName = surah.name.toLowerCase();
-        const arabicName = normalizeName(surah.arabicName);
-        const number = String(surah.id);
-
-        return (
-            englishName.includes(query) ||
-            arabicName.includes(normalizedQuery) ||
-            number === query
-        );
-
-    });
-
-    renderSurahs(filtered);
-
+  );
 }
 
 
 /* =========================================================
-   CLEAR SEARCH
+   OPEN PLAYER
 ========================================================= */
 
-function clearSearch() {
+function openPlayer(surah) {
+  const params = new URLSearchParams({
+    reciter: selectedReciter.key,
+    reciterName: selectedReciter.name,
+    reciterImage: selectedReciter.image,
+    reciterId: String(selectedReciter.apiId),
+
+    surah: String(surah.id),
+    surahName: surah.name,
+    surahArabic: surah.arabic,
+
+    audio: surah.audioUrl,
+    duration: String(surah.duration)
+  });
+
+  window.location.href =
+    `quran-audio-player.html?${params.toString()}`;
+}
+
+
+/* =========================================================
+   LOAD QURAN DATA
+========================================================= */
+
+async function loadSurahs() {
+  if (!selectedReciter) {
+    showError(
+      "No reciter was selected. Please return and choose a reciter."
+    );
+
+    return;
+  }
+
+  if (requestController) {
+    requestController.abort();
+  }
+
+  requestController = new AbortController();
+
+  const signal = requestController.signal;
+
+  showLoading();
+
+  try {
+    const [chapterData, audioData] = await Promise.all([
+      apiRequest("/chapters", signal),
+
+      apiRequest(
+        `/reciters/${selectedReciter.apiId}/chapters`,
+        signal
+      )
+    ]);
+
+    if (signal.aborted) {
+      return;
+    }
+
+    const chapters = getChapterArray(chapterData);
+    const recordings = getAudioArray(audioData);
+
+    const matched = matchSurahs(
+      chapters,
+      recordings
+    );
+
+    if (!matched.length) {
+      throw new Error(
+        "No recordings were found for this reciter."
+      );
+    }
+
+    availableSurahs = matched;
 
     elements.surahSearch.value = "";
-
     elements.clearSearch.hidden = true;
 
     renderSurahs(availableSurahs);
 
-    elements.surahSearch.focus();
+    showResults();
 
-}
-
-
-/* =========================================================
-   OPEN AUDIO PLAYER
-
-   The next page will read these URL parameters.
-========================================================= */
-
-function openSurahPlayer(surah) {
-
-    if (!selectedReciter || !selectedApiReciter || !selectedMoshaf) {
-        return;
-    }
-
-    const server = String(selectedMoshaf.server)
-        .replace(/\/+$/, "") + "/";
-
-    const audioUrl =
-        server + String(surah.id).padStart(3, "0") + ".mp3";
-
-    const params = new URLSearchParams({
-
-        reciter: selectedReciterKey,
-
-        reciterName: selectedReciter.name,
-
-        reciterImage: selectedReciter.image,
-
-        surah: String(surah.id),
-
-        surahName: surah.name,
-
-        surahArabic: surah.arabicName,
-
-        audio: audioUrl,
-
-        moshafId: String(selectedMoshaf.id),
-
-        moshafName: String(selectedMoshaf.name || "")
-
-    });
-
-    window.location.href =
-        `quran-audio-player.html?${params.toString()}`;
-
-}
-
-
-/* =========================================================
-   LOAD RECITER AND SURAH COLLECTION
-========================================================= */
-
-async function loadSurahCollection() {
-
-    showLoading();
-
-    try {
-
-        const [
-            recitersData,
-            englishSurahsData,
-            arabicSurahsData
-        ] = await Promise.all([
-
-            fetchJSON(API_ENDPOINTS.reciters),
-
-            fetchJSON(API_ENDPOINTS.surahsEnglish),
-
-            fetchJSON(API_ENDPOINTS.surahsArabic)
-
-        ]);
-
-        const apiReciters = recitersData.reciters || [];
-
-        if (!Array.isArray(apiReciters) || apiReciters.length === 0) {
-            throw new Error("The reciter catalogue is currently unavailable.");
-        }
-
-        // Match the selected reciter by name.
-        selectedApiReciter = findMatchingReciter(apiReciters);
-
-        if (!selectedApiReciter) {
-
-            throw new Error(
-                `${selectedReciter.name} could not be matched in the MP3Quran catalogue. We have not substituted another reciter.`
-            );
-
-        }
-
-        // Choose an actual available recitation.
-        selectedMoshaf = selectBestMoshaf(selectedApiReciter);
-
-        if (!selectedMoshaf) {
-
-            throw new Error(
-                `No usable Surah audio collection was returned for ${selectedReciter.name}.`
-            );
-
-        }
-
-        // Prepare only the Surahs supplied by the API.
-        allSurahs = prepareSurahs(
-            englishSurahsData,
-            arabicSurahsData,
-            selectedMoshaf
-        );
-
-        availableSurahs = allSurahs;
-
-        if (availableSurahs.length === 0) {
-
-            throw new Error(
-                "No Surah recordings were returned for this recitation."
-            );
-
-        }
-
-        hideLoading();
-        hideError();
-
-        renderSurahs(availableSurahs);
-
-        console.info(
-            `IQRANIX: Loaded ${availableSurahs.length} Surahs for ${selectedReciter.name}.`
-        );
-
-        console.info(
-            "Selected recitation:",
-            selectedMoshaf.name
-        );
-
-    } catch (error) {
-
-        console.error("IQRANIX Quran Audio:", error);
-
-        showError(
-            error.message ||
-            "Something went wrong while loading the Surah collection."
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   EVENT LISTENERS
-========================================================= */
-
-function setupEventListeners() {
-
-    elements.surahSearch.addEventListener(
-        "input",
-        searchSurahs
+    console.log(
+      `IQRANIX: Loaded ${matched.length} Surahs for ${selectedReciter.name}.`
     );
 
-    elements.clearSearch.addEventListener(
-        "click",
-        clearSearch
-    );
-
-    elements.retrySurahs.addEventListener(
-        "click",
-        loadSurahCollection
-    );
-
-}
-
-
-/* =========================================================
-   INITIALIZE PAGE
-========================================================= */
-
-function initializeQuranSurahs() {
-
-    selectedReciterKey = getSelectedReciterKey();
-
-    if (!selectedReciterKey) {
-
-        window.location.replace("quran-audio.html");
-
-        return;
-
+  } catch (error) {
+    if (signal.aborted) {
+      return;
     }
 
-    selectedReciter = RECITERS[selectedReciterKey];
+    console.error(
+      "IQRANIX Quran Audio error:",
+      error
+    );
 
-    loadReciterProfile();
+    showError(
+      error.message ||
+      "Unable to load the recitation collection. Please try again."
+    );
 
-    setupEventListeners();
-
-    loadSurahCollection();
-
+  } finally {
+    if (requestController?.signal === signal) {
+      requestController = null;
+    }
+  }
 }
 
 
 /* =========================================================
-   START
+   GET SELECTED RECITER
 ========================================================= */
 
-document.addEventListener(
+function getSelectedReciter() {
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  const key = params.get("reciter");
+
+  if (!key || !RECITERS[key]) {
+    return null;
+  }
+
+  const reciter = RECITERS[key];
+
+  // Verify stored selection when available.
+  try {
+    const saved = JSON.parse(
+      sessionStorage.getItem("iqranixSelectedReciter") ||
+      "null"
+    );
+
+    if (
+      saved &&
+      saved.key === key &&
+      Number(saved.apiId) === reciter.apiId
+    ) {
+      return reciter;
+    }
+
+  } catch (error) {
+    console.warn(
+      "IQRANIX: Stored reciter information unavailable."
+    );
+  }
+
+  // URL is the fallback source of selection.
+  return reciter;
+}
+
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+function initializeSurahPage() {
+  selectedReciter = getSelectedReciter();
+
+  if (!selectedReciter) {
+    showError(
+      "Please return to the reciter selection screen and choose a reciter."
+    );
+
+    return;
+  }
+
+  loadReciterInformation();
+
+  setupSearch();
+
+  elements.retry.addEventListener(
+    "click",
+    loadSurahs
+  );
+
+  loadSurahs();
+}
+
+
+if (document.readyState === "loading") {
+  document.addEventListener(
     "DOMContentLoaded",
-    initializeQuranSurahs
-);
+    initializeSurahPage
+  );
+} else {
+  initializeSurahPage();
+}
