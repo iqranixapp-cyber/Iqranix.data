@@ -1029,3 +1029,132 @@ a {
     }
 
 }
+/* =========================================
+   IQRANIX QURAN — MIDNIGHT NAVY & CHAMPAGNE
+   COLOUR OVERRIDE ONLY
+========================================= */
+
+:root {
+    --bg: #081321;
+    --surface: #101f32;
+    --surface-2: #182b42;
+
+    --primary: #b89555;
+    --primary-light: #e2c47f;
+
+    --gold: #e2c47f;
+
+    --text: #f5f0e6;
+    --text-soft: #b9c2ce;
+
+    --border: rgba(255,255,255,0.09);
+
+    --shadow: 0 12px 30px rgba(0,0,0,0.30);
+}
+
+/* Header */
+.header-icon {
+    background: rgba(216,184,117,0.13);
+    color: #e2c47f;
+}
+
+/* Welcome */
+.welcome-label {
+    color: #e2c47f;
+}
+
+/* Cards */
+.quran-card:hover {
+    border-color: rgba(216,184,117,0.35);
+}
+
+/* Card icons */
+.read-icon {
+    background: rgba(216,184,117,0.13);
+    color: #e2c47f;
+}
+
+.audio-icon {
+    background: rgba(216,184,117,0.16);
+    color: #e2c47f;
+}
+
+.tafsir-icon {
+    background: rgba(153,177,205,0.13);
+    color: #b4c8df;
+}
+
+.ai-icon {
+    background: rgba(216,184,117,0.12);
+    color: #d8b875;
+}
+
+.hifz-icon {
+    background: rgba(216,184,117,0.12);
+    color: #d8b875;
+}
+
+/* Card features */
+.card-feature {
+    color: #e2c47f;
+}
+
+/* Quick information */
+.info-item i {
+    color: #e2c47f;
+}
+
+/* Bottom navigation */
+.bottom-navigation {
+    background: rgba(8,19,33,0.97);
+    border-top: 1px solid rgba(255,255,255,0.09);
+}
+
+.nav-item {
+    color: #8793a5;
+}
+
+.nav-item.active {
+    color: #e2c47f;
+}
+
+/* Footer */
+.quran-footer h3 {
+    color: #e2c47f;
+}
+
+.copyright {
+    color: #78869a;
+}
+
+/* Coming soon overlay */
+.coming-soon-box {
+    background: #101f32;
+    border: 1px solid rgba(216,184,117,0.25);
+}
+
+.coming-soon-icon {
+    background: #d8b875;
+    color: #081321;
+}
+
+.coming-soon-box h2 {
+    color: #f5f0e6;
+}
+
+.coming-soon-box h3 {
+    color: #e2c47f;
+}
+
+.coming-soon-box p {
+    color: #b9c2ce;
+}
+
+.coming-soon-dua {
+    color: #e2c47f !important;
+}
+
+#closeComingSoon {
+    background: #d8b875;
+    color: #081321;
+}
