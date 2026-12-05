@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#071a14">
+    <meta name="description" content="Listen to beautiful Quran recitations with IQRANIX.">
+
+    <title>Quran Player | IQRANIX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="quran-audio-player.css">
+</head>
+
+<body>
+
+    <main class="player-page">
+
+        <!-- HEADER -->
+        <header class="player-header">
+
+            <a href="quran-audio-surahs.html" class="player-back">
+                <span>←</span>
+            </a>
+
+            <div class="player-header-title">
+                <span>IQRANIX</span>
+                <small>NOW PLAYING</small>
+            </div>
+
+            <button class="more-button" id="moreButton" aria-label="More options">
+                ⋮
+            </button>
+
+        </header>
+
+
+        <!-- PLAYER CONTENT -->
+        <section class="player-content">
+
+            <div class="listening-label">
+                <span class="listening-dot"></span>
+                QURAN RECITATION
+            </div>
+
+
+            <!-- RECITER ARTWORK -->
+            <div class="artwork-wrapper">
+
+                <div class="artwork-glow"></div>
+
+                <div class="artwork-frame">
+
+                    <img
+                        id="playerReciterImage"
+                        src=""
+                        alt="Quran reciter"
+                    >
+
+                    <div
+                        id="playerImageFallback"
+                        class="player-image-fallback"
+                    >
+                        IQ
+                    </div>
+
+                </div>
+
+                <div class="artwork-ornament">۞</div>
+
+            </div>
+
+
+            <!-- SURAH INFORMATION -->
+            <div class="track-information">
+
+                <span class="track-eyebrow">
+                    SELECTED SURAH
+                </span>
+
+                <h1 id="playerSurahName">
+                    Loading Surah...
+                </h1>
+
+                <p id="playerReciterName">
+                    Loading reciter...
+                </p>
+
+                <div
+                    class="player-arabic-name"
+                    id="playerArabicName"
+                    lang="ar"
+                    dir="rtl"
+                ></div>
+
+            </div>
+
+
+            <!-- AUDIO PLAYER -->
+            <audio id="quranAudio" preload="metadata"></audio>
+
+
+            <!-- PROGRESS -->
+            <div class="progress-section">
+
+                <input
+                    type="range"
+                    id="audioProgress"
+                    min="0"
+                    max="1000"
+                    value="0"
+                    aria-label="Audio progress"
+                >
+
+                <div class="time-information">
+
+                    <span id="currentTime">0:00</span>
+
+                    <span id="duration">0:00</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- MAIN CONTROLS -->
+            <div class="main-controls">
+
+                <button
+                    id="restartButton"
+                    class="secondary-control"
+                    aria-label="Restart recitation"
+                >
+                    ↺
+                </button>
+
+                <button
+                    id="playButton"
+                    class="main-play-button"
+                    aria-label="Play"
+                >
+                    ▶
+                </button>
+
+                <button
+                    id="repeatButton"
+                    class="secondary-control"
+                    aria-label="Repeat Surah"
+                    aria-pressed="false"
+                >
+                    ↻
+                </button>
+
+            </div>
+
+
+            <!-- PLAYER STATUS -->
+            <div class="player-status" id="playerStatus" aria-live="polite">
+                Ready to listen
+            </div>
+
+
+            <!-- EXTRA CONTROLS -->
+            <div class="extra-controls">
+
+                <button id="speedButton" class="extra-control">
+                    <span class="extra-icon">◷</span>
+                    <span id="speedLabel">1.0×</span>
+                </button>
+
+                <button id="sleepButton" class="extra-control">
+                    <span class="extra-icon">☾</span>
+                    <span>Sleep timer</span>
+                </button>
+
+            </div>
+
+
+            <!-- NEXT SURAH -->
+            <button id="backToSurahs" class="surah-list-button">
+                <span>☷</span>
+                Return to Surah collection
+            </button>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="player-footer">
+
+            <span>۞</span>
+
+            <p>
+                Let the words of Allah bring peace to your heart.
+            </p>
+
+            <small>
+                IQRANIX — ISLAMIC COMPANION
+            </small>
+
+        </footer>
+
+    </main>
+
+
+    <script src="quran-audio-player.js"></script>
+
+</body>
+</html>
