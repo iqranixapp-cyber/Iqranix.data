@@ -1,90 +1,79 @@
 
 /* =========================================================
-   IQRANIX QURAN READER
-   COMPLETE MUSHAF PAGE READER
-   604 Original Page Images
-   No vertical scrolling • No cut verses
-========================================================= */
-
-
-/* =========================================================
-   API CONFIGURATION
+   IQRANIX — ORIGINAL MUSHAF READER
+   604 complete Mushaf pages
+   Fixed page • No cropping • Horizontal page turning
 ========================================================= */
 
 const QURAN_API = "https://api.alquran.cloud/v1";
 
-const MUSHAF_IMAGE_API =
-    "https://api.islamic.app/v1/mushaf/page";
+const MUSHAF_API = "https://api.islamic.app/v1/mushaf/page";
 
 const TOTAL_PAGES = 604;
-
-const STORAGE_KEY = "iqranix_quran_last_page";
-
+const STORAGE_KEY = "iqranix_last_mushaf_page";
 
 /* =========================================================
    ELEMENTS
 ========================================================= */
 
-const elements = {
+const el = {
     surahSelect: document.getElementById("surahSelect"),
     juzSelect: document.getElementById("juzSelect"),
 
     pageJuz: document.getElementById("pageJuz"),
     pageSurahName: document.getElementById("pageSurahName"),
 
-    readerLoading: document.getElementById("readerLoading"),
-    readerError: document.getElementById("readerError"),
-    readerErrorMessage: document.getElementById("readerErrorMessage"),
-    retryPage: document.getElementById("retryPage"),
+    loading: document.getElementById("readerLoading"),
+    error: document.getElementById("readerError"),
+    errorMessage: document.getElementById("readerErrorMessage"),
+    retry: document.getElementById("retryPage"),
 
-    mushafPage: document.getElementById("mushafPage"),
-    mushafPageImage: document.getElementById("mushafPageImage"),
+    page: document.getElementById("mushafPage"),
+    image: document.getElementById("mushafPageImage"),
 
-    previousPage: document.getElementById("previousPage"),
-    nextPage: document.getElementById("nextPage"),
+    previous: document.getElementById("previousPage"),
+    next: document.getElementById("nextPage"),
 
-    currentPage: document.getElementById("currentPage"),
-    totalPages: document.getElementById("totalPages"),
+    current: document.getElementById("currentPage"),
+    total: document.getElementById("totalPages"),
 
-    openReaderSettings: document.getElementById("openReaderSettings"),
-    closeReaderSettings: document.getElementById("closeReaderSettings"),
-    readerSettingsOverlay: document.getElementById("readerSettingsOverlay"),
+    settingsOpen: document.getElementById("openReaderSettings"),
+    settingsClose: document.getElementById("closeReaderSettings"),
+    settingsOverlay: document.getElementById("readerSettingsOverlay"),
 
-    readerToast: document.getElementById("readerToast")
+    toast: document.getElementById("readerToast")
 };
 
 
 /* =========================================================
-   READER STATE
+   STATE
 ========================================================= */
 
 let currentPage = 1;
-
-let lastRequestedPage = 1;
-
-let pageRequestNumber = 0;
-
-let surahs = [];
+let requestedPage = 1;
+let requestId = 0;
 
 let touchStartX = 0;
 let touchStartY = 0;
 
+let toastTimer;
+
 
 /* =========================================================
-   HELPERS
+   API HELPER
 ========================================================= */
 
-async function fetchJSON(url) {
+async function getJSON(url) {
 
     const response = await fetch(url);
 
     if (!response.ok) {
-        throw new Error("Unable to retrieve Quran information.");
+        throw new Error("Quran information could not be loaded.");
     }
 
     const result = await response.json();
 
-    if (result.code && result.code !== 200) {
+    if (result.code !== 200) {
         throw new Error("The Quran service returned an error.");
     }
 
@@ -92,53 +81,149 @@ async function fetchJSON(url) {
 }
 
 
+/* =========================================================
+   PAGE IMAGE ADDRESS
+
+   One SVG contains the entire printed Mushaf page.
+========================================================= */
+
+function getPageImageURL(pageNumber) {
+
+    return (
+        `${MUSHAF_API}/${pageNumber}.svg` +
+        "?font=indopak&theme=light&width=1000"
+    );
+
+}
+
+
+/* =========================================================
+   PAGE INFORMATION
+========================================================= */
+
+async function getPageInfo(pageNumber) {
+
+    const data = await getJSON(
+        `${QURAN_API}/page/${pageNumber}/quran-uthmani`
+    );
+
+    const firstAyah = data.ayahs?.[0];
+
+    if (!firstAyah) {
+        throw new Error("Page information is unavailable.");
+    }
+
+    return {
+        surahNumber: firstAyah.surah.number,
+        surahName: firstAyah.surah.englishName,
+        juz: firstAyah.juz
+    };
+
+}
+
+
+/* =========================================================
+   LOADING AND ERROR DISPLAY
+========================================================= */
+
 function showLoading() {
 
-    elements.readerLoading.hidden = false;
-    elements.readerError.hidden = true;
-    elements.mushafPage.hidden = true;
+    el.loading.hidden = false;
+    el.error.hidden = true;
+    el.page.hidden = true;
 
 }
 
 
 function showError(message) {
 
-    elements.readerLoading.hidden = true;
-    elements.mushafPage.hidden = true;
-    elements.readerError.hidden = false;
+    el.loading.hidden = true;
+    el.page.hidden = true;
+    el.error.hidden = false;
 
-    elements.readerErrorMessage.textContent =
-        message || "Please check your internet connection and try again.";
-
-}
-
-
-function hideLoading() {
-
-    elements.readerLoading.hidden = true;
-    elements.readerError.hidden = true;
-    elements.mushafPage.hidden = false;
+    el.errorMessage.textContent = message;
 
 }
 
 
-function updateNavigationButtons() {
+function showPage() {
 
-    elements.previousPage.disabled = currentPage <= 1;
-    elements.nextPage.disabled = currentPage >= TOTAL_PAGES;
-
-    elements.currentPage.textContent = currentPage;
-    elements.totalPages.textContent = TOTAL_PAGES;
+    el.loading.hidden = true;
+    el.error.hidden = true;
+    el.page.hidden = false;
 
 }
 
 
-function saveCurrentPage() {
+/* =========================================================
+   LOAD SURAH LIST
+========================================================= */
+
+async function loadSurahs() {
+
+    const surahs = await getJSON(`${QURAN_API}/surah`);
+
+    el.surahSelect.innerHTML = "";
+
+    surahs.forEach(surah => {
+
+        const option = document.createElement("option");
+
+        option.value = surah.number;
+
+        option.textContent =
+            `${String(surah.number).padStart(3, "0")} ${surah.englishName}`;
+
+        el.surahSelect.appendChild(option);
+
+    });
+
+}
+
+
+/* =========================================================
+   UPDATE PAGE LABELS
+========================================================= */
+
+function updatePageLabels(info) {
+
+    el.pageJuz.textContent = `JUZ ${info.juz}`;
+
+    el.pageSurahName.textContent =
+        `SURAH ${info.surahName.toUpperCase()}`;
+
+    el.surahSelect.value = String(info.surahNumber);
+
+    el.juzSelect.value = String(info.juz);
+
+}
+
+
+/* =========================================================
+   UPDATE PAGE BUTTONS
+========================================================= */
+
+function updateControls() {
+
+    el.current.textContent = currentPage;
+    el.total.textContent = TOTAL_PAGES;
+
+    el.previous.disabled = currentPage === 1;
+    el.next.disabled = currentPage === TOTAL_PAGES;
+
+}
+
+
+/* =========================================================
+   SAVE READING POSITION
+========================================================= */
+
+function saveProgress() {
 
     try {
-        localStorage.setItem(STORAGE_KEY, currentPage);
+        localStorage.setItem(STORAGE_KEY, String(currentPage));
     } catch (error) {
-        console.warn("Unable to save reading progress.");
+        console.warn("Reading position could not be saved.");
     }
 
 }
@@ -148,7 +233,9 @@ function getSavedPage() {
 
     try {
 
-        const saved = Number(localStorage.getItem(STORAGE_KEY));
+        const saved = Number(
+            localStorage.getItem(STORAGE_KEY)
+        );
 
         if (
             Number.isInteger(saved) &&
@@ -159,7 +246,7 @@ function getSavedPage() {
         }
 
     } catch (error) {
-        console.warn("Unable to retrieve saved reading page.");
+        console.warn("Saved page could not be retrieved.");
     }
 
     return 1;
@@ -168,285 +255,160 @@ function getSavedPage() {
 
 
 /* =========================================================
-   TOAST MESSAGE
-========================================================= */
+   LOAD COMPLETE PAGE
 
-let toastTimeout;
-
-function showToast(message) {
-
-    elements.readerToast.textContent = message;
-
-    elements.readerToast.classList.add("show");
-
-    clearTimeout(toastTimeout);
-
-    toastTimeout = setTimeout(() => {
-        elements.readerToast.classList.remove("show");
-    }, 2500);
-
-}
-
-
-/* =========================================================
-   LOAD ALL 114 SURAHS
-========================================================= */
-
-async function loadSurahs() {
-
-    try {
-
-        const data = await fetchJSON(
-            `${QURAN_API}/surah`
-        );
-
-        surahs = data;
-
-        elements.surahSelect.innerHTML = "";
-
-        surahs.forEach(surah => {
-
-            const option = document.createElement("option");
-
-            option.value = surah.number;
-
-            option.textContent =
-                `${String(surah.number).padStart(3, "0")} ${surah.englishName}`;
-
-            elements.surahSelect.appendChild(option);
-
-        });
-
-    } catch (error) {
-
-        console.error("Surah loading error:", error);
-
-        elements.surahSelect.innerHTML =
-            '<option value="">Unable to load Surahs</option>';
-
-    }
-
-}
-
-
-/* =========================================================
-   GET MUSHAF PAGE IMAGE URL
-
-   One complete page is loaded as one image.
-   No individual verses are inserted into the page.
-========================================================= */
-
-function getMushafImageURL(pageNumber) {
-
-    return (
-        `${MUSHAF_IMAGE_API}/${pageNumber}.svg` +
-        `?font=indopak&theme=light&width=1000`
-    );
-
-}
-
-
-/* =========================================================
-   LOAD PAGE INFORMATION
-
-   Used only for the Surah and Juz labels.
-   The displayed Quran itself remains a complete page image.
-========================================================= */
-
-async function getPageInformation(pageNumber) {
-
-    try {
-
-        const data = await fetchJSON(
-            `${QURAN_API}/page/${pageNumber}/quran-uthmani`
-        );
-
-        const firstAyah = data.ayahs?.[0];
-
-        if (!firstAyah) {
-            return null;
-        }
-
-        return {
-            surahNumber: firstAyah.surah.number,
-            surahName: firstAyah.surah.englishName,
-            juz: firstAyah.juz
-        };
-
-    } catch (error) {
-
-        console.warn("Page information unavailable:", error);
-
-        return null;
-
-    }
-
-}
-
-
-/* =========================================================
-   UPDATE PAGE INFORMATION
-========================================================= */
-
-function updatePageInformation(info) {
-
-    if (!info) return;
-
-    elements.pageJuz.textContent =
-        `JUZ ${info.juz}`;
-
-    elements.pageSurahName.textContent =
-        `SURAH ${info.surahName.toUpperCase()}`;
-
-    if (elements.surahSelect.options.length) {
-        elements.surahSelect.value = info.surahNumber;
-    }
-
-    if (elements.juzSelect.options.length) {
-        elements.juzSelect.value = info.juz;
-    }
-
-}
-
-
-/* =========================================================
-   LOAD A COMPLETE MUSHAF PAGE
+   The image is never split into verses or rearranged.
 ========================================================= */
 
 async function loadPage(pageNumber) {
+
+    if (
+        !Number.isInteger(pageNumber) ||
+        pageNumber < 1 ||
+        pageNumber > TOTAL_PAGES
+    ) {
+        return;
+    }
+
+    const thisRequest = ++requestId;
+
+    requestedPage = pageNumber;
+
+    showLoading();
+
+    try {
+
+        const imageURL = getPageImageURL(pageNumber);
+
+        const imagePromise = new Promise((resolve, reject) => {
+
+            const image = new Image();
+
+            image.onload = () => resolve(image);
+
+            image.onerror = () => {
+                reject(new Error("The Mushaf page image failed to load."));
+            };
+
+            image.src = imageURL;
+
+        });
+
+        const infoPromise = getPageInfo(pageNumber);
+
+        const [loadedImage, info] = await Promise.all([
+            imagePromise,
+            infoPromise
+        ]);
+
+        if (thisRequest !== requestId) return;
+
+        /*
+         * Display the complete page image.
+         */
+
+        el.image.src = loadedImage.src;
+
+        el.image.alt =
+            `Complete Mushaf page ${pageNumber}`;
+
+        currentPage = pageNumber;
+
+        updatePageLabels(info);
+        updateControls();
+        saveProgress();
+
+        showPage();
+
+        /*
+         * Prepare the next page in the background.
+         */
+
+        preloadPage(currentPage + 1);
+
+    } catch (error) {
+
+        if (thisRequest !== requestId) return;
+
+        console.error("Mushaf reader:", error);
+
+        showError(
+            "The complete Mushaf page could not be loaded. Check your connection and try again."
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   PRELOAD NEIGHBOURING PAGE
+========================================================= */
+
+function preloadPage(pageNumber) {
 
     if (pageNumber < 1 || pageNumber > TOTAL_PAGES) {
         return;
     }
 
-    const requestNumber = ++pageRequestNumber;
+    const image = new Image();
 
-    lastRequestedPage = pageNumber;
+    image.src = getPageImageURL(pageNumber);
 
-    showLoading();
+}
 
-    const imageURL = getMushafImageURL(pageNumber);
 
-    const imagePromise = new Promise((resolve, reject) => {
+/* =========================================================
+   PAGE TURNING
+========================================================= */
 
-        elements.mushafPageImage.onload = () => resolve(true);
+function nextPage() {
 
-        elements.mushafPageImage.onerror = () => {
-            reject(new Error("The Mushaf page image could not be loaded."));
-        };
-
-        elements.mushafPageImage.src = imageURL;
-
-    });
-
-    const informationPromise =
-        getPageInformation(pageNumber);
-
-    try {
-
-        const [, pageInformation] = await Promise.all([
-            imagePromise,
-            informationPromise
-        ]);
-
-        if (requestNumber !== pageRequestNumber) {
-            return;
-        }
-
-        currentPage = pageNumber;
-
-        elements.mushafPageImage.alt =
-            `Complete Quran Mushaf page ${pageNumber}`;
-
-        updatePageInformation(pageInformation);
-
-        elements.mushafPageImage.draggable = false;
-
-        elements.mushafPageNumber &&
-            (elements.mushafPageNumber.textContent = pageNumber);
-
-        hideLoading();
-
-        updateNavigationButtons();
-
-        saveCurrentPage();
-
-    } catch (error) {
-
-        if (requestNumber !== pageRequestNumber) {
-            return;
-        }
-
-        console.error("Mushaf page loading error:", error);
-
-        showError(
-            "Unable to load the Mushaf page. Please check your internet connection and try again."
-        );
-
+    if (currentPage < TOTAL_PAGES) {
+        loadPage(currentPage + 1);
     }
 
 }
 
 
-/* =========================================================
-   PREVIOUS PAGE
-========================================================= */
+function previousPage() {
 
-function goToPreviousPage() {
-
-    if (currentPage <= 1) return;
-
-    loadPage(currentPage - 1);
-
-}
-
-
-/* =========================================================
-   NEXT PAGE
-========================================================= */
-
-function goToNextPage() {
-
-    if (currentPage >= TOTAL_PAGES) return;
-
-    loadPage(currentPage + 1);
+    if (currentPage > 1) {
+        loadPage(currentPage - 1);
+    }
 
 }
 
 
 /* =========================================================
    SELECT SURAH
-
-   Finds the first Mushaf page of the selected Surah.
 ========================================================= */
 
-async function selectSurah(surahNumber) {
+async function selectSurah(number) {
 
-    if (!surahNumber) return;
+    if (!number) return;
+
+    showLoading();
 
     try {
 
-        showLoading();
-
-        const data = await fetchJSON(
-            `${QURAN_API}/surah/${surahNumber}`
+        const data = await getJSON(
+            `${QURAN_API}/surah/${number}`
         );
 
         const firstAyah = data.ayahs?.[0];
 
         if (!firstAyah?.page) {
-            throw new Error("Unable to find this Surah's page.");
+            throw new Error("Surah page not found.");
         }
 
         await loadPage(firstAyah.page);
 
     } catch (error) {
 
-        console.error("Surah selection error:", error);
+        console.error(error);
 
-        showError(
-            "Unable to open this Surah. Please try again."
-        );
+        showError("Unable to open this Surah. Please try again.");
 
     }
 
@@ -455,37 +417,33 @@ async function selectSurah(surahNumber) {
 
 /* =========================================================
    SELECT JUZ
-
-   Finds the first Mushaf page of the selected Juz.
 ========================================================= */
 
-async function selectJuz(juzNumber) {
+async function selectJuz(number) {
 
-    if (!juzNumber) return;
+    if (!number) return;
+
+    showLoading();
 
     try {
 
-        showLoading();
-
-        const data = await fetchJSON(
-            `${QURAN_API}/juz/${juzNumber}/quran-uthmani`
+        const data = await getJSON(
+            `${QURAN_API}/juz/${number}/quran-uthmani`
         );
 
         const firstAyah = data.ayahs?.[0];
 
         if (!firstAyah?.page) {
-            throw new Error("Unable to find this Juz's page.");
+            throw new Error("Juz page not found.");
         }
 
         await loadPage(firstAyah.page);
 
     } catch (error) {
 
-        console.error("Juz selection error:", error);
+        console.error(error);
 
-        showError(
-            "Unable to open this Juz. Please try again."
-        );
+        showError("Unable to open this Juz. Please try again.");
 
     }
 
@@ -493,35 +451,43 @@ async function selectJuz(juzNumber) {
 
 
 /* =========================================================
-   SETTINGS PANEL
+   SETTINGS
 ========================================================= */
 
 function openSettings() {
+    el.settingsOverlay.hidden = false;
+}
 
-    elements.readerSettingsOverlay.hidden = false;
-
+function closeSettings() {
+    el.settingsOverlay.hidden = true;
 }
 
 
-function closeSettings() {
+/* =========================================================
+   TOAST
+========================================================= */
 
-    elements.readerSettingsOverlay.hidden = true;
+function showToast(message) {
+
+    el.toast.textContent = message;
+    el.toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        el.toast.classList.remove("show");
+    }, 2500);
 
 }
 
 
 /* =========================================================
-   SWIPE PAGE NAVIGATION
-
-   Horizontal swipe turns the page.
-   Vertical swiping does not scroll the reader.
+   SWIPE GESTURES
 ========================================================= */
 
-function handleTouchStart(event) {
+function touchStart(event) {
 
-    if (!event.touches || event.touches.length !== 1) {
-        return;
-    }
+    if (event.touches.length !== 1) return;
 
     touchStartX = event.touches[0].clientX;
     touchStartY = event.touches[0].clientY;
@@ -529,167 +495,125 @@ function handleTouchStart(event) {
 }
 
 
-function handleTouchEnd(event) {
+function touchEnd(event) {
 
-    if (!event.changedTouches || !touchStartX) {
-        return;
-    }
+    if (!touchStartX) return;
 
-    const touchEndX = event.changedTouches[0].clientX;
-    const touchEndY = event.changedTouches[0].clientY;
+    const endX = event.changedTouches[0].clientX;
+    const endY = event.changedTouches[0].clientY;
 
-    const differenceX = touchEndX - touchStartX;
-    const differenceY = touchEndY - touchStartY;
+    const differenceX = endX - touchStartX;
+    const differenceY = endY - touchStartY;
 
     touchStartX = 0;
     touchStartY = 0;
 
-    if (
-        Math.abs(differenceX) < 55 ||
-        Math.abs(differenceX) < Math.abs(differenceY) * 1.3
-    ) {
-        return;
-    }
+    if (Math.abs(differenceX) < 55) return;
+
+    if (Math.abs(differenceX) <= Math.abs(differenceY)) return;
 
     if (differenceX < 0) {
-        goToNextPage();
+        nextPage();
     } else {
-        goToPreviousPage();
+        previousPage();
     }
 
 }
-
-
-/* =========================================================
-   KEYBOARD NAVIGATION
-========================================================= */
-
-document.addEventListener("keydown", event => {
-
-    if (!elements.readerSettingsOverlay.hidden) {
-        if (event.key === "Escape") {
-            closeSettings();
-        }
-        return;
-    }
-
-    if (event.key === "ArrowRight") {
-        goToNextPage();
-    }
-
-    if (event.key === "ArrowLeft") {
-        goToPreviousPage();
-    }
-
-});
 
 
 /* =========================================================
    EVENT LISTENERS
 ========================================================= */
 
-elements.previousPage.addEventListener(
-    "click",
-    goToPreviousPage
-);
+el.previous.addEventListener("click", previousPage);
 
-elements.nextPage.addEventListener(
-    "click",
-    goToNextPage
-);
+el.next.addEventListener("click", nextPage);
 
-
-elements.surahSelect.addEventListener("change", event => {
-
+el.surahSelect.addEventListener("change", event => {
     selectSurah(Number(event.target.value));
-
 });
 
-
-elements.juzSelect.addEventListener("change", event => {
-
+el.juzSelect.addEventListener("change", event => {
     selectJuz(Number(event.target.value));
+});
+
+el.retry.addEventListener("click", () => {
+    loadPage(requestedPage);
+});
+
+el.settingsOpen.addEventListener("click", openSettings);
+
+el.settingsClose.addEventListener("click", closeSettings);
+
+el.settingsOverlay.addEventListener("click", event => {
+
+    if (event.target === el.settingsOverlay) {
+        closeSettings();
+    }
 
 });
 
+el.page.addEventListener("touchstart", touchStart, {
+    passive: true
+});
 
-elements.retryPage.addEventListener("click", () => {
+el.page.addEventListener("touchend", touchEnd, {
+    passive: true
+});
 
-    loadPage(lastRequestedPage);
-
+el.image.addEventListener("dragstart", event => {
+    event.preventDefault();
 });
 
 
-elements.openReaderSettings.addEventListener(
-    "click",
-    openSettings
-);
+/* =========================================================
+   KEYBOARD PAGE TURNING
+========================================================= */
 
+document.addEventListener("keydown", event => {
 
-elements.closeReaderSettings.addEventListener(
-    "click",
-    closeSettings
-);
+    if (!el.settingsOverlay.hidden) {
 
-
-elements.readerSettingsOverlay.addEventListener(
-    "click",
-    event => {
-
-        if (event.target === elements.readerSettingsOverlay) {
+        if (event.key === "Escape") {
             closeSettings();
         }
 
+        return;
     }
-);
+
+    if (event.key === "ArrowRight") nextPage();
+
+    if (event.key === "ArrowLeft") previousPage();
+
+});
 
 
 /* =========================================================
-   SWIPE LISTENERS
+   START READER
 ========================================================= */
 
-elements.mushafPage.addEventListener(
-    "touchstart",
-    handleTouchStart,
-    { passive: true }
-);
+async function startReader() {
 
-elements.mushafPage.addEventListener(
-    "touchend",
-    handleTouchEnd,
-    { passive: true }
-);
+    el.total.textContent = TOTAL_PAGES;
 
+    showLoading();
 
-/* =========================================================
-   PREVENT ACCIDENTAL IMAGE DRAGGING
-========================================================= */
+    try {
 
-elements.mushafPageImage.addEventListener(
-    "dragstart",
-    event => event.preventDefault()
-);
+        await loadSurahs();
 
+        await loadPage(getSavedPage());
 
-/* =========================================================
-   INITIALISE READER
-========================================================= */
+    } catch (error) {
 
-async function initialiseReader() {
+        console.error(error);
 
-    elements.totalPages.textContent = TOTAL_PAGES;
+        showError(
+            "The Quran reader could not start. Please refresh and try again."
+        );
 
-    await loadSurahs();
-
-    const savedPage = getSavedPage();
-
-    await loadPage(savedPage);
+    }
 
 }
 
-
-/* =========================================================
-   START
-========================================================= */
-
-initialiseReader();
+startReader();
