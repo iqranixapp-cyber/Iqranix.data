@@ -1,0 +1,827 @@
+
+/* =========================================================
+   IQRANIX — QURAN AUDIO PLAYER
+   Premium Immersive Listening Experience
+========================================================= */
+
+:root {
+    --background: #071a14;
+    --background-light: #0c241a;
+    --surface: #102c20;
+    --surface-light: #17392a;
+
+    --gold: #d7b878;
+    --gold-light: #f0d9a5;
+    --gold-dark: #a8894f;
+
+    --white: #f8f6ef;
+    --muted: #a8b5aa;
+
+    --border: rgba(215, 184, 120, 0.19);
+    --gold-glow: rgba(215, 184, 120, 0.16);
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    min-height: 100%;
+    background: var(--background);
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 28%,
+            rgba(39, 91, 61, 0.27),
+            transparent 48%
+        ),
+        radial-gradient(
+            circle at 100% 100%,
+            rgba(215, 184, 120, 0.055),
+            transparent 35%
+        ),
+        var(--background);
+
+    color: var(--white);
+    font-family: "DM Sans", sans-serif;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.player-page {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0 25px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.player-header {
+    width: 100%;
+    height: 78px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.player-back,
+.more-button {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    background: var(--surface);
+    color: var(--gold-light);
+
+    transition: 0.25s ease;
+}
+
+.player-back {
+    font-size: 25px;
+}
+
+.player-back:hover {
+    transform: translateX(-3px);
+    border-color: var(--gold);
+}
+
+.player-header-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.player-header-title span {
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.player-header-title small {
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.more-button {
+    font-size: 25px;
+}
+
+
+/* =========================================================
+   PLAYER CONTENT
+========================================================= */
+
+.player-content {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding-top: 28px;
+    padding-bottom: 25px;
+}
+
+
+/* =========================================================
+   LISTENING LABEL
+========================================================= */
+
+.listening-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 9px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 30px;
+
+    background: rgba(16, 44, 32, 0.65);
+
+    color: var(--gold-light);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.listening-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background: #8bd1a0;
+
+    box-shadow: 0 0 10px rgba(139, 209, 160, 0.65);
+}
+
+
+/* =========================================================
+   ARTWORK
+========================================================= */
+
+.artwork-wrapper {
+    position: relative;
+
+    width: min(75vw, 330px);
+    aspect-ratio: 1;
+
+    margin: 35px auto 31px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.artwork-glow {
+    position: absolute;
+    inset: 5%;
+
+    border-radius: 50%;
+
+    background: rgba(215, 184, 120, 0.13);
+
+    filter: blur(45px);
+
+    animation: artworkGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes artworkGlow {
+    from {
+        opacity: 0.45;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 0.9;
+        transform: scale(1.12);
+    }
+}
+
+.artwork-frame {
+    position: relative;
+    z-index: 2;
+
+    width: 88%;
+    height: 88%;
+
+    padding: 8px;
+
+    border-radius: 50%;
+
+    border: 1px solid var(--gold);
+
+    background:
+        linear-gradient(
+            145deg,
+            var(--gold-light),
+            var(--gold-dark),
+            var(--gold)
+        );
+
+    box-shadow:
+        0 0 0 8px rgba(215, 184, 120, 0.045),
+        0 0 0 16px rgba(215, 184, 120, 0.025),
+        0 20px 65px rgba(0, 0, 0, 0.4);
+}
+
+.artwork-frame img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    border-radius: 50%;
+
+    border: 4px solid var(--background);
+}
+
+.player-image-fallback {
+    position: absolute;
+    inset: 8px;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--surface-light);
+    border: 4px solid var(--background);
+
+    color: var(--gold-light);
+
+    font-family: "Playfair Display", serif;
+    font-size: 65px;
+    font-weight: 700;
+}
+
+.artwork-ornament {
+    position: absolute;
+    z-index: 3;
+
+    right: 2%;
+    bottom: 9%;
+
+    width: 49px;
+    height: 49px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+
+    background: var(--background);
+
+    color: var(--gold-light);
+    font-size: 26px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35);
+}
+
+
+/* =========================================================
+   TRACK INFORMATION
+========================================================= */
+
+.track-information {
+    width: 100%;
+    text-align: center;
+}
+
+.track-eyebrow {
+    display: block;
+    margin-bottom: 9px;
+
+    color: var(--gold);
+
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+}
+
+.track-information h1 {
+    color: var(--white);
+
+    font-family: "Playfair Display", serif;
+    font-size: clamp(27px, 6vw, 37px);
+    font-weight: 600;
+
+    line-height: 1.25;
+}
+
+.track-information > p {
+    margin-top: 9px;
+
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.player-arabic-name {
+    margin-top: 19px;
+
+    color: var(--gold-light);
+
+    font-family: serif;
+    font-size: 27px;
+    line-height: 1.8;
+}
+
+
+/* =========================================================
+   AUDIO PROGRESS
+========================================================= */
+
+.progress-section {
+    width: 100%;
+    max-width: 440px;
+
+    margin-top: 33px;
+}
+
+#audioProgress {
+    display: block;
+
+    width: 100%;
+    height: 5px;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    border: none;
+    border-radius: 20px;
+
+    background: rgba(215, 184, 120, 0.2);
+
+    outline: none;
+    cursor: pointer;
+}
+
+#audioProgress::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 15px;
+    height: 15px;
+
+    border-radius: 50%;
+
+    background: var(--gold-light);
+
+    border: 3px solid var(--background);
+
+    box-shadow: 0 0 0 1px var(--gold);
+}
+
+#audioProgress::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+
+    border-radius: 50%;
+
+    background: var(--gold-light);
+
+    border: 3px solid var(--background);
+
+    box-shadow: 0 0 0 1px var(--gold);
+}
+
+.time-information {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 12px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================================
+   MAIN PLAYBACK CONTROLS
+========================================================= */
+
+.main-controls {
+    width: 100%;
+    max-width: 350px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 30px;
+}
+
+.secondary-control {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--border);
+    border-radius: 50%;
+
+    background: var(--surface);
+
+    color: var(--gold-light);
+
+    font-size: 25px;
+
+    transition: 0.25s ease;
+}
+
+.secondary-control:hover {
+    border-color: var(--gold);
+    background: var(--surface-light);
+    transform: scale(1.07);
+}
+
+.secondary-control.active {
+    background: var(--gold-muted);
+    border-color: var(--gold);
+    color: var(--gold-light);
+}
+
+.main-play-button {
+    width: 76px;
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--gold-light);
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            145deg,
+            var(--gold-light),
+            var(--gold-dark)
+        );
+
+    color: var(--background);
+
+    font-size: 25px;
+
+    padding-left: 4px;
+
+    box-shadow:
+        0 0 0 7px rgba(215, 184, 120, 0.08),
+        0 10px 35px rgba(0, 0, 0, 0.3);
+
+    transition: 0.25s ease;
+}
+
+.main-play-button:hover {
+    transform: scale(1.08);
+
+    box-shadow:
+        0 0 0 10px rgba(215, 184, 120, 0.1),
+        0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.main-play-button:active {
+    transform: scale(0.96);
+}
+
+
+/* =========================================================
+   PLAYER STATUS
+========================================================= */
+
+.player-status {
+    min-height: 18px;
+
+    margin-top: 22px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   EXTRA CONTROLS
+========================================================= */
+
+.extra-controls {
+    width: 100%;
+    max-width: 330px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 15px;
+
+    margin-top: 25px;
+}
+
+.extra-control {
+    min-width: 125px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    padding: 12px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 13px;
+
+    background: rgba(16, 44, 32, 0.75);
+
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    transition: 0.25s ease;
+}
+
+.extra-control:hover {
+    border-color: var(--gold);
+    color: var(--gold-light);
+    background: var(--surface-light);
+}
+
+.extra-icon {
+    color: var(--gold);
+    font-size: 17px;
+}
+
+
+/* =========================================================
+   RETURN TO SURAH COLLECTION
+========================================================= */
+
+.surah-list-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 11px;
+
+    margin-top: 25px;
+
+    padding: 13px 19px;
+
+    border: 1px solid var(--border);
+    border-radius: 13px;
+
+    background: transparent;
+
+    color: var(--gold-light);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    transition: 0.25s ease;
+}
+
+.surah-list-button:hover {
+    border-color: var(--gold);
+    background: var(--gold-muted);
+}
+
+.surah-list-button span {
+    font-size: 17px;
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.player-footer {
+    width: 100%;
+
+    padding: 25px 10px 30px;
+
+    border-top: 1px solid var(--border);
+
+    text-align: center;
+}
+
+.player-footer > span {
+    display: block;
+
+    margin-bottom: 10px;
+
+    color: var(--gold);
+    font-size: 24px;
+}
+
+.player-footer p {
+    color: var(--muted);
+
+    font-family: "Playfair Display", serif;
+    font-size: 13px;
+    font-style: italic;
+}
+
+.player-footer small {
+    display: block;
+
+    margin-top: 17px;
+
+    color: rgba(215, 184, 120, 0.6);
+
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+
+/* =========================================================
+   BUTTON FOCUS
+========================================================= */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 4px;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 430px) {
+
+    .player-page {
+        padding: 0 19px;
+    }
+
+    .player-header {
+        height: 70px;
+    }
+
+    .player-content {
+        padding-top: 25px;
+    }
+
+    .artwork-wrapper {
+        width: min(74vw, 290px);
+        margin-top: 30px;
+        margin-bottom: 26px;
+    }
+
+    .track-information h1 {
+        font-size: 29px;
+    }
+
+    .player-arabic-name {
+        font-size: 25px;
+    }
+
+    .progress-section {
+        margin-top: 27px;
+    }
+
+    .main-controls {
+        margin-top: 26px;
+    }
+
+    .main-play-button {
+        width: 70px;
+        height: 70px;
+    }
+
+    .secondary-control {
+        width: 48px;
+        height: 48px;
+    }
+
+    .extra-controls {
+        gap: 9px;
+    }
+
+    .extra-control {
+        min-width: 0;
+        flex: 1;
+        padding: 12px 9px;
+        font-size: 10px;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 350px) {
+
+    .player-page {
+        padding: 0 14px;
+    }
+
+    .artwork-wrapper {
+        width: 250px;
+    }
+
+    .track-information h1 {
+        font-size: 25px;
+    }
+
+    .main-play-button {
+        width: 64px;
+        height: 64px;
+    }
+
+    .secondary-control {
+        width: 44px;
+        height: 44px;
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
