@@ -1,758 +1,713 @@
 
 /* =========================================================
-   IQRANIX — QURAN AUDIO PLAYER
-   Audio playback and listening controls
+   IQRANIX QURAN AUDIO PLAYER
+   QURAN FOUNDATION AUDIO
 ========================================================= */
 
+(() => {
+  "use strict";
 
-/* =========================================================
-   1. URL PARAMETERS
-========================================================= */
+  const params = new URLSearchParams(window.location.search);
 
-const params = new URLSearchParams(window.location.search);
+  const audio = document.getElementById("quranAudio");
 
-const playerData = {
-    reciter: params.get("reciter") || "",
-    reciterName: params.get("reciterName") || "Quran Reciter",
-    reciterImage: params.get("reciterImage") || "",
-    surah: params.get("surah") || "",
-    surahName: params.get("surahName") || "Surah",
-    surahArabic: params.get("surahArabic") || "",
-    audio: params.get("audio") || ""
-};
-
-
-/* =========================================================
-   2. ELEMENTS
-========================================================= */
-
-const elements = {
-    audio: document.getElementById("quranAudio"),
-
+  const elements = {
     reciterImage: document.getElementById("playerReciterImage"),
     imageFallback: document.getElementById("playerImageFallback"),
 
     surahName: document.getElementById("playerSurahName"),
-    reciterName: document.getElementById("playerReciterName"),
     arabicName: document.getElementById("playerArabicName"),
+    reciterName: document.getElementById("playerReciterName"),
+
+    playButton: document.getElementById("playButton"),
+    playIcon: document.getElementById("playIcon"),
+    pauseIcon: document.getElementById("pauseIcon"),
+
+    restartButton: document.getElementById("restartButton"),
+    repeatButton: document.getElementById("repeatButton"),
 
     progress: document.getElementById("audioProgress"),
     currentTime: document.getElementById("currentTime"),
     duration: document.getElementById("duration"),
 
-    playButton: document.getElementById("playButton"),
-    restartButton: document.getElementById("restartButton"),
-    repeatButton: document.getElementById("repeatButton"),
-
-    playerStatus: document.getElementById("playerStatus"),
+    status: document.getElementById("playerStatus"),
 
     speedButton: document.getElementById("speedButton"),
     speedLabel: document.getElementById("speedLabel"),
 
     sleepButton: document.getElementById("sleepButton"),
-    moreButton: document.getElementById("moreButton"),
 
+    moreButton: document.getElementById("moreButton"),
     backButton: document.querySelector(".player-back"),
     backToSurahs: document.getElementById("backToSurahs")
-};
+  };
 
 
-/* =========================================================
-   3. PLAYER STATE
-========================================================= */
+  /* =======================================================
+     PLAYER STATE
+  ======================================================= */
 
-const playbackSpeeds = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  let isSeeking = false;
 
-let speedIndex = 1;
+  let sleepTimer = null;
 
-let sleepTimer = null;
-let sleepInterval = null;
-let sleepEndTime = null;
+  let sleepRemaining = 0;
 
-let sleepDurationIndex = 0;
+  const playbackSpeeds = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
-const sleepDurations = [
-    15,
-    30,
-    45,
-    60
-];
-
-let isSeeking = false;
+  let speedIndex = 1;
 
 
-/* =========================================================
-   4. BASIC HELPERS
-========================================================= */
+  /* =======================================================
+     URL INFORMATION
+  ======================================================= */
 
-function setStatus(message) {
-    if (elements.playerStatus) {
-        elements.playerStatus.textContent = message;
+  const reciterKey = params.get("reciter") || "";
+
+  const reciterName = params.get("reciterName") || "Quran Reciter";
+
+  const surahName = params.get("surahName") || "Quran Recitation";
+
+  const surahArabic = params.get("surahArabic") || "القرآن الكريم";
+
+  const imageUrl = params.get("reciterImage") || "";
+
+  const audioUrl = params.get("audio") || "";
+
+  const durationParam = Number(params.get("duration") || 0);
+
+
+  /* =======================================================
+     GENERAL HELPERS
+  ======================================================= */
+
+  function setStatus(message) {
+    if (elements.status) {
+      elements.status.textContent = message;
     }
-}
+  }
 
 
-function formatTime(seconds) {
+  function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) {
-        return "0:00";
+      return "0:00";
     }
 
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = Math.floor(seconds % 60);
+    seconds = Math.floor(seconds);
 
-    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-}
+    const hours = Math.floor(seconds / 3600);
+
+    const minutes = Math.floor((seconds % 3600) / 60);
+
+    const remainingSeconds = seconds % 60;
+
+    const formattedSeconds = String(remainingSeconds).padStart(2, "0");
+
+    if (hours > 0) {
+      return `${hours}:${String(minutes).padStart(2, "0")}:${formattedSeconds}`;
+    }
+
+    return `${minutes}:${formattedSeconds}`;
+  }
 
 
-function setButtonLabel(button, label) {
-    if (!button) return;
+  function validHttpsUrl(value) {
+    try {
+      const url = new URL(value);
 
-    button.setAttribute("aria-label", label);
-    button.setAttribute("title", label);
-}
+      return url.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
 
 
-/* =========================================================
-   5. RECITER AND SURAH INFORMATION
-========================================================= */
+  /* =======================================================
+     RECITER AND SURAH INFORMATION
+  ======================================================= */
 
-function loadTrackInformation() {
+  function loadTrackInformation() {
+    if (elements.reciterName) {
+      elements.reciterName.textContent = reciterName;
+    }
 
     if (elements.surahName) {
-        elements.surahName.textContent = playerData.surahName;
-    }
-
-    if (elements.reciterName) {
-        elements.reciterName.textContent = playerData.reciterName;
+      elements.surahName.textContent = surahName;
     }
 
     if (elements.arabicName) {
-        elements.arabicName.textContent = playerData.surahArabic;
+      elements.arabicName.textContent = surahArabic;
     }
 
-    if (elements.reciterImage) {
+    document.title = `${surahName} | IQRANIX`;
 
-        elements.reciterImage.alt = playerData.reciterName;
 
-        if (playerData.reciterImage) {
-            elements.reciterImage.src = playerData.reciterImage;
-            elements.reciterImage.style.display = "block";
-        } else {
-            showImageFallback();
-        }
+    // Load reciter portrait
 
-        elements.reciterImage.addEventListener("error", showImageFallback);
+    if (elements.reciterImage && imageUrl) {
+      const image = new URL(imageUrl, window.location.href);
+
+      if (
+        image.protocol === "https:" ||
+        image.origin === window.location.origin
+      ) {
+        elements.reciterImage.src = image.href;
+
+        elements.reciterImage.onload = () => {
+          elements.reciterImage.hidden = false;
+
+          if (elements.imageFallback) {
+            elements.imageFallback.hidden = true;
+          }
+        };
+
+        elements.reciterImage.onerror = showImageFallback;
+      } else {
+        showImageFallback();
+      }
+    } else {
+      showImageFallback();
     }
-
-    updateBackLinks();
-}
+  }
 
 
-function showImageFallback() {
-
+  function showImageFallback() {
     if (elements.reciterImage) {
-        elements.reciterImage.style.display = "none";
+      elements.reciterImage.hidden = true;
     }
 
     if (elements.imageFallback) {
-
-        const initials = playerData.reciterName
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map(word => word.charAt(0))
-            .join("")
-            .toUpperCase();
-
-        elements.imageFallback.textContent = initials || "IQ";
-
-        elements.imageFallback.style.display = "flex";
+      elements.imageFallback.hidden = false;
     }
-}
+  }
 
 
-/* =========================================================
-   6. BACK NAVIGATION
-========================================================= */
+  /* =======================================================
+     BACK NAVIGATION
+  ======================================================= */
 
-function updateBackLinks() {
+  function configureBackLinks() {
+    const destination = new URL(
+      "quran-audio-surahs.html",
+      window.location.href
+    );
 
-    const backURL =
-        `quran-audio-surahs.html?reciter=${encodeURIComponent(playerData.reciter)}`;
+    if (reciterKey) {
+      destination.searchParams.set("reciter", reciterKey);
+    }
 
     if (elements.backButton) {
-        elements.backButton.href = backURL;
+      elements.backButton.href = destination.href;
     }
 
     if (elements.backToSurahs) {
-        elements.backToSurahs.href = backURL;
+      elements.backToSurahs.href = destination.href;
     }
-}
+  }
 
 
-/* =========================================================
-   7. AUDIO SOURCE
-========================================================= */
+  /* =======================================================
+     AUDIO INITIALIZATION
+  ======================================================= */
 
-function loadAudio() {
-
-    if (!elements.audio) {
-        setStatus("Audio player could not be initialized.");
-        return;
-    }
-
-    if (!playerData.audio) {
-        setStatus("Audio recording information is missing.");
-        return;
+  function loadAudio() {
+    if (!audio) {
+      setStatus("Audio player could not be initialized.");
+      return;
     }
 
-    let audioURL;
+    if (!audioUrl || !validHttpsUrl(audioUrl)) {
+      setStatus("Invalid audio link. Please return and try again.");
+
+      if (elements.playButton) {
+        elements.playButton.disabled = true;
+      }
+
+      return;
+    }
+
+    audio.src = audioUrl;
+
+    audio.preload = "metadata";
+
+    audio.load();
+
+    setStatus("Loading recitation...");
+  }
+
+
+  /* =======================================================
+     PLAY AND PAUSE
+  ======================================================= */
+
+  function updatePlayButton(playing) {
+    if (elements.playIcon) {
+      elements.playIcon.hidden = playing;
+    }
+
+    if (elements.pauseIcon) {
+      elements.pauseIcon.hidden = !playing;
+    }
+
+    if (elements.playButton) {
+      elements.playButton.setAttribute(
+        "aria-label",
+        playing ? "Pause audio" : "Play audio"
+      );
+    }
+  }
+
+
+  async function playAudio() {
+    if (!audio || !audio.src) {
+      setStatus("Audio is not available.");
+      return;
+    }
 
     try {
-        audioURL = new URL(playerData.audio);
+      setStatus("Starting recitation...");
 
-        if (audioURL.protocol !== "https:") {
-            throw new Error("Insecure audio URL.");
-        }
+      await audio.play();
 
+      updatePlayButton(true);
+
+      setStatus("Now playing");
     } catch (error) {
-        setStatus("The audio recording address is invalid.");
-        return;
+      console.error("IQRANIX audio playback error:", error);
+
+      updatePlayButton(false);
+
+      if (error.name === "NotAllowedError") {
+        setStatus("Tap play again to start the recitation.");
+      } else {
+        setStatus("Unable to play this recitation. Please try again.");
+      }
     }
-
-    elements.audio.src = audioURL.href;
-    elements.audio.load();
-
-    setStatus("Preparing your recitation...");
-}
+  }
 
 
-/* =========================================================
-   8. PLAY AND PAUSE
-========================================================= */
+  function pauseAudio() {
+    if (!audio) return;
 
-function updatePlayButton() {
+    audio.pause();
 
-    if (!elements.playButton) return;
+    updatePlayButton(false);
 
-    if (elements.audio.paused) {
+    setStatus("Recitation paused");
+  }
 
-        elements.playButton.textContent = "▶";
-        setButtonLabel(elements.playButton, "Play recitation");
 
+  function togglePlayback() {
+    if (!audio) return;
+
+    if (audio.paused) {
+      playAudio();
     } else {
-
-        elements.playButton.textContent = "Ⅱ";
-        setButtonLabel(elements.playButton, "Pause recitation");
+      pauseAudio();
     }
-}
+  }
 
 
-async function togglePlayback() {
+  /* =======================================================
+     RESTART
+  ======================================================= */
 
-    if (!elements.audio || !elements.audio.src) {
-        setStatus("No audio recording is available.");
-        return;
-    }
+  function restartAudio() {
+    if (!audio) return;
 
-    if (elements.audio.paused) {
+    audio.currentTime = 0;
 
-        try {
-
-            await elements.audio.play();
-
-            setStatus("Now playing");
-
-        } catch (error) {
-
-            console.error("Playback error:", error);
-
-            setStatus(
-                "Unable to play this recording. Check your connection and try again."
-            );
-        }
-
+    if (audio.paused) {
+      playAudio();
     } else {
+      setStatus("Restarting recitation...");
+    }
+  }
 
-        elements.audio.pause();
 
-        setStatus("Recitation paused");
+  /* =======================================================
+     PROGRESS AND SEEKING
+  ======================================================= */
+
+  function updateProgress() {
+    if (!audio) return;
+
+    const duration = audio.duration;
+
+    if (!Number.isFinite(duration) || duration <= 0) {
+      return;
     }
 
-    updatePlayButton();
-}
-
-
-/* =========================================================
-   9. RESTART
-========================================================= */
-
-function restartAudio() {
-
-    if (!elements.audio || !elements.audio.src) return;
-
-    elements.audio.currentTime = 0;
-
-    if (!elements.audio.paused) {
-        elements.audio.play().catch(() => {
-            setStatus("Press play to continue.");
-        });
-    } else {
-        setStatus("Recitation restarted. Press play to listen.");
+    if (!isSeeking && elements.progress) {
+      elements.progress.value =
+        (audio.currentTime / duration) * 100;
     }
-
-}
-
-
-/* =========================================================
-   10. PROGRESS BAR
-========================================================= */
-
-function updateProgress() {
-
-    if (!elements.audio) return;
-
-    const duration = elements.audio.duration;
-    const current = elements.audio.currentTime;
 
     if (elements.currentTime) {
-        elements.currentTime.textContent = formatTime(current);
+      elements.currentTime.textContent =
+        formatTime(audio.currentTime);
     }
 
     if (elements.duration) {
-        elements.duration.textContent = formatTime(duration);
+      elements.duration.textContent =
+        formatTime(duration);
+    }
+  }
+
+
+  function seekAudio() {
+    if (!audio || !elements.progress) return;
+
+    const duration = audio.duration;
+
+    if (!Number.isFinite(duration) || duration <= 0) {
+      return;
     }
 
-    if (
-        elements.progress &&
-        Number.isFinite(duration) &&
-        duration > 0 &&
-        !isSeeking
-    ) {
+    const percentage = Number(elements.progress.value);
 
-        elements.progress.value =
-            Math.round((current / duration) * 1000);
-    }
-}
+    audio.currentTime = (percentage / 100) * duration;
 
-
-function seekAudio() {
-
-    if (!elements.audio || !elements.progress) return;
-
-    const duration = elements.audio.duration;
-
-    if (!Number.isFinite(duration) || duration <= 0) return;
-
-    const percentage = Number(elements.progress.value) / 1000;
-
-    elements.audio.currentTime = percentage * duration;
+    isSeeking = false;
 
     updateProgress();
-}
+  }
 
 
-function setupProgressBar() {
+  /* =======================================================
+     REPEAT SURAH
+  ======================================================= */
 
-    if (!elements.progress) return;
+  function toggleRepeat() {
+    if (!audio || !elements.repeatButton) return;
 
-    elements.progress.addEventListener("input", () => {
-        isSeeking = true;
+    audio.loop = !audio.loop;
 
-        const duration = elements.audio.duration;
-
-        if (Number.isFinite(duration) && duration > 0) {
-
-            const previewTime =
-                (Number(elements.progress.value) / 1000) * duration;
-
-            if (elements.currentTime) {
-                elements.currentTime.textContent = formatTime(previewTime);
-            }
-        }
-    });
-
-    elements.progress.addEventListener("change", () => {
-        seekAudio();
-        isSeeking = false;
-        updateProgress();
-    });
-}
-
-
-/* =========================================================
-   11. REPEAT
-========================================================= */
-
-function toggleRepeat() {
-
-    if (!elements.audio || !elements.repeatButton) return;
-
-    elements.audio.loop = !elements.audio.loop;
-
-    elements.repeatButton.classList.toggle(
-        "active",
-        elements.audio.loop
-    );
+    elements.repeatButton.classList.toggle("active", audio.loop);
 
     elements.repeatButton.setAttribute(
-        "aria-pressed",
-        String(elements.audio.loop)
+      "aria-pressed",
+      String(audio.loop)
     );
 
-    if (elements.audio.loop) {
-        setStatus("Repeat enabled");
-        setButtonLabel(elements.repeatButton, "Turn repeat off");
-    } else {
-        setStatus("Repeat disabled");
-        setButtonLabel(elements.repeatButton, "Turn repeat on");
-    }
-}
+    setStatus(
+      audio.loop
+        ? "Repeat enabled"
+        : "Repeat disabled"
+    );
+  }
 
 
-/* =========================================================
-   12. PLAYBACK SPEED
-========================================================= */
+  /* =======================================================
+     PLAYBACK SPEED
+  ======================================================= */
 
-function changePlaybackSpeed() {
-
-    if (!elements.audio) return;
+  function changeSpeed() {
+    if (!audio) return;
 
     speedIndex = (speedIndex + 1) % playbackSpeeds.length;
 
     const speed = playbackSpeeds[speedIndex];
 
-    elements.audio.playbackRate = speed;
+    audio.playbackRate = speed;
 
     if (elements.speedLabel) {
-        elements.speedLabel.textContent = `${speed}×`;
+      elements.speedLabel.textContent = `${speed.toFixed(2).replace(/0$/, "")}x`;
     }
 
-    if (elements.speedButton) {
-        elements.speedButton.setAttribute(
-            "aria-label",
-            `Playback speed ${speed} times`
-        );
+    setStatus(`Playback speed: ${speed}x`);
+  }
+
+
+  /* =======================================================
+     SLEEP TIMER
+  ======================================================= */
+
+  function updateSleepLabel(label) {
+    if (!elements.sleepButton) return;
+
+    const strong = elements.sleepButton.querySelector("strong");
+
+    if (strong) {
+      strong.textContent = label;
+    }
+  }
+
+
+  function stopSleepTimer() {
+    if (sleepTimer) {
+      clearTimeout(sleepTimer);
+      sleepTimer = null;
     }
 
-    setStatus(`Playback speed: ${speed}×`);
-}
+    sleepRemaining = 0;
+
+    updateSleepLabel("Off");
+  }
 
 
-/* =========================================================
-   13. SLEEP TIMER
-========================================================= */
+  function startSleepTimer(minutes) {
+    stopSleepTimer();
 
-function clearSleepTimer() {
-
-    clearTimeout(sleepTimer);
-    clearInterval(sleepInterval);
-
-    sleepTimer = null;
-    sleepInterval = null;
-    sleepEndTime = null;
-
-    if (elements.sleepButton) {
-        elements.sleepButton.textContent = "◷ Sleep timer";
-        elements.sleepButton.classList.remove("active");
-    }
-}
-
-
-function startSleepTimer(minutes) {
-
-    clearSleepTimer();
-
-    const milliseconds = minutes * 60 * 1000;
-
-    sleepEndTime = Date.now() + milliseconds;
-
-    if (elements.sleepButton) {
-        elements.sleepButton.classList.add("active");
+    if (!Number.isFinite(minutes) || minutes <= 0) {
+      return;
     }
 
-    updateSleepTimerLabel(minutes * 60);
+    sleepRemaining = minutes * 60;
 
-    sleepInterval = setInterval(() => {
+    updateSleepLabel(`${minutes} min`);
 
-        const remaining = Math.max(
-            0,
-            Math.ceil((sleepEndTime - Date.now()) / 1000)
-        );
-
-        updateSleepTimerLabel(remaining);
-
-    }, 1000);
+    setStatus(`Sleep timer set for ${minutes} minutes`);
 
     sleepTimer = setTimeout(() => {
+      pauseAudio();
 
-        elements.audio.pause();
+      stopSleepTimer();
 
-        updatePlayButton();
-
-        clearSleepTimer();
-
-        setStatus("Sleep timer finished. Recitation paused.");
-
-    }, milliseconds);
-
-    setStatus(`Sleep timer set for ${minutes} minutes.`);
-}
+      setStatus("Sleep timer finished");
+    }, minutes * 60 * 1000);
+  }
 
 
-function updateSleepTimerLabel(seconds) {
+  function chooseSleepTimer() {
+    const choice = window.prompt(
+      "Set sleep timer in minutes.\n\n" +
+      "Enter 5, 10, 15, 30, 45 or 60.\n" +
+      "Enter 0 to turn it off.",
+      "30"
+    );
 
-    if (!elements.sleepButton) return;
+    if (choice === null) return;
 
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
+    const minutes = Number(choice);
 
-    elements.sleepButton.textContent =
-        `◷ ${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-}
+    const allowed = [0, 5, 10, 15, 30, 45, 60];
 
-
-function cycleSleepTimer() {
-
-    if (!elements.sleepButton) return;
-
-    if (sleepTimer) {
-
-        clearSleepTimer();
-
-        sleepDurationIndex = 0;
-
-        setStatus("Sleep timer cancelled.");
-
-        return;
+    if (!allowed.includes(minutes)) {
+      setStatus("Choose a valid sleep timer duration.");
+      return;
     }
 
-    const minutes = sleepDurations[sleepDurationIndex];
+    if (minutes === 0) {
+      stopSleepTimer();
+
+      setStatus("Sleep timer turned off");
+
+      return;
+    }
 
     startSleepTimer(minutes);
-
-    sleepDurationIndex =
-        (sleepDurationIndex + 1) % sleepDurations.length;
-}
+  }
 
 
-/* =========================================================
-   14. SHARE / MORE BUTTON
-========================================================= */
+  /* =======================================================
+     MORE BUTTON
+  ======================================================= */
 
-async function shareTrack() {
-
-    const shareURL = window.location.href;
-
-    const shareData = {
-        title: `IQRANIX — ${playerData.surahName}`,
-        text: `${playerData.surahName} recited by ${playerData.reciterName}.`,
-        url: shareURL
-    };
+  async function copyAudioLink() {
+    if (!audioUrl) {
+      setStatus("No audio link available.");
+      return;
+    }
 
     try {
+      await navigator.clipboard.writeText(audioUrl);
 
-        if (navigator.share) {
-
-            await navigator.share(shareData);
-
-            setStatus("Share options opened.");
-
-        } else if (navigator.clipboard) {
-
-            await navigator.clipboard.writeText(shareURL);
-
-            setStatus("Player link copied.");
-
-        } else {
-
-            setStatus("Sharing is not supported by this browser.");
-        }
-
+      setStatus("Audio link copied");
     } catch (error) {
+      console.error("Clipboard error:", error);
 
-        if (error.name !== "AbortError") {
-            console.error("Sharing error:", error);
-            setStatus("Unable to share this recording.");
-        }
+      setStatus("Unable to copy audio link on this browser.");
     }
-}
+  }
 
 
-/* =========================================================
-   15. AUDIO EVENTS
-========================================================= */
+  /* =======================================================
+     AUDIO EVENTS
+  ======================================================= */
 
-function setupAudioEvents() {
+  function attachAudioEvents() {
+    if (!audio) return;
 
-    if (!elements.audio) return;
+    audio.addEventListener("loadedmetadata", () => {
+      if (elements.duration) {
+        elements.duration.textContent =
+          formatTime(audio.duration);
+      }
 
-    elements.audio.addEventListener("loadedmetadata", () => {
+      if (elements.currentTime) {
+        elements.currentTime.textContent = "0:00";
+      }
 
-        updateProgress();
+      if (elements.progress) {
+        elements.progress.value = 0;
+      }
 
-        setStatus("Ready to listen");
+      setStatus("Ready to play");
     });
 
 
-    elements.audio.addEventListener("timeupdate", updateProgress);
+    audio.addEventListener("timeupdate", updateProgress);
 
 
-    elements.audio.addEventListener("durationchange", updateProgress);
+    audio.addEventListener("durationchange", updateProgress);
 
 
-    elements.audio.addEventListener("play", () => {
-
-        updatePlayButton();
-
-        setStatus("Now playing");
+    audio.addEventListener("play", () => {
+      updatePlayButton(true);
+      setStatus("Now playing");
     });
 
 
-    elements.audio.addEventListener("pause", () => {
-
-        updatePlayButton();
-
-        if (!elements.audio.ended) {
-            setStatus("Recitation paused");
-        }
+    audio.addEventListener("pause", () => {
+      updatePlayButton(false);
     });
 
 
-    elements.audio.addEventListener("ended", () => {
-
-        updatePlayButton();
-
-        updateProgress();
-
-        if (!elements.audio.loop) {
-            setStatus("Recitation finished");
-        }
+    audio.addEventListener("waiting", () => {
+      setStatus("Buffering recitation...");
     });
 
 
-    elements.audio.addEventListener("waiting", () => {
-        setStatus("Buffering recitation...");
+    audio.addEventListener("playing", () => {
+      updatePlayButton(true);
+      setStatus("Now playing");
     });
 
 
-    elements.audio.addEventListener("error", () => {
+    audio.addEventListener("ended", () => {
+      updatePlayButton(false);
 
-        updatePlayButton();
-
-        setStatus(
-            "This recording could not be loaded. Please check your connection or try another Surah."
-        );
-
-        console.error(
-            "Audio error:",
-            elements.audio.error
-        );
+      if (!audio.loop) {
+        setStatus("Recitation completed");
+      }
     });
-}
 
 
-/* =========================================================
-   16. BUTTON EVENTS
-========================================================= */
+    audio.addEventListener("error", () => {
+      updatePlayButton(false);
 
-function setupButtons() {
+      setStatus(
+        "Audio could not be loaded. Check your connection and try again."
+      );
 
+      console.error("IQRANIX audio error:", audio.error);
+    });
+  }
+
+
+  /* =======================================================
+     EVENT LISTENERS
+  ======================================================= */
+
+  function attachControls() {
     elements.playButton?.addEventListener(
-        "click",
-        togglePlayback
+      "click",
+      togglePlayback
     );
 
     elements.restartButton?.addEventListener(
-        "click",
-        restartAudio
+      "click",
+      restartAudio
     );
 
     elements.repeatButton?.addEventListener(
-        "click",
-        toggleRepeat
+      "click",
+      toggleRepeat
     );
 
     elements.speedButton?.addEventListener(
-        "click",
-        changePlaybackSpeed
+      "click",
+      changeSpeed
     );
 
     elements.sleepButton?.addEventListener(
-        "click",
-        cycleSleepTimer
+      "click",
+      chooseSleepTimer
     );
 
     elements.moreButton?.addEventListener(
-        "click",
-        shareTrack
+      "click",
+      copyAudioLink
     );
-}
 
 
-/* =========================================================
-   17. ACCESSIBILITY DEFAULTS
-========================================================= */
+    elements.progress?.addEventListener("pointerdown", () => {
+      isSeeking = true;
+    });
 
-function setupAccessibility() {
+    elements.progress?.addEventListener("input", () => {
+      if (!audio || !Number.isFinite(audio.duration)) return;
 
-    if (elements.repeatButton) {
-        elements.repeatButton.setAttribute(
-            "aria-pressed",
-            "false"
-        );
+      const previewTime =
+        (Number(elements.progress.value) / 100) * audio.duration;
 
-        setButtonLabel(elements.repeatButton, "Turn repeat on");
-    }
+      if (elements.currentTime) {
+        elements.currentTime.textContent =
+          formatTime(previewTime);
+      }
+    });
 
-    if (elements.progress) {
-        elements.progress.setAttribute(
-            "aria-label",
-            "Audio playback position"
-        );
-    }
+    elements.progress?.addEventListener("change", seekAudio);
 
-    if (elements.playButton) {
-        setButtonLabel(elements.playButton, "Play recitation");
-    }
+    elements.progress?.addEventListener("pointerup", seekAudio);
 
-    if (elements.speedButton) {
-        setButtonLabel(elements.speedButton, "Playback speed 1 times");
-    }
-}
+    elements.progress?.addEventListener("keyup", (event) => {
+      if (
+        event.key === "ArrowLeft" ||
+        event.key === "ArrowRight"
+      ) {
+        seekAudio();
+      }
+    });
+  }
 
 
-/* =========================================================
-   18. INITIALIZATION
-========================================================= */
+  /* =======================================================
+     CLEANUP
+  ======================================================= */
 
-function initializePlayer() {
+  window.addEventListener("pagehide", () => {
+    stopSleepTimer();
+  });
 
-    if (!elements.audio) {
-        console.error("IQRANIX audio element was not found.");
-        return;
-    }
 
+  /* =======================================================
+     START PLAYER
+  ======================================================= */
+
+  function initializePlayer() {
     loadTrackInformation();
 
-    setupAccessibility();
+    configureBackLinks();
 
-    setupAudioEvents();
+    attachAudioEvents();
 
-    setupProgressBar();
-
-    setupButtons();
+    attachControls();
 
     loadAudio();
 
-    updatePlayButton();
+    updatePlayButton(false);
 
-    updateProgress();
-}
+    if (elements.speedLabel) {
+      elements.speedLabel.textContent = "1.0x";
+    }
+
+    if (durationParam > 0 && elements.duration) {
+      elements.duration.textContent =
+        formatTime(durationParam / 1000);
+    }
+  }
 
 
-/* =========================================================
-   START
-========================================================= */
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializePlayer,
+      { once: true }
+    );
+  } else {
+    initializePlayer();
+  }
 
-document.addEventListener("DOMContentLoaded", initializePlayer);
+})();
