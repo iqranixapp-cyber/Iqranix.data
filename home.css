@@ -1490,3 +1490,59 @@ a:focus-visible {
         font-size: 14px;
     }
 }
+
+/* =========================================================
+   IQRANIX KIDS — HOMEPAGE CARD IMAGES
+   Existing four cards preserved
+========================================================= */
+
+.kids-card {
+    position: relative;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    isolation: isolate;
+}
+
+/* Dark overlay for readable card titles */
+.kids-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        180deg,
+        rgba(7, 23, 47, 0.05) 10%,
+        rgba(7, 23, 47, 0.78) 100%
+    );
+}
+
+/* KIDS QUIZ */
+.kids-quiz-card {
+    background-image: url("kids-quiz.jpg");
+}
+
+/* ASMA UL HUSNA */
+.kids-asma-card {
+    background-image: url("kids-99-names.jpg");
+}
+
+/* ISLAMIC MONTHS */
+.kids-months-card {
+    background-image: url("kids-islamic-months.jpg");
+}
+
+/* NASHEEDS */
+.kids-nasheeds-card {
+    background-image: url("kids-nasheeds.jpg");
+}
+
+/* Keep card titles readable */
+.kids-card span {
+    position: relative;
+    z-index: 1;
+    color: #ffffff;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
