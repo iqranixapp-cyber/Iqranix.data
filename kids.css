@@ -1,0 +1,679 @@
+
+/* =========================================================
+   IQRANIX KIDS
+   ROYAL SAPPHIRE + CHAMPAGNE GOLD
+   Mobile-first responsive design
+========================================================= */
+
+:root {
+    --kids-navy: #07172F;
+    --kids-sapphire: #102B59;
+    --kids-blue: #183C70;
+    --kids-card: #102443;
+    --kids-gold: #E8CC91;
+    --kids-gold-light: #F5E5BD;
+    --kids-white: #FFFFFF;
+    --kids-muted: #B7C3D5;
+    --kids-border: rgba(232, 204, 145, 0.16);
+    --kids-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--kids-navy);
+    color: var(--kids-white);
+    font-family: "DM Sans", sans-serif;
+    padding-bottom: 95px;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.kids-header {
+    width: 100%;
+    height: 72px;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(7, 23, 47, 0.96);
+    border-bottom: 1px solid var(--kids-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.kids-back {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    color: var(--kids-gold);
+    background: rgba(232, 204, 145, 0.09);
+    border: 1px solid var(--kids-border);
+    transition: 0.25s ease;
+}
+
+.kids-back:active {
+    transform: scale(0.94);
+}
+
+.kids-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.kids-brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    color: var(--kids-gold);
+    background: linear-gradient(
+        145deg,
+        #183C70,
+        #0B1E3A
+    );
+    border: 1px solid var(--kids-border);
+    font-size: 17px;
+}
+
+.kids-brand span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.kids-brand strong {
+    font-size: 15px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.kids-brand small {
+    color: var(--kids-gold);
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-weight: 800;
+}
+
+.kids-header-decoration {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    color: var(--kids-gold);
+    font-size: 20px;
+}
+
+
+/* =========================================================
+   MAIN PAGE
+========================================================= */
+
+.kids-page {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 25px 5% 45px;
+}
+
+
+/* =========================================================
+   HERO SECTION
+========================================================= */
+
+.kids-hero {
+    min-height: 245px;
+    padding: 35px 25px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    background:
+        radial-gradient(
+            circle at 90% 15%,
+            rgba(232, 204, 145, 0.17),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #183C70 0%,
+            #102B59 48%,
+            #07172F 100%
+        );
+    border: 1px solid var(--kids-border);
+    box-shadow: var(--kids-shadow);
+}
+
+.kids-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--kids-gold);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.kids-hero h1 {
+    max-width: 650px;
+    font-family: "Playfair Display", serif;
+    font-size: clamp(29px, 6vw, 43px);
+    line-height: 1.2;
+    font-weight: 700;
+    position: relative;
+    z-index: 2;
+}
+
+.kids-hero h1 span {
+    color: var(--kids-gold);
+    display: block;
+}
+
+.kids-hero p {
+    max-width: 440px;
+    color: #D5DFEC;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 13px;
+    position: relative;
+    z-index: 2;
+}
+
+.kids-hero-stars {
+    display: flex;
+    gap: 7px;
+    color: var(--kids-gold);
+    font-size: 11px;
+    margin-top: 20px;
+}
+
+.kids-hero-decoration {
+    position: absolute;
+    color: rgba(232, 204, 145, 0.15);
+    pointer-events: none;
+}
+
+.decoration-one {
+    top: 35px;
+    right: 35px;
+    font-size: 40px;
+}
+
+.decoration-two {
+    bottom: 25px;
+    right: 65px;
+    font-size: 70px;
+}
+
+
+/* =========================================================
+   SECTION HEADING
+========================================================= */
+
+.kids-activities {
+    margin-top: 42px;
+}
+
+.kids-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.kids-section-label {
+    color: var(--kids-gold);
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.kids-section-heading h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+    margin-top: 5px;
+    font-weight: 700;
+}
+
+.kids-heading-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    background: rgba(232, 204, 145, 0.09);
+    border: 1px solid var(--kids-border);
+    color: var(--kids-gold);
+    font-size: 19px;
+}
+
+
+/* =========================================================
+   ACTIVITIES GRID
+========================================================= */
+
+.kids-activities-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+
+/* =========================================================
+   ACTIVITY CARDS
+========================================================= */
+
+.kids-activity-card {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 19px;
+    background: var(--kids-card);
+    border: 1px solid var(--kids-border);
+    box-shadow: 0 7px 22px rgba(0, 0, 0, 0.14);
+    display: flex;
+    flex-direction: column;
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.kids-activity-card:active {
+    transform: scale(0.975);
+}
+
+.kids-activity-image {
+    height: 145px;
+    width: 100%;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 12px;
+    background-color: #183C70;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.kids-activity-image::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(7, 23, 47, 0.02) 25%,
+        rgba(7, 23, 47, 0.48) 100%
+    );
+}
+
+
+/* =========================================================
+   EIGHT ACTIVITY IMAGES
+========================================================= */
+
+.prophets-image {
+    background-image: url("kids-prophets.jpg");
+}
+
+.alphabet-image {
+    background-image: url("kids-arabic-alphabet.jpg");
+}
+
+.nasheeds-image {
+    background-image: url("kids-nasheeds.jpg");
+}
+
+.quiz-image {
+    background-image: url("kids-quiz.jpg");
+}
+
+.months-image {
+    background-image: url("kids-islamic-months.jpg");
+}
+
+.puzzles-image {
+    background-image: url("kids-islamic-puzzles.jpg");
+}
+
+.manners-image {
+    background-image: url("kids-good-manners.jpg");
+}
+
+.names-image {
+    background-image: url("kids-99-names.jpg");
+}
+
+
+/* =========================================================
+   IMAGE ICONS
+========================================================= */
+
+.kids-card-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    z-index: 2;
+    background: rgba(7, 23, 47, 0.78);
+    border: 1px solid rgba(232, 204, 145, 0.35);
+    color: var(--kids-gold);
+    font-size: 16px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.arabic-icon {
+    font-family: serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   CARD CONTENT
+========================================================= */
+
+.kids-activity-content {
+    padding: 15px 13px 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    align-items: flex-start;
+}
+
+.kids-card-category {
+    color: var(--kids-gold);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    line-height: 1.5;
+}
+
+.kids-activity-content h3 {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-top: 7px;
+    font-weight: 800;
+    color: var(--kids-white);
+}
+
+.kids-activity-content p {
+    color: var(--kids-muted);
+    font-size: 10px;
+    line-height: 1.7;
+    margin-top: 7px;
+    flex: 1;
+}
+
+.kids-card-action {
+    margin-top: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--kids-gold);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.kids-card-action i {
+    font-size: 9px;
+    transition: transform 0.2s ease;
+}
+
+.kids-activity-card:hover .kids-card-action i {
+    transform: translateX(4px);
+}
+
+
+/* =========================================================
+   FOOTER MESSAGE
+========================================================= */
+
+.kids-footer-message {
+    margin-top: 40px;
+    padding: 30px 20px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(
+        135deg,
+        #102B59,
+        #0B1E3A
+    );
+    border: 1px solid var(--kids-border);
+}
+
+.kids-footer-message > i {
+    color: var(--kids-gold);
+    font-size: 25px;
+    margin-bottom: 13px;
+}
+
+.kids-footer-message h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+    color: var(--kids-white);
+}
+
+.kids-footer-message p {
+    color: var(--kids-muted);
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 9px;
+}
+
+.kids-footer-message span {
+    display: block;
+    color: var(--kids-gold);
+    font-family: serif;
+    font-size: 21px;
+    margin-top: 15px;
+}
+
+
+/* =========================================================
+   BOTTOM NAVIGATION
+========================================================= */
+
+.kids-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    min-height: 72px;
+    padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: rgba(7, 23, 47, 0.97);
+    border-top: 1px solid var(--kids-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    z-index: 200;
+}
+
+.kids-bottom-nav a {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: #8493A9;
+    font-size: 9px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.kids-bottom-nav a i {
+    font-size: 18px;
+}
+
+.kids-bottom-nav a:active,
+.kids-bottom-nav a:hover {
+    color: var(--kids-gold);
+}
+
+
+/* =========================================================
+   TABLETS
+========================================================= */
+
+@media (min-width: 650px) {
+
+    .kids-page {
+        padding: 35px 5% 55px;
+    }
+
+    .kids-hero {
+        min-height: 290px;
+        padding: 45px;
+    }
+
+    .kids-activities-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .kids-activity-image {
+        height: 175px;
+    }
+
+    .kids-activity-content {
+        padding: 18px;
+    }
+
+    .kids-activity-content h3 {
+        font-size: 16px;
+    }
+
+    .kids-activity-content p {
+        font-size: 11px;
+    }
+
+}
+
+
+/* =========================================================
+   DESKTOP
+========================================================= */
+
+@media (min-width: 1000px) {
+
+    .kids-page {
+        padding-top: 40px;
+    }
+
+    .kids-activities-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .kids-activity-image {
+        height: 185px;
+    }
+
+    .kids-activity-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(232, 204, 145, 0.5);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    }
+
+}
+
+
+/* =========================================================
+   SMALL PHONES
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .kids-page {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    .kids-activities-grid {
+        gap: 10px;
+    }
+
+    .kids-activity-image {
+        height: 115px;
+    }
+
+    .kids-activity-content {
+        padding: 12px 10px;
+    }
+
+    .kids-activity-content h3 {
+        font-size: 12px;
+    }
+
+    .kids-activity-content p {
+        font-size: 9px;
+    }
+
+    .kids-card-category {
+        font-size: 7px;
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+
+}
