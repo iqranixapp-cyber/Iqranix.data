@@ -1,66 +1,79 @@
 
 /* =========================================================
    IQRANIX AI — TEST MYSELF
-   Quran Memorisation & Recitation Recognition
-   Uses the existing IQRANIX Quran Worker
+   Blank Mushaf Memorisation Page
+   Internal Arabic speech comparison
 ========================================================= */
 
-const WORKER_URL = "https://iqranix-quran.athmanbilal16.workers.dev";
+"use strict";
+
+/* =========================================================
+   CONFIGURATION
+========================================================= */
+
+const QURAN_WORKER =
+    "https://iqranix-quran.athmanbilal16.workers.dev";
 
 const VERSES_PER_PAGE = 50;
+const RECOGNITION_LANGUAGE = "ar-SA";
+
+const STORAGE_KEY = "iqranix_test_surah";
 
 
 /* =========================================================
-   ELEMENTS
+   ELEMENT HELPERS
 ========================================================= */
 
-const $ = (id) => document.getElementById(id);
+const $ = (selector) => document.querySelector(selector);
 
 const elements = {
-    backButton: $("backButton"),
+    app: $("#practiceApp"),
+    back: $("#backButton"),
 
-    testSurahSelect: $("testSurahSelect"),
-    surahLoading: $("surahLoading"),
-    surahStatusDot: $("surahStatusDot"),
-    surahStatusText: $("surahStatusText"),
+    surahSelect: $("#testSurahSelect"),
+    surahLoading: $("#surahLoading"),
+    surahStatus: $("#surahStatusText"),
+    surahStatusDot: $("#surahStatusDot"),
 
-    currentAyahNumber: $("currentAyahNumber"),
+    emptyState: $("#emptyState"),
+    mushafContainer: $("#testMushafContainer"),
+    mushafPage: $("#testMushafPage"),
+    mushafLines: $("#testMushafLines"),
 
-    emptyState: $("emptyState"),
-    mushafContainer: $("mushafContainer"),
-    mushafPage: $("testMushafPage"),
-    headerSurah: $("testHeaderSurah"),
-    headerTranslation: $("testHeaderTranslation"),
-    mushafBismillah: $("mushafBismillah"),
-    mushafLines: $("testMushafLines"),
-    footerSurah: $("mushafFooterSurah"),
-    footerCount: $("mushafFooterCount"),
+    headerSurah: $("#testHeaderSurah"),
+    footerCount: $("#mushafFooterCount"),
+    currentAyah: $("#currentAyahNumber"),
 
-    microphoneButton: $("testMicrophoneButton"),
-    microphoneLabel: $("microphoneLabel"),
-    microphoneIcon: $("microphoneIcon"),
+    recognitionStatus: $("#recognitionStatus"),
+    recognitionIndicator: $("#recognitionIndicator"),
+    recognitionTitle: $("#recognitionTitle"),
+    recognitionMessage: $("#recognitionMessage"),
 
-    recognitionIndicator: $("recognitionIndicator"),
-    recognitionTitle: $("recognitionTitle"),
-    recognitionMessage: $("recognitionMessage"),
+    microphone: $("#testMicrophoneButton"),
+    microphoneIcon: $("#microphoneIcon"),
+    microphoneLabel: $("#microphoneLabel"),
 
-    previousButton: $("testPreviousAyah"),
-    nextButton: $("testNextAyah"),
+    recordingDot: $("#recordingDot"),
+    recordingTimer: $("#recordingTimer"),
 
-    disclaimer: $("testDisclaimer"),
-    acceptDisclaimer: $("acceptDisclaimer"),
-    acceptDisclaimerButton: $("acceptDisclaimerButton"),
-    declineDisclaimer: $("declineDisclaimer"),
+    mistakesCounter: $("#mistakesCounter"),
+    mistakesCount: $("#mistakesCount"),
 
-    helpButton: $("helpButton"),
-    helpModal: $("helpModal"),
-    closeHelpButton: $("closeHelpButton"),
-    helpDoneButton: $("helpDoneButton"),
+    previous: $("#testPreviousAyah"),
+    next: $("#testNextAyah"),
 
-    messageModal: $("messageModal"),
-    messageModalTitle: $("messageModalTitle"),
-    messageModalText: $("messageModalText"),
-    closeMessageButton: $("closeMessageButton")
+    overview: $("#pageOverviewButton"),
+    completed: $("#completedVersesButton"),
+
+    disclaimer: $("#testDisclaimer"),
+    acceptCheckbox: $("#acceptDisclaimer"),
+    acceptDisclaimer: $("#acceptDisclaimerButton"),
+    declineDisclaimer: $("#declineDisclaimer"),
+
+    messageModal: $("#messageModal"),
+    messageTitle: $("#messageModalTitle"),
+    messageText: $("#messageModalText"),
+    closeMessage: $("#closeMessageButton")
 };
 
 
@@ -68,25 +81,33 @@ const elements = {
    APPLICATION STATE
 ========================================================= */
 
-let chapters = [];
-let verses = [];
+const state = {
+    chapters: [],
+    verses: [],
 
-let currentSurah = null;
-let currentAyahIndex = 0;
+    currentIndex: 0,
+    currentSurah: null,
 
-let completedAyahs = new Set();
+    recognition: null,
+    recognitionSupported: false,
+    listening: false,
+    shouldRestart: false,
 
-let recognition = null;
-let isRecording = false;
-let shouldRestartRecognition = false;
-let restartTimer = null;
+    finalTranscript: "",
+    interimTranscript: "",
+    resultCursor: 0,
 
-let latestTranscript = "";
-let verseStartTokenCount = 0;
+    mistakes: 0,
+    completedVerses: new Set(),
+    incorrectVerses: new Set(),
 
-let completionLocked = false;
-let disclaimerAccepted = false;
-let loadingSurah = false;
+    timerSeconds: 0,
+    timerInterval: null,
+
+    loading: false,
+    disclaimerAccepted: false,
+    recognitionRestartTimer: null
+};
 
 
 /* =========================================================
@@ -94,9 +115,8 @@ let loadingSurah = false;
 ========================================================= */
 
 function showMessage(title, message) {
-    elements.messageModalTitle.textContent = title;
-    elements.messageModalText.textContent = message;
-
+    elements.messageTitle.textContent = title;
+    elements.messageText.textContent = message;
     elements.messageModal.hidden = false;
 }
 
@@ -104,20 +124,28 @@ function closeMessage() {
     elements.messageModal.hidden = true;
 }
 
-function setRecognitionStatus(type, title, message) {
+function setStatus(title, message, type = "normal") {
+    elements.recognitionTitle.textContent = title;
+    elements.recognitionMessage.textContent = message;
+
     elements.recognitionIndicator.className =
         "recognition-indicator";
 
-    if (type) {
-        elements.recognitionIndicator.classList.add(type);
+    if (type === "listening") {
+        elements.recognitionIndicator.classList.add("listening");
     }
 
-    elements.recognitionTitle.textContent = title;
-    elements.recognitionMessage.textContent = message;
+    if (type === "correct") {
+        elements.recognitionIndicator.classList.add("correct");
+    }
+
+    if (type === "incorrect") {
+        elements.recognitionIndicator.classList.add("incorrect");
+    }
 }
 
 function setSurahStatus(message, active = false) {
-    elements.surahStatusText.textContent = message;
+    elements.surahStatus.textContent = message;
 
     elements.surahStatusDot.classList.toggle(
         "active",
@@ -125,23 +153,25 @@ function setSurahStatus(message, active = false) {
     );
 }
 
-function getCurrentAyahNumber() {
-    return currentAyahIndex + 1;
+function setLoading(loading) {
+    state.loading = loading;
+
+    elements.surahSelect.disabled = loading;
+    elements.microphone.disabled =
+        loading || !state.verses.length;
+
+    elements.surahLoading.textContent =
+        loading ? "Loading..." : "";
 }
 
-function getSelectedChapterName(chapter) {
-    return (
-        chapter.name_simple ||
-        chapter.name ||
-        `Surah ${chapter.id}`
-    );
-}
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
 
-function getChapterTranslation(chapter) {
     return (
-        chapter.translated_name?.name ||
-        chapter.name_translation ||
-        "QURAN MEMORISATION"
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(remaining).padStart(2, "0")
     );
 }
 
@@ -152,119 +182,116 @@ function getChapterTranslation(chapter) {
 
 function openDisclaimer() {
     elements.disclaimer.hidden = false;
-    document.body.style.overflow = "hidden";
+    elements.acceptCheckbox.checked = false;
+    elements.acceptDisclaimer.disabled = true;
 }
 
 function closeDisclaimer() {
     elements.disclaimer.hidden = true;
-    document.body.style.overflow = "";
+    state.disclaimerAccepted = true;
+
+    loadChapters();
 }
 
-elements.acceptDisclaimer.addEventListener("change", () => {
-    elements.acceptDisclaimerButton.disabled =
-        !elements.acceptDisclaimer.checked;
+elements.acceptCheckbox.addEventListener("change", () => {
+    elements.acceptDisclaimer.disabled =
+        !elements.acceptCheckbox.checked;
 });
 
-elements.acceptDisclaimerButton.addEventListener("click", () => {
-    if (!elements.acceptDisclaimer.checked) return;
-
-    disclaimerAccepted = true;
+elements.acceptDisclaimer.addEventListener("click", () => {
+    if (!elements.acceptCheckbox.checked) return;
 
     closeDisclaimer();
-
-    setRecognitionStatus(
-        "",
-        "Ready to practise",
-        "Select a Surah to begin your recitation."
-    );
 });
 
 elements.declineDisclaimer.addEventListener("click", () => {
-    window.history.back();
+    if (state.listening) stopRecognition();
+
+    history.back();
 });
 
-
-/* =========================================================
-   HELP MODAL
-========================================================= */
-
-function openHelp() {
-    stopRecognition();
-
-    elements.helpModal.hidden = false;
-    document.body.style.overflow = "hidden";
-}
-
-function closeHelp() {
-    elements.helpModal.hidden = true;
-    document.body.style.overflow = "";
-}
-
-elements.helpButton.addEventListener("click", openHelp);
-elements.closeHelpButton.addEventListener("click", closeHelp);
-elements.helpDoneButton.addEventListener("click", closeHelp);
-
-elements.closeMessageButton.addEventListener(
-    "click",
-    closeMessage
-);
+elements.closeMessage.addEventListener("click", closeMessage);
 
 
 /* =========================================================
-   BACK BUTTON
+   API RESPONSE HELPERS
 ========================================================= */
 
-elements.backButton.addEventListener("click", () => {
-    stopRecognition();
+function unwrapResponse(json) {
+    if (!json) return null;
 
-    if (window.history.length > 1) {
-        window.history.back();
-    } else {
-        window.location.href = "index.html";
+    if (json.data !== undefined) {
+        return json.data;
     }
-});
+
+    return json;
+}
+
+function extractChapterList(json) {
+    const data = unwrapResponse(json);
+
+    if (Array.isArray(data)) return data;
+
+    if (Array.isArray(data?.chapters)) return data.chapters;
+
+    if (Array.isArray(data?.chapter)) return data.chapter;
+
+    return [];
+}
+
+function extractVerseList(json) {
+    const data = unwrapResponse(json);
+
+    if (Array.isArray(data)) return data;
+
+    if (Array.isArray(data?.verses)) return data.verses;
+
+    if (Array.isArray(data?.results)) return data.results;
+
+    return [];
+}
 
 
 /* =========================================================
-   LOAD SURAH LIST
+   FETCH CHAPTERS
 ========================================================= */
 
 async function loadChapters() {
-    elements.surahLoading.textContent = "Loading Surahs...";
+    setLoading(true);
+
+    setSurahStatus("Loading Surahs...");
 
     try {
         const response = await fetch(
-            `${WORKER_URL}/api/chapters`
+            `${QURAN_WORKER}/api/chapters`
         );
 
         if (!response.ok) {
-            throw new Error("Unable to load Surahs.");
+            throw new Error("Could not load Surahs.");
         }
 
-        const result = await response.json();
+        const json = await response.json();
 
-        chapters = extractChapters(result);
+        const chapters = extractChapterList(json);
 
         if (!chapters.length) {
-            throw new Error("No Surahs were returned.");
+            throw new Error("No Surahs were returned by the server.");
         }
 
-        populateSurahSelect();
+        state.chapters = chapters;
 
-        elements.surahLoading.textContent =
-            `${chapters.length} Surahs available`;
+        renderChapterOptions();
 
-        const savedSurah = localStorage.getItem(
-            "iqranix_test_surah"
-        );
+        elements.surahLoading.textContent = "";
+
+        setSurahStatus("Choose a Surah to begin");
+
+        const savedSurah = localStorage.getItem(STORAGE_KEY);
 
         if (savedSurah) {
-            const savedChapter = chapters.find(
-                chapter => String(chapter.id) === savedSurah
-            );
+            elements.surahSelect.value = savedSurah;
 
-            if (savedChapter) {
-                elements.testSurahSelect.value = savedSurah;
+            if (elements.surahSelect.value) {
                 await selectSurah(savedSurah);
             }
         }
@@ -272,237 +299,157 @@ async function loadChapters() {
     } catch (error) {
         console.error("Chapter loading error:", error);
 
-        elements.surahLoading.textContent = "Unable to load";
+        elements.surahLoading.textContent = "Could not load";
 
-        setRecognitionStatus(
-            "incorrect",
-            "Unable to load Surahs",
-            "Please check your internet connection and reload the page."
+        setSurahStatus("Unable to load Surahs");
+
+        showMessage(
+            "Surahs Unavailable",
+            "IQRANIX could not load the Surah list. Please check your connection and try again."
         );
 
-        setSurahStatus("Surah list could not be loaded.");
+    } finally {
+        setLoading(false);
     }
 }
 
 
-function extractChapters(result) {
-    if (Array.isArray(result)) {
-        return result;
-    }
+/* =========================================================
+   POPULATE SURAH SELECTOR
+========================================================= */
 
-    const possibleArrays = [
-        result?.chapters,
-        result?.data?.chapters,
-        result?.data,
-        result?.results
-    ];
+function renderChapterOptions() {
+    elements.surahSelect.innerHTML = "";
 
-    for (const item of possibleArrays) {
-        if (Array.isArray(item)) {
-            return item;
-        }
-    }
+    const placeholder = document.createElement("option");
 
-    return [];
-}
+    placeholder.value = "";
+    placeholder.textContent = "Select a Surah";
 
+    elements.surahSelect.appendChild(placeholder);
 
-function populateSurahSelect() {
-    elements.testSurahSelect.innerHTML = "";
-
-    const defaultOption = document.createElement("option");
-
-    defaultOption.value = "";
-    defaultOption.textContent = "Select a Surah";
-
-    elements.testSurahSelect.appendChild(defaultOption);
-
-    chapters.forEach(chapter => {
+    state.chapters.forEach((chapter) => {
         const option = document.createElement("option");
 
-        option.value = chapter.id;
+        option.value =
+            chapter.id ??
+            chapter.chapter_number ??
+            chapter.number;
 
-        option.textContent =
-            `${chapter.id}. ${getSelectedChapterName(chapter)}`;
+        const name =
+            chapter.name_simple ??
+            chapter.name ??
+            chapter.translated_name?.name ??
+            "Surah";
 
-        elements.testSurahSelect.appendChild(option);
+        const number =
+            chapter.id ??
+            chapter.chapter_number ??
+            chapter.number;
+
+        option.textContent = `${number}. ${name}`;
+
+        elements.surahSelect.appendChild(option);
     });
 }
 
 
 /* =========================================================
-   SURAH SELECTION
+   EXTRACT ARABIC TEXT FOR INTERNAL USE
+
+   IMPORTANT:
+   This text is never inserted into the page.
 ========================================================= */
 
-elements.testSurahSelect.addEventListener("change", async () => {
-    const surahId = elements.testSurahSelect.value;
+function extractArabicVerse(verse) {
+    if (!verse) return "";
 
-    if (!surahId) return;
+    const directText =
+        verse.text_uthmani ??
+        verse.text ??
+        verse.text_imlaei ??
+        verse.text_simple ??
+        "";
 
-    await selectSurah(surahId);
-});
-
-
-async function selectSurah(surahId) {
-    if (loadingSurah) return;
-
-    const chapter = chapters.find(
-        item => String(item.id) === String(surahId)
-    );
-
-    if (!chapter) return;
-
-    loadingSurah = true;
-
-    stopRecognition();
-
-    currentSurah = chapter;
-    currentAyahIndex = 0;
-
-    verses = [];
-    completedAyahs.clear();
-
-    elements.microphoneButton.disabled = true;
-    elements.previousButton.disabled = true;
-    elements.nextButton.disabled = true;
-
-    elements.emptyState.hidden = true;
-    elements.mushafContainer.hidden = true;
-
-    elements.surahLoading.textContent = "Loading verses...";
-
-    setSurahStatus("Preparing your Mushaf page...");
-
-    setRecognitionStatus(
-        "listening",
-        "Loading Surah",
-        "Please wait while the practice page is prepared."
-    );
-
-    try {
-        verses = await loadAllVerses(chapter.id);
-
-        if (!verses.length) {
-            throw new Error("No verses were found for this Surah.");
-        }
-
-        localStorage.setItem(
-            "iqranix_test_surah",
-            String(chapter.id)
-        );
-
-        elements.headerSurah.textContent =
-            getSelectedChapterName(chapter).toUpperCase();
-
-        elements.headerTranslation.textContent =
-            getChapterTranslation(chapter).toUpperCase();
-
-        elements.footerSurah.textContent =
-            getSelectedChapterName(chapter).toUpperCase();
-
-        // Keep the page blank: do not display Quran text.
-        elements.mushafBismillah.hidden = true;
-
-        renderVerseNumbers();
-
-        elements.mushafContainer.hidden = false;
-        elements.emptyState.hidden = true;
-
-        elements.microphoneButton.disabled = false;
-        elements.previousButton.disabled = true;
-        elements.nextButton.disabled = verses.length <= 1;
-
-        elements.surahLoading.textContent =
-            `${verses.length} verses loaded`;
-
-        setSurahStatus(
-            `${getSelectedChapterName(chapter)} is ready`,
-            true
-        );
-
-        setRecognitionStatus(
-            "",
-            "Ready to recite",
-            "Tap the microphone when you are ready."
-        );
-
-        updateCurrentAyah();
-
-    } catch (error) {
-        console.error("Surah loading error:", error);
-
-        elements.emptyState.hidden = false;
-        elements.mushafContainer.hidden = true;
-
-        elements.surahLoading.textContent = "Loading failed";
-
-        setSurahStatus("Could not load this Surah.");
-
-        setRecognitionStatus(
-            "incorrect",
-            "Unable to open Surah",
-            "Please try selecting it again."
-        );
-
-        showMessage(
-            "Unable to Load Surah",
-            "We could not load the verses. Please check your connection and try again."
-        );
-
-    } finally {
-        loadingSurah = false;
+    if (typeof directText === "string" && directText.trim()) {
+        return directText.trim();
     }
+
+    if (Array.isArray(verse.words)) {
+        return verse.words
+            .map((word) => {
+                if (typeof word === "string") return word;
+
+                return (
+                    word.text_uthmani ??
+                    word.text ??
+                    word.text_imlaei ??
+                    ""
+                );
+            })
+            .filter(Boolean)
+            .join(" ")
+            .trim();
+    }
+
+    return "";
 }
 
 
 /* =========================================================
-   LOAD ALL VERSES
+   FETCH ALL VERSES FOR A SURAH
 ========================================================= */
 
-async function loadAllVerses(chapterNumber) {
+async function fetchAllVerses(chapterNumber) {
     const allVerses = [];
 
     let page = 1;
     let keepLoading = true;
 
     while (keepLoading) {
-        const url =
-            `${WORKER_URL}/api/verses/by_chapter` +
-            `?chapter_number=${chapterNumber}` +
-            `&words=true` +
-            `&word_fields=text_uthmani,page_number,line_number` +
-            `&mushaf=1` +
-            `&per_page=${VERSES_PER_PAGE}` +
-            `&page=${page}`;
+        const url = new URL(
+            `${QURAN_WORKER}/api/verses/by_chapter`
+        );
 
-        const response = await fetch(url);
+        url.searchParams.set("chapter_number", chapterNumber);
+        url.searchParams.set("words", "true");
+
+        url.searchParams.set(
+            "word_fields",
+            "text_uthmani,page_number,line_number"
+        );
+
+        url.searchParams.set("mushaf", "1");
+        url.searchParams.set("per_page", VERSES_PER_PAGE);
+        url.searchParams.set("page", page);
+
+        const response = await fetch(url.toString());
 
         if (!response.ok) {
             throw new Error(
-                `Verse request failed: ${response.status}`
+                `Could not load verses (page ${page}).`
             );
         }
 
-        const result = await response.json();
+        const json = await response.json();
 
-        const batch = extractVerses(result);
+        const verses = extractVerseList(json);
 
-        if (!batch.length) {
+        if (!verses.length) {
             keepLoading = false;
             break;
         }
 
-        allVerses.push(...batch);
+        allVerses.push(...verses);
 
-        if (batch.length < VERSES_PER_PAGE) {
+        if (verses.length < VERSES_PER_PAGE) {
             keepLoading = false;
         } else {
             page++;
+        }
 
-            // Safety limit in case the API repeats pages.
-            if (page > 30) {
-                keepLoading = false;
-            }
+        if (page > 30) {
+            keepLoading = false;
         }
     }
 
@@ -510,72 +457,259 @@ async function loadAllVerses(chapterNumber) {
 }
 
 
-function extractVerses(result) {
-    if (Array.isArray(result)) {
-        return result;
+/* =========================================================
+   SELECT SURAH
+========================================================= */
+
+elements.surahSelect.addEventListener("change", async (event) => {
+    const chapterNumber = event.target.value;
+
+    if (!chapterNumber) {
+        resetPractice();
+        return;
     }
 
-    const possibleArrays = [
-        result?.verses,
-        result?.data?.verses,
-        result?.data,
-        result?.results
-    ];
+    await selectSurah(chapterNumber);
+});
 
-    for (const item of possibleArrays) {
-        if (Array.isArray(item)) {
-            return item;
+async function selectSurah(chapterNumber) {
+    stopRecognition();
+
+    setLoading(true);
+
+    elements.microphone.disabled = true;
+
+    state.verses = [];
+    state.currentIndex = 0;
+
+    state.completedVerses.clear();
+    state.incorrectVerses.clear();
+
+    state.mistakes = 0;
+
+    updateMistakes();
+
+    elements.emptyState.hidden = true;
+    elements.mushafContainer.hidden = true;
+
+    setSurahStatus("Preparing memorisation page...");
+
+    try {
+        const verses = await fetchAllVerses(chapterNumber);
+
+        if (!verses.length) {
+            throw new Error("No verses were returned.");
         }
-    }
 
-    return [];
+        const preparedVerses = verses
+            .map((verse, index) => {
+                const arabicText = extractArabicVerse(verse);
+
+                const verseNumber =
+                    verse.verse_number ??
+                    Number(
+                        String(verse.verse_key || "").split(":")[1]
+                    ) ??
+                    index + 1;
+
+                return {
+                    number: Number(verseNumber) || index + 1,
+                    key: verse.verse_key || "",
+                    arabic: arabicText,
+                    tokens: normaliseArabic(arabicText)
+                };
+            })
+            .filter((verse) => verse.arabic && verse.tokens.length);
+
+        if (!preparedVerses.length) {
+            throw new Error(
+                "The verse text could not be extracted from the server response."
+            );
+        }
+
+        state.verses = preparedVerses;
+
+        state.currentSurah = state.chapters.find((chapter) => {
+            const id =
+                chapter.id ??
+                chapter.chapter_number ??
+                chapter.number;
+
+            return String(id) === String(chapterNumber);
+        });
+
+        localStorage.setItem(STORAGE_KEY, chapterNumber);
+
+        const surahName =
+            state.currentSurah?.name_simple ??
+            state.currentSurah?.name ??
+            "Selected Surah";
+
+        elements.headerSurah.textContent = surahName;
+
+        renderMemorisationPage();
+
+        updateCurrentAyah();
+
+        elements.emptyState.hidden = true;
+        elements.mushafContainer.hidden = false;
+
+        elements.microphone.disabled = false;
+
+        setSurahStatus(
+            `${state.verses.length} Ayahs ready`,
+            true
+        );
+
+        setStatus(
+            "Ready to practise",
+            "Tap the microphone when you are ready to recite."
+        );
+
+    } catch (error) {
+        console.error("Verse loading error:", error);
+
+        state.verses = [];
+
+        elements.mushafContainer.hidden = true;
+        elements.emptyState.hidden = false;
+
+        setSurahStatus("Unable to prepare this Surah");
+
+        setStatus(
+            "Verse unavailable",
+            "The memorisation page could not be prepared."
+        );
+
+        showMessage(
+            "Verse Unavailable",
+            "The text needed for internal recognition could not be loaded. Please check your connection and try again."
+        );
+
+    } finally {
+        setLoading(false);
+    }
 }
 
 
 /* =========================================================
-   RENDER BLANK MUSHAF VERSE NUMBERS
+   ARABIC NORMALISATION
 ========================================================= */
 
-function renderVerseNumbers() {
-    elements.mushafLines.innerHTML = "";
+function normaliseArabic(text) {
+    if (!text) return [];
 
-    verses.forEach((verse, index) => {
-        const number = document.createElement("button");
+    const normalised = text
+        .normalize("NFKC")
 
-        number.type = "button";
-        number.className = "test-ayah-number";
+        // Remove Arabic vowel marks and Quranic annotation marks
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
 
-        number.textContent = index + 1;
+        // Remove tatweel
+        .replace(/\u0640/g, "")
 
-        number.setAttribute(
-            "aria-label",
-            `Go to verse ${index + 1}`
-        );
+        // Normalise Alef forms
+        .replace(/[أإآٱ]/g, "ا")
 
-        number.addEventListener("click", () => {
-            stopRecognition();
+        // Normalise other common variants
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
 
-            currentAyahIndex = index;
+        // Remove punctuation and symbols
+        .replace(/[^\u0621-\u064A\s]/g, " ")
 
-            updateCurrentAyah();
+        .replace(/\s+/g, " ")
+        .trim();
 
-            setRecognitionStatus(
-                "",
-                `Ayah ${index + 1} selected`,
-                "Tap the microphone to begin reciting."
-            );
-        });
-
-        elements.mushafLines.appendChild(number);
-    });
-
-    updateVerseMarkers();
+    return normalised
+        ? normalised.split(" ")
+        : [];
 }
 
 
-function updateVerseMarkers() {
+/* =========================================================
+   CREATE BLANK MEMORISATION PAGE
+
+   NO QURAN TEXT IS DISPLAYED.
+
+   Each line contains:
+   - horizontal line
+   - decorative Ayah number
+   - horizontal line
+========================================================= */
+
+function renderMemorisationPage() {
+    elements.mushafLines.innerHTML = "";
+
+    const positions = [
+        0.17,
+        0.50,
+        0.78,
+        0.34,
+        0.66,
+        0.22,
+        0.56,
+        0.83
+    ];
+
+    state.verses.forEach((verse, index) => {
+        const line = document.createElement("div");
+
+        line.className = "mushaf-line";
+
+        const before = document.createElement("span");
+        before.className = "mushaf-line-before";
+
+        const marker = document.createElement("button");
+
+        marker.type = "button";
+        marker.className = "ayah-marker";
+        marker.textContent = toArabicNumerals(verse.number);
+
+        marker.setAttribute(
+            "aria-label",
+            `Ayah ${verse.number}`
+        );
+
+        marker.dataset.index = index;
+
+        const after = document.createElement("span");
+        after.className = "mushaf-line-after";
+
+        const position = positions[index % positions.length];
+
+        before.style.flex = String(position);
+        after.style.flex = String(1 - position);
+
+        marker.addEventListener("click", () => {
+            jumpToAyah(index);
+        });
+
+        line.appendChild(before);
+        line.appendChild(marker);
+        line.appendChild(after);
+
+        elements.mushafLines.appendChild(line);
+    });
+
+    updateMarkerStyles();
+}
+
+function toArabicNumerals(number) {
+    return String(number).replace(/\d/g, (digit) => {
+        return "٠١٢٣٤٥٦٧٨٩"[Number(digit)];
+    });
+}
+
+
+/* =========================================================
+   UPDATE MARKER COLOURS
+========================================================= */
+
+function updateMarkerStyles() {
     const markers = elements.mushafLines.querySelectorAll(
-        ".test-ayah-number"
+        ".ayah-marker"
     );
 
     markers.forEach((marker, index) => {
@@ -585,11 +719,13 @@ function updateVerseMarkers() {
             "incorrect"
         );
 
-        if (completedAyahs.has(index)) {
+        if (state.completedVerses.has(index)) {
             marker.classList.add("correct");
+        } else if (state.incorrectVerses.has(index)) {
+            marker.classList.add("incorrect");
         }
 
-        if (index === currentAyahIndex) {
+        if (index === state.currentIndex) {
             marker.classList.add("current");
         }
     });
@@ -601,121 +737,97 @@ function updateVerseMarkers() {
 ========================================================= */
 
 function updateCurrentAyah() {
-    if (!verses.length) return;
+    const verse = state.verses[state.currentIndex];
 
-    const number = getCurrentAyahNumber();
+    if (!verse) return;
 
-    elements.currentAyahNumber.textContent = number;
+    elements.currentAyah.textContent = verse.number;
 
     elements.footerCount.textContent =
-        `AYAH ${number} / ${verses.length}`;
+        `AYAH ${verse.number} / ${state.verses.length}`;
 
-    elements.previousButton.disabled =
-        currentAyahIndex === 0;
+    elements.previous.disabled = state.currentIndex <= 0;
 
-    elements.nextButton.disabled =
-        currentAyahIndex >= verses.length - 1;
+    elements.next.disabled =
+        state.currentIndex >= state.verses.length - 1;
 
-    updateVerseMarkers();
+    updateMarkerStyles();
 }
 
+function jumpToAyah(index) {
+    if (index < 0 || index >= state.verses.length) return;
 
-function goToPreviousAyah() {
-    if (currentAyahIndex <= 0) return;
+    if (state.listening) {
+        stopRecognition();
+    }
 
-    stopRecognition();
+    state.currentIndex = index;
 
-    currentAyahIndex--;
+    resetSpeechComparison();
 
     updateCurrentAyah();
 
-    setRecognitionStatus(
-        "",
-        `Ayah ${getCurrentAyahNumber()}`,
-        "You can repeat this verse."
+    setStatus(
+        "Ayah selected",
+        "Tap the microphone to begin reciting."
     );
-}
 
-
-function goToNextAyah() {
-    if (currentAyahIndex >= verses.length - 1) return;
-
-    stopRecognition();
-
-    currentAyahIndex++;
-
-    updateCurrentAyah();
-
-    setRecognitionStatus(
-        "",
-        `Ayah ${getCurrentAyahNumber()}`,
-        "Tap the microphone to recite."
+    const marker = elements.mushafLines.querySelector(
+        `[data-index="${index}"]`
     );
-}
 
-
-elements.previousButton.addEventListener(
-    "click",
-    goToPreviousAyah
-);
-
-elements.nextButton.addEventListener(
-    "click",
-    goToNextAyah
-);
-
-
-/* =========================================================
-   ARABIC TEXT NORMALISATION
-   Used internally only.
-   Never displayed on the Mushaf page.
-========================================================= */
-
-function normalizeArabic(text) {
-    return String(text || "")
-        .normalize("NFC")
-
-        // Remove Arabic vowel marks and Quranic annotations.
-        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
-
-        // Remove tatweel.
-        .replace(/\u0640/g, "")
-
-        // Normalize Alef variations.
-        .replace(/[أإآٱ]/g, "ا")
-
-        // Normalize letter variations.
-        .replace(/ى/g, "ي")
-        .replace(/ة/g, "ه")
-
-        // Remove punctuation and non-Arabic symbols.
-        .replace(/[^\u0621-\u064A\s]/g, " ")
-
-        .replace(/\s+/g, " ")
-        .trim();
-}
-
-
-function getArabicTokens(text) {
-    const normalized = normalizeArabic(text);
-
-    return normalized
-        ? normalized.split(" ").filter(Boolean)
-        : [];
+    marker?.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
 
 /* =========================================================
-   GET EXPECTED VERSE TEXT
-   Used only for internal comparison.
+   PREVIOUS AND NEXT AYAH
 ========================================================= */
 
-function getExpectedVerseText(verse) {
-    return (
-        verse?.text_uthmani ||
-        verse?.text ||
-        verse?.verse_text ||
-        ""
+elements.previous.addEventListener("click", () => {
+    jumpToAyah(state.currentIndex - 1);
+});
+
+elements.next.addEventListener("click", () => {
+    jumpToAyah(state.currentIndex + 1);
+});
+
+
+/* =========================================================
+   RESET PRACTICE
+========================================================= */
+
+function resetPractice() {
+    stopRecognition();
+
+    state.verses = [];
+    state.currentIndex = 0;
+
+    state.completedVerses.clear();
+    state.incorrectVerses.clear();
+
+    state.mistakes = 0;
+
+    elements.mushafContainer.hidden = true;
+    elements.emptyState.hidden = false;
+
+    elements.mushafLines.innerHTML = "";
+
+    elements.currentAyah.textContent = "—";
+    elements.footerCount.textContent = "AYAH — / —";
+
+    elements.microphone.disabled = true;
+
+    updateMistakes();
+
+    setSurahStatus("Select a Surah to begin");
+
+    setStatus(
+        "Ready to practise",
+        "Choose a Surah above."
     );
 }
 
@@ -724,272 +836,249 @@ function getExpectedVerseText(verse) {
    SPEECH RECOGNITION SUPPORT
 ========================================================= */
 
-const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+function setupRecognition() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
 
-
-function createRecognition() {
     if (!SpeechRecognition) {
-        return false;
+        state.recognitionSupported = false;
+
+        elements.microphone.disabled = true;
+
+        setStatus(
+            "Voice recognition unavailable",
+            "This browser does not support Arabic speech recognition. Try a compatible version of Chrome."
+        );
+
+        return;
     }
 
-    recognition = new SpeechRecognition();
+    state.recognitionSupported = true;
 
-    recognition.lang = "ar-SA";
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = RECOGNITION_LANGUAGE;
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.maxAlternatives = 3;
 
     recognition.onstart = () => {
-        isRecording = true;
+        state.listening = true;
 
-        elements.microphoneButton.classList.add("recording");
+        updateMicrophoneAppearance();
 
-        elements.microphoneLabel.textContent = "LISTENING...";
-
-        setRecognitionStatus(
-            "listening",
-            "Listening to your recitation",
-            `Recite Ayah ${getCurrentAyahNumber()} clearly.`
+        setStatus(
+            "Listening",
+            "Recite the selected Ayah clearly.",
+            "listening"
         );
     };
 
+    recognition.onresult = handleRecognitionResult;
 
-    recognition.onresult = (event) => {
-        let combinedTranscript = "";
+    recognition.onerror = handleRecognitionError;
 
-        for (let i = 0; i < event.results.length; i++) {
-            const alternatives = event.results[i];
+    recognition.onend = handleRecognitionEnd;
 
-            if (alternatives && alternatives[0]) {
-                combinedTranscript +=
-                    " " + alternatives[0].transcript;
-            }
-        }
-
-        latestTranscript = combinedTranscript.trim();
-
-        processRecognition();
-    };
-
-
-    recognition.onerror = (event) => {
-        console.warn(
-            "Speech recognition error:",
-            event.error
-        );
-
-        if (event.error === "not-allowed" ||
-            event.error === "service-not-allowed") {
-
-            shouldRestartRecognition = false;
-
-            stopRecognition();
-
-            showMessage(
-                "Microphone Permission",
-                "Please allow microphone access in your browser settings before trying again."
-            );
-
-            setRecognitionStatus(
-                "incorrect",
-                "Microphone permission needed",
-                "Allow microphone access to continue."
-            );
-
-            return;
-        }
-
-        if (event.error === "audio-capture") {
-            shouldRestartRecognition = false;
-            stopRecognition();
-
-            showMessage(
-                "Microphone Unavailable",
-                "Your device could not access a microphone. Check your microphone connection and permissions."
-            );
-
-            return;
-        }
-
-        if (event.error === "network") {
-            shouldRestartRecognition = false;
-            stopRecognition();
-
-            showMessage(
-                "Recognition Connection",
-                "Speech recognition could not connect. Check your internet connection and try again."
-            );
-
-            return;
-        }
-
-        if (event.error === "no-speech") {
-            setRecognitionStatus(
-                "listening",
-                "No speech detected",
-                "Please speak clearly near your microphone."
-            );
-        }
-    };
-
-
-    recognition.onend = () => {
-        isRecording = false;
-
-        elements.microphoneButton.classList.remove("recording");
-
-        if (shouldRestartRecognition) {
-            restartTimer = setTimeout(() => {
-                if (
-                    shouldRestartRecognition &&
-                    !isRecording
-                ) {
-                    startRecognitionSession();
-                }
-            }, 350);
-
-        } else {
-            elements.microphoneLabel.textContent =
-                "START RECITATION";
-        }
-    };
-
-    return true;
+    state.recognition = recognition;
 }
 
 
 /* =========================================================
-   START / STOP RECOGNITION
+   START RECOGNITION
 ========================================================= */
-
-function startRecognitionSession() {
-    if (!recognition || isRecording) return;
-
-    try {
-        recognition.start();
-    } catch (error) {
-        console.warn("Recognition start:", error);
-    }
-}
-
 
 function startRecognition() {
-    if (!disclaimerAccepted) {
-        openDisclaimer();
+    if (!state.recognitionSupported || !state.recognition) {
+        showMessage(
+            "Microphone Unavailable",
+            "Arabic speech recognition is not supported in this browser."
+        );
+
         return;
     }
 
-    if (!verses.length) {
+    if (!state.verses.length) {
         showMessage(
             "Select a Surah",
-            "Please select a Surah before starting your recitation."
+            "Please select a Surah before starting recitation."
         );
+
         return;
     }
 
-    if (!SpeechRecognition) {
+    if (state.listening) return;
+
+    resetSpeechComparison();
+
+    state.shouldRestart = true;
+
+    try {
+        state.recognition.start();
+
+        startTimer();
+
+    } catch (error) {
+        console.error("Recognition start error:", error);
+
+        state.shouldRestart = false;
+
         showMessage(
-            "Speech Recognition Unavailable",
-            "This browser does not support Arabic speech recognition. Please try a compatible version of Chrome."
+            "Could Not Start",
+            "The microphone could not be started. Please try again."
         );
-        return;
     }
-
-    if (isRecording) {
-        stopRecognition();
-
-        setRecognitionStatus(
-            "",
-            "Recitation paused",
-            "Tap the microphone when you are ready to continue."
-        );
-
-        return;
-    }
-
-    if (!recognition && !createRecognition()) {
-        return;
-    }
-
-    clearTimeout(restartTimer);
-
-    latestTranscript = "";
-    verseStartTokenCount = 0;
-
-    const expected = getArabicTokens(
-        getExpectedVerseText(verses[currentAyahIndex])
-    );
-
-    if (!expected.length) {
-        showMessage(
-            "Verse Unavailable",
-            "The text needed for internal recognition could not be loaded."
-        );
-        return;
-    }
-
-    completionLocked = false;
-    shouldRestartRecognition = true;
-
-    startRecognitionSession();
 }
-
-
-function stopRecognition() {
-    shouldRestartRecognition = false;
-
-    clearTimeout(restartTimer);
-
-    if (recognition && isRecording) {
-        try {
-            recognition.stop();
-        } catch (error) {
-            console.warn(error);
-        }
-    }
-
-    isRecording = false;
-
-    elements.microphoneButton.classList.remove("recording");
-
-    elements.microphoneLabel.textContent =
-        "START RECITATION";
-}
-
-
-elements.microphoneButton.addEventListener(
-    "click",
-    startRecognition
-);
 
 
 /* =========================================================
-   SPEECH COMPARISON
+   STOP RECOGNITION
 ========================================================= */
 
-function editDistance(first, second) {
-    const rows = first.length + 1;
-    const cols = second.length + 1;
+function stopRecognition() {
+    state.shouldRestart = false;
+    state.listening = false;
 
-    const matrix = Array.from(
-        { length: rows },
-        () => Array(cols).fill(0)
-    );
+    clearTimeout(state.recognitionRestartTimer);
 
-    for (let i = 0; i < rows; i++) {
-        matrix[i][0] = i;
+    if (state.recognition) {
+        try {
+            state.recognition.stop();
+        } catch (error) {
+            console.warn("Recognition stop:", error);
+        }
     }
 
-    for (let j = 0; j < cols; j++) {
+    stopTimer();
+
+    updateMicrophoneAppearance();
+
+    if (state.verses.length) {
+        setStatus(
+            "Practice paused",
+            "Tap the microphone to continue."
+        );
+    }
+}
+
+
+/* =========================================================
+   MICROPHONE BUTTON
+========================================================= */
+
+elements.microphone.addEventListener("click", () => {
+    if (state.listening) {
+        stopRecognition();
+    } else {
+        startRecognition();
+    }
+});
+
+function updateMicrophoneAppearance() {
+    elements.microphone.classList.toggle(
+        "recording",
+        state.listening
+    );
+
+    elements.recordingDot.classList.toggle(
+        "active",
+        state.listening
+    );
+
+    if (state.listening) {
+        elements.microphoneLabel.textContent = "STOP RECITATION";
+
+        // Stop icon
+        elements.microphoneIcon.innerHTML = `
+            <rect x="6" y="6" width="12" height="12" rx="2"/>
+        `;
+
+    } else {
+        elements.microphoneLabel.textContent = "START RECITATION";
+
+        // Microphone icon
+        elements.microphoneIcon.innerHTML = `
+            <rect x="9" y="2" width="6" height="13" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <path d="M12 18v4M8 22h8"/>
+        `;
+    }
+}
+
+
+/* =========================================================
+   HANDLE SPEECH RESULTS
+
+   Speech is processed internally.
+   Recognised words are never displayed.
+========================================================= */
+
+function handleRecognitionResult(event) {
+    let latestInterim = "";
+
+    for (
+        let i = state.resultCursor;
+        i < event.results.length;
+        i++
+    ) {
+        const result = event.results[i];
+
+        const transcript =
+            result[0]?.transcript?.trim() || "";
+
+        if (!transcript) continue;
+
+        if (result.isFinal) {
+            state.finalTranscript += " " + transcript;
+        } else {
+            latestInterim += " " + transcript;
+        }
+    }
+
+    state.resultCursor = event.results.length;
+
+    state.interimTranscript = latestInterim;
+
+    compareCurrentAyah(
+        state.finalTranscript + " " + state.interimTranscript
+    );
+}
+
+
+/* =========================================================
+   TOKEN COMPARISON
+========================================================= */
+
+function tokenMatches(spoken, expected) {
+    if (spoken === expected) return true;
+
+    // Allow a small ASR spelling difference on longer words.
+    if (
+        spoken.length >= 4 &&
+        expected.length >= 4 &&
+        editDistance(spoken, expected) <= 1
+    ) {
+        return true;
+    }
+
+    return false;
+}
+
+function editDistance(a, b) {
+    const matrix = [];
+
+    for (let i = 0; i <= a.length; i++) {
+        matrix[i] = [i];
+    }
+
+    for (let j = 0; j <= b.length; j++) {
         matrix[0][j] = j;
     }
 
-    for (let i = 1; i < rows; i++) {
-        for (let j = 1; j < cols; j++) {
-            const cost =
-                first[i - 1] === second[j - 1] ? 0 : 1;
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
 
             matrix[i][j] = Math.min(
                 matrix[i - 1][j] + 1,
@@ -999,192 +1088,374 @@ function editDistance(first, second) {
         }
     }
 
-    return matrix[rows - 1][cols - 1];
-}
-
-
-function calculateSimilarity(expected, spoken) {
-    if (!expected.length || !spoken.length) return 0;
-
-    const distance = editDistance(expected, spoken);
-
-    return Math.max(
-        0,
-        1 - distance / Math.max(expected.length, spoken.length)
-    );
+    return matrix[a.length][b.length];
 }
 
 
 /* =========================================================
-   PROCESS RECOGNISED SPEECH
+   COMPARE RECITATION WITH CURRENT AYAH
 ========================================================= */
 
-function processRecognition() {
-    if (completionLocked || !verses.length) return;
+function compareCurrentAyah(spokenText) {
+    const verse = state.verses[state.currentIndex];
 
-    const expectedText = getExpectedVerseText(
-        verses[currentAyahIndex]
-    );
+    if (!verse) return;
 
-    const expectedTokens = getArabicTokens(expectedText);
+    const spokenTokens = normaliseArabic(spokenText);
+    const expectedTokens = verse.tokens;
 
-    const allSpokenTokens = getArabicTokens(latestTranscript);
-
-    const spokenTokens = allSpokenTokens.slice(
-        verseStartTokenCount
-    );
-
-    if (!expectedTokens.length || !spokenTokens.length) {
+    if (!spokenTokens.length || !expectedTokens.length) {
         return;
     }
 
-    if (spokenTokens.length < 3) {
-        setRecognitionStatus(
-            "listening",
-            "Listening...",
-            "Continue reciting your verse."
-        );
+    let matched = 0;
+    let mismatches = 0;
 
-        return;
-    }
-
-    const comparedTokens = spokenTokens.slice(
-        0,
+    const count = Math.min(
+        spokenTokens.length,
         expectedTokens.length
     );
 
-    const similarity = calculateSimilarity(
-        expectedTokens.slice(0, comparedTokens.length),
-        comparedTokens
-    );
-
-    const expectedLength = expectedTokens.length;
-
-    const spokenLength = spokenTokens.length;
-
-    // A match needs enough words to avoid premature green feedback.
-    if (
-        spokenLength >= expectedLength &&
-        similarity >= 0.88
-    ) {
-        markAyahCorrect();
-        return;
+    for (let i = 0; i < count; i++) {
+        if (tokenMatches(spokenTokens[i], expectedTokens[i])) {
+            matched++;
+        } else {
+            mismatches++;
+        }
     }
 
-    // Give speech recognition room to correct its interim results.
+    const matchRatio = matched / Math.max(count, 1);
+
+    // Wait for enough speech before marking an error.
     if (
-        spokenLength >= 4 &&
-        similarity < 0.48
+        mismatches >= 2 &&
+        spokenTokens.length >= 3 &&
+        matchRatio < 0.65
     ) {
-        setRecognitionStatus(
-            "incorrect",
-            "Possible mismatch",
-            "The recognised words do not closely match this verse. Please repeat it."
+        markCurrentAyahIncorrect();
+
+        setStatus(
+            "Please repeat this Ayah",
+            "The recognition result does not match closely enough.",
+            "incorrect"
         );
 
         return;
     }
 
-    setRecognitionStatus(
-        "listening",
-        "Recitation in progress",
-        "Keep reciting. Your words are being checked."
+    if (matchRatio >= 0.8 && matched >= 2) {
+        setStatus(
+            "Good progress",
+            "Keep reciting the current Ayah.",
+            "listening"
+        );
+    }
+
+    const enoughWords =
+        spokenTokens.length >= expectedTokens.length;
+
+    const nearlyComplete =
+        enoughWords &&
+        matched >= expectedTokens.length &&
+        mismatches === 0;
+
+    if (nearlyComplete) {
+        markCurrentAyahCorrect();
+    }
+}
+
+
+/* =========================================================
+   MARK INCORRECT AYAH
+========================================================= */
+
+function markCurrentAyahIncorrect() {
+    const index = state.currentIndex;
+
+    if (state.incorrectVerses.has(index)) return;
+
+    state.incorrectVerses.add(index);
+
+    state.mistakes++;
+
+    updateMistakes();
+    updateMarkerStyles();
+}
+
+
+/* =========================================================
+   MARK CORRECT AYAH
+========================================================= */
+
+function markCurrentAyahCorrect() {
+    const index = state.currentIndex;
+
+    if (state.completedVerses.has(index)) return;
+
+    state.completedVerses.add(index);
+
+    state.incorrectVerses.delete(index);
+
+    updateMarkerStyles();
+
+    setStatus(
+        "Ayah completed",
+        "Your recitation matched. Moving to the next Ayah.",
+        "correct"
+    );
+
+    resetSpeechComparison();
+
+    if (index < state.verses.length - 1) {
+        setTimeout(() => {
+            if (!state.listening) return;
+
+            state.currentIndex++;
+
+            updateCurrentAyah();
+
+            setStatus(
+                "Next Ayah",
+                "Continue reciting when ready.",
+                "listening"
+            );
+        }, 900);
+
+    } else {
+        stopRecognition();
+
+        setStatus(
+            "Surah practice completed",
+            "You have reached the final Ayah.",
+            "correct"
+        );
+
+        showMessage(
+            "Practice Completed",
+            "You have reached the end of this Surah. Well done for completing your practice."
+        );
+    }
+}
+
+
+/* =========================================================
+   RESET SPEECH COMPARISON
+========================================================= */
+
+function resetSpeechComparison() {
+    state.finalTranscript = "";
+    state.interimTranscript = "";
+}
+
+
+/* =========================================================
+   HANDLE RECOGNITION ERRORS
+========================================================= */
+
+function handleRecognitionError(event) {
+    console.error("Speech recognition error:", event.error);
+
+    const errorMessages = {
+        "not-allowed":
+            "Microphone permission was denied. Allow microphone access in your browser settings.",
+
+        "service-not-allowed":
+            "The browser speech recognition service is unavailable.",
+
+        "audio-capture":
+            "No working microphone was detected.",
+
+        "no-speech":
+            "No speech was detected. Please speak clearly.",
+
+        "network":
+            "Speech recognition needs a working internet connection.",
+
+        "language-not-supported":
+            "Arabic speech recognition is not supported by this browser."
+    };
+
+    const message =
+        errorMessages[event.error] ||
+        "Speech recognition encountered a problem. Please try again.";
+
+    if (
+        event.error === "not-allowed" ||
+        event.error === "service-not-allowed" ||
+        event.error === "audio-capture" ||
+        event.error === "language-not-supported"
+    ) {
+        state.shouldRestart = false;
+        state.listening = false;
+
+        stopTimer();
+
+        updateMicrophoneAppearance();
+
+        showMessage("Microphone Problem", message);
+
+    } else {
+        setStatus(
+            "Recognition interrupted",
+            message,
+            "incorrect"
+        );
+    }
+}
+
+
+/* =========================================================
+   RESTART RECOGNITION WHEN IT ENDS UNEXPECTEDLY
+========================================================= */
+
+function handleRecognitionEnd() {
+    state.listening = false;
+
+    updateMicrophoneAppearance();
+
+    if (!state.shouldRestart) {
+        stopTimer();
+        return;
+    }
+
+    clearTimeout(state.recognitionRestartTimer);
+
+    state.recognitionRestartTimer = setTimeout(() => {
+        if (!state.shouldRestart || !state.recognition) return;
+
+        try {
+            state.recognition.start();
+        } catch (error) {
+            console.warn("Recognition restart:", error);
+        }
+    }, 500);
+}
+
+
+/* =========================================================
+   TIMER
+========================================================= */
+
+function startTimer() {
+    if (state.timerInterval) return;
+
+    state.timerInterval = setInterval(() => {
+        state.timerSeconds++;
+
+        elements.recordingTimer.textContent =
+            formatTime(state.timerSeconds);
+
+    }, 1000);
+}
+
+function stopTimer() {
+    clearInterval(state.timerInterval);
+
+    state.timerInterval = null;
+}
+
+
+/* =========================================================
+   MISTAKES COUNTER
+========================================================= */
+
+function updateMistakes() {
+    elements.mistakesCount.textContent = state.mistakes;
+
+    elements.mistakesCounter.classList.toggle(
+        "has-mistakes",
+        state.mistakes > 0
     );
 }
 
 
 /* =========================================================
-   AYAH COMPLETION
+   PAGE OVERVIEW
 ========================================================= */
 
-function markAyahCorrect() {
-    if (completionLocked) return;
+elements.overview.addEventListener("click", () => {
+    if (!state.verses.length) return;
 
-    completionLocked = true;
-
-    const finishedIndex = currentAyahIndex;
-
-    completedAyahs.add(finishedIndex);
-
-    updateVerseMarkers();
-
-    setRecognitionStatus(
-        "correct",
-        "Ayah recognised",
-        `Ayah ${finishedIndex + 1} received a strong text match.`
+    const firstIncomplete = state.verses.findIndex(
+        (_, index) => !state.completedVerses.has(index)
     );
 
-    if (currentAyahIndex < verses.length - 1) {
-        setTimeout(() => {
-            if (currentAyahIndex !== finishedIndex) return;
+    if (firstIncomplete === -1) {
+        showMessage(
+            "Practice Overview",
+            "All Ayahs in this Surah have been marked as completed."
+        );
 
-            currentAyahIndex++;
-
-            verseStartTokenCount = getArabicTokens(
-                latestTranscript
-            ).length;
-
-            completionLocked = false;
-
-            updateCurrentAyah();
-
-            setRecognitionStatus(
-                "listening",
-                "Next Ayah",
-                `Continue with Ayah ${getCurrentAyahNumber()}.`
-            );
-
-        }, 1100);
-
-    } else {
-        setTimeout(() => {
-            stopRecognition();
-
-            setRecognitionStatus(
-                "correct",
-                "Surah completed",
-                "You have reached the end of this Surah. Well done."
-            );
-
-            elements.microphoneButton.disabled = true;
-
-        }, 1100);
+        return;
     }
-}
+
+    jumpToAyah(firstIncomplete);
+});
+
+
+/* =========================================================
+   COMPLETED VERSES
+========================================================= */
+
+elements.completed.addEventListener("click", () => {
+    const total = state.completedVerses.size;
+
+    showMessage(
+        "Your Progress",
+        `${total} of ${state.verses.length} Ayahs have been marked as completed.`
+    );
+});
+
+
+/* =========================================================
+   BACK BUTTON
+========================================================= */
+
+elements.back.addEventListener("click", () => {
+    stopRecognition();
+
+    if (history.length > 1) {
+        history.back();
+    } else {
+        window.location.href = "index.html";
+    }
+});
+
+
+/* =========================================================
+   CLEANUP
+========================================================= */
+
+window.addEventListener("pagehide", () => {
+    state.shouldRestart = false;
+
+    clearTimeout(state.recognitionRestartTimer);
+
+    stopTimer();
+
+    if (state.recognition) {
+        try {
+            state.recognition.abort();
+        } catch (error) {
+            // Page is closing.
+        }
+    }
+});
 
 
 /* =========================================================
    INITIALISE
 ========================================================= */
 
-function initialiseApp() {
-    // Show the disclaimer before practice begins.
+function initialisePracticePage() {
+    updateMicrophoneAppearance();
+
+    updateMistakes();
+
+    setupRecognition();
+
+    // The disclaimer must be accepted before practice begins.
     openDisclaimer();
-
-    // Prevent microphone interaction until a Surah is loaded.
-    elements.microphoneButton.disabled = true;
-
-    // Hide Bismillah so the practice page contains only verse numbers.
-    elements.mushafBismillah.hidden = true;
-
-    loadChapters();
 }
 
-initialiseApp();
-
-
-/* =========================================================
-   CLEAN UP
-========================================================= */
-
-window.addEventListener("pagehide", () => {
-    stopRecognition();
-
-    if (recognition) {
-        try {
-            recognition.abort();
-        } catch (error) {
-            console.warn(error);
-        }
-    }
-});
+initialisePracticePage();
