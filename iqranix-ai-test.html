@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#101d35">
+
+    <meta name="description"
+        content="Practise Quran recitation with IQRANIX AI.">
+
+    <title>Test Myself | IQRANIX AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="iqranix-ai-test.css">
+</head>
+
+<body>
+
+    <div class="test-app">
+
+        <!-- HEADER -->
+        <header class="test-header">
+
+            <a href="iqranix-ai.html"
+                class="back-button"
+                aria-label="Go back">
+                &#8592;
+            </a>
+
+            <div class="brand">
+                <strong>IQRANIX AI</strong>
+                <span>QURAN RECITATION PRACTICE</span>
+            </div>
+
+            <button class="help-button"
+                id="helpButton"
+                aria-label="Help">
+                ?
+            </button>
+
+        </header>
+
+
+        <!-- SURAH TOOLBAR -->
+        <section class="test-toolbar">
+
+            <div class="surah-selector">
+
+                <label for="testSurahSelect">
+                    SELECT SURAH
+                </label>
+
+                <select id="testSurahSelect">
+                    <option value="">Loading Surahs...</option>
+                </select>
+
+            </div>
+
+            <div class="ayah-counter">
+
+                <span id="currentAyahNumber">1</span>
+
+                <small>
+                    AYAH
+                </small>
+
+            </div>
+
+        </section>
+
+
+        <!-- EXERCISE STATUS -->
+        <section class="practice-status">
+
+            <span class="status-indicator"
+                id="practiceStatusIndicator"></span>
+
+            <span id="practiceStatusText">
+                Select a Surah to begin
+            </span>
+
+        </section>
+
+
+        <!-- MAIN MUSHAF AREA -->
+        <main class="test-main" id="testMain" hidden>
+
+            <section class="mushaf-navigation">
+
+                <div class="mushaf-book">
+
+                    <div class="mushaf-page"
+                        id="testMushafPage">
+
+                        <div class="mushaf-page-border">
+
+                            <!-- PAGE HEADING -->
+                            <div class="mushaf-page-header">
+
+                                <span id="pageSurahName">
+                                    AL-BAQARAH
+                                </span>
+
+                                <span id="pageJuzNumber">
+                                    MUSHAF
+                                </span>
+
+                            </div>
+
+
+                            <!-- BLANK QURAN WRITING AREA -->
+                            <div class="blank-mushaf-lines"
+                                id="blankMushafLines">
+
+                                <!--
+                                    JavaScript will generate the
+                                    blank lines and numbered Ayah
+                                    markers for the selected Surah.
+
+                                    No Quran text is displayed here
+                                    by default.
+                                -->
+
+                            </div>
+
+
+                            <!-- PAGE FOOTER -->
+                            <div class="mushaf-page-footer">
+
+                                <span class="footer-decoration">
+                                    ❈
+                                </span>
+
+                                <span id="testPageNumber">
+                                    1
+                                </span>
+
+                                <span class="footer-decoration">
+                                    ❈
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- EMPTY STATE -->
+        <section class="empty-state" id="emptyState">
+
+            <div class="empty-state-icon">
+                ﷽
+            </div>
+
+            <h2>Prepare Your Recitation</h2>
+
+            <p>
+                Select a Surah above to open your blank
+                Mushaf practice page.
+            </p>
+
+        </section>
+
+
+        <!-- RECOGNITION FEEDBACK -->
+        <section class="recognition-feedback"
+            id="recognitionFeedback"
+            hidden>
+
+            <div class="recognition-indicator"
+                id="recognitionIndicator">
+
+                <span id="recognitionIndicatorInner"></span>
+
+            </div>
+
+            <div class="recognition-message">
+
+                <strong id="recognitionTitle">
+                    Ready to listen
+                </strong>
+
+                <span id="recognitionMessage">
+                    Your recitation feedback will appear here.
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- MICROPHONE AND CONTROLS -->
+        <footer class="practice-controls" id="practiceControls" hidden>
+
+            <div class="recording-information">
+
+                <span class="recording-dot"
+                    id="recordingDot"></span>
+
+                <span id="recordingStatus">
+                    Microphone off
+                </span>
+
+            </div>
+
+
+            <div class="control-row">
+
+                <button class="secondary-control"
+                    id="previousAyahButton"
+                    aria-label="Previous Ayah">
+                    &#10094;
+                </button>
+
+
+                <button class="microphone-button"
+                    id="microphoneButton"
+                    aria-label="Start Quran recitation">
+
+                    <span class="microphone-icon"
+                        id="microphoneIcon">
+                        &#127908;
+                    </span>
+
+                    <span class="microphone-label"
+                        id="microphoneLabel">
+                        START
+                    </span>
+
+                </button>
+
+
+                <button class="secondary-control"
+                    id="nextAyahButton"
+                    aria-label="Next Ayah">
+                    &#10095;
+                </button>
+
+            </div>
+
+
+            <p class="microphone-hint" id="microphoneHint">
+                Tap the microphone and begin reciting.
+            </p>
+
+        </footer>
+
+
+        <!-- LOADING OVERLAY -->
+        <div class="loading-overlay"
+            id="testLoading"
+            hidden>
+
+            <div class="loading-spinner"></div>
+
+            <p>Preparing your Mushaf page...</p>
+
+        </div>
+
+
+        <!-- DISCLAIMER -->
+        <div class="disclaimer-overlay"
+            id="disclaimerOverlay">
+
+            <div class="disclaimer-card">
+
+                <div class="disclaimer-symbol">
+                    <span>﷽</span>
+                </div>
+
+                <span class="disclaimer-eyebrow">
+                    BEFORE YOU BEGIN
+                </span>
+
+                <h2>Important Disclaimer</h2>
+
+                <p>
+                    IQRANIX AI provides an assisted Quran
+                    recitation practice experience using
+                    automated voice recognition.
+                </p>
+
+                <p>
+                    Voice recognition may misunderstand
+                    Arabic pronunciation, miss mistakes,
+                    or identify correct recitation incorrectly.
+                    It cannot reliably assess Tajweed,
+                    articulation points or all recitation rules.
+                </p>
+
+                <p>
+                    This feature is a learning aid and is
+                    not a replacement for learning with
+                    a qualified Quran teacher.
+                </p>
+
+                <label class="disclaimer-agreement">
+
+                    <input type="checkbox"
+                        id="disclaimerCheckbox">
+
+                    <span>
+                        I understand the limitations and
+                        wish to continue.
+                    </span>
+
+                </label>
+
+                <button id="acceptDisclaimer"
+                    class="accept-button"
+                    disabled>
+
+                    CONTINUE
+
+                </button>
+
+                <a href="iqranix-ai.html"
+                    class="disclaimer-back">
+                    Go back
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- HELP PANEL -->
+        <div class="help-overlay"
+            id="helpOverlay"
+            hidden>
+
+            <div class="help-card">
+
+                <button class="close-help"
+                    id="closeHelp"
+                    aria-label="Close help">
+                    &times;
+                </button>
+
+                <h2>How Test Myself Works</h2>
+
+                <p>
+                    1. Select the Surah you want to practise.
+                </p>
+
+                <p>
+                    2. The blank Mushaf page displays Ayah
+                    numbers without showing the Quran text.
+                </p>
+
+                <p>
+                    3. Tap the microphone and recite aloud.
+                </p>
+
+                <p>
+                    4. IQRANIX AI will provide recognition
+                    feedback when it has sufficient confidence.
+                </p>
+
+                <p>
+                    Always use a qualified teacher for
+                    accurate Tajweed assessment.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script type="module" src="iqranix-ai-test.js"></script>
+
+</body>
+</html>
