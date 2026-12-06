@@ -1150,7 +1150,119 @@ a:focus-visible {
     -webkit-user-select: none;
     touch-action: pan-y;
 }
+/* =========================================================
+   IQRANIX AI — FINAL READER LAYOUT
+   Remove bottom navigation and prevent page clipping
+========================================================= */
 
+/* Allow vertical scrolling when the screen is too short */
+html,
+body {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+/* Let the application grow beyond the screen when necessary */
+.learn-app {
+    height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+}
+
+/* Completely remove the bottom page navigation row */
+.reader-page-navigation,
+#page-navigation-bar,
+.page-navigation-bar {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+}
+
+/* Remove space previously reserved for those controls */
+.reader-main {
+    flex: 1 0 auto !important;
+    min-height: 540px;
+    padding-bottom: 8px !important;
+}
+
+/* Keep the Mushaf page wide and properly contained */
+.mushaf-navigation {
+    flex: 1 0 auto !important;
+    min-height: 520px;
+    width: 100% !important;
+}
+
+/* Give the page enough height for all its Arabic lines */
+.mushaf-book {
+    width: 100% !important;
+    min-height: 520px;
+    max-width: 100% !important;
+}
+
+.mushaf-page {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 520px;
+    overflow: visible !important;
+}
+
+/* Keep the page structure intact */
+.mushaf-page-border {
+    min-height: 520px;
+    height: auto !important;
+}
+
+/* Let the Arabic lines use the available page space */
+.mushaf-lines {
+    flex: 1 0 auto !important;
+    min-height: 400px;
+    overflow: visible !important;
+    justify-content: space-evenly !important;
+}
+
+/* Do not allow individual Arabic lines to shrink */
+.mushaf-line {
+    flex-shrink: 0 !important;
+    width: 100%;
+}
+
+/* Keep the page number at the bottom of the Mushaf */
+.mushaf-page-footer {
+    flex-shrink: 0 !important;
+}
+
+/* Keep the floating audio button accessible */
+.floating-audio-area {
+    position: fixed !important;
+    z-index: 999 !important;
+    bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Mobile edge-to-edge layout */
+@media (max-width: 700px) {
+    .reader-main {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .mushaf-navigation,
+    .mushaf-book,
+    .mushaf-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .mushaf-page {
+        border-radius: 0 !important;
+    }
+}
 /* =========================================================
    END
 ========================================================= */
