@@ -4,16 +4,25 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#081321">
 
-    <title>Translation & Tafsir | IQRANIX</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="theme-color"
+        content="#081321"
+    >
 
     <meta
         name="description"
-        content="Read the Noble Quran with translations and carefully selected classical Tafsir explanations."
+        content="Read the Noble Quran with carefully selected translations and Tafsir in Arabic and English."
     >
 
+    <title>Translation & Tafsir | IQRANIX</title>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -23,46 +32,103 @@
     >
 
     <link rel="stylesheet" href="tafsir.css">
+
 </head>
 
 <body data-theme="sapphire">
 
-    <main class="page-shell">
+    <main class="tafsir-page">
 
-        <!-- HEADER -->
-        <header class="page-header">
+        <!-- =====================================
+             TOP IMAGE BANNER
+        ====================================== -->
 
-            <a href="quran.html" class="back-button" aria-label="Back to Quran">
-                <span>‹</span>
-            </a>
+        <section class="tafsir-hero-image">
 
-            <div class="brand-mark">۞</div>
+            <img
+                src="tafsir-banner.jpg"
+                alt="IQRANIX Quran and Tafsir banner"
+                class="tafsir-banner-img"
+                onerror="this.style.display='none'"
+            >
 
-            <p class="eyebrow">UNDERSTAND THE MESSAGE</p>
+            <div class="tafsir-banner-overlay"></div>
 
-            <h1>Translation <span>&</span> Tafsir</h1>
+            <div class="tafsir-banner-content">
 
-            <p class="header-description">
-                Read the Noble Quran, explore its translation
-                and discover the wisdom behind every verse.
+                <span class="hero-eyebrow">
+                    IQRANIX • QURAN STUDY
+                </span>
+
+                <h1>
+                    Understand the<br>
+                    Message
+                </h1>
+
+                <p>
+                    Read. Reflect. Discover.
+                </p>
+
+            </div>
+
+            <div class="banner-decoration">
+                ۞
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             PAGE INTRODUCTION
+        ====================================== -->
+
+        <header class="tafsir-header">
+
+            <div class="header-emblem">
+                ۞
+            </div>
+
+            <span class="section-eyebrow">
+                THE NOBLE QURAN
+            </span>
+
+            <h2>
+                Translation <span>&</span> Tafsir
+            </h2>
+
+            <p>
+                Explore the meanings of the Quran through
+                selected translations and trusted classical
+                and contemporary explanations.
             </p>
-
-            <div class="gold-divider"></div>
 
         </header>
 
 
-        <!-- READING CONTROLS -->
+        <div class="gold-divider">
+            <span></span>
+            <i>✦</i>
+            <span></span>
+        </div>
+
+
+        <!-- =====================================
+             READING CONTROLS
+        ====================================== -->
+
         <section class="reading-section">
 
             <div class="section-heading">
 
                 <div>
-                    <p class="eyebrow">YOUR READING</p>
+                    <span class="section-eyebrow">
+                        YOUR READING
+                    </span>
+
                     <h2>Select a Surah</h2>
                 </div>
 
-                <div class="arabic-decoration" lang="ar">
+                <div class="quran-calligraphy">
                     القرآن الكريم
                 </div>
 
@@ -71,23 +137,35 @@
 
             <div class="selection-grid">
 
-                <div class="field-group">
+                <!-- SURAH -->
 
-                    <label for="surahSelect">SURAH</label>
+                <div class="select-field">
+
+                    <label for="surahSelect">
+                        SURAH
+                    </label>
 
                     <select id="surahSelect">
-                        <option value="">Loading Surahs...</option>
+                        <option value="1">
+                            1. Al-Fatihah
+                        </option>
                     </select>
 
                 </div>
 
 
-                <div class="field-group">
+                <!-- TRANSLATION -->
 
-                    <label for="translationSelect">TRANSLATION</label>
+                <div class="select-field">
+
+                    <label for="translationSelect">
+                        TRANSLATION
+                    </label>
 
                     <select id="translationSelect">
-                        <option value="">Loading translations...</option>
+                        <option value="131">
+                            Loading translations...
+                        </option>
                     </select>
 
                 </div>
@@ -95,133 +173,15 @@
             </div>
 
 
-            <!-- TAFSIR SOURCE SELECTOR -->
-            <div class="source-control">
+            <!-- SEARCH AND FONT SIZE -->
 
-                <div class="source-control-heading">
-
-                    <div>
-                        <p class="eyebrow">TAFSIR COLLECTION</p>
-                        <h3>Choose your Tafsir</h3>
-                    </div>
-
-                    <span class="curated-label">
-                        5 SELECTED WORKS
-                    </span>
-
-                </div>
-
-
-                <button
-                    type="button"
-                    id="tafsirSourceSelector"
-                    class="source-selector-button"
-                    aria-expanded="false"
-                    aria-controls="tafsirPicker"
-                >
-
-                    <span class="source-selector-icon">۞</span>
-
-                    <span class="source-selector-content">
-
-                        <span class="source-selector-caption">
-                            CURRENT TAFSIR
-                        </span>
-
-                        <strong id="selectedTafsirName">
-                            Tafsir Ibn Kathir
-                        </strong>
-
-                        <span id="selectedTafsirLanguage">
-                            English
-                        </span>
-
-                    </span>
-
-                    <span class="selector-chevron">⌄</span>
-
-                </button>
-
-
-                <!-- CUSTOM TAFSIR PICKER -->
-                <div
-                    id="tafsirPicker"
-                    class="tafsir-picker"
-                    hidden
-                >
-
-                    <div class="picker-heading">
-
-                        <div>
-                            <p class="eyebrow">CURATED COLLECTION</p>
-                            <h3>Select a commentary</h3>
-                        </div>
-
-                        <button
-                            type="button"
-                            id="closeTafsirPicker"
-                            class="icon-button"
-                            aria-label="Close Tafsir selector"
-                        >
-                            ×
-                        </button>
-
-                    </div>
-
-
-                    <div class="language-tabs" role="tablist">
-
-                        <button
-                            type="button"
-                            id="tafsirLanguageEnglish"
-                            class="language-tab active"
-                            role="tab"
-                            aria-selected="true"
-                            data-language="english"
-                        >
-                            English
-                        </button>
-
-                        <button
-                            type="button"
-                            id="tafsirLanguageArabic"
-                            class="language-tab"
-                            role="tab"
-                            aria-selected="false"
-                            data-language="arabic"
-                        >
-                            العربية
-                        </button>
-
-                    </div>
-
-
-                    <div
-                        id="tafsirSourceOptions"
-                        class="tafsir-source-options"
-                    >
-
-                        <div class="source-loading">
-                            Loading selected Tafsirs...
-                        </div>
-
-                    </div>
-
-                    <p class="picker-note">
-                        Only selected and available editions are displayed.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- SEARCH AND FONT CONTROLS -->
             <div class="reading-tools">
 
                 <div class="search-box">
 
-                    <span class="search-icon">⌕</span>
+                    <span class="search-icon">
+                        ⌕
+                    </span>
 
                     <input
                         type="search"
@@ -246,7 +206,7 @@
                     <button
                         type="button"
                         id="fontDecrease"
-                        aria-label="Decrease text size"
+                        aria-label="Decrease font size"
                     >
                         A−
                     </button>
@@ -254,7 +214,7 @@
                     <button
                         type="button"
                         id="fontIncrease"
-                        aria-label="Increase text size"
+                        aria-label="Increase font size"
                     >
                         A+
                     </button>
@@ -264,213 +224,431 @@
             </div>
 
 
-            <!-- THEME CONTROL -->
-            <div class="appearance-row">
+            <!-- =================================
+                 TAFSIR SOURCE SELECTOR
+            ================================== -->
 
-                <span>APPEARANCE</span>
+            <section class="source-section">
 
-                <div class="theme-selector" id="tafsirThemeSelector">
+                <div class="source-heading">
+
+                    <div>
+                        <span class="section-eyebrow">
+                            STUDY THE EXPLANATION
+                        </span>
+
+                        <h3>Choose your Tafsir</h3>
+                    </div>
+
+                    <span class="source-count">
+                        05 SELECTED WORKS
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="tafsirSourceSelector"
+                    class="selected-source-card"
+                    aria-expanded="false"
+                    aria-controls="tafsirPicker"
+                >
+
+                    <span class="selected-source-icon">
+                        ۞
+                    </span>
+
+                    <span class="selected-source-details">
+
+                        <small>SELECTED TAFSIR</small>
+
+                        <strong id="selectedTafsirName">
+                            Tafsir Ibn Kathir
+                        </strong>
+
+                        <span id="selectedTafsirLanguage">
+                            English
+                        </span>
+
+                    </span>
+
+                    <span class="source-change">
+                        CHANGE
+                        <span>⌄</span>
+                    </span>
+
+                </button>
+
+
+                <!-- CUSTOM TAFSIR PICKER -->
+
+                <div
+                    id="tafsirPicker"
+                    class="tafsir-picker"
+                    hidden
+                >
+
+                    <div class="picker-heading">
+
+                        <div>
+                            <span class="section-eyebrow">
+                                CURATED COLLECTION
+                            </span>
+
+                            <h3>Our Five Tafsirs</h3>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="closeTafsirPicker"
+                            class="picker-close"
+                            aria-label="Close Tafsir selector"
+                        >
+                            ×
+                        </button>
+
+                    </div>
+
+
+                    <!-- LANGUAGE TABS -->
+
+                    <div
+                        class="language-tabs"
+                        role="tablist"
+                        aria-label="Tafsir language"
+                    >
+
+                        <button
+                            type="button"
+                            id="tafsirLanguageEnglish"
+                            class="language-tab active"
+                            role="tab"
+                            aria-selected="true"
+                        >
+                            English
+                        </button>
+
+                        <button
+                            type="button"
+                            id="tafsirLanguageArabic"
+                            class="language-tab"
+                            role="tab"
+                            aria-selected="false"
+                        >
+                            العربية
+                        </button>
+
+                    </div>
+
+
+                    <!-- JAVASCRIPT INSERTS ONLY FIVE WORKS HERE -->
+
+                    <div
+                        id="tafsirSourceOptions"
+                        class="tafsir-source-options"
+                    >
+
+                        <div class="source-loading">
+                            Loading selected Tafsirs...
+                        </div>
+
+                    </div>
+
+
+                    <div class="picker-footer">
+                        Carefully selected Quranic commentaries
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 THEME SELECTOR
+            ================================== -->
+
+            <section class="appearance-section">
+
+                <div class="appearance-heading">
+                    <span class="section-eyebrow">
+                        READING APPEARANCE
+                    </span>
+
+                    <span class="appearance-caption">
+                        Choose your preferred theme
+                    </span>
+                </div>
+
+
+                <div
+                    id="tafsirThemeSelector"
+                    class="theme-options"
+                >
 
                     <button
                         type="button"
                         class="theme-option active"
                         data-theme="sapphire"
                         aria-label="Sapphire theme"
-                        title="Sapphire"
+                        aria-pressed="true"
                     >
-                        <span class="theme-dot sapphire-dot"></span>
+                        <span class="theme-swatch sapphire-swatch"></span>
+                        <small>Sapphire</small>
                     </button>
+
 
                     <button
                         type="button"
                         class="theme-option"
                         data-theme="emerald"
                         aria-label="Emerald theme"
-                        title="Emerald"
+                        aria-pressed="false"
                     >
-                        <span class="theme-dot emerald-dot"></span>
+                        <span class="theme-swatch emerald-swatch"></span>
+                        <small>Emerald</small>
                     </button>
+
 
                     <button
                         type="button"
                         class="theme-option"
                         data-theme="white"
                         aria-label="White theme"
-                        title="White"
+                        aria-pressed="false"
                     >
-                        <span class="theme-dot white-dot"></span>
+                        <span class="theme-swatch white-swatch"></span>
+                        <small>White</small>
                     </button>
+
 
                     <button
                         type="button"
                         class="theme-option"
                         data-theme="black"
                         aria-label="Black theme"
-                        title="Black"
+                        aria-pressed="false"
                     >
-                        <span class="theme-dot black-dot"></span>
+                        <span class="theme-swatch black-swatch"></span>
+                        <small>Black</small>
                     </button>
 
                 </div>
 
-            </div>
-
-        </section>
+            </section>
 
 
-        <!-- SURAH INFORMATION -->
-        <section class="surah-information" id="surahInformation">
+            <!-- =================================
+                 SURAH INFORMATION
+            ================================== -->
 
-            <div class="surah-number" id="surahNumber">
-                001
-            </div>
+            <section class="surah-information">
 
-            <div class="surah-details">
+                <div class="surah-number-box">
+                    <span id="surahNumber">001</span>
+                </div>
 
-                <h2 id="surahName">Al-Fatihah</h2>
+                <div class="surah-information-text">
 
-                <p id="surahEnglishName">The Opening</p>
+                    <h3 id="surahName">
+                        Al-Fatihah
+                    </h3>
 
-                <div class="surah-meta">
+                    <p id="surahEnglishName">
+                        The Opening
+                    </p>
 
-                    <span id="surahRevelation">Makkah</span>
+                    <div class="surah-meta">
 
-                    <span class="meta-dot"></span>
+                        <span id="surahRevelation">
+                            Makkah
+                        </span>
 
-                    <span>
-                        <span id="surahVerseCount">7</span> verses
-                    </span>
+                        <span class="meta-dot"></span>
+
+                        <span id="surahVerseCount">
+                            7 verses
+                        </span>
+
+                    </div>
 
                 </div>
 
-            </div>
+                <div
+                    class="surah-arabic-name"
+                    id="surahArabicName"
+                    dir="rtl"
+                >
+                    الفاتحة
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 READING STATUS
+            ================================== -->
 
             <div
-                class="surah-arabic-name"
-                id="surahArabicName"
-                lang="ar"
+                class="reading-status"
+                id="readingStatus"
             >
-                الفاتحة
+
+                <span class="status-line"></span>
+
+                <span id="readingStatusText">
+                    Preparing your reading...
+                </span>
+
+                <span class="status-line"></span>
+
             </div>
+
+
+            <!-- =================================
+                 LOADING
+            ================================== -->
+
+            <div
+                id="versesLoading"
+                class="state-panel"
+                hidden
+            >
+
+                <div class="loading-spinner"></div>
+
+                <p>Loading Quran verses...</p>
+
+            </div>
+
+
+            <!-- =================================
+                 ERROR
+            ================================== -->
+
+            <div
+                id="versesError"
+                class="state-panel error-panel"
+                hidden
+            >
+
+                <span class="state-icon">!</span>
+
+                <h3>Unable to load verses</h3>
+
+                <p id="versesErrorMessage">
+                    Please check your connection and try again.
+                </p>
+
+                <button
+                    type="button"
+                    id="retryVerses"
+                    class="retry-button"
+                >
+                    Try again
+                </button>
+
+            </div>
+
+
+            <!-- =================================
+                 EMPTY SEARCH
+            ================================== -->
+
+            <div
+                id="versesEmpty"
+                class="state-panel"
+                hidden
+            >
+
+                <span class="state-icon">⌕</span>
+
+                <h3>No verses found</h3>
+
+                <p>Try a different search.</p>
+
+            </div>
+
+
+            <!-- =================================
+                 VERSES
+            ================================== -->
+
+            <section
+                id="versesContainer"
+                class="verses-container"
+            >
+
+                <div id="versesList">
+
+                    <!-- Verses are generated by tafsir.js -->
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 SURAH NAVIGATION
+            ================================== -->
+
+            <nav class="surah-navigation">
+
+                <button
+                    type="button"
+                    id="previousSurah"
+                    class="surah-nav-button previous"
+                    disabled
+                >
+
+                    <span class="nav-arrow">‹</span>
+
+                    <span>
+                        <small>PREVIOUS</small>
+                        <strong>Surah</strong>
+                    </span>
+
+                </button>
+
+
+                <div class="navigation-emblem">
+                    ۞
+                </div>
+
+
+                <button
+                    type="button"
+                    id="nextSurah"
+                    class="surah-nav-button next"
+                >
+
+                    <span>
+                        <small>NEXT</small>
+                        <strong>Surah</strong>
+                    </span>
+
+                    <span class="nav-arrow">›</span>
+
+                </button>
+
+            </nav>
+
 
         </section>
 
 
-        <!-- LOADING STATUS -->
-        <div class="reading-status" id="readingStatus">
+        <!-- =====================================
+             FOOTER
+        ====================================== -->
 
-            <span class="status-line"></span>
-
-            <span id="readingStatusText">
-                Preparing your reading...
-            </span>
-
-            <span class="status-line"></span>
-
-        </div>
-
-
-        <!-- LOADING -->
-        <div class="loading-state" id="versesLoading">
-
-            <div class="loading-symbol">۞</div>
-
-            <p>Loading Quranic verses</p>
-
-            <span>Please wait...</span>
-
-        </div>
-
-
-        <!-- ERROR -->
-        <div class="error-state" id="versesError" hidden>
-
-            <div class="error-symbol">!</div>
-
-            <h3>Unable to load verses</h3>
-
-            <p id="versesErrorMessage">
-                Something went wrong. Please try again.
-            </p>
-
-            <button type="button" id="retryVerses">
-                Try again
-            </button>
-
-        </div>
-
-
-        <!-- EMPTY SEARCH -->
-        <div class="empty-state" id="versesEmpty" hidden>
-
-            <div class="empty-symbol">⌕</div>
-
-            <h3>No verses found</h3>
-
-            <p>Try another search term.</p>
-
-        </div>
-
-
-        <!-- VERSES -->
-        <section
-            class="verses-container"
-            id="versesContainer"
-        >
-
-            <div id="versesList" class="verses-list"></div>
-
-        </section>
-
-
-        <!-- SURAH NAVIGATION -->
-        <nav class="surah-navigation">
-
-            <button
-                type="button"
-                id="previousSurah"
-                class="surah-nav-button previous-button"
-            >
-
-                <span class="nav-arrow">‹</span>
-
-                <span>
-                    <small>PREVIOUS</small>
-                    <strong>Surah</strong>
-                </span>
-
-            </button>
-
-
-            <div class="navigation-emblem">
-                ۞
-            </div>
-
-
-            <button
-                type="button"
-                id="nextSurah"
-                class="surah-nav-button next-button"
-            >
-
-                <span>
-                    <small>NEXT</small>
-                    <strong>Surah</strong>
-                </span>
-
-                <span class="nav-arrow">›</span>
-
-            </button>
-
-        </nav>
-
-
-        <!-- FOOTER -->
-        <footer class="page-footer">
+        <footer class="tafsir-footer">
 
             <span></span>
 
-            <p>READ · UNDERSTAND · REFLECT</p>
+            <p>
+                READ · UNDERSTAND · REFLECT
+            </p>
 
             <span></span>
 
@@ -479,31 +657,32 @@
     </main>
 
 
-    <!-- TAFSIR EXPLANATION MODAL -->
+    <!-- =========================================
+         TAFSIR EXPLANATION MODAL
+    ========================================== -->
+
     <div
-        class="modal-backdrop"
         id="tafsirModal"
+        class="tafsir-modal"
         hidden
     >
 
-        <section
-            class="tafsir-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="tafsirVerseReference"
-        >
+        <div class="tafsir-modal-panel">
 
             <div class="modal-header">
 
                 <div>
-                    <p class="eyebrow">QURANIC EXPLANATION</p>
-                    <h2 id="tafsirVerseReference">Verse 1:1</h2>
+                    <span class="section-eyebrow">
+                        QURANIC EXPLANATION
+                    </span>
+
+                    <h2>Tafsir</h2>
                 </div>
 
                 <button
                     type="button"
                     id="closeTafsir"
-                    class="icon-button"
+                    class="modal-close"
                     aria-label="Close explanation"
                 >
                     ×
@@ -512,89 +691,115 @@
             </div>
 
 
-            <div
-                class="modal-arabic-verse"
-                id="tafsirArabicVerse"
-                lang="ar"
-            ></div>
+            <div class="modal-verse-card">
+
+                <span id="tafsirVerseReference">
+                    1:1
+                </span>
+
+                <p
+                    id="tafsirArabicVerse"
+                    dir="rtl"
+                ></p>
+
+            </div>
 
 
             <div class="modal-source-information">
 
-                <div class="source-emblem">۞</div>
-
                 <div>
+                    <small>TAFSIR SOURCE</small>
+
                     <strong id="tafsirSourceName">
                         Tafsir Ibn Kathir
                     </strong>
-
-                    <span id="tafsirSourceLanguage">
-                        English
-                    </span>
                 </div>
 
+                <span id="tafsirSourceLanguage">
+                    English edition
+                </span>
+
             </div>
 
 
             <div
-                class="tafsir-loading"
                 id="tafsirLoading"
+                class="state-panel"
                 hidden
             >
-                <div class="loading-symbol">۞</div>
+
+                <div class="loading-spinner"></div>
+
                 <p>Loading explanation...</p>
+
             </div>
 
 
             <div
-                class="tafsir-error"
                 id="tafsirError"
+                class="state-panel error-panel"
                 hidden
             >
+
+                <span class="state-icon">!</span>
+
+                <h3>Unable to load explanation</h3>
 
                 <p id="tafsirErrorMessage">
-                    Unable to load this explanation.
+                    Please try again.
                 </p>
 
-                <button type="button" id="retryTafsir">
-                    Try again
+                <button
+                    type="button"
+                    id="retryTafsir"
+                    class="retry-button"
+                >
+                    Retry
                 </button>
 
             </div>
 
 
             <article
-                class="tafsir-text"
                 id="tafsirText"
+                class="tafsir-explanation"
             ></article>
 
 
             <div class="modal-footer">
 
-                <span>IQ RANIX · QURAN STUDY</span>
+                <span>
+                    IQRANIX • READ AND REFLECT
+                </span>
 
                 <button
                     type="button"
                     id="closeTafsirFooter"
+                    class="modal-done-button"
                 >
                     Close
                 </button>
 
             </div>
 
-        </section>
+        </div>
 
     </div>
 
 
-    <!-- TOAST -->
+    <!-- =========================================
+         TOAST
+    ========================================== -->
+
     <div
-        class="tafsir-toast"
         id="tafsirToast"
+        class="tafsir-toast"
         role="status"
         aria-live="polite"
     ></div>
 
+
+    <!-- JAVASCRIPT -->
 
     <script src="tafsir.js?v=2"></script>
 
