@@ -1,99 +1,62 @@
 
-/* =====================================================
-   IQRANIX AI — LEARN THE QURAN
-   ROYAL DESIGN + FOUR COLOUR THEMES
-===================================================== */
-
-
-/* ================= ROOT: ROYAL ================= */
+/* =========================================================
+   IQRANIX AI — MADINAH MUSHAF DESIGN
+   Fixed-page Quran reader
+   Themes: Royal, Emerald, White, Black
+========================================================= */
 
 :root {
-    --bg: #080e25;
-    --surface: #111b38;
-    --surface-2: #192748;
-    --primary: #c5a45e;
-    --gold: #e8ce91;
-    --text: #f8f5ed;
-    --muted: #b6bfd0;
-    --border: rgba(232,206,145,0.16);
-    --soft-gold: rgba(232,206,145,0.10);
-    --shadow: 0 12px 32px rgba(0,0,0,0.24);
-    --header-bg: rgba(8,14,37,0.96);
-    --verse-active: rgba(197,164,94,0.19);
+    --app-bg: #0b1428;
+    --surface: #14213a;
+    --surface-soft: #1a2b47;
+    --text: #f5f1e8;
+    --muted: #aab6c9;
+    --accent: #d7b66b;
+    --accent-soft: rgba(215,182,107,.14);
+    --border: rgba(215,182,107,.28);
+
+    --paper: #f7f0df;
+    --paper-text: #28271f;
+    --paper-border: #b69a62;
+    --paper-decoration: #a48a58;
+
+    --active-green: #b7e5bc;
+    --active-green-text: #123b23;
+
+    --danger: #ed7777;
+
+    --header-height: 66px;
+    --radius: 16px;
+
+    --font-ui: "DM Sans", sans-serif;
+    --font-quran: "Amiri", serif;
 }
 
 
-/* ================= EMERALD ================= */
-
-body[data-theme="emerald"] {
-    --bg: #071b17;
-    --surface: #102c25;
-    --surface-2: #183b31;
-    --primary: #d0b36d;
-    --gold: #e5cc8d;
-    --text: #f5f7ef;
-    --muted: #b5c9bf;
-    --border: rgba(229,204,141,0.17);
-    --soft-gold: rgba(229,204,141,0.10);
-    --header-bg: rgba(7,27,23,0.96);
-    --verse-active: rgba(229,204,141,0.17);
-}
-
-
-/* ================= WHITE ================= */
-
-body[data-theme="white"] {
-    --bg: #f4f3ef;
-    --surface: #ffffff;
-    --surface-2: #eeece5;
-    --primary: #987536;
-    --gold: #9c793b;
-    --text: #202b35;
-    --muted: #68727d;
-    --border: rgba(40,50,60,0.12);
-    --soft-gold: rgba(156,121,59,0.10);
-    --header-bg: rgba(255,255,255,0.96);
-    --verse-active: rgba(156,121,59,0.14);
-    --shadow: 0 12px 30px rgba(20,30,40,0.08);
-}
-
-
-/* ================= BLACK ================= */
-
-body[data-theme="black"] {
-    --bg: #050505;
-    --surface: #111111;
-    --surface-2: #1c1c1c;
-    --primary: #d0b36d;
-    --gold: #e8ce91;
-    --text: #f5f5f5;
-    --muted: #aaaaaa;
-    --border: rgba(255,255,255,0.12);
-    --soft-gold: rgba(232,206,145,0.09);
-    --header-bg: rgba(5,5,5,0.97);
-    --verse-active: rgba(232,206,145,0.15);
-}
-
-
-/* ================= RESET ================= */
+/* =========================================================
+   RESET
+========================================================= */
 
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 html {
-    scroll-behavior: smooth;
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
 }
 
 body {
-    min-height: 100vh;
-    padding-bottom: 25px;
-    background: var(--bg);
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background: var(--app-bg);
     color: var(--text);
-    font-family: "Poppins", Arial, sans-serif;
-    transition: background 0.25s ease, color 0.25s ease;
+    font-family: var(--font-ui);
+    -webkit-tap-highlight-color: transparent;
 }
 
 button,
@@ -103,14 +66,14 @@ input {
 }
 
 button {
-    color: inherit;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
 }
 
-a {
-    color: inherit;
-    text-decoration: none;
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
 }
 
 [hidden] {
@@ -118,868 +81,1240 @@ a {
 }
 
 
-/* ================= HEADER ================= */
+/* =========================================================
+   THEMES
+========================================================= */
+
+body[data-theme="royal"] {
+    --app-bg: #0b1428;
+    --surface: #14213a;
+    --surface-soft: #1a2b47;
+    --text: #f5f1e8;
+    --muted: #aab6c9;
+    --accent: #d7b66b;
+    --border: rgba(215,182,107,.28);
+
+    --paper: #f7f0df;
+    --paper-text: #28271f;
+    --paper-border: #b69a62;
+    --paper-decoration: #a48a58;
+}
+
+body[data-theme="emerald"] {
+    --app-bg: #09241c;
+    --surface: #123a2e;
+    --surface-soft: #194b3a;
+    --text: #eff8f1;
+    --muted: #b5d2c1;
+    --accent: #d2bd79;
+    --border: rgba(210,189,121,.3);
+
+    --paper: #f5f0dc;
+    --paper-text: #252a20;
+    --paper-border: #9eaa72;
+    --paper-decoration: #82905d;
+}
+
+body[data-theme="white"] {
+    --app-bg: #f0f1f2;
+    --surface: #ffffff;
+    --surface-soft: #f3f4f5;
+    --text: #17212b;
+    --muted: #697581;
+    --accent: #987338;
+    --border: rgba(120,100,65,.22);
+
+    --paper: #fffdf6;
+    --paper-text: #24221c;
+    --paper-border: #c4b68d;
+    --paper-decoration: #a38d60;
+}
+
+body[data-theme="black"] {
+    --app-bg: #050505;
+    --surface: #151515;
+    --surface-soft: #202020;
+    --text: #f5f5f5;
+    --muted: #a9a9a9;
+    --accent: #d7bd7a;
+    --border: rgba(215,189,122,.25);
+
+    --paper: #191919;
+    --paper-text: #f2ead9;
+    --paper-border: #927c51;
+    --paper-decoration: #c0a36b;
+}
+
+
+/* =========================================================
+   MAIN APP
+========================================================= */
+
+.learn-app {
+    width: 100%;
+    max-width: 900px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
 
 .learn-header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    height: var(--header-height);
+    min-height: var(--header-height);
+    padding: 0 17px;
+
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 13px 15px;
-    background: var(--header-bg);
-    border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-}
+    justify-content: space-between;
 
-.back-button,
-.theme-button {
-    width: 43px;
-    height: 43px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--border);
-    border-radius: 14px;
     background: var(--surface);
-    color: var(--gold);
-    font-size: 17px;
+    border-bottom: 1px solid var(--border);
 }
 
-.learn-header-content {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.learn-header-icon {
-    width: 42px;
-    height: 42px;
+.back-button {
+    width: 38px;
+    height: 38px;
     display: grid;
     place-items: center;
-    border-radius: 13px;
-    background: var(--soft-gold);
-    color: var(--gold);
-    font-size: 19px;
+
+    color: var(--text);
+    text-decoration: none;
+    font-size: 27px;
+
+    border-radius: 12px;
+    background: var(--surface-soft);
 }
 
-.learn-header-content h1 {
+.header-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.brand-name {
     font-size: 16px;
     font-weight: 700;
+    letter-spacing: 3px;
 }
 
-.learn-header-content p {
-    margin-top: 3px;
+.brand-subtitle {
+    font-size: 8px;
+    letter-spacing: 1.5px;
     color: var(--muted);
-    font-size: 10px;
+}
+
+.theme-button {
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--surface-soft);
+    color: var(--accent);
+
+    font-size: 22px;
 }
 
 
-/* ================= THEME PANEL ================= */
+/* =========================================================
+   THEME PANEL
+========================================================= */
 
 .theme-panel {
     position: absolute;
-    top: 75px;
-    right: 13px;
-    z-index: 200;
-    width: min(330px, calc(100% - 26px));
-    padding: 17px;
+    z-index: 100;
+    top: 60px;
+    right: max(12px, calc((100vw - 870px) / 2));
+
+    width: min(290px, calc(100vw - 24px));
+    padding: 16px;
+
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
+    border-radius: 15px;
+
+    box-shadow: 0 15px 45px rgba(0,0,0,.3);
 }
 
-.theme-panel-heading {
+.theme-panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 14px;
 }
 
-.theme-panel-heading h3 {
+.theme-panel-header h3 {
     font-size: 14px;
 }
 
-.theme-panel-heading p {
-    color: var(--muted);
-    font-size: 10px;
-    margin-top: 3px;
-}
-
-#closeThemePanel {
-    width: 31px;
-    height: 31px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: var(--surface-2);
+.theme-panel-header button {
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-size: 24px;
 }
 
 .theme-options {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr 1fr;
     gap: 9px;
 }
 
 .theme-option {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 9px;
-    min-height: 45px;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: var(--surface-2);
-    text-align: left;
-    font-size: 10px;
+    gap: 8px;
+
+    padding: 10px 8px;
+
+    background: var(--surface-soft);
+    color: var(--text);
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    font-size: 11px;
+    font-weight: 600;
 }
 
-.theme-option.active {
-    border-color: var(--gold);
-    box-shadow: inset 0 0 0 1px var(--gold);
+.theme-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
 }
 
 .theme-swatch {
-    width: 22px;
-    height: 22px;
+    width: 19px;
+    height: 19px;
     flex-shrink: 0;
-    border: 1px solid var(--border);
     border-radius: 50%;
+    border: 1px solid rgba(120,120,120,.3);
 }
 
 .royal-swatch {
-    background: linear-gradient(135deg,#080e25 50%,#c5a45e 50%);
+    background: #17284a;
 }
 
 .emerald-swatch {
-    background: linear-gradient(135deg,#071b17 50%,#d0b36d 50%);
+    background: #14513b;
 }
 
 .white-swatch {
-    background: linear-gradient(135deg,#fff 50%,#987536 50%);
+    background: #fff;
 }
 
 .black-swatch {
-    background: linear-gradient(135deg,#050505 50%,#d0b36d 50%);
+    background: #080808;
 }
 
 
-/* ================= MAIN ================= */
+/* =========================================================
+   RECITER
+========================================================= */
 
-.learn-main {
-    width: min(100% - 28px, 720px);
-    margin: 0 auto;
-}
-
-
-/* ================= RECITER CARD ================= */
-
-.reciter-card {
+.reciter-strip {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-    padding: 15px;
+    gap: 11px;
+
+    margin: 12px 14px;
+    padding: 11px 12px;
+
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: 13px;
 }
 
 .reciter-avatar {
-    width: 48px;
-    height: 48px;
+    width: 43px;
+    height: 43px;
     flex-shrink: 0;
+
     display: grid;
     place-items: center;
-    border-radius: 15px;
-    background: var(--soft-gold);
-    color: var(--gold);
-    font-size: 20px;
+
+    border-radius: 50%;
+
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+
+    color: var(--accent);
+    font-family: var(--font-quran);
+    font-size: 25px;
 }
 
-.reciter-information {
-    flex: 1;
+.reciter-details {
     min-width: 0;
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
 }
 
 .reciter-label {
-    color: var(--gold);
+    color: var(--accent);
     font-size: 8px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 1.4px;
 }
 
-.reciter-information h2 {
-    margin-top: 4px;
+.reciter-details strong {
     font-size: 12px;
-    line-height: 1.4;
 }
 
-.reciter-information p {
-    margin-top: 3px;
+.reciter-details > span:last-child {
     color: var(--muted);
-    font-size: 9px;
+    font-size: 10px;
 }
 
 .reciter-status {
     display: flex;
     align-items: center;
     gap: 5px;
+
     color: var(--muted);
-    font-size: 9px;
-    white-space: nowrap;
+    font-size: 8px;
+    font-weight: 700;
 }
 
-.status-dot,
-.sync-dot {
+.status-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #43b981;
+    background: #49c68a;
+    box-shadow: 0 0 8px rgba(73,198,138,.35);
 }
 
 
-/* ================= SURAH SELECTION ================= */
+/* =========================================================
+   SURAH TOOLBAR
+========================================================= */
 
-.surah-controls {
-    margin-top: 19px;
-    padding: 17px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-}
-
-.control-heading {
+.mushaf-toolbar {
+    margin: 0 14px 9px;
     display: flex;
-    align-items: center;
+    align-items: end;
     justify-content: space-between;
-    margin-bottom: 12px;
+    gap: 10px;
 }
 
-.control-heading h2 {
-    font-size: 14px;
-}
-
-.control-heading > span {
-    color: var(--gold);
-    font-size: 9px;
-    font-weight: 600;
-}
-
-.surah-select-wrapper {
-    position: relative;
+.selection-group {
+    min-width: 0;
+    flex: 1;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 5px;
 }
 
-.surah-select-wrapper > i:first-child {
-    position: absolute;
-    left: 13px;
-    z-index: 1;
-    color: var(--gold);
-    font-size: 14px;
-    pointer-events: none;
+.selection-group label,
+.page-indicator > span {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
-.surah-select-wrapper select {
+.selection-group select {
     width: 100%;
-    min-height: 49px;
-    padding: 0 38px;
-    appearance: none;
-    -webkit-appearance: none;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    outline: none;
-    background: var(--surface-2);
+    height: 39px;
+    padding: 0 10px;
+
     color: var(--text);
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
     font-size: 12px;
 }
 
-.select-arrow {
-    position: absolute;
-    right: 13px;
+.page-indicator {
+    min-width: 75px;
+    height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    padding: 0 10px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.page-indicator strong {
+    color: var(--accent);
+    font-size: 16px;
+}
+
+.page-indicator small {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 8px;
+}
+
+
+/* =========================================================
+   READING STATUS
+========================================================= */
+
+.reading-status {
+    min-height: 25px;
+    margin: 0 16px 8px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.reading-status.active {
+    color: var(--accent);
+}
+
+
+/* =========================================================
+   MUSHAF AREA
+========================================================= */
+
+.mushaf-area {
+    width: 100%;
+    padding: 0 8px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.mushaf-navigation {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    align-items: center;
+    gap: 5px;
+}
+
+.page-nav-button {
+    width: 30px;
+    height: 54px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--accent);
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    font-family: var(--font-ui);
+    font-size: 30px;
+}
+
+.page-nav-button:disabled,
+.page-navigation-bar button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   MUSHAF BOOK
+========================================================= */
+
+.mushaf-book {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+}
+
+.mushaf-page {
+    width: 100%;
+    max-width: 570px;
+
+    height: clamp(370px, 59dvh, 620px);
+
+    padding: 7px;
+
+    background: var(--paper);
+    color: var(--paper-text);
+
+    border: 1px solid var(--paper-border);
+    border-radius: 4px;
+
+    box-shadow:
+        0 8px 25px rgba(0,0,0,.24),
+        inset 0 0 0 2px rgba(255,255,255,.22);
+
+    overflow: hidden;
+
+    touch-action: pan-y;
+    user-select: none;
+}
+
+.mushaf-page-border {
+    width: 100%;
+    height: 100%;
+
+    padding: 8px 10px;
+
+    display: flex;
+    flex-direction: column;
+
+    border: 1px solid var(--paper-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.mushaf-page-border::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+
+    border: 1px solid rgba(164,138,88,.2);
     pointer-events: none;
 }
 
-.surah-details {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 14px;
-}
 
-.surah-details > div {
-    padding: 10px 7px;
-    border-radius: 11px;
-    background: var(--surface-2);
-    text-align: center;
-}
+/* =========================================================
+   MUSHAF HEADER
+========================================================= */
 
-.surah-details span,
-.surah-details strong {
-    display: block;
-}
+.mushaf-page-header {
+    min-height: 25px;
 
-.surah-details span {
-    color: var(--muted);
-    font-size: 9px;
-}
-
-.surah-details strong {
-    margin-top: 4px;
-    color: var(--gold);
-    font-size: 11px;
-}
-
-
-/* ================= LEARNING TIP ================= */
-
-.learning-tip {
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
-    margin-top: 15px;
-    padding: 13px;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    background: var(--soft-gold);
-}
-
-.learning-tip i {
-    margin-top: 2px;
-    color: var(--gold);
-    font-size: 15px;
-}
-
-.learning-tip p {
-    color: var(--muted);
-    font-size: 10px;
-    line-height: 1.7;
-}
-
-
-/* ================= READING SECTION ================= */
-
-.quran-reading-section {
-    margin-top: 23px;
-}
-
-.reading-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 13px;
-}
 
-.reading-label {
-    color: var(--gold);
+    padding: 0 5px 5px;
+
+    color: var(--paper-decoration);
+    border-bottom: 1px solid rgba(164,138,88,.45);
+
     font-size: 8px;
     font-weight: 700;
-    letter-spacing: 1.3px;
+    letter-spacing: 1px;
 }
 
-.reading-heading h2 {
-    margin-top: 4px;
+
+/* =========================================================
+   MUSHAF LINES
+========================================================= */
+
+.mushaf-lines {
+    flex: 1;
+    min-height: 0;
+
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+
+    overflow: hidden;
+
+    direction: rtl;
+    text-align: center;
+
+    padding: 5px 0;
+}
+
+.mushaf-line {
+    width: 100%;
+    min-height: 0;
+
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-around;
+
+    direction: rtl;
+    text-align: center;
+
+    white-space: nowrap;
+    overflow: hidden;
+
+    line-height: 1.8;
+}
+
+.mushaf-word {
+    display: inline;
+    flex-shrink: 0;
+
+    padding: 0 1px;
+
+    color: var(--paper-text);
+
+    font-family: var(--font-quran);
+    font-size: clamp(13px, 2.35vw, 22px);
+    font-weight: 400;
+
+    line-height: 1.9;
+
+    border-radius: 4px;
+
+    transition:
+        background .2s ease,
+        color .2s ease;
+}
+
+.mushaf-word.active-word {
+    background: var(--active-green);
+    color: var(--active-green-text);
+
+    border-radius: 4px;
+}
+
+.mushaf-word.completed-word {
+    color: var(--paper-text);
+}
+
+.mushaf-word.active-ayah {
+    background: var(--active-green);
+    color: var(--active-green-text);
+    border-radius: 4px;
+}
+
+.mushaf-ayah-marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 20px;
+    height: 20px;
+
+    margin: 0 3px;
+
+    color: var(--paper-decoration);
+
+    font-family: var(--font-quran);
+    font-size: 12px;
+}
+
+.mushaf-basmala {
+    width: 100%;
+    text-align: center;
+
+    color: var(--paper-text);
+
+    font-family: var(--font-quran);
+    font-size: clamp(21px, 4vw, 31px);
+    line-height: 2;
+
+    padding: 4px 0;
+}
+
+
+/* =========================================================
+   PAGE FOOTER
+========================================================= */
+
+.mushaf-page-footer {
+    min-height: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    border-top: 1px solid rgba(164,138,88,.45);
+
+    color: var(--paper-decoration);
+    font-size: 10px;
+}
+
+.page-footer-decoration {
+    font-family: var(--font-quran);
     font-size: 17px;
 }
 
-.sync-indicator {
+
+/* =========================================================
+   LOADING AND EMPTY STATES
+========================================================= */
+
+.mushaf-loading {
+    height: 100%;
+
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 7px 10px;
-    border: 1px solid var(--border);
-    border-radius: 20px;
+    justify-content: center;
+    gap: 12px;
+
+    color: var(--paper-decoration);
+    font-size: 11px;
+}
+
+.loading-spinner {
+    width: 25px;
+    height: 25px;
+
+    display: inline-block;
+
+    border: 3px solid rgba(160,140,100,.2);
+    border-top-color: var(--accent);
+
+    border-radius: 50%;
+
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   SWIPE HINT
+========================================================= */
+
+.swipe-hint {
+    padding: 8px 0 5px;
+
     color: var(--muted);
     font-size: 9px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   PAGE NAVIGATION BAR
+========================================================= */
+
+.page-navigation-bar {
+    width: 100%;
+    max-width: 570px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+
+    padding: 5px 0;
+}
+
+.page-navigation-bar button {
+    padding: 7px 10px;
+
+    color: var(--text);
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-size: 10px;
+}
+
+.page-navigation-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#\mushafPageLabel,
+#\learnProgressPercent {
+    font-variant-numeric: tabular-nums;
+}
+
+.page-navigation-center span {
+    color: var(--muted);
+    font-size: 10px;
     white-space: nowrap;
 }
 
 
-/* ================= VERSE LOADING ================= */
+/* =========================================================
+   AUDIO PLAYER
+========================================================= */
 
-.learn-loading,
-.learn-error {
-    padding: 35px 15px;
-    border: 1px solid var(--border);
-    border-radius: 17px;
+.learning-player {
+    margin: 9px 12px;
+    padding: 13px;
+
     background: var(--surface);
-    text-align: center;
-}
-
-.learn-loading i {
-    color: var(--gold);
-    font-size: 23px;
-}
-
-.learn-loading p,
-.learn-error p {
-    margin-top: 12px;
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.learn-error i {
-    color: #e47a7a;
-    font-size: 23px;
-}
-
-.learn-error button {
-    margin-top: 14px;
-    padding: 10px 20px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--gold);
-    color: #101728;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-
-/* ================= QURAN VERSES ================= */
-
-.learn-verses {
-    min-height: 180px;
-    padding: 17px 13px;
     border: 1px solid var(--border);
-    border-radius: 19px;
-    background: var(--surface);
-    text-align: right;
-    direction: rtl;
-    overflow-wrap: anywhere;
-}
-
-.learn-verse {
-    position: relative;
-    display: inline;
-    padding: 5px 3px;
-    border-radius: 7px;
-    color: var(--text);
-    font-family: "Amiri", serif;
-    font-size: clamp(25px, 6vw, 32px);
-    line-height: 2.2;
-    transition: background 0.2s ease, color 0.2s ease;
-    scroll-margin-top: 110px;
-}
-
-.learn-verse.active-verse {
-    background: var(--verse-active);
-    color: var(--gold);
-    box-shadow: 0 0 0 2px var(--verse-active);
-}
-
-.learn-verse.completed-verse {
-    color: var(--text);
-}
-
-.verse-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    margin: 0 5px;
-    border: 1px solid var(--gold);
-    border-radius: 50%;
-    color: var(--gold);
-    font-family: "Poppins", sans-serif;
-    font-size: 10px;
-    vertical-align: middle;
-}
-
-
-/* ================= AUDIO PLAYER ================= */
-
-.audio-player {
-    position: sticky;
-    bottom: 10px;
-    z-index: 50;
-    margin-top: 20px;
-    padding: 17px;
-    border: 1px solid var(--border);
-    border-radius: 19px;
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    border-radius: 14px;
 }
 
 .player-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
 }
 
-.player-label {
-    color: var(--gold);
+.player-ayah-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.player-ayah-info span {
+    color: var(--accent);
     font-size: 8px;
     font-weight: 700;
     letter-spacing: 1px;
 }
 
-.player-top h3 {
-    margin-top: 4px;
-    font-size: 13px;
+.player-ayah-info strong {
+    font-size: 11px;
 }
 
-.audio-quality {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+.player-reciter-name {
     color: var(--muted);
     font-size: 9px;
 }
 
-.audio-quality i {
-    color: var(--gold);
-}
-
-
-/* ================= AUDIO PROGRESS ================= */
-
 .audio-progress-area {
-    margin-top: 17px;
-}
-
-#learnAudioProgress {
-    width: 100%;
-    height: 5px;
-    accent-color: var(--gold);
-    cursor: pointer;
-}
-
-.audio-times {
     display: flex;
-    justify-content: space-between;
-    margin-top: 4px;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 13px;
+}
+
+.audio-progress-area span {
+    min-width: 30px;
+
     color: var(--muted);
     font-size: 9px;
     font-variant-numeric: tabular-nums;
 }
 
+#learnAudioProgress {
+    width: 100%;
+    min-width: 0;
+    height: 4px;
 
-/* ================= AUDIO BUTTONS ================= */
+    appearance: none;
+    -webkit-appearance: none;
 
-.audio-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(13px, 4vw, 23px);
-    margin-top: 13px;
-}
+    background: var(--surface-soft);
+    border-radius: 10px;
 
-.audio-controls button {
-    width: 35px;
-    height: 35px;
-    display: grid;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--muted);
-    font-size: 17px;
-}
-
-.audio-controls button:active {
-    transform: scale(0.9);
-}
-
-.audio-controls .main-play-button {
-    width: 53px;
-    height: 53px;
-    background: var(--gold);
-    color: #101728;
-    font-size: 20px;
-    box-shadow: 0 5px 18px rgba(197,164,94,0.22);
-}
-
-
-/* ================= PLAYER SETTINGS ================= */
-
-.player-settings {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 17px;
-    margin-top: 17px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-}
-
-.setting-switch {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--muted);
-    font-size: 9px;
     cursor: pointer;
 }
 
-.setting-switch input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-}
+#learnAudioProgress::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
 
-.switch-track {
-    position: relative;
-    width: 30px;
-    height: 17px;
-    border-radius: 20px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    transition: background 0.2s ease;
-}
+    width: 12px;
+    height: 12px;
 
-.switch-track::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 11px;
-    height: 11px;
+    background: var(--accent);
     border-radius: 50%;
-    background: var(--muted);
-    transition: transform 0.2s ease;
 }
 
-.setting-switch input:checked + .switch-track {
-    background: var(--gold);
+#learnAudioProgress::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+
+    background: var(--accent);
+    border: none;
+    border-radius: 50%;
 }
 
-.setting-switch input:checked + .switch-track::after {
-    transform: translateX(13px);
-    background: #101728;
+.player-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(13px, 5vw, 25px);
+
+    padding: 10px 0;
+}
+
+.player-controls button {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    background: transparent;
+    border: none;
+
+    color: var(--text);
+    font-size: 17px;
+}
+
+.player-controls .main-play-button {
+    width: 46px;
+    height: 46px;
+
+    color: #172033;
+    background: var(--accent);
+
+    border-radius: 50%;
+
+    font-size: 19px;
+}
+
+.player-settings {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+}
+
+.toggle-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.toggle-option input {
+    accent-color: #45a66a;
+    width: 13px;
+    height: 13px;
 }
 
 
-/* ================= PROGRESS ================= */
+/* =========================================================
+   LESSON PROGRESS
+========================================================= */
 
-.learning-progress {
-    margin-top: 20px;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: 17px;
+.lesson-progress {
+    margin: 0 14px 10px;
+    padding: 11px 12px;
+
     background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
 
 .progress-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+
+    margin-bottom: 8px;
+
+    font-size: 10px;
 }
 
-.progress-heading h3 {
-    font-size: 13px;
-}
-
-.progress-heading p {
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: 9px;
-}
-
-.progress-heading > strong {
-    color: var(--gold);
-    font-size: 16px;
+.progress-heading span {
+    color: var(--accent);
+    font-weight: 700;
 }
 
 .progress-track {
-    height: 7px;
-    margin-top: 14px;
+    width: 100%;
+    height: 5px;
+
     overflow: hidden;
-    border-radius: 20px;
-    background: var(--surface-2);
+
+    background: var(--surface-soft);
+    border-radius: 10px;
 }
 
 .progress-fill {
+    width: 0%;
     height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--primary), var(--gold));
-    transition: width 0.3s ease;
+
+    background: #49bd80;
+    border-radius: 10px;
+
+    transition: width .3s ease;
 }
 
 .progress-details {
     display: flex;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 8px;
+
+    margin-top: 7px;
+
     color: var(--muted);
     font-size: 9px;
 }
 
-
-/* ================= DISCLAIMER ================= */
-
-.learn-disclaimer {
-    margin-top: 19px;
-    padding: 17px;
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--gold);
-    border-radius: 15px;
-    background: var(--soft-gold);
+.progress-details strong {
+    color: var(--text);
 }
 
-.disclaimer-title {
+
+/* =========================================================
+   ERROR PANEL
+========================================================= */
+
+.error-panel {
+    margin: 12px;
+    padding: 20px;
+
+    text-align: center;
+
+    background: var(--surface);
+    border: 1px solid rgba(237,119,119,.35);
+    border-radius: 14px;
+}
+
+.error-icon {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0 auto 10px;
+
+    background: rgba(237,119,119,.12);
+    color: var(--danger);
+
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.error-panel h3 {
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.error-panel p {
+    margin-bottom: 13px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.error-panel button {
+    padding: 9px 17px;
+
+    background: var(--accent);
+    color: #172033;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   LOADING OVERLAY
+========================================================= */
+
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 9px;
-    margin-bottom: 9px;
-}
+    justify-content: center;
+    gap: 12px;
 
-.disclaimer-title i {
-    color: var(--gold);
-}
+    background: rgba(5,12,25,.83);
+    color: white;
 
-.disclaimer-title h3 {
     font-size: 12px;
 }
 
-.learn-disclaimer p {
-    color: var(--muted);
+
+/* =========================================================
+   DISCLAIMER
+========================================================= */
+
+.learning-disclaimer {
+    margin: 0 14px;
+    padding: 12px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.learning-disclaimer strong {
+    color: var(--accent);
     font-size: 10px;
-    line-height: 1.8;
 }
 
-.learn-disclaimer p + p {
-    margin-top: 8px;
-}
+.learning-disclaimer p {
+    margin-top: 5px;
 
-
-/* ================= FOOTER ================= */
-
-.learn-footer {
-    padding: 29px 15px 20px;
-    text-align: center;
     color: var(--muted);
-}
-
-.learn-footer h3 {
-    color: var(--gold);
-    font-size: 18px;
-    margin-bottom: 5px;
-}
-
-.learn-footer p {
-    font-size: 11px;
-    margin-bottom: 5px;
-}
-
-.learn-footer small {
     font-size: 9px;
-}
-
-.learn-footer div {
-    margin-top: 13px;
-    opacity: 0.7;
-    font-size: 9px;
+    line-height: 1.6;
 }
 
 
-/* ================= ACCESSIBILITY ================= */
+/* =========================================================
+   MOBILE LAYOUT
+========================================================= */
 
-button:focus-visible,
-a:focus-visible,
-select:focus-visible,
-input:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 3px;
-}
+@media (max-width: 480px) {
 
-
-/* ================= SMALL PHONES ================= */
-
-@media (max-width: 380px) {
-
-    .learn-header {
-        padding: 11px 9px;
-        gap: 8px;
+    .learn-app {
+        padding-bottom: 8px;
     }
 
-    .learn-header-content h1 {
-        font-size: 14px;
+    .reciter-strip {
+        margin: 9px 10px;
+        padding: 9px;
     }
 
-    .learn-main {
-        width: calc(100% - 20px);
+    .mushaf-toolbar {
+        margin-left: 10px;
+        margin-right: 10px;
     }
 
-    .reciter-card {
-        padding: 12px 10px;
-        gap: 8px;
+    .mushaf-navigation {
+        grid-template-columns: 25px minmax(0, 1fr) 25px;
+        gap: 4px;
     }
 
-    .reciter-information h2 {
+    .page-nav-button {
+        width: 25px;
+        height: 45px;
+        font-size: 25px;
+    }
+
+    .mushaf-page {
+        height: clamp(350px, 55dvh, 500px);
+        padding: 5px;
+    }
+
+    .mushaf-page-border {
+        padding: 6px 7px;
+    }
+
+    .mushaf-page-header {
+        min-height: 22px;
+        font-size: 7px;
+    }
+
+    .mushaf-word {
+        font-size: clamp(12px, 3.5vw, 18px);
+        line-height: 1.8;
+    }
+
+    .mushaf-ayah-marker {
+        min-width: 16px;
+        height: 17px;
         font-size: 10px;
     }
 
-    .reciter-status {
-        font-size: 8px;
+    .mushaf-page-footer {
+        min-height: 20px;
     }
 
-    .surah-controls {
-        padding: 13px;
+    .learning-player {
+        margin: 7px 9px;
+        padding: 11px;
     }
 
-    .learn-verses {
-        padding: 13px 9px;
+    .lesson-progress {
+        margin-left: 10px;
+        margin-right: 10px;
     }
 
-    .learn-verse {
-        font-size: 25px;
-        line-height: 2.1;
+    .learning-disclaimer {
+        margin-left: 10px;
+        margin-right: 10px;
     }
 
-    .audio-player {
-        padding: 14px 11px;
+}
+
+
+/* =========================================================
+   SMALL PHONES
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .mushaf-page {
+        height: 350px;
     }
 
-    .player-settings {
+    .mushaf-word {
+        font-size: 12px;
+    }
+
+    .player-controls {
         gap: 10px;
     }
 
-    .setting-switch {
+    .player-settings {
+        gap: 6px;
+    }
+
+    .toggle-option {
         font-size: 8px;
     }
 
 }
 
 
-/* ================= TABLETS ================= */
+/* =========================================================
+   SHORT SCREENS
+========================================================= */
 
-@media (min-width: 700px) {
+@media (max-height: 700px) {
 
-    .learn-header {
-        padding-left: max(18px, calc((100vw - 720px) / 2));
-        padding-right: max(18px, calc((100vw - 720px) / 2));
+    .reciter-strip {
+        margin-top: 6px;
+        margin-bottom: 7px;
+        padding: 7px 10px;
     }
 
-    .learn-main {
-        padding-top: 8px;
+    .reciter-avatar {
+        width: 35px;
+        height: 35px;
     }
 
-    .learn-verses {
-        padding: 25px;
+    .mushaf-page {
+        height: 43dvh;
+        min-height: 290px;
     }
 
-    .learn-verse {
-        font-size: 35px;
-        line-height: 2.3;
+    .learning-player {
+        margin-top: 5px;
+        margin-bottom: 5px;
+        padding: 9px;
+    }
+
+    .player-controls {
+        padding: 5px 0;
+    }
+
+    .lesson-progress {
+        padding: 8px 10px;
     }
 
 }
 
 
-/* ================= REDUCED MOTION ================= */
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -987,8 +1322,8 @@ input:focus-visible {
     *::before,
     *::after {
         scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
 
 }
