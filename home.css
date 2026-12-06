@@ -1254,3 +1254,239 @@ a:focus-visible {
         animation-duration: 0.01ms !important;
     }
 }
+
+/* =========================================================
+   IQRANIX KIDS
+   Playful colours — Sky Blue, Turquoise, Yellow & Purple
+========================================================= */
+
+.kids-section {
+    padding-top: 5px;
+    padding-bottom: 25px;
+}
+
+.kids-section .section-heading {
+    margin-bottom: 13px;
+}
+
+.kids-section .section-heading h2 {
+    color: #D9F2FF;
+}
+
+.kids-section .section-heading h2 i {
+    color: #69D9E8;
+}
+
+.kids-section .section-heading > a i {
+    color: #69D9E8;
+}
+
+/* Four-card layout */
+
+.kids-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+
+/* Individual cards */
+
+.kids-card {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    height: 96px;
+    padding: 8px 3px;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 14px;
+
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.25);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.kids-card:active {
+    transform: scale(0.95);
+}
+
+/* Soft decorative overlay */
+
+.kids-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.02) 15%,
+        rgba(4, 17, 39, 0.15) 48%,
+        rgba(4, 17, 39, 0.88) 100%
+    );
+}
+
+/* Large illustration symbol */
+
+.kids-card::after {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    font-size: 34px;
+    line-height: 1;
+
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.18));
+
+    transition: transform 0.2s ease;
+}
+
+.kids-card:active::after {
+    transform: translateX(-50%) scale(1.08);
+}
+
+/* Card labels */
+
+.kids-card span {
+    position: relative;
+    z-index: 2;
+
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+/* Kids Quiz — Sky Blue */
+
+.kids-quiz-card {
+    background:
+        radial-gradient(
+            circle at 50% 20%,
+            #83D9FF,
+            transparent 58%
+        ),
+        linear-gradient(
+            145deg,
+            #2589D7,
+            #164A91
+        );
+}
+
+.kids-quiz-card::after {
+    content: "🧩";
+}
+
+/* Asma ul Husna — Turquoise */
+
+.kids-asma-card {
+    background:
+        radial-gradient(
+            circle at 50% 20%,
+            #8AF2DF,
+            transparent 58%
+        ),
+        linear-gradient(
+            145deg,
+            #16B9A5,
+            #08766F
+        );
+}
+
+.kids-asma-card::after {
+    content: "✨";
+}
+
+/* Islamic Months — Warm Yellow */
+
+.kids-months-card {
+    background:
+        radial-gradient(
+            circle at 50% 20%,
+            #FFF0A6,
+            transparent 58%
+        ),
+        linear-gradient(
+            145deg,
+            #E9B94F,
+            #A66B19
+        );
+}
+
+.kids-months-card::after {
+    content: "🌙";
+}
+
+/* Nasheeds — Soft Purple */
+
+.kids-nasheeds-card {
+    background:
+        radial-gradient(
+            circle at 50% 20%,
+            #DCC5FF,
+            transparent 58%
+        ),
+        linear-gradient(
+            145deg,
+            #9874DB,
+            #59418F
+        );
+}
+
+.kids-nasheeds-card::after {
+    content: "🎵";
+}
+
+/* Small phone adjustments */
+
+@media (max-width: 380px) {
+
+    .kids-grid {
+        gap: 6px;
+    }
+
+    .kids-card {
+        height: 84px;
+        border-radius: 12px;
+    }
+
+    .kids-card::after {
+        top: 8px;
+        font-size: 29px;
+    }
+
+    .kids-card span {
+        font-size: 9px;
+    }
+}
+
+/* Tablet and desktop */
+
+@media (min-width: 650px) {
+
+    .kids-card {
+        height: 125px;
+        border-radius: 17px;
+    }
+
+    .kids-card::after {
+        top: 15px;
+        font-size: 43px;
+    }
+
+    .kids-card span {
+        font-size: 14px;
+    }
+}
