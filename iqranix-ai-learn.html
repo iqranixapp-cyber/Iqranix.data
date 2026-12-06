@@ -4,209 +4,194 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <title>Learn the Quran | IQRANIX AI</title>
+    <title>Learn the holy Quran using Iqranix | IQRANIX AI</title>
 
     <meta name="theme-color" content="#101d35">
-    <meta name="description" content="Learn the Quran with Sheikh Mahmoud Khalil Al-Husary on IQRANIX AI.">
+    <meta name="description"
+        content="Learn the Quran with Sheikh Mahmoud Khalil Al-Husary on IQRANIX AI.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <link rel="stylesheet" href="iqranix-ai-learn.css">
 </head>
 
 <body data-theme="royal">
 
-    <div class="learn-app">
+<div class="learn-app reader-mode">
 
-        <!-- HEADER -->
-        <header class="learn-header">
+    <!-- COMPACT HEADER -->
+    <header class="reader-header">
 
-            <a href="iqranix-ai.html" class="back-button" aria-label="Back">
-                <span>←</span>
-            </a>
+        <a href="iqranix-ai.html"
+            class="back-button"
+            aria-label="Back to IQRANIX AI">
+            ‹
+        </a>
 
-            <div class="header-brand">
-                <span class="brand-name">IQRANIX</span>
-                <span class="brand-subtitle">AI · QURAN LEARNING</span>
-            </div>
+        <div class="reader-brand">
+            <strong>IQRANIX</strong>
+            <span>QURAN LEARNING</span>
+        </div>
 
-            <button
-                class="theme-button"
-                id="themeButton"
+        <button id="themeButton"
+            class="theme-button"
+            type="button"
+            aria-label="Change page appearance">
+            ◐
+        </button>
+
+    </header>
+
+
+    <!-- THEME PANEL -->
+    <div class="theme-panel" id="themePanel" hidden>
+
+        <div class="theme-panel-header">
+            <h3>Page Appearance</h3>
+
+            <button id="closeThemePanel"
                 type="button"
-                aria-label="Change page colour"
-            >
-                ◐
+                aria-label="Close themes">
+                ×
+            </button>
+        </div>
+
+        <div class="theme-options">
+
+            <button class="theme-option"
+                data-theme-choice="royal"
+                type="button">
+                <span class="theme-swatch royal-swatch"></span>
+                Royal
             </button>
 
-        </header>
+            <button class="theme-option"
+                data-theme-choice="emerald"
+                type="button">
+                <span class="theme-swatch emerald-swatch"></span>
+                Emerald
+            </button>
 
+            <button class="theme-option"
+                data-theme-choice="white"
+                type="button">
+                <span class="theme-swatch white-swatch"></span>
+                White
+            </button>
 
-        <!-- THEME PANEL -->
-        <div class="theme-panel" id="themePanel" hidden>
+            <button class="theme-option"
+                data-theme-choice="black"
+                type="button">
+                <span class="theme-swatch black-swatch"></span>
+                Black
+            </button>
 
-            <div class="theme-panel-header">
-                <h3>Page Appearance</h3>
-
-                <button
-                    id="closeThemePanel"
-                    type="button"
-                    aria-label="Close themes"
-                >×</button>
-            </div>
-
-            <div class="theme-options">
-
-                <button class="theme-option"
-                    data-theme-choice="royal" type="button">
-                    <span class="theme-swatch royal-swatch"></span>
-                    Royal Blue
-                </button>
-
-                <button class="theme-option"
-                    data-theme-choice="emerald" type="button">
-                    <span class="theme-swatch emerald-swatch"></span>
-                    Emerald
-                </button>
-
-                <button class="theme-option"
-                    data-theme-choice="white" type="button">
-                    <span class="theme-swatch white-swatch"></span>
-                    White
-                </button>
-
-                <button class="theme-option"
-                    data-theme-choice="black" type="button">
-                    <span class="theme-swatch black-swatch"></span>
-                    Black
-                </button>
-
-            </div>
         </div>
+    </div>
 
 
-        <!-- RECITER -->
-        <section class="reciter-strip">
+    <!-- COMPACT SURAH TOOLBAR -->
+    <section class="reader-toolbar">
 
-            <div class="reciter-avatar">ق</div>
+        <div class="surah-selector-wrap">
 
-            <div class="reciter-details">
-                <span class="reciter-label">CURRENT RECITER</span>
-                <strong>Mahmoud Khalil Al-Husary</strong>
-                <span>Murattal · Teaching Recitation</span>
-            </div>
+            <span class="toolbar-label">SURAH</span>
 
-            <div class="reciter-status">
-                <span class="status-dot"></span>
-                <span>READY</span>
-            </div>
-
-        </section>
-
-
-        <!-- SURAH AND PAGE SELECTION -->
-        <section class="mushaf-toolbar">
-
-            <div class="selection-group">
-
-                <label for="learnSurahSelect">SURAH</label>
-
-                <select id="learnSurahSelect">
-                    <option value="">Loading Surahs...</option>
-                </select>
-
-            </div>
-
-            <div class="page-indicator">
-                <span>PAGE</span>
-                <strong id="mushafPageNumber">1</strong>
-                <small>OF 604</small>
-            </div>
-
-        </section>
-
-
-        <!-- READING STATUS -->
-        <div class="reading-status" id="syncStatus">
-
-            <span class="status-dot"></span>
-
-            <span id="syncStatusText">
-                Preparing your Mushaf...
-            </span>
+            <select id="learnSurahSelect"
+                aria-label="Select Surah">
+                <option value="">Loading Surahs...</option>
+            </select>
 
         </div>
 
+        <div class="reader-page-counter">
+            <span id="mushafPageNumber">1</span>
+            <small>/ 604</small>
+        </div>
 
-        <!-- MUSHAF VIEWER -->
-        <main class="mushaf-area">
+    </section>
 
-            <div class="mushaf-navigation">
 
-                <button
-                    id="mushafPreviousPage"
-                    class="page-nav-button"
-                    type="button"
-                    aria-label="Previous page"
-                >
-                    ‹
-                </button>
+    <!-- READER STATUS -->
+    <div class="reader-status" id="syncStatus">
 
-                <div class="mushaf-book">
+        <span class="status-dot"></span>
 
-                    <div class="mushaf-page" id="mushafPage">
+        <span id="syncStatusText">
+            Preparing your Mushaf...
+        </span>
 
-                        <div class="mushaf-page-border">
+    </div>
 
-                            <!-- PAGE HEADER -->
-                            <div class="mushaf-page-header">
 
-                                <span id="mushafHeaderSurah">
-                                    AL-FATIHAH
-                                </span>
+    <!-- FULL SCREEN MUSHAF -->
+    <main class="reader-main">
 
-                                <span id="mushafHeaderJuz">
-                                    JUZ 1
-                                </span>
+        <div class="mushaf-navigation">
 
+            <button
+                id="mushafPreviousPage"
+                class="page-nav-button previous-page"
+                type="button"
+                aria-label="Previous Mushaf page">
+                ‹
+            </button>
+
+
+            <div class="mushaf-book">
+
+                <div class="mushaf-page" id="mushafPage">
+
+                    <div class="mushaf-page-border">
+
+                        <!-- PAGE HEADER -->
+                        <div class="mushaf-page-header">
+
+                            <span id="mushafHeaderSurah">
+                                AL-FATIHAH
+                            </span>
+
+                            <span id="mushafHeaderJuz">
+                                JUZ 1
+                            </span>
+
+                        </div>
+
+
+                        <!-- QURAN WORDS -->
+                        <div
+                            class="mushaf-lines"
+                            id="mushafLines"
+                            dir="rtl"
+                            aria-live="off">
+
+                            <div class="mushaf-loading">
+                                <span class="loading-spinner"></span>
+                                <p>Preparing Mushaf page...</p>
                             </div>
 
-                            <!-- ACTUAL MUSHAF LINES -->
-                            <div
-                                class="mushaf-lines"
-                                id="mushafLines"
-                                dir="rtl"
-                                aria-live="off"
-                            >
+                        </div>
 
-                                <div class="mushaf-loading">
-                                    <span class="loading-spinner"></span>
-                                    <p>Preparing Mushaf page...</p>
-                                </div>
 
-                            </div>
+                        <!-- PAGE FOOTER -->
+                        <div class="mushaf-page-footer">
 
-                            <!-- PAGE FOOTER -->
-                            <div class="mushaf-page-footer">
+                            <span class="page-footer-decoration">
+                                ۞
+                            </span>
 
-                                <span class="page-footer-decoration">
-                                    ۞
-                                </span>
+                            <span id="mushafFooterPage">1</span>
 
-                                <span id="mushafFooterPage">
-                                    1
-                                </span>
-
-                                <span class="page-footer-decoration">
-                                    ۞
-                                </span>
-
-                            </div>
+                            <span class="page-footer-decoration">
+                                ۞
+                            </span>
 
                         </div>
 
@@ -214,237 +199,200 @@
 
                 </div>
 
-                <button
-                    id="mushafNextPage"
-                    class="page-nav-button"
-                    type="button"
-                    aria-label="Next page"
-                >
-                    ›
-                </button>
-
             </div>
 
 
-            <!-- SWIPE HINT -->
-            <p class="swipe-hint">
-                Swipe sideways to turn the Mushaf page
-            </p>
-
-
-            <!-- PAGE NAVIGATION -->
-            <div class="page-navigation-bar">
-
-                <button id="mushafFirstPage" type="button">
-                    First
-                </button>
-
-                <div class="page-navigation-center">
-
-                    <button id="mushafPreviousPageSmall" type="button">
-                        ←
-                    </button>
-
-                    <span id="mushafPageLabel">Page 1 of 604</span>
-
-                    <button id="mushafNextPageSmall" type="button">
-                        →
-                    </button>
-
-                </div>
-
-                <button id="mushafLastPage" type="button">
-                    Last
-                </button>
-
-            </div>
-
-        </main>
-
-
-        <!-- AUDIO PLAYER -->
-        <section class="learning-player">
-
-            <div class="player-top">
-
-                <div class="player-ayah-info">
-                    <span>NOW RECITING</span>
-                    <strong id="currentAyahLabel">Surah Al-Fatihah · Ayah 1</strong>
-                </div>
-
-                <span class="player-reciter-name">
-                    Al-Husary
-                </span>
-
-            </div>
-
-
-            <div class="audio-progress-area">
-
-                <span id="learnCurrentTime">0:00</span>
-
-                <input
-                    type="range"
-                    id="learnAudioProgress"
-                    min="0"
-                    max="100"
-                    value="0"
-                    aria-label="Audio progress"
-                >
-
-                <span id="learnDuration">0:00</span>
-
-            </div>
-
-
-            <audio id="learnAudio" preload="none"></audio>
-
-
-            <div class="player-controls">
-
-                <button
-                    id="learnPreviousAyah"
-                    type="button"
-                    aria-label="Previous verse"
-                >
-                    |‹
-                </button>
-
-                <button
-                    id="learnRewind"
-                    type="button"
-                    aria-label="Rewind 10 seconds"
-                >
-                    ↶
-                </button>
-
-                <button
-                    id="learnPlayButton"
-                    class="main-play-button"
-                    type="button"
-                    aria-label="Play recitation"
-                >
-                    <span id="learnPlayIcon">▶</span>
-                </button>
-
-                <button
-                    id="learnForward"
-                    type="button"
-                    aria-label="Forward 10 seconds"
-                >
-                    ↷
-                </button>
-
-                <button
-                    id="learnNextAyah"
-                    type="button"
-                    aria-label="Next verse"
-                >
-                    ›|
-                </button>
-
-            </div>
-
-
-            <div class="player-settings">
-
-                <label class="toggle-option">
-                    <input
-                        type="checkbox"
-                        id="autoScrollToggle"
-                        checked
-                    >
-                    <span>Auto page turn</span>
-                </label>
-
-                <label class="toggle-option">
-                    <input
-                        type="checkbox"
-                        id="autoHighlightToggle"
-                        checked
-                    >
-                    <span>Green highlighting</span>
-                </label>
-
-            </div>
-
-        </section>
-
-
-        <!-- LESSON PROGRESS -->
-        <section class="lesson-progress">
-
-            <div class="progress-heading">
-                <strong>Surah Progress</strong>
-                <span id="learnProgressPercent">0%</span>
-            </div>
-
-            <div class="progress-track">
-                <div
-                    class="progress-fill"
-                    id="learnProgressFill"
-                ></div>
-            </div>
-
-            <div class="progress-details">
-                <span>
-                    Completed:
-                    <strong id="learnCompletedAyahs">0</strong>
-                </span>
-
-                <span>
-                    Total:
-                    <strong id="learnTotalAyahs">0</strong>
-                </span>
-            </div>
-
-        </section>
-
-
-        <!-- LOADING -->
-        <div class="loading-overlay" id="learnLoading" hidden>
-            <span class="loading-spinner"></span>
-            <p>Loading Mushaf...</p>
-        </div>
-
-
-        <!-- ERROR -->
-        <div class="error-panel" id="learnError" hidden>
-
-            <div class="error-icon">!</div>
-
-            <h3>Unable to load the Mushaf</h3>
-
-            <p id="learnErrorMessage">
-                Please check your internet connection.
-            </p>
-
-            <button id="retryLearn" type="button">
-                Try Again
+            <button
+                id="mushafNextPage"
+                class="page-nav-button next-page"
+                type="button"
+                aria-label="Next Mushaf page">
+                ›
             </button>
 
         </div>
 
 
-        <!-- DISCLAIMER -->
-        <footer class="learning-disclaimer">
+        <!-- SMALL PAGE NAVIGATION -->
+        <div class="reader-page-navigation">
 
-            <strong>Learning with IQRANIX AI</strong>
+            <button id="mushafFirstPage"
+                type="button"
+                aria-label="First page">
+                First
+            </button>
 
-            <p>
-                IQRANIX AI is an online learning companion, not a
-                qualified Quran teacher. Audio highlighting helps
-                you follow the recitation but does not certify your
-                pronunciation or Tajweed. Consider learning with
-                a qualified Quran teacher.
-            </p>
+            <button id="mushafPreviousPageSmall"
+                type="button"
+                aria-label="Previous page">
+                ‹
+            </button>
 
-        </footer>
+            <span id="mushafPageLabel">
+                Page 1 of 604
+            </span>
+
+            <button id="mushafNextPageSmall"
+                type="button"
+                aria-label="Next page">
+                ›
+            </button>
+
+            <button id="mushafLastPage"
+                type="button"
+                aria-label="Last page">
+                Last
+            </button>
+
+        </div>
+
+    </main>
+
+
+    <!-- FLOATING AUDIO CONTROL -->
+    <div class="floating-audio-area">
+
+        <div class="floating-recitation-info"
+            id="floatingRecitationInfo">
+
+            <span class="recitation-dot"></span>
+
+            <span id="currentAyahLabel">
+                Al-Fatihah · Ayah 1
+            </span>
+
+        </div>
+
+        <button
+            id="learnPlayButton"
+            class="floating-play-button"
+            type="button"
+            aria-label="Play recitation">
+
+            <span id="learnPlayIcon">▶</span>
+
+        </button>
 
     </div>
 
 
-    <script src="iqranix-ai-learn.js"></script>
+    <!-- AUDIO ELEMENT -->
+    <audio id="learnAudio" preload="none"></audio>
+
+
+    <!-- READER SETTINGS -->
+    <div class="reader-settings">
+
+        <label class="reader-toggle">
+            <input type="checkbox"
+                id="autoScrollToggle"
+                checked>
+            <span>Auto page turn</span>
+        </label>
+
+        <label class="reader-toggle">
+            <input type="checkbox"
+                id="autoHighlightToggle"
+                checked>
+            <span>Highlight</span>
+        </label>
+
+    </div>
+
+
+    <!-- HIDDEN COMPATIBILITY CONTROLS
+         Kept so the existing JavaScript can continue
+         finding its original audio and progress elements. -->
+
+    <div class="legacy-player" aria-hidden="true">
+
+        <span id="learnCurrentTime">0:00</span>
+
+        <span id="learnDuration">0:00</span>
+
+        <input type="range"
+            id="learnAudioProgress"
+            min="0"
+            max="100"
+            value="0">
+
+        <button id="learnPreviousAyah" type="button">
+            Previous
+        </button>
+
+        <button id="learnRewind" type="button">
+            Rewind
+        </button>
+
+        <button id="learnForward" type="button">
+            Forward
+        </button>
+
+        <button id="learnNextAyah" type="button">
+            Next
+        </button>
+
+        <span id="learnProgressPercent">0%</span>
+
+        <span id="learnProgressFill"></span>
+
+        <span id="learnCompletedAyahs">0</span>
+
+        <span id="learnTotalAyahs">0</span>
+
+    </div>
+
+
+    <!-- LOADING -->
+    <div class="loading-overlay"
+        id="learnLoading"
+        hidden>
+
+        <span class="loading-spinner"></span>
+        <p>Loading Mushaf...</p>
+
+    </div>
+
+
+    <!-- ERROR -->
+    <div class="error-panel"
+        id="learnError"
+        hidden>
+
+        <div class="error-icon">!</div>
+
+        <h3>Unable to load the Mushaf</h3>
+
+        <p id="learnErrorMessage">
+            Please check your internet connection.
+        </p>
+
+        <button id="retryLearn" type="button">
+            Try Again
+        </button>
+
+    </div>
+
+
+    <!-- ACCESSIBLE DISCLAIMER -->
+    <footer class="learning-disclaimer">
+
+        <strong>Learning with IQRANIX AI</strong>
+
+        <p>
+            IQRANIX AI is an online learning companion, not a
+            qualified Quran teacher. Audio highlighting helps
+            you follow the recitation but does not certify your
+            pronunciation or Tajweed. Learn with a qualified
+            Quran teacher for proper recitation.
+        </p>
+
+    </footer>
+
+</div>
+
+
+<script src="iqranix-ai-learn.js"></script>
 
 </body>
 </html>
