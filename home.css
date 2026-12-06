@@ -1,22 +1,25 @@
 
 /* =========================================================
    IQRANIX — HOME PAGE
-   Midnight Navy + Champagne Gold
-   Mobile-first responsive design
+   Refined Royal Sapphire + Champagne Gold
+   Premium mobile-first responsive design
 ========================================================= */
 
 :root {
-    --navy: #050f20;
-    --navy-deep: #020916;
-    --navy-card: #0a1b32;
-    --navy-light: #102744;
-    --gold: #e8c77d;
-    --gold-light: #ffe7a8;
-    --gold-dark: #a9823e;
-    --white: #f7f5ef;
-    --muted: #b8c2d0;
-    --border: rgba(232, 199, 125, 0.35);
-    --shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+    --navy: #102B59;
+    --navy-deep: #07172F;
+    --navy-card: #142F5C;
+    --navy-light: #1C3D70;
+
+    --gold: #E8CC91;
+    --gold-light: #F5E3B9;
+    --gold-dark: #B89554;
+
+    --white: #F7F4EC;
+    --muted: #C1CAD9;
+
+    --border: rgba(232, 204, 145, 0.32);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
 }
 
 * {
@@ -33,8 +36,13 @@ html {
 body {
     min-height: 100vh;
     background:
-        radial-gradient(circle at 50% 15%, rgba(24, 53, 86, 0.25), transparent 38%),
-        var(--navy);
+        radial-gradient(
+            circle at 50% 15%,
+            rgba(48, 83, 137, 0.22),
+            transparent 38%
+        ),
+        var(--navy-deep);
+
     color: var(--white);
     font-family: "DM Sans", sans-serif;
     overflow-x: hidden;
@@ -76,7 +84,8 @@ a:focus-visible {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    background: rgba(3, 12, 26, 0.96);
+
+    background: rgba(7, 23, 47, 0.97);
     border-bottom: 1px solid var(--border);
 }
 
@@ -86,9 +95,11 @@ a:focus-visible {
     flex-shrink: 0;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(232, 199, 125, 0.48);
+
+    border: 1px solid rgba(232, 204, 145, 0.42);
     border-radius: 50%;
-    background: rgba(13, 30, 52, 0.8);
+    background: rgba(20, 47, 92, 0.85);
+
     color: var(--gold-light);
     font-size: 17px;
     cursor: pointer;
@@ -97,7 +108,7 @@ a:focus-visible {
 
 .header-icon:active {
     transform: scale(0.94);
-    background: rgba(232, 199, 125, 0.15);
+    background: rgba(232, 204, 145, 0.15);
 }
 
 .brand {
@@ -154,7 +165,7 @@ a:focus-visible {
     width: 8px;
     height: 8px;
     background: #e34e55;
-    border: 1px solid var(--navy);
+    border: 1px solid var(--navy-deep);
     border-radius: 50%;
 }
 
@@ -170,9 +181,11 @@ a:focus-visible {
     width: min(310px, 84vw);
     height: 100dvh;
     padding: 24px 18px;
-    background: #07162a;
+
+    background: #0A2045;
     border-right: 1px solid var(--border);
     box-shadow: 15px 0 45px rgba(0, 0, 0, 0.4);
+
     transform: translateX(-105%);
     transition: transform 0.3s ease;
     overflow-y: auto;
@@ -234,7 +247,7 @@ a:focus-visible {
 
 .side-menu > a:active,
 .side-menu > a:hover {
-    background: rgba(232, 199, 125, 0.1);
+    background: rgba(232, 204, 145, 0.1);
 }
 
 .menu-backdrop {
@@ -272,35 +285,41 @@ a:focus-visible {
     isolation: isolate;
     min-height: 390px;
     padding: 28px 20px 22px;
+
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+
     overflow: hidden;
-    background:
-        linear-gradient(115deg, rgba(3, 12, 27, 0.97) 0%, rgba(5, 20, 39, 0.87) 48%, rgba(4, 15, 30, 0.45) 100%),
-        url("home-hero.jpg") center 43% / cover no-repeat,
-        #07172b;
-    border-bottom: 1px solid rgba(232, 199, 125, 0.18);
+
+    background: #07172F;
+    border-bottom: 1px solid rgba(232, 204, 145, 0.18);
 }
 
 .hero-background {
     position: absolute;
     z-index: -2;
     inset: 0;
+
     background:
-        url("home-hero.jpg") center 43% / cover no-repeat,
-        radial-gradient(circle at 75% 45%, #17385a, #061326 65%);
+        url("home-hero.webp") center 43% / cover no-repeat,
+        radial-gradient(
+            circle at 75% 45%,
+            #31558B,
+            #07172F 65%
+        );
 }
 
 .hero-shade {
     position: absolute;
     z-index: -1;
     inset: 0;
+
     background: linear-gradient(
         90deg,
-        rgba(3, 12, 26, 0.94) 0%,
-        rgba(3, 12, 26, 0.72) 48%,
-        rgba(3, 12, 26, 0.36) 100%
+        rgba(7, 23, 47, 0.94) 0%,
+        rgba(7, 23, 47, 0.76) 48%,
+        rgba(7, 23, 47, 0.38) 100%
     );
 }
 
@@ -346,7 +365,7 @@ a:focus-visible {
 .welcome-message {
     max-width: 260px;
     margin-top: 13px;
-    color: #e0e5ed;
+    color: #E0E7F1;
     font-size: 13px;
     line-height: 1.65;
 }
@@ -360,7 +379,10 @@ a:focus-visible {
     display: grid;
     place-items: center;
     justify-self: end;
-    filter: drop-shadow(0 0 13px rgba(232, 199, 125, 0.16));
+
+    filter: drop-shadow(
+        0 0 13px rgba(232, 204, 145, 0.16)
+    );
 }
 
 .prayer-ring {
@@ -379,7 +401,7 @@ a:focus-visible {
 }
 
 .ring-track {
-    stroke: rgba(232, 199, 125, 0.22);
+    stroke: rgba(232, 204, 145, 0.22);
 }
 
 .ring-progress {
@@ -388,7 +410,10 @@ a:focus-visible {
     stroke-dasharray: 634;
     stroke-dashoffset: 634;
     transition: stroke-dashoffset 0.8s linear;
-    filter: drop-shadow(0 0 5px rgba(255, 220, 145, 0.7));
+
+    filter: drop-shadow(
+        0 0 5px rgba(245, 227, 185, 0.7)
+    );
 }
 
 .prayer-widget-content {
@@ -449,9 +474,10 @@ a:focus-visible {
     align-items: center;
     gap: 11px;
     padding: 10px 12px;
+
     border: 1px solid var(--border);
     border-radius: 14px;
-    background: rgba(4, 17, 34, 0.82);
+    background: rgba(7, 23, 47, 0.86);
     backdrop-filter: blur(8px);
 }
 
@@ -482,16 +508,24 @@ a:focus-visible {
 .gold-button {
     min-height: 43px;
     padding: 0 16px;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
     flex-shrink: 0;
+
     border-radius: 30px;
-    background: linear-gradient(120deg, #ffe9ae, #d8ad55);
-    color: #17120a;
+    background: linear-gradient(
+        120deg,
+        #F5E3B9,
+        #D5B16C
+    );
+
+    color: #17243A;
     font-size: 12px;
     font-weight: 700;
+
     box-shadow: 0 4px 18px rgba(220, 174, 83, 0.2);
     transition: 0.2s ease;
 }
@@ -567,10 +601,19 @@ a:focus-visible {
 .worship-section {
     margin: 17px 14px 20px;
     padding: 18px 14px 17px;
-    border: 1px solid rgba(232, 199, 125, 0.48);
+
+    border: 1px solid rgba(232, 204, 145, 0.42);
     border-radius: 23px;
-    background: linear-gradient(145deg, #0c2038, #071629 75%);
-    box-shadow: var(--shadow), inset 0 0 20px rgba(232, 199, 125, 0.035);
+
+    background: linear-gradient(
+        145deg,
+        #193965,
+        #0B2042 75%
+    );
+
+    box-shadow:
+        var(--shadow),
+        inset 0 0 20px rgba(232, 204, 145, 0.035);
 }
 
 .worship-section .section-heading {
@@ -591,15 +634,24 @@ a:focus-visible {
     min-width: 0;
     min-height: 112px;
     padding: 13px 5px 11px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 7px;
+
     text-align: center;
-    border: 1px solid rgba(232, 199, 125, 0.36);
+
+    border: 1px solid rgba(232, 204, 145, 0.3);
     border-radius: 17px;
-    background: linear-gradient(150deg, #142d4b, #08182d);
+
+    background: linear-gradient(
+        150deg,
+        #234574,
+        #10284D
+    );
+
     box-shadow: inset 0 1px 12px rgba(255, 255, 255, 0.025);
     transition: transform 0.2s ease, border-color 0.2s ease;
 }
@@ -634,12 +686,15 @@ a:focus-visible {
     min-height: 135px;
     margin: 0 17px 15px;
     padding: 20px 17px;
+
     display: flex;
     align-items: center;
     overflow: hidden;
+
     border: 1px solid var(--gold-dark);
     border-radius: 19px;
-    background: #091a30;
+
+    background: #10284D;
     box-shadow: var(--shadow);
 }
 
@@ -653,7 +708,7 @@ a:focus-visible {
 }
 
 .quran-image {
-    background-image: url("quran-banner.jpg");
+    background-image: url("quran-banner.webp");
 }
 
 .feature-banner::after {
@@ -661,11 +716,12 @@ a:focus-visible {
     position: absolute;
     z-index: 1;
     inset: 0;
+
     background: linear-gradient(
         90deg,
-        rgba(3, 12, 25, 0.22),
-        rgba(3, 12, 25, 0.88) 42%,
-        rgba(3, 12, 25, 0.94)
+        rgba(7, 23, 47, 0.22),
+        rgba(7, 23, 47, 0.88) 42%,
+        rgba(7, 23, 47, 0.95)
     );
 }
 
@@ -695,9 +751,15 @@ a:focus-visible {
     gap: 8px;
     margin-top: 11px;
     padding: 9px 13px;
+
     border-radius: 25px;
-    background: linear-gradient(120deg, #ffe9ae, #d8ad55);
-    color: #17120a;
+    background: linear-gradient(
+        120deg,
+        #F5E3B9,
+        #D5B16C
+    );
+
+    color: #17243A;
     font-size: 11px;
     font-weight: 700;
 }
@@ -711,21 +773,30 @@ a:focus-visible {
     min-height: 105px;
     margin: 0 17px 20px;
     padding: 15px 15px;
+
     display: flex;
     align-items: center;
     overflow: hidden;
+
     border: 1px solid var(--gold-dark);
     border-radius: 17px;
-    background: #0b1b30;
+
+    background: #10284D;
     box-shadow: var(--shadow);
 }
 
 .inspiration-image {
     position: absolute;
     inset: 0;
+
     background:
-        linear-gradient(90deg, rgba(3, 12, 25, 0.2), rgba(3, 12, 25, 0.92) 65%),
-        url("inspiration-banner.jpg") center / cover no-repeat;
+        linear-gradient(
+            90deg,
+            rgba(7, 23, 47, 0.2),
+            rgba(7, 23, 47, 0.92) 65%
+        ),
+        url("inspiration-banner.webp") center / cover no-repeat;
+
     opacity: 0.7;
 }
 
@@ -768,8 +839,10 @@ a:focus-visible {
     z-index: 2;
     flex-shrink: 0;
     padding: 9px 11px;
+
     border: 1px solid var(--border);
     border-radius: 25px;
+
     color: var(--white);
     font-size: 10px;
     white-space: nowrap;
@@ -803,16 +876,21 @@ a:focus-visible {
     position: relative;
     min-width: 0;
     height: 83px;
+
     display: flex;
     align-items: flex-end;
     justify-content: center;
     padding: 8px 4px;
+
     overflow: hidden;
-    border: 1px solid rgba(232, 199, 125, 0.65);
+
+    border: 1px solid rgba(232, 204, 145, 0.55);
     border-radius: 13px;
-    background-color: #102744;
+
+    background-color: #193965;
     background-position: center;
     background-size: cover;
+
     box-shadow: var(--shadow);
     transition: transform 0.2s ease;
 }
@@ -825,16 +903,18 @@ a:focus-visible {
     content: "";
     position: absolute;
     inset: 0;
+
     background: linear-gradient(
         180deg,
-        rgba(2, 9, 20, 0.05) 10%,
-        rgba(2, 9, 20, 0.82) 100%
+        rgba(7, 23, 47, 0.05) 10%,
+        rgba(7, 23, 47, 0.85) 100%
     );
 }
 
 .community-card span {
     position: relative;
     z-index: 1;
+
     color: #fff;
     font-size: 11px;
     font-weight: 600;
@@ -868,17 +948,23 @@ a:focus-visible {
     left: 50%;
     bottom: 0;
     transform: translateX(-50%);
+
     width: 100%;
     max-width: 900px;
     min-height: 76px;
+
     padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
+
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     align-items: center;
-    background: rgba(3, 13, 28, 0.97);
-    border: 1px solid rgba(232, 199, 125, 0.45);
+
+    background: rgba(7, 23, 47, 0.98);
+
+    border: 1px solid rgba(232, 204, 145, 0.38);
     border-bottom: none;
     border-radius: 23px 23px 0 0;
+
     box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(16px);
 }
@@ -886,12 +972,14 @@ a:focus-visible {
 .nav-item {
     min-width: 0;
     min-height: 57px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    color: #b8c2d0;
+
+    color: #C1CAD9;
     font-size: 10px;
     transition: color 0.2s ease;
 }
@@ -905,7 +993,9 @@ a:focus-visible {
 }
 
 .nav-item.active i {
-    filter: drop-shadow(0 0 7px rgba(255, 218, 139, 0.6));
+    filter: drop-shadow(
+        0 0 7px rgba(245, 227, 185, 0.6)
+    );
 }
 
 .nav-item:active {
@@ -917,6 +1007,7 @@ a:focus-visible {
 ========================================================= */
 
 @media (max-width: 380px) {
+
     .topbar {
         padding: 10px 11px;
         gap: 7px;
@@ -1053,6 +1144,7 @@ a:focus-visible {
 ========================================================= */
 
 @media (min-width: 650px) {
+
     .topbar {
         padding: 15px 30px;
     }
@@ -1153,6 +1245,7 @@ a:focus-visible {
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
