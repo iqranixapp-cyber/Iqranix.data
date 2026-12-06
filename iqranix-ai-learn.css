@@ -1195,3 +1195,44 @@ a:focus-visible {
         box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
     }
 }
+
+/* =========================================================
+   FINAL FIX — REMOVE CUT-OFF BOTTOM PAGE CONTROLS
+========================================================= */
+
+/* Hide the redundant page navigation row completely */
+.page-navigation-bar,
+#mushafFirstPage,
+#mushafLastPage,
+#mushafPreviousPageSmall,
+#mushafNextPageSmall,
+#mushafPageLabel {
+    display: none !important;
+}
+
+/* Prevent hidden controls from reserving space */
+.page-navigation-bar {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Give the Mushaf viewer a clean bottom edge */
+.mushaf-area {
+    padding-bottom: 12px !important;
+    margin-bottom: 0 !important;
+}
+
+/* Keep the floating player above the phone navigation bar */
+.learning-player {
+    bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+    z-index: 999 !important;
+}
+
+/* Prevent the app from extending underneath the screen */
+.learn-app {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+}
