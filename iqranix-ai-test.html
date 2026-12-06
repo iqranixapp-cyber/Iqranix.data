@@ -4,388 +4,556 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <meta name="theme-color" content="#101d35">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    >
 
-    <meta name="description"
-        content="Practise Quran recitation with IQRANIX AI.">
+    <meta name="theme-color" content="#ffffff">
 
-    <title>Test Myself | IQRANIX AI</title>
+    <meta
+        name="description"
+        content="Practise Quran memorisation with IQRANIX AI."
+    >
+
+    <title>Quran Recitation Practice | IQRANIX AI</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet"
+    >
 
     <link rel="stylesheet" href="iqranix-ai-test.css">
+
+    <script
+        src="iqranix-ai-test.js"
+        type="module"
+    ></script>
 </head>
 
 <body>
 
-    <div class="test-app">
+    <main class="practice-app" id="practiceApp">
 
         <!-- HEADER -->
-        <header class="test-header">
+        <header class="app-header">
 
-            <a href="iqranix-ai.html"
-                class="back-button"
-                aria-label="Go back">
-                &#8592;
-            </a>
+            <button
+                class="icon-button back-button"
+                id="backButton"
+                type="button"
+                aria-label="Go back"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                </svg>
+            </button>
 
-            <div class="brand">
-                <strong>IQRANIX AI</strong>
-                <span>QURAN RECITATION PRACTICE</span>
+            <div class="brand-heading">
+                <h1>IQRANIX AI</h1>
+                <p>QURAN RECITATION PRACTICE</p>
             </div>
 
-            <button class="help-button"
+            <button
+                class="icon-button help-button"
                 id="helpButton"
-                aria-label="Help">
-                ?
+                type="button"
+                aria-label="Practice instructions"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1.1-2 1.4-2 3"></path>
+                    <path d="M12 17h.01"></path>
+                </svg>
             </button>
 
         </header>
 
 
-        <!-- SURAH TOOLBAR -->
-        <section class="test-toolbar">
+        <!-- SURAH SELECTION -->
+        <section class="selection-section">
 
-            <div class="surah-selector">
+            <div class="selection-heading">
+                <label for="testSurahSelect">SELECT SURAH</label>
 
-                <label for="testSurahSelect">
-                    SELECT SURAH
-                </label>
+                <span class="surah-loading" id="surahLoading">
+                    Loading Surahs...
+                </span>
+            </div>
 
-                <select id="testSurahSelect">
-                    <option value="">Loading Surahs...</option>
-                </select>
+            <div class="selection-controls">
+
+                <div class="select-wrapper">
+
+                    <select
+                        id="testSurahSelect"
+                        aria-label="Select a Surah"
+                    >
+                        <option value="">
+                            Select a Surah
+                        </option>
+                    </select>
+
+                    <svg
+                        class="select-chevron"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="m7 10 5 5 5-5"></path>
+                    </svg>
+
+                </div>
+
+                <div class="current-ayah-card">
+                    <span id="currentAyahNumber">—</span>
+                    <small>AYAH</small>
+                </div>
 
             </div>
 
-            <div class="ayah-counter">
+            <div class="surah-information" id="surahInformation">
 
-                <span id="currentAyahNumber">1</span>
+                <span
+                    class="information-dot"
+                    id="surahStatusDot"
+                ></span>
 
-                <small>
-                    AYAH
-                </small>
+                <span id="surahStatusText">
+                    Select a Surah to begin
+                </span>
 
             </div>
 
         </section>
 
 
-        <!-- EXERCISE STATUS -->
-        <section class="practice-status">
+        <!-- PRACTICE AREA -->
+        <section class="practice-section" id="practiceSection">
 
-            <span class="status-indicator"
-                id="practiceStatusIndicator"></span>
+            <!-- Initial empty state -->
+            <div class="empty-state" id="emptyState">
 
-            <span id="practiceStatusText">
-                Select a Surah to begin
-            </span>
+                <div class="empty-state-symbol">
+                    <svg viewBox="0 0 64 64" aria-hidden="true">
+                        <path d="M32 8v48"></path>
+                        <path d="M8 32h48"></path>
+                        <path d="M15 15l34 34"></path>
+                        <path d="M49 15 15 49"></path>
+                        <circle cx="32" cy="32" r="24"></circle>
+                    </svg>
+                </div>
 
-        </section>
+                <h2>Prepare Your Recitation</h2>
 
+                <p>
+                    Select a Surah above to open your blank
+                    Mushaf practice page.
+                </p>
 
-        <!-- MAIN MUSHAF AREA -->
-        <main class="test-main" id="testMain" hidden>
-
-            <section class="mushaf-navigation">
-
-                <div class="mushaf-book">
-
-                    <div class="mushaf-page"
-                        id="testMushafPage">
-
-                        <div class="mushaf-page-border">
-
-                            <!-- PAGE HEADING -->
-                            <div class="mushaf-page-header">
-
-                                <span id="pageSurahName">
-                                    AL-BAQARAH
-                                </span>
-
-                                <span id="pageJuzNumber">
-                                    MUSHAF
-                                </span>
-
-                            </div>
+            </div>
 
 
-                            <!-- BLANK QURAN WRITING AREA -->
-                            <div class="blank-mushaf-lines"
-                                id="blankMushafLines">
+            <!-- BLANK MUSHAF PAGE -->
+            <div
+                class="mushaf-container"
+                id="mushafContainer"
+                hidden
+            >
 
-                                <!--
-                                    JavaScript will generate the
-                                    blank lines and numbered Ayah
-                                    markers for the selected Surah.
+                <div class="mushaf-page" id="testMushafPage">
 
-                                    No Quran text is displayed here
-                                    by default.
-                                -->
+                    <div class="mushaf-page-header">
 
-                            </div>
+                        <span class="mushaf-decoration"></span>
 
+                        <div class="mushaf-surah-heading">
+                            <h2 id="testHeaderSurah">
+                                SURAH
+                            </h2>
 
-                            <!-- PAGE FOOTER -->
-                            <div class="mushaf-page-footer">
-
-                                <span class="footer-decoration">
-                                    ❈
-                                </span>
-
-                                <span id="testPageNumber">
-                                    1
-                                </span>
-
-                                <span class="footer-decoration">
-                                    ❈
-                                </span>
-
-                            </div>
-
+                            <p id="testHeaderTranslation">
+                                QURAN MEMORISATION
+                            </p>
                         </div>
+
+                        <span class="mushaf-decoration"></span>
+
+                    </div>
+
+
+                    <div
+                        class="mushaf-bismillah"
+                        id="mushafBismillah"
+                        hidden
+                    >
+                        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                    </div>
+
+
+                    <!--
+                        IMPORTANT:
+                        JavaScript will insert verse numbers only.
+                        Quran verse text must never be displayed here.
+                    -->
+
+                    <div
+                        class="mushaf-verse-numbers"
+                        id="testMushafLines"
+                        aria-label="Verse numbers"
+                    ></div>
+
+
+                    <div class="mushaf-page-footer">
+
+                        <span id="mushafFooterSurah">
+                            IQRANIX AI
+                        </span>
+
+                        <span id="mushafFooterCount">
+                            AYAH —
+                        </span>
 
                     </div>
 
                 </div>
 
-            </section>
-
-        </main>
-
-
-        <!-- EMPTY STATE -->
-        <section class="empty-state" id="emptyState">
-
-            <div class="empty-state-icon">
-                ﷽
-            </div>
-
-            <h2>Prepare Your Recitation</h2>
-
-            <p>
-                Select a Surah above to open your blank
-                Mushaf practice page.
-            </p>
-
-        </section>
-
-
-        <!-- RECOGNITION FEEDBACK -->
-        <section class="recognition-feedback"
-            id="recognitionFeedback"
-            hidden>
-
-            <div class="recognition-indicator"
-                id="recognitionIndicator">
-
-                <span id="recognitionIndicatorInner"></span>
-
-            </div>
-
-            <div class="recognition-message">
-
-                <strong id="recognitionTitle">
-                    Ready to listen
-                </strong>
-
-                <span id="recognitionMessage">
-                    Your recitation feedback will appear here.
-                </span>
-
             </div>
 
         </section>
 
 
-        <!-- MICROPHONE AND CONTROLS -->
-        <footer class="practice-controls" id="practiceControls" hidden>
+        <!-- RECITATION CONTROLS -->
+        <section
+            class="recitation-controls"
+            id="recitationControls"
+        >
 
-            <div class="recording-information">
+            <div class="recognition-status" id="recognitionStatus">
 
-                <span class="recording-dot"
-                    id="recordingDot"></span>
+                <span
+                    class="recognition-indicator"
+                    id="recognitionIndicator"
+                ></span>
 
-                <span id="recordingStatus">
-                    Microphone off
-                </span>
+                <div class="recognition-status-text">
 
-            </div>
+                    <strong id="recognitionTitle">
+                        Ready to practise
+                    </strong>
 
+                    <p id="recognitionMessage">
+                        Select a Surah to begin your recitation.
+                    </p>
 
-            <div class="control-row">
-
-                <button class="secondary-control"
-                    id="previousAyahButton"
-                    aria-label="Previous Ayah">
-                    &#10094;
-                </button>
-
-
-                <button class="microphone-button"
-                    id="microphoneButton"
-                    aria-label="Start Quran recitation">
-
-                    <span class="microphone-icon"
-                        id="microphoneIcon">
-                        &#127908;
-                    </span>
-
-                    <span class="microphone-label"
-                        id="microphoneLabel">
-                        START
-                    </span>
-
-                </button>
-
-
-                <button class="secondary-control"
-                    id="nextAyahButton"
-                    aria-label="Next Ayah">
-                    &#10095;
-                </button>
-
-            </div>
-
-
-            <p class="microphone-hint" id="microphoneHint">
-                Tap the microphone and begin reciting.
-            </p>
-
-        </footer>
-
-
-        <!-- LOADING OVERLAY -->
-        <div class="loading-overlay"
-            id="testLoading"
-            hidden>
-
-            <div class="loading-spinner"></div>
-
-            <p>Preparing your Mushaf page...</p>
-
-        </div>
-
-
-        <!-- DISCLAIMER -->
-        <div class="disclaimer-overlay"
-            id="disclaimerOverlay">
-
-            <div class="disclaimer-card">
-
-                <div class="disclaimer-symbol">
-                    <span>﷽</span>
                 </div>
 
-                <span class="disclaimer-eyebrow">
-                    BEFORE YOU BEGIN
+            </div>
+
+
+            <div class="microphone-area">
+
+                <button
+                    class="microphone-button"
+                    id="testMicrophoneButton"
+                    type="button"
+                    aria-label="Start recitation"
+                    disabled
+                >
+
+                    <svg
+                        id="microphoneIcon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <rect
+                            x="9"
+                            y="2"
+                            width="6"
+                            height="13"
+                            rx="3"
+                        ></rect>
+
+                        <path d="M5 10v2a7 7 0 0 0 14 0v-2"></path>
+                        <path d="M12 19v3"></path>
+                        <path d="M8 22h8"></path>
+                    </svg>
+
+                </button>
+
+                <span
+                    class="microphone-label"
+                    id="microphoneLabel"
+                >
+                    START RECITATION
                 </span>
 
-                <h2>Important Disclaimer</h2>
+            </div>
 
-                <p>
-                    IQRANIX AI provides an assisted Quran
-                    recitation practice experience using
-                    automated voice recognition.
-                </p>
 
-                <p>
-                    Voice recognition may misunderstand
-                    Arabic pronunciation, miss mistakes,
-                    or identify correct recitation incorrectly.
-                    It cannot reliably assess Tajweed,
-                    articulation points or all recitation rules.
-                </p>
+            <div class="ayah-navigation">
 
-                <p>
-                    This feature is a learning aid and is
-                    not a replacement for learning with
-                    a qualified Quran teacher.
-                </p>
+                <button
+                    class="navigation-button"
+                    id="testPreviousAyah"
+                    type="button"
+                    disabled
+                >
 
-                <label class="disclaimer-agreement">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
 
-                    <input type="checkbox"
-                        id="disclaimerCheckbox">
-
-                    <span>
-                        I understand the limitations and
-                        wish to continue.
-                    </span>
-
-                </label>
-
-                <button id="acceptDisclaimer"
-                    class="accept-button"
-                    disabled>
-
-                    CONTINUE
+                    Previous
 
                 </button>
 
-                <a href="iqranix-ai.html"
-                    class="disclaimer-back">
-                    Go back
-                </a>
 
-            </div>
+                <button
+                    class="navigation-button"
+                    id="testNextAyah"
+                    type="button"
+                    disabled
+                >
 
-        </div>
+                    Next
 
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
 
-        <!-- HELP PANEL -->
-        <div class="help-overlay"
-            id="helpOverlay"
-            hidden>
-
-            <div class="help-card">
-
-                <button class="close-help"
-                    id="closeHelp"
-                    aria-label="Close help">
-                    &times;
                 </button>
 
-                <h2>How Test Myself Works</h2>
-
-                <p>
-                    1. Select the Surah you want to practise.
-                </p>
-
-                <p>
-                    2. The blank Mushaf page displays Ayah
-                    numbers without showing the Quran text.
-                </p>
-
-                <p>
-                    3. Tap the microphone and recite aloud.
-                </p>
-
-                <p>
-                    4. IQRANIX AI will provide recognition
-                    feedback when it has sufficient confidence.
-                </p>
-
-                <p>
-                    Always use a qualified teacher for
-                    accurate Tajweed assessment.
-                </p>
-
             </div>
+
+        </section>
+
+
+        <!-- SMALL FOOTER -->
+        <footer class="practice-footer">
+            <span>QURAN MEMORISATION</span>
+            <span class="footer-separator"></span>
+            <span>POWERED BY IQRANIX AI</span>
+        </footer>
+
+    </main>
+
+
+    <!-- DISCLAIMER MODAL -->
+    <div
+        class="modal-overlay"
+        id="testDisclaimer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="disclaimerTitle"
+        hidden
+    >
+
+        <div class="modal-card disclaimer-card">
+
+            <div class="modal-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3 2.8 20h18.4L12 3Z"></path>
+                    <path d="M12 9v5"></path>
+                    <path d="M12 17h.01"></path>
+                </svg>
+            </div>
+
+            <h2 id="disclaimerTitle">
+                Before You Begin
+            </h2>
+
+            <p class="modal-introduction">
+                Please read these important notes before using
+                Quran Recitation Practice.
+            </p>
+
+            <ul class="disclaimer-list">
+
+                <li>
+                    Recite the selected Quran verses from memory.
+                </li>
+
+                <li>
+                    Your microphone is used to recognise your recitation.
+                </li>
+
+                <li>
+                    The green and red indicators provide an
+                    approximate text match only.
+                </li>
+
+                <li>
+                    Speech recognition may make mistakes,
+                    particularly with Arabic pronunciation.
+                </li>
+
+                <li>
+                    This tool cannot certify Tajweed or replace
+                    guidance from a qualified Quran teacher.
+                </li>
+
+            </ul>
+
+            <label class="agreement-label">
+                <input
+                    type="checkbox"
+                    id="acceptDisclaimer"
+                >
+
+                <span>
+                    I understand and wish to continue.
+                </span>
+            </label>
+
+            <button
+                class="modal-primary-button"
+                id="acceptDisclaimerButton"
+                type="button"
+                disabled
+            >
+                Continue to Practice
+            </button>
+
+            <button
+                class="modal-secondary-button"
+                id="declineDisclaimer"
+                type="button"
+            >
+                Go Back
+            </button>
 
         </div>
 
     </div>
 
 
-    <script type="module" src="iqranix-ai-test.js"></script>
+    <!-- IN-APP HELP MODAL -->
+    <div
+        class="modal-overlay"
+        id="helpModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="helpModalTitle"
+        hidden
+    >
+
+        <div class="modal-card help-card">
+
+            <button
+                class="modal-close-button"
+                id="closeHelpButton"
+                type="button"
+                aria-label="Close instructions"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m18 6-12 12"></path>
+                    <path d="m6 6 12 12"></path>
+                </svg>
+            </button>
+
+            <div class="help-modal-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1.1-2 1.4-2 3"></path>
+                    <path d="M12 17h.01"></path>
+                </svg>
+            </div>
+
+            <h2 id="helpModalTitle">
+                How to Practise
+            </h2>
+
+            <div class="help-steps">
+
+                <div class="help-step">
+                    <span>01</span>
+                    <p>Select the Surah you want to memorise.</p>
+                </div>
+
+                <div class="help-step">
+                    <span>02</span>
+                    <p>Use the blank Mushaf page to follow the verse numbers.</p>
+                </div>
+
+                <div class="help-step">
+                    <span>03</span>
+                    <p>Tap the microphone and recite the current verse.</p>
+                </div>
+
+                <div class="help-step">
+                    <span>04</span>
+                    <p>Watch the indicator for an approximate recognition result.</p>
+                </div>
+
+                <div class="help-step">
+                    <span>05</span>
+                    <p>Repeat or move to another verse using the navigation controls.</p>
+                </div>
+
+            </div>
+
+            <p class="help-note">
+                Recognition is an aid to memorisation, not a
+                Tajweed assessment.
+            </p>
+
+            <button
+                class="modal-primary-button"
+                id="helpDoneButton"
+                type="button"
+            >
+                Got it
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- RECOGNITION NOT SUPPORTED / ERROR MESSAGE -->
+    <div
+        class="modal-overlay"
+        id="messageModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="messageModalTitle"
+        hidden
+    >
+
+        <div class="modal-card message-card">
+
+            <div class="message-modal-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 8v5"></path>
+                    <path d="M12 16h.01"></path>
+                </svg>
+            </div>
+
+            <h2 id="messageModalTitle">
+                Notice
+            </h2>
+
+            <p id="messageModalText">
+                Please try again.
+            </p>
+
+            <button
+                class="modal-primary-button"
+                id="closeMessageButton"
+                type="button"
+            >
+                Okay
+            </button>
+
+        </div>
+
+    </div>
 
 </body>
 </html>
