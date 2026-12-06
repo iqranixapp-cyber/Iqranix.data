@@ -3,6 +3,7 @@
    IQRANIX — QURAN AUDIO
    SURAH SELECTION
    Quran Foundation API via Cloudflare Worker
+   Corrected reciter navigation for ALL reciters
 ========================================================= */
 
 "use strict";
@@ -16,10 +17,11 @@ const API_BASE =
 
 const REQUEST_TIMEOUT = 20000;
 
+const RECITER_STORAGE_KEY = "iqranixSelectedReciter";
+
 
 /* =========================================================
    RECITER CATALOGUE
-   IDs are chapter-recitation IDs from your API catalogue.
 ========================================================= */
 
 const RECITERS = {
@@ -126,8 +128,58 @@ const elements = {
 ========================================================= */
 
 let selectedReciter = null;
+
 let availableSurahs = [];
+
 let requestController = null;
+
+
+/* =========================================================
+   SAFE STORAGE
+========================================================= */
+
+function saveSelectedReciter(reciter) {
+  if (!reciter || !reciter.key) return;
+
+  try {
+    sessionStorage.setItem(
+      RECITER_STORAGE_KEY,
+      JSON.stringify({
+        key: reciter.key,
+        apiId: reciter.apiId
+      })
+    );
+  } catch (error) {
+    console.warn(
+      "IQRANIX: Could not save reciter selection.",
+      error
+    );
+  }
+}
+
+
+function getStoredReciterKey() {
+  try {
+    const saved = JSON.parse(
+      sessionStorage.getItem(RECITER_STORAGE_KEY) || "null"
+    );
+
+    if (
+      saved &&
+      typeof saved.key === "string" &&
+      RECITERS[saved.key] &&
+      Number(saved.apiId) === RECITERS[saved.key].apiId
+    ) {
+      return saved.key;
+    }
+  } catch (error) {
+    console.warn(
+      "IQRANIX: Stored reciter selection is unavailable."
+    );
+  }
+
+  return null;
+}
 
 
 /* =========================================================
@@ -142,13 +194,17 @@ async function apiRequest(endpoint, signal) {
     REQUEST_TIMEOUT
   );
 
+  const abortParentRequest = () => {
+    controller.abort();
+  };
+
   if (signal) {
     if (signal.aborted) {
       controller.abort();
     } else {
       signal.addEventListener(
         "abort",
-        () => controller.abort(),
+        abortParentRequest,
         { once: true }
       );
     }
@@ -186,6 +242,13 @@ async function apiRequest(endpoint, signal) {
 
   } finally {
     clearTimeout(timeout);
+
+    if (signal) {
+      signal.removeEventListener(
+        "abort",
+        abortParentRequest
+      );
+    }
   }
 }
 
@@ -275,39 +338,51 @@ function getRevelationPlace(chapter) {
 ========================================================= */
 
 function loadReciterInformation() {
+  if (!selectedReciter) return;
+
   const reciter = selectedReciter;
 
-  elements.reciterName.textContent = reciter.name;
+  if (elements.reciterName) {
+    elements.reciterName.textContent = reciter.name;
+  }
 
-  elements.reciterCountry.textContent =
-    "QURAN RECITER";
+  if (elements.reciterCountry) {
+    elements.reciterCountry.textContent = "QURAN RECITER";
+  }
 
-  elements.reciterImage.src = reciter.image;
-  elements.reciterImage.alt = reciter.name;
-
-  elements.reciterImage.hidden = false;
-  elements.reciterImage.style.display = "block";
-
-  elements.reciterImageFallback.hidden = true;
+  if (!elements.reciterImage) return;
 
   elements.reciterImage.onerror = function () {
     this.style.display = "none";
+    this.hidden = true;
 
-    const initials = reciter.name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(word => word.charAt(0))
-      .join("")
-      .toUpperCase();
+    if (elements.reciterImageFallback) {
+      const initials = reciter.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(word => word.charAt(0))
+        .join("")
+        .toUpperCase();
 
-    elements.reciterImageFallback.textContent =
-      initials;
+      elements.reciterImageFallback.textContent = initials;
 
-    elements.reciterImageFallback.hidden = false;
-    elements.reciterImageFallback.style.display =
-      "flex";
+      elements.reciterImageFallback.hidden = false;
+      elements.reciterImageFallback.style.display = "flex";
+    }
   };
+
+  elements.reciterImage.onload = function () {
+    this.hidden = false;
+    this.style.display = "block";
+
+    if (elements.reciterImageFallback) {
+      elements.reciterImageFallback.hidden = true;
+    }
+  };
+
+  elements.reciterImage.src = reciter.image;
+  elements.reciterImage.alt = reciter.name;
 }
 
 
@@ -316,35 +391,66 @@ function loadReciterInformation() {
 ========================================================= */
 
 function showLoading() {
-  elements.loading.hidden = false;
-  elements.error.hidden = true;
-  elements.empty.hidden = true;
-  elements.list.hidden = true;
+  if (elements.loading) {
+    elements.loading.hidden = false;
+  }
 
-  elements.list.innerHTML = "";
+  if (elements.error) {
+    elements.error.hidden = true;
+  }
+
+  if (elements.empty) {
+    elements.empty.hidden = true;
+  }
+
+  if (elements.list) {
+    elements.list.hidden = true;
+    elements.list.innerHTML = "";
+  }
 }
 
 
 function showError(message) {
-  elements.loading.hidden = true;
-  elements.error.hidden = false;
-  elements.empty.hidden = true;
-  elements.list.hidden = true;
+  if (elements.loading) {
+    elements.loading.hidden = true;
+  }
 
-  elements.errorMessage.textContent = message;
+  if (elements.error) {
+    elements.error.hidden = false;
+  }
+
+  if (elements.empty) {
+    elements.empty.hidden = true;
+  }
+
+  if (elements.list) {
+    elements.list.hidden = true;
+  }
+
+  if (elements.errorMessage) {
+    elements.errorMessage.textContent = message;
+  }
 }
 
 
 function showResults() {
-  elements.loading.hidden = true;
-  elements.error.hidden = true;
-  elements.list.hidden = false;
+  if (elements.loading) {
+    elements.loading.hidden = true;
+  }
+
+  if (elements.error) {
+    elements.error.hidden = true;
+  }
+
+  if (elements.list) {
+    elements.list.hidden = false;
+  }
 }
 
 
 /* =========================================================
    FORMAT AUDIO DURATION
-   Quran Foundation duration is supplied in milliseconds.
+   API duration is supplied in milliseconds.
 ========================================================= */
 
 function formatDuration(milliseconds) {
@@ -353,6 +459,7 @@ function formatDuration(milliseconds) {
   );
 
   const minutes = Math.floor(totalSeconds / 60);
+
   const seconds = totalSeconds % 60;
 
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
@@ -436,14 +543,13 @@ function createSurahCard(surah) {
     `Play ${surah.name}`
   );
 
-  // Surah number
   const number = document.createElement("span");
 
   number.className = "surah-number";
 
   number.textContent = String(surah.id).padStart(3, "0");
 
-  // Surah information
+
   const information = document.createElement("div");
 
   information.className = "surah-information";
@@ -462,18 +568,21 @@ function createSurahCard(surah) {
     `${surah.revelation} · ${surah.verses} verses${durationText}`;
 
   information.appendChild(name);
+
   information.appendChild(details);
 
-  // Arabic name
+
   const arabic = document.createElement("span");
 
   arabic.className = "surah-arabic";
 
   arabic.lang = "ar";
+
   arabic.dir = "rtl";
+
   arabic.textContent = surah.arabic;
 
-  // Play icon
+
   const play = document.createElement("span");
 
   play.className = "surah-play-icon";
@@ -484,10 +593,15 @@ function createSurahCard(surah) {
     </svg>
   `;
 
+
   card.appendChild(number);
+
   card.appendChild(information);
+
   card.appendChild(arabic);
+
   card.appendChild(play);
+
 
   card.addEventListener("click", event => {
     event.preventDefault();
@@ -504,18 +618,28 @@ function createSurahCard(surah) {
 ========================================================= */
 
 function renderSurahs(surahs) {
+  if (!elements.list) return;
+
   elements.list.innerHTML = "";
 
-  elements.surahCount.textContent =
-    surahs.length;
+  if (elements.surahCount) {
+    elements.surahCount.textContent = surahs.length;
+  }
 
   if (!surahs.length) {
     elements.list.hidden = true;
-    elements.empty.hidden = false;
+
+    if (elements.empty) {
+      elements.empty.hidden = false;
+    }
+
     return;
   }
 
-  elements.empty.hidden = true;
+  if (elements.empty) {
+    elements.empty.hidden = true;
+  }
+
   elements.list.hidden = false;
 
   const fragment = document.createDocumentFragment();
@@ -535,11 +659,15 @@ function renderSurahs(surahs) {
 ========================================================= */
 
 function searchSurahs() {
+  if (!elements.surahSearch) return;
+
   const query = elements.surahSearch.value
     .trim()
     .toLowerCase();
 
-  elements.clearSearch.hidden = !query;
+  if (elements.clearSearch) {
+    elements.clearSearch.hidden = !query;
+  }
 
   const filtered = availableSurahs.filter(surah => {
     return (
@@ -555,14 +683,16 @@ function searchSurahs() {
 
 
 function setupSearch() {
-  elements.surahSearch.addEventListener(
+  elements.surahSearch?.addEventListener(
     "input",
     searchSurahs
   );
 
-  elements.clearSearch.addEventListener(
+  elements.clearSearch?.addEventListener(
     "click",
     () => {
+      if (!elements.surahSearch) return;
+
       elements.surahSearch.value = "";
 
       searchSurahs();
@@ -575,20 +705,39 @@ function setupSearch() {
 
 /* =========================================================
    OPEN PLAYER
+   IMPORTANT:
+   selectedReciter.key is now preserved for every reciter.
 ========================================================= */
 
 function openPlayer(surah) {
+  if (!selectedReciter || !selectedReciter.key) {
+    showError(
+      "Your reciter selection could not be confirmed. Please select a reciter again."
+    );
+
+    return;
+  }
+
+  // Preserve the selected reciter for the return journey.
+  saveSelectedReciter(selectedReciter);
+
   const params = new URLSearchParams({
     reciter: selectedReciter.key,
+
     reciterName: selectedReciter.name,
+
     reciterImage: selectedReciter.image,
+
     reciterId: String(selectedReciter.apiId),
 
     surah: String(surah.id),
+
     surahName: surah.name,
+
     surahArabic: surah.arabic,
 
     audio: surah.audioUrl,
+
     duration: String(surah.duration)
   });
 
@@ -630,11 +779,10 @@ async function loadSurahs() {
       )
     ]);
 
-    if (signal.aborted) {
-      return;
-    }
+    if (signal.aborted) return;
 
     const chapters = getChapterArray(chapterData);
+
     const recordings = getAudioArray(audioData);
 
     const matched = matchSurahs(
@@ -650,8 +798,13 @@ async function loadSurahs() {
 
     availableSurahs = matched;
 
-    elements.surahSearch.value = "";
-    elements.clearSearch.hidden = true;
+    if (elements.surahSearch) {
+      elements.surahSearch.value = "";
+    }
+
+    if (elements.clearSearch) {
+      elements.clearSearch.hidden = true;
+    }
 
     renderSurahs(availableSurahs);
 
@@ -662,9 +815,7 @@ async function loadSurahs() {
     );
 
   } catch (error) {
-    if (signal.aborted) {
-      return;
-    }
+    if (signal.aborted) return;
 
     console.error(
       "IQRANIX Quran Audio error:",
@@ -686,6 +837,9 @@ async function loadSurahs() {
 
 /* =========================================================
    GET SELECTED RECITER
+   FIX:
+   Always return the reciter key together with its catalogue
+   information. This works for every reciter in RECITERS.
 ========================================================= */
 
 function getSelectedReciter() {
@@ -693,37 +847,24 @@ function getSelectedReciter() {
     window.location.search
   );
 
-  const key = params.get("reciter");
+  let key = params.get("reciter");
+
+  // Recover from the saved selection if the URL has no valid key.
+  if (!key || !RECITERS[key]) {
+    key = getStoredReciterKey();
+  }
 
   if (!key || !RECITERS[key]) {
     return null;
   }
 
-  const reciter = RECITERS[key];
+  const catalogueReciter = RECITERS[key];
 
-  // Verify stored selection when available.
-  try {
-    const saved = JSON.parse(
-      sessionStorage.getItem("iqranixSelectedReciter") ||
-      "null"
-    );
-
-    if (
-      saved &&
-      saved.key === key &&
-      Number(saved.apiId) === reciter.apiId
-    ) {
-      return reciter;
-    }
-
-  } catch (error) {
-    console.warn(
-      "IQRANIX: Stored reciter information unavailable."
-    );
-  }
-
-  // URL is the fallback source of selection.
-  return reciter;
+  // This key property is essential for back navigation.
+  return {
+    ...catalogueReciter,
+    key: key
+  };
 }
 
 
@@ -742,11 +883,14 @@ function initializeSurahPage() {
     return;
   }
 
+  // Keep the selection available when returning from the player.
+  saveSelectedReciter(selectedReciter);
+
   loadReciterInformation();
 
   setupSearch();
 
-  elements.retry.addEventListener(
+  elements.retry?.addEventListener(
     "click",
     loadSurahs
   );
@@ -755,10 +899,15 @@ function initializeSurahPage() {
 }
 
 
+/* =========================================================
+   START
+========================================================= */
+
 if (document.readyState === "loading") {
   document.addEventListener(
     "DOMContentLoaded",
-    initializeSurahPage
+    initializeSurahPage,
+    { once: true }
   );
 } else {
   initializeSurahPage();
