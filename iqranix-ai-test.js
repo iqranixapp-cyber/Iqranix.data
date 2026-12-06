@@ -3,6 +3,7 @@
    IQRANIX AI — TEST MYSELF
    LIVE QURAN MEMORISATION
    Progressive Arabic word reveal
+   Corrected recognition, retry and completion handling
 ========================================================= */
 
 "use strict";
@@ -95,14 +96,21 @@ const state = {
     finalTranscript: "",
     interimTranscript: "",
 
-    // Number of correctly recognised Quran words.
+    // Correctly recognised words in the current Ayah.
     revealedWordCount: 0,
 
-    // Track recognition errors.
-    lastIncorrectWord: -1,
-    incorrectAttempts: new Set(),
+    // Recognition attempt tracking.
+    awaitingRetry: false,
+    lastAttemptStartTokenIndex: -1,
+    sessionBaseWordIndex: 0,
 
+    // Prevent duplicate completion.
+    completionLocked: false,
+
+    // Mistake tracking.
+    incorrectAttempts: new Set(),
     mistakes: 0,
+
     completedVerses: new Set(),
     incorrectVerses: new Set(),
 
@@ -119,8 +127,6 @@ const state = {
 
 /* =========================================================
    DYNAMIC WORD DISPLAY STYLES
-
-   Keeps the existing HTML and CSS.
 ========================================================= */
 
 function installWordDisplayStyles() {
@@ -147,7 +153,6 @@ function installWordDisplayStyles() {
             padding: 8px 12px;
             box-sizing: border-box;
             text-align: center;
-            direction: rtl;
         }
 
         .ayah-reveal-word {
@@ -217,16 +222,25 @@ function installWordDisplayStyles() {
 ========================================================= */
 
 function showMessage(title, message) {
+    if (!elements.messageTitle || !elements.messageText ||
+        !elements.messageModal) return;
+
     elements.messageTitle.textContent = title;
     elements.messageText.textContent = message;
     elements.messageModal.hidden = false;
 }
 
 function closeMessage() {
-    elements.messageModal.hidden = true;
+    if (elements.messageModal) {
+        elements.messageModal.hidden = true;
+    }
 }
 
 function setStatus(title, message, type = "normal") {
+    if (!elements.recognitionTitle ||
+        !elements.recognitionMessage ||
+        !elements.recognitionIndicator) return;
+
     elements.recognitionTitle.textContent = title;
     elements.recognitionMessage.textContent = message;
 
@@ -247,24 +261,36 @@ function setStatus(title, message, type = "normal") {
 }
 
 function setSurahStatus(message, active = false) {
-    elements.surahStatus.textContent = message;
+    if (elements.surahStatus) {
+        elements.surahStatus.textContent = message;
+    }
 
-    elements.surahStatusDot.classList.toggle(
-        "active",
-        active
-    );
+    if (elements.surahStatusDot) {
+        elements.surahStatusDot.classList.toggle(
+            "active",
+            active
+        );
+    }
 }
 
 function setLoading(loading) {
     state.loading = loading;
 
-    elements.surahSelect.disabled = loading;
+    if (elements.surahSelect) {
+        elements.surahSelect.disabled = loading;
+    }
 
-    elements.microphone.disabled =
-        loading || !state.verses.length;
+    if (elements.microphone) {
+        elements.microphone.disabled =
+            loading ||
+            !state.verses.length ||
+            !state.recognitionSupported;
+    }
 
-    elements.surahLoading.textContent =
-        loading ? "Loading..." : "";
+    if (elements.surahLoading) {
+        elements.surahLoading.textContent =
+            loading ? "Loading..." : "";
+    }
 }
 
 function formatTime(seconds) {
@@ -292,30 +318,41 @@ function getChapterId(chapter) {
 ========================================================= */
 
 function openDisclaimer() {
+    if (!elements.disclaimer) return;
+
     elements.disclaimer.hidden = false;
-    elements.acceptCheckbox.checked = false;
-    elements.acceptDisclaimer.disabled = true;
+
+    if (elements.acceptCheckbox) {
+        elements.acceptCheckbox.checked = false;
+    }
+
+    if (elements.acceptDisclaimer) {
+        elements.acceptDisclaimer.disabled = true;
+    }
 }
 
 function closeDisclaimer() {
-    elements.disclaimer.hidden = true;
+    if (elements.disclaimer) {
+        elements.disclaimer.hidden = true;
+    }
+
     state.disclaimerAccepted = true;
 
     loadChapters();
 }
 
-elements.acceptCheckbox.addEventListener("change", () => {
+elements.acceptCheckbox?.addEventListener("change", () => {
     elements.acceptDisclaimer.disabled =
         !elements.acceptCheckbox.checked;
 });
 
-elements.acceptDisclaimer.addEventListener("click", () => {
+elements.acceptDisclaimer?.addEventListener("click", () => {
     if (!elements.acceptCheckbox.checked) return;
 
     closeDisclaimer();
 });
 
-elements.declineDisclaimer.addEventListener("click", () => {
+elements.declineDisclaimer?.addEventListener("click", () => {
     stopRecognition();
 
     if (history.length > 1) {
@@ -325,7 +362,7 @@ elements.declineDisclaimer.addEventListener("click", () => {
     }
 });
 
-elements.closeMessage.addEventListener("click", closeMessage);
+elements.closeMessage?.addEventListener("click", closeMessage);
 
 
 /* =========================================================
@@ -369,7 +406,6 @@ function extractVerseList(json) {
 
 async function loadChapters() {
     setLoading(true);
-
     setSurahStatus("Loading Surahs...");
 
     try {
@@ -455,9 +491,6 @@ function renderChapterOptions() {
 
 /* =========================================================
    EXTRACT QURAN WORDS
-
-   Preserve the original Arabic text for display.
-   Normalised text is used only for comparison.
 ========================================================= */
 
 function extractArabicWords(verse) {
@@ -466,11 +499,8 @@ function extractArabicWords(verse) {
     if (Array.isArray(verse.words) && verse.words.length) {
         return verse.words
             .filter((word) => {
-                if (!word || word.char_type_name === "end") {
-                    return false;
-                }
-
-                return true;
+                return word &&
+                    word.char_type_name !== "end";
             })
             .map((word) => {
                 if (typeof word === "string") {
@@ -561,7 +591,7 @@ async function fetchAllVerses(chapterNumber) {
    SELECT SURAH
 ========================================================= */
 
-elements.surahSelect.addEventListener("change", async (event) => {
+elements.surahSelect?.addEventListener("change", async (event) => {
     const chapterNumber = event.target.value;
 
     if (!chapterNumber) {
@@ -588,6 +618,7 @@ async function selectSurah(chapterNumber) {
 
     state.mistakes = 0;
 
+    resetAttemptState();
     updateMistakes();
 
     elements.emptyState.hidden = true;
@@ -628,12 +659,13 @@ async function selectSurah(chapterNumber) {
                 number: verseNumber,
                 key: verseKey,
                 words: arabicWords,
-                tokens: arabicWords.map((word) => {
-                    return normaliseArabic(word)[0] || "";
-                }).filter(Boolean)
+                tokens: arabicWords
+                    .map((word) => normaliseArabic(word)[0] || "")
+                    .filter(Boolean)
             };
         }).filter((verse) => {
-            return verse.words.length && verse.tokens.length;
+            return verse.words.length &&
+                verse.tokens.length;
         });
 
         if (!preparedVerses.length) {
@@ -738,11 +770,6 @@ function normaliseArabic(text) {
 
 /* =========================================================
    RENDER MEMORISATION PAGE
-
-   Each Ayah has:
-   - A decorative Ayah marker
-   - A blank Arabic word area
-   - Words revealed progressively
 ========================================================= */
 
 function renderMemorisationPage() {
@@ -777,9 +804,7 @@ function renderMemorisationPage() {
             const wordElement = document.createElement("span");
 
             wordElement.className = "ayah-reveal-word";
-
             wordElement.textContent = word;
-
             wordElement.dataset.wordIndex = wordIndex;
 
             wordContainer.appendChild(wordElement);
@@ -836,10 +861,7 @@ function updateRevealedWords() {
         }
     });
 
-    container.classList.toggle(
-        "is-current",
-        true
-    );
+    container.classList.add("is-current");
 }
 
 
@@ -926,10 +948,9 @@ function jumpToAyah(index) {
 
     state.currentIndex = index;
 
-    resetSpeechComparison();
+    resetAttemptState();
 
     state.revealedWordCount = 0;
-    state.lastIncorrectWord = -1;
 
     updateCurrentAyah();
 
@@ -944,13 +965,33 @@ function jumpToAyah(index) {
    PREVIOUS AND NEXT AYAH
 ========================================================= */
 
-elements.previous.addEventListener("click", () => {
+elements.previous?.addEventListener("click", () => {
     jumpToAyah(state.currentIndex - 1);
 });
 
-elements.next.addEventListener("click", () => {
+elements.next?.addEventListener("click", () => {
     jumpToAyah(state.currentIndex + 1);
 });
+
+
+/* =========================================================
+   RESET ATTEMPT STATE
+========================================================= */
+
+function resetAttemptState() {
+    state.finalTranscript = "";
+    state.interimTranscript = "";
+
+    state.awaitingRetry = false;
+    state.lastAttemptStartTokenIndex = -1;
+
+    state.sessionBaseWordIndex =
+        state.revealedWordCount;
+
+    state.completionLocked = false;
+
+    state.incorrectAttempts.clear();
+}
 
 
 /* =========================================================
@@ -968,6 +1009,9 @@ function resetPractice() {
     state.incorrectAttempts.clear();
 
     state.mistakes = 0;
+    state.revealedWordCount = 0;
+
+    resetAttemptState();
 
     elements.mushafContainer.hidden = true;
     elements.emptyState.hidden = false;
@@ -1024,6 +1068,17 @@ function setupRecognition() {
     recognition.onstart = () => {
         state.listening = true;
 
+        // Each recognition start has a fresh result list.
+        state.finalTranscript = "";
+        state.interimTranscript = "";
+
+        // Continue from the current progress, or restart
+        // from the beginning if the user is correcting an Ayah.
+        state.sessionBaseWordIndex =
+            state.awaitingRetry
+                ? 0
+                : state.revealedWordCount;
+
         updateMicrophoneAppearance();
 
         setStatus(
@@ -1066,9 +1121,9 @@ function startRecognition() {
         return;
     }
 
-    if (state.listening) return;
+    if (state.listening || state.shouldRestart) return;
 
-    resetSpeechComparison();
+    clearTimeout(state.recognitionRestartTimer);
 
     state.shouldRestart = true;
 
@@ -1124,8 +1179,8 @@ function stopRecognition() {
    MICROPHONE BUTTON
 ========================================================= */
 
-elements.microphone.addEventListener("click", () => {
-    if (state.listening) {
+elements.microphone?.addEventListener("click", () => {
+    if (state.listening || state.shouldRestart) {
         stopRecognition();
     } else {
         startRecognition();
@@ -1133,12 +1188,14 @@ elements.microphone.addEventListener("click", () => {
 });
 
 function updateMicrophoneAppearance() {
+    if (!elements.microphone) return;
+
     elements.microphone.classList.toggle(
         "recording",
         state.listening
     );
 
-    elements.recordingDot.classList.toggle(
+    elements.recordingDot?.classList.toggle(
         "active",
         state.listening
     );
@@ -1167,11 +1224,14 @@ function updateMicrophoneAppearance() {
 /* =========================================================
    SPEECH RESULT HANDLING
 
-   Rebuild the transcript from the complete result list.
-   This avoids losing or duplicating interim speech.
+   Rebuild the transcript from the current recognition
+   result list. Interim speech is used for live feedback;
+   final speech is used for mistake detection.
 ========================================================= */
 
 function handleRecognitionResult(event) {
+    if (state.completionLocked) return;
+
     const finalParts = [];
     const interimParts = [];
 
@@ -1193,122 +1253,231 @@ function handleRecognitionResult(event) {
     state.finalTranscript = finalParts.join(" ");
     state.interimTranscript = interimParts.join(" ");
 
-    const completeTranscript = [
-        state.finalTranscript,
-        state.interimTranscript
-    ].join(" ").trim();
+    const finalTokens =
+        normaliseArabic(state.finalTranscript);
 
-    compareCurrentAyah(completeTranscript);
+    const liveTokens =
+        normaliseArabic(
+            [
+                state.finalTranscript,
+                state.interimTranscript
+            ].join(" ")
+        );
+
+    compareCurrentAyah(liveTokens, finalTokens);
 }
 
 
 /* =========================================================
    TOKEN MATCHING
+
+   Exact normalised matching is deliberately used here.
+   Fuzzy matching can reveal an incorrect Quran word.
 ========================================================= */
 
 function tokenMatches(spoken, expected) {
-    if (!spoken || !expected) return false;
-
-    if (spoken === expected) return true;
-
-    // Small recognition variation allowance.
-    if (
-        spoken.length >= 5 &&
-        expected.length >= 5 &&
-        editDistance(spoken, expected) <= 1
-    ) {
-        return true;
-    }
-
-    return false;
+    return Boolean(
+        spoken &&
+        expected &&
+        spoken === expected
+    );
 }
 
-function editDistance(a, b) {
-    const matrix = [];
 
-    for (let i = 0; i <= a.length; i++) {
-        matrix[i] = [i];
-    }
+/* =========================================================
+   FIND THE START OF A RECITATION ATTEMPT
+========================================================= */
 
-    for (let j = 0; j <= b.length; j++) {
-        matrix[0][j] = j;
-    }
+function findLatestToken(tokens, target, afterIndex = -1) {
+    let found = -1;
 
-    for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
-            const cost =
-                a[i - 1] === b[j - 1] ? 0 : 1;
-
-            matrix[i][j] = Math.min(
-                matrix[i - 1][j] + 1,
-                matrix[i][j - 1] + 1,
-                matrix[i - 1][j - 1] + cost
-            );
+    for (let i = 0; i < tokens.length; i++) {
+        if (
+            i > afterIndex &&
+            tokenMatches(tokens[i], target)
+        ) {
+            found = i;
         }
     }
 
-    return matrix[a.length][b.length];
+    return found;
+}
+
+
+/* =========================================================
+   RECORD A MISTAKE ONCE
+========================================================= */
+
+function recordMistake(wordIndex) {
+    if (state.incorrectAttempts.has(wordIndex)) return;
+
+    state.incorrectAttempts.add(wordIndex);
+
+    state.mistakes++;
+
+    updateMistakes();
+}
+
+
+/* =========================================================
+   HANDLE AN INCORRECT ATTEMPT
+========================================================= */
+
+function markCurrentAyahIncorrect() {
+    if (state.completedVerses.has(state.currentIndex)) return;
+
+    state.incorrectVerses.add(state.currentIndex);
+
+    updateMarkerStyles();
+
+    setStatus(
+        "Check your recitation",
+        "A word was not recognised as matching. Repeat the Ayah carefully.",
+        "incorrect"
+    );
+}
+
+
+/* =========================================================
+   CLEAR INCORRECT STATE WHEN A RETRY BEGINS
+========================================================= */
+
+function beginCorrectiveAttempt() {
+    state.awaitingRetry = false;
+
+    state.revealedWordCount = 0;
+
+    state.incorrectVerses.delete(state.currentIndex);
+
+    state.lastAttemptStartTokenIndex = -1;
+
+    updateRevealedWords();
+    updateMarkerStyles();
+
+    setStatus(
+        "Retry recognised",
+        "Your new attempt is being checked.",
+        "listening"
+    );
 }
 
 
 /* =========================================================
    LIVE WORD COMPARISON
 
-   Correct words are progressively revealed.
-
-   Incorrect words are never displayed.
-
-   Recognition is an approximation, not a Tajweed grade.
+   - Correct words are progressively revealed.
+   - Incorrect words are never displayed.
+   - A failed attempt can be repeated from the beginning.
+   - Old transcript words cannot block a fresh attempt.
 ========================================================= */
 
-function compareCurrentAyah(spokenText) {
+function compareCurrentAyah(liveTokens, finalTokens) {
     const verse = state.verses[state.currentIndex];
 
-    if (!verse || !state.listening) return;
-
-    const spokenTokens = normaliseArabic(spokenText);
-    const expectedTokens = verse.tokens;
-
-    if (!spokenTokens.length || !expectedTokens.length) {
+    if (
+        !verse ||
+        !state.listening ||
+        state.completionLocked
+    ) {
         return;
     }
 
-    let expectedIndex = state.revealedWordCount;
+    const expected = verse.tokens;
 
-    let incorrectFound = false;
-    let newCorrectWords = 0;
+    if (!liveTokens.length || !expected.length) return;
 
-    for (
-        let spokenIndex = 0;
-        spokenIndex < spokenTokens.length &&
-        expectedIndex < expectedTokens.length;
-        spokenIndex++
+    let baseIndex = state.sessionBaseWordIndex;
+    let startPosition = 0;
+
+    /*
+       If the previous attempt was incorrect, look for
+       a fresh occurrence of the first Quran word.
+
+       This allows the user to repeat the complete Ayah
+       instead of remaining stuck on the old mismatch.
+    */
+
+    if (state.awaitingRetry) {
+        const retryStart = findLatestToken(
+            liveTokens,
+            expected[0],
+            state.lastAttemptStartTokenIndex
+        );
+
+        if (retryStart !== -1) {
+            beginCorrectiveAttempt();
+
+            baseIndex = 0;
+            startPosition = retryStart;
+
+            state.sessionBaseWordIndex = 0;
+            state.lastAttemptStartTokenIndex = retryStart;
+        } else {
+            return;
+        }
+    }
+
+    /*
+       Find where the current expected word begins.
+       This allows the user to pause, stop, and resume
+       without comparing the new speech to old words.
+    */
+
+    if (baseIndex > 0) {
+        const expectedStart = expected[baseIndex];
+
+        const foundStart = findLatestToken(
+            liveTokens,
+            expectedStart
+        );
+
+        if (foundStart !== -1) {
+            startPosition = foundStart;
+        }
+    } else {
+        const foundStart = findLatestToken(
+            liveTokens,
+            expected[0]
+        );
+
+        if (foundStart !== -1) {
+            startPosition = foundStart;
+        }
+    }
+
+    if (
+        state.lastAttemptStartTokenIndex === -1 ||
+        baseIndex === 0
     ) {
-        const spoken = spokenTokens[spokenIndex];
-        const expected = expectedTokens[expectedIndex];
+        state.lastAttemptStartTokenIndex = startPosition;
+    }
 
-        if (tokenMatches(spoken, expected)) {
+    let expectedIndex = baseIndex;
+    let spokenIndex = startPosition;
+
+    let mismatchIndex = -1;
+
+    while (
+        spokenIndex < liveTokens.length &&
+        expectedIndex < expected.length
+    ) {
+        const spoken = liveTokens[spokenIndex];
+        const target = expected[expectedIndex];
+
+        if (tokenMatches(spoken, target)) {
             expectedIndex++;
-            newCorrectWords++;
-
+            spokenIndex++;
             continue;
         }
 
-        // A mismatch is not revealed.
-        incorrectFound = true;
-
-        if (!state.incorrectAttempts.has(expectedIndex)) {
-            state.incorrectAttempts.add(expectedIndex);
-            state.mistakes++;
-
-            updateMistakes();
-        }
-
-        state.lastIncorrectWord = expectedIndex;
-
-        // Do not advance the expected Quran word.
-        // A later correct recognition may still match it.
+        mismatchIndex = expectedIndex;
+        break;
     }
+
+    /*
+       Only reveal words that have matched in order.
+       Never reveal a word after a mismatch.
+    */
 
     if (expectedIndex > state.revealedWordCount) {
         state.revealedWordCount = expectedIndex;
@@ -1316,59 +1485,149 @@ function compareCurrentAyah(spokenText) {
         updateRevealedWords();
     }
 
-    if (incorrectFound && newCorrectWords === 0) {
-        state.incorrectVerses.add(state.currentIndex);
+    /*
+       Mistakes are counted from final speech only.
+       Interim recognition can change while the person
+       is still speaking, so it must not create mistakes.
+    */
 
-        updateMarkerStyles();
-
-        setStatus(
-            "Check your recitation",
-            "A word was not recognised as matching. Repeat it carefully.",
-            "incorrect"
+    if (finalTokens.length) {
+        checkFinalTranscriptForMistake(
+            finalTokens,
+            baseIndex
         );
+    }
 
-    } else if (newCorrectWords > 0) {
-        state.incorrectVerses.delete(state.currentIndex);
+    /*
+       If a mismatch was detected in live speech,
+       show feedback only when the final transcript
+       confirms that mismatch.
+    */
 
-        updateMarkerStyles();
+    if (
+        mismatchIndex !== -1 &&
+        state.awaitingRetry
+    ) {
+        markCurrentAyahIncorrect();
+    }
 
+    if (
+        state.revealedWordCount >= expected.length
+    ) {
+        markCurrentAyahCorrect();
+    } else if (
+        state.revealedWordCount > 0 &&
+        !state.awaitingRetry
+    ) {
         setStatus(
             "Correct words recognised",
             "Your matching Quran words are appearing on the page.",
             "correct"
         );
     }
+}
+
+
+/* =========================================================
+   CHECK FINAL SPEECH FOR A MISMATCH
+========================================================= */
+
+function checkFinalTranscriptForMistake(finalTokens, baseIndex) {
+    const verse = state.verses[state.currentIndex];
+
+    if (!verse || !finalTokens.length) return;
+
+    const expected = verse.tokens;
+
+    let start = 0;
+    let expectedIndex = baseIndex;
+
+    if (baseIndex > 0) {
+        const found = findLatestToken(
+            finalTokens,
+            expected[baseIndex]
+        );
+
+        if (found === -1) return;
+
+        start = found;
+
+    } else {
+        const found = findLatestToken(
+            finalTokens,
+            expected[0]
+        );
+
+        if (found === -1) return;
+
+        start = found;
+    }
+
+    let spokenIndex = start;
+
+    while (
+        spokenIndex < finalTokens.length &&
+        expectedIndex < expected.length
+    ) {
+        if (
+            tokenMatches(
+                finalTokens[spokenIndex],
+                expected[expectedIndex]
+            )
+        ) {
+            expectedIndex++;
+            spokenIndex++;
+        } else {
+            break;
+        }
+    }
+
+    /*
+       Do not classify a short, unfinished phrase as
+       incorrect. A mismatch is considered only when
+       the recognition service has finalised the word.
+    */
 
     if (
-        state.revealedWordCount >= expectedTokens.length
+        spokenIndex < finalTokens.length &&
+        expectedIndex < expected.length
     ) {
-        markCurrentAyahCorrect();
+        const spoken = finalTokens[spokenIndex];
+        const target = expected[expectedIndex];
+
+        if (spoken && target && !tokenMatches(spoken, target)) {
+            recordMistake(expectedIndex);
+
+            state.awaitingRetry = true;
+
+            state.lastAttemptStartTokenIndex = start;
+
+            markCurrentAyahIncorrect();
+        }
     }
 }
 
 
 /* =========================================================
-   MARK INCORRECT AYAH
-========================================================= */
-
-function markCurrentAyahIncorrect() {
-    state.incorrectVerses.add(state.currentIndex);
-
-    updateMarkerStyles();
-}
-
-
-/* =========================================================
-   MARK CORRECT AYAH
+   MARK AYAH CORRECT
 ========================================================= */
 
 function markCurrentAyahCorrect() {
     const index = state.currentIndex;
 
-    if (state.completedVerses.has(index)) return;
+    if (
+        state.completedVerses.has(index) ||
+        state.completionLocked
+    ) {
+        return;
+    }
+
+    state.completionLocked = true;
 
     state.completedVerses.add(index);
     state.incorrectVerses.delete(index);
+
+    state.awaitingRetry = false;
 
     updateMarkerStyles();
 
@@ -1381,18 +1640,29 @@ function markCurrentAyahCorrect() {
     clearTimeout(state.completionTimer);
 
     state.completionTimer = setTimeout(() => {
-        if (!state.listening) return;
+        if (!state.shouldRestart) return;
 
         if (index < state.verses.length - 1) {
             state.currentIndex++;
 
-            resetSpeechComparison();
-
             state.revealedWordCount = 0;
-            state.lastIncorrectWord = -1;
-            state.incorrectAttempts.clear();
+
+            resetAttemptState();
 
             updateCurrentAyah();
+
+            /*
+               Stop the current recognition session.
+               The recognizer will restart with a fresh
+               result list, preventing the previous Ayah
+               from being compared with the next one.
+            */
+
+            try {
+                state.recognition.stop();
+            } catch (error) {
+                console.warn("Recognition transition:", error);
+            }
 
             setStatus(
                 "Next Ayah",
@@ -1414,18 +1684,8 @@ function markCurrentAyahCorrect() {
                 "You have reached the end of this Surah. Well done for completing your practice."
             );
         }
+
     }, 1100);
-}
-
-
-/* =========================================================
-   RESET SPEECH COMPARISON
-========================================================= */
-
-function resetSpeechComparison() {
-    state.finalTranscript = "";
-    state.interimTranscript = "";
-    state.incorrectAttempts.clear();
 }
 
 
@@ -1482,7 +1742,7 @@ function handleRecognitionError(event) {
         setStatus(
             "Recognition interrupted",
             message,
-            "incorrect"
+            "normal"
         );
     }
 }
@@ -1549,10 +1809,12 @@ function stopTimer() {
 ========================================================= */
 
 function updateMistakes() {
-    elements.mistakesCount.textContent =
-        state.mistakes;
+    if (elements.mistakesCount) {
+        elements.mistakesCount.textContent =
+            state.mistakes;
+    }
 
-    elements.mistakesCounter.classList.toggle(
+    elements.mistakesCounter?.classList.toggle(
         "has-mistakes",
         state.mistakes > 0
     );
@@ -1563,7 +1825,7 @@ function updateMistakes() {
    PAGE OVERVIEW
 ========================================================= */
 
-elements.overview.addEventListener("click", () => {
+elements.overview?.addEventListener("click", () => {
     if (!state.verses.length) return;
 
     const firstIncomplete = state.verses.findIndex(
@@ -1587,7 +1849,7 @@ elements.overview.addEventListener("click", () => {
    COMPLETED VERSES
 ========================================================= */
 
-elements.completed.addEventListener("click", () => {
+elements.completed?.addEventListener("click", () => {
     const total = state.completedVerses.size;
 
     showMessage(
@@ -1601,7 +1863,7 @@ elements.completed.addEventListener("click", () => {
    BACK BUTTON
 ========================================================= */
 
-elements.back.addEventListener("click", () => {
+elements.back?.addEventListener("click", () => {
     stopRecognition();
 
     if (history.length > 1) {
