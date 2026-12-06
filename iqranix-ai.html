@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IQRANIX AI</title>
+
+    <meta name="theme-color" content="#080e25">
+    <meta name="description" content="Learn and practise Quran recitation with IQRANIX AI.">
+
+    <link rel="stylesheet" href="iqranix-ai.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body data-theme="royal">
+
+    <!-- HEADER -->
+
+    <header class="ai-header">
+
+        <a href="quran.html" class="back-button" aria-label="Back to Quran">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+
+        <div class="ai-brand">
+            <div class="brand-icon">
+                <i class="fas fa-brain"></i>
+            </div>
+
+            <div>
+                <h1>IQRANIX AI</h1>
+                <p>Your Quran learning companion</p>
+            </div>
+        </div>
+
+        <button
+            class="theme-button"
+            id="themeButton"
+            type="button"
+            aria-label="Choose page colour"
+            title="Change page colour"
+        >
+            <i class="fas fa-palette"></i>
+        </button>
+
+    </header>
+
+
+    <!-- THEME SELECTOR -->
+
+    <section class="theme-panel" id="themePanel" hidden>
+
+        <div class="theme-panel-heading">
+            <div>
+                <h3>Page Appearance</h3>
+                <p>Choose your preferred colour</p>
+            </div>
+
+            <button id="closeThemePanel" aria-label="Close colour selector">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="theme-options">
+
+            <button class="theme-option active"
+                type="button"
+                data-theme-choice="royal">
+
+                <span class="theme-swatch royal-swatch"></span>
+                <span>Royal Blue</span>
+
+            </button>
+
+            <button class="theme-option"
+                type="button"
+                data-theme-choice="emerald">
+
+                <span class="theme-swatch emerald-swatch"></span>
+                <span>Emerald</span>
+
+            </button>
+
+            <button class="theme-option"
+                type="button"
+                data-theme-choice="white">
+
+                <span class="theme-swatch white-swatch"></span>
+                <span>White</span>
+
+            </button>
+
+            <button class="theme-option"
+                type="button"
+                data-theme-choice="black">
+
+                <span class="theme-swatch black-swatch"></span>
+                <span>Black</span>
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="ai-main">
+
+        <!-- INTRODUCTION -->
+
+        <section class="ai-welcome">
+
+            <div class="welcome-symbol">
+                <i class="fas fa-microphone-lines"></i>
+            </div>
+
+            <span class="welcome-label">INTELLIGENT QURAN LEARNING</span>
+
+            <h2>
+                Strengthen your connection with the Quran.
+            </h2>
+
+            <p>
+                Listen, learn and practise your Quran recitation
+                with intelligent learning assistance.
+            </p>
+
+        </section>
+
+
+        <!-- LEARNING OPTIONS -->
+
+        <section class="ai-options">
+
+            <div class="section-heading">
+                <h2>Choose Your Journey</h2>
+                <p>How would you like to begin?</p>
+            </div>
+
+
+            <!-- LEARN THE QURAN -->
+
+            <a href="iqranix-ai-learn.html"
+                class="ai-option-card learn-card">
+
+                <div class="option-icon learn-icon">
+                    <i class="fas fa-book-quran"></i>
+                </div>
+
+                <div class="option-content">
+
+                    <span class="option-number">01 · GUIDED LEARNING</span>
+
+                    <h3>Learn the Quran</h3>
+
+                    <p>
+                        Listen to Sheikh Mahmoud Khalil Al-Husary
+                        while following the Quran verse by verse.
+                    </p>
+
+                    <div class="option-features">
+                        <span>
+                            <i class="fas fa-highlighter"></i>
+                            Verse highlighting
+                        </span>
+
+                        <span>
+                            <i class="fas fa-arrows-down-to-line"></i>
+                            Automatic scrolling
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="option-arrow">
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+
+            </a>
+
+
+            <!-- TEST MYSELF -->
+
+            <a href="iqranix-ai-test.html"
+                class="ai-option-card test-card">
+
+                <div class="option-icon test-icon">
+                    <i class="fas fa-microphone-lines"></i>
+                </div>
+
+                <div class="option-content">
+
+                    <span class="option-number">02 · RECITATION PRACTICE</span>
+
+                    <h3>Test Myself</h3>
+
+                    <p>
+                        Recite Quran passages and receive
+                        automated feedback on possible mistakes.
+                    </p>
+
+                    <div class="option-features">
+                        <span>
+                            <i class="fas fa-check-circle"></i>
+                            Correct words highlighted
+                        </span>
+
+                        <span>
+                            <i class="fas fa-circle-exclamation"></i>
+                            Possible mistakes identified
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="option-arrow">
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+
+            </a>
+
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+
+        <section class="ai-how">
+
+            <h2>How IQRANIX AI Helps</h2>
+
+            <div class="how-grid">
+
+                <div class="how-item">
+                    <i class="fas fa-headphones"></i>
+                    <h3>Listen</h3>
+                    <p>Follow guided Quran recitation.</p>
+                </div>
+
+                <div class="how-item">
+                    <i class="fas fa-book-open"></i>
+                    <h3>Follow</h3>
+                    <p>Read and follow each verse.</p>
+                </div>
+
+                <div class="how-item">
+                    <i class="fas fa-microphone"></i>
+                    <h3>Practise</h3>
+                    <p>Develop your recitation skills.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- IMPORTANT DISCLAIMER -->
+
+        <section class="ai-disclaimer">
+
+            <div class="disclaimer-heading">
+                <i class="fas fa-circle-info"></i>
+                <h3>Important Learning Disclaimer</h3>
+            </div>
+
+            <p>
+                IQRANIX AI is an online learning and practice
+                companion, not a qualified Quran listener or
+                Islamic teacher. Its automated feedback may
+                not always be accurate and cannot reliably
+                assess every aspect of Tajweed, pronunciation
+                or articulation.
+            </p>
+
+            <p>
+                Please do not rely solely on this tool.
+                Always seek guidance from a qualified Quran
+                teacher for proper recitation, Tajweed and
+                correction.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="ai-footer">
+
+        <h3>🕌 Iqranix</h3>
+
+        <p>Your Complete Islamic Companion</p>
+
+        <small>Learn • Listen • Practise • Improve</small>
+
+        <div class="footer-copyright">
+            © 2026 Iqranix
+        </div>
+
+    </footer>
+
+
+    <script src="iqranix-ai.js"></script>
+
+</body>
+</html>
