@@ -1,0 +1,892 @@
+
+/* =========================================================
+   IQRANIX AI — TEST MYSELF
+   Premium Quran Memorisation Reader
+========================================================= */
+
+:root {
+    --app-bg: #101d35;
+    --gold: #c6a76a;
+    --gold-dark: #a98543;
+    --green: #159b67;
+    --green-soft: rgba(21, 155, 103, 0.14);
+    --red: #dc5555;
+    --paper: #fffdf7;
+    --paper-text: #202019;
+    --paper-border: #d7c69a;
+    --muted: #929292;
+    --header-height: 58px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    font-family: "DM Sans", sans-serif;
+    background: var(--app-bg);
+    color: #fff;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+button,
+select,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* =========================================================
+   APPLICATION
+========================================================= */
+
+.test-app {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    position: relative;
+    background: var(--app-bg);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.test-header {
+    height: var(--header-height);
+    min-height: var(--header-height);
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--app-bg);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.back-button {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--gold);
+    background: rgba(255,255,255,0.07);
+    text-decoration: none;
+    font-size: 23px;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.brand strong {
+    color: var(--gold);
+    font-family: Georgia, serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.brand span {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    opacity: 0.65;
+}
+
+#helpButton {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    color: var(--gold);
+    background: rgba(255,255,255,0.07);
+    font-size: 17px;
+}
+
+/* =========================================================
+   SURAH TOOLBAR
+========================================================= */
+
+.test-toolbar {
+    min-height: 65px;
+    padding: 8px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.test-toolbar > div:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.test-toolbar label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 9px;
+    letter-spacing: 1.3px;
+    opacity: 0.7;
+    text-transform: uppercase;
+}
+
+#testSurahSelect {
+    width: 100%;
+    height: 39px;
+    padding: 0 11px;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 9px;
+    outline: none;
+    background: rgba(255,255,255,0.09);
+    color: white;
+    font-size: 13px;
+}
+
+#testSurahSelect option {
+    background: white;
+    color: #222;
+}
+
+#currentAyahNumber {
+    min-width: 75px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 9px;
+    color: var(--gold);
+    background: rgba(255,255,255,0.07);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   PRACTICE STATUS
+========================================================= */
+
+.practice-status {
+    min-height: 34px;
+    padding: 5px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--gold);
+    font-size: 11px;
+}
+
+#practiceStatusIndicator {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #929292;
+}
+
+#practiceStatusIndicator.listening,
+#practiceStatusIndicator.correct {
+    background: #31c985;
+    box-shadow: 0 0 9px rgba(49,201,133,0.7);
+}
+
+#practiceStatusIndicator.incorrect {
+    background: var(--red);
+    box-shadow: 0 0 9px rgba(220,85,85,0.65);
+}
+
+/* =========================================================
+   MAIN READING AREA
+   The Mushaf occupies most of the available screen.
+========================================================= */
+
+#testMain {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    padding: 4px 0 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.mushaf-navigation {
+    width: 100%;
+    flex: 1;
+    min-height: 390px;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    position: relative;
+}
+
+.mushaf-book {
+    width: 100%;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+}
+
+#testMushafPage {
+    width: 100%;
+    min-height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--paper-text);
+    border: 1px solid var(--paper-border);
+    box-shadow: 0 5px 22px rgba(0,0,0,0.2);
+}
+
+.mushaf-page-border {
+    width: 100%;
+    min-height: 100%;
+    padding: 12px 13px 10px;
+    display: flex;
+    flex-direction: column;
+    border: 3px double var(--paper-border);
+}
+
+/* =========================================================
+   MUSHAF HEADER
+========================================================= */
+
+#pageSurahName,
+#pageJuzNumber {
+    color: var(--gold-dark);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#testMushafPage .mushaf-page-header {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7px;
+    border-bottom: 1px solid var(--paper-border);
+}
+
+/* =========================================================
+   BLANK QURAN LINES AND VERSE NUMBERS
+========================================================= */
+
+#blankMushafLines {
+    width: 100%;
+    flex: 1;
+    min-height: 330px;
+    padding: 12px 3px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 0;
+    direction: rtl;
+    position: relative;
+}
+
+/* Empty writing lines */
+
+#blankMushafLines .blank-line,
+#blankMushafLines .verse-line,
+#blankMushafLines .mushaf-line {
+    width: 100%;
+    min-height: 48px;
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    border-bottom: 1px solid rgba(120,110,90,0.17);
+}
+
+/* Verse number circles */
+
+#blankMushafLines .verse-number,
+#blankMushafLines .ayah-number,
+#blankMushafLines .verse-marker,
+#blankMushafLines [data-ayah-number] {
+    width: 37px;
+    height: 37px;
+    flex: 0 0 37px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px double #a99a78;
+    border-radius: 50%;
+    background: var(--paper);
+    color: #514a3d;
+    font-family: "Amiri", serif;
+    font-size: 17px;
+    line-height: 1;
+    position: relative;
+    z-index: 2;
+}
+
+/* Decorative outer ring */
+
+#blankMushafLines .verse-number::before,
+#blankMushafLines .ayah-number::before,
+#blankMushafLines .verse-marker::before,
+#blankMushafLines [data-ayah-number]::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 1px solid rgba(169,154,120,0.65);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* If JavaScript creates number markers as spans */
+
+#blankMushafLines span {
+    font-family: "Amiri", serif;
+}
+
+/* =========================================================
+   VERSE RECOGNITION FEEDBACK
+========================================================= */
+
+#recognitionFeedback {
+    min-height: 76px;
+    margin: 8px 14px;
+    padding: 10px 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 13px;
+    background: rgba(255,255,255,0.055);
+}
+
+#recognitionIndicator {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #777;
+    border-radius: 50%;
+    background: transparent;
+}
+
+#recognitionIndicatorInner {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #888;
+}
+
+#recognitionFeedback.correct #recognitionIndicator {
+    border-color: #32c987;
+    box-shadow: 0 0 12px rgba(50,201,135,0.2);
+}
+
+#recognitionFeedback.correct #recognitionIndicatorInner {
+    background: #32c987;
+    box-shadow: 0 0 9px #32c987;
+}
+
+#recognitionFeedback.incorrect #recognitionIndicator {
+    border-color: var(--red);
+    box-shadow: 0 0 12px rgba(220,85,85,0.2);
+}
+
+#recognitionFeedback.incorrect #recognitionIndicatorInner {
+    background: var(--red);
+    box-shadow: 0 0 9px var(--red);
+}
+
+#recognitionTitle {
+    margin-bottom: 3px;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#recognitionMessage {
+    color: rgba(255,255,255,0.65);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   PRACTICE CONTROLS
+========================================================= */
+
+#practiceControls {
+    width: 100%;
+    padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--app-bg);
+}
+
+.recording-information {
+    min-height: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.75);
+    font-size: 11px;
+}
+
+.recording-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #888;
+}
+
+.recording-dot.active {
+    background: #ed5a5a;
+    box-shadow: 0 0 10px rgba(237,90,90,0.8);
+    animation: recordingPulse 1.2s infinite;
+}
+
+@keyframes recordingPulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+.control-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+/* Previous and next */
+
+#previousAyahButton,
+#nextAyahButton {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-size: 20px;
+}
+
+/* Main microphone */
+
+.microphone-button {
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 3px solid rgba(255,255,255,0.18);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #21b77b, #087a51);
+    color: white;
+    box-shadow:
+        0 0 0 7px rgba(21,155,103,0.12),
+        0 8px 25px rgba(0,0,0,0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.microphone-button:active {
+    transform: scale(0.94);
+}
+
+.microphone-button.listening {
+    background: linear-gradient(145deg, #e85b5b, #b92e3d);
+    box-shadow:
+        0 0 0 9px rgba(220,85,85,0.15),
+        0 0 25px rgba(220,85,85,0.3);
+}
+
+#microphoneIcon {
+    font-size: 27px;
+    line-height: 1;
+}
+
+#microphoneLabel {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+.microphone-hint {
+    min-height: 20px;
+    text-align: center;
+    color: rgba(255,255,255,0.52);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   PAGE FOOTER
+========================================================= */
+
+.mushaf-page-footer {
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid var(--paper-border);
+    color: var(--gold-dark);
+    font-family: "Amiri", serif;
+    font-size: 13px;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    background: rgba(7,17,32,0.92);
+    color: white;
+    font-size: 13px;
+}
+
+.loading-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid rgba(255,255,255,0.15);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: testSpin 0.8s linear infinite;
+}
+
+@keyframes testSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================================
+   DISCLAIMER — SHOWN BEFORE PRACTICE
+========================================================= */
+
+.disclaimer-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4,12,25,0.94);
+    backdrop-filter: blur(9px);
+}
+
+.disclaimer-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 27px 22px;
+    border: 1px solid rgba(198,167,106,0.35);
+    border-radius: 21px;
+    background: #14243d;
+    color: white;
+    box-shadow: 0 20px 55px rgba(0,0,0,0.4);
+}
+
+.disclaimer-symbol {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(198,167,106,0.4);
+    border-radius: 50%;
+    color: var(--gold);
+    font-size: 25px;
+}
+
+.disclaimer-eyebrow {
+    margin-bottom: 8px;
+    text-align: center;
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.disclaimer-card h2 {
+    margin-bottom: 12px;
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: 21px;
+}
+
+.disclaimer-card p {
+    color: rgba(255,255,255,0.75);
+    font-size: 12px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+.disclaimer-agreement {
+    margin: 20px 0 15px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: rgba(255,255,255,0.85);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+#disclaimerCheckbox {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    margin-top: 2px;
+    accent-color: var(--green);
+}
+
+.accept-button {
+    width: 100%;
+    min-height: 46px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1ba873, #087a51);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.accept-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.disclaimer-back {
+    width: 100%;
+    margin-top: 11px;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    font-size: 11px;
+}
+
+/* =========================================================
+   HELP PANEL
+========================================================= */
+
+.help-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.72);
+    backdrop-filter: blur(5px);
+}
+
+.help-overlay > div {
+    width: 100%;
+    max-width: 400px;
+    padding: 22px;
+    border-radius: 17px;
+    background: white;
+    color: #222;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   TABLET AND DESKTOP
+========================================================= */
+
+@media (min-width: 700px) {
+
+    .test-app {
+        max-width: 1050px;
+        min-height: 100vh;
+        margin: 0 auto;
+        border-left: 1px solid rgba(255,255,255,0.07);
+        border-right: 1px solid rgba(255,255,255,0.07);
+    }
+
+    #testMain {
+        padding: 8px 25px 0;
+    }
+
+    #testMushafPage {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .mushaf-navigation {
+        min-height: 480px;
+    }
+
+    #blankMushafLines {
+        min-height: 400px;
+    }
+
+    #practiceControls {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+}
+
+/* =========================================================
+   SHORT PHONE SCREENS
+========================================================= */
+
+@media (max-height: 700px) {
+
+    :root {
+        --header-height: 49px;
+    }
+
+    .test-toolbar {
+        min-height: 57px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    .practice-status {
+        min-height: 27px;
+    }
+
+    .mushaf-navigation {
+        min-height: 300px;
+    }
+
+    .mushaf-page-border {
+        padding: 7px 9px 6px;
+    }
+
+    #blankMushafLines {
+        min-height: 260px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    #practiceControls {
+        padding-top: 5px;
+        gap: 6px;
+    }
+
+    .microphone-button {
+        width: 65px;
+        height: 65px;
+        flex-basis: 65px;
+    }
+
+    #previousAyahButton,
+    #nextAyahButton {
+        width: 43px;
+        height: 43px;
+        flex-basis: 43px;
+    }
+
+    #recognitionFeedback {
+        min-height: 62px;
+        margin-top: 5px;
+        margin-bottom: 5px;
+    }
+}
+
+/* =========================================================
+   VERY SMALL PHONES
+========================================================= */
+
+@media (max-width: 380px) {
+
+    .test-header {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .test-toolbar {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .mushaf-page-border {
+        padding-left: 7px;
+        padding-right: 7px;
+    }
+
+    #practiceControls {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .control-row {
+        gap: 11px;
+    }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+button:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
