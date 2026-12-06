@@ -1030,3 +1030,168 @@ a:focus-visible {
     -webkit-user-select: none;
     touch-action: pan-y;
 }
+
+/* =========================================================
+   IQRANIX — FULL-WIDTH MOBILE MUSHAF REFINEMENT
+========================================================= */
+
+@media (max-width: 700px) {
+
+    html,
+    body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .learn-app {
+        width: 100%;
+        max-width: 100%;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin: 0;
+        overflow-x: hidden;
+    }
+
+    /* Keep the header and Surah selector readable */
+    .learn-header,
+    .mushaf-toolbar,
+    .reading-status,
+    .reciter-strip {
+        margin-left: 14px;
+        margin-right: 14px;
+    }
+
+    /* Let the Mushaf viewer occupy the entire screen width */
+    .mushaf-area {
+        width: 100vw;
+        max-width: 100vw;
+        margin-left: calc(50% - 50vw);
+        margin-right: 0;
+        padding: 0 !important;
+        overflow: visible;
+    }
+
+    .mushaf-navigation {
+        width: 100%;
+        display: block;
+        padding: 0;
+        margin: 0;
+    }
+
+    .mushaf-book {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Remove the side gaps around the actual page */
+    .mushaf-page {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+        border-radius: 0;
+        box-sizing: border-box;
+    }
+
+    .mushaf-page-border {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Give Arabic text a little less horizontal spacing */
+    .mushaf-lines {
+        width: 100%;
+        padding-left: 8px;
+        padding-right: 8px;
+        box-sizing: border-box;
+    }
+
+    .mushaf-line {
+        width: 100%;
+        justify-content: space-around;
+        column-gap: 2px;
+    }
+
+    .mushaf-word {
+        margin: 0;
+        padding: 2px 1px;
+    }
+
+    /* Side page arrows stay outside the Mushaf text */
+    .page-nav-button {
+        position: fixed;
+        z-index: 30;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 34px;
+        height: 54px;
+        padding: 0;
+        opacity: 0.8;
+    }
+
+    .mushaf-navigation > #mushafPreviousPage {
+        left: 0;
+    }
+
+    .mushaf-navigation > #mushafNextPage {
+        right: 0;
+    }
+
+    /* Remove the extra navigation row that was being cut off */
+    .page-navigation-bar {
+        display: none !important;
+    }
+
+    .swipe-hint {
+        margin: 8px 0;
+        text-align: center;
+    }
+
+    /* Keep the reading page from being covered by lower sections */
+    .lesson-progress,
+    .learning-disclaimer {
+        display: none !important;
+    }
+
+    /* Small floating play button */
+    .learning-player {
+        position: fixed;
+        right: 14px;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        z-index: 100;
+        width: auto;
+        max-width: 62px;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+    }
+
+    .learning-player .player-top,
+    .learning-player .audio-progress-area,
+    .learning-player .player-controls > button:not(#learnPlayButton),
+    .learning-player .player-settings {
+        display: none !important;
+    }
+
+    .learning-player .player-controls {
+        display: flex;
+        justify-content: center;
+        margin: 0;
+        padding: 0;
+    }
+
+    .learning-player .main-play-button {
+        width: 58px;
+        height: 58px;
+        min-width: 58px;
+        border-radius: 50%;
+        margin: 0;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+    }
+}
