@@ -1,0 +1,539 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#080e25">
+
+    <title>Learn the Quran • IQRANIX AI</title>
+
+    <meta
+        name="description"
+        content="Learn Quran recitation with guided audio and synchronized verse highlighting."
+    >
+
+    <link rel="stylesheet" href="iqranix-ai-learn.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+</head>
+
+<body data-theme="royal">
+
+    <!-- ======================================
+                    HEADER
+    ======================================= -->
+
+    <header class="learn-header">
+
+        <a
+            href="iqranix-ai.html"
+            class="back-button"
+            aria-label="Back to IQRANIX AI"
+        >
+            <i class="fas fa-arrow-left"></i>
+        </a>
+
+        <div class="learn-header-content">
+
+            <div class="learn-header-icon">
+                <i class="fas fa-book-quran"></i>
+            </div>
+
+            <div>
+                <h1>Learn the Quran</h1>
+                <p>Guided Quran recitation</p>
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            class="theme-button"
+            id="themeButton"
+            aria-label="Change page colour"
+        >
+            <i class="fas fa-palette"></i>
+        </button>
+
+    </header>
+
+
+    <!-- ======================================
+                THEME SELECTOR
+    ======================================= -->
+
+    <section class="theme-panel" id="themePanel" hidden>
+
+        <div class="theme-panel-heading">
+
+            <div>
+                <h3>Page Appearance</h3>
+                <p>Choose your preferred colour</p>
+            </div>
+
+            <button
+                type="button"
+                id="closeThemePanel"
+                aria-label="Close colour selector"
+            >
+                <i class="fas fa-times"></i>
+            </button>
+
+        </div>
+
+        <div class="theme-options">
+
+            <button
+                type="button"
+                class="theme-option"
+                data-theme-choice="royal"
+            >
+                <span class="theme-swatch royal-swatch"></span>
+                <span>Royal Blue</span>
+            </button>
+
+            <button
+                type="button"
+                class="theme-option"
+                data-theme-choice="emerald"
+            >
+                <span class="theme-swatch emerald-swatch"></span>
+                <span>Emerald</span>
+            </button>
+
+            <button
+                type="button"
+                class="theme-option"
+                data-theme-choice="white"
+            >
+                <span class="theme-swatch white-swatch"></span>
+                <span>White</span>
+            </button>
+
+            <button
+                type="button"
+                class="theme-option"
+                data-theme-choice="black"
+            >
+                <span class="theme-swatch black-swatch"></span>
+                <span>Black</span>
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+                    MAIN
+    ======================================= -->
+
+    <main class="learn-main">
+
+
+        <!-- RECITER INFORMATION -->
+
+        <section class="reciter-card">
+
+            <div class="reciter-avatar">
+                <i class="fas fa-headphones"></i>
+            </div>
+
+            <div class="reciter-information">
+
+                <span class="reciter-label">
+                    GUIDED RECITATION
+                </span>
+
+                <h2>Mahmoud Khalil Al-Husary</h2>
+
+                <p>Selected learning reciter</p>
+
+            </div>
+
+            <div class="reciter-status">
+                <span class="status-dot"></span>
+                <span>Ready</span>
+            </div>
+
+        </section>
+
+
+        <!-- SURAH SELECTION -->
+
+        <section class="surah-controls">
+
+            <div class="control-heading">
+                <h2>Choose a Surah</h2>
+                <span>Quran</span>
+            </div>
+
+            <div class="surah-select-wrapper">
+
+                <i class="fas fa-book-open"></i>
+
+                <select
+                    id="learnSurahSelect"
+                    aria-label="Select Surah"
+                >
+                    <option value="">Loading Surahs...</option>
+                </select>
+
+                <i class="fas fa-chevron-down select-arrow"></i>
+
+            </div>
+
+            <div class="surah-details">
+
+                <div>
+                    <span>Surah</span>
+                    <strong id="learnSurahName">Al-Fatihah</strong>
+                </div>
+
+                <div>
+                    <span>Ayahs</span>
+                    <strong id="learnAyahCount">7</strong>
+                </div>
+
+                <div>
+                    <span>Revelation</span>
+                    <strong id="learnRevelation">Makkah</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- LEARNING INSTRUCTIONS -->
+
+        <section class="learning-tip">
+
+            <i class="fas fa-lightbulb"></i>
+
+            <p>
+                Listen carefully and follow the highlighted
+                Ayah as Sheikh Al-Husary recites. Read along
+                at your own pace.
+            </p>
+
+        </section>
+
+
+        <!-- QURAN READING AREA -->
+
+        <section class="quran-reading-section">
+
+            <div class="reading-heading">
+
+                <div>
+                    <span class="reading-label">YOUR LESSON</span>
+                    <h2>Follow the Recitation</h2>
+                </div>
+
+                <div class="sync-indicator" id="syncStatus">
+                    <span class="sync-dot"></span>
+                    <span id="syncStatusText">Waiting</span>
+                </div>
+
+            </div>
+
+
+            <!-- LOADING -->
+
+            <div
+                class="learn-loading"
+                id="learnLoading"
+            >
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Preparing Quran verses...</p>
+            </div>
+
+
+            <!-- ERROR -->
+
+            <div
+                class="learn-error"
+                id="learnError"
+                hidden
+            >
+                <i class="fas fa-circle-exclamation"></i>
+
+                <p id="learnErrorMessage">
+                    Unable to load this Surah.
+                </p>
+
+                <button
+                    type="button"
+                    id="retryLearn"
+                >
+                    Try Again
+                </button>
+            </div>
+
+
+            <!-- VERSES -->
+
+            <div
+                class="learn-verses"
+                id="learnVerses"
+                dir="rtl"
+                lang="ar"
+                aria-live="off"
+            >
+
+                <!-- Quran verses will be inserted here by JavaScript. -->
+
+            </div>
+
+        </section>
+
+
+        <!-- RECITATION PLAYER -->
+
+        <section class="audio-player">
+
+            <div class="player-top">
+
+                <div>
+                    <span class="player-label">NOW LEARNING</span>
+                    <h3 id="playingSurahName">Surah Al-Fatihah</h3>
+                </div>
+
+                <div class="audio-quality">
+                    <i class="fas fa-volume-high"></i>
+                    <span>Audio</span>
+                </div>
+
+            </div>
+
+
+            <!-- PROGRESS -->
+
+            <div class="audio-progress-area">
+
+                <input
+                    type="range"
+                    id="learnAudioProgress"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="0.1"
+                    aria-label="Audio progress"
+                >
+
+                <div class="audio-times">
+
+                    <span id="learnCurrentTime">0:00</span>
+
+                    <span id="learnDuration">0:00</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- AUDIO CONTROLS -->
+
+            <div class="audio-controls">
+
+                <button
+                    type="button"
+                    id="learnPreviousAyah"
+                    aria-label="Previous Ayah"
+                    title="Previous Ayah"
+                >
+                    <i class="fas fa-backward-step"></i>
+                </button>
+
+                <button
+                    type="button"
+                    id="learnRewind"
+                    aria-label="Rewind audio"
+                    title="Rewind"
+                >
+                    <i class="fas fa-rotate-left"></i>
+                </button>
+
+                <button
+                    type="button"
+                    id="learnPlayButton"
+                    class="main-play-button"
+                    aria-label="Play recitation"
+                >
+                    <i class="fas fa-play" id="learnPlayIcon"></i>
+                </button>
+
+                <button
+                    type="button"
+                    id="learnForward"
+                    aria-label="Forward audio"
+                    title="Forward"
+                >
+                    <i class="fas fa-rotate-right"></i>
+                </button>
+
+                <button
+                    type="button"
+                    id="learnNextAyah"
+                    aria-label="Next Ayah"
+                    title="Next Ayah"
+                >
+                    <i class="fas fa-forward-step"></i>
+                </button>
+
+            </div>
+
+
+            <!-- AUTO SCROLL -->
+
+            <div class="player-settings">
+
+                <label class="setting-switch">
+
+                    <input
+                        type="checkbox"
+                        id="autoScrollToggle"
+                        checked
+                    >
+
+                    <span class="switch-track"></span>
+
+                    <span>Automatic scrolling</span>
+
+                </label>
+
+                <label class="setting-switch">
+
+                    <input
+                        type="checkbox"
+                        id="autoHighlightToggle"
+                        checked
+                    >
+
+                    <span class="switch-track"></span>
+
+                    <span>Verse highlighting</span>
+
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- LEARNING PROGRESS -->
+
+        <section class="learning-progress">
+
+            <div class="progress-heading">
+
+                <div>
+                    <h3>Lesson Progress</h3>
+                    <p>Follow your progress through this Surah.</p>
+                </div>
+
+                <strong id="learnProgressPercent">0%</strong>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div
+                    class="progress-fill"
+                    id="learnProgressFill"
+                    style="width: 0%"
+                ></div>
+
+            </div>
+
+            <div class="progress-details">
+
+                <span id="learnCompletedAyahs">0 Ayahs completed</span>
+
+                <span id="learnTotalAyahs">7 Ayahs</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- IMPORTANT NOTE -->
+
+        <section class="learn-disclaimer">
+
+            <div class="disclaimer-title">
+
+                <i class="fas fa-circle-info"></i>
+
+                <h3>Learning Reminder</h3>
+
+            </div>
+
+            <p>
+                IQRANIX AI is an online learning companion,
+                not a qualified Quran teacher. Audio highlighting
+                helps you follow the recitation but does not
+                certify that your own pronunciation or Tajweed
+                is correct.
+            </p>
+
+            <p>
+                Please learn with a qualified Quran teacher
+                for proper guidance and correction.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- ======================================
+                    AUDIO ELEMENT
+    ======================================= -->
+
+    <audio
+        id="learnAudio"
+        preload="metadata"
+    ></audio>
+
+
+    <!-- ======================================
+                    FOOTER
+    ======================================= -->
+
+    <footer class="learn-footer">
+
+        <h3>🕌 Iqranix</h3>
+
+        <p>Your Complete Islamic Companion</p>
+
+        <small>Listen • Follow • Learn</small>
+
+        <div>© 2026 Iqranix</div>
+
+    </footer>
+
+
+    <!-- ======================================
+                    JAVASCRIPT
+    ======================================= -->
+
+    <script src="iqranix-ai-learn.js"></script>
+
+</body>
+</html>
