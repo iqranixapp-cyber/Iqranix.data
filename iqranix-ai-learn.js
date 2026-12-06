@@ -3,6 +3,7 @@
    IQRANIX AI — FULL SCREEN QURAN LEARNING READER
    Reciter: Mahmoud Khalil Al-Husary
    Quran Foundation Worker + AlQuran Cloud Audio
+   Corrected Mushaf Page Fitting
 ========================================================= */
 
 "use strict";
@@ -118,6 +119,9 @@ let isLoadingAudio = false;
 
 let lastSelectedSurah = 1;
 
+let resizeTimer = null;
+let pageFitTimer = null;
+
 /* =========================================================
    HELPERS
 ========================================================= */
@@ -214,7 +218,9 @@ async function apiRequest(url) {
     try {
         result = await response.json();
     } catch {
-        throw new Error("The server returned an invalid response.");
+        throw new Error(
+            "The server returned an invalid response."
+        );
     }
 
     if (!response.ok) {
@@ -275,11 +281,15 @@ async function loadSurahs() {
             [];
 
         if (!Array.isArray(chapters) || !chapters.length) {
-            throw new Error("No Surahs were returned by the API.");
+            throw new Error(
+                "No Surahs were returned by the API."
+            );
         }
 
         if (!elements.surahSelect) {
-            throw new Error("Surah selector was not found.");
+            throw new Error(
+                "Surah selector was not found."
+            );
         }
 
         elements.surahSelect.innerHTML = "";
@@ -304,6 +314,7 @@ async function loadSurahs() {
             const option = document.createElement("option");
 
             option.value = number;
+
             option.textContent =
                 `${number}. ${name} — ${arabic}`;
 
@@ -368,7 +379,9 @@ async function loadChapterVerses(chapterNumber) {
             [];
 
         if (!Array.isArray(verses)) {
-            throw new Error("Invalid chapter data received.");
+            throw new Error(
+                "Invalid chapter data received."
+            );
         }
 
         allVerses.push(...verses);
@@ -385,7 +398,9 @@ async function loadChapterVerses(chapterNumber) {
         );
 
         if (reportedPages > 0) {
+
             totalPages = reportedPages;
+
         } else {
 
             if (verses.length < perPage) {
@@ -473,13 +488,12 @@ async function selectSurah(chapterNumber, startAyah = 1) {
             Number(a.verse_number) - Number(b.verse_number)
         );
 
-        currentAyahIndex = Math.max(
-            0,
-            chapterVerses.findIndex(
-                verse =>
-                    Number(verse.verse_number) === Number(startAyah)
-            )
+        const foundIndex = chapterVerses.findIndex(
+            verse =>
+                Number(verse.verse_number) === Number(startAyah)
         );
+
+        currentAyahIndex = Math.max(0, foundIndex);
 
         completedAyahs.clear();
 
@@ -488,7 +502,9 @@ async function selectSurah(chapterNumber, startAyah = 1) {
         const verse = getCurrentVerse();
 
         if (!verse) {
-            throw new Error("Unable to locate the selected Ayah.");
+            throw new Error(
+                "Unable to locate the selected Ayah."
+            );
         }
 
         await displayPage(getVersePage(verse));
@@ -589,7 +605,9 @@ async function displayPage(pageNumber) {
             [];
 
         if (!verses.length) {
-            throw new Error("This Mushaf page contains no verses.");
+            throw new Error(
+                "This Mushaf page contains no verses."
+            );
         }
 
         renderMushafPage(verses);
@@ -597,7 +615,6 @@ async function displayPage(pageNumber) {
         updateHighlight();
         updateNavigationButtons();
 
-        // Fit the Arabic lines to this page's available height.
         fitMushafPage();
 
         setStatus(`Mushaf page ${pageNumber}`);
@@ -628,87 +645,208 @@ async function displayPage(pageNumber) {
 }
 
 /* =========================================================
-   AUTOMATIC MUSHAF PAGE FIT
-   Measures each page independently so lower lines
-   are less likely to be cut off.
+   MUSHAF PAGE FITTING — MAIN CORRECTION
+
+   Each page is measured independently.
+
+   The reader:
+   1. Keeps the original readable font size if possible.
+   2. Measures the actual height of all Arabic lines.
+   3. Reduces font size only when necessary.
+   4. Distributes lines throughout the available page.
+   5. Recalculates after fonts and layout are ready.
 ========================================================= */
 
 function fitMushafPage() {
 
     if (!elements.lines) return;
 
-    const container = elements.lines;
+    clearTimeout(pageFitTimer);
 
-    const lines = [
-        ...container.querySelectorAll(".mushaf-line")
-    ];
+    pageFitTimer = setTimeout(() => {
 
-    if (!lines.length) return;
+        const container = elements.lines;
 
-    requestAnimationFrame(() => {
+        const lines = [
+            ...container.querySelectorAll(".mushaf-line")
+        ];
 
-        const availableHeight = container.clientHeight;
+        if (!lines.length) return;
 
-        if (!availableHeight) return;
+        const fitPage = () => {
 
-        // Prevent flexbox from silently shrinking lines.
-        container.style.justifyContent = "flex-start";
+            const availableHeight = container.clientHeight;
 
-        lines.forEach(line => {
-            line.style.flex = "0 0 auto";
-        });
+            if (!availableHeight) return;
 
-        let fontSize = window.innerWidth < 400 ? 25 : 28;
-        let lineHeight = 1.9;
+            /*
+             * Read the original CSS font settings
+             * before applying JavaScript adjustments.
+             */
 
-        const minimumFontSize = 16;
-        const minimumLineHeight = 1.2;
+            const originalStyle = getComputedStyle(lines[0]);
 
-        function applySize() {
+            const originalFontSize =
+                parseFloat(originalStyle.fontSize) || 25;
+
+            const originalLineHeight =
+                parseFloat(originalStyle.lineHeight);
+
+            let fontSize = originalFontSize;
+
+            let lineHeightRatio =
+                Number.isFinite(originalLineHeight)
+                    ? originalLineHeight / originalFontSize
+                    : 1.55;
+
+            /*
+             * Measure available content height.
+             */
+
+            const containerStyle = getComputedStyle(container);
+
+            const paddingTop =
+                parseFloat(containerStyle.paddingTop) || 0;
+
+            const paddingBottom =
+                parseFloat(containerStyle.paddingBottom) || 0;
+
+            const gap =
+                parseFloat(containerStyle.rowGap) ||
+                parseFloat(containerStyle.gap) ||
+                0;
+
+            const usableHeight = Math.max(
+                0,
+                availableHeight - paddingTop - paddingBottom
+            );
+
+            /*
+             * Lines must retain their natural height.
+             */
 
             lines.forEach(line => {
-                line.style.fontSize = `${fontSize}px`;
-                line.style.lineHeight = String(lineHeight);
+
+                line.style.flex = "0 0 auto";
+                line.style.flexShrink = "0";
             });
-        }
 
-        applySize();
+            function applyMeasurements() {
 
-        let attempts = 0;
+                lines.forEach(line => {
 
-        while (
-            container.scrollHeight > availableHeight &&
-            fontSize > minimumFontSize &&
-            attempts < 40
-        ) {
+                    line.style.fontSize =
+                        `${fontSize}px`;
 
-            fontSize -= 0.5;
+                    line.style.lineHeight =
+                        String(lineHeightRatio);
+                });
 
-            if (fontSize < 21) {
-                lineHeight = Math.max(
-                    minimumLineHeight,
-                    lineHeight - 0.025
-                );
+                let totalHeight = 0;
+
+                lines.forEach(line => {
+
+                    totalHeight +=
+                        line.getBoundingClientRect().height;
+                });
+
+                totalHeight += Math.max(
+                    0,
+                    lines.length - 1
+                ) * gap;
+
+                return totalHeight;
             }
 
-            applySize();
-            attempts++;
-        }
+            /*
+             * Start with the CSS font size.
+             */
 
-        // If the page has fewer lines, retain a comfortable size.
+            let totalHeight = applyMeasurements();
+
+            let attempts = 0;
+
+            /*
+             * Only reduce text when it genuinely
+             * exceeds the available Mushaf height.
+             */
+
+            while (
+                totalHeight > usableHeight &&
+                attempts < 60
+            ) {
+
+                if (fontSize > 16) {
+
+                    fontSize -= 0.5;
+
+                } else if (lineHeightRatio > 1.15) {
+
+                    lineHeightRatio -= 0.025;
+
+                } else {
+
+                    break;
+                }
+
+                totalHeight = applyMeasurements();
+
+                attempts++;
+            }
+
+            /*
+             * If the page fits, use the full available
+             * vertical space without forcing the lines
+             * into the upper section.
+             */
+
+            container.style.justifyContent = "space-evenly";
+            container.style.alignItems = "stretch";
+
+            /*
+             * Final measurement after browser layout.
+             */
+
+            requestAnimationFrame(() => {
+
+                const finalHeight = lines.reduce(
+                    (total, line) =>
+                        total + line.getBoundingClientRect().height,
+                    0
+                ) + Math.max(0, lines.length - 1) * gap;
+
+                /*
+                 * One final small adjustment if the
+                 * rendered Arabic font changes the height.
+                 */
+
+                if (finalHeight > usableHeight + 1) {
+
+                    fontSize = Math.max(
+                        15,
+                        fontSize - 1
+                    );
+
+                    applyMeasurements();
+                }
+
+                /*
+                 * Keep the lines distributed evenly.
+                 */
+
+                container.style.justifyContent = "space-evenly";
+            });
+        };
+
+        /*
+         * Wait for the browser to finish layout.
+         */
+
         requestAnimationFrame(() => {
-
-            if (container.scrollHeight > container.clientHeight) {
-
-                fontSize = minimumFontSize;
-                lineHeight = minimumLineHeight;
-
-                applySize();
-            }
-
+            requestAnimationFrame(fitPage);
         });
 
-    });
+    }, 30);
 }
 
 /* =========================================================
@@ -1059,7 +1197,9 @@ async function getAudioUrl(verseKey) {
     );
 
     if (!response.ok) {
-        throw new Error("Unable to retrieve Quran recitation.");
+        throw new Error(
+            "Unable to retrieve Quran recitation."
+        );
     }
 
     const result = await response.json();
@@ -1067,7 +1207,9 @@ async function getAudioUrl(verseKey) {
     const audioUrl = result?.data?.audio;
 
     if (!audioUrl) {
-        throw new Error("Audio is unavailable for this Ayah.");
+        throw new Error(
+            "Audio is unavailable for this Ayah."
+        );
     }
 
     audioUrlCache.set(verseKey, audioUrl);
@@ -1340,6 +1482,7 @@ if (elements.audio) {
 ========================================================= */
 
 if (elements.previousAyah) {
+
     elements.previousAyah.addEventListener(
         "click",
         playPreviousAyah
@@ -1347,6 +1490,7 @@ if (elements.previousAyah) {
 }
 
 if (elements.nextAyah) {
+
     elements.nextAyah.addEventListener(
         "click",
         playNextAyah
@@ -1577,28 +1721,42 @@ if (elements.lines) {
 ========================================================= */
 
 if (elements.previousPage) {
-    elements.previousPage.addEventListener("click", previousPage);
+    elements.previousPage.addEventListener(
+        "click",
+        previousPage
+    );
 }
 
 if (elements.previousPageSmall) {
-    elements.previousPageSmall.addEventListener("click", previousPage);
+    elements.previousPageSmall.addEventListener(
+        "click",
+        previousPage
+    );
 }
 
 if (elements.nextPage) {
-    elements.nextPage.addEventListener("click", nextPage);
+    elements.nextPage.addEventListener(
+        "click",
+        nextPage
+    );
 }
 
 if (elements.nextPageSmall) {
-    elements.nextPageSmall.addEventListener("click", nextPage);
+    elements.nextPageSmall.addEventListener(
+        "click",
+        nextPage
+    );
 }
 
 if (elements.firstPage) {
+
     elements.firstPage.addEventListener("click", () => {
         displayPage(1);
     });
 }
 
 if (elements.lastPage) {
+
     elements.lastPage.addEventListener("click", () => {
         displayPage(604);
     });
@@ -1609,6 +1767,7 @@ if (elements.lastPage) {
 ========================================================= */
 
 if (elements.playButton) {
+
     elements.playButton.addEventListener(
         "click",
         togglePlayback
@@ -1678,15 +1837,13 @@ if (elements.retry) {
    REFIT WHEN SCREEN SIZE CHANGES
 ========================================================= */
 
-let resizeTimer;
-
 window.addEventListener("resize", () => {
 
     clearTimeout(resizeTimer);
 
     resizeTimer = setTimeout(() => {
         fitMushafPage();
-    }, 120);
+    }, 150);
 });
 
 /* =========================================================
