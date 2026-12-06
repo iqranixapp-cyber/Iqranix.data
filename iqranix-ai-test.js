@@ -1,8 +1,8 @@
 
 /* =========================================================
    IQRANIX AI — TEST MYSELF
-   Blank Mushaf Memorisation Page
-   Internal Arabic speech comparison
+   LIVE QURAN MEMORISATION
+   Progressive Arabic word reveal
 ========================================================= */
 
 "use strict";
@@ -16,7 +16,6 @@ const QURAN_WORKER =
 
 const VERSES_PER_PAGE = 50;
 const RECOGNITION_LANGUAGE = "ar-SA";
-
 const STORAGE_KEY = "iqranix_test_surah";
 
 
@@ -95,7 +94,13 @@ const state = {
 
     finalTranscript: "",
     interimTranscript: "",
-    resultCursor: 0,
+
+    // Number of correctly recognised Quran words.
+    revealedWordCount: 0,
+
+    // Track recognition errors.
+    lastIncorrectWord: -1,
+    incorrectAttempts: new Set(),
 
     mistakes: 0,
     completedVerses: new Set(),
@@ -106,8 +111,105 @@ const state = {
 
     loading: false,
     disclaimerAccepted: false,
-    recognitionRestartTimer: null
+
+    recognitionRestartTimer: null,
+    completionTimer: null
 };
+
+
+/* =========================================================
+   DYNAMIC WORD DISPLAY STYLES
+
+   Keeps the existing HTML and CSS.
+========================================================= */
+
+function installWordDisplayStyles() {
+    if ($("#iqranixLiveWordStyles")) return;
+
+    const style = document.createElement("style");
+
+    style.id = "iqranixLiveWordStyles";
+
+    style.textContent = `
+        .mushaf-line {
+            position: relative;
+        }
+
+        .ayah-reveal-words {
+            direction: rtl;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 9px 13px;
+            width: 100%;
+            min-height: 48px;
+            padding: 8px 12px;
+            box-sizing: border-box;
+            text-align: center;
+            direction: rtl;
+        }
+
+        .ayah-reveal-word {
+            display: inline-block;
+            color: transparent;
+            font-family: "Amiri", "Noto Naskh Arabic",
+                "Traditional Arabic", serif;
+            font-size: clamp(21px, 5vw, 29px);
+            line-height: 1.9;
+            opacity: 0;
+            transition:
+                color 180ms ease,
+                opacity 180ms ease;
+            white-space: nowrap;
+        }
+
+        .ayah-reveal-word.revealed {
+            color: #152b22;
+            opacity: 1;
+        }
+
+        .ayah-reveal-word.latest {
+            color: #16834f;
+        }
+
+        .ayah-reveal-word.incorrect {
+            color: #d44747;
+        }
+
+        .ayah-reveal-words.is-current {
+            border-radius: 12px;
+            background: rgba(20, 130, 78, 0.035);
+        }
+
+        .ayah-marker.correct {
+            border-color: #249b68;
+            color: #16834f;
+        }
+
+        .ayah-marker.incorrect {
+            border-color: #d44747;
+            color: #d44747;
+        }
+
+        .ayah-marker.current {
+            border-color: #16834f;
+        }
+
+        @media (max-width: 480px) {
+            .ayah-reveal-words {
+                gap: 7px 10px;
+                padding: 7px 5px;
+            }
+
+            .ayah-reveal-word {
+                font-size: 23px;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+}
 
 
 /* =========================================================
@@ -157,6 +259,7 @@ function setLoading(loading) {
     state.loading = loading;
 
     elements.surahSelect.disabled = loading;
+
     elements.microphone.disabled =
         loading || !state.verses.length;
 
@@ -172,6 +275,14 @@ function formatTime(seconds) {
         String(minutes).padStart(2, "0") +
         ":" +
         String(remaining).padStart(2, "0")
+    );
+}
+
+function getChapterId(chapter) {
+    return (
+        chapter.id ??
+        chapter.chapter_number ??
+        chapter.number
     );
 }
 
@@ -205,9 +316,13 @@ elements.acceptDisclaimer.addEventListener("click", () => {
 });
 
 elements.declineDisclaimer.addEventListener("click", () => {
-    if (state.listening) stopRecognition();
+    stopRecognition();
 
-    history.back();
+    if (history.length > 1) {
+        history.back();
+    } else {
+        window.location.href = "index.html";
+    }
 });
 
 elements.closeMessage.addEventListener("click", closeMessage);
@@ -231,9 +346,7 @@ function extractChapterList(json) {
     const data = unwrapResponse(json);
 
     if (Array.isArray(data)) return data;
-
     if (Array.isArray(data?.chapters)) return data.chapters;
-
     if (Array.isArray(data?.chapter)) return data.chapter;
 
     return [];
@@ -243,9 +356,7 @@ function extractVerseList(json) {
     const data = unwrapResponse(json);
 
     if (Array.isArray(data)) return data;
-
     if (Array.isArray(data?.verses)) return data.verses;
-
     if (Array.isArray(data?.results)) return data.results;
 
     return [];
@@ -253,7 +364,7 @@ function extractVerseList(json) {
 
 
 /* =========================================================
-   FETCH CHAPTERS
+   LOAD CHAPTERS
 ========================================================= */
 
 async function loadChapters() {
@@ -271,18 +382,15 @@ async function loadChapters() {
         }
 
         const json = await response.json();
-
         const chapters = extractChapterList(json);
 
         if (!chapters.length) {
-            throw new Error("No Surahs were returned by the server.");
+            throw new Error("No Surahs were returned.");
         }
 
         state.chapters = chapters;
 
         renderChapterOptions();
-
-        elements.surahLoading.textContent = "";
 
         setSurahStatus("Choose a Surah to begin");
 
@@ -299,8 +407,6 @@ async function loadChapters() {
     } catch (error) {
         console.error("Chapter loading error:", error);
 
-        elements.surahLoading.textContent = "Could not load";
-
         setSurahStatus("Unable to load Surahs");
 
         showMessage(
@@ -315,7 +421,7 @@ async function loadChapters() {
 
 
 /* =========================================================
-   POPULATE SURAH SELECTOR
+   SURAH OPTIONS
 ========================================================= */
 
 function renderChapterOptions() {
@@ -331,10 +437,7 @@ function renderChapterOptions() {
     state.chapters.forEach((chapter) => {
         const option = document.createElement("option");
 
-        option.value =
-            chapter.id ??
-            chapter.chapter_number ??
-            chapter.number;
+        const number = getChapterId(chapter);
 
         const name =
             chapter.name_simple ??
@@ -342,11 +445,7 @@ function renderChapterOptions() {
             chapter.translated_name?.name ??
             "Surah";
 
-        const number =
-            chapter.id ??
-            chapter.chapter_number ??
-            chapter.number;
-
+        option.value = number;
         option.textContent = `${number}. ${name}`;
 
         elements.surahSelect.appendChild(option);
@@ -355,14 +454,38 @@ function renderChapterOptions() {
 
 
 /* =========================================================
-   EXTRACT ARABIC TEXT FOR INTERNAL USE
+   EXTRACT QURAN WORDS
 
-   IMPORTANT:
-   This text is never inserted into the page.
+   Preserve the original Arabic text for display.
+   Normalised text is used only for comparison.
 ========================================================= */
 
-function extractArabicVerse(verse) {
-    if (!verse) return "";
+function extractArabicWords(verse) {
+    if (!verse) return [];
+
+    if (Array.isArray(verse.words) && verse.words.length) {
+        return verse.words
+            .filter((word) => {
+                if (!word || word.char_type_name === "end") {
+                    return false;
+                }
+
+                return true;
+            })
+            .map((word) => {
+                if (typeof word === "string") {
+                    return word.trim();
+                }
+
+                return (
+                    word.text_uthmani ??
+                    word.text ??
+                    word.text_imlaei ??
+                    ""
+                ).trim();
+            })
+            .filter(Boolean);
+    }
 
     const directText =
         verse.text_uthmani ??
@@ -371,33 +494,14 @@ function extractArabicVerse(verse) {
         verse.text_simple ??
         "";
 
-    if (typeof directText === "string" && directText.trim()) {
-        return directText.trim();
-    }
-
-    if (Array.isArray(verse.words)) {
-        return verse.words
-            .map((word) => {
-                if (typeof word === "string") return word;
-
-                return (
-                    word.text_uthmani ??
-                    word.text ??
-                    word.text_imlaei ??
-                    ""
-                );
-            })
-            .filter(Boolean)
-            .join(" ")
-            .trim();
-    }
-
-    return "";
+    return typeof directText === "string"
+        ? directText.trim().split(/\s+/).filter(Boolean)
+        : [];
 }
 
 
 /* =========================================================
-   FETCH ALL VERSES FOR A SURAH
+   FETCH ALL VERSES
 ========================================================= */
 
 async function fetchAllVerses(chapterNumber) {
@@ -432,13 +536,9 @@ async function fetchAllVerses(chapterNumber) {
         }
 
         const json = await response.json();
-
         const verses = extractVerseList(json);
 
-        if (!verses.length) {
-            keepLoading = false;
-            break;
-        }
+        if (!verses.length) break;
 
         allVerses.push(...verses);
 
@@ -475,15 +575,16 @@ elements.surahSelect.addEventListener("change", async (event) => {
 async function selectSurah(chapterNumber) {
     stopRecognition();
 
-    setLoading(true);
+    clearTimeout(state.completionTimer);
 
-    elements.microphone.disabled = true;
+    setLoading(true);
 
     state.verses = [];
     state.currentIndex = 0;
 
     state.completedVerses.clear();
     state.incorrectVerses.clear();
+    state.incorrectAttempts.clear();
 
     state.mistakes = 0;
 
@@ -501,41 +602,51 @@ async function selectSurah(chapterNumber) {
             throw new Error("No verses were returned.");
         }
 
-        const preparedVerses = verses
-            .map((verse, index) => {
-                const arabicText = extractArabicVerse(verse);
+        const preparedVerses = verses.map((verse, index) => {
+            const arabicWords = extractArabicWords(verse);
 
-                const verseNumber =
-                    verse.verse_number ??
-                    Number(
-                        String(verse.verse_key || "").split(":")[1]
-                    ) ??
-                    index + 1;
+            const verseKey = verse.verse_key || "";
 
-                return {
-                    number: Number(verseNumber) || index + 1,
-                    key: verse.verse_key || "",
-                    arabic: arabicText,
-                    tokens: normaliseArabic(arabicText)
-                };
-            })
-            .filter((verse) => verse.arabic && verse.tokens.length);
+            const keyNumber = Number(
+                verseKey.split(":")[1]
+            );
+
+            const suppliedNumber = Number(
+                verse.verse_number
+            );
+
+            const verseNumber =
+                Number.isFinite(suppliedNumber) &&
+                suppliedNumber > 0
+                    ? suppliedNumber
+                    : Number.isFinite(keyNumber) &&
+                      keyNumber > 0
+                        ? keyNumber
+                        : index + 1;
+
+            return {
+                number: verseNumber,
+                key: verseKey,
+                words: arabicWords,
+                tokens: arabicWords.map((word) => {
+                    return normaliseArabic(word)[0] || "";
+                }).filter(Boolean)
+            };
+        }).filter((verse) => {
+            return verse.words.length && verse.tokens.length;
+        });
 
         if (!preparedVerses.length) {
             throw new Error(
-                "The verse text could not be extracted from the server response."
+                "The Quran words could not be extracted."
             );
         }
 
         state.verses = preparedVerses;
 
         state.currentSurah = state.chapters.find((chapter) => {
-            const id =
-                chapter.id ??
-                chapter.chapter_number ??
-                chapter.number;
-
-            return String(id) === String(chapterNumber);
+            return String(getChapterId(chapter)) ===
+                String(chapterNumber);
         });
 
         localStorage.setItem(STORAGE_KEY, chapterNumber);
@@ -548,13 +659,13 @@ async function selectSurah(chapterNumber) {
         elements.headerSurah.textContent = surahName;
 
         renderMemorisationPage();
-
         updateCurrentAyah();
 
         elements.emptyState.hidden = true;
         elements.mushafContainer.hidden = false;
 
-        elements.microphone.disabled = false;
+        elements.microphone.disabled =
+            !state.recognitionSupported;
 
         setSurahStatus(
             `${state.verses.length} Ayahs ready`,
@@ -563,7 +674,7 @@ async function selectSurah(chapterNumber) {
 
         setStatus(
             "Ready to practise",
-            "Tap the microphone when you are ready to recite."
+            "Tap the microphone and begin reciting."
         );
 
     } catch (error) {
@@ -583,7 +694,7 @@ async function selectSurah(chapterNumber) {
 
         showMessage(
             "Verse Unavailable",
-            "The text needed for internal recognition could not be loaded. Please check your connection and try again."
+            "The Quran text could not be loaded. Please check your connection and try again."
         );
 
     } finally {
@@ -602,21 +713,18 @@ function normaliseArabic(text) {
     const normalised = text
         .normalize("NFKC")
 
-        // Remove Arabic vowel marks and Quranic annotation marks
-        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+        .replace(
+            /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,
+            ""
+        )
 
-        // Remove tatweel
         .replace(/\u0640/g, "")
 
-        // Normalise Alef forms
         .replace(/[أإآٱ]/g, "ا")
-
-        // Normalise other common variants
         .replace(/ى/g, "ي")
         .replace(/ؤ/g, "و")
         .replace(/ئ/g, "ي")
 
-        // Remove punctuation and symbols
         .replace(/[^\u0621-\u064A\s]/g, " ")
 
         .replace(/\s+/g, " ")
@@ -629,43 +737,29 @@ function normaliseArabic(text) {
 
 
 /* =========================================================
-   CREATE BLANK MEMORISATION PAGE
+   RENDER MEMORISATION PAGE
 
-   NO QURAN TEXT IS DISPLAYED.
-
-   Each line contains:
-   - horizontal line
-   - decorative Ayah number
-   - horizontal line
+   Each Ayah has:
+   - A decorative Ayah marker
+   - A blank Arabic word area
+   - Words revealed progressively
 ========================================================= */
 
 function renderMemorisationPage() {
     elements.mushafLines.innerHTML = "";
-
-    const positions = [
-        0.17,
-        0.50,
-        0.78,
-        0.34,
-        0.66,
-        0.22,
-        0.56,
-        0.83
-    ];
 
     state.verses.forEach((verse, index) => {
         const line = document.createElement("div");
 
         line.className = "mushaf-line";
 
-        const before = document.createElement("span");
-        before.className = "mushaf-line-before";
-
         const marker = document.createElement("button");
 
         marker.type = "button";
         marker.className = "ayah-marker";
-        marker.textContent = toArabicNumerals(verse.number);
+
+        marker.textContent =
+            toArabicNumerals(verse.number);
 
         marker.setAttribute(
             "aria-label",
@@ -674,21 +768,29 @@ function renderMemorisationPage() {
 
         marker.dataset.index = index;
 
-        const after = document.createElement("span");
-        after.className = "mushaf-line-after";
+        const wordContainer = document.createElement("div");
 
-        const position = positions[index % positions.length];
+        wordContainer.className = "ayah-reveal-words";
+        wordContainer.dataset.ayahIndex = index;
 
-        before.style.flex = String(position);
-        after.style.flex = String(1 - position);
+        verse.words.forEach((word, wordIndex) => {
+            const wordElement = document.createElement("span");
+
+            wordElement.className = "ayah-reveal-word";
+
+            wordElement.textContent = word;
+
+            wordElement.dataset.wordIndex = wordIndex;
+
+            wordContainer.appendChild(wordElement);
+        });
 
         marker.addEventListener("click", () => {
             jumpToAyah(index);
         });
 
-        line.appendChild(before);
         line.appendChild(marker);
-        line.appendChild(after);
+        line.appendChild(wordContainer);
 
         elements.mushafLines.appendChild(line);
     });
@@ -704,12 +806,54 @@ function toArabicNumerals(number) {
 
 
 /* =========================================================
+   UPDATE REVEALED WORDS
+========================================================= */
+
+function updateRevealedWords() {
+    const container = elements.mushafLines.querySelector(
+        `[data-ayah-index="${state.currentIndex}"]`
+    );
+
+    if (!container) return;
+
+    const wordElements = container.querySelectorAll(
+        ".ayah-reveal-word"
+    );
+
+    wordElements.forEach((word, index) => {
+        word.classList.remove(
+            "revealed",
+            "latest",
+            "incorrect"
+        );
+
+        if (index < state.revealedWordCount) {
+            word.classList.add("revealed");
+        }
+
+        if (index === state.revealedWordCount - 1) {
+            word.classList.add("latest");
+        }
+    });
+
+    container.classList.toggle(
+        "is-current",
+        true
+    );
+}
+
+
+/* =========================================================
    UPDATE MARKER COLOURS
 ========================================================= */
 
 function updateMarkerStyles() {
     const markers = elements.mushafLines.querySelectorAll(
         ".ayah-marker"
+    );
+
+    const wordContainers = elements.mushafLines.querySelectorAll(
+        ".ayah-reveal-words"
     );
 
     markers.forEach((marker, index) => {
@@ -721,6 +865,7 @@ function updateMarkerStyles() {
 
         if (state.completedVerses.has(index)) {
             marker.classList.add("correct");
+
         } else if (state.incorrectVerses.has(index)) {
             marker.classList.add("incorrect");
         }
@@ -728,6 +873,13 @@ function updateMarkerStyles() {
         if (index === state.currentIndex) {
             marker.classList.add("current");
         }
+    });
+
+    wordContainers.forEach((container, index) => {
+        container.classList.toggle(
+            "is-current",
+            index === state.currentIndex
+        );
     });
 }
 
@@ -746,24 +898,38 @@ function updateCurrentAyah() {
     elements.footerCount.textContent =
         `AYAH ${verse.number} / ${state.verses.length}`;
 
-    elements.previous.disabled = state.currentIndex <= 0;
+    elements.previous.disabled =
+        state.currentIndex <= 0;
 
     elements.next.disabled =
         state.currentIndex >= state.verses.length - 1;
 
     updateMarkerStyles();
+    updateRevealedWords();
+
+    const currentLine = elements.mushafLines.querySelector(
+        `[data-ayah-index="${state.currentIndex}"]`
+    );
+
+    currentLine?.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
 function jumpToAyah(index) {
     if (index < 0 || index >= state.verses.length) return;
 
-    if (state.listening) {
-        stopRecognition();
-    }
+    stopRecognition();
+
+    clearTimeout(state.completionTimer);
 
     state.currentIndex = index;
 
     resetSpeechComparison();
+
+    state.revealedWordCount = 0;
+    state.lastIncorrectWord = -1;
 
     updateCurrentAyah();
 
@@ -771,15 +937,6 @@ function jumpToAyah(index) {
         "Ayah selected",
         "Tap the microphone to begin reciting."
     );
-
-    const marker = elements.mushafLines.querySelector(
-        `[data-index="${index}"]`
-    );
-
-    marker?.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
 }
 
 
@@ -808,6 +965,7 @@ function resetPractice() {
 
     state.completedVerses.clear();
     state.incorrectVerses.clear();
+    state.incorrectAttempts.clear();
 
     state.mistakes = 0;
 
@@ -848,7 +1006,7 @@ function setupRecognition() {
 
         setStatus(
             "Voice recognition unavailable",
-            "This browser does not support Arabic speech recognition. Try a compatible version of Chrome."
+            "This browser does not support Arabic speech recognition. Try Chrome."
         );
 
         return;
@@ -916,7 +1074,6 @@ function startRecognition() {
 
     try {
         state.recognition.start();
-
         startTimer();
 
     } catch (error) {
@@ -987,17 +1144,17 @@ function updateMicrophoneAppearance() {
     );
 
     if (state.listening) {
-        elements.microphoneLabel.textContent = "STOP RECITATION";
+        elements.microphoneLabel.textContent =
+            "STOP RECITATION";
 
-        // Stop icon
         elements.microphoneIcon.innerHTML = `
             <rect x="6" y="6" width="12" height="12" rx="2"/>
         `;
 
     } else {
-        elements.microphoneLabel.textContent = "START RECITATION";
+        elements.microphoneLabel.textContent =
+            "START RECITATION";
 
-        // Microphone icon
         elements.microphoneIcon.innerHTML = `
             <rect x="9" y="2" width="6" height="13" rx="3"/>
             <path d="M5 11a7 7 0 0 0 14 0"/>
@@ -1008,20 +1165,17 @@ function updateMicrophoneAppearance() {
 
 
 /* =========================================================
-   HANDLE SPEECH RESULTS
+   SPEECH RESULT HANDLING
 
-   Speech is processed internally.
-   Recognised words are never displayed.
+   Rebuild the transcript from the complete result list.
+   This avoids losing or duplicating interim speech.
 ========================================================= */
 
 function handleRecognitionResult(event) {
-    let latestInterim = "";
+    const finalParts = [];
+    const interimParts = [];
 
-    for (
-        let i = state.resultCursor;
-        i < event.results.length;
-        i++
-    ) {
+    for (let i = 0; i < event.results.length; i++) {
         const result = event.results[i];
 
         const transcript =
@@ -1030,33 +1184,37 @@ function handleRecognitionResult(event) {
         if (!transcript) continue;
 
         if (result.isFinal) {
-            state.finalTranscript += " " + transcript;
+            finalParts.push(transcript);
         } else {
-            latestInterim += " " + transcript;
+            interimParts.push(transcript);
         }
     }
 
-    state.resultCursor = event.results.length;
+    state.finalTranscript = finalParts.join(" ");
+    state.interimTranscript = interimParts.join(" ");
 
-    state.interimTranscript = latestInterim;
+    const completeTranscript = [
+        state.finalTranscript,
+        state.interimTranscript
+    ].join(" ").trim();
 
-    compareCurrentAyah(
-        state.finalTranscript + " " + state.interimTranscript
-    );
+    compareCurrentAyah(completeTranscript);
 }
 
 
 /* =========================================================
-   TOKEN COMPARISON
+   TOKEN MATCHING
 ========================================================= */
 
 function tokenMatches(spoken, expected) {
+    if (!spoken || !expected) return false;
+
     if (spoken === expected) return true;
 
-    // Allow a small ASR spelling difference on longer words.
+    // Small recognition variation allowance.
     if (
-        spoken.length >= 4 &&
-        expected.length >= 4 &&
+        spoken.length >= 5 &&
+        expected.length >= 5 &&
         editDistance(spoken, expected) <= 1
     ) {
         return true;
@@ -1078,7 +1236,8 @@ function editDistance(a, b) {
 
     for (let i = 1; i <= a.length; i++) {
         for (let j = 1; j <= b.length; j++) {
-            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            const cost =
+                a[i - 1] === b[j - 1] ? 0 : 1;
 
             matrix[i][j] = Math.min(
                 matrix[i - 1][j] + 1,
@@ -1093,13 +1252,19 @@ function editDistance(a, b) {
 
 
 /* =========================================================
-   COMPARE RECITATION WITH CURRENT AYAH
+   LIVE WORD COMPARISON
+
+   Correct words are progressively revealed.
+
+   Incorrect words are never displayed.
+
+   Recognition is an approximation, not a Tajweed grade.
 ========================================================= */
 
 function compareCurrentAyah(spokenText) {
     const verse = state.verses[state.currentIndex];
 
-    if (!verse) return;
+    if (!verse || !state.listening) return;
 
     const spokenTokens = normaliseArabic(spokenText);
     const expectedTokens = verse.tokens;
@@ -1108,58 +1273,75 @@ function compareCurrentAyah(spokenText) {
         return;
     }
 
-    let matched = 0;
-    let mismatches = 0;
+    let expectedIndex = state.revealedWordCount;
 
-    const count = Math.min(
-        spokenTokens.length,
-        expectedTokens.length
-    );
+    let incorrectFound = false;
+    let newCorrectWords = 0;
 
-    for (let i = 0; i < count; i++) {
-        if (tokenMatches(spokenTokens[i], expectedTokens[i])) {
-            matched++;
-        } else {
-            mismatches++;
+    for (
+        let spokenIndex = 0;
+        spokenIndex < spokenTokens.length &&
+        expectedIndex < expectedTokens.length;
+        spokenIndex++
+    ) {
+        const spoken = spokenTokens[spokenIndex];
+        const expected = expectedTokens[expectedIndex];
+
+        if (tokenMatches(spoken, expected)) {
+            expectedIndex++;
+            newCorrectWords++;
+
+            continue;
         }
+
+        // A mismatch is not revealed.
+        incorrectFound = true;
+
+        if (!state.incorrectAttempts.has(expectedIndex)) {
+            state.incorrectAttempts.add(expectedIndex);
+            state.mistakes++;
+
+            updateMistakes();
+        }
+
+        state.lastIncorrectWord = expectedIndex;
+
+        // Do not advance the expected Quran word.
+        // A later correct recognition may still match it.
     }
 
-    const matchRatio = matched / Math.max(count, 1);
+    if (expectedIndex > state.revealedWordCount) {
+        state.revealedWordCount = expectedIndex;
 
-    // Wait for enough speech before marking an error.
-    if (
-        mismatches >= 2 &&
-        spokenTokens.length >= 3 &&
-        matchRatio < 0.65
-    ) {
-        markCurrentAyahIncorrect();
+        updateRevealedWords();
+    }
+
+    if (incorrectFound && newCorrectWords === 0) {
+        state.incorrectVerses.add(state.currentIndex);
+
+        updateMarkerStyles();
 
         setStatus(
-            "Please repeat this Ayah",
-            "The recognition result does not match closely enough.",
+            "Check your recitation",
+            "A word was not recognised as matching. Repeat it carefully.",
             "incorrect"
         );
 
-        return;
-    }
+    } else if (newCorrectWords > 0) {
+        state.incorrectVerses.delete(state.currentIndex);
 
-    if (matchRatio >= 0.8 && matched >= 2) {
+        updateMarkerStyles();
+
         setStatus(
-            "Good progress",
-            "Keep reciting the current Ayah.",
-            "listening"
+            "Correct words recognised",
+            "Your matching Quran words are appearing on the page.",
+            "correct"
         );
     }
 
-    const enoughWords =
-        spokenTokens.length >= expectedTokens.length;
-
-    const nearlyComplete =
-        enoughWords &&
-        matched >= expectedTokens.length &&
-        mismatches === 0;
-
-    if (nearlyComplete) {
+    if (
+        state.revealedWordCount >= expectedTokens.length
+    ) {
         markCurrentAyahCorrect();
     }
 }
@@ -1170,15 +1352,8 @@ function compareCurrentAyah(spokenText) {
 ========================================================= */
 
 function markCurrentAyahIncorrect() {
-    const index = state.currentIndex;
+    state.incorrectVerses.add(state.currentIndex);
 
-    if (state.incorrectVerses.has(index)) return;
-
-    state.incorrectVerses.add(index);
-
-    state.mistakes++;
-
-    updateMistakes();
     updateMarkerStyles();
 }
 
@@ -1193,24 +1368,29 @@ function markCurrentAyahCorrect() {
     if (state.completedVerses.has(index)) return;
 
     state.completedVerses.add(index);
-
     state.incorrectVerses.delete(index);
 
     updateMarkerStyles();
 
     setStatus(
         "Ayah completed",
-        "Your recitation matched. Moving to the next Ayah.",
+        "All words have been recognised. Moving to the next Ayah.",
         "correct"
     );
 
-    resetSpeechComparison();
+    clearTimeout(state.completionTimer);
 
-    if (index < state.verses.length - 1) {
-        setTimeout(() => {
-            if (!state.listening) return;
+    state.completionTimer = setTimeout(() => {
+        if (!state.listening) return;
 
+        if (index < state.verses.length - 1) {
             state.currentIndex++;
+
+            resetSpeechComparison();
+
+            state.revealedWordCount = 0;
+            state.lastIncorrectWord = -1;
+            state.incorrectAttempts.clear();
 
             updateCurrentAyah();
 
@@ -1219,22 +1399,22 @@ function markCurrentAyahCorrect() {
                 "Continue reciting when ready.",
                 "listening"
             );
-        }, 900);
 
-    } else {
-        stopRecognition();
+        } else {
+            stopRecognition();
 
-        setStatus(
-            "Surah practice completed",
-            "You have reached the final Ayah.",
-            "correct"
-        );
+            setStatus(
+                "Surah practice completed",
+                "You have reached the final Ayah.",
+                "correct"
+            );
 
-        showMessage(
-            "Practice Completed",
-            "You have reached the end of this Surah. Well done for completing your practice."
-        );
-    }
+            showMessage(
+                "Practice Completed",
+                "You have reached the end of this Surah. Well done for completing your practice."
+            );
+        }
+    }, 1100);
 }
 
 
@@ -1245,15 +1425,19 @@ function markCurrentAyahCorrect() {
 function resetSpeechComparison() {
     state.finalTranscript = "";
     state.interimTranscript = "";
+    state.incorrectAttempts.clear();
 }
 
 
 /* =========================================================
-   HANDLE RECOGNITION ERRORS
+   RECOGNITION ERRORS
 ========================================================= */
 
 function handleRecognitionError(event) {
-    console.error("Speech recognition error:", event.error);
+    console.error(
+        "Speech recognition error:",
+        event.error
+    );
 
     const errorMessages = {
         "not-allowed":
@@ -1305,7 +1489,7 @@ function handleRecognitionError(event) {
 
 
 /* =========================================================
-   RESTART RECOGNITION WHEN IT ENDS UNEXPECTEDLY
+   RESTART RECOGNITION
 ========================================================= */
 
 function handleRecognitionEnd() {
@@ -1321,12 +1505,17 @@ function handleRecognitionEnd() {
     clearTimeout(state.recognitionRestartTimer);
 
     state.recognitionRestartTimer = setTimeout(() => {
-        if (!state.shouldRestart || !state.recognition) return;
+        if (!state.shouldRestart || !state.recognition) {
+            return;
+        }
 
         try {
             state.recognition.start();
         } catch (error) {
-            console.warn("Recognition restart:", error);
+            console.warn(
+                "Recognition restart:",
+                error
+            );
         }
     }, 500);
 }
@@ -1360,7 +1549,8 @@ function stopTimer() {
 ========================================================= */
 
 function updateMistakes() {
-    elements.mistakesCount.textContent = state.mistakes;
+    elements.mistakesCount.textContent =
+        state.mistakes;
 
     elements.mistakesCounter.classList.toggle(
         "has-mistakes",
@@ -1430,6 +1620,7 @@ window.addEventListener("pagehide", () => {
     state.shouldRestart = false;
 
     clearTimeout(state.recognitionRestartTimer);
+    clearTimeout(state.completionTimer);
 
     stopTimer();
 
@@ -1448,13 +1639,13 @@ window.addEventListener("pagehide", () => {
 ========================================================= */
 
 function initialisePracticePage() {
-    updateMicrophoneAppearance();
+    installWordDisplayStyles();
 
+    updateMicrophoneAppearance();
     updateMistakes();
 
     setupRecognition();
 
-    // The disclaimer must be accepted before practice begins.
     openDisclaimer();
 }
 
