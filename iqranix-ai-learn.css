@@ -1258,11 +1258,37 @@ body {
         max-width: 100% !important;
         margin: 0 !important;
     }
-
-    .mushaf-page {
+.mushaf-page {
         border-radius: 0 !important;
     }
+/* =========================================================
+   REMOVE THE ENTIRE BOTTOM PAGE NAVIGATION
+========================================================= */
+
+.reader-page-navigation,
+.page-navigation-bar {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
 }
+
+/* Let the Mushaf occupy the freed space */
+.reader-main {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+}
+
+.mushaf-navigation {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+}    
+}   
 /* =========================================================
    END
 ========================================================= */
