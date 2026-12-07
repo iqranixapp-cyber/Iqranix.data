@@ -12,29 +12,27 @@
     <meta name="theme-color" content="#07172F">
 
     <meta name="description"
-        content="Discover IQRANIX community members. Connect, share and grow with the Ummah.">
+        content="Explore an IQRANIX community member profile.">
 
-    <title>Member | IQRANIX</title>
+    <title>Member Profile | IQRANIX</title>
 
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com">
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
         rel="stylesheet">
 
+    <!-- Icons -->
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+    <!-- Page Styles -->
     <link rel="stylesheet" href="member.css">
 
+    <!-- Shared Navigation -->
     <link rel="stylesheet" href="community-nav.css">
 
 </head>
@@ -45,70 +43,69 @@
 <div class="member-app-shell">
 
 
-    <!-- MEMBER COVER -->
+    <!-- =====================================
+         TOP NAVIGATION
+    ====================================== -->
 
-    <header class="member-cover">
+    <header class="member-topbar">
 
-        <img
-            class="member-cover-image"
-            src="account-header.png"
-            alt="IQRANIX community cover"
-            fetchpriority="high"
-            decoding="async">
+        <button
+            type="button"
+            id="memberBackButton"
+            class="member-back-button"
+            aria-label="Go back">
 
-        <div class="member-cover-overlay"></div>
+            <i class="fa-solid fa-arrow-left"></i>
 
-
-        <div class="member-cover-controls">
-
-            <button
-                id="memberBackButton"
-                class="member-cover-button"
-                type="button"
-                aria-label="Go back">
-
-                <i class="fa-solid fa-arrow-left"></i>
-
-            </button>
+        </button>
 
 
-            <button
-                id="memberMoreButton"
-                class="member-cover-button"
-                type="button"
-                aria-label="More options">
+        <div class="member-topbar-brand">
 
-                <i class="fa-solid fa-ellipsis"></i>
+            <span class="member-brand-mark">I</span>
 
-            </button>
+            <span class="member-brand-name">
+                IQRANIX
+            </span>
 
         </div>
 
 
-        <!-- MORE MENU -->
+        <button
+            type="button"
+            id="memberMoreButton"
+            class="member-more-button"
+            aria-label="More profile options">
+
+            <i class="fa-solid fa-ellipsis"></i>
+
+        </button>
+
+
+        <!-- OPTIONS MENU -->
 
         <div
             id="memberMoreMenu"
             class="member-more-menu hidden">
 
             <button
-                id="shareMemberButton"
-                type="button">
+                type="button"
+                id="shareMemberButton">
 
                 <i class="fa-solid fa-share-nodes"></i>
 
-                Share profile
+                <span>Share profile</span>
 
             </button>
 
 
             <button
-                id="reportMemberButton"
-                type="button">
+                type="button"
+                id="reportMemberButton">
 
                 <i class="fa-regular fa-flag"></i>
 
-                Report account
+                <span>Report account</span>
 
             </button>
 
@@ -118,126 +115,90 @@
 
 
 
-    <!-- PUBLIC PROFILE -->
+    <!-- =====================================
+         MAIN MEMBER PROFILE
+    ====================================== -->
 
     <main class="member-main">
 
 
+        <!-- PROFILE IDENTITY -->
+
         <section class="member-profile-section">
 
 
-            <!-- PROFILE TOP -->
-
-            <div class="member-profile-top">
+            <div class="member-profile-heading">
 
 
-                <!-- AVATAR -->
+                <!-- PROFILE AVATAR -->
 
                 <div class="member-avatar-wrap">
 
-                    <img
-                        id="memberAvatar"
-                        class="member-avatar"
-                        src=""
-                        alt="Member profile picture"
-                        hidden
-                        decoding="async">
+                    <div class="member-avatar-ring">
 
-                    <div
-                        id="memberAvatarFallback"
-                        class="member-avatar-fallback">
+                        <img
+                            id="memberAvatar"
+                            class="member-avatar"
+                            src=""
+                            alt="Member profile picture"
+                            hidden
+                            decoding="async">
 
-                        <i class="fa-solid fa-user"></i>
+                        <div
+                            id="memberAvatarFallback"
+                            class="member-avatar-fallback">
+
+                            <i class="fa-solid fa-user"></i>
+
+                        </div>
 
                     </div>
+
+
+                    <span
+                        class="member-online-indicator"
+                        aria-hidden="true">
+                    </span>
 
                 </div>
 
 
 
-                <!-- MEMBER IDENTITY -->
+                <!-- MEMBER NAME -->
 
                 <div class="member-identity">
 
-                    <h1 id="memberName">
-                        Loading member...
-                    </h1>
+                    <div class="member-name-row">
+
+                        <h1 id="memberName">
+                            Loading member...
+                        </h1>
+
+                        <span
+                            class="member-verified-mark"
+                            aria-label="IQRANIX member">
+
+                            <i class="fa-solid fa-check"></i>
+
+                        </span>
+
+                    </div>
+
 
                     <p id="memberUsername">
                         @member
                     </p>
 
-                </div>
 
+                    <div class="member-label">
 
-                <!-- MEMBER EMBLEM -->
+                        <span class="member-label-symbol">
+                            ✦
+                        </span>
 
-                <div
-                    class="member-emblem"
-                    aria-label="IQRANIX Member">
+                        <span>COMMUNITY MEMBER</span>
 
-                    <svg
-                        viewBox="0 0 100 112"
-                        xmlns="http://www.w3.org/2000/svg"
-                        aria-hidden="true">
-
-                        <path
-                            d="M50 5 L91 20 V52
-                               C91 76 74 94 50 107
-                               C26 94 9 76 9 52 V20 Z"
-                            fill="#102B59"
-                            stroke="#E8CC91"
-                            stroke-width="3.5"/>
-
-                        <path
-                            d="M50 12 L84 25 V51
-                               C84 71 69 87 50 99
-                               C31 87 16 71 16 51 V25 Z"
-                            fill="none"
-                            stroke="#E8CC91"
-                            stroke-width="1"
-                            opacity=".65"/>
-
-                        <path
-                            d="M27 43 L22 27 L38 37
-                               L50 20 L62 37 L78 27
-                               L73 43 Z"
-                            fill="#E8CC91"
-                            stroke="#F7E9C6"
-                            stroke-width="1.5"
-                            stroke-linejoin="round"/>
-
-                        <path
-                            d="M29 47 H71 L68 55 H32 Z"
-                            fill="#E8CC91"/>
-
-                        <circle
-                            cx="22"
-                            cy="25"
-                            r="3"
-                            fill="#F7E9C6"/>
-
-                        <circle
-                            cx="50"
-                            cy="17"
-                            r="3.5"
-                            fill="#F7E9C6"/>
-
-                        <circle
-                            cx="78"
-                            cy="25"
-                            r="3"
-                            fill="#F7E9C6"/>
-
-                        <circle
-                            cx="50"
-                            cy="39"
-                            r="3.5"
-                            fill="#102B59"/>
-
-                    </svg>
-
-                    <span>Member</span>
+                    </div>
 
                 </div>
 
@@ -245,33 +206,30 @@
 
 
 
-            <!-- BIO -->
+            <!-- MEMBER BIO -->
 
-            <p
-                id="memberBio"
-                class="member-bio">
-            </p>
+            <div class="member-bio-area">
 
+                <p
+                    id="memberBio"
+                    class="member-bio">
+                </p>
 
-
-            <!-- PROFILE MOTTO -->
-
-            <p class="member-motto">
-
-                𝐈𝐐𝐑𝐀𝐍𝐈𝐗
-                : 𝕿𝖔𝖌𝖊𝖙𝖍𝖊𝖗 𝖋𝖔𝖗 𝖆 𝖇𝖊𝖙𝖙𝖊𝖗 𝖀𝖒𝖒𝖆𝖍 🕌
-
-            </p>
+            </div>
 
 
 
-            <!-- PROFILE TAGLINE -->
+            <!-- COMMUNITY MOTTO -->
 
-            <div class="member-tagline">
+            <div class="member-motto">
 
-                <span aria-hidden="true">📖</span>
+                <span class="member-motto-icon">
+                    <i class="fa-solid fa-moon"></i>
+                </span>
 
-                <span>• Learn • Share • Inspire</span>
+                <p>
+                    Together for a better Ummah
+                </p>
 
             </div>
 
@@ -314,6 +272,7 @@
 
                 </div>
 
+
             </div>
 
 
@@ -324,27 +283,28 @@
 
 
                 <button
+                    type="button"
                     id="memberFollowButton"
-                    class="member-follow-button"
-                    type="button">
+                    class="member-follow-button">
 
                     <i class="fa-solid fa-user-plus"></i>
 
-                    Follow
+                    <span>Follow</span>
 
                 </button>
 
 
                 <button
+                    type="button"
                     id="memberMessageButton"
-                    class="member-message-button"
-                    type="button">
+                    class="member-message-button">
 
                     <i class="fa-regular fa-comment-dots"></i>
 
-                    Message
+                    <span>Message</span>
 
                 </button>
+
 
             </div>
 
@@ -360,9 +320,34 @@
 
 
 
-        <!-- MEMBER CONTENT -->
+        <!-- =====================================
+             MEMBER CONTENT
+        ====================================== -->
 
         <section class="member-content-section">
+
+
+            <!-- CONTENT HEADER -->
+
+            <div class="member-content-heading">
+
+                <div>
+
+                    <span class="member-section-eyebrow">
+                        COMMUNITY JOURNEY
+                    </span>
+
+                    <h2>Shared moments</h2>
+
+                </div>
+
+
+                <span class="member-content-decoration">
+                    ✦
+                </span>
+
+            </div>
+
 
 
             <!-- CONTENT TABS -->
@@ -371,33 +356,34 @@
 
 
                 <button
+                    type="button"
                     class="member-content-tab active"
-                    data-tab="posts"
-                    type="button">
+                    data-tab="posts">
 
-                    <i class="fa-solid fa-table-cells"></i>
+                    <i class="fa-solid fa-table-cells-large"></i>
 
-                    Posts
+                    <span>Posts</span>
 
                 </button>
 
 
                 <button
+                    type="button"
                     class="member-content-tab"
-                    data-tab="reels"
-                    type="button">
+                    data-tab="reels">
 
                     <i class="fa-solid fa-clapperboard"></i>
 
-                    Reels
+                    <span>Reels</span>
 
                 </button>
+
 
             </div>
 
 
 
-            <!-- POSTS PANEL -->
+            <!-- POSTS -->
 
             <div
                 id="memberPostsPanel"
@@ -421,7 +407,7 @@
 
 
 
-            <!-- REELS PANEL -->
+            <!-- REELS -->
 
             <div
                 id="memberReelsPanel"
@@ -451,7 +437,9 @@
 
 
 
-    <!-- LOADING / ERROR OVERLAY -->
+    <!-- =====================================
+         PAGE STATUS
+    ====================================== -->
 
     <div
         id="memberPageStatus"
@@ -460,18 +448,24 @@
 
         <div class="member-status-content">
 
-            <i
-                id="memberStatusIcon"
-                class="fa-solid fa-circle-notch fa-spin">
-            </i>
+            <div class="member-status-icon-wrap">
+
+                <i
+                    id="memberStatusIcon"
+                    class="fa-solid fa-circle-notch fa-spin">
+                </i>
+
+            </div>
+
 
             <p id="memberStatusText">
                 Loading member account...
             </p>
 
+
             <button
-                id="memberRetryButton"
                 type="button"
+                id="memberRetryButton"
                 class="member-retry-button hidden">
 
                 Try again
@@ -484,7 +478,9 @@
 
 
 
-    <!-- SHARED COMMUNITY NAVIGATION -->
+    <!-- =====================================
+         SHARED COMMUNITY NAVIGATION
+    ====================================== -->
 
     <div id="communityNavMount"></div>
 
@@ -493,11 +489,11 @@
 
 
 
-<!-- MEMBER JAVASCRIPT -->
+<!-- =====================================
+     JAVASCRIPT
+====================================== -->
 
 <script type="module" src="member.js"></script>
-
-<!-- SHARED NAVIGATION -->
 
 <script type="module" src="community-nav.js"></script>
 
