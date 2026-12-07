@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#07172F">
+    <meta name="description"
+          content="IQRANIX Kids Islamic Quiz — Learn, play and grow.">
+
+    <title>IQRANIX Kids Quiz</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="kids-quiz.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="quiz-app">
+
+    <!-- HEADER -->
+    <header class="quiz-header">
+        <a href="index.html" class="back-button" aria-label="Go back">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+
+        <div class="header-brand">
+            <span class="brand-name">IQRANIX</span>
+            <span class="brand-subtitle">KIDS QUIZ</span>
+        </div>
+
+        <div class="header-decoration">
+            <i class="fa-solid fa-star"></i>
+        </div>
+    </header>
+
+
+    <!-- WELCOME -->
+    <section id="quiz-welcome" class="quiz-welcome">
+        <div class="welcome-decoration decoration-one">✦</div>
+        <div class="welcome-decoration decoration-two">✧</div>
+
+        <div class="welcome-icon">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+
+        <p class="eyebrow">LEARN • PLAY • GROW</p>
+
+        <h1>Knowledge is an adventure!</h1>
+
+        <p class="welcome-description">
+            Discover how much you know about Islam.
+            Choose a stage, answer questions and enjoy learning!
+        </p>
+
+        <div class="welcome-stats">
+            <div>
+                <strong id="total-question-count">0</strong>
+                <span>Questions</span>
+            </div>
+
+            <div>
+                <strong id="total-stage-count">0</strong>
+                <span>Stages</span>
+            </div>
+
+            <div>
+                <strong id="completed-stage-count">0</strong>
+                <span>Completed</span>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- STAGE SELECTION -->
+    <main id="stage-section" class="stage-section">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">YOUR ADVENTURE</p>
+                <h2>Choose your stage</h2>
+            </div>
+
+            <span class="stage-count" id="stage-count-label">
+                0 stages
+            </span>
+        </div>
+
+        <p class="stage-intro">
+            You can choose any stage you like. Learn at your own pace!
+        </p>
+
+        <div id="stage-list" class="stage-grid">
+            <!-- Stages are generated automatically by JavaScript -->
+        </div>
+
+        <div id="empty-question-bank" class="empty-bank" hidden>
+            <i class="fa-solid fa-book-open"></i>
+            <h3>Coming soon!</h3>
+            <p>Our quiz questions are being prepared. Check back soon.</p>
+        </div>
+
+    </main>
+
+
+    <!-- QUIZ PLAY -->
+    <section id="quiz-play-section" class="quiz-play-section" hidden>
+
+        <div class="play-topbar">
+            <button id="exit-quiz" class="exit-button" type="button">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Stages</span>
+            </button>
+
+            <span id="current-stage-label" class="current-stage-label">
+                Stage 1
+            </span>
+        </div>
+
+
+        <!-- PROGRESS -->
+        <div class="question-progress-card">
+
+            <div class="progress-topline">
+                <span id="question-number">Question 1 of 50</span>
+
+                <span>
+                    <i class="fa-solid fa-star"></i>
+                    <span id="correct-count">0</span> correct
+                </span>
+            </div>
+
+            <div class="progress-track">
+                <div id="question-progress-bar"
+                     class="progress-fill"></div>
+            </div>
+
+            <div class="score-line">
+                <span>
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span id="correct-total">0</span>
+                </span>
+
+                <span>
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    <span id="wrong-count">0</span>
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- QUESTION -->
+        <div class="question-card">
+
+            <div class="question-number-decoration">
+                <i class="fa-solid fa-lightbulb"></i>
+                THINK CAREFULLY!
+            </div>
+
+            <h2 id="question-text">
+                Your question will appear here.
+            </h2>
+
+            <div id="answer-options" class="answer-options">
+
+                <button class="answer-option" type="button" data-option="0">
+                    <span class="option-letter">A</span>
+                    <strong></strong>
+                    <i class="option-status"></i>
+                </button>
+
+                <button class="answer-option" type="button" data-option="1">
+                    <span class="option-letter">B</span>
+                    <strong></strong>
+                    <i class="option-status"></i>
+                </button>
+
+                <button class="answer-option" type="button" data-option="2">
+                    <span class="option-letter">C</span>
+                    <strong></strong>
+                    <i class="option-status"></i>
+                </button>
+
+            </div>
+
+
+            <!-- ANSWER FEEDBACK -->
+            <div id="answer-feedback"
+                 class="answer-feedback"
+                 hidden>
+
+                <div class="feedback-heading">
+                    <span id="feedback-icon"></span>
+                    <h3 id="feedback-title"></h3>
+                </div>
+
+                <p class="correct-answer-label">CORRECT ANSWER</p>
+
+                <p id="feedback-answer" class="feedback-answer"></p>
+
+                <p id="feedback-explanation"
+                   class="feedback-explanation"></p>
+
+            </div>
+
+
+            <button id="next-question"
+                    class="next-question-button"
+                    type="button"
+                    disabled>
+                Next question
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- STAGE RESULTS -->
+    <section id="stage-results" class="stage-results" hidden>
+
+        <div class="results-icon">
+            <i class="fa-solid fa-trophy"></i>
+        </div>
+
+        <p class="eyebrow">STAGE COMPLETED</p>
+
+        <h2 id="result-title">Well done!</h2>
+
+        <div class="result-score-circle">
+            <strong id="result-score">0%</strong>
+            <span>Your score</span>
+        </div>
+
+        <div class="result-details">
+            <div>
+                <strong id="result-correct">0</strong>
+                <span>Correct answers</span>
+            </div>
+
+            <div>
+                <strong id="result-wrong">0</strong>
+                <span>Incorrect answers</span>
+            </div>
+
+            <div>
+                <strong id="result-total">50</strong>
+                <span>Total questions</span>
+            </div>
+        </div>
+
+        <p id="result-message"></p>
+
+        <button id="result-action" class="primary-action" type="button">
+            Return to stages
+        </button>
+
+    </section>
+
+
+    <!-- CELEBRATION -->
+    <section id="quiz-celebration" class="quiz-celebration" hidden>
+
+        <div class="celebration-flowers" aria-hidden="true">
+            <span>🌸</span>
+            <span>🌼</span>
+            <span>🌺</span>
+            <span>🌷</span>
+            <span>✨</span>
+        </div>
+
+        <div class="celebration-trophy">
+            <i class="fa-solid fa-award"></i>
+        </div>
+
+        <p class="eyebrow">A WONDERFUL ACHIEVEMENT</p>
+
+        <h2 id="celebration-title">Amazing work!</h2>
+
+        <p id="celebration-message">
+            You completed this stage. Keep learning and growing!
+        </p>
+
+        <button id="celebration-continue"
+                class="primary-action"
+                type="button">
+            Return to stages
+        </button>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="quiz-footer">
+        <div class="footer-star">✦</div>
+        <p>Keep learning. Keep growing.</p>
+        <strong>IQRANIX KIDS</strong>
+    </footer>
+
+</div>
+
+
+<!-- QUESTION BANK MUST LOAD BEFORE THE QUIZ ENGINE -->
+<script src="kids-quiz-questions.js"></script>
+<script src="kids-quiz.js"></script>
+
+</body>
+</html>
