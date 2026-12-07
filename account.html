@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -14,46 +15,35 @@
 
     <title>Account | IQRANIX</title>
 
-    <!-- HEADER IMAGE PRELOAD -->
     <link
         rel="preload"
         as="image"
         href="account-header.png"
         fetchpriority="high">
 
-    <!-- FONT CONNECTIONS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect"
         href="https://fonts.gstatic.com"
         crossorigin>
 
-    <!-- FONTS -->
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
         rel="stylesheet">
 
-    <!-- ICONS -->
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <!-- PAGE STYLES -->
     <link rel="stylesheet" href="account.css">
-
-    <!-- SHARED COMMUNITY NAVIGATION -->
     <link rel="stylesheet" href="community-nav.css">
 
 </head>
-
 
 <body>
 
 <div class="app-shell">
 
-
-    <!-- =========================================
-         ACCOUNT HEADER
-    ========================================== -->
+    <!-- ACCOUNT HEADER -->
 
     <header class="account-cover">
 
@@ -76,7 +66,6 @@
 
             </button>
 
-
             <button
                 id="settingsButton"
                 class="cover-icon"
@@ -89,22 +78,16 @@
 
         </div>
 
-
         <!-- SETTINGS MENU -->
 
-        <div id="settingsMenu"
-            class="settings-menu hidden">
+        <div id="settingsMenu" class="settings-menu hidden">
 
-            <button
-                id="settingsEditButton"
-                type="button">
+            <button id="settingsEditButton" type="button">
 
                 <i class="fa-regular fa-pen-to-square"></i>
-
                 Edit account
 
             </button>
-
 
             <button
                 id="signOutButton"
@@ -112,7 +95,6 @@
                 type="button">
 
                 <i class="fa-solid fa-right-from-bracket"></i>
-
                 Sign out
 
             </button>
@@ -122,21 +104,13 @@
     </header>
 
 
-
-    <!-- =========================================
-         PROFILE INFORMATION
-    ========================================== -->
+    <!-- PROFILE INFORMATION -->
 
     <main class="account-main">
 
-
         <section class="profile-section">
 
-
-            <!-- PROFILE IDENTITY -->
-
             <div class="profile-main">
-
 
                 <!-- AVATAR -->
 
@@ -149,13 +123,11 @@
                         hidden
                         decoding="async">
 
-
                     <div
                         id="avatarFallback"
                         class="avatar-fallback"
                         hidden>
                     </div>
-
 
                     <button
                         class="avatar-camera"
@@ -167,7 +139,6 @@
                     </button>
 
                 </div>
-
 
 
                 <!-- NAME AND USERNAME -->
@@ -190,15 +161,83 @@
 
                     </div>
 
-
                     <p id="accountUsername">
                         @member
                     </p>
 
                 </div>
 
-            </div>
 
+                <!-- IQRANIX MEMBER EMBLEM -->
+
+                <div
+                    class="member-emblem"
+                    aria-label="IQRANIX Member">
+
+                    <svg
+                        viewBox="0 0 100 112"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true">
+
+                        <!-- Sapphire shield -->
+
+                        <path
+                            d="M50 5 L91 20 V52
+                               C91 76 74 94 50 107
+                               C26 94 9 76 9 52 V20 Z"
+                            fill="#102B59"
+                            stroke="#E8CC91"
+                            stroke-width="3.5"/>
+
+                        <!-- Inner shield detail -->
+
+                        <path
+                            d="M50 12 L84 25 V51
+                               C84 71 69 87 50 99
+                               C31 87 16 71 16 51 V25 Z"
+                            fill="none"
+                            stroke="#E8CC91"
+                            stroke-width="1"
+                            opacity=".65"/>
+
+                        <!-- Golden crown -->
+
+                        <path
+                            d="M27 43 L22 27 L38 37
+                               L50 20 L62 37 L78 27
+                               L73 43 Z"
+                            fill="#E8CC91"
+                            stroke="#F7E9C6"
+                            stroke-width="1.5"
+                            stroke-linejoin="round"/>
+
+                        <!-- Crown base -->
+
+                        <path
+                            d="M29 47 H71 L68 55 H32 Z"
+                            fill="#E8CC91"/>
+
+                        <!-- Crown jewels -->
+
+                        <circle cx="22" cy="25" r="3"
+                            fill="#F7E9C6"/>
+
+                        <circle cx="50" cy="17" r="3.5"
+                            fill="#F7E9C6"/>
+
+                        <circle cx="78" cy="25" r="3"
+                            fill="#F7E9C6"/>
+
+                        <circle cx="50" cy="39" r="3.5"
+                            fill="#102B59"/>
+
+                    </svg>
+
+                    <span>Member</span>
+
+                </div>
+
+            </div>
 
 
             <!-- BIO -->
@@ -209,7 +248,6 @@
             </p>
 
 
-
             <!-- PROFILE MOTTO -->
 
             <p class="profile-motto">
@@ -217,52 +255,41 @@
             </p>
 
 
-
             <!-- TAGLINE -->
 
             <div class="profile-tagline">
 
                 <span aria-hidden="true">📖</span>
-
                 <span>Learn · Share · Inspire</span>
 
             </div>
-
 
 
             <!-- PROFILE STATISTICS -->
 
             <div class="profile-stats">
 
-
                 <div class="stat-item">
 
                     <strong id="postsCount">0</strong>
-
                     <span>Posts</span>
 
                 </div>
 
-
                 <div class="stat-divider"></div>
-
 
                 <div class="stat-item">
 
                     <strong id="followersCount">0</strong>
-
                     <span>Followers</span>
 
                 </div>
 
-
                 <div class="stat-divider"></div>
-
 
                 <div class="stat-item">
 
                     <strong id="followingCount">0</strong>
-
                     <span>Following</span>
 
                 </div>
@@ -270,11 +297,9 @@
             </div>
 
 
-
             <!-- PROFILE ACTIONS -->
 
             <div class="profile-actions">
-
 
                 <button
                     id="editAccountButton"
@@ -282,11 +307,9 @@
                     type="button">
 
                     <i class="fa-solid fa-pen"></i>
-
                     Edit Profile
 
                 </button>
-
 
                 <button
                     id="shareProfileButton"
@@ -294,32 +317,22 @@
                     type="button">
 
                     <i class="fa-solid fa-share-nodes"></i>
-
                     Share Profile
 
                 </button>
 
             </div>
 
-
         </section>
 
 
-
-        <!-- =====================================
-             COMMUNITY IMPACT
-        ====================================== -->
+        <!-- COMMUNITY IMPACT -->
 
         <section class="community-impact">
 
-
-            <div class="impact-trophy"
-                aria-hidden="true">
-
+            <div class="impact-trophy" aria-hidden="true">
                 🏆
-
             </div>
-
 
             <div class="impact-copy">
 
@@ -331,35 +344,25 @@
 
             </div>
 
-
             <div class="impact-members">
 
-                <i class="fa-solid fa-users"
-                    aria-hidden="true"></i>
+                <i class="fa-solid fa-users" aria-hidden="true"></i>
 
                 <div>
 
-                    <strong id="communityMembersCount">
-                        —
-                    </strong>
-
+                    <strong id="communityMembersCount">—</strong>
                     <span>Members</span>
 
                 </div>
 
             </div>
 
-
         </section>
 
 
-
-        <!-- =====================================
-             FAITH JOURNEY
-        ====================================== -->
+        <!-- FAITH JOURNEY -->
 
         <section class="faith-section">
-
 
             <div class="section-title-row">
 
@@ -371,46 +374,30 @@
                     id="faithJourneyView">
 
                     View All
-
                     <i class="fa-solid fa-chevron-right"></i>
 
                 </a>
 
             </div>
 
-
-
-            <!-- QURAN PROGRESS -->
-
             <div
                 class="faith-card"
                 id="quranProgressCard">
 
-
-                <div class="faith-image"
-                    aria-hidden="true">
-
+                <div class="faith-image" aria-hidden="true">
                     <span>📖</span>
-
                 </div>
-
 
                 <div class="faith-content">
 
                     <h3>Quran Reading</h3>
 
                     <p>
-
                         <strong id="quranPagesRead">0</strong>
-
                         /
-
                         <span id="quranTotalPages">604</span>
-
                         pages
-
                     </p>
-
 
                     <div class="faith-progress-track">
 
@@ -423,24 +410,19 @@
 
                 </div>
 
-
-                <i class="fa-solid fa-chevron-right faith-arrow"
-                    aria-hidden="true"></i>
-
+                <i
+                    class="fa-solid fa-chevron-right faith-arrow"
+                    aria-hidden="true">
+                </i>
 
             </div>
-
 
         </section>
 
 
-
-        <!-- =====================================
-             ACHIEVEMENTS
-        ====================================== -->
+        <!-- ACHIEVEMENTS -->
 
         <section class="achievements-section">
-
 
             <div class="section-title-row">
 
@@ -452,93 +434,65 @@
                     id="achievementsView">
 
                     View All
-
                     <i class="fa-solid fa-chevron-right"></i>
 
                 </a>
 
             </div>
 
-
-
             <div class="achievements-grid">
-
 
                 <div class="achievement-card">
 
                     <span class="achievement-icon">🏅</span>
-
                     <strong>Active</strong>
-
                     <span>Member</span>
 
                 </div>
 
-
-
                 <div class="achievement-card">
 
                     <span class="achievement-icon">📖</span>
-
                     <strong>Quran</strong>
-
                     <span>Learner</span>
 
                 </div>
 
-
-
                 <div class="achievement-card">
 
                     <span class="achievement-icon">⭐</span>
-
                     <strong>Community</strong>
-
                     <span>Helper</span>
 
                 </div>
 
-
-
                 <div class="achievement-card">
 
                     <span class="achievement-icon">🤝</span>
-
                     <strong>Ummah</strong>
-
                     <span>Builder</span>
 
                 </div>
 
-
             </div>
-
 
         </section>
 
 
-
-        <!-- =====================================
-             DISCOVER PEOPLE
-        ====================================== -->
+        <!-- DISCOVER PEOPLE -->
 
         <section class="discover-section">
-
 
             <div class="section-heading">
 
                 <div>
 
-                    <span class="eyebrow">
-                        COMMUNITY
-                    </span>
-
+                    <span class="eyebrow">COMMUNITY</span>
                     <h2>Discover people</h2>
 
                 </div>
 
             </div>
-
 
             <div
                 id="suggestedUsers"
@@ -550,20 +504,14 @@
 
             </div>
 
-
         </section>
 
 
-
-        <!-- =====================================
-             POSTS AND REELS
-        ====================================== -->
+        <!-- POSTS AND REELS -->
 
         <section class="content-section">
 
-
             <div class="content-tabs">
-
 
                 <button
                     class="content-tab active"
@@ -571,12 +519,9 @@
                     type="button">
 
                     <i class="fa-solid fa-table-cells"></i>
-
                     Posts
 
                 </button>
-
-
 
                 <button
                     class="content-tab"
@@ -584,14 +529,11 @@
                     type="button">
 
                     <i class="fa-solid fa-clapperboard"></i>
-
                     Reels
 
                 </button>
 
-
             </div>
-
 
 
             <!-- POSTS -->
@@ -613,7 +555,6 @@
             </div>
 
 
-
             <!-- REELS -->
 
             <div
@@ -632,25 +573,18 @@
 
             </div>
 
-
         </section>
-
 
     </main>
 
 
-
-    <!-- =========================================
-         EDIT PROFILE MODAL
-    ========================================== -->
+    <!-- EDIT PROFILE MODAL -->
 
     <div
         id="editModal"
         class="modal-overlay hidden">
 
-
         <div class="modal-card">
-
 
             <div class="modal-heading">
 
@@ -668,11 +602,7 @@
 
             </div>
 
-
-
-            <label for="editName">
-                Display name
-            </label>
+            <label for="editName">Display name</label>
 
             <input
                 id="editName"
@@ -680,11 +610,7 @@
                 maxlength="50"
                 placeholder="Your name">
 
-
-
-            <label for="editBio">
-                Bio
-            </label>
+            <label for="editBio">Bio</label>
 
             <textarea
                 id="editBio"
@@ -693,14 +619,7 @@
                 placeholder="Tell people about yourself">
             </textarea>
 
-
-
-            <p
-                id="editStatus"
-                class="form-status">
-            </p>
-
-
+            <p id="editStatus" class="form-status"></p>
 
             <button
                 id="saveAccountButton"
@@ -711,24 +630,18 @@
 
             </button>
 
-
         </div>
 
     </div>
 
 
-
-    <!-- =========================================
-         SHARE PROFILE MODAL
-    ========================================== -->
+    <!-- SHARE PROFILE MODAL -->
 
     <div
         id="shareModal"
         class="modal-overlay hidden">
 
-
         <div class="modal-card share-card">
-
 
             <div class="modal-heading">
 
@@ -746,13 +659,9 @@
 
             </div>
 
-
-
             <p>
                 Share your IQRANIX account with others.
             </p>
-
-
 
             <div class="share-link-row">
 
@@ -768,44 +677,25 @@
 
             </div>
 
-
         </div>
 
     </div>
 
 
-
-    <!-- =========================================
-         SHARED COMMUNITY NAVIGATION
-    ========================================== -->
+    <!-- SHARED COMMUNITY NAVIGATION -->
 
     <div id="communityNavMount"></div>
-
 
 </div>
 
 
+<!-- ACCOUNT JAVASCRIPT -->
 
-<!-- =============================================
-     ACCOUNT JAVASCRIPT
-============================================== -->
+<script type="module" src="account.js"></script>
 
-<script
-    type="module"
-    src="account.js">
-</script>
+<!-- SHARED NAVIGATION JAVASCRIPT -->
 
-
-
-<!-- =============================================
-     SHARED NAVIGATION JAVASCRIPT
-============================================== -->
-
-<script
-    type="module"
-    src="community-nav.js">
-</script>
-
+<script type="module" src="community-nav.js"></script>
 
 </body>
 </html>
