@@ -1,52 +1,29 @@
 
 /* =========================================================
    IQRANIX ACCOUNT
-   Responsive profile design
+   Compact premium responsive profile
    Phones • Tablets • Laptops • Desktops
 
-   Palette:
-   Midnight Navy
-   Champagne Gold
-   Community Green
-========================================================= */
-
-
-/* =========================================================
-   1. ROOT VARIABLES
+   IMPORTANT:
+   The curved header design belongs to account-header.png.
+   CSS must NOT draw another curve over the image.
 ========================================================= */
 
 :root {
     --navy: #07172F;
     --navy-light: #102B50;
-
     --gold: #E8CC91;
-    --gold-light: #F7E9C6;
-
     --green: #07845D;
     --green-dark: #066C4D;
     --green-light: #E9F6ED;
-
     --white: #FFFFFF;
     --ivory: #FBF9F2;
-
     --text: #15191D;
     --muted: #777E85;
     --border: #E6E6E6;
-
     --page-width: 1120px;
-
-    --radius-small: 12px;
-    --radius-medium: 18px;
-    --radius-large: 24px;
-
-    --shadow-soft:
-        0 5px 22px rgba(7, 23, 47, 0.06);
+    --shadow-soft: 0 4px 16px rgba(7, 23, 47, 0.06);
 }
-
-
-/* =========================================================
-   2. RESET
-========================================================= */
 
 * {
     box-sizing: border-box;
@@ -65,14 +42,11 @@ body {
     width: 100%;
     min-height: 100vh;
     overflow-x: hidden;
-
     background: var(--white);
     color: var(--text);
-
     font-family: "DM Sans", sans-serif;
-    font-size: 14px;
-    line-height: 1.5;
-
+    font-size: 13px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -88,7 +62,7 @@ button {
 
 button:disabled {
     cursor: not-allowed;
-    opacity: 0.65;
+    opacity: .65;
 }
 
 img {
@@ -106,234 +80,140 @@ a {
     display: none !important;
 }
 
-
 /* =========================================================
-   3. MAIN APP SHELL
+   APP SHELL
 ========================================================= */
 
 .app-shell {
     position: relative;
-
     width: 100%;
     min-height: 100vh;
-
     margin: 0 auto;
-
-    background: var(--white);
-
     overflow-x: clip;
+    background: var(--white);
 }
 
 .account-main {
     width: 100%;
     max-width: var(--page-width);
-
     margin: 0 auto;
-
-    padding: 0 28px 42px;
+    padding: 0 20px 35px;
 }
 
-
 /* =========================================================
-   4. HEADER IMAGE
+   HEADER IMAGE
+
+   No ::before or ::after curve.
+   No additional border.
+   No artificial horizontal line.
 ========================================================= */
 
 .account-cover {
     position: relative;
-
     width: 100%;
-
-    /*
-       The image keeps its natural proportions.
-       This prevents important branding from being cropped
-       on different screen sizes.
-    */
-
     aspect-ratio: 3 / 1;
-
-    min-height: 145px;
+    min-height: 130px;
     max-height: 340px;
-
-    background: var(--navy);
-
+    overflow: visible;
     isolation: isolate;
     z-index: 2;
+    background: var(--navy);
+    border: 0;
+    outline: 0;
+    box-shadow: none;
 }
 
-/*
-   Keep the entire header image visible.
-   Do not use object-fit: cover here because it can
-   crop the mosque, logo or decorative details.
-*/
+/* Explicitly disable any old decorative curve. */
+
+.account-cover::before,
+.account-cover::after {
+    content: none !important;
+    display: none !important;
+}
 
 .account-cover-image {
     position: absolute;
     inset: 0;
-
     width: 100%;
     height: 100%;
-
     object-fit: contain;
-    object-position: center center;
-
+    object-position: center top;
     background: var(--navy);
+    border: 0;
+    outline: 0;
 }
-
 
 /* =========================================================
-   5. CURVED HEADER TRANSITION
-========================================================= */
-
-/*
-   A single continuous white curve.
-   The gold line follows the same curve.
-
-   The profile section begins underneath it.
-*/
-
-.account-cover::before {
-    content: "";
-
-    position: absolute;
-
-    z-index: 2;
-
-    left: -5%;
-    bottom: -1px;
-
-    width: 110%;
-    height: 32px;
-
-    background: var(--gold);
-
-    border-radius:
-        50% 50% 0 0 /
-        100% 100% 0 0;
-
-    pointer-events: none;
-}
-
-.account-cover::after {
-    content: "";
-
-    position: absolute;
-
-    z-index: 3;
-
-    left: -5%;
-    bottom: -2px;
-
-    width: 110%;
-    height: 29px;
-
-    background: var(--white);
-
-    border-radius:
-        50% 50% 0 0 /
-        100% 100% 0 0;
-
-    pointer-events: none;
-}
-
-
-/* =========================================================
-   6. HEADER CONTROLS
+   HEADER CONTROLS
 ========================================================= */
 
 .cover-controls {
     position: absolute;
-
     z-index: 5;
-
-    top: clamp(14px, 3vw, 28px);
-    left: clamp(14px, 4vw, 38px);
-    right: clamp(14px, 4vw, 38px);
-
+    top: clamp(12px, 3vw, 25px);
+    left: clamp(13px, 3.5vw, 35px);
+    right: clamp(13px, 3.5vw, 35px);
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     pointer-events: none;
 }
 
 .cover-icon {
-    width: clamp(38px, 5vw, 52px);
-    height: clamp(38px, 5vw, 52px);
-
+    width: clamp(38px, 5vw, 50px);
+    height: clamp(38px, 5vw, 50px);
     display: flex;
     align-items: center;
     justify-content: center;
-
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255,255,255,.3);
     border-radius: 50%;
-
-    background: rgba(7, 23, 47, 0.65);
+    background: rgba(7,23,47,.7);
     color: var(--white);
-
-    font-size: clamp(15px, 2vw, 20px);
-
+    font-size: 17px;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-
     pointer-events: auto;
-
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease;
+    transition: .2s ease;
 }
 
 .cover-icon:hover {
     background: var(--green);
-    transform: translateY(-1px);
 }
 
 .cover-icon:active {
-    transform: scale(0.95);
+    transform: scale(.95);
 }
 
-
 /* =========================================================
-   7. SETTINGS MENU
+   SETTINGS MENU
 ========================================================= */
 
 .settings-menu {
     position: absolute;
-
     z-index: 20;
-
-    top: clamp(60px, 8vw, 88px);
-    right: clamp(14px, 4vw, 38px);
-
+    top: 65px;
+    right: 16px;
     width: min(210px, calc(100vw - 32px));
-
     padding: 7px;
-
     background: var(--white);
-
     border: 1px solid var(--border);
-    border-radius: 14px;
-
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    border-radius: 13px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.15);
 }
 
 .settings-menu button {
     width: 100%;
-
     display: flex;
     align-items: center;
-    gap: 11px;
-
-    padding: 12px;
-
+    gap: 10px;
+    padding: 11px;
     border: 0;
     border-radius: 9px;
-
     background: transparent;
     color: var(--text);
-
     text-align: left;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 700;
 }
 
 .settings-menu button:hover {
@@ -349,148 +229,96 @@ a {
     color: #D13C3C;
 }
 
-
 /* =========================================================
-   8. PROFILE SECTION
+   PROFILE SECTION
+
+   Avatar starts just below the header's image depression.
+   It no longer floats over the header artwork.
 ========================================================= */
 
 .profile-section {
     position: relative;
-
     width: 100%;
-
-    padding-top: 0;
-    padding-bottom: 26px;
+    padding-top: 5px;
+    padding-bottom: 17px;
 }
-
-
-/* =========================================================
-   9. PROFILE IDENTITY
-========================================================= */
 
 .profile-main {
     position: relative;
-
     display: flex;
     align-items: center;
-
-    gap: clamp(15px, 3vw, 28px);
-
-    min-height: 115px;
-
-    margin-top: -5px;
+    gap: 14px;
+    min-height: 88px;
+    margin-top: 0;
 }
 
-
 /* =========================================================
-   10. SINGLE AVATAR
+   AVATAR
 ========================================================= */
 
 .avatar-wrap {
     position: relative;
-
     flex: 0 0 auto;
-
-    width: clamp(94px, 15vw, 150px);
+    width: clamp(82px, 13vw, 118px);
     aspect-ratio: 1 / 1;
-
-    padding: 5px;
-
+    padding: 4px;
     border-radius: 50%;
-
-    background:
-        linear-gradient(
-            140deg,
-            #0A9B70,
-            #F1D99C,
-            #FFFFFF
-        );
-
-    box-shadow:
-        0 5px 17px rgba(0, 0, 0, 0.10);
-
+    background: linear-gradient(
+        140deg,
+        #0A9B70,
+        #F1D99C,
+        #FFFFFF
+    );
+    box-shadow: 0 4px 13px rgba(0,0,0,.09);
     z-index: 4;
 }
-
-
-/*
-   Image and fallback occupy exactly the same space.
-   Only one is visible at a time.
-*/
 
 #accountAvatar,
 .avatar-fallback {
     position: absolute;
-
-    inset: 5px;
-
-    width: calc(100% - 10px);
-    height: calc(100% - 10px);
-
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
     border-radius: 50%;
-
     object-fit: cover;
-
     border: 3px solid var(--white);
-
     background: #EAF0F2;
 }
 
-
-/* Backup avatar */
-
 .avatar-fallback {
     display: flex;
-
     align-items: center;
     justify-content: center;
-
     color: var(--navy);
-
-    font-size: clamp(30px, 5vw, 52px);
+    font-size: 32px;
     font-weight: 800;
 }
-
-
-/* Respect the hidden attribute */
 
 #accountAvatar[hidden],
 .avatar-fallback[hidden] {
     display: none !important;
 }
 
-
-/* Small camera button attached to the avatar */
-
 .avatar-camera {
     position: absolute;
-
     z-index: 6;
-
     right: 0;
-    bottom: 5px;
-
-    width: clamp(28px, 4vw, 38px);
-    height: clamp(28px, 4vw, 38px);
-
+    bottom: 3px;
+    width: 29px;
+    height: 29px;
     display: flex;
     align-items: center;
     justify-content: center;
-
     border: 3px solid var(--white);
     border-radius: 50%;
-
     background: var(--green);
     color: var(--white);
-
-    font-size: clamp(11px, 1.5vw, 15px);
-
-    box-shadow: 0 3px 9px rgba(0, 0, 0, 0.13);
+    font-size: 11px;
+    box-shadow: 0 2px 7px rgba(0,0,0,.12);
 }
 
-
 /* =========================================================
-   11. PROFILE NAME
+   NAME AND USERNAME
 ========================================================= */
 
 .profile-identity {
@@ -502,65 +330,49 @@ a {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-
-    gap: 8px;
+    gap: 6px;
 }
 
 .name-line h1 {
     min-width: 0;
-
     color: #111820;
-
-    font-size: clamp(18px, 2.4vw, 27px);
+    font-size: clamp(17px, 2.2vw, 24px);
     line-height: 1.2;
-
     font-weight: 800;
-
     overflow-wrap: anywhere;
 }
 
 .verified-mark {
     flex: 0 0 auto;
-
-    width: clamp(19px, 2.5vw, 25px);
-    height: clamp(19px, 2.5vw, 25px);
-
+    width: 20px;
+    height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 50%;
-
     background: #1689E7;
     color: var(--white);
-
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .profile-identity > p {
-    margin-top: 5px;
-
+    margin-top: 3px;
     color: var(--muted);
-
-    font-size: clamp(12px, 1.7vw, 16px);
+    font-size: 12px;
     overflow-wrap: anywhere;
 }
 
-
 /* =========================================================
-   12. BIO AND MOTTO
+   BIO AND MOTTO
 ========================================================= */
 
 .profile-bio {
     max-width: 680px;
-
-    margin: 13px auto 0;
-
+    margin: 7px auto 0;
     color: #4D5358;
-
-    font-size: 13px;
-    line-height: 1.6;
-
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: center;
     overflow-wrap: anywhere;
 }
 
@@ -569,149 +381,110 @@ a {
 }
 
 .profile-motto {
-    margin-top: 12px;
-
+    margin-top: 8px;
     color: #202020;
-
     text-align: center;
-
     font-family: "Playfair Display", serif;
-
-    font-size: clamp(16px, 2.1vw, 22px);
-    font-weight: 600;
+    font-size: clamp(14px, 1.9vw, 19px);
+    font-weight: 700;
     font-style: italic;
-    line-height: 1.35;
+    line-height: 1.25;
 }
 
-
 /* =========================================================
-   13. PROFILE TAGLINE
+   TAGLINE
 ========================================================= */
 
 .profile-tagline {
     width: fit-content;
     max-width: 100%;
-
-    min-height: 38px;
-
+    min-height: 31px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    gap: 8px;
-
-    margin: 12px auto 0;
-
-    padding: 7px 19px;
-
+    gap: 7px;
+    margin: 8px auto 0;
+    padding: 5px 15px;
     border-radius: 30px;
-
     background: var(--green-light);
     color: #164D38;
-
-    font-size: clamp(12px, 1.7vw, 15px);
-    font-weight: 700;
-
+    font-size: 12px;
+    font-weight: 800;
     text-align: center;
 }
 
-
 /* =========================================================
-   14. PROFILE STATISTICS
+   STATISTICS
 ========================================================= */
 
 .profile-stats {
     width: 100%;
-
     display: grid;
     grid-template-columns: 1fr 1px 1fr 1px 1fr;
-
     align-items: center;
-
-    margin: 25px 0 23px;
+    margin: 15px 0 15px;
 }
 
 .stat-item {
     min-width: 0;
-
     display: flex;
     flex-direction: column;
     align-items: center;
-
-    gap: 2px;
-
+    gap: 1px;
     text-align: center;
 }
 
 .stat-item strong {
     color: #111820;
-
-    font-size: clamp(20px, 3vw, 27px);
+    font-size: clamp(19px, 2.7vw, 24px);
     font-weight: 800;
-    line-height: 1.25;
-
+    line-height: 1.2;
     overflow-wrap: anywhere;
 }
 
 .stat-item span {
     color: var(--muted);
-
-    font-size: clamp(11px, 1.6vw, 14px);
+    font-size: 11px;
 }
 
 .stat-divider {
     width: 1px;
-    height: 43px;
-
+    height: 34px;
     background: #D9D9D9;
 }
 
-
 /* =========================================================
-   15. PROFILE ACTION BUTTONS
+   PROFILE ACTIONS
 ========================================================= */
 
 .profile-actions {
     display: grid;
-
     grid-template-columns: 1fr 1fr;
-
-    gap: 12px;
-
+    gap: 9px;
     width: 100%;
 }
 
 .profile-actions button {
     min-width: 0;
-    min-height: 49px;
-
+    min-height: 43px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    gap: 9px;
-
-    padding: 10px 12px;
-
-    border-radius: 14px;
-
-    font-size: clamp(12px, 1.7vw, 15px);
-    font-weight: 700;
-
+    gap: 7px;
+    padding: 8px 7px;
+    border-radius: 12px;
+    font-size: clamp(11px, 1.5vw, 13px);
+    font-weight: 800;
     white-space: nowrap;
-
-    transition:
-        transform 0.2s ease,
-        background 0.2s ease;
+    transition: transform .2s ease, background .2s ease;
 }
 
 .profile-actions button:active {
-    transform: scale(0.98);
+    transform: scale(.98);
 }
 
 .primary-action {
     border: 1px solid var(--green);
-
     background: var(--green);
     color: var(--white);
 }
@@ -722,7 +495,6 @@ a {
 
 .secondary-action {
     border: 1px solid #D8D8D8;
-
     background: var(--white);
     color: #15191D;
 }
@@ -732,43 +504,29 @@ a {
 }
 
 .profile-actions button i {
-    font-size: 13px;
+    font-size: 11px;
 }
 
-
 /* =========================================================
-   16. COMMUNITY IMPACT
+   COMMUNITY IMPACT
 ========================================================= */
 
 .community-impact {
     width: 100%;
-
     display: flex;
     align-items: center;
-
-    gap: 13px;
-
-    margin: 10px 0 29px;
-
-    padding: 15px 17px;
-
+    gap: 10px;
+    margin: 5px 0 21px;
+    padding: 12px 13px;
     border: 1px solid #D6EBDD;
-    border-radius: 19px;
-
-    background:
-        linear-gradient(
-            110deg,
-            #EDF8EF,
-            #E2F3E7
-        );
-
+    border-radius: 16px;
+    background: linear-gradient(110deg,#EDF8EF,#E2F3E7);
     box-shadow: var(--shadow-soft);
 }
 
 .impact-trophy {
     flex: 0 0 auto;
-
-    font-size: clamp(27px, 4vw, 39px);
+    font-size: 28px;
     line-height: 1;
 }
 
@@ -779,65 +537,53 @@ a {
 
 .impact-copy h2 {
     color: #176447;
-
-    font-size: clamp(13px, 1.8vw, 17px);
+    font-size: 13px;
     font-weight: 800;
-    line-height: 1.35;
+    line-height: 1.3;
 }
 
 .impact-copy p {
-    margin-top: 4px;
-
+    margin-top: 3px;
     color: #343C39;
-
-    font-size: clamp(10px, 1.4vw, 13px);
-    line-height: 1.45;
+    font-size: 10px;
+    line-height: 1.4;
 }
 
 .impact-members {
     flex: 0 0 auto;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    gap: 9px;
-
-    min-width: 105px;
-
-    padding: 10px 13px;
-
+    gap: 7px;
+    min-width: 85px;
+    padding: 8px 10px;
     border-radius: 30px;
-
     background: var(--green);
     color: var(--white);
 }
 
 .impact-members > i {
-    font-size: 20px;
+    font-size: 17px;
 }
 
 .impact-members div {
     display: flex;
     flex-direction: column;
-
     line-height: 1.2;
 }
 
 .impact-members strong {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 800;
 }
 
 .impact-members span {
     margin-top: 2px;
-
-    font-size: 10px;
+    font-size: 9px;
 }
 
-
 /* =========================================================
-   17. SECTION HEADINGS
+   SECTION HEADINGS
 ========================================================= */
 
 .faith-section,
@@ -845,88 +591,64 @@ a {
 .discover-section,
 .content-section {
     width: 100%;
-    margin-top: 26px;
+    margin-top: 21px;
 }
 
 .section-title-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    gap: 12px;
-
-    margin-bottom: 13px;
+    gap: 10px;
+    margin-bottom: 10px;
 }
 
 .section-title-row h2,
 .section-heading h2 {
     color: #171B1E;
-
-    font-size: clamp(17px, 2.2vw, 22px);
+    font-size: clamp(16px, 2vw, 20px);
     font-weight: 800;
-    line-height: 1.3;
+    line-height: 1.25;
 }
 
 .section-view-link {
     flex: 0 0 auto;
-
     display: inline-flex;
     align-items: center;
-
-    gap: 7px;
-
+    gap: 6px;
     color: var(--green-dark);
-
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
 }
 
 .section-view-link i {
-    font-size: 11px;
+    font-size: 10px;
 }
 
-
 /* =========================================================
-   18. QURAN PROGRESS CARD
+   QURAN PROGRESS
 ========================================================= */
 
 .faith-card {
     width: 100%;
-
     display: grid;
-
-    grid-template-columns: 105px minmax(0, 1fr) 20px;
-
+    grid-template-columns: 75px minmax(0,1fr) 15px;
     align-items: center;
-
-    gap: 15px;
-
-    padding: 16px;
-
+    gap: 12px;
+    padding: 12px;
     border: 1px solid #EEE5CD;
-    border-radius: 20px;
-
-    background:
-        linear-gradient(
-            110deg,
-            #FBF5E6,
-            #FFF9ED
-        );
-
-    box-shadow: 0 3px 13px rgba(83, 66, 25, 0.04);
-
+    border-radius: 17px;
+    background: linear-gradient(110deg,#FBF5E6,#FFF9ED);
+    box-shadow: 0 3px 10px rgba(83,66,25,.04);
     cursor: pointer;
 }
 
 .faith-image {
     width: 100%;
-    aspect-ratio: 1 / 0.8;
-
+    aspect-ratio: 1 / .8;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    font-size: clamp(43px, 7vw, 70px);
+    font-size: 43px;
 }
 
 .faith-content {
@@ -935,17 +657,14 @@ a {
 
 .faith-content h3 {
     color: #17191B;
-
-    font-size: clamp(14px, 1.8vw, 18px);
+    font-size: 14px;
     font-weight: 800;
 }
 
 .faith-content p {
-    margin-top: 3px;
-
+    margin-top: 2px;
     color: #41464B;
-
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .faith-content p strong {
@@ -955,84 +674,63 @@ a {
 
 .faith-progress-track {
     width: 100%;
-    height: 8px;
-
-    margin-top: 10px;
-
+    height: 7px;
+    margin-top: 8px;
     overflow: hidden;
-
     border-radius: 20px;
-
     background: #E1DFD5;
 }
 
 .faith-progress-fill {
     width: 0%;
     height: 100%;
-
     border-radius: inherit;
-
     background: var(--green);
-
-    transition: width 0.4s ease;
+    transition: width .4s ease;
 }
 
 .faith-arrow {
     color: #1C2225;
-    font-size: 16px;
+    font-size: 14px;
 }
 
-
 /* =========================================================
-   19. ACHIEVEMENTS
+   ACHIEVEMENTS
 ========================================================= */
 
 .achievements-grid {
     display: grid;
-
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-
-    gap: 10px;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 7px;
 }
 
 .achievement-card {
     min-width: 0;
-
-    min-height: 112px;
-
+    min-height: 91px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
-    padding: 11px 6px;
-
+    padding: 8px 4px;
     border: 1px solid #EBE6D9;
-    border-radius: 16px;
-
+    border-radius: 13px;
     background: var(--ivory);
-
     text-align: center;
 }
 
 .achievement-icon {
     display: block;
-
-    margin-bottom: 5px;
-
-    font-size: clamp(25px, 4vw, 37px);
-    line-height: 1.2;
+    margin-bottom: 3px;
+    font-size: 27px;
+    line-height: 1.15;
 }
 
 .achievement-card strong,
 .achievement-card > span:last-child {
     max-width: 100%;
-
     color: #1C2022;
-
-    font-size: clamp(10px, 1.4vw, 13px);
-    line-height: 1.35;
-
+    font-size: 10px;
+    line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
@@ -1040,82 +738,62 @@ a {
     font-weight: 800;
 }
 
-
 /* =========================================================
-   20. DISCOVER PEOPLE
+   DISCOVER PEOPLE
 ========================================================= */
 
 .section-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    margin-bottom: 13px;
+    margin-bottom: 10px;
 }
 
 .eyebrow {
     display: block;
-
-    margin-bottom: 3px;
-
+    margin-bottom: 2px;
     color: var(--green-dark);
-
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 800;
-    letter-spacing: 1.3px;
+    letter-spacing: 1.1px;
 }
 
 .suggested-users {
     display: flex;
-
-    gap: 12px;
-
-    padding: 2px 1px 12px;
-
+    gap: 10px;
+    padding: 2px 1px 10px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-
     scrollbar-width: thin;
 }
 
 .suggestion-loading,
 .suggestion-empty {
     width: 100%;
-
-    padding: 15px;
-
+    padding: 13px;
     color: var(--muted);
-
-    font-size: 13px;
+    font-size: 12px;
     text-align: center;
 }
 
 .suggestion-card {
-    flex: 0 0 125px;
-
+    flex: 0 0 115px;
     display: flex;
     flex-direction: column;
     align-items: center;
-
-    padding: 13px 9px;
-
+    padding: 11px 8px;
     border: 1px solid var(--border);
-    border-radius: 16px;
-
+    border-radius: 14px;
     background: var(--white);
-
     text-align: center;
 }
 
 .suggestion-avatar,
 .suggestion-fallback {
-    width: 52px;
-    height: 52px;
-
-    margin-bottom: 8px;
-
+    width: 47px;
+    height: 47px;
+    margin-bottom: 7px;
     border-radius: 50%;
-
     object-fit: cover;
 }
 
@@ -1123,22 +801,17 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
-
     background: #EAF1F1;
     color: var(--navy);
-
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 800;
 }
 
 .suggestion-name {
     width: 100%;
-
     color: var(--text);
-
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
-
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1146,13 +819,9 @@ a {
 
 .suggestion-username {
     width: 100%;
-
     margin-top: 2px;
-
     color: var(--muted);
-
-    font-size: 10px;
-
+    font-size: 9px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1160,50 +829,38 @@ a {
 
 .follow-button {
     width: 100%;
-
-    margin-top: 10px;
-    padding: 7px 9px;
-
+    margin-top: 8px;
+    padding: 6px 8px;
     border: 0;
     border-radius: 20px;
-
     background: var(--green);
     color: var(--white);
-
-    font-size: 11px;
-    font-weight: 700;
+    font-size: 10px;
+    font-weight: 800;
 }
 
-
 /* =========================================================
-   21. POSTS AND REELS
+   POSTS AND REELS
 ========================================================= */
 
 .content-tabs {
     display: grid;
-
     grid-template-columns: 1fr 1fr;
-
     border-bottom: 1px solid var(--border);
 }
 
 .content-tab {
-    min-height: 45px;
-
+    min-height: 39px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    gap: 8px;
-
+    gap: 7px;
     border: 0;
     border-bottom: 2px solid transparent;
-
     background: transparent;
     color: var(--muted);
-
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
 }
 
 .content-tab.active {
@@ -1213,7 +870,7 @@ a {
 
 .content-panel {
     display: none;
-    padding-top: 12px;
+    padding-top: 10px;
 }
 
 .content-panel.active {
@@ -1222,126 +879,93 @@ a {
 
 .content-grid {
     display: grid;
-
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-
+    grid-template-columns: repeat(3,minmax(0,1fr));
     gap: 3px;
 }
 
 .content-tile {
     position: relative;
-
     min-width: 0;
-
     aspect-ratio: 1 / 1;
-
     overflow: hidden;
-
     background: #F0F1F1;
 }
 
 .content-tile img {
     width: 100%;
     height: 100%;
-
     object-fit: cover;
 }
 
 .tile-text {
     width: 100%;
     height: 100%;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    padding: 12px;
-
+    padding: 10px;
     background: #F3F5F4;
     color: #40474A;
-
-    font-size: 12px;
+    font-size: 11px;
     text-align: center;
-
     overflow: hidden;
     overflow-wrap: anywhere;
 }
 
 .reel-play {
     position: absolute;
-
-    top: 9px;
-    right: 9px;
-
+    top: 8px;
+    right: 8px;
     color: var(--white);
-
-    font-size: 14px;
-
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+    font-size: 13px;
+    text-shadow: 0 1px 5px rgba(0,0,0,.5);
 }
 
 .delete-reel {
     position: absolute;
-
-    bottom: 7px;
-    right: 7px;
-
-    padding: 5px 8px;
-
+    bottom: 6px;
+    right: 6px;
+    padding: 5px 7px;
     border: 0;
-    border-radius: 7px;
-
-    background: rgba(0, 0, 0, 0.7);
+    border-radius: 6px;
+    background: rgba(0,0,0,.7);
     color: var(--white);
-
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 700;
 }
 
 .empty-content,
 .content-loading {
     grid-column: 1 / -1;
-
-    min-height: 140px;
-
+    min-height: 115px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
-    padding: 20px;
-
+    padding: 18px;
     color: var(--muted);
-
-    font-size: 13px;
+    font-size: 12px;
     text-align: center;
 }
 
 .empty-icon {
-    margin-bottom: 8px;
-
-    font-size: 32px;
+    margin-bottom: 7px;
+    font-size: 29px;
 }
 
-
 /* =========================================================
-   22. MODALS
+   MODALS
 ========================================================= */
 
 .modal-overlay {
     position: fixed;
     inset: 0;
-
     z-index: 1000;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    padding: 18px;
-
-    background: rgba(4, 14, 28, 0.62);
-
+    padding: 16px;
+    background: rgba(4,14,28,.62);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
 }
@@ -1349,86 +973,66 @@ a {
 .modal-card {
     width: 100%;
     max-width: 430px;
-    max-height: min(90vh, 700px);
-
+    max-height: min(90vh,700px);
     overflow-y: auto;
-
-    padding: 22px;
-
-    border-radius: 19px;
-
+    padding: 20px;
+    border-radius: 17px;
     background: var(--white);
-
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 20px 60px rgba(0,0,0,.22);
 }
 
 .modal-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 12px;
-
-    margin-bottom: 20px;
+    margin-bottom: 17px;
 }
 
 .modal-heading h2 {
     color: var(--navy);
-
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 800;
 }
 
 .close-button {
-    width: 32px;
-    height: 32px;
-
+    width: 31px;
+    height: 31px;
     display: flex;
     align-items: center;
     justify-content: center;
-
     border: 0;
     border-radius: 50%;
-
     background: #F1F3F4;
     color: #333;
-
-    font-size: 23px;
+    font-size: 22px;
     line-height: 1;
 }
 
 .modal-card label {
     display: block;
-
-    margin: 14px 0 6px;
-
+    margin: 12px 0 5px;
     color: #343A3F;
-
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 800;
 }
 
 .modal-card input,
 .modal-card textarea {
     width: 100%;
-
-    padding: 12px;
-
+    padding: 11px;
     border: 1px solid #DDE1E3;
-    border-radius: 10px;
-
+    border-radius: 9px;
     outline: none;
-
     background: #FFFFFF;
     color: var(--text);
-
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .modal-card input:focus,
 .modal-card textarea:focus {
     border-color: var(--green);
-    box-shadow: 0 0 0 3px rgba(7, 132, 93, 0.1);
+    box-shadow: 0 0 0 3px rgba(7,132,93,.1);
 }
 
 .modal-card textarea {
@@ -1436,89 +1040,68 @@ a {
 }
 
 .form-status {
-    min-height: 20px;
-
-    margin-top: 8px;
-
+    min-height: 19px;
+    margin-top: 7px;
     color: #D13C3C;
-
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .save-button {
     width: 100%;
-
-    min-height: 45px;
-
-    margin-top: 8px;
-
+    min-height: 42px;
+    margin-top: 7px;
     border: 0;
-    border-radius: 11px;
-
+    border-radius: 10px;
     background: var(--green);
     color: var(--white);
-
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
 }
 
 .share-card > p {
     color: var(--muted);
-
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .share-link-row {
     display: flex;
     align-items: center;
-
-    gap: 8px;
-
-    margin-top: 15px;
-    padding: 9px;
-
+    gap: 7px;
+    margin-top: 13px;
+    padding: 8px;
     border: 1px solid var(--border);
-    border-radius: 10px;
-
+    border-radius: 9px;
     background: #F8F9F9;
 }
 
 .share-link-row span {
     min-width: 0;
     flex: 1;
-
     color: #41484D;
-
-    font-size: 11px;
-
+    font-size: 10px;
     overflow-wrap: anywhere;
 }
 
 .share-link-row button {
     flex: 0 0 auto;
-
-    padding: 8px 12px;
-
+    padding: 7px 10px;
     border: 0;
-    border-radius: 8px;
-
+    border-radius: 7px;
     background: var(--green);
     color: var(--white);
-
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 800;
 }
 
-
 /* =========================================================
-   23. SMALL PHONES
+   SMALL PHONES
 ========================================================= */
 
 @media (max-width: 420px) {
 
     .account-cover {
-        aspect-ratio: 2.65 / 1;
-        min-height: 130px;
+        aspect-ratio: 2.7 / 1;
+        min-height: 125px;
     }
 
     .account-main {
@@ -1526,84 +1109,104 @@ a {
         padding-right: 16px;
     }
 
+    .profile-section {
+        padding-top: 3px;
+        padding-bottom: 14px;
+    }
+
     .profile-main {
-        gap: 12px;
-        min-height: 92px;
+        min-height: 82px;
+        gap: 11px;
     }
 
     .avatar-wrap {
-        width: 96px;
+        width: 86px;
     }
 
-    .name-line {
-        gap: 6px;
+    .avatar-camera {
+        width: 27px;
+        height: 27px;
+        font-size: 10px;
     }
 
     .name-line h1 {
-        font-size: 18px;
+        font-size: 17px;
     }
 
     .profile-identity > p {
-        font-size: 12px;
+        font-size: 11px;
     }
 
     .profile-motto {
-        margin-top: 10px;
-        font-size: 16px;
+        margin-top: 7px;
+        font-size: 14px;
     }
 
     .profile-tagline {
-        min-height: 35px;
-        padding: 6px 14px;
-        font-size: 12px;
+        min-height: 29px;
+        margin-top: 7px;
+        padding: 5px 12px;
+        font-size: 11px;
     }
 
     .profile-stats {
-        margin-top: 20px;
-        margin-bottom: 19px;
+        margin: 13px 0;
     }
 
     .stat-item strong {
-        font-size: 21px;
+        font-size: 19px;
     }
 
     .stat-item span {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .stat-divider {
-        height: 37px;
+        height: 31px;
     }
 
     .profile-actions {
-        gap: 9px;
+        gap: 8px;
     }
 
     .profile-actions button {
-        min-height: 46px;
-        padding: 9px 7px;
-        gap: 6px;
-        font-size: 11px;
+        min-height: 41px;
+        padding: 7px 5px;
+        gap: 5px;
+        font-size: 10px;
     }
 
     .profile-actions button i {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .community-impact {
-        gap: 9px;
-        padding: 12px 10px;
-        border-radius: 15px;
+        gap: 8px;
+        margin-bottom: 17px;
+        padding: 10px 9px;
+        border-radius: 14px;
+    }
+
+    .impact-trophy {
+        font-size: 25px;
+    }
+
+    .impact-copy h2 {
+        font-size: 12px;
+    }
+
+    .impact-copy p {
+        font-size: 9px;
     }
 
     .impact-members {
-        min-width: 80px;
-        gap: 6px;
-        padding: 8px;
+        min-width: 76px;
+        gap: 5px;
+        padding: 7px;
     }
 
     .impact-members > i {
-        font-size: 16px;
+        font-size: 15px;
     }
 
     .impact-members strong {
@@ -1611,34 +1214,74 @@ a {
     }
 
     .impact-members span {
-        font-size: 9px;
+        font-size: 8px;
+    }
+
+    .faith-section,
+    .achievements-section,
+    .discover-section,
+    .content-section {
+        margin-top: 18px;
+    }
+
+    .section-title-row {
+        margin-bottom: 8px;
+    }
+
+    .section-title-row h2,
+    .section-heading h2 {
+        font-size: 16px;
+    }
+
+    .section-view-link {
+        font-size: 11px;
     }
 
     .faith-card {
-        grid-template-columns: 70px minmax(0, 1fr) 14px;
-        gap: 10px;
-        padding: 12px;
+        grid-template-columns: 65px minmax(0,1fr) 13px;
+        gap: 9px;
+        padding: 10px;
+    }
+
+    .faith-image {
+        font-size: 38px;
+    }
+
+    .faith-content h3 {
+        font-size: 13px;
+    }
+
+    .faith-content p {
+        font-size: 11px;
+    }
+
+    .faith-progress-track {
+        height: 6px;
+        margin-top: 7px;
     }
 
     .achievements-grid {
-        gap: 7px;
+        gap: 6px;
     }
 
     .achievement-card {
-        min-height: 96px;
-        padding: 8px 4px;
-        border-radius: 13px;
+        min-height: 83px;
+        padding: 7px 3px;
+        border-radius: 11px;
+    }
+
+    .achievement-icon {
+        font-size: 24px;
     }
 
     .achievement-card strong,
     .achievement-card > span:last-child {
-        font-size: 10px;
+        font-size: 9px;
     }
 }
 
-
 /* =========================================================
-   24. VERY NARROW PHONES
+   VERY NARROW PHONES
 ========================================================= */
 
 @media (max-width: 350px) {
@@ -1649,101 +1292,110 @@ a {
     }
 
     .account-cover {
-        aspect-ratio: 2.45 / 1;
-        min-height: 120px;
+        aspect-ratio: 2.5 / 1;
+        min-height: 115px;
     }
 
     .avatar-wrap {
-        width: 82px;
+        width: 76px;
     }
 
     .profile-main {
-        gap: 10px;
+        min-height: 74px;
+        gap: 9px;
     }
 
     .name-line h1 {
-        font-size: 16px;
+        font-size: 15px;
     }
 
     .verified-mark {
-        width: 18px;
-        height: 18px;
+        width: 17px;
+        height: 17px;
         font-size: 9px;
     }
 
-    .profile-motto {
-        font-size: 14px;
-    }
-
-    .profile-actions button {
+    .profile-identity > p {
         font-size: 10px;
     }
 
-    .impact-copy h2 {
-        font-size: 11px;
+    .profile-motto {
+        font-size: 13px;
     }
 
-    .impact-copy p {
+    .profile-tagline {
+        font-size: 10px;
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .profile-actions button {
         font-size: 9px;
     }
 
+    .impact-copy h2 {
+        font-size: 10px;
+    }
+
+    .impact-copy p {
+        font-size: 8px;
+    }
+
     .impact-members {
-        min-width: 72px;
+        min-width: 69px;
     }
 
     .achievements-grid {
-        gap: 5px;
+        gap: 4px;
     }
 }
 
-
 /* =========================================================
-   25. TABLETS
+   TABLETS
 ========================================================= */
 
 @media (min-width: 600px) {
 
     .account-main {
-        padding-left: 30px;
-        padding-right: 30px;
-    }
-
-    .profile-section {
-        padding-bottom: 30px;
+        padding-left: 28px;
+        padding-right: 28px;
     }
 
     .profile-main {
-        min-height: 145px;
+        min-height: 112px;
+    }
+
+    .avatar-wrap {
+        width: 108px;
     }
 
     .profile-stats {
-        max-width: 680px;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .profile-actions {
         max-width: 650px;
         margin-left: auto;
         margin-right: auto;
     }
 
+    .profile-actions {
+        max-width: 620px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
     .community-impact {
-        padding: 17px 22px;
+        padding: 14px 18px;
     }
 
     .faith-card {
-        grid-template-columns: 120px minmax(0, 1fr) 22px;
+        grid-template-columns: 95px minmax(0,1fr) 18px;
     }
 
     .content-grid {
-        gap: 5px;
+        gap: 4px;
     }
 }
 
-
 /* =========================================================
-   26. LAPTOPS AND DESKTOPS
+   LAPTOPS AND DESKTOPS
 ========================================================= */
 
 @media (min-width: 900px) {
@@ -1758,56 +1410,59 @@ a {
         padding-right: 38px;
     }
 
-    .profile-section {
-        padding-bottom: 34px;
+    .profile-main {
+        min-height: 125px;
     }
 
-    .profile-main {
-        min-height: 155px;
+    .avatar-wrap {
+        width: 125px;
     }
 
     .profile-motto {
-        margin-top: 15px;
+        font-size: 19px;
     }
 
     .profile-stats {
-        max-width: 760px;
-        margin-top: 28px;
-        margin-bottom: 26px;
+        max-width: 700px;
+        margin-top: 18px;
+        margin-bottom: 17px;
     }
 
     .profile-actions {
-        max-width: 680px;
+        max-width: 650px;
     }
 
     .community-impact {
-        margin-top: 15px;
+        margin-bottom: 23px;
     }
 
     .faith-section,
     .achievements-section,
     .discover-section,
     .content-section {
-        margin-top: 32px;
+        margin-top: 25px;
+    }
+
+    .faith-card {
+        grid-template-columns: 105px minmax(0,1fr) 20px;
     }
 
     .achievements-grid {
-        gap: 14px;
+        gap: 11px;
     }
 
     .achievement-card {
-        min-height: 125px;
+        min-height: 105px;
     }
 
     .content-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(4,minmax(0,1fr));
         gap: 5px;
     }
 }
 
-
 /* =========================================================
-   27. LARGE DESKTOPS
+   LARGE DESKTOPS
 ========================================================= */
 
 @media (min-width: 1200px) {
@@ -1823,40 +1478,35 @@ a {
     }
 
     .profile-main {
-        min-height: 165px;
+        min-height: 135px;
     }
 
     .avatar-wrap {
-        width: 155px;
+        width: 135px;
     }
 
     .name-line h1 {
-        font-size: 28px;
+        font-size: 25px;
     }
 
     .profile-identity > p {
-        font-size: 16px;
+        font-size: 14px;
     }
 
     .profile-motto {
-        font-size: 23px;
-    }
-
-    .profile-tagline {
-        font-size: 15px;
+        font-size: 21px;
     }
 }
 
-
 /* =========================================================
-   28. ACCESSIBILITY AND MOTION
+   ACCESSIBILITY
 ========================================================= */
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-    outline: 3px solid rgba(7, 132, 93, 0.35);
+    outline: 3px solid rgba(7,132,93,.35);
     outline-offset: 3px;
 }
 
@@ -1866,862 +1516,7 @@ textarea:focus-visible {
     *::before,
     *::after {
         scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-    }
-
-}
-
-/* =========================================================
-   IQRANIX ACCOUNT — FINAL VISUAL REFINEMENT
-   Reference-matched profile layout
-========================================================= */
-
-
-/* =========================================================
-   1. REMOVE CSS-GENERATED CURVES
-   The header artwork supplies the curved boundary.
-========================================================= */
-
-.account-cover::before,
-.account-cover::after {
-    content: none !important;
-    display: none !important;
-}
-
-.account-cover {
-    overflow: visible;
-    isolation: isolate;
-}
-
-
-/* =========================================================
-   2. HEADER IMAGE
-========================================================= */
-
-.account-cover-image {
-    object-fit: contain;
-    object-position: center top;
-}
-
-
-/* =========================================================
-   3. PROFILE PICTURE OVER THE CURVED BOUNDARY
-========================================================= */
-
-.profile-section {
-    position: relative;
-    z-index: 4;
-    padding-top: 0;
-}
-
-.profile-main {
-    position: relative;
-    z-index: 5;
-
-    display: flex;
-    align-items: center;
-
-    gap: clamp(12px, 2.5vw, 24px);
-
-    min-height: 125px;
-    margin-top: -52px;
-}
-
-.avatar-wrap {
-    position: relative;
-    z-index: 6;
-
-    flex: 0 0 auto;
-
-    width: clamp(104px, 22vw, 150px);
-
-    padding: 4px;
-
-    box-shadow:
-        0 5px 17px rgba(7, 23, 47, 0.13);
-}
-
-#accountAvatar,
-.avatar-fallback {
-    inset: 4px;
-
-    width: calc(100% - 8px);
-    height: calc(100% - 8px);
-
-    border-width: 3px;
-}
-
-.avatar-camera {
-    right: 0;
-    bottom: 5px;
-}
-
-
-/* =========================================================
-   4. PROFILE NAME AND USERNAME
-========================================================= */
-
-.profile-identity {
-    min-width: 0;
-    flex: 1;
-}
-
-.name-line {
-    gap: 6px;
-}
-
-.name-line h1 {
-    font-size: clamp(18px, 2.8vw, 25px);
-    line-height: 1.15;
-}
-
-.verified-mark {
-    width: 22px;
-    height: 22px;
-    font-size: 11px;
-}
-
-.profile-identity > p {
-    margin-top: 4px;
-    font-size: clamp(12px, 1.7vw, 15px);
-}
-
-
-/* =========================================================
-   5. TAGLINE
-========================================================= */
-
-.profile-motto {
-    margin-top: 9px;
-    padding: 0 5px;
-
-    font-size: clamp(14px, 2.4vw, 20px);
-    line-height: 1.3;
-}
-
-.profile-tagline {
-    min-height: 34px;
-
-    margin-top: 8px;
-    padding: 6px 15px;
-
-    gap: 6px;
-
-    font-size: clamp(11px, 1.7vw, 14px);
-    line-height: 1.2;
-}
-
-
-/* =========================================================
-   6. STATISTICS
-========================================================= */
-
-.profile-stats {
-    margin-top: 17px;
-    margin-bottom: 17px;
-}
-
-.stat-item {
-    gap: 1px;
-}
-
-.stat-item strong {
-    font-size: clamp(19px, 3vw, 24px);
-    line-height: 1.2;
-}
-
-.stat-item span {
-    font-size: clamp(10px, 1.5vw, 13px);
-}
-
-.stat-divider {
-    height: 36px;
-}
-
-
-/* =========================================================
-   7. EDIT AND SHARE BUTTONS
-========================================================= */
-
-.profile-actions {
-    gap: 9px;
-}
-
-.profile-actions button {
-    min-height: 45px;
-
-    padding: 8px 10px;
-
-    gap: 7px;
-
-    border-radius: 13px;
-
-    font-size: clamp(11px, 1.6vw, 14px);
-}
-
-.profile-actions button i {
-    font-size: 12px;
-}
-
-
-/* =========================================================
-   8. COMMUNITY IMPACT SPACING
-========================================================= */
-
-.community-impact {
-    margin-top: 9px;
-    margin-bottom: 23px;
-
-    padding: 13px 15px;
-}
-
-
-/* =========================================================
-   9. FAITH AND ACHIEVEMENT SECTIONS
-========================================================= */
-
-.faith-section,
-.achievements-section,
-.discover-section,
-.content-section {
-    margin-top: 23px;
-}
-
-.section-title-row {
-    margin-bottom: 10px;
-}
-
-.section-title-row h2,
-.section-heading h2 {
-    font-size: clamp(16px, 2.1vw, 21px);
-}
-
-
-/* =========================================================
-   10. SMALL PHONE REFINEMENT
-========================================================= */
-
-@media (max-width: 420px) {
-
-    .profile-main {
-        min-height: 112px;
-        margin-top: -45px;
-        gap: 11px;
-    }
-
-    .avatar-wrap {
-        width: 104px;
-    }
-
-    .name-line h1 {
-        font-size: 18px;
-    }
-
-    .profile-identity > p {
-        font-size: 12px;
-    }
-
-    .profile-motto {
-        margin-top: 7px;
-        font-size: 15px;
-    }
-
-    .profile-tagline {
-        min-height: 32px;
-        margin-top: 7px;
-        padding: 5px 12px;
-        font-size: 11px;
-    }
-
-    .profile-stats {
-        margin-top: 16px;
-        margin-bottom: 15px;
-    }
-
-    .stat-item strong {
-        font-size: 20px;
-    }
-
-    .stat-item span {
-        font-size: 10px;
-    }
-
-    .stat-divider {
-        height: 34px;
-    }
-
-    .profile-actions {
-        gap: 8px;
-    }
-
-    .profile-actions button {
-        min-height: 43px;
-        padding: 7px 6px;
-        gap: 5px;
-        font-size: 11px;
-    }
-
-    .community-impact {
-        margin-top: 8px;
-        margin-bottom: 20px;
-    }
-
-    .faith-section,
-    .achievements-section,
-    .discover-section,
-    .content-section {
-        margin-top: 21px;
-    }
-}
-
-
-/* =========================================================
-   11. VERY NARROW PHONES
-========================================================= */
-
-@media (max-width: 350px) {
-
-    .profile-main {
-        min-height: 98px;
-        margin-top: -39px;
-        gap: 9px;
-    }
-
-    .avatar-wrap {
-        width: 88px;
-    }
-
-    .name-line h1 {
-        font-size: 16px;
-    }
-
-    .profile-motto {
-        font-size: 13px;
-    }
-
-    .profile-tagline {
-        font-size: 10px;
-        padding-left: 10px;
-        padding-right: 10px;
-    }
-
-    .profile-actions button {
-        font-size: 10px;
-    }
-}
-
-
-/* =========================================================
-   12. TABLETS AND DESKTOPS
-========================================================= */
-
-@media (min-width: 600px) {
-
-    .profile-main {
-        min-height: 145px;
-        margin-top: -62px;
-    }
-
-    .profile-motto {
-        margin-top: 10px;
-    }
-
-    .profile-stats {
-        margin-top: 19px;
-        margin-bottom: 18px;
-    }
-
-    .profile-actions {
-        max-width: 650px;
-    }
-}
-
-@media (min-width: 900px) {
-
-    .profile-main {
-        min-height: 155px;
-        margin-top: -68px;
-    }
-
-    .profile-motto {
-        font-size: 21px;
-    }
-
-    .profile-stats {
-        margin-top: 21px;
-        margin-bottom: 19px;
-    }
-
-    .profile-actions button {
-        min-height: 48px;
-    }
-}
-
-
-/* =========================================================
-   13. PREVENT HORIZONTAL OVERFLOW
-========================================================= */
-
-.profile-main,
-.profile-identity,
-.profile-actions,
-.profile-stats {
-    min-width: 0;
-}
-
-.profile-motto,
-.profile-tagline {
-    overflow-wrap: anywhere;
-}
-
-/* =========================================================
-   IQRANIX ACCOUNT — COMPACT PROFILE CORRECTION
-   Remove unwanted line • Avatar below header • Tight layout
-========================================================= */
-
-
-/* 1. REMOVE UNWANTED HEADER LINES AND CSS CURVES */
-
-.account-cover,
-.account-cover-image,
-.profile-section,
-.profile-main {
-    border: 0 !important;
-    outline: 0 !important;
-    box-shadow: none;
-}
-
-.account-cover::before,
-.account-cover::after,
-.profile-section::before,
-.profile-section::after {
-    content: none !important;
-    display: none !important;
-}
-
-.account-cover {
-    overflow: hidden;
-    background: var(--navy);
-}
-
-.account-cover-image {
-    display: block;
-    object-fit: contain;
-    object-position: center top;
-}
-
-
-/* 2. PROFILE STARTS BELOW THE HEADER CURVE */
-
-.profile-section {
-    position: relative;
-    z-index: 2;
-    padding-top: 5px;
-}
-
-.profile-main {
-    position: relative;
-    z-index: 3;
-
-    display: flex;
-    align-items: center;
-
-    min-height: 0;
-    margin-top: 8px;
-
-    gap: 13px;
-}
-
-
-/* 3. SMALLER PROFILE PHOTO */
-
-.avatar-wrap {
-    flex: 0 0 auto;
-
-    width: clamp(78px, 15vw, 108px);
-    padding: 4px;
-
-    z-index: 3;
-}
-
-#accountAvatar,
-.avatar-fallback {
-    inset: 4px;
-    width: calc(100% - 8px);
-    height: calc(100% - 8px);
-}
-
-.avatar-camera {
-    width: 29px;
-    height: 29px;
-    font-size: 11px;
-    bottom: 3px;
-}
-
-
-/* 4. PROFILE NAME AND USERNAME */
-
-.profile-identity {
-    flex: 1;
-    min-width: 0;
-}
-
-.name-line {
-    gap: 5px;
-}
-
-.name-line h1 {
-    font-size: clamp(16px, 2.2vw, 22px);
-    line-height: 1.2;
-}
-
-.verified-mark {
-    width: 19px;
-    height: 19px;
-    font-size: 10px;
-}
-
-.profile-identity > p {
-    margin-top: 3px;
-    font-size: clamp(11px, 1.5vw, 14px);
-}
-
-
-/* 5. SMALLER MOTTO */
-
-.profile-motto {
-    margin-top: 9px;
-    padding: 0 4px;
-
-    font-size: clamp(13px, 1.9vw, 17px);
-    line-height: 1.3;
-}
-
-
-/* 6. SMALLER LEARN • SHARE • INSPIRE */
-
-.profile-tagline {
-    min-height: 30px;
-
-    margin-top: 7px;
-    padding: 5px 13px;
-
-    gap: 5px;
-
-    font-size: clamp(10px, 1.4vw, 13px);
-    line-height: 1.2;
-}
-
-
-/* 7. COMPACT STATISTICS */
-
-.profile-stats {
-    margin-top: 15px;
-    margin-bottom: 15px;
-}
-
-.stat-item {
-    gap: 1px;
-}
-
-.stat-item strong {
-    font-size: clamp(18px, 2.5vw, 22px);
-    line-height: 1.2;
-}
-
-.stat-item span {
-    font-size: clamp(10px, 1.3vw, 12px);
-}
-
-.stat-divider {
-    height: 32px;
-}
-
-
-/* 8. COMPACT PROFILE BUTTONS */
-
-.profile-actions {
-    gap: 8px;
-}
-
-.profile-actions button {
-    min-height: 42px;
-
-    padding: 7px 9px;
-
-    gap: 6px;
-    border-radius: 12px;
-
-    font-size: clamp(10px, 1.4vw, 13px);
-}
-
-.profile-actions button i {
-    font-size: 11px;
-}
-
-
-/* 9. COMMUNITY IMPACT */
-
-.community-impact {
-    gap: 10px;
-
-    margin-top: 9px;
-    margin-bottom: 20px;
-
-    padding: 12px 13px;
-    border-radius: 16px;
-}
-
-.impact-trophy {
-    font-size: 28px;
-}
-
-.impact-copy h2 {
-    font-size: clamp(12px, 1.6vw, 15px);
-    line-height: 1.25;
-}
-
-.impact-copy p {
-    margin-top: 3px;
-    font-size: clamp(10px, 1.3vw, 12px);
-    line-height: 1.4;
-}
-
-.impact-members {
-    min-width: 88px;
-    gap: 6px;
-    padding: 9px 10px;
-}
-
-.impact-members > i {
-    font-size: 17px;
-}
-
-.impact-members strong {
-    font-size: 13px;
-}
-
-.impact-members span {
-    font-size: 9px;
-}
-
-
-/* 10. COMPACT SECTION HEADINGS */
-
-.faith-section,
-.achievements-section,
-.discover-section,
-.content-section {
-    margin-top: 21px;
-}
-
-.section-title-row {
-    margin-bottom: 9px;
-}
-
-.section-title-row h2,
-.section-heading h2 {
-    font-size: clamp(15px, 1.9vw, 19px);
-}
-
-.section-view-link {
-    font-size: 12px;
-}
-
-
-/* 11. QURAN PROGRESS CARD */
-
-.faith-card {
-    grid-template-columns: 76px minmax(0, 1fr) 15px;
-    gap: 11px;
-    padding: 12px;
-    border-radius: 16px;
-}
-
-.faith-image {
-    font-size: 46px;
-}
-
-.faith-content h3 {
-    font-size: 14px;
-}
-
-.faith-content p {
-    font-size: 11px;
-}
-
-.faith-progress-track {
-    height: 7px;
-    margin-top: 7px;
-}
-
-
-/* 12. ACHIEVEMENTS */
-
-.achievements-grid {
-    gap: 7px;
-}
-
-.achievement-card {
-    min-height: 92px;
-    padding: 8px 4px;
-    border-radius: 13px;
-}
-
-.achievement-icon {
-    font-size: 27px;
-    margin-bottom: 3px;
-}
-
-.achievement-card strong,
-.achievement-card > span:last-child {
-    font-size: 10px;
-}
-
-
-/* 13. SMALL PHONES */
-
-@media (max-width: 420px) {
-
-    .profile-main {
-        margin-top: 7px;
-        gap: 10px;
-    }
-
-    .avatar-wrap {
-        width: 88px;
-    }
-
-    .name-line h1 {
-        font-size: 16px;
-    }
-
-    .profile-identity > p {
-        font-size: 11px;
-    }
-
-    .profile-motto {
-        font-size: 14px;
-        margin-top: 8px;
-    }
-
-    .profile-tagline {
-        min-height: 29px;
-        font-size: 10px;
-        padding: 5px 11px;
-    }
-
-    .profile-stats {
-        margin-top: 13px;
-        margin-bottom: 13px;
-    }
-
-    .stat-item strong {
-        font-size: 18px;
-    }
-
-    .stat-item span {
-        font-size: 10px;
-    }
-
-    .profile-actions button {
-        min-height: 40px;
-        font-size: 10px;
-        padding: 6px 5px;
-    }
-
-    .impact-copy h2 {
-        font-size: 12px;
-    }
-
-    .impact-copy p {
-        font-size: 10px;
-    }
-
-    .impact-members {
-        min-width: 76px;
-        padding: 8px;
-    }
-
-    .impact-members strong {
-        font-size: 12px;
-    }
-
-    .faith-card {
-        grid-template-columns: 62px minmax(0, 1fr) 13px;
-        gap: 9px;
-        padding: 10px;
-    }
-}
-
-
-/* 14. VERY NARROW PHONES */
-
-@media (max-width: 350px) {
-
-    .avatar-wrap {
-        width: 78px;
-    }
-
-    .profile-main {
-        gap: 8px;
-    }
-
-    .name-line h1 {
-        font-size: 15px;
-    }
-
-    .profile-motto {
-        font-size: 12px;
-    }
-
-    .profile-actions button {
-        font-size: 9px;
-    }
-
-    .impact-copy h2 {
-        font-size: 11px;
-    }
-
-    .impact-members {
-        min-width: 69px;
-    }
-
-    .impact-members > i {
-        font-size: 14px;
-    }
-}
-
-
-/* 15. TABLETS AND DESKTOPS */
-
-@media (min-width: 600px) {
-
-    .profile-main {
-        margin-top: 10px;
-    }
-
-    .avatar-wrap {
-        width: 115px;
-    }
-
-    .profile-actions {
-        max-width: 620px;
-    }
-}
-
-@media (min-width: 900px) {
-
-    .profile-main {
-        margin-top: 12px;
-    }
-
-    .avatar-wrap {
-        width: 125px;
-    }
-
-    .profile-motto {
-        font-size: 18px;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
 }
