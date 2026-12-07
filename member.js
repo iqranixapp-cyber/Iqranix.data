@@ -1,39 +1,38 @@
 
 /* =========================================================
-   IQRANIX — PUBLIC MEMBER PROFILE
-   Complete Member JavaScript
-   Firebase SDK 12.17.1
+   IQRANIX — PREMIUM PUBLIC MEMBER PROFILE
+   Complete JavaScript
 
    File: member.js
+   Firebase SDK: 12.17.1
 
    Features:
-   - Load public member profiles
-   - Display profile information and statistics
-   - Load member posts and reels
-   - Follow / unfollow members
-   - Posts and reels tabs
-   - Share member profile
-   - Report member profile
-   - Open messaging page
-   - Loading, error and retry handling
+   - Public member profile
+   - Fast profile picture preloading
+   - Follow / Unfollow
+   - Followers and following statistics
+   - Posts and Reels
+   - Private profile handling
+   - Share and report
+   - Retry and error handling
 
-   Firestore:
-   - users/{uid}
+   Collections:
+   - users
    - posts
    - reels
 
-   IMPORTANT:
-   - Does not display private account information.
-   - Does not modify the member's profile information.
 ========================================================= */
 
-import { auth, db } from "./firebase-config.js";
 
 import {
+
     onAuthStateChanged
+
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
+
 import {
+
     doc,
     getDoc,
     getDocs,
@@ -44,1217 +43,1884 @@ import {
     writeBatch,
     arrayUnion,
     arrayRemove
+
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
-/* =========================================================
-   CONFIGURATION
-========================================================= */
+import {
 
-const MEMBER_CONFIG = {
-    maxPosts: 100,
-    maxReels: 100,
+    auth,
+    db
 
-    loginPage: "login.html",
-    communityPage: "community.html",
-    messagesPage: "messages.html",
+} from "./firebase-config.js";
 
-    contactEmail: "iqranix.app@gmail.com",
-
-    bunnyHostname: "vz-6b8c98ef-d07c-cdn.net"
-};
 
 
 /* =========================================================
-   DOM ELEMENTS
+   1. PAGE ELEMENTS
 ========================================================= */
 
 const elements = {
-    backButton: document.getElementById("memberBackButton"),
-    moreButton: document.getElementById("memberMoreButton"),
-    moreMenu: document.getElementById("memberMoreMenu"),
 
-    shareButton: document.getElementById("shareMemberButton"),
-    reportButton: document.getElementById("reportMemberButton"),
+    backButton:
+        document.getElementById("memberBackButton"),
 
-    avatar: document.getElementById("memberAvatar"),
-    avatarFallback: document.getElementById("memberAvatarFallback"),
+    moreButton:
+        document.getElementById("memberMoreButton"),
 
-    name: document.getElementById("memberName"),
-    username: document.getElementById("memberUsername"),
-    bio: document.getElementById("memberBio"),
+    moreMenu:
+        document.getElementById("memberMoreMenu"),
 
-    postsCount: document.getElementById("memberPostsCount"),
-    followersCount: document.getElementById("memberFollowersCount"),
-    followingCount: document.getElementById("memberFollowingCount"),
+    shareButton:
+        document.getElementById("shareMemberButton"),
 
-    followButton: document.getElementById("memberFollowButton"),
-    messageButton: document.getElementById("memberMessageButton"),
-    actionStatus: document.getElementById("memberActionStatus"),
+    reportButton:
+        document.getElementById("reportMemberButton"),
 
-    tabs: document.querySelectorAll(".member-content-tab"),
+    avatar:
+        document.getElementById("memberAvatar"),
 
-    postsPanel: document.getElementById("memberPostsPanel"),
-    reelsPanel: document.getElementById("memberReelsPanel"),
+    avatarFallback:
+        document.getElementById("memberAvatarFallback"),
 
-    postsGrid: document.getElementById("memberPostsGrid"),
-    reelsGrid: document.getElementById("memberReelsGrid"),
+    name:
+        document.getElementById("memberName"),
 
-    pageStatus: document.getElementById("memberPageStatus"),
-    statusIcon: document.getElementById("memberStatusIcon"),
-    statusText: document.getElementById("memberStatusText"),
-    retryButton: document.getElementById("memberRetryButton")
+    username:
+        document.getElementById("memberUsername"),
+
+    bio:
+        document.getElementById("memberBio"),
+
+    postsCount:
+        document.getElementById("memberPostsCount"),
+
+    followersCount:
+        document.getElementById("memberFollowersCount"),
+
+    followingCount:
+        document.getElementById("memberFollowingCount"),
+
+    followButton:
+        document.getElementById("memberFollowButton"),
+
+    messageButton:
+        document.getElementById("memberMessageButton"),
+
+    actionStatus:
+        document.getElementById("memberActionStatus"),
+
+    tabs:
+        document.querySelectorAll(".member-content-tab"),
+
+    postsPanel:
+        document.getElementById("memberPostsPanel"),
+
+    reelsPanel:
+        document.getElementById("memberReelsPanel"),
+
+    postsGrid:
+        document.getElementById("memberPostsGrid"),
+
+    reelsGrid:
+        document.getElementById("memberReelsGrid"),
+
+    pageStatus:
+        document.getElementById("memberPageStatus"),
+
+    statusIcon:
+        document.getElementById("memberStatusIcon"),
+
+    statusText:
+        document.getElementById("memberStatusText"),
+
+    retryButton:
+        document.getElementById("memberRetryButton")
+
 };
 
 
+
 /* =========================================================
-   PAGE STATE
+   2. PAGE STATE
 ========================================================= */
 
-const memberParams = new URLSearchParams(window.location.search);
+const params = new URLSearchParams(
+    window.location.search
+);
 
-const memberUid = memberParams.get("uid");
+
+const memberUid = params.get("uid");
+
 
 let currentUser = null;
-let currentMember = null;
 
-let currentMemberData = null;
+let memberData = null;
 
-let isFollowing = false;
-let isProcessingFollow = false;
-
-let memberPosts = [];
-let memberReels = [];
-
-let currentProfileUrl = "";
+let memberIsFollowing = false;
 
 let memberIsPrivate = false;
 
+let memberPosts = [];
+
+let memberReels = [];
+
+let loadingProfile = false;
+
+let followRequestRunning = false;
+
+let profilePictureLoader = null;
+
+
 
 /* =========================================================
-   GENERAL HELPERS
+   3. GENERAL HELPERS
 ========================================================= */
 
-function safeText(value, fallback = "") {
-    if (typeof value !== "string") {
-        return fallback;
-    }
+function setText(element, value) {
 
-    return value.trim() || fallback;
-}
+    if (!element) return;
 
+    element.textContent = value ?? "";
 
-function getSafeUrl(value) {
-    if (typeof value !== "string" || !value.trim()) {
-        return "";
-    }
-
-    try {
-        const url = new URL(value.trim());
-
-        if (
-            url.protocol !== "https:" &&
-            url.protocol !== "http:"
-        ) {
-            return "";
-        }
-
-        return url.href;
-
-    } catch {
-        return "";
-    }
 }
 
 
 function formatCount(value) {
+
     const number = Number(value) || 0;
 
     if (number >= 1000000) {
-        return `${(number / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
+
+        return (number / 1000000).toFixed(1) + "M";
+
     }
 
     if (number >= 1000) {
-        return `${(number / 1000).toFixed(1).replace(/\.0$/, "")}K`;
+
+        return (number / 1000).toFixed(1) + "K";
+
     }
 
     return number.toLocaleString();
+
 }
 
 
-function getMemberInitial(name) {
-    const cleanName = safeText(name, "M");
+function getArray(value) {
 
-    return Array.from(cleanName)[0].toUpperCase();
+    return Array.isArray(value) ? value : [];
+
 }
 
 
-function setActionStatus(message, isError = false) {
-    if (!elements.actionStatus) return;
+function safeImageURL(value) {
 
-    elements.actionStatus.textContent = message || "";
+    if (typeof value !== "string") return "";
 
-    elements.actionStatus.style.color = isError
-        ? "#B64A4A"
-        : "#7B8493";
+    const url = value.trim();
+
+    if (!url) return "";
+
+    try {
+
+        const parsed = new URL(url);
+
+        if (
+            parsed.protocol === "https:" ||
+            parsed.protocol === "http:"
+        ) {
+
+            return url;
+
+        }
+
+    } catch {
+
+        return "";
+
+    }
+
+    return "";
+
 }
+
+
+function showActionMessage(message) {
+
+    setText(elements.actionStatus, message);
+
+}
+
+
+function setButtonLoading(button, loading, originalText) {
+
+    if (!button) return;
+
+    button.disabled = loading;
+
+    if (loading) {
+
+        button.dataset.originalHTML = button.innerHTML;
+
+        button.innerHTML =
+            '<i class="fa-solid fa-circle-notch fa-spin"></i>' +
+            '<span>Please wait...</span>';
+
+    } else if (button.dataset.originalHTML) {
+
+        button.innerHTML = button.dataset.originalHTML;
+
+        delete button.dataset.originalHTML;
+
+    }
+
+}
+
 
 
 /* =========================================================
-   PAGE STATUS
+   4. PAGE STATUS
 ========================================================= */
 
 function showPageStatus(message, type = "loading") {
+
     if (!elements.pageStatus) return;
 
     elements.pageStatus.classList.remove("hidden");
 
-    if (elements.statusText) {
-        elements.statusText.textContent = message;
+    setText(elements.statusText, message);
+
+    elements.retryButton?.classList.add("hidden");
+
+
+    if (type === "loading") {
+
+        elements.statusIcon.className =
+            "fa-solid fa-circle-notch fa-spin";
+
+    } else {
+
+        elements.statusIcon.className =
+            "fa-solid fa-circle-exclamation";
+
+        elements.retryButton?.classList.remove("hidden");
+
     }
 
-    if (elements.retryButton) {
-        elements.retryButton.classList.toggle(
-            "hidden",
-            type !== "error"
-        );
-    }
-
-    if (elements.statusIcon) {
-        elements.statusIcon.innerHTML = "";
-
-        if (type === "loading") {
-            const spinner = document.createElement("div");
-
-            spinner.className = "member-loading-spinner";
-
-            elements.statusIcon.appendChild(spinner);
-
-        } else if (type === "error") {
-            elements.statusIcon.textContent = "!";
-
-        } else {
-            elements.statusIcon.textContent = "✓";
-        }
-    }
 }
 
 
 function hidePageStatus() {
-    if (!elements.pageStatus) return;
 
-    elements.pageStatus.classList.add("hidden");
+    elements.pageStatus?.classList.add("hidden");
+
 }
 
-
-function showPageError(message) {
-    showPageStatus(message, "error");
-}
 
 
 /* =========================================================
-   PROFILE URL
+   5. PROFILE PICTURE PRELOADER
+
+   Starts downloading the image immediately after its
+   URL is retrieved.
+
+   The image is displayed only after loading succeeds.
+
+   This prevents the profile from showing a broken image.
 ========================================================= */
 
-function buildMemberProfileUrl(uid) {
-    const url = new URL("member.html", window.location.href);
+function preloadMemberAvatar(imageURL) {
 
-    url.searchParams.set("uid", uid);
-
-    return url.href;
-}
+    const safeURL = safeImageURL(imageURL);
 
 
-/* =========================================================
-   BACK BUTTON
-========================================================= */
+    if (!safeURL) {
 
-function setupBackButton() {
-    if (!elements.backButton) return;
-
-    elements.backButton.addEventListener("click", () => {
-        if (window.history.length > 1) {
-            window.history.back();
-        } else {
-            window.location.href = MEMBER_CONFIG.communityPage;
-        }
-    });
-}
-
-
-/* =========================================================
-   MORE MENU
-========================================================= */
-
-function setupMoreMenu() {
-    if (elements.moreButton && elements.moreMenu) {
-        elements.moreButton.addEventListener("click", (event) => {
-            event.stopPropagation();
-
-            elements.moreMenu.classList.toggle("hidden");
-        });
-
-        elements.moreMenu.addEventListener("click", (event) => {
-            event.stopPropagation();
-        });
-
-        document.addEventListener("click", () => {
-            elements.moreMenu.classList.add("hidden");
-        });
-    }
-}
-
-
-/* =========================================================
-   LOAD MEMBER PROFILE
-========================================================= */
-
-async function loadMemberProfile() {
-    if (!memberUid) {
-        throw new Error("This member profile link is incomplete.");
-    }
-
-    if (memberUid === currentUser.uid) {
-        window.location.replace("account.html");
-        return;
-    }
-
-    const memberRef = doc(db, "users", memberUid);
-
-    const memberSnapshot = await getDoc(memberRef);
-
-    if (!memberSnapshot.exists()) {
-        throw new Error("This member profile could not be found.");
-    }
-
-    currentMember = memberRef;
-
-    currentMemberData = memberSnapshot.data();
-
-    memberIsPrivate = (
-        currentMemberData.isPrivate === true ||
-        currentMemberData.privateAccount === true
-    );
-
-    const username = safeText(
-        currentMemberData.username
-    );
-
-    const displayName = safeText(
-        currentMemberData.displayName
-    ) || safeText(
-        currentMemberData.name
-    ) || (username ? `@${username}` : "IQRANIX Member");
-
-    const avatarUrl = getSafeUrl(
-        currentMemberData.avatar
-    ) || getSafeUrl(
-        currentMemberData.photoURL
-    );
-
-    const bio = safeText(currentMemberData.bio);
-
-    const followers = Array.isArray(currentMemberData.followers)
-        ? currentMemberData.followers
-        : [];
-
-    const following = Array.isArray(currentMemberData.following)
-        ? currentMemberData.following
-        : [];
-
-    isFollowing = following.includes(currentUser.uid) ||
-        followers.includes(currentUser.uid);
-
-    /*
-       The member's followers array is authoritative
-       for the viewer's follow relationship.
-    */
-
-    isFollowing = followers.includes(currentUser.uid);
-
-    renderMemberIdentity({
-        displayName,
-        username,
-        avatarUrl,
-        bio
-    });
-
-    renderMemberStatistics({
-        followers: followers.length,
-        following: following.length
-    });
-
-    updateFollowButton();
-
-    currentProfileUrl = buildMemberProfileUrl(memberUid);
-}
-
-
-/* =========================================================
-   RENDER MEMBER IDENTITY
-========================================================= */
-
-function renderMemberIdentity(profile) {
-    if (elements.name) {
-        elements.name.textContent = profile.displayName;
-    }
-
-    if (elements.username) {
-        elements.username.textContent = profile.username
-            ? `@${profile.username}`
-            : "";
-    }
-
-    if (elements.bio) {
-        elements.bio.textContent = profile.bio;
-
-        elements.bio.classList.toggle(
-            "hidden",
-            !profile.bio
-        );
-    }
-
-    renderMemberAvatar(
-        profile.avatarUrl,
-        profile.displayName
-    );
-}
-
-
-/* =========================================================
-   MEMBER AVATAR
-========================================================= */
-
-function renderMemberAvatar(url, name) {
-    if (!elements.avatar) return;
-
-    const fallback = elements.avatarFallback;
-
-    if (fallback) {
-        fallback.textContent = getMemberInitial(name);
-    }
-
-    if (!url) {
-        elements.avatar.classList.add("hidden");
-
-        if (fallback) {
-            fallback.classList.remove("hidden");
-        }
+        showAvatarFallback();
 
         return;
+
     }
 
-    elements.avatar.onload = () => {
-        elements.avatar.classList.remove("hidden");
 
-        if (fallback) {
-            fallback.classList.add("hidden");
+    if (profilePictureLoader) {
+
+        profilePictureLoader.onload = null;
+
+        profilePictureLoader.onerror = null;
+
+    }
+
+
+    const loader = new Image();
+
+    profilePictureLoader = loader;
+
+    loader.fetchPriority = "high";
+
+    loader.decoding = "async";
+
+
+    loader.onload = async function () {
+
+        if (profilePictureLoader !== loader) return;
+
+        try {
+
+            if (typeof loader.decode === "function") {
+
+                await loader.decode();
+
+            }
+
+        } catch {
+
+            // Image may already be decoded.
+
         }
+
+
+        if (profilePictureLoader !== loader) return;
+
+
+        if (!elements.avatar) return;
+
+
+        elements.avatar.src = safeURL;
+
+        elements.avatar.hidden = false;
+
+        elements.avatar.style.display = "block";
+
+        if (elements.avatarFallback) {
+
+            elements.avatarFallback.hidden = true;
+
+        }
+
     };
 
-    elements.avatar.onerror = () => {
-        elements.avatar.classList.add("hidden");
 
-        if (fallback) {
-            fallback.classList.remove("hidden");
-        }
+    loader.onerror = function () {
+
+        if (profilePictureLoader !== loader) return;
+
+        showAvatarFallback();
+
     };
 
-    elements.avatar.src = url;
-    elements.avatar.alt = `${name} profile picture`;
+
+    loader.src = safeURL;
+
 }
 
 
+function showAvatarFallback() {
+
+    if (elements.avatar) {
+
+        elements.avatar.hidden = true;
+
+        elements.avatar.removeAttribute("src");
+
+    }
+
+
+    if (elements.avatarFallback) {
+
+        elements.avatarFallback.hidden = false;
+
+    }
+
+}
+
+
+
 /* =========================================================
-   PROFILE STATISTICS
+   6. PROFILE AVATAR FIELD DETECTION
 ========================================================= */
 
-function renderMemberStatistics(stats) {
-    if (elements.followersCount) {
-        elements.followersCount.textContent =
-            formatCount(stats.followers);
-    }
+function getMemberAvatarURL(data) {
 
-    if (elements.followingCount) {
-        elements.followingCount.textContent =
-            formatCount(stats.following);
-    }
+    return (
+
+        data.photoURL ||
+
+        data.photoUrl ||
+
+        data.avatar ||
+
+        data.avatarURL ||
+
+        data.profilePicture ||
+
+        data.profileImage ||
+
+        data.imageURL ||
+
+        data.image ||
+
+        ""
+
+    );
+
 }
 
 
+
 /* =========================================================
-   FOLLOW BUTTON
+   7. PROFILE NAME AND USERNAME
+========================================================= */
+
+function getMemberName(data) {
+
+    return (
+
+        data.displayName ||
+
+        data.fullName ||
+
+        data.name ||
+
+        data.username ||
+
+        "IQRANIX Member"
+
+    );
+
+}
+
+
+function getMemberUsername(data) {
+
+    let username =
+
+        data.username ||
+
+        data.userName ||
+
+        "member";
+
+
+    username = String(username).replace(/^@/, "");
+
+    return "@" + username;
+
+}
+
+
+
+/* =========================================================
+   8. MEMBER STATISTICS
+========================================================= */
+
+function updateMemberStatistics() {
+
+    if (!memberData) return;
+
+
+    const followers = getArray(memberData.followers);
+
+    const following = getArray(memberData.following);
+
+
+    const followerCount =
+
+        typeof memberData.followersCount === "number"
+
+            ? memberData.followersCount
+
+            : followers.length;
+
+
+    const followingCount =
+
+        typeof memberData.followingCount === "number"
+
+            ? memberData.followingCount
+
+            : following.length;
+
+
+    setText(
+
+        elements.followersCount,
+
+        formatCount(followerCount)
+
+    );
+
+
+    setText(
+
+        elements.followingCount,
+
+        formatCount(followingCount)
+
+    );
+
+
+    setText(
+
+        elements.postsCount,
+
+        formatCount(memberPosts.length)
+
+    );
+
+}
+
+
+
+/* =========================================================
+   9. FOLLOW BUTTON DISPLAY
 ========================================================= */
 
 function updateFollowButton() {
+
     if (!elements.followButton) return;
 
-    const button = elements.followButton;
 
-    button.disabled = isProcessingFollow;
+    if (memberIsFollowing) {
 
-    if (isProcessingFollow) {
-        button.textContent = "Please wait...";
-        return;
-    }
+        elements.followButton.classList.add("following");
 
-    if (isFollowing) {
-        button.textContent = "Following";
-        button.classList.add("is-following");
-        button.setAttribute("aria-label", "Unfollow member");
+        elements.followButton.innerHTML =
+
+            '<i class="fa-solid fa-user-check"></i>' +
+
+            '<span>Following</span>';
 
     } else {
-        button.textContent = "Follow";
-        button.classList.remove("is-following");
-        button.setAttribute("aria-label", "Follow member");
+
+        elements.followButton.classList.remove("following");
+
+        elements.followButton.innerHTML =
+
+            '<i class="fa-solid fa-user-plus"></i>' +
+
+            '<span>Follow</span>';
+
     }
 
-    button.classList.remove("hidden");
 }
 
 
+
 /* =========================================================
-   FOLLOW / UNFOLLOW MEMBER
+   10. LOAD MEMBER PROFILE
 ========================================================= */
 
-async function toggleFollowMember() {
-    if (!currentUser || !memberUid || !currentMember) {
-        return;
+async function loadMemberProfile() {
+
+    if (!memberUid) {
+
+        throw new Error("No member ID was provided.");
+
     }
 
-    if (isProcessingFollow) return;
 
-    if (currentUser.uid === memberUid) {
-        return;
+    showPageStatus("Loading member profile...");
+
+
+    const memberRef = doc(
+
+        db,
+
+        "users",
+
+        memberUid
+
+    );
+
+
+    const memberSnapshot = await getDoc(memberRef);
+
+
+    if (!memberSnapshot.exists()) {
+
+        throw new Error(
+
+            "This member account could not be found."
+
+        );
+
     }
 
-    const previousFollowingState = isFollowing;
 
-    isProcessingFollow = true;
+    memberData = memberSnapshot.data();
+
+
+    if (
+        memberData.disabled === true ||
+        memberData.deleted === true
+    ) {
+
+        throw new Error(
+
+            "This member profile is unavailable."
+
+        );
+
+    }
+
+
+    memberIsPrivate =
+
+        memberData.isPrivate === true ||
+
+        memberData.private === true ||
+
+        memberData.privateAccount === true;
+
+
+    const followers = getArray(memberData.followers);
+
+
+    memberIsFollowing =
+
+        followers.includes(currentUser.uid);
+
+
+    // Own profile should use the Account page.
+
+    if (memberUid === currentUser.uid) {
+
+        window.location.replace("account.html");
+
+        return;
+
+    }
+
+
+    // Begin avatar loading immediately.
+
+    preloadMemberAvatar(
+
+        getMemberAvatarURL(memberData)
+
+    );
+
+
+    setText(
+
+        elements.name,
+
+        getMemberName(memberData)
+
+    );
+
+
+    setText(
+
+        elements.username,
+
+        getMemberUsername(memberData)
+
+    );
+
+
+    setText(
+
+        elements.bio,
+
+        memberData.bio ||
+
+        memberData.about ||
+
+        ""
+
+    );
+
 
     updateFollowButton();
 
-    setActionStatus("");
 
-    try {
-        const currentUserRef = doc(
-            db,
-            "users",
-            currentUser.uid
-        );
+    if (elements.messageButton) {
 
-        const targetUserRef = doc(
-            db,
-            "users",
-            memberUid
-        );
+        elements.messageButton.disabled = false;
 
-        const batch = writeBatch(db);
-
-        if (previousFollowingState) {
-            batch.update(currentUserRef, {
-                following: arrayRemove(memberUid)
-            });
-
-            batch.update(targetUserRef, {
-                followers: arrayRemove(currentUser.uid)
-            });
-
-        } else {
-            batch.update(currentUserRef, {
-                following: arrayUnion(memberUid)
-            });
-
-            batch.update(targetUserRef, {
-                followers: arrayUnion(currentUser.uid)
-            });
-        }
-
-        await batch.commit();
-
-        isFollowing = !previousFollowingState;
-
-        if (!currentMemberData) {
-            currentMemberData = {};
-        }
-
-        let followers = Array.isArray(
-            currentMemberData.followers
-        )
-            ? [...currentMemberData.followers]
-            : [];
-
-        if (isFollowing) {
-            if (!followers.includes(currentUser.uid)) {
-                followers.push(currentUser.uid);
-            }
-
-        } else {
-            followers = followers.filter(
-                uid => uid !== currentUser.uid
-            );
-        }
-
-        currentMemberData.followers = followers;
-
-        if (elements.followersCount) {
-            elements.followersCount.textContent =
-                formatCount(followers.length);
-        }
-
-        setActionStatus(
-            isFollowing
-                ? "You are now following this member."
-                : "You have unfollowed this member."
-        );
-
-    } catch (error) {
-        console.error("IQRANIX follow error:", error);
-
-        setActionStatus(
-            "Unable to update your follow status. Please try again.",
-            true
-        );
-
-    } finally {
-        isProcessingFollow = false;
-
-        updateFollowButton();
     }
+
+
+    updateMemberStatistics();
+
+
+    hidePageStatus();
+
+
+    if (memberIsPrivate && !memberIsFollowing) {
+
+        showPrivateProfile();
+
+        return;
+
+    }
+
+
+    await loadMemberContent();
+
 }
 
 
+
 /* =========================================================
-   LOAD MEMBER POSTS
+   11. PRIVATE PROFILE
+========================================================= */
+
+function showPrivateProfile() {
+
+    memberPosts = [];
+
+    memberReels = [];
+
+
+    if (elements.postsGrid) {
+
+        elements.postsGrid.innerHTML = `
+
+            <div class="member-empty-state">
+
+                <i class="fa-solid fa-lock"></i>
+
+                <h3>Private profile</h3>
+
+                <p>
+
+                    Follow this member to request access
+
+                    to their posts and Reels.
+
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+
+    if (elements.reelsGrid) {
+
+        elements.reelsGrid.innerHTML = `
+
+            <div class="member-empty-state">
+
+                <i class="fa-solid fa-lock"></i>
+
+                <h3>Private content</h3>
+
+                <p>
+
+                    This member's Reels are available
+
+                    to approved followers.
+
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+
+    updateMemberStatistics();
+
+}
+
+
+
+/* =========================================================
+   12. LOAD POSTS
 ========================================================= */
 
 async function loadMemberPosts() {
-    if (!memberUid) return [];
+
+    const postsRef = collection(db, "posts");
+
 
     const postsQuery = query(
-        collection(db, "posts"),
+
+        postsRef,
+
         where("uid", "==", memberUid),
-        limit(MEMBER_CONFIG.maxPosts)
+
+        limit(100)
+
     );
+
 
     const snapshot = await getDocs(postsQuery);
 
-    const posts = [];
 
-    snapshot.forEach((postDocument) => {
-        const data = postDocument.data();
+    memberPosts = snapshot.docs
 
-        /*
-           Skip records explicitly marked private.
-        */
+        .map(document => ({
 
-        if (
-            data.isPrivate === true ||
-            data.private === true
-        ) {
-            return;
-        }
+            id: document.id,
 
-        posts.push({
-            id: postDocument.id,
-            ...data
-        });
-    });
+            ...document.data()
 
-    return posts;
+        }))
+
+        .filter(post =>
+
+            post.isPrivate !== true &&
+
+            post.private !== true
+
+        );
+
+
+    renderMemberPosts();
+
 }
 
 
+
 /* =========================================================
-   LOAD MEMBER REELS
+   13. LOAD REELS
 ========================================================= */
 
 async function loadMemberReels() {
-    if (!memberUid) return [];
+
+    const reelsRef = collection(db, "reels");
+
 
     const reelsQuery = query(
-        collection(db, "reels"),
+
+        reelsRef,
+
         where("uid", "==", memberUid),
-        limit(MEMBER_CONFIG.maxReels)
+
+        limit(100)
+
     );
+
 
     const snapshot = await getDocs(reelsQuery);
 
-    const reels = [];
 
-    snapshot.forEach((reelDocument) => {
-        const data = reelDocument.data();
+    memberReels = snapshot.docs
 
-        if (
-            data.isPrivate === true ||
-            data.private === true
-        ) {
-            return;
-        }
+        .map(document => ({
 
-        reels.push({
-            id: reelDocument.id,
-            ...data
-        });
-    });
+            id: document.id,
 
-    return reels;
-}
+            ...document.data()
+
+        }))
+
+        .filter(reel =>
+
+            reel.isPrivate !== true &&
+
+            reel.private !== true
+
+        );
 
 
-/* =========================================================
-   LOAD MEMBER CONTENT
-========================================================= */
-
-async function loadMemberContent() {
-    if (memberIsPrivate && !isFollowing) {
-        memberPosts = [];
-        memberReels = [];
-
-        renderPrivateProfileContent();
-
-        return;
-    }
-
-    const [posts, reels] = await Promise.all([
-        loadMemberPosts(),
-        loadMemberReels()
-    ]);
-
-    memberPosts = posts;
-    memberReels = reels;
-
-    if (elements.postsCount) {
-        elements.postsCount.textContent =
-            formatCount(memberPosts.length);
-    }
-
-    renderMemberPosts();
     renderMemberReels();
+
 }
 
 
+
 /* =========================================================
-   PRIVATE PROFILE CONTENT
+   14. GET POST IMAGE
 ========================================================= */
 
-function renderPrivateProfileContent() {
-    if (elements.postsCount) {
-        elements.postsCount.textContent = "—";
-    }
+function getPostImage(post) {
 
-    renderEmptyState(
-        elements.postsGrid,
-        "This account is private",
-        "Follow this member to view their posts.",
-        "posts"
+    return (
+
+        post.imageUrl ||
+
+        post.imageURL ||
+
+        post.mediaUrl ||
+
+        post.image ||
+
+        post.photoURL ||
+
+        post.photoUrl ||
+
+        ""
+
     );
 
-    renderEmptyState(
-        elements.reelsGrid,
-        "Content is private",
-        "Follow this member to view their reels.",
-        "reels"
-    );
 }
 
 
+
 /* =========================================================
-   CREATE EMPTY STATE
+   15. GET REEL THUMBNAIL
 ========================================================= */
 
-function renderEmptyState(container, title, description, type) {
-    if (!container) return;
+function getReelThumbnail(reel) {
 
-    container.innerHTML = "";
+    return (
 
-    const state = document.createElement("div");
+        reel.thumbnailUrl ||
 
-    state.className = "member-empty-state";
+        reel.thumbnail ||
 
-    const icon = document.createElement("div");
+        reel.coverUrl ||
 
-    icon.className = "member-empty-state-icon";
+        reel.posterUrl ||
 
-    const iconText = document.createElement("span");
+        reel.imageUrl ||
 
-    iconText.textContent = type === "reels" ? "▶" : "✧";
+        reel.mediaUrl ||
 
-    icon.appendChild(iconText);
+        ""
+
+    );
+
+}
+
+
+
+/* =========================================================
+   16. CREATE CONTENT CARD
+========================================================= */
+
+function createContentCard(item, type) {
+
+    const imageURL = safeImageURL(
+
+        type === "post"
+
+            ? getPostImage(item)
+
+            : getReelThumbnail(item)
+
+    );
+
+
+    if (!imageURL) return null;
+
+
+    const card = document.createElement("div");
+
+
+    card.className =
+
+        type === "post"
+
+            ? "member-post-item"
+
+            : "member-reel-item";
+
+
+    card.dataset.contentId = item.id;
+
+
+    const image = document.createElement("img");
+
+    image.src = imageURL;
+
+    image.alt =
+
+        type === "post"
+
+            ? "Member post"
+
+            : "Member Reel thumbnail";
+
+
+    image.loading = "lazy";
+
+    image.decoding = "async";
+
+
+    card.appendChild(image);
+
+
+    return card;
+
+}
+
+
+
+/* =========================================================
+   17. EMPTY CONTENT DISPLAY
+========================================================= */
+
+function renderEmptyContent(grid, type) {
+
+    if (!grid) return;
+
+
+    grid.innerHTML = "";
+
+
+    const empty = document.createElement("div");
+
+    empty.className = "member-empty-state";
+
+
+    const icon = document.createElement("i");
+
+    icon.className =
+
+        type === "posts"
+
+            ? "fa-regular fa-images"
+
+            : "fa-solid fa-clapperboard";
+
 
     const heading = document.createElement("h3");
 
-    heading.textContent = title;
+    heading.textContent =
 
-    const paragraph = document.createElement("p");
+        type === "posts"
 
-    paragraph.textContent = description;
+            ? "No posts yet"
 
-    state.appendChild(icon);
-    state.appendChild(heading);
-    state.appendChild(paragraph);
+            : "No Reels yet";
 
-    container.appendChild(state);
+
+    const description = document.createElement("p");
+
+    description.textContent =
+
+        type === "posts"
+
+            ? "This member has not shared any posts yet."
+
+            : "This member has not shared any Reels yet.";
+
+
+    empty.append(icon, heading, description);
+
+    grid.appendChild(empty);
+
 }
 
 
-/* =========================================================
-   CREATE MEDIA PLACEHOLDER
-========================================================= */
-
-function createMediaPlaceholder(label, type) {
-    const placeholder = document.createElement("div");
-
-    placeholder.className = "member-media-placeholder";
-
-    const icon = document.createElement("div");
-
-    icon.textContent = type === "reel" ? "▶" : "✧";
-
-    const text = document.createElement("span");
-
-    text.textContent = label || (
-        type === "reel"
-            ? "IQRANIX Reel"
-            : "IQRANIX Post"
-    );
-
-    placeholder.appendChild(icon);
-    placeholder.appendChild(text);
-
-    return placeholder;
-}
-
 
 /* =========================================================
-   CREATE MEDIA TILE
-========================================================= */
-
-function createMediaTile({
-    imageUrl,
-    title,
-    type
-}) {
-    const tile = document.createElement("div");
-
-    tile.className = "member-media-item";
-
-    const safeImage = getSafeUrl(imageUrl);
-
-    if (safeImage) {
-        const image = document.createElement("img");
-
-        image.src = safeImage;
-        image.alt = title || "Member content";
-        image.loading = "lazy";
-        image.decoding = "async";
-
-        image.onerror = () => {
-            image.remove();
-
-            if (!tile.querySelector(".member-media-placeholder")) {
-                tile.appendChild(
-                    createMediaPlaceholder(title, type)
-                );
-            }
-        };
-
-        tile.appendChild(image);
-
-    } else {
-        tile.appendChild(
-            createMediaPlaceholder(title, type)
-        );
-    }
-
-    return tile;
-}
-
-
-/* =========================================================
-   RENDER MEMBER POSTS
+   18. RENDER POSTS
 ========================================================= */
 
 function renderMemberPosts() {
-    const container = elements.postsGrid;
 
-    if (!container) return;
+    const grid = elements.postsGrid;
 
-    container.innerHTML = "";
+    if (!grid) return;
 
-    if (!memberPosts.length) {
-        renderEmptyState(
-            container,
-            "No posts yet",
-            "This member has not shared any posts.",
-            "posts"
-        );
+
+    grid.innerHTML = "";
+
+
+    const fragment = document.createDocumentFragment();
+
+
+    let visibleCount = 0;
+
+
+    memberPosts.forEach(post => {
+
+        const card = createContentCard(post, "post");
+
+        if (!card) return;
+
+        fragment.appendChild(card);
+
+        visibleCount++;
+
+    });
+
+
+    if (!visibleCount) {
+
+        renderEmptyContent(grid, "posts");
 
         return;
+
     }
 
-    memberPosts.forEach((post) => {
-        const imageUrl =
-            getSafeUrl(post.imageUrl) ||
-            getSafeUrl(post.mediaUrl) ||
-            getSafeUrl(post.image) ||
-            getSafeUrl(post.photoURL);
 
-        const title = safeText(post.text, "IQRANIX Post");
+    grid.appendChild(fragment);
 
-        const tile = createMediaTile({
-            imageUrl,
-            title,
-            type: "post"
-        });
-
-        container.appendChild(tile);
-    });
 }
 
 
+
 /* =========================================================
-   RENDER MEMBER REELS
+   19. RENDER REELS
 ========================================================= */
 
 function renderMemberReels() {
-    const container = elements.reelsGrid;
 
-    if (!container) return;
+    const grid = elements.reelsGrid;
 
-    container.innerHTML = "";
+    if (!grid) return;
 
-    if (!memberReels.length) {
-        renderEmptyState(
-            container,
-            "No reels yet",
-            "This member has not shared any reels.",
-            "reels"
-        );
+
+    grid.innerHTML = "";
+
+
+    const fragment = document.createDocumentFragment();
+
+
+    let visibleCount = 0;
+
+
+    memberReels.forEach(reel => {
+
+        const card = createContentCard(reel, "reel");
+
+        if (!card) return;
+
+        fragment.appendChild(card);
+
+        visibleCount++;
+
+    });
+
+
+    if (!visibleCount) {
+
+        renderEmptyContent(grid, "reels");
 
         return;
+
     }
 
-    memberReels.forEach((reel) => {
-        const thumbnail =
-            getSafeUrl(reel.thumbnailUrl) ||
-            getSafeUrl(reel.thumbnail) ||
-            getSafeUrl(reel.coverUrl) ||
-            getSafeUrl(reel.posterUrl);
 
-        const tile = createMediaTile({
-            imageUrl: thumbnail,
-            title: "IQRANIX Reel",
-            type: "reel"
-        });
+    grid.appendChild(fragment);
 
-        const overlay = document.createElement("div");
-
-        overlay.className = "member-media-overlay";
-        overlay.textContent = "▶ Reel";
-
-        tile.appendChild(overlay);
-
-        container.appendChild(tile);
-    });
 }
 
 
+
 /* =========================================================
-   POSTS / REELS TABS
+   20. LOAD MEMBER CONTENT
 ========================================================= */
 
-function switchMemberTab(tabName) {
-    const isPosts = tabName === "posts";
+async function loadMemberContent() {
 
-    elements.tabs.forEach((tab) => {
+    if (memberIsPrivate && !memberIsFollowing) {
+
+        showPrivateProfile();
+
+        return;
+
+    }
+
+
+    if (elements.postsGrid) {
+
+        elements.postsGrid.innerHTML = `
+
+            <div class="member-loading">
+
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+
+                <p>Loading posts...</p>
+
+            </div>
+
+        `;
+
+    }
+
+
+    if (elements.reelsGrid) {
+
+        elements.reelsGrid.innerHTML = `
+
+            <div class="member-loading">
+
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+
+                <p>Loading Reels...</p>
+
+            </div>
+
+        `;
+
+    }
+
+
+    const results = await Promise.allSettled([
+
+        loadMemberPosts(),
+
+        loadMemberReels()
+
+    ]);
+
+
+    const failed = results.some(
+
+        result => result.status === "rejected"
+
+    );
+
+
+    if (failed) {
+
+        console.error(
+
+            "Some member content could not be loaded:",
+
+            results.filter(
+
+                result => result.status === "rejected"
+
+            )
+
+        );
+
+    }
+
+
+    updateMemberStatistics();
+
+}
+
+
+
+/* =========================================================
+   21. FOLLOW / UNFOLLOW
+
+   Uses the existing followers and following arrays.
+
+   Firestore security rules must permit the authenticated
+   user to update their own following array and the target
+   user's followers array.
+
+========================================================= */
+
+async function toggleFollow() {
+
+    if (!currentUser || !memberUid) return;
+
+
+    if (followRequestRunning) return;
+
+
+    if (memberIsPrivate && !memberIsFollowing) {
+
+        showActionMessage(
+
+            "Follow this member to request access."
+
+        );
+
+    }
+
+
+    followRequestRunning = true;
+
+
+    const wasFollowing = memberIsFollowing;
+
+    const nextFollowingState = !wasFollowing;
+
+
+    setButtonLoading(elements.followButton, true);
+
+
+    try {
+
+        const currentUserRef = doc(
+
+            db,
+
+            "users",
+
+            currentUser.uid
+
+        );
+
+
+        const memberRef = doc(
+
+            db,
+
+            "users",
+
+            memberUid
+
+        );
+
+
+        const batch = writeBatch(db);
+
+
+        if (nextFollowingState) {
+
+            batch.update(
+
+                currentUserRef,
+
+                {
+
+                    following: arrayUnion(memberUid)
+
+                }
+
+            );
+
+
+            batch.update(
+
+                memberRef,
+
+                {
+
+                    followers: arrayUnion(currentUser.uid)
+
+                }
+
+            );
+
+        } else {
+
+            batch.update(
+
+                currentUserRef,
+
+                {
+
+                    following: arrayRemove(memberUid)
+
+                }
+
+            );
+
+
+            batch.update(
+
+                memberRef,
+
+                {
+
+                    followers: arrayRemove(currentUser.uid)
+
+                }
+
+            );
+
+        }
+
+
+        await batch.commit();
+
+
+        memberIsFollowing = nextFollowingState;
+
+
+        // Keep the locally displayed profile data in sync.
+
+        const followers = getArray(memberData.followers);
+
+
+        if (memberIsFollowing) {
+
+            if (!followers.includes(currentUser.uid)) {
+
+                followers.push(currentUser.uid);
+
+            }
+
+        } else {
+
+            memberData.followers = followers.filter(
+
+                uid => uid !== currentUser.uid
+
+            );
+
+        }
+
+
+        if (memberIsFollowing) {
+
+            memberData.followers = followers;
+
+        }
+
+
+        updateFollowButton();
+
+
+        const updatedFollowers = getArray(
+
+            memberData.followers
+
+        );
+
+
+        setText(
+
+            elements.followersCount,
+
+            formatCount(updatedFollowers.length)
+
+        );
+
+
+        showActionMessage(
+
+            memberIsFollowing
+
+                ? "You are now following this member."
+
+                : "You unfollowed this member."
+
+        );
+
+
+        if (memberIsPrivate) {
+
+            if (memberIsFollowing) {
+
+                await loadMemberContent();
+
+            } else {
+
+                showPrivateProfile();
+
+            }
+
+        }
+
+    } catch (error) {
+
+        console.error("Follow operation failed:", error);
+
+
+        showActionMessage(
+
+            error.code === "permission-denied"
+
+                ? "Your account does not have permission to complete this action."
+
+                : "Unable to update your follow status. Please try again."
+
+        );
+
+    } finally {
+
+        followRequestRunning = false;
+
+        setButtonLoading(elements.followButton, false);
+
+        updateFollowButton();
+
+    }
+
+}
+
+
+
+/* =========================================================
+   22. CONTENT TAB SWITCHING
+========================================================= */
+
+function activateTab(tabName) {
+
+    elements.tabs.forEach(tab => {
+
         const active = tab.dataset.tab === tabName;
 
         tab.classList.toggle("active", active);
 
-        tab.setAttribute(
-            "aria-selected",
-            active ? "true" : "false"
-        );
     });
 
-    if (elements.postsPanel) {
-        elements.postsPanel.classList.toggle(
-            "active",
-            isPosts
-        );
-    }
 
-    if (elements.reelsPanel) {
-        elements.reelsPanel.classList.toggle(
-            "active",
-            !isPosts
-        );
-    }
+    elements.postsPanel?.classList.toggle(
+
+        "active",
+
+        tabName === "posts"
+
+    );
+
+
+    elements.reelsPanel?.classList.toggle(
+
+        "active",
+
+        tabName === "reels"
+
+    );
+
 }
 
-
-function setupMemberTabs() {
-    elements.tabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-            switchMemberTab(tab.dataset.tab);
-        });
-    });
-
-    switchMemberTab("posts");
-}
 
 
 /* =========================================================
-   SHARE MEMBER PROFILE
+   23. MESSAGE MEMBER
+========================================================= */
+
+function messageMember() {
+
+    if (!memberUid) return;
+
+
+    window.location.href =
+
+        "messages.html?uid=" +
+
+        encodeURIComponent(memberUid);
+
+}
+
+
+
+/* =========================================================
+   24. SHARE MEMBER PROFILE
 ========================================================= */
 
 async function shareMemberProfile() {
-    if (!currentProfileUrl) return;
 
-    const username = safeText(
-        currentMemberData?.username
-    );
+    const profileURL = window.location.href;
 
-    const displayName = safeText(
-        currentMemberData?.displayName
-    ) || safeText(
-        currentMemberData?.name
-    ) || "IQRANIX Member";
 
     const shareData = {
-        title: `${displayName} • IQRANIX`,
-        text: username
-            ? `View @${username}'s IQRANIX profile.`
-            : `View this IQRANIX member profile.`,
-        url: currentProfileUrl
+
+        title: getMemberName(memberData || {}),
+
+        text: "View this member's IQRANIX profile.",
+
+        url: profileURL
+
     };
 
+
     try {
+
         if (navigator.share) {
+
             await navigator.share(shareData);
 
         } else if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(
-                currentProfileUrl
-            );
 
-            setActionStatus("Profile link copied.");
+            await navigator.clipboard.writeText(profileURL);
+
+            showActionMessage("Profile link copied.");
 
         } else {
+
             window.prompt(
+
                 "Copy this profile link:",
-                currentProfileUrl
+
+                profileURL
+
             );
+
         }
 
     } catch (error) {
-        if (error.name !== "AbortError") {
-            console.error("Profile sharing error:", error);
 
-            setActionStatus(
-                "Unable to share this profile.",
-                true
+        if (error.name !== "AbortError") {
+
+            console.error("Share failed:", error);
+
+            showActionMessage(
+
+                "Unable to share this profile."
+
             );
+
         }
+
     }
+
 }
 
 
+
 /* =========================================================
-   REPORT MEMBER
+   25. REPORT MEMBER
 ========================================================= */
 
 function reportMember() {
-    if (!currentMemberData) return;
 
-    const username = safeText(
-        currentMemberData.username,
-        "Unknown username"
-    );
+    if (!memberUid) return;
+
 
     const subject = encodeURIComponent(
-        `IQRANIX Community Account Report: @${username}`
+
+        "IQRANIX Community Account Report"
+
     );
+
 
     const body = encodeURIComponent(
-        [
-            "Hello IQRANIX Support,",
-            "",
-            "I would like to report a community account.",
-            "",
-            `Username: @${username}`,
-            `Profile: ${currentProfileUrl}`,
-            "",
-            "Reason for reporting:",
-            "",
-            "Thank you."
-        ].join("\n")
+
+        "I would like to report an IQRANIX community account.\n\n" +
+
+        "Member UID: " + memberUid + "\n" +
+
+        "Username: " +
+
+        (memberData?.username || "Unknown") +
+
+        "\n\nReason for report:\n"
+
     );
 
-    const emailUrl =
-        `mailto:${MEMBER_CONFIG.contactEmail}` +
-        `?subject=${subject}&body=${body}`;
 
-    window.location.href = emailUrl;
+    window.location.href =
 
-    if (elements.moreMenu) {
-        elements.moreMenu.classList.add("hidden");
-    }
+        "mailto:iqranix.app@gmail.com" +
+
+        "?subject=" + subject +
+
+        "&body=" + body;
+
 }
 
 
+
 /* =========================================================
-   OPEN MESSAGES
+   26. MORE MENU
 ========================================================= */
 
-function openMemberMessages() {
-    if (!memberUid || !currentUser) return;
+function toggleMoreMenu() {
 
-    /*
-       Pass the member UID to the existing messages page.
-       The messages page must support the ?uid= parameter
-       to open the intended conversation directly.
-    */
+    elements.moreMenu?.classList.toggle("hidden");
 
-    const messageUrl = new URL(
-        MEMBER_CONFIG.messagesPage,
-        window.location.href
-    );
-
-    messageUrl.searchParams.set("uid", memberUid);
-
-    window.location.href = messageUrl.href;
 }
 
 
-/* =========================================================
-   SETUP PROFILE ACTIONS
-========================================================= */
+function closeMoreMenu() {
 
-function setupProfileActions() {
-    if (elements.followButton) {
-        elements.followButton.addEventListener(
-            "click",
-            toggleFollowMember
-        );
-    }
+    elements.moreMenu?.classList.add("hidden");
 
-    if (elements.messageButton) {
-        elements.messageButton.addEventListener(
-            "click",
-            openMemberMessages
-        );
-    }
-
-    if (elements.shareButton) {
-        elements.shareButton.addEventListener(
-            "click",
-            shareMemberProfile
-        );
-    }
-
-    if (elements.reportButton) {
-        elements.reportButton.addEventListener(
-            "click",
-            reportMember
-        );
-    }
 }
 
 
+
 /* =========================================================
-   LOAD COMPLETE MEMBER PAGE
+   27. BACK BUTTON
 ========================================================= */
 
-async function initializeMemberPage() {
-    showPageStatus("Loading member profile...", "loading");
+function goBack() {
+
+    if (window.history.length > 1) {
+
+        window.history.back();
+
+    } else {
+
+        window.location.href = "account.html";
+
+    }
+
+}
+
+
+
+/* =========================================================
+   28. RETRY PROFILE
+========================================================= */
+
+async function retryProfile() {
+
+    if (loadingProfile) return;
+
+
+    loadingProfile = true;
+
 
     try {
+
         await loadMemberProfile();
 
-        if (!currentMemberData) {
-            throw new Error("Member information is unavailable.");
-        }
-
-        await loadMemberContent();
-
-        hidePageStatus();
-
     } catch (error) {
-        console.error("IQRANIX member page error:", error);
 
-        showPageError(
-            error.message ||
-            "Unable to load this member profile. Please try again."
+        console.error("Member profile loading failed:", error);
+
+
+        showPageStatus(
+
+            error.code === "permission-denied"
+
+                ? "You do not have permission to view this profile."
+
+                : error.message || "Unable to load this member profile.",
+
+            "error"
+
         );
+
+    } finally {
+
+        loadingProfile = false;
+
     }
+
 }
 
 
+
 /* =========================================================
-   RETRY BUTTON
+   29. EVENT LISTENERS
 ========================================================= */
 
-function setupRetryButton() {
-    if (!elements.retryButton) return;
+elements.backButton?.addEventListener(
 
-    elements.retryButton.addEventListener("click", () => {
-        initializeMemberPage();
+    "click",
+
+    goBack
+
+);
+
+
+elements.moreButton?.addEventListener(
+
+    "click",
+
+    toggleMoreMenu
+
+);
+
+
+elements.shareButton?.addEventListener(
+
+    "click",
+
+    () => {
+
+        closeMoreMenu();
+
+        shareMemberProfile();
+
+    }
+
+);
+
+
+elements.reportButton?.addEventListener(
+
+    "click",
+
+    () => {
+
+        closeMoreMenu();
+
+        reportMember();
+
+    }
+
+);
+
+
+elements.followButton?.addEventListener(
+
+    "click",
+
+    toggleFollow
+
+);
+
+
+elements.messageButton?.addEventListener(
+
+    "click",
+
+    messageMember
+
+);
+
+
+elements.retryButton?.addEventListener(
+
+    "click",
+
+    retryProfile
+
+);
+
+
+elements.tabs.forEach(tab => {
+
+    tab.addEventListener("click", () => {
+
+        activateTab(tab.dataset.tab);
+
     });
-}
 
-
-/* =========================================================
-   AUTHENTICATION
-========================================================= */
-
-onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-        const redirectUrl = encodeURIComponent(
-            window.location.href
-        );
-
-        window.location.href =
-            `${MEMBER_CONFIG.loginPage}?redirect=${redirectUrl}`;
-
-        return;
-    }
-
-    currentUser = user;
-
-    if (!memberUid) {
-        showPageError(
-            "No member profile was selected. Return to Discover and choose a member."
-        );
-
-        return;
-    }
-
-    if (memberUid === currentUser.uid) {
-        window.location.replace("account.html");
-        return;
-    }
-
-    await initializeMemberPage();
 });
 
 
+document.addEventListener("click", event => {
+
+    if (
+
+        elements.moreMenu &&
+
+        !elements.moreMenu.classList.contains("hidden") &&
+
+        !elements.moreMenu.contains(event.target) &&
+
+        !elements.moreButton?.contains(event.target)
+
+    ) {
+
+        closeMoreMenu();
+
+    }
+
+});
+
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+        closeMoreMenu();
+
+    }
+
+});
+
+
+
 /* =========================================================
-   INITIAL EVENT SETUP
+   30. FIREBASE AUTHENTICATION
 ========================================================= */
 
-setupBackButton();
+onAuthStateChanged(auth, async user => {
 
-setupMoreMenu();
+    if (!user) {
 
-setupMemberTabs();
+        const redirect =
 
-setupProfileActions();
+            "member.html?uid=" +
 
-setupRetryButton();
+            encodeURIComponent(memberUid || "");
 
 
-/* =========================================================
-   END — IQRANIX PUBLIC MEMBER PROFILE
-========================================================= */
+        window.location.replace(
+
+            "login.html?redirect=" +
+
+            encodeURIComponent(redirect)
+
+        );
+
+        return;
+
+    }
+
+
+    currentUser = user;
+
+
+    await retryProfile();
+
+});
