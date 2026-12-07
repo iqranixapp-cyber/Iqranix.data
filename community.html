@@ -6,12 +6,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <meta name="theme-color" content="#071a14">
+    <meta name="theme-color" content="#07172F">
     <meta name="description" content="IQRANIX Community — Connect, share and grow together.">
 
     <title>IQRANIX Community</title>
 
     <link rel="stylesheet" href="community.css">
+    <link rel="stylesheet" href="community-nav.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,41 +21,36 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <!-- Ensure hidden elements stay hidden -->
     <style>
         #communityAccessLoader[hidden],
         #communityApp[hidden],
-        #authRequired[hidden] {
+        #authRequired[hidden],
+        #usernameModal[hidden],
+        #createModal[hidden],
+        #editProfileModal[hidden],
+        #storyModal[hidden] {
             display: none !important;
         }
     </style>
-
 </head>
 
 <body>
 
-    <!-- LOADER: Starts hidden -->
+    <!-- COMMUNITY LOADER -->
     <div id="communityAccessLoader" class="loader" hidden>
         <div class="loader-logo">IQ</div>
         <p>Loading IQRANIX...</p>
     </div>
 
-
     <!-- AUTH REQUIRED -->
     <section id="authRequired" hidden>
-
         <h2>Welcome to IQRANIX</h2>
-
         <p>Please log in to access the community.</p>
-
         <a href="login.html">Go to Login</a>
-
     </section>
-
 
     <!-- COMMUNITY APP -->
     <div id="communityApp" hidden>
-
 
         <!-- TOP HEADER -->
         <header class="topbar">
@@ -73,61 +69,42 @@
 
         </header>
 
-
         <!-- MAIN CONTENT -->
         <main>
-
 
             <!-- HOME PAGE -->
             <section id="homePage" class="page active">
 
-
                 <!-- STORIES -->
                 <section class="stories-section">
-
                     <div class="stories-container" id="storiesContainer">
-
                         <!-- Stories loaded from Firebase -->
-
                     </div>
-
                 </section>
-
 
                 <!-- COMMUNITY FEED -->
                 <section class="feed-section">
 
                     <div class="feed-heading">
-
                         <h3>Community</h3>
 
                         <select id="feedFilter">
-
                             <option value="latest">Latest</option>
-
                             <option value="popular">Popular</option>
-
                             <option value="following">Following</option>
-
                         </select>
-
                     </div>
 
                     <div id="feedContainer">
-
                         <!-- Posts loaded from Firebase -->
-
                     </div>
 
                 </section>
 
             </section>
 
-
-
             <!-- PROFILE PAGE -->
             <section id="profilePage" class="page">
-
 
                 <!-- PROFILE TOP HEADER -->
                 <div class="profile-topbar">
@@ -147,23 +124,14 @@
 
                 </div>
 
-
-
                 <!-- PROFILE INFORMATION -->
                 <section class="profile-header">
 
                     <div class="profile-main">
 
                         <div class="profile-avatar-wrapper">
-
-                            <img
-                                id="profileAvatar"
-                                src=""
-                                alt="Profile picture"
-                            >
-
+                            <img id="profileAvatar" src="" alt="Profile picture">
                         </div>
-
 
                         <div class="profile-stats">
 
@@ -186,19 +154,10 @@
 
                     </div>
 
-
-
                     <div class="profile-bio">
-
                         <h3 id="profileName">Your Name</h3>
-
-                        <p id="profileBio">
-                            Welcome to my IQRANIX profile.
-                        </p>
-
+                        <p id="profileBio">Welcome to my IQRANIX profile.</p>
                     </div>
-
-
 
                     <div class="profile-buttons">
 
@@ -218,8 +177,6 @@
 
                 </section>
 
-
-
                 <!-- DISCOVER PEOPLE -->
                 <section class="discover-section">
 
@@ -228,14 +185,10 @@
                     </div>
 
                     <div id="exploreResults" class="discover-container">
-
                         <!-- Suggested people -->
-
                     </div>
 
                 </section>
-
-
 
                 <!-- STORY HIGHLIGHTS -->
                 <section class="highlights-section">
@@ -243,20 +196,15 @@
                     <div id="profileHighlights" class="highlights-container">
 
                         <button class="highlight-add" id="createHighlightBtn">
-
                             <span>
                                 <i class="fa-solid fa-plus"></i>
                             </span>
-
                             <small>New</small>
-
                         </button>
 
                     </div>
 
                 </section>
-
-
 
                 <!-- PROFILE CONTENT TABS -->
                 <div class="profile-tabs">
@@ -275,74 +223,21 @@
 
                 </div>
 
-
-
                 <!-- PROFILE POSTS -->
                 <section id="profilePosts" class="profile-posts">
-
                     <!-- User posts -->
-
                 </section>
 
             </section>
 
         </main>
 
-
-
-        <!-- BOTTOM NAVIGATION -->
-        <nav class="mobile-bottom-nav" aria-label="Community navigation">
-
-            <button
-                class="active"
-                data-page="home"
-                aria-label="Home"
-                type="button"
-            >
-                <i class="fa-solid fa-house"></i>
-            </button>
-
-
-            <a href="search.html" aria-label="Search">
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </a>
-
-
-            <a href="reels.html" aria-label="Reels">
-                <i class="fa-solid fa-clapperboard"></i>
-            </a>
-
-
-            <a href="messages.html" aria-label="Messages">
-                <i class="fa-regular fa-paper-plane"></i>
-            </a>
-
-
-            <a href="account.html" aria-label="Account">
-
-                <img
-                    id="bottomNavAvatar"
-                    src=""
-                    alt="Account"
-                    hidden
-                >
-
-                <i
-                    id="bottomNavAvatarFallback"
-                    class="fa-regular fa-user"
-                    aria-hidden="true"
-                ></i>
-
-            </a>
-
-        </nav>
-
+        <!-- SHARED IQRANIX COMMUNITY NAVIGATION -->
+        <div id="communityNavMount"></div>
 
     </div>
 
-
-
-    <!-- PHONE GALLERY PICKER FOR STORIES -->
+    <!-- STORY GALLERY PICKER -->
     <input
         type="file"
         id="storyFileInput"
@@ -350,15 +245,12 @@
         hidden
     >
 
-
-
     <!-- USERNAME MODAL -->
     <div id="usernameModal" class="modal" hidden>
 
         <div class="modal-content">
 
             <h2>Choose Your Username</h2>
-
             <p>Your unique identity in IQRANIX Community.</p>
 
             <form id="usernameForm">
@@ -384,8 +276,6 @@
 
     </div>
 
-
-
     <!-- CREATE CONTENT MODAL -->
     <div id="createModal" class="modal" hidden>
 
@@ -401,7 +291,6 @@
 
             </div>
 
-
             <div class="create-type-selector">
 
                 <button class="active" data-create-type="post">
@@ -414,28 +303,19 @@
 
             </div>
 
-
             <form id="createForm">
 
                 <div id="postFields">
-
                     <textarea
                         id="postText"
                         placeholder="What's on your mind?"
                         rows="5"
                     ></textarea>
-
                 </div>
-
 
                 <div id="storyFields" hidden>
-
-                    <p>
-                        Choose a photo or video from your gallery to share a story.
-                    </p>
-
+                    <p>Choose a photo or video from your gallery to share a story.</p>
                 </div>
-
 
                 <div id="groupFields" hidden>
 
@@ -451,21 +331,14 @@
                     ></textarea>
 
                     <select id="groupCategory">
-
                         <option value="General">General</option>
-
                         <option value="Quran">Quran</option>
-
                         <option value="Hadith">Hadith</option>
-
                         <option value="Knowledge">Islamic Knowledge</option>
-
                         <option value="Community">Community</option>
-
                     </select>
 
                 </div>
-
 
                 <p id="createError" class="error-message"></p>
 
@@ -478,8 +351,6 @@
         </div>
 
     </div>
-
-
 
     <!-- EDIT PROFILE MODAL -->
     <div id="editProfileModal" class="modal" hidden>
@@ -496,35 +367,28 @@
 
             </div>
 
-
             <form id="editProfileForm">
 
                 <label for="editName">Display Name</label>
-
                 <input
                     id="editName"
                     type="text"
                     placeholder="Your name"
                 >
 
-
                 <label for="editAvatar">Profile Picture URL</label>
-
                 <input
                     id="editAvatar"
                     type="url"
                     placeholder="Image URL"
                 >
 
-
                 <label for="editBio">Bio</label>
-
                 <textarea
                     id="editBio"
                     rows="4"
                     placeholder="Your bio"
                 ></textarea>
-
 
                 <p id="editProfileError" class="error-message"></p>
 
@@ -537,8 +401,6 @@
         </div>
 
     </div>
-
-
 
     <!-- STORY VIEWER -->
     <div id="storyModal" class="modal story-modal" hidden>
@@ -555,15 +417,14 @@
 
     </div>
 
-
-
     <!-- TOAST -->
     <div id="toast" class="toast"></div>
 
-
-
-    <!-- JAVASCRIPT -->
+    <!-- COMMUNITY FUNCTIONALITY -->
     <script type="module" src="community.js"></script>
+
+    <!-- SHARED COMMUNITY NAVIGATION -->
+    <script type="module" src="community-nav.js"></script>
 
 </body>
 </html>
