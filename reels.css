@@ -1,604 +1,1355 @@
 
+/* =========================================================
+   IQRANIX — SIGNATURE REELS
+   Complete Premium Full-Screen Stylesheet
+
+   Theme: Royal Sapphire + Champagne Gold
+   Layout: Immersive vertical video
+   Devices: Phones, tablets and desktops
+   ========================================================= */
+
+
+/* =========================================================
+   01. ROOT VARIABLES
+   ========================================================= */
+
 :root {
-    --bg: #050507;
-    --white: #ffffff;
-    --muted: #bdbdc5;
-    --green: #13b887;
-    --gold: #e6bd62;
-    --border: rgba(255,255,255,.16);
+    --reels-bg: #000000;
+    --reels-midnight: #07172F;
+    --reels-sapphire: #102B59;
+    --reels-sapphire-light: #193D70;
+
+    --reels-gold: #E8CC91;
+    --reels-gold-light: #F7E8C4;
+    --reels-gold-dark: #B9975E;
+
+    --reels-white: #FFFFFF;
+    --reels-muted: rgba(255, 255, 255, 0.72);
+
+    --reels-glass: rgba(7, 23, 47, 0.52);
+    --reels-glass-strong: rgba(7, 23, 47, 0.88);
+
+    --reels-border: rgba(232, 204, 145, 0.24);
+
+    --reels-safe-top: env(safe-area-inset-top, 0px);
+    --reels-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+
+/* =========================================================
+   02. GLOBAL RESET
+   ========================================================= */
 
 html,
 body {
     width: 100%;
     height: 100%;
+    min-height: 100%;
+
+    margin: 0;
+    padding: 0;
+
     overflow: hidden;
-}
 
-body {
-    background: var(--bg);
-    color: var(--white);
-    font-family: Inter, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
-    -webkit-font-smoothing: antialiased;
-}
+    background: #000;
 
-button,
-a {
-    font: inherit;
-    color: inherit;
+    overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
 }
 
-button {
-    border: 0;
-    cursor: pointer;
-}
+body.iqranix-reels-page {
+    position: fixed;
+    inset: 0;
 
-.reels-page {
-    position: relative;
     width: 100%;
+    height: 100%;
     height: 100dvh;
+
     overflow: hidden;
+
     background: #000;
+    color: var(--reels-white);
+
+    font-family: "DM Sans", sans-serif;
 }
 
-/* =====================================================
-   FEED
-===================================================== */
+.iqranix-reels-page *,
+.iqranix-reels-page *::before,
+.iqranix-reels-page *::after {
+    box-sizing: border-box;
+}
 
-.reels-feed {
+.iqranix-reels-page button {
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.iqranix-reels-page button:focus-visible {
+    outline: 2px solid var(--reels-gold);
+    outline-offset: 4px;
+}
+
+
+/* =========================================================
+   03. MAIN PAGE
+   ========================================================= */
+
+.iqranix-reels-page .reels-page {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+
+    overflow: hidden;
+
+    background: #000;
+
+    isolation: isolate;
+}
+
+
+/* =========================================================
+   04. VERTICAL FEED
+   ========================================================= */
+
+.iqranix-reels-page .reels-feed {
     position: absolute;
     inset: 0;
-    overflow-y: auto;
+
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+
+    display: block;
+
     overflow-x: hidden;
-    scroll-snap-type: y mandatory;
-    scrollbar-width: none;
+    overflow-y: auto;
+
     background: #000;
-    z-index: 1;
+
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    scroll-snap-stop: always;
+
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: none;
 }
 
-.reels-feed::-webkit-scrollbar {
+.iqranix-reels-page .reels-feed::-webkit-scrollbar {
     display: none;
 }
 
-.reel-card {
+
+/* =========================================================
+   05. REEL CARD
+   ========================================================= */
+
+.iqranix-reels-page .reel-card {
     position: relative;
+
     width: 100%;
+    height: 100%;
     height: 100dvh;
-    min-height: 100dvh;
+
+    min-height: 100%;
+
+    flex-shrink: 0;
+
     overflow: hidden;
+
     background: #000;
+
     scroll-snap-align: start;
     scroll-snap-stop: always;
+
+    isolation: isolate;
 }
 
-.reel-video {
+
+/* =========================================================
+   06. VIDEO PLAYER
+   ========================================================= */
+
+.iqranix-reels-page .reel-video {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    background: #000;
-    display: block;
+
     z-index: 1;
-}
 
-.bunny-player {
-    position: absolute;
-    inset: 0;
+    display: block;
+
     width: 100%;
     height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
     border: 0;
+    outline: 0;
+
     background: #000;
-    display: none;
-    z-index: 2;
+
+    -webkit-user-select: none;
+    user-select: none;
 }
 
-.reel-card.bunny-fallback .bunny-player {
-    display: block;
+.iqranix-reels-page .reel-card video {
+    -webkit-tap-highlight-color: transparent;
 }
 
-.reel-card.bunny-fallback .reel-video {
-    visibility: hidden;
-}
 
-/* =====================================================
-   VIDEO SHADE
-===================================================== */
+/* Bunny iframe fallback */
 
-.video-shade {
+.iqranix-reels-page .bunny-player {
     position: absolute;
     inset: 0;
-    z-index: 3;
+
+    z-index: 2;
+
+    width: 100%;
+    height: 100%;
+
+    border: 0;
+
+    background: #000;
+
+    opacity: 0;
+    visibility: hidden;
+
     pointer-events: none;
+
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+.iqranix-reels-page .bunny-player.bunny-fallback {
+    opacity: 1;
+    visibility: visible;
+
+    pointer-events: auto;
+}
+
+
+/* =========================================================
+   07. VIDEO SHADING
+   ========================================================= */
+
+.iqranix-reels-page .video-shade {
+    position: absolute;
+    inset: 0;
+
+    z-index: 3;
+
+    pointer-events: none;
+
     background:
         linear-gradient(
-            to bottom,
-            rgba(0,0,0,.30) 0%,
-            transparent 22%,
-            transparent 55%,
-            rgba(0,0,0,.20) 72%,
-            rgba(0,0,0,.78) 100%
+            180deg,
+            rgba(0, 0, 0, 0.48) 0%,
+            rgba(0, 0, 0, 0.12) 18%,
+            transparent 35%,
+            transparent 48%,
+            rgba(0, 0, 0, 0.12) 64%,
+            rgba(0, 0, 0, 0.68) 100%
         );
 }
 
-/* =====================================================
-   TOP NAVIGATION
-===================================================== */
 
-.reels-topbar {
-    position: fixed;
+/* =========================================================
+   08. FLOATING HEADER
+   ========================================================= */
+
+.iqranix-reels-page .reels-topbar {
+    position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    height: 76px;
-    z-index: 50;
+
+    z-index: 20;
+
+    width: 100%;
+    min-height: 76px;
+
+    padding:
+        calc(12px + var(--reels-safe-top))
+        18px
+        12px;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    padding:
-        env(safe-area-inset-top, 0px)
-        22px
-        0;
+    gap: 14px;
 
     background:
         linear-gradient(
-            to bottom,
-            rgba(0,0,0,.35),
+            180deg,
+            rgba(4, 12, 27, 0.76),
+            rgba(4, 12, 27, 0.26),
             transparent
         );
+
+    pointer-events: none;
 }
 
-.reels-tabs {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 28px;
+.iqranix-reels-page .reels-topbar > * {
+    pointer-events: auto;
 }
 
-.reels-tab {
-    background: transparent;
-    color: rgba(255,255,255,.68);
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -.4px;
-    padding: 10px 0;
-    text-shadow: 0 2px 8px rgba(0,0,0,.4);
-}
 
-.reels-tab.active {
-    color: #fff;
-}
+/* =========================================================
+   09. TOP TABS
+   ========================================================= */
 
-.top-icon-btn {
-    width: 38px;
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    color: #fff;
+.iqranix-reels-page .reels-tabs {
     position: relative;
-    z-index: 2;
-}
 
-.top-icon-btn svg {
-    width: 29px;
-    height: 29px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.notification-btn svg {
-    width: 30px;
-    height: 30px;
-}
-
-/* =====================================================
-   REEL INFORMATION
-===================================================== */
-
-.reel-info {
-    position: absolute;
-    left: 18px;
-    right: 92px;
-    bottom: calc(105px + env(safe-area-inset-bottom));
-    z-index: 10;
-}
-
-.reel-user {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    min-width: 0;
-}
-
-.reel-avatar {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid var(--gold);
-    padding: 2px;
-    background: #111;
-}
-
-.reel-user-details {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    min-width: 0;
-}
-
-.reel-user-name {
-    font-size: 16px;
-    font-weight: 800;
-    color: #fff;
-    max-width: 145px;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    text-shadow: 0 2px 6px #000;
-}
-
-.follow-btn {
-    min-height: 34px;
-    padding: 0 15px;
-    border: 1.5px solid rgba(255,255,255,.85);
-    border-radius: 9px;
-    background: transparent;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-}
-
-.follow-btn.following {
-    border-color: var(--green);
-    color: var(--green);
-    background: rgba(19,184,135,.12);
-}
-
-.reel-caption {
-    max-width: 100%;
-    color: #fff;
-    font-size: 14px;
-    line-height: 1.45;
-    white-space: pre-wrap;
-    text-shadow: 0 2px 7px rgba(0,0,0,.9);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-/* =====================================================
-   REEL ACTION COLUMN
-===================================================== */
-
-.reel-actions {
-    position: absolute;
-    right: 12px;
-    bottom: calc(105px + env(safe-area-inset-bottom));
-    z-index: 15;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 17px;
-}
-
-.action-group {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-}
-
-.reel-action {
-    width: 48px;
-    height: 43px;
     display: flex;
     align-items: center;
     justify-content: center;
 
-    color: #fff;
-    background: transparent;
+    gap: 25px;
+
+    min-height: 42px;
+}
+
+.iqranix-reels-page .reels-tab {
+    position: relative;
+
+    min-height: 42px;
+
+    padding: 0 2px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
     border: 0;
-    border-radius: 0;
+    outline: 0;
 
-    transition: transform .15s ease, color .15s ease;
+    background: transparent;
+
+    color: rgba(255, 255, 255, 0.66);
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+
+    letter-spacing: 0.15px;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
 }
 
-.reel-action:active {
-    transform: scale(.84);
+.iqranix-reels-page .reels-tab:hover {
+    color: var(--reels-gold-light);
 }
 
-.reel-action svg {
-    width: 32px;
-    height: 32px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.reel-action.active {
-    color: #ff365f;
-}
-
-.reel-action.active svg {
-    fill: currentColor;
-    stroke: currentColor;
-}
-
-.action-count {
-    color: #fff;
-    font-size: 12px;
+.iqranix-reels-page .reels-tab.active {
+    color: var(--reels-gold-light);
     font-weight: 700;
-    line-height: 1;
-    text-align: center;
-    text-shadow: 0 2px 5px #000;
 }
 
-/* =====================================================
-   SOUND HINT
-===================================================== */
+.iqranix-reels-page .reels-tab:active {
+    transform: scale(0.96);
+}
 
-.sound-hint {
+
+/* Gold active indicator */
+
+.iqranix-reels-page .reels-tab-indicator {
     position: absolute;
+
     left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 20;
+    bottom: -3px;
 
-    padding: 10px 16px;
-    border-radius: 30px;
-    background: rgba(0,0,0,.6);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 700;
+    width: 0;
+    height: 2px;
 
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .2s ease;
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            90deg,
+            var(--reels-gold-dark),
+            var(--reels-gold-light)
+        );
+
+    transform: translateX(-50%);
+
+    box-shadow:
+        0 0 8px rgba(232, 204, 145, 0.48);
+
+    transition: width 0.22s ease;
 }
 
-.sound-hint.visible {
-    opacity: 1;
+.iqranix-reels-page .reels-tab.active .reels-tab-indicator {
+    width: 19px;
 }
 
-/* =====================================================
-   PROCESSING STATE
-===================================================== */
 
-.processing-state {
-    position: absolute;
-    inset: 0;
-    z-index: 8;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 14px;
-    text-align: center;
-    pointer-events: none;
-}
+/* =========================================================
+   10. TOP ACTIONS
+   ========================================================= */
 
-.processing-state.visible {
-    display: flex;
-}
-
-.processing-icon {
-    width: 68px;
-    height: 68px;
+.iqranix-reels-page .reels-top-actions {
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 22px;
-    background: rgba(0,0,0,.35);
-    border: 1px solid var(--border);
+    justify-content: flex-end;
+
+    gap: 10px;
 }
 
-.processing-icon svg {
-    width: 34px;
-    height: 34px;
-    fill: none;
-    stroke: #fff;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
+.iqranix-reels-page .top-icon-btn {
+    position: relative;
 
-.processing-state span {
-    color: #fff;
-    font-size: 15px;
-    text-shadow: 0 2px 8px #000;
-}
+    width: 40px;
+    height: 40px;
 
-/* =====================================================
-   VIDEO ERROR
-===================================================== */
-
-.video-error-state {
-    position: absolute;
-    inset: 0;
-    z-index: 9;
-    display: none;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-direction: column;
-    gap: 12px;
-    text-align: center;
-    padding: 30px;
-}
 
-.video-error-state.visible {
-    display: flex;
-}
+    border: 1px solid rgba(232, 204, 145, 0.28);
+    border-radius: 50%;
 
-.video-error-state strong {
+    background: rgba(7, 23, 47, 0.48);
+
+    color: var(--reels-gold-light);
+
     font-size: 17px;
+
+    cursor: pointer;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
-.video-error-state span {
-    max-width: 280px;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.5;
+.iqranix-reels-page .top-icon-btn:hover {
+    background: rgba(16, 43, 89, 0.9);
+    border-color: var(--reels-gold);
+
+    transform: translateY(-1px);
 }
 
-/* =====================================================
-   EMPTY / LOADING STATE
-===================================================== */
+.iqranix-reels-page .top-icon-btn:active {
+    transform: scale(0.93);
+}
 
-.state {
-    min-height: 100dvh;
-    width: 100%;
+
+/* =========================================================
+   11. CREATOR INFORMATION
+   ========================================================= */
+
+.iqranix-reels-page .reel-info {
+    position: absolute;
+
+    left: 18px;
+    bottom: calc(25px + var(--reels-safe-bottom));
+
+    z-index: 8;
+
+    width: min(76%, 520px);
+
     display: flex;
-    align-items: center;
-    justify-content: center;
     flex-direction: column;
-    text-align: center;
-    padding: 30px;
-    background: #050507;
+    align-items: flex-start;
+
+    gap: 12px;
+
+    pointer-events: none;
 }
 
-.state-icon {
-    width: 92px;
-    height: 92px;
+.iqranix-reels-page .reel-info button,
+.iqranix-reels-page .reel-info a {
+    pointer-events: auto;
+}
+
+
+/* Creator row */
+
+.iqranix-reels-page .reel-user {
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 27px;
-    background: rgba(19,184,135,.10);
-    border: 1px solid rgba(19,184,135,.22);
-    margin-bottom: 24px;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 10px;
 }
 
-.state-icon svg {
+
+/* Profile picture */
+
+.iqranix-reels-page .reel-avatar {
     width: 43px;
     height: 43px;
-    fill: none;
-    stroke: var(--green);
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+
+    flex-shrink: 0;
+
+    object-fit: cover;
+
+    border-radius: 50%;
+
+    border: 1.5px solid var(--reels-gold);
+
+    background: var(--reels-sapphire);
+
+    box-shadow:
+        0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
-.state h2 {
-    font-size: 25px;
-    margin-bottom: 10px;
+
+/* Creator details */
+
+.iqranix-reels-page .reel-user-details {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
 }
 
-.state p {
-    color: var(--muted);
+.iqranix-reels-page .reel-user-name {
+    max-width: 180px;
+
+    overflow: hidden;
+
+    color: #fff;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    text-shadow:
+        0 1px 5px rgba(0, 0, 0, 0.65);
+}
+
+
+/* Follow button */
+
+.iqranix-reels-page .follow-btn {
+    min-height: 29px;
+
+    padding: 0 13px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--reels-gold);
+    border-radius: 30px;
+
+    background: rgba(7, 23, 47, 0.62);
+
+    color: var(--reels-gold-light);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 0.25px;
+
+    cursor: pointer;
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.iqranix-reels-page .follow-btn:hover {
+    background: var(--reels-gold);
+    color: var(--reels-midnight);
+}
+
+.iqranix-reels-page .follow-btn.following {
+    background: rgba(232, 204, 145, 0.16);
+    color: var(--reels-gold-light);
+}
+
+
+/* =========================================================
+   12. CAPTION
+   ========================================================= */
+
+.iqranix-reels-page .reel-caption {
+    max-width: 100%;
+
+    color: rgba(255, 255, 255, 0.97);
+
+    font-size: 13px;
+    font-weight: 400;
+
+    line-height: 1.55;
+
+    overflow-wrap: anywhere;
+
+    text-shadow:
+        0 1px 5px rgba(0, 0, 0, 0.8);
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   13. RIGHT ACTION RAIL
+   ========================================================= */
+
+.iqranix-reels-page .reel-actions {
+    position: absolute;
+
+    right: 13px;
+    bottom: calc(28px + var(--reels-safe-bottom));
+
+    z-index: 9;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 20px;
+}
+
+.iqranix-reels-page .action-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 5px;
+
+    min-width: 42px;
+}
+
+
+/* Action button */
+
+.iqranix-reels-page .reel-action {
+    width: 44px;
+    height: 44px;
+
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(232, 204, 145, 0.24);
+    border-radius: 50%;
+
+    background: rgba(7, 23, 47, 0.48);
+
+    color: #fff;
+
+    font-size: 19px;
+
+    cursor: pointer;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    box-shadow:
+        0 3px 14px rgba(0, 0, 0, 0.18);
+
+    transition:
+        transform 0.2s ease,
+        color 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.iqranix-reels-page .reel-action:hover {
+    color: var(--reels-gold-light);
+
+    background: rgba(16, 43, 89, 0.88);
+
+    border-color: rgba(232, 204, 145, 0.8);
+
+    transform: translateY(-2px);
+}
+
+.iqranix-reels-page .reel-action:active {
+    transform: scale(0.9);
+}
+
+
+/* Liked state */
+
+.iqranix-reels-page .reel-action.liked {
+    color: #F3C4C4;
+
+    border-color: rgba(243, 196, 196, 0.65);
+
+    background: rgba(75, 18, 29, 0.52);
+}
+
+
+/* Saved state */
+
+.iqranix-reels-page .reel-action.saved {
+    color: var(--reels-gold-light);
+
+    border-color: var(--reels-gold);
+
+    background: rgba(16, 43, 89, 0.85);
+}
+
+
+/* Action number */
+
+.iqranix-reels-page .action-count {
+    color: rgba(255, 255, 255, 0.96);
+
+    font-size: 10px;
+    font-weight: 600;
+
+    line-height: 1.2;
+
+    text-align: center;
+
+    text-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+
+/* =========================================================
+   14. SOUND INDICATOR
+   ========================================================= */
+
+.iqranix-reels-page .sound-hint {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    z-index: 15;
+
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(232, 204, 145, 0.5);
+    border-radius: 50%;
+
+    background: rgba(7, 23, 47, 0.76);
+
+    color: var(--reels-gold-light);
+
+    font-size: 23px;
+
+    opacity: 0;
+
+    transform: translate(-50%, -50%) scale(0.8);
+
+    pointer-events: none;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.iqranix-reels-page .sound-hint.show {
+    animation: reelsSoundHint 0.8s ease forwards;
+}
+
+@keyframes reelsSoundHint {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.7);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.08);
+    }
+}
+
+
+/* =========================================================
+   15. LOADING INDICATOR
+   ========================================================= */
+
+.iqranix-reels-page .processing-state {
+    position: absolute;
+    inset: 0;
+
+    z-index: 6;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    background: rgba(0, 0, 0, 0.28);
+
+    color: var(--reels-gold-light);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-align: center;
+
+    pointer-events: none;
+}
+
+.iqranix-reels-page .processing-state::before {
+    content: "";
+
+    width: 32px;
+    height: 32px;
+
+    border: 2px solid rgba(232, 204, 145, 0.25);
+    border-top-color: var(--reels-gold);
+
+    border-radius: 50%;
+
+    animation: reelsSpinner 0.8s linear infinite;
+}
+
+@keyframes reelsSpinner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   16. VIDEO ERROR
+   ========================================================= */
+
+.iqranix-reels-page .video-error-state {
+    position: absolute;
+    inset: 0;
+
+    z-index: 7;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    padding: 30px;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(16, 43, 89, 0.55),
+            rgba(0, 0, 0, 0.96)
+        );
+
+    color: #fff;
+
+    text-align: center;
+}
+
+.iqranix-reels-page .video-error-state .error-icon {
+    width: 54px;
+    height: 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--reels-border);
+    border-radius: 50%;
+
+    color: var(--reels-gold);
+
+    font-size: 22px;
+}
+
+.iqranix-reels-page .video-error-state p {
+    max-width: 260px;
+
+    margin: 0;
+
+    color: var(--reels-muted);
+
+    font-size: 13px;
     line-height: 1.5;
-    max-width: 320px;
 }
 
-/* =====================================================
-   MOBILE
-===================================================== */
 
-@media (max-width: 500px) {
+/* =========================================================
+   17. PAGE STATES
+   ========================================================= */
 
-    .reels-topbar {
-        height: 72px;
-        padding-left: 17px;
-        padding-right: 17px;
+.iqranix-reels-page .state {
+    position: absolute;
+    inset: 0;
+
+    z-index: 30;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 13px;
+
+    padding: 30px;
+
+    background:
+        radial-gradient(
+            circle at 50% 38%,
+            #102B59 0%,
+            #07172F 48%,
+            #030811 100%
+        );
+
+    color: #fff;
+
+    text-align: center;
+}
+
+.iqranix-reels-page .state-icon {
+    width: 66px;
+    height: 66px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(232, 204, 145, 0.4);
+    border-radius: 50%;
+
+    background: rgba(232, 204, 145, 0.07);
+
+    color: var(--reels-gold);
+
+    font-size: 25px;
+
+    box-shadow:
+        0 0 28px rgba(232, 204, 145, 0.08);
+}
+
+.iqranix-reels-page .state h2 {
+    margin: 0;
+
+    color: var(--reels-gold-light);
+
+    font-family: "Playfair Display", serif;
+
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.iqranix-reels-page .state p {
+    max-width: 300px;
+
+    margin: 0;
+
+    color: rgba(255, 255, 255, 0.72);
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   18. TOAST
+   ========================================================= */
+
+.iqranix-reels-page .reels-toast {
+    position: fixed;
+
+    left: 50%;
+    bottom: calc(35px + var(--reels-safe-bottom));
+
+    z-index: 100;
+
+    max-width: calc(100% - 40px);
+
+    padding: 12px 18px;
+
+    border: 1px solid rgba(232, 204, 145, 0.3);
+    border-radius: 30px;
+
+    background: rgba(7, 23, 47, 0.96);
+
+    color: var(--reels-gold-light);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-align: center;
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.35);
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    transform: translate(-50%, 15px);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+}
+
+.iqranix-reels-page .reels-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+
+/* =========================================================
+   19. SHARE SHEET
+   ========================================================= */
+
+.iqranix-reels-page .share-sheet {
+    position: fixed;
+    inset: 0;
+
+    z-index: 200;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    padding: 18px 12px var(--reels-safe-bottom);
+
+    background: rgba(0, 0, 0, 0.68);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+.iqranix-reels-page .share-sheet.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.iqranix-reels-page .share-sheet-content {
+    width: 100%;
+    max-width: 520px;
+
+    max-height: 82dvh;
+
+    overflow-y: auto;
+
+    padding: 22px 18px;
+
+    border: 1px solid rgba(232, 204, 145, 0.22);
+    border-radius: 24px 24px 15px 15px;
+
+    background:
+        linear-gradient(
+            155deg,
+            #102B59,
+            #07172F 75%
+        );
+
+    color: #fff;
+
+    box-shadow:
+        0 -10px 50px rgba(0, 0, 0, 0.4);
+}
+
+.iqranix-reels-page .share-sheet-content h3 {
+    margin: 0 0 18px;
+
+    color: var(--reels-gold-light);
+
+    font-family: "Playfair Display", serif;
+
+    font-size: 20px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   20. FULL-SCREEN REELS NAVIGATION
+   ========================================================= */
+
+.iqranix-reels-page #communityNavMount {
+    display: none !important;
+}
+
+
+/* =========================================================
+   21. MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .iqranix-reels-page .reels-topbar {
+        min-height: 68px;
+
+        padding-left: 15px;
+        padding-right: 15px;
+
+        gap: 10px;
     }
 
-    .reels-tabs {
-        gap: 25px;
+    .iqranix-reels-page .reels-tabs {
+        gap: 20px;
     }
 
-    .reels-tab {
-        font-size: 19px;
+    .iqranix-reels-page .reels-tab {
+        font-size: 13px;
     }
 
-    .top-icon-btn svg {
-        width: 28px;
-        height: 28px;
+    .iqranix-reels-page .top-icon-btn {
+        width: 37px;
+        height: 37px;
+
+        font-size: 16px;
     }
 
-    .reel-info {
-        left: 15px;
-        right: 78px;
-        bottom: calc(105px + env(safe-area-inset-bottom));
+    .iqranix-reels-page .reel-info {
+        left: 14px;
+
+        bottom: calc(20px + var(--reels-safe-bottom));
+
+        width: calc(100% - 85px);
+
+        gap: 10px;
     }
 
-    .reel-actions {
-        right: 9px;
-        bottom: calc(105px + env(safe-area-inset-bottom));
-        gap: 15px;
-    }
-
-    .reel-action {
-        width: 43px;
+    .iqranix-reels-page .reel-avatar {
+        width: 40px;
         height: 40px;
     }
 
-    .reel-action svg {
-        width: 30px;
-        height: 30px;
+    .iqranix-reels-page .reel-user-name {
+        font-size: 12px;
     }
 
-    .reel-avatar {
-        width: 44px;
-        height: 44px;
-        flex-basis: 44px;
+    .iqranix-reels-page .reel-caption {
+        font-size: 12px;
+        line-height: 1.5;
     }
 
-    .reel-user-name {
-        font-size: 15px;
-        max-width: 125px;
+    .iqranix-reels-page .reel-actions {
+        right: 9px;
+
+        bottom: calc(22px + var(--reels-safe-bottom));
+
+        gap: 17px;
     }
 
-    .follow-btn {
-        min-height: 32px;
-        padding: 0 12px;
-        font-size: 13px;
+    .iqranix-reels-page .reel-action {
+        width: 41px;
+        height: 41px;
+
+        font-size: 18px;
+    }
+
+    .iqranix-reels-page .action-count {
+        font-size: 9px;
     }
 }
 
-/* =====================================================
-   SHORT SCREENS
-===================================================== */
 
-@media (max-height: 700px) {
+/* =========================================================
+   22. SMALL PHONES
+   ========================================================= */
 
-    .reel-actions {
-        gap: 10px;
-        bottom: calc(95px + env(safe-area-inset-bottom));
+@media (max-width: 360px) {
+
+    .iqranix-reels-page .reels-topbar {
+        padding-left: 11px;
+        padding-right: 11px;
     }
 
-    .reel-info {
-        bottom: calc(95px + env(safe-area-inset-bottom));
+    .iqranix-reels-page .reels-tabs {
+        gap: 14px;
     }
 
-    .reel-action {
+    .iqranix-reels-page .reels-tab {
+        font-size: 12px;
+    }
+
+    .iqranix-reels-page .top-icon-btn {
+        width: 34px;
+        height: 34px;
+    }
+
+    .iqranix-reels-page .reel-actions {
+        right: 7px;
+        gap: 14px;
+    }
+
+    .iqranix-reels-page .reel-action {
+        width: 38px;
+        height: 38px;
+
+        font-size: 17px;
+    }
+
+    .iqranix-reels-page .reel-info {
+        left: 11px;
+        width: calc(100% - 75px);
+    }
+}
+
+
+/* =========================================================
+   23. TABLETS
+   ========================================================= */
+
+@media (min-width: 700px) {
+
+    .iqranix-reels-page .reels-topbar {
+        padding-left: 28px;
+        padding-right: 28px;
+    }
+
+    .iqranix-reels-page .reel-info {
+        left: 30px;
+
+        bottom: calc(35px + var(--reels-safe-bottom));
+
+        width: min(65%, 540px);
+    }
+
+    .iqranix-reels-page .reel-actions {
+        right: 25px;
+
+        bottom: calc(38px + var(--reels-safe-bottom));
+
+        gap: 23px;
+    }
+
+    .iqranix-reels-page .reel-action {
+        width: 48px;
+        height: 48px;
+
+        font-size: 20px;
+    }
+}
+
+
+/* =========================================================
+   24. DESKTOP
+   ========================================================= */
+
+@media (min-width: 1000px) {
+
+    .iqranix-reels-page .reels-topbar {
+        padding-left: 35px;
+        padding-right: 35px;
+    }
+
+    .iqranix-reels-page .reels-tabs {
+        gap: 30px;
+    }
+
+    .iqranix-reels-page .reels-tab {
+        font-size: 14px;
+    }
+
+    .iqranix-reels-page .reel-info {
+        left: 40px;
+        bottom: 42px;
+
+        width: min(55%, 560px);
+    }
+
+    .iqranix-reels-page .reel-actions {
+        right: 35px;
+        bottom: 45px;
+    }
+}
+
+
+/* =========================================================
+   25. SHORT SCREENS
+   ========================================================= */
+
+@media (max-height: 620px) {
+
+    .iqranix-reels-page .reel-info {
+        bottom: calc(12px + var(--reels-safe-bottom));
+
+        gap: 7px;
+    }
+
+    .iqranix-reels-page .reel-actions {
+        bottom: calc(13px + var(--reels-safe-bottom));
+
+        gap: 12px;
+    }
+
+    .iqranix-reels-page .reel-action {
+        width: 36px;
         height: 36px;
+
+        font-size: 16px;
     }
 
-    .reel-action svg {
-        width: 27px;
-        height: 27px;
+    .iqranix-reels-page .reel-avatar {
+        width: 35px;
+        height: 35px;
+    }
+
+    .iqranix-reels-page .reel-caption {
+        -webkit-line-clamp: 2;
+    }
+}
+
+
+/* =========================================================
+   26. REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .iqranix-reels-page *,
+    .iqranix-reels-page *::before,
+    .iqranix-reels-page *::after {
+        scroll-behavior: auto !important;
+
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
     }
 }
