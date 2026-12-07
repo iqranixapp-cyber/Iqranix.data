@@ -1733,7 +1733,574 @@ window.IQRANIX_KIDS_QUESTIONS = [
         explanation: "Al-Jahiz wrote Kitab al-Hayawan, a wide-ranging work about animals and their behaviour."
     }
 
+    // ================================================
+    // STAGE 4 — DEEP KNOWLEDGE CHALLENGE
+    // QUESTIONS 151–200
+    // ================================================
 
+    // QUR'AN — COMPILATION AND REVELATION
 
+    {
+        question: "After the Battle of Yamamah, which companion suggested to Abu Bakr that the Qur'an should be collected into one written compilation?",
+        options: [
+            "Umar ibn al-Khattab",
+            "Ali ibn Abi Talib",
+            "Abdullah ibn Mas'ud"
+        ],
+        answer: 0,
+        explanation: "Umar ibn al-Khattab رضي الله عنه suggested collecting the Qur'an after many reciters had been martyred at Yamamah."
+    },
+
+    {
+        question: "Who was appointed by Abu Bakr to lead the collection of the Qur'an into a written compilation?",
+        options: [
+            "Zayd ibn Thabit",
+            "Ubayy ibn Ka'b",
+            "Mu'adh ibn Jabal"
+        ],
+        answer: 0,
+        explanation: "Zayd ibn Thabit رضي الله عنه was entrusted with collecting the Qur'anic material during Abu Bakr's caliphate."
+    },
+
+    {
+        question: "In whose possession were the collected Qur'anic sheets kept after the death of Abu Bakr?",
+        options: [
+            "Hafsah bint Umar",
+            "Aishah bint Abi Bakr",
+            "Umm Salamah"
+        ],
+        answer: 0,
+        explanation: "The collected sheets were kept with Umar and later with his daughter Hafsah رضي الله عنها."
+    },
+
+    {
+        question: "Which caliph ordered the preparation and distribution of standard copies of the Qur'an?",
+        options: [
+            "Uthman ibn Affan",
+            "Ali ibn Abi Talib",
+            "Abu Bakr as-Siddiq"
+        ],
+        answer: 0,
+        explanation: "Uthman رضي الله عنه arranged for standard copies to be prepared and sent to major Muslim centres."
+    },
+
+    {
+        question: "Which companion was among the leading members of the committee that prepared the standard copies of the Qur'an under Uthman?",
+        options: [
+            "Zayd ibn Thabit",
+            "Abu Hurayrah",
+            "Khalid ibn al-Walid"
+        ],
+        answer: 0,
+        explanation: "Zayd ibn Thabit رضي الله عنه led the committee's work, alongside other Qurayshi companions."
+    },
+
+    {
+        question: "Which Surah contains the verse that mentions the debt contract and the importance of recording debts?",
+        options: [
+            "Surah Al-Baqarah",
+            "Surah Al-Ma'idah",
+            "Surah Al-An'am"
+        ],
+        answer: 0,
+        explanation: "Surah Al-Baqarah 2:282 is the Qur'an's longest verse and discusses recording debts."
+    },
+
+    {
+        question: "Which Surah contains the account of the Prophet Yusuf's brothers travelling to Egypt during a famine?",
+        options: [
+            "Surah Yusuf",
+            "Surah Ibrahim",
+            "Surah Al-Qasas"
+        ],
+        answer: 0,
+        explanation: "The story of Yusuf عليه السلام and his brothers is narrated in detail in Surah Yusuf."
+    },
+
+    {
+        question: "Which Surah contains the account of the army of the elephant?",
+        options: [
+            "Surah Al-Fil",
+            "Surah Quraysh",
+            "Surah Al-Ma'un"
+        ],
+        answer: 0,
+        explanation: "Surah Al-Fil describes Allah's protection of the Ka'bah from the army of the elephant."
+    },
+
+    {
+        question: "Which Surah is named after the consultation or mutual counsel among believers?",
+        options: [
+            "Surah Ash-Shura",
+            "Surah Al-Mujadilah",
+            "Surah Al-Mumtahanah"
+        ],
+        answer: 0,
+        explanation: "Ash-Shura means consultation, and the Surah praises believers who conduct their affairs through mutual consultation."
+    },
+
+    {
+        question: "Which Surah contains the statement that Allah does not change the condition of a people until they change what is within themselves?",
+        options: [
+            "Surah Ar-Ra'd",
+            "Surah Al-Kahf",
+            "Surah Al-Fajr"
+        ],
+        answer: 0,
+        explanation: "This statement appears in Surah Ar-Ra'd, verse 11."
+    },
+
+    // SEERAH — EVENTS AND DECISIONS
+
+    {
+        question: "What was the name of the cave in which the Prophet Muhammad ﷺ received the first revelation?",
+        options: [
+            "Cave Hira",
+            "Cave Thawr",
+            "Cave Uhud"
+        ],
+        answer: 0,
+        explanation: "The first revelation came to the Prophet ﷺ while he was worshipping in the Cave of Hira."
+    },
+
+    {
+        question: "Which angel brought the first revelation to Prophet Muhammad ﷺ?",
+        options: [
+            "Jibril عليه السلام",
+            "Mikail عليه السلام",
+            "Israfil عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Angel Jibril عليه السلام brought the first revelation, beginning with the command to read."
+    },
+
+    {
+        question: "Which companion slept in the Prophet's ﷺ bed on the night of the Hijrah?",
+        options: [
+            "Ali ibn Abi Talib",
+            "Umar ibn al-Khattab",
+            "Talhah ibn Ubaydillah"
+        ],
+        answer: 0,
+        explanation: "Ali رضي الله عنه stayed in the Prophet's ﷺ bed and returned entrusted belongings to their owners."
+    },
+
+    {
+        question: "What was the name of the cave in which the Prophet ﷺ and Abu Bakr stayed during the Hijrah?",
+        options: [
+            "Cave Thawr",
+            "Cave Hira",
+            "Cave Uhud"
+        ],
+        answer: 0,
+        explanation: "They stayed in Cave Thawr while travelling from Makkah towards Madinah."
+    },
+
+    {
+        question: "Who guided the Prophet ﷺ and Abu Bakr on the route during their migration?",
+        options: [
+            "Abdullah ibn Urayqit",
+            "Abdullah ibn Abbas",
+            "Zayd ibn Harithah"
+        ],
+        answer: 0,
+        explanation: "Abdullah ibn Urayqit was hired as a guide for the journey, despite not being Muslim at the time."
+    },
+
+    {
+        question: "Which companion brought food to the Prophet ﷺ and Abu Bakr while they were staying in Cave Thawr?",
+        options: [
+            "Asma bint Abi Bakr",
+            "Fatimah bint Muhammad",
+            "Umm Salamah"
+        ],
+        answer: 0,
+        explanation: "Asma رضي الله عنها brought provisions during the migration and became known as Dhat an-Nitaqayn."
+    },
+
+    {
+        question: "What was the first major battle fought by the Muslims against Quraysh?",
+        options: [
+            "Badr",
+            "Uhud",
+            "Hunayn"
+        ],
+        answer: 0,
+        explanation: "The Battle of Badr took place in 2 AH and was the first major battle between the Muslims and Quraysh."
+    },
+
+    {
+        question: "Which event led to the Treaty of Hudaybiyyah?",
+        options: [
+            "The Muslims' journey intending to perform Umrah",
+            "The conquest of Makkah",
+            "The Battle of Tabuk"
+        ],
+        answer: 0,
+        explanation: "The Muslims travelled towards Makkah intending to perform Umrah, but were prevented from entering, leading to negotiations."
+    },
+
+    {
+        question: "In which year after Hijrah did the conquest of Makkah take place?",
+        options: [
+            "6 AH",
+            "8 AH",
+            "10 AH"
+        ],
+        answer: 1,
+        explanation: "The conquest of Makkah took place in 8 AH."
+    },
+
+    {
+        question: "Which companion carried the letter of the Prophet ﷺ to Heraclius, the Byzantine emperor?",
+        options: [
+            "Dihyah al-Kalbi",
+            "Abu Musa al-Ash'ari",
+            "Amr ibn al-As"
+        ],
+        answer: 0,
+        explanation: "Dihyah al-Kalbi رضي الله عنه was sent with the Prophet's ﷺ letter to Heraclius."
+    },
+
+    // THE FOUR CALIPHS AND THE SAHABAH
+
+    {
+        question: "Which companion was known as the possessor of the two belts, Dhat an-Nitaqayn?",
+        options: [
+            "Asma bint Abi Bakr",
+            "Aishah bint Abi Bakr",
+            "Umm Salamah"
+        ],
+        answer: 0,
+        explanation: "Asma رضي الله عنها earned the title Dhat an-Nitaqayn for her role in preparing provisions during the Hijrah."
+    },
+
+    {
+        question: "Which companion was appointed governor of Egypt during Umar ibn al-Khattab's caliphate?",
+        options: [
+            "Amr ibn al-As",
+            "Sa'd ibn Abi Waqqas",
+            "Abu Ubaydah ibn al-Jarrah"
+        ],
+        answer: 0,
+        explanation: "Amr ibn al-As رضي الله عنه led the Muslim conquest of Egypt and served as its governor."
+    },
+
+    {
+        question: "Which companion was the commander of the Muslim forces at the Battle of Qadisiyyah?",
+        options: [
+            "Sa'd ibn Abi Waqqas",
+            "Khalid ibn al-Walid",
+            "Abu Ubaydah ibn al-Jarrah"
+        ],
+        answer: 0,
+        explanation: "Sa'd ibn Abi Waqqas رضي الله عنه commanded the Muslim forces at Qadisiyyah."
+    },
+
+    {
+        question: "Which companion was known for his exceptional courage and was given the title Asadullah?",
+        options: [
+            "Hamzah ibn Abdul-Muttalib",
+            "Abu Hurayrah",
+            "Zayd ibn Thabit"
+        ],
+        answer: 0,
+        explanation: "Hamzah رضي الله عنه, the Prophet's ﷺ uncle, was known as the Lion of Allah."
+    },
+
+    {
+        question: "Which companion was the father of Abdullah ibn Abbas, the famous Qur'an commentator?",
+        options: [
+            "Al-Abbas ibn Abdul-Muttalib",
+            "Abu Talib",
+            "Hamzah ibn Abdul-Muttalib"
+        ],
+        answer: 0,
+        explanation: "Abdullah ibn Abbas رضي الله عنهما was the son of Al-Abbas, the Prophet's ﷺ uncle."
+    },
+
+    {
+        question: "Which companion was known as the interpreter of the Qur'an and was also called Hibr al-Ummah?",
+        options: [
+            "Abdullah ibn Abbas",
+            "Abdullah ibn Umar",
+            "Abu Hurayrah"
+        ],
+        answer: 0,
+        explanation: "Abdullah ibn Abbas رضي الله عنهما was renowned for his knowledge of Qur'anic interpretation."
+    },
+
+    {
+        question: "Which companion was the first to be appointed as a judge in Kufa during Umar's caliphate, according to historical accounts?",
+        options: [
+            "Abdullah ibn Mas'ud",
+            "Mu'adh ibn Jabal",
+            "Zayd ibn Thabit"
+        ],
+        answer: 0,
+        explanation: "Abdullah ibn Mas'ud رضي الله عنه was sent to Kufa as a teacher and was involved in its judicial and scholarly life."
+    },
+
+    {
+        question: "Which companion was famous for narrating a large number of hadith despite spending only a few years with the Prophet ﷺ?",
+        options: [
+            "Abu Hurayrah",
+            "Abu Bakr",
+            "Talhah ibn Ubaydillah"
+        ],
+        answer: 0,
+        explanation: "Abu Hurayrah رضي الله عنه devoted himself to learning and transmitting the Prophet's ﷺ teachings."
+    },
+
+    {
+        question: "Which companion was known as the first Muslim to shoot an arrow in the cause of Islam?",
+        options: [
+            "Sa'd ibn Abi Waqqas",
+            "Khalid ibn al-Walid",
+            "Abu Dujanah"
+        ],
+        answer: 0,
+        explanation: "Sa'd ibn Abi Waqqas رضي الله عنه is widely remembered as the first to shoot an arrow in the cause of Islam."
+    },
+
+    {
+        question: "Which companion was appointed to lead the Muslims at the Battle of Mu'tah after the deaths of Zayd ibn Harithah and Ja'far ibn Abi Talib?",
+        options: [
+            "Abdullah ibn Rawahah",
+            "Khalid ibn al-Walid",
+            "Abu Ubaydah ibn al-Jarrah"
+        ],
+        answer: 0,
+        explanation: "Abdullah ibn Rawahah رضي الله عنه took command after Ja'far رضي الله عنه. Khalid ibn al-Walid later assumed command after his death."
+    },
+
+    // ISLAMIC LAW AND SCHOLARSHIP
+
+    {
+        question: "Which of the four major Sunni Imams was born in Madinah?",
+        options: [
+            "Imam Malik",
+            "Imam Abu Hanifah",
+            "Imam Al-Shafi'i"
+        ],
+        answer: 0,
+        explanation: "Imam Malik ibn Anas was born and lived most of his life in Madinah."
+    },
+
+    {
+        question: "Which Imam is associated with the Hanafi school of Islamic jurisprudence?",
+        options: [
+            "Abu Hanifah",
+            "Malik ibn Anas",
+            "Ahmad ibn Hanbal"
+        ],
+        answer: 0,
+        explanation: "The Hanafi school takes its name from Imam Abu Hanifah."
+    },
+
+    {
+        question: "Which Imam travelled extensively and studied under Imam Malik before developing his own school?",
+        options: [
+            "Imam Al-Shafi'i",
+            "Imam Ahmad ibn Hanbal",
+            "Imam Abu Hanifah"
+        ],
+        answer: 0,
+        explanation: "Imam Al-Shafi'i studied with Imam Malik and later developed the Shafi'i school."
+    },
+
+    {
+        question: "Which Imam is associated with the Hanbali school?",
+        options: [
+            "Ahmad ibn Hanbal",
+            "Abu Hanifah",
+            "Malik ibn Anas"
+        ],
+        answer: 0,
+        explanation: "The Hanbali school takes its name from Imam Ahmad ibn Hanbal."
+    },
+
+    {
+        question: "Which Imam is associated with the Maliki school?",
+        options: [
+            "Malik ibn Anas",
+            "Al-Shafi'i",
+            "Ahmad ibn Hanbal"
+        ],
+        answer: 0,
+        explanation: "The Maliki school takes its name from Imam Malik ibn Anas."
+    },
+
+    {
+        question: "Which hadith scholar compiled the collection known as Sunan Abi Dawud?",
+        options: [
+            "Abu Dawud al-Sijistani",
+            "Al-Tirmidhi",
+            "Al-Nasa'i"
+        ],
+        answer: 0,
+        explanation: "Imam Abu Dawud compiled Sunan Abi Dawud, one of the well-known Sunni hadith collections."
+    },
+
+    {
+        question: "Which hadith scholar compiled Jami' at-Tirmidhi?",
+        options: [
+            "Imam Al-Tirmidhi",
+            "Imam Muslim",
+            "Imam Al-Bukhari"
+        ],
+        answer: 0,
+        explanation: "Imam Muhammad ibn Isa at-Tirmidhi compiled Jami' at-Tirmidhi."
+    },
+
+    {
+        question: "Which scholar compiled Sahih Muslim?",
+        options: [
+            "Imam Muslim ibn al-Hajjaj",
+            "Imam Al-Nasa'i",
+            "Imam Ibn Majah"
+        ],
+        answer: 0,
+        explanation: "Imam Muslim ibn al-Hajjaj compiled Sahih Muslim."
+    },
+
+    {
+        question: "Which scholar wrote Riyad as-Salihin?",
+        options: [
+            "Imam Al-Nawawi",
+            "Ibn Hajar al-Asqalani",
+            "Ibn Taymiyyah"
+        ],
+        answer: 0,
+        explanation: "Imam Al-Nawawi compiled Riyad as-Salihin, a collection of hadith about worship, character and daily life."
+    },
+
+    {
+        question: "Which scholar wrote Fath al-Bari, a famous commentary on Sahih al-Bukhari?",
+        options: [
+            "Ibn Hajar al-Asqalani",
+            "Imam Al-Nawawi",
+            "Al-Qurtubi"
+        ],
+        answer: 0,
+        explanation: "Ibn Hajar al-Asqalani wrote Fath al-Bari, one of the most influential commentaries on Sahih al-Bukhari."
+    },
+
+    // MUSLIM SCIENCE AND CIVILISATION
+
+    {
+        question: "Which Muslim scientist is associated with early descriptions of the pulmonary circulation of blood?",
+        options: [
+            "Ibn al-Nafis",
+            "Al-Razi",
+            "Ibn Sina"
+        ],
+        answer: 0,
+        explanation: "Ibn al-Nafis described the passage of blood through the lungs, an important development in medical history."
+    },
+
+    {
+        question: "Which scholar is known for calculating the Earth's circumference with remarkable accuracy using mathematical methods?",
+        options: [
+            "Al-Biruni",
+            "Al-Jahiz",
+            "Ibn Rushd"
+        ],
+        answer: 0,
+        explanation: "Al-Biruni developed a mathematical method for estimating the Earth's radius and circumference."
+    },
+
+    {
+        question: "Which Muslim engineer designed an early programmable automaton and elaborate water-powered machines?",
+        options: [
+            "Al-Jazari",
+            "Al-Khwarizmi",
+            "Al-Farabi"
+        ],
+        answer: 0,
+        explanation: "Al-Jazari designed mechanical devices, water clocks and automata described in his famous engineering book."
+    },
+
+    {
+        question: "Which scholar wrote a major work on pharmacology known as Kitab al-Saydalah?",
+        options: [
+            "Al-Biruni",
+            "Ibn Khaldun",
+            "Al-Idrisi"
+        ],
+        answer: 0,
+        explanation: "Al-Biruni wrote Kitab al-Saydalah fi al-Tibb, a work concerning medicines and pharmacology."
+    },
+
+    {
+        question: "Which Muslim scholar is associated with an early systematic classification of knowledge and philosophy?",
+        options: [
+            "Al-Farabi",
+            "Ibn Battuta",
+            "Al-Zahrawi"
+        ],
+        answer: 0,
+        explanation: "Al-Farabi wrote influential works on logic, philosophy and the classification of sciences."
+    },
+
+    {
+        question: "Which famous Muslim traveller wrote an account of journeys across Africa, Asia and parts of Europe?",
+        options: [
+            "Ibn Battuta",
+            "Al-Mas'udi",
+            "Ibn Jubayr"
+        ],
+        answer: 0,
+        explanation: "Ibn Battuta travelled widely and his journeys were recorded in the Rihla."
+    },
+
+    {
+        question: "What is the title commonly given to Ibn Battuta's travel account?",
+        options: [
+            "The Rihla",
+            "The Muqaddimah",
+            "The Canon"
+        ],
+        answer: 0,
+        explanation: "Ibn Battuta's travel narrative is commonly known as the Rihla."
+    },
+
+    {
+        question: "Which scholar wrote the famous work The Book of Animals, Kitab al-Hayawan?",
+        options: [
+            "Al-Jahiz",
+            "Al-Kindi",
+            "Ibn Rushd"
+        ],
+        answer: 0,
+        explanation: "Al-Jahiz wrote Kitab al-Hayawan, a wide-ranging work discussing animals and the natural world."
+    },
+
+    {
+        question: "Which Muslim scholar is associated with the development of the astrolabe and astronomical instruments in the medieval Islamic world?",
+        options: [
+            "Al-Fazari",
+            "Ibn Khaldun",
+            "Al-Ghazali"
+        ],
+        answer: 0,
+        explanation: "Muhammad al-Fazari is associated with early Islamic astronomical instrument-making and the transmission of astronomical knowledge."
+    },
+
+    {
+        question: "Which medieval Muslim scholar wrote a famous treatise on the astrolabe and its uses?",
+        options: [
+            "Al-Sufi",
+            "Ibn Hazm",
+            "Al-Mawardi"
+        ],
+        answer: 0,
+        explanation: "Abd al-Rahman al-Sufi was an important astronomer who wrote on celestial observations and astronomical instruments."
+    }
 
 ];
+
+
+
+
+
