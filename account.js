@@ -4,15 +4,17 @@
    Complete Account JavaScript
    Firebase SDK 12.17.1
 
-   Storage:
-   - Firestore: account information, posts, reels
-   - Existing media URLs: loaded from Firestore
-   - No Cloudflare R2 dependency on this page
-
-   Performance:
-   - Async image decoding
-   - Lazy loading for post/reel thumbnails
-   - High priority for the profile avatar
+   Features:
+   - Account profile
+   - Posts and Reels
+   - Suggested members
+   - Tappable member cards
+   - Public member account navigation
+   - Follow / Unfollow
+   - Community member count
+   - Profile editing
+   - Share profile
+   - Account settings
 ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -47,6 +49,7 @@ import {
 const $ = id => document.getElementById(id);
 
 const el = {
+
     backButton: $("backButton"),
 
     settingsButton: $("settingsButton"),
@@ -97,6 +100,7 @@ const el = {
     closeShareModal: $("closeShareModal"),
     shareProfileLink: $("shareProfileLink"),
     copyProfileLink: $("copyProfileLink")
+
 };
 
 
@@ -105,16 +109,19 @@ const el = {
 ========================================================= */
 
 let currentUser = null;
+
 let currentUserData = {};
 
 let postsData = [];
+
 let reelsData = [];
 
 let followingIds = [];
 
 let eventsInitialized = false;
 
-const BUNNY_CDN_HOSTNAME = "vz-6b8c98ef-d07c-cdn.net";
+const BUNNY_CDN_HOSTNAME =
+    "vz-6b8c98ef-d07c-cdn.net";
 
 const TOTAL_QURAN_PAGES = 604;
 
@@ -228,7 +235,10 @@ function newestFirst(items) {
 
 function validMediaUrl(value) {
 
-    if (typeof value !== "string" || !value.trim()) {
+    if (
+        typeof value !== "string" ||
+        !value.trim()
+    ) {
         return "";
     }
 
@@ -244,7 +254,9 @@ function validMediaUrl(value) {
         }
 
     } catch {
+
         return "";
+
     }
 
     return "";
@@ -254,11 +266,13 @@ function validMediaUrl(value) {
 function postImage(post) {
 
     return validMediaUrl(
+
         post.imageUrl ||
         post.mediaUrl ||
         post.image ||
         post.photoURL ||
         ""
+
     );
 }
 
@@ -266,18 +280,22 @@ function postImage(post) {
 function reelThumbnail(reel) {
 
     return validMediaUrl(
+
         reel.thumbnailUrl ||
         reel.thumbnail ||
         reel.coverUrl ||
         reel.posterUrl ||
         ""
+
     );
 }
 
 
 function reelVideoUrl(reel) {
 
-    const savedUrl = validMediaUrl(reel.videoUrl);
+    const savedUrl = validMediaUrl(
+        reel.videoUrl
+    );
 
     if (savedUrl) {
         return savedUrl;
@@ -285,7 +303,9 @@ function reelVideoUrl(reel) {
 
     if (reel.videoId) {
 
-        const videoId = encodeURIComponent(reel.videoId);
+        const videoId = encodeURIComponent(
+            reel.videoId
+        );
 
         return (
             `https://${BUNNY_CDN_HOSTNAME}/` +
@@ -303,7 +323,10 @@ function emptyState(container, symbol, message) {
 
     container.replaceChildren();
 
-    const wrapper = makeElement("div", "empty-content");
+    const wrapper = makeElement(
+        "div",
+        "empty-content"
+    );
 
     const icon = makeElement(
         "div",
@@ -328,23 +351,30 @@ function emptyState(container, symbol, message) {
 ========================================================= */
 
 function createOptimizedImage({
+
     url,
     alt,
     className = "",
     priority = false
+
 }) {
 
     const safeUrl = validMediaUrl(url);
 
     if (!safeUrl) return null;
 
-    const image = makeElement("img", className);
+    const image = makeElement(
+        "img",
+        className
+    );
 
     image.alt = alt || "";
 
     image.decoding = "async";
 
-    image.loading = priority ? "eager" : "lazy";
+    image.loading = priority
+        ? "eager"
+        : "lazy";
 
     if (priority) {
         image.fetchPriority = "high";
@@ -485,7 +515,10 @@ function renderAccount() {
 
     const photo = avatarUrl();
 
-    setText(el.accountName, name);
+    setText(
+        el.accountName,
+        name
+    );
 
     setText(
         el.accountUsername,
@@ -496,6 +529,7 @@ function renderAccount() {
         el.accountBio,
         currentUserData.bio || ""
     );
+
 
     /* PROFILE AVATAR */
 
@@ -547,6 +581,7 @@ function renderAccount() {
             }
         }
     }
+
 
     /* PROFILE STATISTICS */
 
@@ -987,7 +1022,7 @@ async function loadSuggestedUsers() {
 
 
 /* =========================================================
-   CREATE SUGGESTION CARD
+   CREATE TAPPABLE MEMBER CARD
 ========================================================= */
 
 function createSuggestionCard(user) {
@@ -1005,13 +1040,77 @@ function createSuggestionCard(user) {
 
     const safePhoto = validMediaUrl(photo);
 
+
+    /* CARD ACCESSIBILITY */
+
+    card.setAttribute(
+        "role",
+        "link"
+    );
+
+    card.setAttribute(
+        "aria-label",
+        `View ${name}'s IQRANIX account`
+    );
+
+    card.tabIndex = 0;
+
+    card.style.cursor = "pointer";
+
+
+    /* OPEN PUBLIC MEMBER ACCOUNT */
+
+    function openMemberAccount() {
+
+        if (
+            !user.id ||
+            user.id === currentUser.uid
+        ) {
+            return;
+        }
+
+        window.location.href =
+            `member.html?uid=${encodeURIComponent(user.id)}`;
+    }
+
+
+    /* CARD CLICK */
+
+    card.addEventListener("click", event => {
+
+        if (event.target.closest("button")) {
+            return;
+        }
+
+        openMemberAccount();
+    });
+
+
+    /* KEYBOARD ACCESS */
+
+    card.addEventListener("keydown", event => {
+
+        if (
+            event.key === "Enter" ||
+            event.key === " "
+        ) {
+
+            event.preventDefault();
+
+            openMemberAccount();
+        }
+    });
+
+
+    /* MEMBER AVATAR */
+
     if (safePhoto) {
 
         const image = createOptimizedImage({
 
             url: safePhoto,
 
-            alt: name,
+            alt: `${name}'s profile picture`,
 
             className: "suggestion-avatar"
 
@@ -1054,6 +1153,9 @@ function createSuggestionCard(user) {
         );
     }
 
+
+    /* MEMBER NAME */
+
     card.appendChild(
         makeElement(
             "div",
@@ -1061,6 +1163,9 @@ function createSuggestionCard(user) {
             name
         )
     );
+
+
+    /* USERNAME */
 
     card.appendChild(
         makeElement(
@@ -1070,6 +1175,9 @@ function createSuggestionCard(user) {
         )
     );
 
+
+    /* FOLLOW BUTTON */
+
     const button = makeElement(
         "button",
         "follow-button",
@@ -1078,45 +1186,59 @@ function createSuggestionCard(user) {
 
     button.type = "button";
 
-    button.addEventListener("click", async () => {
+    button.setAttribute(
+        "aria-label",
+        `Follow ${name}`
+    );
 
-        button.disabled = true;
+    button.addEventListener(
+        "click",
+        async event => {
 
-        button.textContent = "Following...";
+            event.stopPropagation();
 
-        try {
+            button.disabled = true;
 
-            await followUser(user.id);
+            button.textContent = "Following...";
 
-            card.remove();
+            try {
 
-            if (!containerHasSuggestions()) {
+                await followUser(user.id);
 
-                await loadSuggestedUsers();
+                card.remove();
+
+                if (!containerHasSuggestions()) {
+
+                    await loadSuggestedUsers();
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Follow error:",
+                    error
+                );
+
+                button.disabled = false;
+
+                button.textContent = "Follow";
+
+                alert(
+                    "Unable to follow this account. Please try again."
+                );
             }
-
-        } catch (error) {
-
-            console.error(
-                "Follow error:",
-                error
-            );
-
-            button.disabled = false;
-
-            button.textContent = "Follow";
-
-            alert(
-                "Unable to follow this account. Please try again."
-            );
         }
-    });
+    );
 
     card.appendChild(button);
 
     return card;
 }
 
+
+/* =========================================================
+   CHECK SUGGESTION CARDS
+========================================================= */
 
 function containerHasSuggestions() {
 
@@ -1484,7 +1606,8 @@ function openShareModal() {
 
 async function copyProfileLink() {
 
-    const link = el.shareProfileLink?.textContent;
+    const link =
+        el.shareProfileLink?.textContent;
 
     if (!link) return;
 
@@ -1585,6 +1708,7 @@ function setupTabs() {
 ========================================================= */
 
 function setupEvents() {
+
 
     /* BACK BUTTON */
 
@@ -1773,6 +1897,7 @@ function setupEvents() {
             }
         }
     );
+
 }
 
 
