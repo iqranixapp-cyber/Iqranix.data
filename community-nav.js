@@ -306,10 +306,13 @@ const navigationItems = [
         page: "messages.html",
         label: "Messages",
         icon: ICONS.messages
-    }
+    },
 
+        page:"account.html",
+        label:"Account",
+        icon:ICONS.account
+}
 ];
-
 
 /* =====================================================
    BUILD AND MOUNT NAVIGATION
