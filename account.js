@@ -1,8 +1,23 @@
 
 /* =========================================================
    IQRANIX COMMUNITY ACCOUNT
+   Redesigned Account Screen
    Firebase JS SDK 12.17.1
-   Original Account Design
+
+   Preserves:
+   - Firebase Authentication
+   - Firestore user profiles
+   - Followers and following
+   - Posts and Reels
+   - Edit profile
+   - Share profile
+   - Suggested users
+   - Community navigation
+
+   MEDIA STORAGE:
+   Media URLs may point to Cloudflare R2 through your
+   Cloudflare Worker/CDN. Firestore remains responsible
+   for account data and media metadata.
 ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -30,14 +45,26 @@ import {
 
 
 /* =========================================================
-   ELEMENTS
+   ELEMENT HELPERS
 ========================================================= */
 
 const $ = id => document.getElementById(id);
 
+const select = selector => document.querySelector(selector);
+
+const selectAll = selector =>
+    [...document.querySelectorAll(selector)];
+
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
 const el = {
     backButton: $("backButton"),
+
     headerUsername: $("headerUsername"),
+
     settingsButton: $("settingsButton"),
     settingsMenu: $("settingsMenu"),
     settingsEditButton: $("settingsEditButton"),
@@ -61,14 +88,9 @@ const el = {
 
     postsGrid: $("postsGrid"),
     reelsGrid: $("reelsGrid"),
+
     postsPanel: $("postsPanel"),
     reelsPanel: $("reelsPanel"),
-
-    quranPagesRead: $("quranPagesRead"),
-    quranProgressBar: $("quranProgressBar"),
-    quranProgressText: $("quranProgressText"),
-
-    achievementsGrid: $("achievementsGrid"),
 
     editModal: $("editModal"),
     closeEditModal: $("closeEditModal"),
@@ -85,6 +107,28 @@ const el = {
 
 
 /* =========================================================
+   OPTIONAL REDESIGNED SCREEN ELEMENTS
+
+   These selectors allow the JS to support additional
+   sections in the redesigned HTML without breaking when
+   an optional element is absent.
+========================================================= */
+
+const redesigned = {
+    impactCard: select("#communityImpact"),
+    impactMembers: select("#impactMembers"),
+
+    quranProgress: select("#quranProgress"),
+    quranPages: select("#quranPages"),
+    quranProgressBar: select("#quranProgressBar"),
+
+    achievements: select("#achievementsGrid"),
+
+    faithJourney: select("#faithJourney")
+};
+
+
+/* =========================================================
    STATE
 ========================================================= */
 
@@ -97,33 +141,15 @@ let reelsData = [];
 let followingIds = [];
 
 let eventsInitialized = false;
+let accountLoadVersion = 0;
 
-const BUNNY_CDN_HOSTNAME = "vz-6b8c98ef-d07c-cdn.net";
+const BUNNY_CDN_HOSTNAME =
+    "vz-6b8c98ef-d07c-cdn.net";
 
 
 /* =========================================================
-   HELPERS
+   GENERAL HELPERS
 ========================================================= */
-
-function displayName(user = currentUserData) {
-    return (
-        user.displayName ||
-        user.name ||
-        user.username ||
-        "IQRANIX Member"
-    );
-}
-
-
-function username(user = currentUserData) {
-    return String(user.username || "member").replace(/^@/, "");
-}
-
-
-function avatarUrl(user = currentUserData) {
-    return user.avatar || user.photoURL || "";
-}
-
 
 function safeArray(value) {
     return Array.isArray(value) ? value : [];
@@ -131,7 +157,9 @@ function safeArray(value) {
 
 
 function setText(element, value) {
-    if (element) element.textContent = value ?? "";
+    if (element) {
+        element.textContent = value ?? "";
+    }
 }
 
 
@@ -145,10 +173,13 @@ function hide(element) {
 }
 
 
-function makeElement(tag, className, text) {
+function makeElement(tag, className = "", text) {
+
     const node = document.createElement(tag);
 
-    if (className) node.className = className;
+    if (className) {
+        node.className = className;
+    }
 
     if (text !== undefined) {
         node.textContent = text;
@@ -158,7 +189,81 @@ function makeElement(tag, className, text) {
 }
 
 
+function displayName(user = currentUserData) {
+
+    return (
+        user.displayName ||
+        user.name ||
+        user.username ||
+        "IQRANIX Member"
+    );
+}
+
+
+function username(user = currentUserData) {
+
+    return String(
+        user.username || "member"
+    ).replace(/^@/, "");
+}
+
+
+function avatarUrl(user = currentUserData) {
+
+    return (
+        user.avatar ||
+        user.photoURL ||
+        user.profileImage ||
+        ""
+    );
+}
+
+
+function postImage(post) {
+
+    return (
+        post.imageUrl ||
+        post.mediaUrl ||
+        post.image ||
+        post.photoURL ||
+        post.media?.url ||
+        ""
+    );
+}
+
+
+function reelThumbnail(reel) {
+
+    return (
+        reel.thumbnailUrl ||
+        reel.thumbnail ||
+        reel.coverUrl ||
+        reel.posterUrl ||
+        ""
+    );
+}
+
+
+function reelVideoUrl(reel) {
+
+    if (reel.videoUrl) {
+        return reel.videoUrl;
+    }
+
+    if (reel.videoId) {
+
+        return (
+            `https://${BUNNY_CDN_HOSTNAME}/` +
+            `${encodeURIComponent(reel.videoId)}/play_720p.mp4`
+        );
+    }
+
+    return "";
+}
+
+
 function timestampValue(value) {
+
     if (!value) return 0;
 
     if (typeof value.toMillis === "function") {
@@ -178,6 +283,7 @@ function timestampValue(value) {
 
 
 function newestFirst(items) {
+
     return [...items].sort((a, b) =>
         timestampValue(b.createdAt) -
         timestampValue(a.createdAt)
@@ -185,49 +291,115 @@ function newestFirst(items) {
 }
 
 
-function postImage(post) {
-    return (
-        post.imageUrl ||
-        post.mediaUrl ||
-        post.image ||
-        post.photoURL ||
-        ""
-    );
-}
+function formatCount(value) {
 
+    const number = Number(value) || 0;
 
-function reelThumbnail(reel) {
-    return (
-        reel.thumbnailUrl ||
-        reel.thumbnail ||
-        reel.coverUrl ||
-        reel.posterUrl ||
-        ""
-    );
-}
-
-
-function reelVideoUrl(reel) {
-    if (reel.videoUrl) return reel.videoUrl;
-
-    if (reel.videoId) {
-        return `https://${BUNNY_CDN_HOSTNAME}/${encodeURIComponent(reel.videoId)}/play_720p.mp4`;
+    if (number >= 1000000) {
+        return `${(number / 1000000).toFixed(1)}M`;
     }
 
-    return "";
+    if (number >= 10000) {
+        return `${(number / 1000).toFixed(1)}K`;
+    }
+
+    if (number >= 1000) {
+        return `${(number / 1000).toFixed(1)}K`;
+    }
+
+    return number.toLocaleString();
 }
 
 
+function safeImageUrl(value) {
+
+    if (!value || typeof value !== "string") {
+        return "";
+    }
+
+    try {
+
+        const url = new URL(value);
+
+        if (
+            url.protocol !== "https:" &&
+            url.protocol !== "http:"
+        ) {
+            return "";
+        }
+
+        return url.href;
+
+    } catch {
+        return "";
+    }
+}
+
+
+/* =========================================================
+   IMAGE PRELOADING
+
+   The main header image should ALSO have a preload link
+   in account.html. This function warms up the profile
+   picture and first visible media images.
+========================================================= */
+
+function preloadImage(url) {
+
+    const safeUrl = safeImageUrl(url);
+
+    if (!safeUrl) return;
+
+    const image = new Image();
+
+    image.decoding = "async";
+    image.src = safeUrl;
+}
+
+
+function preloadVisibleImages() {
+
+    preloadImage(avatarUrl());
+
+    postsData
+        .slice(0, 3)
+        .forEach(post => preloadImage(postImage(post)));
+
+    reelsData
+        .slice(0, 2)
+        .forEach(reel => preloadImage(reelThumbnail(reel)));
+}
+
+
+/* =========================================================
+   EMPTY STATES
+========================================================= */
+
 function emptyState(container, symbol, message) {
+
     if (!container) return;
 
     container.replaceChildren();
 
-    const wrapper = makeElement("div", "empty-content");
-    const icon = makeElement("div", "empty-icon", symbol);
-    const text = makeElement("p", "", message);
+    const wrapper = makeElement(
+        "div",
+        "empty-content"
+    );
+
+    const icon = makeElement(
+        "div",
+        "empty-icon",
+        symbol
+    );
+
+    const text = makeElement(
+        "p",
+        "",
+        message
+    );
 
     wrapper.append(icon, text);
+
     container.appendChild(wrapper);
 }
 
@@ -239,36 +411,63 @@ function emptyState(container, symbol, message) {
 onAuthStateChanged(auth, async user => {
 
     if (!user) {
+
         window.location.replace("login.html");
+
         return;
     }
 
     currentUser = user;
 
+    const loadVersion = ++accountLoadVersion;
+
     try {
 
         await loadAccount();
 
-        await Promise.all([
+        if (loadVersion !== accountLoadVersion) return;
+
+        const results = await Promise.allSettled([
             loadPosts(),
             loadReels(),
             loadSuggestedUsers()
         ]);
 
+        if (loadVersion !== accountLoadVersion) return;
+
+        results.forEach((result, index) => {
+
+            if (result.status === "rejected") {
+
+                console.error(
+                    `Account section ${index + 1} failed:`,
+                    result.reason
+                );
+            }
+        });
+
+        preloadVisibleImages();
+
+        renderRedesignedSections();
+
         if (!eventsInitialized) {
+
             setupEvents();
+
             eventsInitialized = true;
         }
 
     } catch (error) {
 
-        console.error("Account loading error:", error);
+        console.error(
+            "Account loading error:",
+            error
+        );
 
         alert(
             "Unable to load your account. Please refresh the page."
         );
     }
-
 });
 
 
@@ -278,7 +477,12 @@ onAuthStateChanged(auth, async user => {
 
 async function loadAccount() {
 
-    const userRef = doc(db, "users", currentUser.uid);
+    const userRef = doc(
+        db,
+        "users",
+        currentUser.uid
+    );
+
     const snapshot = await getDoc(userRef);
 
     if (snapshot.exists()) {
@@ -288,31 +492,47 @@ async function loadAccount() {
     } else {
 
         currentUserData = {
+
             uid: currentUser.uid,
-            name: currentUser.displayName || "IQRANIX Member",
-            displayName: currentUser.displayName || "IQRANIX Member",
-            username: currentUser.email?.split("@")[0] || "member",
-            avatar: currentUser.photoURL || "",
+
+            name:
+                currentUser.displayName ||
+                "IQRANIX Member",
+
+            displayName:
+                currentUser.displayName ||
+                "IQRANIX Member",
+
+            username:
+                currentUser.email?.split("@")[0] ||
+                "member",
+
+            avatar:
+                currentUser.photoURL || "",
+
             bio: "",
+
             followers: [],
             following: []
         };
 
-        await setDoc(userRef, currentUserData, {
-            merge: true
-        });
+        await setDoc(
+            userRef,
+            currentUserData,
+            { merge: true }
+        );
     }
 
-    followingIds = safeArray(currentUserData.following);
+    followingIds = safeArray(
+        currentUserData.following
+    );
 
     renderAccount();
-    renderFaithJourney();
-    renderAchievements();
 }
 
 
 /* =========================================================
-   RENDER ACCOUNT
+   RENDER PROFILE
 ========================================================= */
 
 function renderAccount() {
@@ -322,16 +542,23 @@ function renderAccount() {
     const photo = avatarUrl();
 
     setText(el.accountName, name);
-    setText(el.accountUsername, `@${userName}`);
 
-    setText(el.headerUsername, userName);
+    setText(
+        el.accountUsername,
+        `@${userName}`
+    );
+
+    setText(
+        el.headerUsername,
+        userName
+    );
 
     setText(
         el.accountBio,
-        currentUserData.bio || "Together for a Better Ummah"
+        currentUserData.bio || ""
     );
 
-    /* PROFILE IMAGE */
+    /* PROFILE PICTURE */
 
     if (el.accountAvatar) {
 
@@ -340,6 +567,7 @@ function renderAccount() {
             el.accountAvatar.hidden = true;
 
             if (el.avatarFallback) {
+
                 el.avatarFallback.textContent =
                     name.charAt(0).toUpperCase();
 
@@ -347,9 +575,12 @@ function renderAccount() {
             }
         };
 
-        if (photo) {
+        const safePhoto = safeImageUrl(photo);
 
-            el.accountAvatar.src = photo;
+        if (safePhoto) {
+
+            el.accountAvatar.src = safePhoto;
+
             el.accountAvatar.hidden = false;
 
             if (el.avatarFallback) {
@@ -359,9 +590,11 @@ function renderAccount() {
         } else {
 
             el.accountAvatar.removeAttribute("src");
+
             el.accountAvatar.hidden = true;
 
             if (el.avatarFallback) {
+
                 el.avatarFallback.textContent =
                     name.charAt(0).toUpperCase();
 
@@ -370,139 +603,208 @@ function renderAccount() {
         }
     }
 
-    setText(el.postsCount, postsData.length);
+    setText(
+        el.postsCount,
+        formatCount(postsData.length)
+    );
 
     setText(
         el.followersCount,
-        safeArray(currentUserData.followers).length
+        formatCount(
+            safeArray(currentUserData.followers).length
+        )
     );
 
     setText(
         el.followingCount,
-        safeArray(currentUserData.following).length
+        formatCount(
+            safeArray(currentUserData.following).length
+        )
     );
+
+    renderRedesignedSections();
 }
 
 
 /* =========================================================
-   FAITH JOURNEY
+   REDESIGNED ACCOUNT SECTIONS
+
+   These sections use values that actually exist in the
+   user's Firestore document. No invented progress or
+   achievement totals are displayed.
 ========================================================= */
 
-function renderFaithJourney() {
+function renderRedesignedSections() {
 
-    /*
-       Reads actual account data if available.
+    renderCommunityImpact();
 
-       Supported fields:
-       users/{uid}.quranPagesRead
-       users/{uid}.quranProgress.pagesRead
+    renderQuranProgress();
 
-       If neither exists, progress remains zero.
-    */
+    renderAchievements();
+}
 
-    const progressObject = currentUserData.quranProgress || {};
 
-    const rawPages =
-        currentUserData.quranPagesRead ??
-        progressObject.pagesRead ??
-        0;
+function renderCommunityImpact() {
 
-    const pages = Math.min(
-        604,
-        Math.max(0, Number(rawPages) || 0)
-    );
+    const followers = safeArray(
+        currentUserData.followers
+    ).length;
 
-    const percentage = (pages / 604) * 100;
+    const members = currentUserData.communityMembers;
 
-    setText(el.quranPagesRead, pages);
+    if (redesigned.impactMembers) {
 
-    if (el.quranProgressBar) {
-        el.quranProgressBar.style.width = `${percentage}%`;
+        setText(
+            redesigned.impactMembers,
+            formatCount(
+                Number(members) || followers
+            )
+        );
     }
 
-    if (el.quranProgressText) {
+    if (redesigned.impactCard) {
 
-        if (pages === 0) {
-            el.quranProgressText.textContent =
-                "Your Quran journey starts here";
-        } else if (pages === 604) {
-            el.quranProgressText.textContent =
-                "You have completed all 604 pages";
-        } else {
-            el.quranProgressText.textContent =
-                `${Math.round(percentage)}% of your reading journey`;
-        }
+        redesigned.impactCard.setAttribute(
+            "aria-label",
+            "Your IQRANIX community impact"
+        );
     }
 }
 
 
-/* =========================================================
-   ACHIEVEMENTS
-========================================================= */
+function renderQuranProgress() {
+
+    const progress =
+        currentUserData.quranProgress || {};
+
+    const pagesRead = Math.max(
+        0,
+        Number(
+            progress.pagesRead ??
+            currentUserData.quranPagesRead ??
+            0
+        )
+    );
+
+    const totalPages = 604;
+
+    const safePages = Math.min(
+        pagesRead,
+        totalPages
+    );
+
+    const percentage =
+        (safePages / totalPages) * 100;
+
+    if (redesigned.quranPages) {
+
+        setText(
+            redesigned.quranPages,
+            `${safePages} / ${totalPages} pages`
+        );
+    }
+
+    if (redesigned.quranProgress) {
+
+        setText(
+            redesigned.quranProgress,
+            `${Math.round(percentage)}%`
+        );
+    }
+
+    if (redesigned.quranProgressBar) {
+
+        redesigned.quranProgressBar.style.width =
+            `${percentage}%`;
+
+        redesigned.quranProgressBar.setAttribute(
+            "aria-valuenow",
+            String(Math.round(percentage))
+        );
+    }
+}
+
 
 function renderAchievements() {
 
-    const grid = el.achievementsGrid;
-    if (!grid) return;
+    const container = redesigned.achievements;
 
-    grid.replaceChildren();
+    if (!container) return;
 
     const achievements = [
         {
-            id: "active_member",
+            id: "active-member",
+            icon: "🏅",
             title: "Active Member",
-            icon: "🏅"
+            description: "Part of the IQRANIX community",
+            unlocked: true
         },
         {
-            id: "quran_learner",
+            id: "quran-learner",
+            icon: "📖",
             title: "Quran Learner",
-            icon: "📖"
+            description: "Your Quran journey",
+            unlocked:
+                Number(
+                    currentUserData.quranProgress?.pagesRead ||
+                    currentUserData.quranPagesRead ||
+                    0
+                ) > 0
         },
         {
-            id: "community_helper",
+            id: "community-helper",
+            icon: "⭐",
             title: "Community Helper",
-            icon: "⭐"
+            description: "Building positive connections",
+            unlocked:
+                safeArray(currentUserData.following).length > 0
         },
         {
-            id: "ummah_builder",
+            id: "ummah-builder",
+            icon: "🤝",
             title: "Ummah Builder",
-            icon: "🤝"
+            description: "Growing your community",
+            unlocked:
+                safeArray(currentUserData.followers).length > 0
         }
     ];
 
-    const earned = currentUserData.achievements || [];
+    container.replaceChildren();
 
     achievements.forEach(item => {
 
-        const unlocked =
-            Array.isArray(earned)
-                ? earned.includes(item.id)
-                : earned[item.id] === true;
-
         const card = makeElement(
-            "article",
-            unlocked
-                ? "achievement-card unlocked"
-                : "achievement-card"
+            "div",
+            `achievement-card${item.unlocked ? " unlocked" : " locked"}`
         );
 
-        const icon = makeElement("span", "", item.icon);
+        const icon = makeElement(
+            "div",
+            "achievement-icon",
+            item.icon
+        );
 
         const title = makeElement(
             "strong",
-            "",
+            "achievement-title",
             item.title
         );
 
-        const status = makeElement(
-            "small",
-            "",
-            unlocked ? "Unlocked" : "Milestone"
+        const description = makeElement(
+            "span",
+            "achievement-description",
+            item.description
         );
 
-        card.append(icon, title, status);
+        card.append(
+            icon,
+            title,
+            description
+        );
 
-        grid.appendChild(card);
+        card.dataset.achievement = item.id;
+
+        container.appendChild(card);
     });
 }
 
@@ -512,6 +814,8 @@ function renderAchievements() {
 ========================================================= */
 
 async function loadPosts() {
+
+    if (!el.postsGrid) return;
 
     const postsQuery = query(
         collection(db, "posts"),
@@ -530,13 +834,21 @@ async function loadPosts() {
 
     renderPosts();
 
-    setText(el.postsCount, postsData.length);
+    setText(
+        el.postsCount,
+        formatCount(postsData.length)
+    );
 }
 
+
+/* =========================================================
+   RENDER POSTS
+========================================================= */
 
 function renderPosts() {
 
     const grid = el.postsGrid;
+
     if (!grid) return;
 
     grid.replaceChildren();
@@ -554,16 +866,25 @@ function renderPosts() {
 
     postsData.forEach(post => {
 
-        const tile = makeElement("div", "content-tile");
-        const imageUrl = postImage(post);
+        const tile = makeElement(
+            "div",
+            "content-tile"
+        );
+
+        const imageUrl = safeImageUrl(
+            postImage(post)
+        );
 
         if (imageUrl) {
 
             const image = makeElement("img");
 
             image.src = imageUrl;
-            image.alt = "Your post";
+
+            image.alt = "Your IQRANIX post";
+
             image.loading = "lazy";
+
             image.decoding = "async";
 
             image.onerror = () => {
@@ -603,6 +924,8 @@ function renderPosts() {
 
 async function loadReels() {
 
+    if (!el.reelsGrid) return;
+
     const reelsQuery = query(
         collection(db, "reels"),
         where("uid", "==", currentUser.uid),
@@ -622,9 +945,14 @@ async function loadReels() {
 }
 
 
+/* =========================================================
+   RENDER REELS
+========================================================= */
+
 function renderReels() {
 
     const grid = el.reelsGrid;
+
     if (!grid) return;
 
     grid.replaceChildren();
@@ -642,18 +970,29 @@ function renderReels() {
 
     reelsData.forEach(reel => {
 
-        const tile = makeElement("div", "content-tile");
+        const tile = makeElement(
+            "div",
+            "content-tile"
+        );
 
-        const thumbnail = reelThumbnail(reel);
-        const videoUrl = reelVideoUrl(reel);
+        const thumbnail = safeImageUrl(
+            reelThumbnail(reel)
+        );
+
+        const videoUrl = safeImageUrl(
+            reelVideoUrl(reel)
+        );
 
         if (thumbnail) {
 
             const image = makeElement("img");
 
             image.src = thumbnail;
-            image.alt = "Your Reel";
+
+            image.alt = "Your IQRANIX Reel";
+
             image.loading = "lazy";
+
             image.decoding = "async";
 
             image.onerror = () => {
@@ -698,25 +1037,31 @@ function renderReels() {
 
         deleteButton.type = "button";
 
-        deleteButton.addEventListener("click", event => {
+        deleteButton.addEventListener(
+            "click",
+            event => {
 
-            event.stopPropagation();
+                event.stopPropagation();
 
-            deleteOwnReel(reel.id);
-        });
+                deleteOwnReel(reel.id);
+            }
+        );
 
         tile.appendChild(deleteButton);
 
         if (videoUrl) {
 
-            tile.addEventListener("click", () => {
+            tile.addEventListener(
+                "click",
+                () => {
 
-                window.open(
-                    videoUrl,
-                    "_blank",
-                    "noopener,noreferrer"
-                );
-            });
+                    window.open(
+                        videoUrl,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
+                }
+            );
         }
 
         grid.appendChild(tile);
@@ -738,7 +1083,12 @@ async function deleteOwnReel(reelId) {
 
     try {
 
-        const reelRef = doc(db, "reels", reelId);
+        const reelRef = doc(
+            db,
+            "reels",
+            reelId
+        );
+
         const snapshot = await getDoc(reelRef);
 
         if (!snapshot.exists()) {
@@ -750,9 +1100,13 @@ async function deleteOwnReel(reelId) {
             return;
         }
 
-        if (snapshot.data().uid !== currentUser.uid) {
+        if (
+            snapshot.data().uid !== currentUser.uid
+        ) {
 
-            alert("You can only delete your own Reels.");
+            alert(
+                "You can only delete your own Reels."
+            );
 
             return;
         }
@@ -765,7 +1119,10 @@ async function deleteOwnReel(reelId) {
 
     } catch (error) {
 
-        console.error("Reel deletion error:", error);
+        console.error(
+            "Reel deletion error:",
+            error
+        );
 
         alert(
             "Unable to delete this Reel. Please try again."
@@ -775,12 +1132,13 @@ async function deleteOwnReel(reelId) {
 
 
 /* =========================================================
-   SUGGESTED USERS
+   LOAD SUGGESTED USERS
 ========================================================= */
 
 async function loadSuggestedUsers() {
 
     const container = el.suggestedUsers;
+
     if (!container) return;
 
     container.replaceChildren();
@@ -825,6 +1183,10 @@ async function loadSuggestedUsers() {
 }
 
 
+/* =========================================================
+   SUGGESTED USER CARD
+========================================================= */
+
 function createSuggestionCard(user) {
 
     const card = makeElement(
@@ -833,8 +1195,12 @@ function createSuggestionCard(user) {
     );
 
     const name = displayName(user);
+
     const userName = username(user);
-    const photo = avatarUrl(user);
+
+    const photo = safeImageUrl(
+        avatarUrl(user)
+    );
 
     if (photo) {
 
@@ -844,8 +1210,11 @@ function createSuggestionCard(user) {
         );
 
         image.src = photo;
+
         image.alt = name;
+
         image.loading = "lazy";
+
         image.decoding = "async";
 
         image.onerror = () => {
@@ -873,7 +1242,11 @@ function createSuggestionCard(user) {
     }
 
     card.appendChild(
-        makeElement("div", "suggestion-name", name)
+        makeElement(
+            "div",
+            "suggestion-name",
+            name
+        )
     );
 
     card.appendChild(
@@ -892,31 +1265,42 @@ function createSuggestionCard(user) {
 
     button.type = "button";
 
-    button.addEventListener("click", async () => {
+    button.addEventListener(
+        "click",
+        async () => {
 
-        button.disabled = true;
-        button.textContent = "Following...";
+            button.disabled = true;
 
-        try {
+            button.textContent = "Following...";
 
-            await followUser(user.id);
+            try {
 
-            card.remove();
+                await followUser(user.id);
 
-            if (!containerHasSuggestions()) {
-                await loadSuggestedUsers();
+                card.remove();
+
+                if (!containerHasSuggestions()) {
+
+                    await loadSuggestedUsers();
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Follow error:",
+                    error
+                );
+
+                button.disabled = false;
+
+                button.textContent = "Follow";
+
+                alert(
+                    "Unable to follow this account."
+                );
             }
-
-        } catch (error) {
-
-            console.error("Follow error:", error);
-
-            button.disabled = false;
-            button.textContent = "Follow";
-
-            alert("Unable to follow this account.");
         }
-    });
+    );
 
     card.appendChild(button);
 
@@ -925,6 +1309,7 @@ function createSuggestionCard(user) {
 
 
 function containerHasSuggestions() {
+
     return !!el.suggestedUsers?.querySelector(
         ".suggestion-card"
     );
@@ -932,25 +1317,50 @@ function containerHasSuggestions() {
 
 
 /* =========================================================
-   FOLLOW
+   FOLLOW USER
 ========================================================= */
 
 async function followUser(targetUid) {
 
-    if (!targetUid || targetUid === currentUser.uid) {
+    if (
+        !targetUid ||
+        targetUid === currentUser.uid
+    ) {
         return;
     }
 
-    const myRef = doc(db, "users", currentUser.uid);
-    const targetRef = doc(db, "users", targetUid);
+    if (followingIds.includes(targetUid)) {
+        return;
+    }
 
-    const [mySnapshot, targetSnapshot] = await Promise.all([
+    const myRef = doc(
+        db,
+        "users",
+        currentUser.uid
+    );
+
+    const targetRef = doc(
+        db,
+        "users",
+        targetUid
+    );
+
+    const [
+        mySnapshot,
+        targetSnapshot
+    ] = await Promise.all([
         getDoc(myRef),
         getDoc(targetRef)
     ]);
 
-    if (!mySnapshot.exists() || !targetSnapshot.exists()) {
-        throw new Error("User account not found.");
+    if (
+        !mySnapshot.exists() ||
+        !targetSnapshot.exists()
+    ) {
+
+        throw new Error(
+            "User account not found."
+        );
     }
 
     const batch = writeBatch(db);
@@ -966,7 +1376,10 @@ async function followUser(targetUid) {
     await batch.commit();
 
     followingIds = [
-        ...new Set([...followingIds, targetUid])
+        ...new Set([
+            ...followingIds,
+            targetUid
+        ])
     ];
 
     currentUserData.following = followingIds;
@@ -976,17 +1389,29 @@ async function followUser(targetUid) {
 
 
 /* =========================================================
-   UNFOLLOW
+   UNFOLLOW USER
 ========================================================= */
 
 async function unfollowUser(targetUid) {
 
-    if (!targetUid || targetUid === currentUser.uid) {
+    if (
+        !targetUid ||
+        targetUid === currentUser.uid
+    ) {
         return;
     }
 
-    const myRef = doc(db, "users", currentUser.uid);
-    const targetRef = doc(db, "users", targetUid);
+    const myRef = doc(
+        db,
+        "users",
+        currentUser.uid
+    );
+
+    const targetRef = doc(
+        db,
+        "users",
+        targetUid
+    );
 
     const batch = writeBatch(db);
 
@@ -1016,10 +1441,21 @@ async function unfollowUser(targetUid) {
 
 function openEditModal() {
 
-    el.editName.value = displayName();
-    el.editBio.value = currentUserData.bio || "";
+    if (!el.editModal) return;
 
-    setText(el.editStatus, "");
+    if (el.editName) {
+        el.editName.value = displayName();
+    }
+
+    if (el.editBio) {
+        el.editBio.value =
+            currentUserData.bio || "";
+    }
+
+    setText(
+        el.editStatus,
+        ""
+    );
 
     show(el.editModal);
 }
@@ -1027,7 +1463,16 @@ function openEditModal() {
 
 async function saveAccount() {
 
+    if (
+        !el.editName ||
+        !el.editBio ||
+        !el.saveAccountButton
+    ) {
+        return;
+    }
+
     const name = el.editName.value.trim();
+
     const bio = el.editBio.value.trim();
 
     if (!name) {
@@ -1040,7 +1485,10 @@ async function saveAccount() {
         return;
     }
 
-    if (name.length > 50 || bio.length > 180) {
+    if (
+        name.length > 50 ||
+        bio.length > 180
+    ) {
 
         setText(
             el.editStatus,
@@ -1051,7 +1499,14 @@ async function saveAccount() {
     }
 
     el.saveAccountButton.disabled = true;
-    el.saveAccountButton.textContent = "Saving...";
+
+    el.saveAccountButton.textContent =
+        "Saving...";
+
+    setText(
+        el.editStatus,
+        ""
+    );
 
     try {
 
@@ -1061,20 +1516,29 @@ async function saveAccount() {
             currentUser.uid
         );
 
-        await setDoc(userRef, {
-            displayName: name,
-            name: name,
-            bio: bio
-        }, {
-            merge: true
-        });
+        await setDoc(
+            userRef,
+            {
+                displayName: name,
+                name: name,
+                bio: bio
+            },
+            {
+                merge: true
+            }
+        );
 
-        await updateProfile(currentUser, {
-            displayName: name
-        });
+        await updateProfile(
+            currentUser,
+            {
+                displayName: name
+            }
+        );
 
         currentUserData.displayName = name;
+
         currentUserData.name = name;
+
         currentUserData.bio = bio;
 
         renderAccount();
@@ -1083,7 +1547,10 @@ async function saveAccount() {
 
     } catch (error) {
 
-        console.error("Profile update error:", error);
+        console.error(
+            "Profile update error:",
+            error
+        );
 
         setText(
             el.editStatus,
@@ -1093,7 +1560,9 @@ async function saveAccount() {
     } finally {
 
         el.saveAccountButton.disabled = false;
-        el.saveAccountButton.textContent = "Save changes";
+
+        el.saveAccountButton.textContent =
+            "Save changes";
     }
 }
 
@@ -1104,38 +1573,62 @@ async function saveAccount() {
 
 function openShareModal() {
 
+    if (!el.shareModal) return;
+
     const userName = username();
 
     const link =
-        `${window.location.origin}${window.location.pathname}?username=${encodeURIComponent(userName)}`;
+        `${window.location.origin}` +
+        `${window.location.pathname}` +
+        `?username=${encodeURIComponent(userName)}`;
 
-    setText(el.shareProfileLink, link);
+    setText(
+        el.shareProfileLink,
+        link
+    );
 
-    el.copyProfileLink.textContent = "Copy";
+    if (el.copyProfileLink) {
+        el.copyProfileLink.textContent = "Copy";
+    }
 
     show(el.shareModal);
 }
 
 
+/* =========================================================
+   COPY PROFILE LINK
+========================================================= */
+
 async function copyProfileLink() {
 
-    const link = el.shareProfileLink.textContent;
+    if (!el.shareProfileLink) return;
+
+    const link =
+        el.shareProfileLink.textContent;
 
     try {
 
         await navigator.clipboard.writeText(link);
 
-        el.copyProfileLink.textContent = "Copied!";
+        if (el.copyProfileLink) {
+            el.copyProfileLink.textContent =
+                "Copied!";
+        }
 
     } catch (error) {
 
-        console.error("Copy error:", error);
+        console.error(
+            "Copy error:",
+            error
+        );
 
         const temporaryInput =
             document.createElement("textarea");
 
         temporaryInput.value = link;
+
         temporaryInput.style.position = "fixed";
+
         temporaryInput.style.opacity = "0";
 
         document.body.appendChild(temporaryInput);
@@ -1146,84 +1639,128 @@ async function copyProfileLink() {
 
             document.execCommand("copy");
 
-            el.copyProfileLink.textContent = "Copied!";
+            if (el.copyProfileLink) {
+                el.copyProfileLink.textContent =
+                    "Copied!";
+            }
 
         } catch {
 
-            alert("Unable to copy the profile link.");
-        }
+            alert(
+                "Unable to copy the profile link."
+            );
 
-        temporaryInput.remove();
+        } finally {
+
+            temporaryInput.remove();
+        }
     }
 }
 
 
 /* =========================================================
-   POSTS / REELS TABS
+   POSTS AND REELS TABS
 ========================================================= */
 
 function setupTabs() {
 
-    document.querySelectorAll(".content-tab").forEach(tab => {
+    const tabs = selectAll(".content-tab");
 
-        tab.addEventListener("click", () => {
+    tabs.forEach(tab => {
 
-            const selected = tab.dataset.tab;
+        tab.addEventListener(
+            "click",
+            () => {
 
-            document.querySelectorAll(".content-tab").forEach(item => {
+                const selected = tab.dataset.tab;
 
-                item.classList.toggle(
+                tabs.forEach(item => {
+
+                    item.classList.toggle(
+                        "active",
+                        item === tab
+                    );
+                });
+
+                el.postsPanel?.classList.toggle(
                     "active",
-                    item === tab
+                    selected === "posts"
                 );
-            });
 
-            el.postsPanel.classList.toggle(
-                "active",
-                selected === "posts"
-            );
-
-            el.reelsPanel.classList.toggle(
-                "active",
-                selected === "reels"
-            );
-        });
+                el.reelsPanel?.classList.toggle(
+                    "active",
+                    selected === "reels"
+                );
+            }
+        );
     });
 }
 
 
 /* =========================================================
-   EVENTS
+   MODAL HELPERS
+========================================================= */
+
+function closeAllModals() {
+
+    hide(el.editModal);
+
+    hide(el.shareModal);
+}
+
+
+/* =========================================================
+   EVENT LISTENERS
 ========================================================= */
 
 function setupEvents() {
 
-    el.backButton?.addEventListener("click", () => {
+    /* BACK BUTTON */
 
-        if (window.history.length > 1) {
+    el.backButton?.addEventListener(
+        "click",
+        () => {
 
-            window.history.back();
+            if (window.history.length > 1) {
 
-        } else {
+                window.history.back();
 
-            window.location.href = "community.html";
+            } else {
+
+                window.location.href =
+                    "community.html";
+            }
         }
-    });
+    );
 
 
-    el.settingsButton?.addEventListener("click", () => {
+    /* SETTINGS MENU */
 
-        el.settingsMenu?.classList.toggle("hidden");
-    });
+    el.settingsButton?.addEventListener(
+        "click",
+        event => {
+
+            event.stopPropagation();
+
+            el.settingsMenu?.classList.toggle(
+                "hidden"
+            );
+        }
+    );
 
 
-    el.settingsEditButton?.addEventListener("click", () => {
+    el.settingsEditButton?.addEventListener(
+        "click",
+        () => {
 
-        hide(el.settingsMenu);
+            hide(el.settingsMenu);
 
-        openEditModal();
-    });
+            openEditModal();
+        }
+    );
 
+
+    /* EDIT PROFILE */
 
     el.editAccountButton?.addEventListener(
         "click",
@@ -1231,10 +1768,10 @@ function setupEvents() {
     );
 
 
-    el.closeEditModal?.addEventListener("click", () => {
-
-        hide(el.editModal);
-    });
+    el.closeEditModal?.addEventListener(
+        "click",
+        () => hide(el.editModal)
+    );
 
 
     el.saveAccountButton?.addEventListener(
@@ -1243,16 +1780,18 @@ function setupEvents() {
     );
 
 
+    /* SHARE PROFILE */
+
     el.shareProfileButton?.addEventListener(
         "click",
         openShareModal
     );
 
 
-    el.closeShareModal?.addEventListener("click", () => {
-
-        hide(el.shareModal);
-    });
+    el.closeShareModal?.addEventListener(
+        "click",
+        () => hide(el.shareModal)
+    );
 
 
     el.copyProfileLink?.addEventListener(
@@ -1261,54 +1800,96 @@ function setupEvents() {
     );
 
 
-    el.signOutButton?.addEventListener("click", async () => {
+    /* SIGN OUT */
 
-        const confirmed = confirm(
-            "Are you sure you want to sign out?"
-        );
+    el.signOutButton?.addEventListener(
+        "click",
+        async () => {
 
-        if (!confirmed) return;
+            const confirmed = confirm(
+                "Are you sure you want to sign out?"
+            );
 
-        try {
+            if (!confirmed) return;
 
-            await signOut(auth);
+            try {
 
-            window.location.replace("login.html");
+                await signOut(auth);
 
-        } catch (error) {
+                window.location.replace(
+                    "login.html"
+                );
 
-            console.error("Sign out error:", error);
+            } catch (error) {
 
-            alert("Unable to sign out. Please try again.");
+                console.error(
+                    "Sign out error:",
+                    error
+                );
+
+                alert(
+                    "Unable to sign out. Please try again."
+                );
+            }
         }
-    });
+    );
 
 
-    el.editModal?.addEventListener("click", event => {
+    /* CLOSE MODALS BY TAPPING OUTSIDE */
 
-        if (event.target === el.editModal) {
-            hide(el.editModal);
+    el.editModal?.addEventListener(
+        "click",
+        event => {
+
+            if (event.target === el.editModal) {
+                hide(el.editModal);
+            }
         }
-    });
+    );
 
 
-    el.shareModal?.addEventListener("click", event => {
+    el.shareModal?.addEventListener(
+        "click",
+        event => {
 
-        if (event.target === el.shareModal) {
-            hide(el.shareModal);
+            if (event.target === el.shareModal) {
+                hide(el.shareModal);
+            }
         }
-    });
+    );
 
 
-    document.addEventListener("click", event => {
+    /* CLOSE SETTINGS MENU */
 
-        if (
-            !el.settingsMenu?.contains(event.target) &&
-            !el.settingsButton?.contains(event.target)
-        ) {
-            hide(el.settingsMenu);
+    document.addEventListener(
+        "click",
+        event => {
+
+            if (
+                !el.settingsMenu?.contains(event.target) &&
+                !el.settingsButton?.contains(event.target)
+            ) {
+
+                hide(el.settingsMenu);
+            }
         }
-    });
+    );
+
+
+    /* ESCAPE KEY */
+
+    document.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key === "Escape") {
+
+                closeAllModals();
+
+                hide(el.settingsMenu);
+            }
+        }
+    );
 
 
     setupTabs();
@@ -1316,5 +1897,5 @@ function setupEvents() {
 
 
 /* =========================================================
-   END
+   END OF IQRANIX ACCOUNT
 ========================================================= */
