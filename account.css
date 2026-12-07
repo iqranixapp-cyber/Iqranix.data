@@ -1613,3 +1613,48 @@ textarea:focus-visible {
         transition-duration: .01ms !important;
     }
 }
+/* FIX: POSTS AND REELS EMPTY-STATE VISIBILITY */
+
+.content-section {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+
+.content-panel {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+
+.content-panel.active {
+    display: block;
+    overflow: visible;
+}
+
+.content-grid {
+    height: auto;
+    min-height: 160px;
+    overflow: visible;
+    align-content: start;
+}
+
+.empty-content {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 150px;
+    height: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px;
+    overflow: visible;
+    position: relative;
+}
+
+/* Keep the final content clear of the fixed navigation */
+.account-main {
+    padding-bottom: calc(105px + env(safe-area-inset-bottom));
+}
