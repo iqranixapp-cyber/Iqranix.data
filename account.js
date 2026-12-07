@@ -1,23 +1,18 @@
 
 /* =========================================================
    IQRANIX COMMUNITY ACCOUNT
-   Redesigned Account Screen
-   Firebase JS SDK 12.17.1
+   Complete Account JavaScript
+   Firebase SDK 12.17.1
 
-   Preserves:
-   - Firebase Authentication
-   - Firestore user profiles
-   - Followers and following
-   - Posts and Reels
-   - Edit profile
-   - Share profile
-   - Suggested users
-   - Community navigation
+   Storage:
+   - Firestore: account information, posts, reels
+   - Existing media URLs: loaded from Firestore
+   - No Cloudflare R2 dependency on this page
 
-   MEDIA STORAGE:
-   Media URLs may point to Cloudflare R2 through your
-   Cloudflare Worker/CDN. Firestore remains responsible
-   for account data and media metadata.
+   Performance:
+   - Async image decoding
+   - Lazy loading for post/reel thumbnails
+   - High priority for the profile avatar
 ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -33,6 +28,7 @@ import {
     doc,
     getDoc,
     getDocs,
+    getCountFromServer,
     query,
     where,
     limit,
@@ -45,25 +41,13 @@ import {
 
 
 /* =========================================================
-   ELEMENT HELPERS
+   ELEMENTS
 ========================================================= */
 
 const $ = id => document.getElementById(id);
 
-const select = selector => document.querySelector(selector);
-
-const selectAll = selector =>
-    [...document.querySelectorAll(selector)];
-
-
-/* =========================================================
-   ELEMENTS
-========================================================= */
-
 const el = {
     backButton: $("backButton"),
-
-    headerUsername: $("headerUsername"),
 
     settingsButton: $("settingsButton"),
     settingsMenu: $("settingsMenu"),
@@ -92,6 +76,16 @@ const el = {
     postsPanel: $("postsPanel"),
     reelsPanel: $("reelsPanel"),
 
+    communityMembersCount: $("communityMembersCount"),
+
+    quranPagesRead: $("quranPagesRead"),
+    quranTotalPages: $("quranTotalPages"),
+    quranProgressBar: $("quranProgressBar"),
+    quranProgressCard: $("quranProgressCard"),
+
+    faithJourneyView: $("faithJourneyView"),
+    achievementsView: $("achievementsView"),
+
     editModal: $("editModal"),
     closeEditModal: $("closeEditModal"),
     editName: $("editName"),
@@ -103,28 +97,6 @@ const el = {
     closeShareModal: $("closeShareModal"),
     shareProfileLink: $("shareProfileLink"),
     copyProfileLink: $("copyProfileLink")
-};
-
-
-/* =========================================================
-   OPTIONAL REDESIGNED SCREEN ELEMENTS
-
-   These selectors allow the JS to support additional
-   sections in the redesigned HTML without breaking when
-   an optional element is absent.
-========================================================= */
-
-const redesigned = {
-    impactCard: select("#communityImpact"),
-    impactMembers: select("#impactMembers"),
-
-    quranProgress: select("#quranProgress"),
-    quranPages: select("#quranPages"),
-    quranProgressBar: select("#quranProgressBar"),
-
-    achievements: select("#achievementsGrid"),
-
-    faithJourney: select("#faithJourney")
 };
 
 
@@ -141,22 +113,52 @@ let reelsData = [];
 let followingIds = [];
 
 let eventsInitialized = false;
-let accountLoadVersion = 0;
 
-const BUNNY_CDN_HOSTNAME =
-    "vz-6b8c98ef-d07c-cdn.net";
+const BUNNY_CDN_HOSTNAME = "vz-6b8c98ef-d07c-cdn.net";
+
+const TOTAL_QURAN_PAGES = 604;
 
 
 /* =========================================================
    GENERAL HELPERS
 ========================================================= */
 
+function displayName(user = currentUserData) {
+
+    return (
+        user.displayName ||
+        user.name ||
+        user.username ||
+        "IQRANIX Member"
+    );
+}
+
+
+function username(user = currentUserData) {
+
+    return String(user.username || "member")
+        .replace(/^@/, "");
+}
+
+
+function avatarUrl(user = currentUserData) {
+
+    return (
+        user.avatar ||
+        user.photoURL ||
+        ""
+    );
+}
+
+
 function safeArray(value) {
+
     return Array.isArray(value) ? value : [];
 }
 
 
 function setText(element, value) {
+
     if (element) {
         element.textContent = value ?? "";
     }
@@ -164,11 +166,13 @@ function setText(element, value) {
 
 
 function show(element) {
+
     element?.classList.remove("hidden");
 }
 
 
 function hide(element) {
+
     element?.classList.add("hidden");
 }
 
@@ -186,79 +190,6 @@ function makeElement(tag, className = "", text) {
     }
 
     return node;
-}
-
-
-function displayName(user = currentUserData) {
-
-    return (
-        user.displayName ||
-        user.name ||
-        user.username ||
-        "IQRANIX Member"
-    );
-}
-
-
-function username(user = currentUserData) {
-
-    return String(
-        user.username || "member"
-    ).replace(/^@/, "");
-}
-
-
-function avatarUrl(user = currentUserData) {
-
-    return (
-        user.avatar ||
-        user.photoURL ||
-        user.profileImage ||
-        ""
-    );
-}
-
-
-function postImage(post) {
-
-    return (
-        post.imageUrl ||
-        post.mediaUrl ||
-        post.image ||
-        post.photoURL ||
-        post.media?.url ||
-        ""
-    );
-}
-
-
-function reelThumbnail(reel) {
-
-    return (
-        reel.thumbnailUrl ||
-        reel.thumbnail ||
-        reel.coverUrl ||
-        reel.posterUrl ||
-        ""
-    );
-}
-
-
-function reelVideoUrl(reel) {
-
-    if (reel.videoUrl) {
-        return reel.videoUrl;
-    }
-
-    if (reel.videoId) {
-
-        return (
-            `https://${BUNNY_CDN_HOSTNAME}/` +
-            `${encodeURIComponent(reel.videoId)}/play_720p.mp4`
-        );
-    }
-
-    return "";
 }
 
 
@@ -284,36 +215,20 @@ function timestampValue(value) {
 
 function newestFirst(items) {
 
-    return [...items].sort((a, b) =>
-        timestampValue(b.createdAt) -
-        timestampValue(a.createdAt)
-    );
+    return [...items].sort((a, b) => {
+
+        return (
+            timestampValue(b.createdAt) -
+            timestampValue(a.createdAt)
+        );
+
+    });
 }
 
 
-function formatCount(value) {
+function validMediaUrl(value) {
 
-    const number = Number(value) || 0;
-
-    if (number >= 1000000) {
-        return `${(number / 1000000).toFixed(1)}M`;
-    }
-
-    if (number >= 10000) {
-        return `${(number / 1000).toFixed(1)}K`;
-    }
-
-    if (number >= 1000) {
-        return `${(number / 1000).toFixed(1)}K`;
-    }
-
-    return number.toLocaleString();
-}
-
-
-function safeImageUrl(value) {
-
-    if (!value || typeof value !== "string") {
+    if (typeof value !== "string" || !value.trim()) {
         return "";
     }
 
@@ -322,58 +237,65 @@ function safeImageUrl(value) {
         const url = new URL(value);
 
         if (
-            url.protocol !== "https:" &&
-            url.protocol !== "http:"
+            url.protocol === "https:" ||
+            url.protocol === "http:"
         ) {
-            return "";
+            return url.href;
         }
-
-        return url.href;
 
     } catch {
         return "";
     }
+
+    return "";
 }
 
 
-/* =========================================================
-   IMAGE PRELOADING
+function postImage(post) {
 
-   The main header image should ALSO have a preload link
-   in account.html. This function warms up the profile
-   picture and first visible media images.
-========================================================= */
-
-function preloadImage(url) {
-
-    const safeUrl = safeImageUrl(url);
-
-    if (!safeUrl) return;
-
-    const image = new Image();
-
-    image.decoding = "async";
-    image.src = safeUrl;
+    return validMediaUrl(
+        post.imageUrl ||
+        post.mediaUrl ||
+        post.image ||
+        post.photoURL ||
+        ""
+    );
 }
 
 
-function preloadVisibleImages() {
+function reelThumbnail(reel) {
 
-    preloadImage(avatarUrl());
-
-    postsData
-        .slice(0, 3)
-        .forEach(post => preloadImage(postImage(post)));
-
-    reelsData
-        .slice(0, 2)
-        .forEach(reel => preloadImage(reelThumbnail(reel)));
+    return validMediaUrl(
+        reel.thumbnailUrl ||
+        reel.thumbnail ||
+        reel.coverUrl ||
+        reel.posterUrl ||
+        ""
+    );
 }
 
 
-/* =========================================================
-   EMPTY STATES
-========================================================= */
+function reelVideoUrl(reel) {
+
+    const savedUrl = validMediaUrl(reel.videoUrl);
+
+    if (savedUrl) {
+        return savedUrl;
+    }
+
+    if (reel.videoId) {
+
+        const videoId = encodeURIComponent(reel.videoId);
+
+        return (
+            `https://${BUNNY_CDN_HOSTNAME}/` +
+            `${videoId}/play_720p.mp4`
+        );
+    }
+
+    return "";
+}
+
 
 function emptyState(container, symbol, message) {
 
@@ -381,10 +303,7 @@ function emptyState(container, symbol, message) {
 
     container.replaceChildren();
 
-    const wrapper = makeElement(
-        "div",
-        "empty-content"
-    );
+    const wrapper = makeElement("div", "empty-content");
 
     const icon = makeElement(
         "div",
@@ -405,6 +324,39 @@ function emptyState(container, symbol, message) {
 
 
 /* =========================================================
+   IMAGE LOADING
+========================================================= */
+
+function createOptimizedImage({
+    url,
+    alt,
+    className = "",
+    priority = false
+}) {
+
+    const safeUrl = validMediaUrl(url);
+
+    if (!safeUrl) return null;
+
+    const image = makeElement("img", className);
+
+    image.alt = alt || "";
+
+    image.decoding = "async";
+
+    image.loading = priority ? "eager" : "lazy";
+
+    if (priority) {
+        image.fetchPriority = "high";
+    }
+
+    image.src = safeUrl;
+
+    return image;
+}
+
+
+/* =========================================================
    AUTHENTICATION
 ========================================================= */
 
@@ -419,36 +371,23 @@ onAuthStateChanged(auth, async user => {
 
     currentUser = user;
 
-    const loadVersion = ++accountLoadVersion;
-
     try {
 
         await loadAccount();
 
-        if (loadVersion !== accountLoadVersion) return;
+        await Promise.allSettled([
 
-        const results = await Promise.allSettled([
             loadPosts(),
+
             loadReels(),
-            loadSuggestedUsers()
+
+            loadSuggestedUsers(),
+
+            loadCommunityMembers()
+
         ]);
 
-        if (loadVersion !== accountLoadVersion) return;
-
-        results.forEach((result, index) => {
-
-            if (result.status === "rejected") {
-
-                console.error(
-                    `Account section ${index + 1} failed:`,
-                    result.reason
-                );
-            }
-        });
-
-        preloadVisibleImages();
-
-        renderRedesignedSections();
+        loadFaithProgress();
 
         if (!eventsInitialized) {
 
@@ -460,7 +399,7 @@ onAuthStateChanged(auth, async user => {
     } catch (error) {
 
         console.error(
-            "Account loading error:",
+            "IQRANIX account loading error:",
             error
         );
 
@@ -468,6 +407,7 @@ onAuthStateChanged(auth, async user => {
             "Unable to load your account. Please refresh the page."
         );
     }
+
 });
 
 
@@ -513,7 +453,9 @@ async function loadAccount() {
             bio: "",
 
             followers: [],
+
             following: []
+
         };
 
         await setDoc(
@@ -532,13 +474,15 @@ async function loadAccount() {
 
 
 /* =========================================================
-   RENDER PROFILE
+   RENDER ACCOUNT
 ========================================================= */
 
 function renderAccount() {
 
     const name = displayName();
+
     const userName = username();
+
     const photo = avatarUrl();
 
     setText(el.accountName, name);
@@ -549,16 +493,11 @@ function renderAccount() {
     );
 
     setText(
-        el.headerUsername,
-        userName
-    );
-
-    setText(
         el.accountBio,
         currentUserData.bio || ""
     );
 
-    /* PROFILE PICTURE */
+    /* PROFILE AVATAR */
 
     if (el.accountAvatar) {
 
@@ -575,11 +514,17 @@ function renderAccount() {
             }
         };
 
-        const safePhoto = safeImageUrl(photo);
+        const safePhoto = validMediaUrl(photo);
 
         if (safePhoto) {
 
             el.accountAvatar.src = safePhoto;
+
+            el.accountAvatar.loading = "eager";
+
+            el.accountAvatar.decoding = "async";
+
+            el.accountAvatar.fetchPriority = "high";
 
             el.accountAvatar.hidden = false;
 
@@ -603,209 +548,22 @@ function renderAccount() {
         }
     }
 
+    /* PROFILE STATISTICS */
+
     setText(
         el.postsCount,
-        formatCount(postsData.length)
+        postsData.length
     );
 
     setText(
         el.followersCount,
-        formatCount(
-            safeArray(currentUserData.followers).length
-        )
+        safeArray(currentUserData.followers).length
     );
 
     setText(
         el.followingCount,
-        formatCount(
-            safeArray(currentUserData.following).length
-        )
+        safeArray(currentUserData.following).length
     );
-
-    renderRedesignedSections();
-}
-
-
-/* =========================================================
-   REDESIGNED ACCOUNT SECTIONS
-
-   These sections use values that actually exist in the
-   user's Firestore document. No invented progress or
-   achievement totals are displayed.
-========================================================= */
-
-function renderRedesignedSections() {
-
-    renderCommunityImpact();
-
-    renderQuranProgress();
-
-    renderAchievements();
-}
-
-
-function renderCommunityImpact() {
-
-    const followers = safeArray(
-        currentUserData.followers
-    ).length;
-
-    const members = currentUserData.communityMembers;
-
-    if (redesigned.impactMembers) {
-
-        setText(
-            redesigned.impactMembers,
-            formatCount(
-                Number(members) || followers
-            )
-        );
-    }
-
-    if (redesigned.impactCard) {
-
-        redesigned.impactCard.setAttribute(
-            "aria-label",
-            "Your IQRANIX community impact"
-        );
-    }
-}
-
-
-function renderQuranProgress() {
-
-    const progress =
-        currentUserData.quranProgress || {};
-
-    const pagesRead = Math.max(
-        0,
-        Number(
-            progress.pagesRead ??
-            currentUserData.quranPagesRead ??
-            0
-        )
-    );
-
-    const totalPages = 604;
-
-    const safePages = Math.min(
-        pagesRead,
-        totalPages
-    );
-
-    const percentage =
-        (safePages / totalPages) * 100;
-
-    if (redesigned.quranPages) {
-
-        setText(
-            redesigned.quranPages,
-            `${safePages} / ${totalPages} pages`
-        );
-    }
-
-    if (redesigned.quranProgress) {
-
-        setText(
-            redesigned.quranProgress,
-            `${Math.round(percentage)}%`
-        );
-    }
-
-    if (redesigned.quranProgressBar) {
-
-        redesigned.quranProgressBar.style.width =
-            `${percentage}%`;
-
-        redesigned.quranProgressBar.setAttribute(
-            "aria-valuenow",
-            String(Math.round(percentage))
-        );
-    }
-}
-
-
-function renderAchievements() {
-
-    const container = redesigned.achievements;
-
-    if (!container) return;
-
-    const achievements = [
-        {
-            id: "active-member",
-            icon: "🏅",
-            title: "Active Member",
-            description: "Part of the IQRANIX community",
-            unlocked: true
-        },
-        {
-            id: "quran-learner",
-            icon: "📖",
-            title: "Quran Learner",
-            description: "Your Quran journey",
-            unlocked:
-                Number(
-                    currentUserData.quranProgress?.pagesRead ||
-                    currentUserData.quranPagesRead ||
-                    0
-                ) > 0
-        },
-        {
-            id: "community-helper",
-            icon: "⭐",
-            title: "Community Helper",
-            description: "Building positive connections",
-            unlocked:
-                safeArray(currentUserData.following).length > 0
-        },
-        {
-            id: "ummah-builder",
-            icon: "🤝",
-            title: "Ummah Builder",
-            description: "Growing your community",
-            unlocked:
-                safeArray(currentUserData.followers).length > 0
-        }
-    ];
-
-    container.replaceChildren();
-
-    achievements.forEach(item => {
-
-        const card = makeElement(
-            "div",
-            `achievement-card${item.unlocked ? " unlocked" : " locked"}`
-        );
-
-        const icon = makeElement(
-            "div",
-            "achievement-icon",
-            item.icon
-        );
-
-        const title = makeElement(
-            "strong",
-            "achievement-title",
-            item.title
-        );
-
-        const description = makeElement(
-            "span",
-            "achievement-description",
-            item.description
-        );
-
-        card.append(
-            icon,
-            title,
-            description
-        );
-
-        card.dataset.achievement = item.id;
-
-        container.appendChild(card);
-    });
 }
 
 
@@ -815,28 +573,35 @@ function renderAchievements() {
 
 async function loadPosts() {
 
-    if (!el.postsGrid) return;
-
     const postsQuery = query(
+
         collection(db, "posts"),
+
         where("uid", "==", currentUser.uid),
+
         limit(100)
+
     );
 
     const snapshot = await getDocs(postsQuery);
 
     postsData = newestFirst(
+
         snapshot.docs.map(item => ({
+
             id: item.id,
+
             ...item.data()
+
         }))
+
     );
 
     renderPosts();
 
     setText(
         el.postsCount,
-        formatCount(postsData.length)
+        postsData.length
     );
 }
 
@@ -871,25 +636,38 @@ function renderPosts() {
             "content-tile"
         );
 
-        const imageUrl = safeImageUrl(
-            postImage(post)
-        );
+        const imageUrl = postImage(post);
 
         if (imageUrl) {
 
-            const image = makeElement("img");
+            const image = createOptimizedImage({
 
-            image.src = imageUrl;
+                url: imageUrl,
 
-            image.alt = "Your IQRANIX post";
+                alt: "Your IQRANIX post",
 
-            image.loading = "lazy";
+                priority: false
 
-            image.decoding = "async";
+            });
 
-            image.onerror = () => {
+            if (image) {
 
-                image.remove();
+                image.onerror = () => {
+
+                    image.remove();
+
+                    tile.appendChild(
+                        makeElement(
+                            "div",
+                            "tile-text",
+                            post.text || "IQRANIX Post"
+                        )
+                    );
+                };
+
+                tile.appendChild(image);
+
+            } else {
 
                 tile.appendChild(
                     makeElement(
@@ -898,9 +676,7 @@ function renderPosts() {
                         post.text || "IQRANIX Post"
                     )
                 );
-            };
-
-            tile.appendChild(image);
+            }
 
         } else {
 
@@ -914,6 +690,7 @@ function renderPosts() {
         }
 
         grid.appendChild(tile);
+
     });
 }
 
@@ -924,21 +701,28 @@ function renderPosts() {
 
 async function loadReels() {
 
-    if (!el.reelsGrid) return;
-
     const reelsQuery = query(
+
         collection(db, "reels"),
+
         where("uid", "==", currentUser.uid),
+
         limit(100)
+
     );
 
     const snapshot = await getDocs(reelsQuery);
 
     reelsData = newestFirst(
+
         snapshot.docs.map(item => ({
+
             id: item.id,
+
             ...item.data()
+
         }))
+
     );
 
     renderReels();
@@ -975,29 +759,40 @@ function renderReels() {
             "content-tile"
         );
 
-        const thumbnail = safeImageUrl(
-            reelThumbnail(reel)
-        );
+        const thumbnail = reelThumbnail(reel);
 
-        const videoUrl = safeImageUrl(
-            reelVideoUrl(reel)
-        );
+        const videoUrl = reelVideoUrl(reel);
 
         if (thumbnail) {
 
-            const image = makeElement("img");
+            const image = createOptimizedImage({
 
-            image.src = thumbnail;
+                url: thumbnail,
 
-            image.alt = "Your IQRANIX Reel";
+                alt: "Your IQRANIX Reel",
 
-            image.loading = "lazy";
+                priority: false
 
-            image.decoding = "async";
+            });
 
-            image.onerror = () => {
+            if (image) {
 
-                image.remove();
+                image.onerror = () => {
+
+                    image.remove();
+
+                    tile.appendChild(
+                        makeElement(
+                            "div",
+                            "tile-text",
+                            reel.caption || "IQRANIX Reel"
+                        )
+                    );
+                };
+
+                tile.appendChild(image);
+
+            } else {
 
                 tile.appendChild(
                     makeElement(
@@ -1006,9 +801,7 @@ function renderReels() {
                         reel.caption || "IQRANIX Reel"
                     )
                 );
-            };
-
-            tile.appendChild(image);
+            }
 
         } else {
 
@@ -1051,20 +844,19 @@ function renderReels() {
 
         if (videoUrl) {
 
-            tile.addEventListener(
-                "click",
-                () => {
+            tile.addEventListener("click", () => {
 
-                    window.open(
-                        videoUrl,
-                        "_blank",
-                        "noopener,noreferrer"
-                    );
-                }
-            );
+                window.open(
+                    videoUrl,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+
+            });
         }
 
         grid.appendChild(tile);
+
     });
 }
 
@@ -1100,9 +892,7 @@ async function deleteOwnReel(reelId) {
             return;
         }
 
-        if (
-            snapshot.data().uid !== currentUser.uid
-        ) {
+        if (snapshot.data().uid !== currentUser.uid) {
 
             alert(
                 "You can only delete your own Reels."
@@ -1132,7 +922,7 @@ async function deleteOwnReel(reelId) {
 
 
 /* =========================================================
-   LOAD SUGGESTED USERS
+   SUGGESTED USERS
 ========================================================= */
 
 async function loadSuggestedUsers() {
@@ -1144,21 +934,33 @@ async function loadSuggestedUsers() {
     container.replaceChildren();
 
     const usersQuery = query(
+
         collection(db, "users"),
+
         limit(40)
+
     );
 
     const snapshot = await getDocs(usersQuery);
 
     const users = snapshot.docs
+
         .map(item => ({
+
             id: item.id,
+
             ...item.data()
+
         }))
+
         .filter(user =>
+
             user.id !== currentUser.uid &&
+
             !followingIds.includes(user.id)
+
         )
+
         .slice(0, 12);
 
     if (!users.length) {
@@ -1179,12 +981,13 @@ async function loadSuggestedUsers() {
         container.appendChild(
             createSuggestionCard(user)
         );
+
     });
 }
 
 
 /* =========================================================
-   SUGGESTED USER CARD
+   CREATE SUGGESTION CARD
 ========================================================= */
 
 function createSuggestionCard(user) {
@@ -1198,37 +1001,47 @@ function createSuggestionCard(user) {
 
     const userName = username(user);
 
-    const photo = safeImageUrl(
-        avatarUrl(user)
-    );
+    const photo = avatarUrl(user);
 
-    if (photo) {
+    const safePhoto = validMediaUrl(photo);
 
-        const image = makeElement(
-            "img",
-            "suggestion-avatar"
-        );
+    if (safePhoto) {
 
-        image.src = photo;
+        const image = createOptimizedImage({
 
-        image.alt = name;
+            url: safePhoto,
 
-        image.loading = "lazy";
+            alt: name,
 
-        image.decoding = "async";
+            className: "suggestion-avatar"
 
-        image.onerror = () => {
+        });
 
-            image.replaceWith(
+        if (image) {
+
+            image.onerror = () => {
+
+                image.replaceWith(
+                    makeElement(
+                        "div",
+                        "suggestion-fallback",
+                        name.charAt(0).toUpperCase()
+                    )
+                );
+            };
+
+            card.appendChild(image);
+
+        } else {
+
+            card.appendChild(
                 makeElement(
                     "div",
                     "suggestion-fallback",
                     name.charAt(0).toUpperCase()
                 )
             );
-        };
-
-        card.appendChild(image);
+        }
 
     } else {
 
@@ -1265,42 +1078,39 @@ function createSuggestionCard(user) {
 
     button.type = "button";
 
-    button.addEventListener(
-        "click",
-        async () => {
+    button.addEventListener("click", async () => {
 
-            button.disabled = true;
+        button.disabled = true;
 
-            button.textContent = "Following...";
+        button.textContent = "Following...";
 
-            try {
+        try {
 
-                await followUser(user.id);
+            await followUser(user.id);
 
-                card.remove();
+            card.remove();
 
-                if (!containerHasSuggestions()) {
+            if (!containerHasSuggestions()) {
 
-                    await loadSuggestedUsers();
-                }
-
-            } catch (error) {
-
-                console.error(
-                    "Follow error:",
-                    error
-                );
-
-                button.disabled = false;
-
-                button.textContent = "Follow";
-
-                alert(
-                    "Unable to follow this account."
-                );
+                await loadSuggestedUsers();
             }
+
+        } catch (error) {
+
+            console.error(
+                "Follow error:",
+                error
+            );
+
+            button.disabled = false;
+
+            button.textContent = "Follow";
+
+            alert(
+                "Unable to follow this account. Please try again."
+            );
         }
-    );
+    });
 
     card.appendChild(button);
 
@@ -1329,10 +1139,6 @@ async function followUser(targetUid) {
         return;
     }
 
-    if (followingIds.includes(targetUid)) {
-        return;
-    }
-
     const myRef = doc(
         db,
         "users",
@@ -1345,32 +1151,33 @@ async function followUser(targetUid) {
         targetUid
     );
 
-    const [
-        mySnapshot,
-        targetSnapshot
-    ] = await Promise.all([
+    const [mySnapshot, targetSnapshot] = await Promise.all([
+
         getDoc(myRef),
+
         getDoc(targetRef)
+
     ]);
 
     if (
         !mySnapshot.exists() ||
         !targetSnapshot.exists()
     ) {
-
-        throw new Error(
-            "User account not found."
-        );
+        throw new Error("User account not found.");
     }
 
     const batch = writeBatch(db);
 
     batch.update(myRef, {
+
         following: arrayUnion(targetUid)
+
     });
 
     batch.update(targetRef, {
+
         followers: arrayUnion(currentUser.uid)
+
     });
 
     await batch.commit();
@@ -1383,6 +1190,9 @@ async function followUser(targetUid) {
     ];
 
     currentUserData.following = followingIds;
+
+    currentUserData.followers =
+        safeArray(currentUserData.followers);
 
     renderAccount();
 }
@@ -1416,11 +1226,15 @@ async function unfollowUser(targetUid) {
     const batch = writeBatch(db);
 
     batch.update(myRef, {
+
         following: arrayRemove(targetUid)
+
     });
 
     batch.update(targetRef, {
+
         followers: arrayRemove(currentUser.uid)
+
     });
 
     await batch.commit();
@@ -1436,21 +1250,102 @@ async function unfollowUser(targetUid) {
 
 
 /* =========================================================
+   COMMUNITY MEMBER COUNT
+========================================================= */
+
+async function loadCommunityMembers() {
+
+    if (!el.communityMembersCount) return;
+
+    try {
+
+        const result = await getCountFromServer(
+            collection(db, "users")
+        );
+
+        const total = result.data().count;
+
+        setText(
+            el.communityMembersCount,
+            Number(total).toLocaleString()
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "Community member count unavailable:",
+            error
+        );
+
+        setText(
+            el.communityMembersCount,
+            "—"
+        );
+    }
+}
+
+
+/* =========================================================
+   QURAN / FAITH PROGRESS
+========================================================= */
+
+function loadFaithProgress() {
+
+    /*
+       Expected optional Firestore field:
+
+       users/{uid}.quranPagesRead
+
+       This does not create or modify Quran progress.
+       It only displays a value if one is already saved.
+    */
+
+    const savedPages = Number(
+        currentUserData.quranPagesRead || 0
+    );
+
+    const pages = Math.max(
+        0,
+        Math.min(
+            TOTAL_QURAN_PAGES,
+            Math.floor(savedPages)
+        )
+    );
+
+    const percentage = (
+        pages / TOTAL_QURAN_PAGES
+    ) * 100;
+
+    setText(
+        el.quranPagesRead,
+        pages
+    );
+
+    setText(
+        el.quranTotalPages,
+        TOTAL_QURAN_PAGES
+    );
+
+    if (el.quranProgressBar) {
+
+        el.quranProgressBar.style.width =
+            `${percentage}%`;
+    }
+}
+
+
+/* =========================================================
    EDIT PROFILE
 ========================================================= */
 
 function openEditModal() {
 
-    if (!el.editModal) return;
+    if (!el.editName || !el.editBio) return;
 
-    if (el.editName) {
-        el.editName.value = displayName();
-    }
+    el.editName.value = displayName();
 
-    if (el.editBio) {
-        el.editBio.value =
-            currentUserData.bio || "";
-    }
+    el.editBio.value =
+        currentUserData.bio || "";
 
     setText(
         el.editStatus,
@@ -1462,14 +1357,6 @@ function openEditModal() {
 
 
 async function saveAccount() {
-
-    if (
-        !el.editName ||
-        !el.editBio ||
-        !el.saveAccountButton
-    ) {
-        return;
-    }
 
     const name = el.editName.value.trim();
 
@@ -1519,9 +1406,13 @@ async function saveAccount() {
         await setDoc(
             userRef,
             {
+
                 displayName: name,
+
                 name: name,
+
                 bio: bio
+
             },
             {
                 merge: true
@@ -1573,8 +1464,6 @@ async function saveAccount() {
 
 function openShareModal() {
 
-    if (!el.shareModal) return;
-
     const userName = username();
 
     const link =
@@ -1587,38 +1476,29 @@ function openShareModal() {
         link
     );
 
-    if (el.copyProfileLink) {
-        el.copyProfileLink.textContent = "Copy";
-    }
+    el.copyProfileLink.textContent = "Copy";
 
     show(el.shareModal);
 }
 
 
-/* =========================================================
-   COPY PROFILE LINK
-========================================================= */
-
 async function copyProfileLink() {
 
-    if (!el.shareProfileLink) return;
+    const link = el.shareProfileLink?.textContent;
 
-    const link =
-        el.shareProfileLink.textContent;
+    if (!link) return;
 
     try {
 
         await navigator.clipboard.writeText(link);
 
-        if (el.copyProfileLink) {
-            el.copyProfileLink.textContent =
-                "Copied!";
-        }
+        el.copyProfileLink.textContent =
+            "Copied!";
 
     } catch (error) {
 
-        console.error(
-            "Copy error:",
+        console.warn(
+            "Clipboard API unavailable:",
             error
         );
 
@@ -1631,18 +1511,23 @@ async function copyProfileLink() {
 
         temporaryInput.style.opacity = "0";
 
-        document.body.appendChild(temporaryInput);
+        document.body.appendChild(
+            temporaryInput
+        );
 
         temporaryInput.select();
 
         try {
 
-            document.execCommand("copy");
+            const copied =
+                document.execCommand("copy");
 
-            if (el.copyProfileLink) {
-                el.copyProfileLink.textContent =
-                    "Copied!";
+            if (!copied) {
+                throw new Error("Copy command failed.");
             }
+
+            el.copyProfileLink.textContent =
+                "Copied!";
 
         } catch {
 
@@ -1650,67 +1535,53 @@ async function copyProfileLink() {
                 "Unable to copy the profile link."
             );
 
-        } finally {
-
-            temporaryInput.remove();
         }
+
+        temporaryInput.remove();
     }
 }
 
 
 /* =========================================================
-   POSTS AND REELS TABS
+   POSTS / REELS TABS
 ========================================================= */
 
 function setupTabs() {
 
-    const tabs = selectAll(".content-tab");
+    document.querySelectorAll(
+        ".content-tab"
+    ).forEach(tab => {
 
-    tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
 
-        tab.addEventListener(
-            "click",
-            () => {
+            const selected = tab.dataset.tab;
 
-                const selected = tab.dataset.tab;
+            document.querySelectorAll(
+                ".content-tab"
+            ).forEach(item => {
 
-                tabs.forEach(item => {
-
-                    item.classList.toggle(
-                        "active",
-                        item === tab
-                    );
-                });
-
-                el.postsPanel?.classList.toggle(
+                item.classList.toggle(
                     "active",
-                    selected === "posts"
+                    item === tab
                 );
+            });
 
-                el.reelsPanel?.classList.toggle(
-                    "active",
-                    selected === "reels"
-                );
-            }
-        );
+            el.postsPanel?.classList.toggle(
+                "active",
+                selected === "posts"
+            );
+
+            el.reelsPanel?.classList.toggle(
+                "active",
+                selected === "reels"
+            );
+        });
     });
 }
 
 
 /* =========================================================
-   MODAL HELPERS
-========================================================= */
-
-function closeAllModals() {
-
-    hide(el.editModal);
-
-    hide(el.shareModal);
-}
-
-
-/* =========================================================
-   EVENT LISTENERS
+   ACCOUNT EVENTS
 ========================================================= */
 
 function setupEvents() {
@@ -1835,13 +1706,14 @@ function setupEvents() {
     );
 
 
-    /* CLOSE MODALS BY TAPPING OUTSIDE */
+    /* CLOSE MODALS WHEN BACKGROUND IS TAPPED */
 
     el.editModal?.addEventListener(
         "click",
         event => {
 
             if (event.target === el.editModal) {
+
                 hide(el.editModal);
             }
         }
@@ -1853,27 +1725,36 @@ function setupEvents() {
         event => {
 
             if (event.target === el.shareModal) {
+
                 hide(el.shareModal);
             }
         }
     );
 
 
-    /* CLOSE SETTINGS MENU */
+    /* CLOSE SETTINGS WHEN OUTSIDE IS TAPPED */
 
     document.addEventListener(
         "click",
         event => {
 
             if (
+
                 !el.settingsMenu?.contains(event.target) &&
+
                 !el.settingsButton?.contains(event.target)
+
             ) {
 
                 hide(el.settingsMenu);
             }
         }
     );
+
+
+    /* POSTS AND REELS */
+
+    setupTabs();
 
 
     /* ESCAPE KEY */
@@ -1884,18 +1765,17 @@ function setupEvents() {
 
             if (event.key === "Escape") {
 
-                closeAllModals();
+                hide(el.editModal);
+
+                hide(el.shareModal);
 
                 hide(el.settingsMenu);
             }
         }
     );
-
-
-    setupTabs();
 }
 
 
 /* =========================================================
-   END OF IQRANIX ACCOUNT
+   END — IQRANIX ACCOUNT
 ========================================================= */
