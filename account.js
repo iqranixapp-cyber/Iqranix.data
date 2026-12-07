@@ -1,8 +1,8 @@
 
 /* =========================================================
-   IQRANIX ACCOUNT
+   IQRANIX COMMUNITY ACCOUNT
    Firebase JS SDK 12.17.1
-   Shared Community Navigation
+   Original Account Design
 ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -24,6 +24,7 @@ import {
     setDoc,
     deleteDoc,
     arrayUnion,
+    arrayRemove,
     writeBatch
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
@@ -62,6 +63,12 @@ const el = {
     reelsGrid: $("reelsGrid"),
     postsPanel: $("postsPanel"),
     reelsPanel: $("reelsPanel"),
+
+    quranPagesRead: $("quranPagesRead"),
+    quranProgressBar: $("quranProgressBar"),
+    quranProgressText: $("quranProgressText"),
+
+    achievementsGrid: $("achievementsGrid"),
 
     editModal: $("editModal"),
     closeEditModal: $("closeEditModal"),
@@ -107,38 +114,49 @@ function displayName(user = currentUserData) {
     );
 }
 
+
 function username(user = currentUserData) {
     return String(user.username || "member").replace(/^@/, "");
 }
+
 
 function avatarUrl(user = currentUserData) {
     return user.avatar || user.photoURL || "";
 }
 
+
 function safeArray(value) {
     return Array.isArray(value) ? value : [];
 }
+
 
 function setText(element, value) {
     if (element) element.textContent = value ?? "";
 }
 
+
 function show(element) {
     element?.classList.remove("hidden");
 }
+
 
 function hide(element) {
     element?.classList.add("hidden");
 }
 
+
 function makeElement(tag, className, text) {
     const node = document.createElement(tag);
 
     if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
+
+    if (text !== undefined) {
+        node.textContent = text;
+    }
 
     return node;
 }
+
 
 function timestampValue(value) {
     if (!value) return 0;
@@ -158,12 +176,14 @@ function timestampValue(value) {
     return 0;
 }
 
+
 function newestFirst(items) {
     return [...items].sort((a, b) =>
         timestampValue(b.createdAt) -
         timestampValue(a.createdAt)
     );
 }
+
 
 function postImage(post) {
     return (
@@ -175,6 +195,7 @@ function postImage(post) {
     );
 }
 
+
 function reelThumbnail(reel) {
     return (
         reel.thumbnailUrl ||
@@ -185,6 +206,7 @@ function reelThumbnail(reel) {
     );
 }
 
+
 function reelVideoUrl(reel) {
     if (reel.videoUrl) return reel.videoUrl;
 
@@ -194,6 +216,7 @@ function reelVideoUrl(reel) {
 
     return "";
 }
+
 
 function emptyState(container, symbol, message) {
     if (!container) return;
@@ -283,8 +306,14 @@ async function loadAccount() {
     followingIds = safeArray(currentUserData.following);
 
     renderAccount();
+    renderFaithJourney();
+    renderAchievements();
 }
 
+
+/* =========================================================
+   RENDER ACCOUNT
+========================================================= */
 
 function renderAccount() {
 
@@ -294,23 +323,26 @@ function renderAccount() {
 
     setText(el.accountName, name);
     setText(el.accountUsername, `@${userName}`);
+
     setText(el.headerUsername, userName);
 
     setText(
         el.accountBio,
-        currentUserData.bio || ""
+        currentUserData.bio || "Together for a Better Ummah"
     );
 
-    /* MAIN PROFILE IMAGE */
+    /* PROFILE IMAGE */
 
     if (el.accountAvatar) {
 
         el.accountAvatar.onerror = () => {
+
             el.accountAvatar.hidden = true;
 
             if (el.avatarFallback) {
                 el.avatarFallback.textContent =
                     name.charAt(0).toUpperCase();
+
                 el.avatarFallback.hidden = false;
             }
         };
@@ -332,6 +364,7 @@ function renderAccount() {
             if (el.avatarFallback) {
                 el.avatarFallback.textContent =
                     name.charAt(0).toUpperCase();
+
                 el.avatarFallback.hidden = false;
             }
         }
@@ -348,6 +381,129 @@ function renderAccount() {
         el.followingCount,
         safeArray(currentUserData.following).length
     );
+}
+
+
+/* =========================================================
+   FAITH JOURNEY
+========================================================= */
+
+function renderFaithJourney() {
+
+    /*
+       Reads actual account data if available.
+
+       Supported fields:
+       users/{uid}.quranPagesRead
+       users/{uid}.quranProgress.pagesRead
+
+       If neither exists, progress remains zero.
+    */
+
+    const progressObject = currentUserData.quranProgress || {};
+
+    const rawPages =
+        currentUserData.quranPagesRead ??
+        progressObject.pagesRead ??
+        0;
+
+    const pages = Math.min(
+        604,
+        Math.max(0, Number(rawPages) || 0)
+    );
+
+    const percentage = (pages / 604) * 100;
+
+    setText(el.quranPagesRead, pages);
+
+    if (el.quranProgressBar) {
+        el.quranProgressBar.style.width = `${percentage}%`;
+    }
+
+    if (el.quranProgressText) {
+
+        if (pages === 0) {
+            el.quranProgressText.textContent =
+                "Your Quran journey starts here";
+        } else if (pages === 604) {
+            el.quranProgressText.textContent =
+                "You have completed all 604 pages";
+        } else {
+            el.quranProgressText.textContent =
+                `${Math.round(percentage)}% of your reading journey`;
+        }
+    }
+}
+
+
+/* =========================================================
+   ACHIEVEMENTS
+========================================================= */
+
+function renderAchievements() {
+
+    const grid = el.achievementsGrid;
+    if (!grid) return;
+
+    grid.replaceChildren();
+
+    const achievements = [
+        {
+            id: "active_member",
+            title: "Active Member",
+            icon: "🏅"
+        },
+        {
+            id: "quran_learner",
+            title: "Quran Learner",
+            icon: "📖"
+        },
+        {
+            id: "community_helper",
+            title: "Community Helper",
+            icon: "⭐"
+        },
+        {
+            id: "ummah_builder",
+            title: "Ummah Builder",
+            icon: "🤝"
+        }
+    ];
+
+    const earned = currentUserData.achievements || [];
+
+    achievements.forEach(item => {
+
+        const unlocked =
+            Array.isArray(earned)
+                ? earned.includes(item.id)
+                : earned[item.id] === true;
+
+        const card = makeElement(
+            "article",
+            unlocked
+                ? "achievement-card unlocked"
+                : "achievement-card"
+        );
+
+        const icon = makeElement("span", "", item.icon);
+
+        const title = makeElement(
+            "strong",
+            "",
+            item.title
+        );
+
+        const status = makeElement(
+            "small",
+            "",
+            unlocked ? "Unlocked" : "Milestone"
+        );
+
+        card.append(icon, title, status);
+
+        grid.appendChild(card);
+    });
 }
 
 
@@ -373,6 +529,7 @@ async function loadPosts() {
     );
 
     renderPosts();
+
     setText(el.postsCount, postsData.length);
 }
 
@@ -385,11 +542,13 @@ function renderPosts() {
     grid.replaceChildren();
 
     if (!postsData.length) {
+
         emptyState(
             grid,
             "▧",
             "You have not shared any posts yet."
         );
+
         return;
     }
 
@@ -405,8 +564,10 @@ function renderPosts() {
             image.src = imageUrl;
             image.alt = "Your post";
             image.loading = "lazy";
+            image.decoding = "async";
 
             image.onerror = () => {
+
                 image.remove();
 
                 tile.appendChild(
@@ -469,11 +630,13 @@ function renderReels() {
     grid.replaceChildren();
 
     if (!reelsData.length) {
+
         emptyState(
             grid,
             "▷",
             "You have not shared any Reels yet."
         );
+
         return;
     }
 
@@ -491,8 +654,10 @@ function renderReels() {
             image.src = thumbnail;
             image.alt = "Your Reel";
             image.loading = "lazy";
+            image.decoding = "async";
 
             image.onerror = () => {
+
                 image.remove();
 
                 tile.appendChild(
@@ -517,7 +682,12 @@ function renderReels() {
             );
         }
 
-        const play = makeElement("span", "reel-play", "▶");
+        const play = makeElement(
+            "span",
+            "reel-play",
+            "▶"
+        );
+
         tile.appendChild(play);
 
         const deleteButton = makeElement(
@@ -529,14 +699,18 @@ function renderReels() {
         deleteButton.type = "button";
 
         deleteButton.addEventListener("click", event => {
+
             event.stopPropagation();
+
             deleteOwnReel(reel.id);
         });
 
         tile.appendChild(deleteButton);
 
         if (videoUrl) {
+
             tile.addEventListener("click", () => {
+
                 window.open(
                     videoUrl,
                     "_blank",
@@ -568,13 +742,18 @@ async function deleteOwnReel(reelId) {
         const snapshot = await getDoc(reelRef);
 
         if (!snapshot.exists()) {
+
             alert("This Reel no longer exists.");
+
             await loadReels();
+
             return;
         }
 
         if (snapshot.data().uid !== currentUser.uid) {
+
             alert("You can only delete your own Reels.");
+
             return;
         }
 
@@ -638,14 +817,20 @@ async function loadSuggestedUsers() {
     }
 
     users.forEach(user => {
-        container.appendChild(createSuggestionCard(user));
+
+        container.appendChild(
+            createSuggestionCard(user)
+        );
     });
 }
 
 
 function createSuggestionCard(user) {
 
-    const card = makeElement("article", "suggestion-card");
+    const card = makeElement(
+        "article",
+        "suggestion-card"
+    );
 
     const name = displayName(user);
     const userName = username(user);
@@ -653,13 +838,18 @@ function createSuggestionCard(user) {
 
     if (photo) {
 
-        const image = makeElement("img", "suggestion-avatar");
+        const image = makeElement(
+            "img",
+            "suggestion-avatar"
+        );
 
         image.src = photo;
         image.alt = name;
         image.loading = "lazy";
+        image.decoding = "async";
 
         image.onerror = () => {
+
             image.replaceWith(
                 makeElement(
                     "div",
@@ -687,7 +877,11 @@ function createSuggestionCard(user) {
     );
 
     card.appendChild(
-        makeElement("div", "suggestion-username", `@${userName}`)
+        makeElement(
+            "div",
+            "suggestion-username",
+            `@${userName}`
+        )
     );
 
     const button = makeElement(
@@ -731,12 +925,14 @@ function createSuggestionCard(user) {
 
 
 function containerHasSuggestions() {
-    return !!el.suggestedUsers?.querySelector(".suggestion-card");
+    return !!el.suggestedUsers?.querySelector(
+        ".suggestion-card"
+    );
 }
 
 
 /* =========================================================
-   FOLLOW / UNFOLLOW
+   FOLLOW
 ========================================================= */
 
 async function followUser(targetUid) {
@@ -778,6 +974,10 @@ async function followUser(targetUid) {
     renderAccount();
 }
 
+
+/* =========================================================
+   UNFOLLOW
+========================================================= */
 
 async function unfollowUser(targetUid) {
 
@@ -831,12 +1031,22 @@ async function saveAccount() {
     const bio = el.editBio.value.trim();
 
     if (!name) {
-        setText(el.editStatus, "Please enter your display name.");
+
+        setText(
+            el.editStatus,
+            "Please enter your display name."
+        );
+
         return;
     }
 
     if (name.length > 50 || bio.length > 180) {
-        setText(el.editStatus, "Please shorten your information.");
+
+        setText(
+            el.editStatus,
+            "Please shorten your information."
+        );
+
         return;
     }
 
@@ -845,7 +1055,11 @@ async function saveAccount() {
 
     try {
 
-        const userRef = doc(db, "users", currentUser.uid);
+        const userRef = doc(
+            db,
+            "users",
+            currentUser.uid
+        );
 
         await setDoc(userRef, {
             displayName: name,
@@ -917,7 +1131,8 @@ async function copyProfileLink() {
 
         console.error("Copy error:", error);
 
-        const temporaryInput = document.createElement("textarea");
+        const temporaryInput =
+            document.createElement("textarea");
 
         temporaryInput.value = link;
         temporaryInput.style.position = "fixed";
@@ -928,9 +1143,13 @@ async function copyProfileLink() {
         temporaryInput.select();
 
         try {
+
             document.execCommand("copy");
+
             el.copyProfileLink.textContent = "Copied!";
+
         } catch {
+
             alert("Unable to copy the profile link.");
         }
 
@@ -952,7 +1171,11 @@ function setupTabs() {
             const selected = tab.dataset.tab;
 
             document.querySelectorAll(".content-tab").forEach(item => {
-                item.classList.toggle("active", item === tab);
+
+                item.classList.toggle(
+                    "active",
+                    item === tab
+                );
             });
 
             el.postsPanel.classList.toggle(
@@ -978,20 +1201,26 @@ function setupEvents() {
     el.backButton?.addEventListener("click", () => {
 
         if (window.history.length > 1) {
+
             window.history.back();
+
         } else {
+
             window.location.href = "community.html";
         }
     });
 
 
     el.settingsButton?.addEventListener("click", () => {
+
         el.settingsMenu?.classList.toggle("hidden");
     });
 
 
     el.settingsEditButton?.addEventListener("click", () => {
+
         hide(el.settingsMenu);
+
         openEditModal();
     });
 
@@ -1003,6 +1232,7 @@ function setupEvents() {
 
 
     el.closeEditModal?.addEventListener("click", () => {
+
         hide(el.editModal);
     });
 
@@ -1020,6 +1250,7 @@ function setupEvents() {
 
 
     el.closeShareModal?.addEventListener("click", () => {
+
         hide(el.shareModal);
     });
 
@@ -1039,16 +1270,22 @@ function setupEvents() {
         if (!confirmed) return;
 
         try {
+
             await signOut(auth);
+
             window.location.replace("login.html");
+
         } catch (error) {
+
             console.error("Sign out error:", error);
+
             alert("Unable to sign out. Please try again.");
         }
     });
 
 
     el.editModal?.addEventListener("click", event => {
+
         if (event.target === el.editModal) {
             hide(el.editModal);
         }
@@ -1056,6 +1293,7 @@ function setupEvents() {
 
 
     el.shareModal?.addEventListener("click", event => {
+
         if (event.target === el.shareModal) {
             hide(el.shareModal);
         }
