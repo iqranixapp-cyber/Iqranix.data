@@ -1,466 +1,663 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="theme-color" content="#07172F">
-    <meta name="description" content="Your IQRANIX community profile.">
 
-    <title>Account • IQRANIX</title>
+    <meta name="description"
+        content="Your IQRANIX community profile. Connect, share and grow with the Ummah.">
 
-    <!-- FAST HEADER IMAGE PRELOAD -->
+    <title>Account | IQRANIX</title>
+
+    <!-- HEADER IMAGE PRELOAD -->
     <link
         rel="preload"
         as="image"
         href="account-header.png"
         fetchpriority="high">
 
-    <!-- FONT PRECONNECT -->
+    <!-- FONT CONNECTIONS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
 
     <!-- FONTS -->
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
         rel="stylesheet">
 
     <!-- ICONS -->
-    <link rel="stylesheet"
+    <link
+        rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <!-- STYLES -->
+    <!-- PAGE STYLES -->
     <link rel="stylesheet" href="account.css">
+
+    <!-- SHARED COMMUNITY NAVIGATION -->
     <link rel="stylesheet" href="community-nav.css">
+
 </head>
+
 
 <body>
 
 <div class="app-shell">
 
+
     <!-- =========================================
-         BRANDED HEADER
+         ACCOUNT HEADER
     ========================================== -->
 
-    <section class="account-cover">
+    <header class="account-cover">
 
         <img
             class="account-cover-image"
             src="account-header.png"
-            alt="IQRANIX mosque and golden sunset"
+            alt="IQRANIX mosque at sunset"
             fetchpriority="high"
             decoding="async">
 
         <div class="cover-controls">
 
-            <button id="backButton"
+            <button
+                id="backButton"
                 class="cover-icon"
                 type="button"
                 aria-label="Go back">
 
                 <i class="fa-solid fa-arrow-left"></i>
+
             </button>
 
-            <button id="settingsButton"
+
+            <button
+                id="settingsButton"
                 class="cover-icon"
                 type="button"
                 aria-label="Account settings">
 
                 <i class="fa-solid fa-gear"></i>
+
             </button>
 
         </div>
 
-        <div id="settingsMenu" class="settings-menu hidden">
 
-            <button id="settingsEditButton" type="button">
+        <!-- SETTINGS MENU -->
+
+        <div id="settingsMenu"
+            class="settings-menu hidden">
+
+            <button
+                id="settingsEditButton"
+                type="button">
+
                 <i class="fa-regular fa-pen-to-square"></i>
+
                 Edit account
+
             </button>
 
-            <button id="signOutButton"
+
+            <button
+                id="signOutButton"
                 class="danger-option"
                 type="button">
 
                 <i class="fa-solid fa-right-from-bracket"></i>
+
                 Sign out
+
             </button>
 
         </div>
 
-    </section>
+    </header>
+
 
 
     <!-- =========================================
-         PROFILE IDENTITY
+         PROFILE INFORMATION
     ========================================== -->
 
-    <section class="profile-section">
+    <main class="account-main">
 
-        <div class="profile-main">
 
-            <div class="avatar-wrap">
+        <section class="profile-section">
 
-                <img
-                    id="accountAvatar"
-                    src=""
-                    alt="Profile picture"
-                    hidden
-                    decoding="async">
 
-                <div id="avatarFallback"
-                    class="avatar-fallback"
-                    hidden>
+            <!-- PROFILE IDENTITY -->
+
+            <div class="profile-main">
+
+
+                <!-- AVATAR -->
+
+                <div class="avatar-wrap">
+
+                    <img
+                        id="accountAvatar"
+                        src=""
+                        alt="Profile picture"
+                        hidden
+                        decoding="async">
+
+
+                    <div
+                        id="avatarFallback"
+                        class="avatar-fallback"
+                        hidden>
+                    </div>
+
+
+                    <button
+                        class="avatar-camera"
+                        type="button"
+                        aria-label="Change profile picture">
+
+                        <i class="fa-solid fa-camera"></i>
+
+                    </button>
+
                 </div>
 
-                <button class="avatar-camera"
-                    type="button"
-                    aria-label="Change profile picture">
 
-                    <i class="fa-solid fa-camera"></i>
+
+                <!-- NAME AND USERNAME -->
+
+                <div class="profile-identity">
+
+                    <div class="name-line">
+
+                        <h1 id="accountName">
+                            Loading account...
+                        </h1>
+
+                        <span
+                            class="verified-mark"
+                            aria-label="Verified account">
+
+                            <i class="fa-solid fa-check"></i>
+
+                        </span>
+
+                    </div>
+
+
+                    <p id="accountUsername">
+                        @member
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- BIO -->
+
+            <p
+                id="accountBio"
+                class="profile-bio">
+            </p>
+
+
+
+            <!-- PROFILE MOTTO -->
+
+            <p class="profile-motto">
+                Together for a Better Ummah 🕌
+            </p>
+
+
+
+            <!-- TAGLINE -->
+
+            <div class="profile-tagline">
+
+                <span aria-hidden="true">📖</span>
+
+                <span>Learn · Share · Inspire</span>
+
+            </div>
+
+
+
+            <!-- PROFILE STATISTICS -->
+
+            <div class="profile-stats">
+
+
+                <div class="stat-item">
+
+                    <strong id="postsCount">0</strong>
+
+                    <span>Posts</span>
+
+                </div>
+
+
+                <div class="stat-divider"></div>
+
+
+                <div class="stat-item">
+
+                    <strong id="followersCount">0</strong>
+
+                    <span>Followers</span>
+
+                </div>
+
+
+                <div class="stat-divider"></div>
+
+
+                <div class="stat-item">
+
+                    <strong id="followingCount">0</strong>
+
+                    <span>Following</span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- PROFILE ACTIONS -->
+
+            <div class="profile-actions">
+
+
+                <button
+                    id="editAccountButton"
+                    class="primary-action"
+                    type="button">
+
+                    <i class="fa-solid fa-pen"></i>
+
+                    Edit Profile
+
+                </button>
+
+
+                <button
+                    id="shareProfileButton"
+                    class="secondary-action"
+                    type="button">
+
+                    <i class="fa-solid fa-share-nodes"></i>
+
+                    Share Profile
+
                 </button>
 
             </div>
 
 
-            <div class="profile-identity">
+        </section>
 
-                <div class="name-line">
 
-                    <h2 id="accountName">Loading account...</h2>
 
-                    <span class="verified-mark"
-                        aria-label="Verified account">
+        <!-- =====================================
+             COMMUNITY IMPACT
+        ====================================== -->
 
-                        <i class="fa-solid fa-check"></i>
-                    </span>
+        <section class="community-impact">
+
+
+            <div class="impact-trophy"
+                aria-hidden="true">
+
+                🏆
+
+            </div>
+
+
+            <div class="impact-copy">
+
+                <h2>Your Community Impact</h2>
+
+                <p>
+                    You're part of a growing Ummah on IQRANIX!
+                </p>
+
+            </div>
+
+
+            <div class="impact-members">
+
+                <i class="fa-solid fa-users"
+                    aria-hidden="true"></i>
+
+                <div>
+
+                    <strong id="communityMembersCount">
+                        —
+                    </strong>
+
+                    <span>Members</span>
 
                 </div>
 
-                <p id="accountUsername">@member</p>
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =====================================
+             FAITH JOURNEY
+        ====================================== -->
+
+        <section class="faith-section">
+
+
+            <div class="section-title-row">
+
+                <h2>My Faith Journey</h2>
+
+                <a
+                    href="javascript:void(0)"
+                    class="section-view-link"
+                    id="faithJourneyView">
+
+                    View All
+
+                    <i class="fa-solid fa-chevron-right"></i>
+
+                </a>
 
             </div>
 
-        </div>
 
 
-        <p id="accountBio" class="profile-bio"></p>
+            <!-- QURAN PROGRESS -->
+
+            <div
+                class="faith-card"
+                id="quranProgressCard">
 
 
-        <div class="profile-motto">
-            Together for a Better Ummah 🕌
-        </div>
+                <div class="faith-image"
+                    aria-hidden="true">
+
+                    <span>📖</span>
+
+                </div>
 
 
-        <div class="profile-tagline">
-            <span>📖</span>
-            Learn · Share · Inspire
-        </div>
+                <div class="faith-content">
+
+                    <h3>Quran Reading</h3>
+
+                    <p>
+
+                        <strong id="quranPagesRead">0</strong>
+
+                        /
+
+                        <span id="quranTotalPages">604</span>
+
+                        pages
+
+                    </p>
 
 
-        <!-- PROFILE STATISTICS -->
+                    <div class="faith-progress-track">
 
-        <div class="profile-stats">
+                        <div
+                            id="quranProgressBar"
+                            class="faith-progress-fill">
+                        </div>
 
-            <div class="stat-item">
-                <strong id="postsCount">0</strong>
-                <span>Posts</span>
+                    </div>
+
+                </div>
+
+
+                <i class="fa-solid fa-chevron-right faith-arrow"
+                    aria-hidden="true"></i>
+
+
             </div>
 
-            <div class="stat-divider"></div>
 
-            <div class="stat-item">
-                <strong id="followersCount">0</strong>
-                <span>Followers</span>
+        </section>
+
+
+
+        <!-- =====================================
+             ACHIEVEMENTS
+        ====================================== -->
+
+        <section class="achievements-section">
+
+
+            <div class="section-title-row">
+
+                <h2>My Achievements</h2>
+
+                <a
+                    href="javascript:void(0)"
+                    class="section-view-link"
+                    id="achievementsView">
+
+                    View All
+
+                    <i class="fa-solid fa-chevron-right"></i>
+
+                </a>
+
             </div>
 
-            <div class="stat-divider"></div>
 
-            <div class="stat-item">
-                <strong id="followingCount">0</strong>
-                <span>Following</span>
+
+            <div class="achievements-grid">
+
+
+                <div class="achievement-card">
+
+                    <span class="achievement-icon">🏅</span>
+
+                    <strong>Active</strong>
+
+                    <span>Member</span>
+
+                </div>
+
+
+
+                <div class="achievement-card">
+
+                    <span class="achievement-icon">📖</span>
+
+                    <strong>Quran</strong>
+
+                    <span>Learner</span>
+
+                </div>
+
+
+
+                <div class="achievement-card">
+
+                    <span class="achievement-icon">⭐</span>
+
+                    <strong>Community</strong>
+
+                    <span>Helper</span>
+
+                </div>
+
+
+
+                <div class="achievement-card">
+
+                    <span class="achievement-icon">🤝</span>
+
+                    <strong>Ummah</strong>
+
+                    <span>Builder</span>
+
+                </div>
+
+
             </div>
 
-        </div>
+
+        </section>
 
 
-        <!-- PROFILE ACTIONS -->
 
-        <div class="profile-actions">
+        <!-- =====================================
+             DISCOVER PEOPLE
+        ====================================== -->
 
-            <button id="editAccountButton"
-                class="primary-action"
-                type="button">
-
-                <i class="fa-solid fa-pen"></i>
-                Edit Profile
-            </button>
-
-            <button id="shareProfileButton"
-                class="secondary-action"
-                type="button">
-
-                <i class="fa-solid fa-share-nodes"></i>
-                Share Profile
-            </button>
-
-        </div>
-
-    </section>
+        <section class="discover-section">
 
 
-    <!-- =========================================
-         COMMUNITY IMPACT
-    ========================================== -->
+            <div class="section-heading">
 
-    <section class="community-impact">
+                <div>
 
-        <div class="impact-trophy">🏆</div>
+                    <span class="eyebrow">
+                        COMMUNITY
+                    </span>
 
-        <div class="impact-copy">
+                    <h2>Discover people</h2>
 
-            <h3>Your Community Impact</h3>
+                </div>
 
-            <p>
-                You're part of a growing Ummah on IQRANIX!
-            </p>
-
-        </div>
-
-        <div class="impact-members">
-
-            <i class="fa-solid fa-users"></i>
-
-            <div>
-                <strong id="communityMembersCount">—</strong>
-                <span>Members</span>
             </div>
 
-        </div>
 
-    </section>
+            <div
+                id="suggestedUsers"
+                class="suggested-users">
 
-
-    <!-- =========================================
-         FAITH JOURNEY
-    ========================================== -->
-
-    <section class="faith-section">
-
-        <div class="section-title-row">
-
-            <h2>My Faith Journey</h2>
-
-            <a href="javascript:void(0)"
-                class="section-view-link"
-                id="faithJourneyView">
-
-                View All
-                <i class="fa-solid fa-chevron-right"></i>
-
-            </a>
-
-        </div>
-
-
-        <div class="faith-card" id="quranProgressCard">
-
-            <div class="faith-image">
-                <span>📖</span>
-            </div>
-
-            <div class="faith-content">
-
-                <h3>Quran Reading</h3>
-
-                <p>
-                    <strong id="quranPagesRead">0</strong>
-                    /
-                    <span id="quranTotalPages">604</span>
-                    pages
+                <p class="suggestion-loading">
+                    Finding people...
                 </p>
 
-                <div class="faith-progress-track">
+            </div>
 
-                    <div id="quranProgressBar"
-                        class="faith-progress-fill">
+
+        </section>
+
+
+
+        <!-- =====================================
+             POSTS AND REELS
+        ====================================== -->
+
+        <section class="content-section">
+
+
+            <div class="content-tabs">
+
+
+                <button
+                    class="content-tab active"
+                    data-tab="posts"
+                    type="button">
+
+                    <i class="fa-solid fa-table-cells"></i>
+
+                    Posts
+
+                </button>
+
+
+
+                <button
+                    class="content-tab"
+                    data-tab="reels"
+                    type="button">
+
+                    <i class="fa-solid fa-clapperboard"></i>
+
+                    Reels
+
+                </button>
+
+
+            </div>
+
+
+
+            <!-- POSTS -->
+
+            <div
+                id="postsPanel"
+                class="content-panel active">
+
+                <div
+                    id="postsGrid"
+                    class="content-grid">
+
+                    <div class="content-loading">
+                        Loading posts...
                     </div>
 
                 </div>
 
             </div>
 
-            <i class="fa-solid fa-chevron-right faith-arrow"></i>
-
-        </div>
-
-    </section>
 
 
-    <!-- =========================================
-         ACHIEVEMENTS
-    ========================================== -->
+            <!-- REELS -->
 
-    <section class="achievements-section">
+            <div
+                id="reelsPanel"
+                class="content-panel">
 
-        <div class="section-title-row">
+                <div
+                    id="reelsGrid"
+                    class="content-grid">
 
-            <h2>My Achievements</h2>
+                    <div class="content-loading">
+                        Loading Reels...
+                    </div>
 
-            <a href="javascript:void(0)"
-                class="section-view-link"
-                id="achievementsView">
-
-                View All
-                <i class="fa-solid fa-chevron-right"></i>
-
-            </a>
-
-        </div>
-
-
-        <div class="achievements-grid">
-
-            <div class="achievement-card">
-
-                <span class="achievement-icon">🏅</span>
-
-                <strong>Active</strong>
-                <span>Member</span>
-
-            </div>
-
-            <div class="achievement-card">
-
-                <span class="achievement-icon">📖</span>
-
-                <strong>Quran</strong>
-                <span>Learner</span>
-
-            </div>
-
-            <div class="achievement-card">
-
-                <span class="achievement-icon">⭐</span>
-
-                <strong>Community</strong>
-                <span>Helper</span>
-
-            </div>
-
-            <div class="achievement-card">
-
-                <span class="achievement-icon">🤝</span>
-
-                <strong>Ummah</strong>
-                <span>Builder</span>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- =========================================
-         DISCOVER PEOPLE
-    ========================================== -->
-
-    <section class="discover-section">
-
-        <div class="section-heading">
-
-            <div>
-                <span class="eyebrow">COMMUNITY</span>
-                <h2>Discover people</h2>
-            </div>
-
-        </div>
-
-        <div id="suggestedUsers" class="suggested-users">
-
-            <p class="suggestion-loading">
-                Finding people...
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- =========================================
-         POSTS AND REELS
-    ========================================== -->
-
-    <section class="content-section">
-
-        <div class="content-tabs">
-
-            <button class="content-tab active"
-                data-tab="posts"
-                type="button">
-
-                <i class="fa-solid fa-table-cells"></i>
-                Posts
-
-            </button>
-
-            <button class="content-tab"
-                data-tab="reels"
-                type="button">
-
-                <i class="fa-solid fa-clapperboard"></i>
-                Reels
-
-            </button>
-
-        </div>
-
-
-        <div id="postsPanel"
-            class="content-panel active">
-
-            <div id="postsGrid" class="content-grid">
-
-                <div class="content-loading">
-                    Loading posts...
                 </div>
 
             </div>
 
-        </div>
+
+        </section>
 
 
-        <div id="reelsPanel"
-            class="content-panel">
+    </main>
 
-            <div id="reelsGrid" class="content-grid">
-
-                <div class="content-loading">
-                    Loading Reels...
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
 
 
     <!-- =========================================
          EDIT PROFILE MODAL
     ========================================== -->
 
-    <div id="editModal"
+    <div
+        id="editModal"
         class="modal-overlay hidden">
 
+
         <div class="modal-card">
+
 
             <div class="modal-heading">
 
                 <h2>Edit profile</h2>
 
-                <button id="closeEditModal"
+                <button
+                    id="closeEditModal"
                     class="close-button"
                     type="button"
                     aria-label="Close">
@@ -472,27 +669,41 @@
             </div>
 
 
-            <label for="editName">Display name</label>
 
-            <input id="editName"
+            <label for="editName">
+                Display name
+            </label>
+
+            <input
+                id="editName"
                 type="text"
                 maxlength="50"
                 placeholder="Your name">
 
 
-            <label for="editBio">Bio</label>
 
-            <textarea id="editBio"
+            <label for="editBio">
+                Bio
+            </label>
+
+            <textarea
+                id="editBio"
                 rows="4"
                 maxlength="180"
                 placeholder="Tell people about yourself">
             </textarea>
 
 
-            <p id="editStatus" class="form-status"></p>
+
+            <p
+                id="editStatus"
+                class="form-status">
+            </p>
 
 
-            <button id="saveAccountButton"
+
+            <button
+                id="saveAccountButton"
                 class="save-button"
                 type="button">
 
@@ -500,25 +711,31 @@
 
             </button>
 
+
         </div>
 
     </div>
+
 
 
     <!-- =========================================
          SHARE PROFILE MODAL
     ========================================== -->
 
-    <div id="shareModal"
+    <div
+        id="shareModal"
         class="modal-overlay hidden">
 
+
         <div class="modal-card share-card">
+
 
             <div class="modal-heading">
 
                 <h2>Share profile</h2>
 
-                <button id="closeShareModal"
+                <button
+                    id="closeShareModal"
                     class="close-button"
                     type="button"
                     aria-label="Close">
@@ -530,16 +747,19 @@
             </div>
 
 
+
             <p>
                 Share your IQRANIX account with others.
             </p>
+
 
 
             <div class="share-link-row">
 
                 <span id="shareProfileLink"></span>
 
-                <button id="copyProfileLink"
+                <button
+                    id="copyProfileLink"
                     type="button">
 
                     Copy
@@ -548,9 +768,11 @@
 
             </div>
 
+
         </div>
 
     </div>
+
 
 
     <!-- =========================================
@@ -559,16 +781,31 @@
 
     <div id="communityNavMount"></div>
 
+
 </div>
 
 
-<!-- ACCOUNT JAVASCRIPT -->
 
-<script type="module" src="account.js"></script>
+<!-- =============================================
+     ACCOUNT JAVASCRIPT
+============================================== -->
 
-<!-- SHARED NAVIGATION JAVASCRIPT -->
+<script
+    type="module"
+    src="account.js">
+</script>
 
-<script type="module" src="community-nav.js"></script>
+
+
+<!-- =============================================
+     SHARED NAVIGATION JAVASCRIPT
+============================================== -->
+
+<script
+    type="module"
+    src="community-nav.js">
+</script>
+
 
 </body>
 </html>
