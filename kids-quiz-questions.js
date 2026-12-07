@@ -602,4 +602,571 @@ window.IQRANIX_KIDS_QUESTIONS = [
         explanation: "Shawwal is the tenth month of the Islamic lunar calendar and follows Ramadan."
     }
 
+    // ================================================
+    // STAGE 2 — ADVANCED ISLAMIC KNOWLEDGE
+    // QUESTIONS 51–100
+    // ================================================
+
+    // SAHABAH AND HADITH
+
+    {
+        question: "According to a narration in Jami' at-Tirmidhi, which companion was described as the most knowledgeable of the Ummah concerning what is lawful and unlawful?",
+        options: [
+            "Mu'adh ibn Jabal",
+            "Zayd ibn Thabit",
+            "Abu Ubaydah ibn al-Jarrah"
+        ],
+        answer: 0,
+        explanation: "The narration identifies Mu'adh ibn Jabal رضي الله عنه for his knowledge of lawful and unlawful matters."
+    },
+
+    {
+        question: "Which companion was given the title 'Amin al-Ummah', meaning the trustworthy one of this Ummah?",
+        options: [
+            "Abu Bakr as-Siddiq",
+            "Abu Ubaydah ibn al-Jarrah",
+            "Talhah ibn Ubaydillah"
+        ],
+        answer: 1,
+        explanation: "The Prophet ﷺ described Abu Ubaydah ibn al-Jarrah رضي الله عنه as the trustworthy one of this Ummah."
+    },
+
+    {
+        question: "Which companion was especially recognised for his knowledge of inheritance shares?",
+        options: [
+            "Zayd ibn Thabit",
+            "Abdullah ibn Mas'ud",
+            "Abu Hurayrah"
+        ],
+        answer: 0,
+        explanation: "Zayd ibn Thabit رضي الله عنه was recognised for his knowledge of inheritance law."
+    },
+
+    {
+        question: "Which companion was especially praised for his Qur'an recitation?",
+        options: [
+            "Ubayy ibn Ka'b",
+            "Abu Dharr al-Ghifari",
+            "Khalid ibn al-Walid"
+        ],
+        answer: 0,
+        explanation: "Ubayy ibn Ka'b رضي الله عنه was recognised for his excellence in Qur'an recitation."
+    },
+
+    {
+        question: "Who was the companion entrusted with carrying the Prophet's ﷺ seal and handling certain official correspondence?",
+        options: [
+            "Hudhayfah ibn al-Yaman",
+            "Mu'ayqib ibn Abi Fatimah",
+            "Abdullah ibn Umar"
+        ],
+        answer: 1,
+        explanation: "Mu'ayqib ibn Abi Fatimah رضي الله عنه is reported to have served as keeper of the Prophet's seal."
+    },
+
+    {
+        question: "Which companion was known as the keeper of the secret concerning the names of certain hypocrites?",
+        options: [
+            "Hudhayfah ibn al-Yaman",
+            "Abu Musa al-Ash'ari",
+            "Abu Darda"
+        ],
+        answer: 0,
+        explanation: "Hudhayfah ibn al-Yaman رضي الله عنه was entrusted with confidential information about certain hypocrites."
+    },
+
+    {
+        question: "Which companion was sent to teach Islam and the Qur'an to the people of Madinah before the Hijrah?",
+        options: [
+            "Mus'ab ibn Umayr",
+            "Ja'far ibn Abi Talib",
+            "Abdullah ibn Rawahah"
+        ],
+        answer: 0,
+        explanation: "Mus'ab ibn Umayr رضي الله عنه was sent to Yathrib and helped prepare the way for the migration."
+    },
+
+    {
+        question: "Which companion was known as the poet who defended the Prophet ﷺ through poetry?",
+        options: [
+            "Hassan ibn Thabit",
+            "Ka'b ibn Malik",
+            "Abdullah ibn Mas'ud"
+        ],
+        answer: 0,
+        explanation: "Hassan ibn Thabit رضي الله عنه was a poet who defended Islam and the Prophet ﷺ through his poetry."
+    },
+
+    {
+        question: "Which companion was sent by the Prophet ﷺ to Yemen as a teacher and judge?",
+        options: [
+            "Mu'adh ibn Jabal",
+            "Abu Hurayrah",
+            "Bilal ibn Rabah"
+        ],
+        answer: 0,
+        explanation: "Mu'adh ibn Jabal رضي الله عنه was sent to Yemen to teach and guide its people."
+    },
+
+    {
+        question: "Which companion was the first child born to the Muhajirun in Madinah after their migration?",
+        options: [
+            "Abdullah ibn Zubayr",
+            "Hasan ibn Ali",
+            "Usamah ibn Zayd"
+        ],
+        answer: 0,
+        explanation: "Abdullah ibn Zubayr رضي الله عنه was born in Madinah after the migration and his birth brought great happiness to the Muslims."
+    },
+
+    // QUR'AN — DEEPER DETAILS
+
+    {
+        question: "Which companion is mentioned by his personal name in the Qur'an?",
+        options: [
+            "Abu Bakr",
+            "Zayd ibn Harithah",
+            "Umar ibn al-Khattab"
+        ],
+        answer: 1,
+        explanation: "Zayd ibn Harithah رضي الله عنه is mentioned by name in Surah Al-Ahzab, verse 37."
+    },
+
+    {
+        question: "In which Surah is the story of the owner of two gardens described?",
+        options: [
+            "Surah Al-Kahf",
+            "Surah Yusuf",
+            "Surah Al-Qasas"
+        ],
+        answer: 0,
+        explanation: "The parable of the man with two gardens appears in Surah Al-Kahf."
+    },
+
+    {
+        question: "Which Surah contains the account of the woman who disputed with the Prophet ﷺ about her husband?",
+        options: [
+            "Surah Al-Mumtahanah",
+            "Surah Al-Mujadilah",
+            "Surah At-Tahrim"
+        ],
+        answer: 1,
+        explanation: "Surah Al-Mujadilah opens by describing Allah hearing the woman's complaint."
+    },
+
+    {
+        question: "Which Surah contains the account of the people of the trench?",
+        options: [
+            "Surah Al-Buruj",
+            "Surah Al-Fajr",
+            "Surah Al-Qadr"
+        ],
+        answer: 0,
+        explanation: "Surah Al-Buruj refers to the people of the trench in its opening verses."
+    },
+
+    {
+        question: "Which Surah contains the verse known as Ayat al-Kursi?",
+        options: [
+            "Surah Al-Baqarah",
+            "Surah Aal-Imran",
+            "Surah An-Nisa"
+        ],
+        answer: 0,
+        explanation: "Ayat al-Kursi is verse 255 of Surah Al-Baqarah."
+    },
+
+    {
+        question: "What is the longest verse in the Qur'an commonly known as?",
+        options: [
+            "Ayat al-Kursi",
+            "Ayat ad-Dayn, the verse of debt",
+            "The verse of Light"
+        ],
+        answer: 1,
+        explanation: "Surah Al-Baqarah, verse 282, is the long verse concerning debts and financial agreements."
+    },
+
+    {
+        question: "Which Surah is named after iron?",
+        options: [
+            "Surah Al-Hadid",
+            "Surah Al-Anfal",
+            "Surah Al-Fath"
+        ],
+        answer: 0,
+        explanation: "Al-Hadid means iron and is the name of Surah 57."
+    },
+
+    {
+        question: "Which Surah tells the story of the Queen of Sheba and her encounter with Prophet Sulayman?",
+        options: [
+            "Surah An-Naml",
+            "Surah Al-Kahf",
+            "Surah Saba"
+        ],
+        answer: 0,
+        explanation: "Surah An-Naml describes the hoopoe bringing news of the kingdom of Sheba to Prophet Sulayman عليه السلام."
+    },
+
+    {
+        question: "What exact number of the Companions of the Cave is established by the Qur'an?",
+        options: [
+            "Seven",
+            "Eight",
+            "The Qur'an does not establish an exact number"
+        ],
+        answer: 2,
+        explanation: "Surah Al-Kahf mentions different claims about their number and directs attention to Allah's knowledge rather than establishing a definite number."
+    },
+
+    {
+        question: "What name does the Qur'an give to the ruler who travelled to the east and west and built a barrier against Ya'juj and Ma'juj?",
+        options: [
+            "Dhul-Qarnayn",
+            "Talut",
+            "Jalut"
+        ],
+        answer: 0,
+        explanation: "Surah Al-Kahf describes Dhul-Qarnayn and his journey to the people who asked him for protection from Ya'juj and Ma'juj."
+    },
+
+    // PROPHETS AND QUR'ANIC STORIES
+
+    {
+        question: "Who was the person that helped Prophet Musa عليه السلام when he was a baby by placing him in a chest and setting him on the river?",
+        options: [
+            "His sister",
+            "His mother",
+            "Asiyah"
+        ],
+        answer: 1,
+        explanation: "Allah inspired the mother of Musa عليه السلام to place him in the chest and set it afloat."
+    },
+
+    {
+        question: "What was the name given in the Qur'an to the man who led the people astray by making the golden calf?",
+        options: [
+            "Haman",
+            "As-Samiri",
+            "Qarun"
+        ],
+        answer: 1,
+        explanation: "As-Samiri was responsible for making the golden calf during the absence of Prophet Musa عليه السلام."
+    },
+
+    {
+        question: "Which ruler's minister is named Haman in the Qur'an?",
+        options: [
+            "The ruler in the story of Yusuf",
+            "Fir'awn",
+            "Dhul-Qarnayn"
+        ],
+        answer: 1,
+        explanation: "Haman is mentioned in the Qur'an as an important figure associated with Fir'awn."
+    },
+
+    {
+        question: "Which Prophet asked Allah to show him how He gives life to the dead?",
+        options: [
+            "Prophet Ibrahim عليه السلام",
+            "Prophet Nuh عليه السلام",
+            "Prophet Ya'qub عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Prophet Ibrahim عليه السلام asked this question, and Allah showed him a sign involving birds."
+    },
+
+    {
+        question: "Which Prophet's people were destroyed by a mighty blast, as described in the Qur'an?",
+        options: [
+            "The people of Thamud",
+            "The people of Madyan",
+            "The people of Nuh"
+        ],
+        answer: 0,
+        explanation: "The people of Thamud were punished after rejecting Prophet Salih عليه السلام."
+    },
+
+    {
+        question: "Which Prophet was described in the Qur'an as patient during a severe trial involving illness and loss?",
+        options: [
+            "Prophet Ayyub عليه السلام",
+            "Prophet Harun عليه السلام",
+            "Prophet Zakariyya عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Prophet Ayyub عليه السلام is remembered for his remarkable patience during hardship."
+    },
+
+    {
+        question: "Which Prophet asked Allah for a kingdom that would not belong to anyone after him?",
+        options: [
+            "Prophet Sulayman عليه السلام",
+            "Prophet Dawud عليه السلام",
+            "Prophet Yusuf عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Prophet Sulayman عليه السلام made this supplication, recorded in Surah Sad."
+    },
+
+    {
+        question: "Which Prophet was sent to the people of Madyan?",
+        options: [
+            "Prophet Shu'ayb عليه السلام",
+            "Prophet Hud عليه السلام",
+            "Prophet Ilyas عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Prophet Shu'ayb عليه السلام called the people of Madyan to worship Allah and deal honestly in trade."
+    },
+
+    // ISLAMIC HISTORY AND THE CALIPHATES
+
+    {
+        question: "Which caliph ordered the preparation of standard copies of the Qur'an and their distribution to major Muslim centres?",
+        options: [
+            "Abu Bakr as-Siddiq",
+            "Umar ibn al-Khattab",
+            "Uthman ibn Affan"
+        ],
+        answer: 2,
+        explanation: "During the caliphate of Uthman رضي الله عنه, standard copies of the Qur'an were prepared and distributed."
+    },
+
+    {
+        question: "During whose caliphate was the Hijri calendar formally established for administrative use?",
+        options: [
+            "Abu Bakr as-Siddiq",
+            "Umar ibn al-Khattab",
+            "Ali ibn Abi Talib"
+        ],
+        answer: 1,
+        explanation: "The Hijri calendar was established during Umar ibn al-Khattab's رضي الله عنه caliphate, with the Hijrah chosen as its starting point."
+    },
+
+    {
+        question: "Which city did Ali ibn Abi Talib رضي الله عنه make the centre of his caliphate?",
+        options: [
+            "Kufa",
+            "Damascus",
+            "Jerusalem"
+        ],
+        answer: 0,
+        explanation: "Ali رضي الله عنه moved the political centre of his caliphate to Kufa in Iraq."
+    },
+
+    {
+        question: "Who became the first Umayyad caliph?",
+        options: [
+            "Abd al-Malik ibn Marwan",
+            "Mu'awiyah ibn Abi Sufyan",
+            "Yazid ibn Mu'awiyah"
+        ],
+        answer: 1,
+        explanation: "Mu'awiyah ibn Abi Sufyan established the Umayyad caliphate after the period of the Rightly Guided Caliphs."
+    },
+
+    {
+        question: "Which Abbasid caliph founded the city of Baghdad as the new capital?",
+        options: [
+            "Harun al-Rashid",
+            "Al-Mansur",
+            "Al-Ma'mun"
+        ],
+        answer: 1,
+        explanation: "The Abbasid caliph Al-Mansur founded Baghdad in the eighth century."
+    },
+
+    {
+        question: "Which Abbasid caliph was ruling when the famous scholar and translator Hunayn ibn Ishaq became active?",
+        options: [
+            "Al-Ma'mun",
+            "Umar ibn Abdul-Aziz",
+            "Abd al-Malik ibn Marwan"
+        ],
+        answer: 0,
+        explanation: "Hunayn ibn Ishaq worked during the Abbasid translation movement, particularly in the period associated with Al-Ma'mun."
+    },
+
+    {
+        question: "Which dynasty ruled from Damascus before the Abbasids took power?",
+        options: [
+            "The Umayyads",
+            "The Fatimids",
+            "The Seljuks"
+        ],
+        answer: 0,
+        explanation: "The Umayyad Caliphate had its main capital in Damascus before the Abbasid revolution."
+    },
+
+    {
+        question: "Which famous battle in 751 CE involved the Abbasid forces and the Tang dynasty?",
+        options: [
+            "Battle of Talas",
+            "Battle of Yarmouk",
+            "Battle of Qadisiyyah"
+        ],
+        answer: 0,
+        explanation: "The Battle of Talas was fought between Abbasid forces and the Tang dynasty in Central Asia."
+    },
+
+    // MUSLIM SCHOLARS AND SCIENTIFIC HISTORY
+
+    {
+        question: "Which scholar is credited with describing pulmonary circulation of the blood centuries before William Harvey?",
+        options: [
+            "Ibn al-Nafis",
+            "Al-Kindi",
+            "Ibn Rushd"
+        ],
+        answer: 0,
+        explanation: "Ibn al-Nafis described the passage of blood between the heart and lungs, a major contribution to the history of medicine."
+    },
+
+    {
+        question: "Which scholar designed sophisticated mechanical devices and wrote The Book of Knowledge of Ingenious Mechanical Devices?",
+        options: [
+            "Al-Jazari",
+            "Al-Biruni",
+            "Ibn Khaldun"
+        ],
+        answer: 0,
+        explanation: "Al-Jazari designed ingenious machines, water devices and mechanical clocks."
+    },
+
+    {
+        question: "Which scholar is associated with the title 'The Second Teacher' after Aristotle?",
+        options: [
+            "Al-Farabi",
+            "Ibn Sina",
+            "Al-Ghazali"
+        ],
+        answer: 0,
+        explanation: "Al-Farabi was known by the title 'The Second Teacher' because of his influential work in philosophy and logic."
+    },
+
+    {
+        question: "Which scholar wrote the Muqaddimah, a work that examined how societies and states develop and decline?",
+        options: [
+            "Ibn Khaldun",
+            "Al-Tabari",
+            "Ibn Battuta"
+        ],
+        answer: 0,
+        explanation: "Ibn Khaldun's Muqaddimah examined history, society, economics and political power."
+    },
+
+    {
+        question: "Which scholar is associated with the work Al-Muwatta?",
+        options: [
+            "Imam Malik",
+            "Imam Abu Hanifah",
+            "Imam Ahmad ibn Hanbal"
+        ],
+        answer: 0,
+        explanation: "Imam Malik ibn Anas compiled Al-Muwatta, an important early work containing hadith and legal teachings."
+    },
+
+    {
+        question: "Which scholar wrote the famous treatise Al-Risalah, an early foundational work on Islamic legal theory?",
+        options: [
+            "Imam Al-Shafi'i",
+            "Imam Al-Bukhari",
+            "Imam Al-Nawawi"
+        ],
+        answer: 0,
+        explanation: "Imam Al-Shafi'i wrote Al-Risalah, which became an influential work in the development of usul al-fiqh."
+    },
+
+    {
+        question: "Which scholar compiled the Musnad, a large hadith collection arranged around the names of companions?",
+        options: [
+            "Imam Ahmad ibn Hanbal",
+            "Imam Malik",
+            "Imam Al-Tirmidhi"
+        ],
+        answer: 0,
+        explanation: "Imam Ahmad ibn Hanbal compiled the Musnad, organising reports according to the companions who narrated them."
+    },
+
+    {
+        question: "Which scholar wrote the historical work Tarikh al-Rusul wa al-Muluk, often called the History of al-Tabari?",
+        options: [
+            "Muhammad ibn Jarir al-Tabari",
+            "Ibn Kathir",
+            "Al-Mas'udi"
+        ],
+        answer: 0,
+        explanation: "Al-Tabari was a major historian and Qur'an commentator whose historical work covers early history and the Muslim world."
+    },
+
+    {
+        question: "Which scholar wrote the influential book Bidayat al-Mujtahid wa Nihayat al-Muqtasid?",
+        options: [
+            "Ibn Rushd",
+            "Ibn Taymiyyah",
+            "Ibn Hazm"
+        ],
+        answer: 0,
+        explanation: "Ibn Rushd wrote this comparative work on Islamic jurisprudence, explaining legal opinions and their reasoning."
+    },
+
+    {
+        question: "Which scholar is associated with the famous geographical work Kitab al-Masalik wa al-Mamalik?",
+        options: [
+            "Ibn Khordadbeh",
+            "Al-Ghazali",
+            "Ibn Sina"
+        ],
+        answer: 0,
+        explanation: "Ibn Khordadbeh wrote an important early geographical and administrative work describing routes and regions."
+    },
+
+    {
+        question: "Which scholar wrote the book Kitab al-Hind, a detailed study of Indian religion, culture, science and society?",
+        options: [
+            "Al-Biruni",
+            "Al-Khwarizmi",
+            "Ibn al-Haytham"
+        ],
+        answer: 0,
+        explanation: "Al-Biruni wrote Kitab al-Hind after studying Indian traditions, languages, mathematics and religious ideas."
+    },
+
+    {
+        question: "Which scholar is known for translating and writing extensively about Greek philosophical works while also making contributions to medicine?",
+        options: [
+            "Hunayn ibn Ishaq",
+            "Al-Jazari",
+            "Al-Idrisi"
+        ],
+        answer: 0,
+        explanation: "Hunayn ibn Ishaq was a renowned translator and physician who played an important role in the Abbasid translation movement."
+    },
+
+    {
+        question: "Which mathematician's name is the origin of the word 'algorithm'?",
+        options: [
+            "Al-Khwarizmi",
+            "Al-Biruni",
+            "Ibn Sina"
+        ],
+        answer: 0,
+        explanation: "The word algorithm comes from the Latinised form of Al-Khwarizmi's name."
+    },
+
+    {
+        question: "Which scholar's work on optics explained vision through the entry of light into the eye, challenging older theories?",
+        options: [
+            "Ibn al-Haytham",
+            "Al-Farabi",
+            "Ibn Khaldun"
+        ],
+        answer: 0,
+        explanation: "Ibn al-Haytham's Book of Optics made major contributions to understanding light, vision and experimentation."
+    }
+
+];
+
 ];
