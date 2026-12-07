@@ -1167,6 +1167,573 @@ window.IQRANIX_KIDS_QUESTIONS = [
         explanation: "Ibn al-Haytham's Book of Optics made major contributions to understanding light, vision and experimentation."
     }
 
-];
+
+    // ================================================
+    // STAGE 3 — ADVANCED AND SPECIALIST KNOWLEDGE
+    // QUESTIONS 101–150
+    // ================================================
+
+    // QUR'AN AND REVELATION
+
+    {
+        question: "Which Surah contains the account of the slander against Aisha رضي الله عنها?",
+        options: [
+            "Surah An-Nur",
+            "Surah Al-Ahzab",
+            "Surah Al-Hujurat"
+        ],
+        answer: 0,
+        explanation: "The verses addressing the incident of al-Ifk are found in Surah An-Nur."
+    },
+
+    {
+        question: "Which Surah contains the command to verify news brought by an unreliable person?",
+        options: [
+            "Surah Al-Hujurat",
+            "Surah Al-Ma'idah",
+            "Surah Al-Anfal"
+        ],
+        answer: 0,
+        explanation: "Surah Al-Hujurat, verse 6, instructs believers to verify information before acting upon it."
+    },
+
+    {
+        question: "Which Surah contains the verse describing the change of the Qiblah from Jerusalem towards the Ka'bah?",
+        options: [
+            "Surah Al-Baqarah",
+            "Surah Aal-Imran",
+            "Surah Al-Fath"
+        ],
+        answer: 0,
+        explanation: "The change of Qiblah is discussed in Surah Al-Baqarah, particularly verses 142–150."
+    },
+
+    {
+        question: "Which Surah contains the story of the people of the garden who planned to harvest its fruits without giving to the poor?",
+        options: [
+            "Surah Al-Qalam",
+            "Surah Al-Waqi'ah",
+            "Surah Al-Mulk"
+        ],
+        answer: 0,
+        explanation: "The story of the owners of the garden appears in Surah Al-Qalam."
+    },
+
+    {
+        question: "Which Surah mentions the incident of the Prophet ﷺ being frowned at by a blind man?",
+        options: [
+            "Surah Abasa",
+            "Surah Al-Alaq",
+            "Surah Al-Qiyamah"
+        ],
+        answer: 0,
+        explanation: "Surah Abasa opens with this incident involving the blind companion Abdullah ibn Umm Maktum."
+    },
+
+    {
+        question: "Which companion is associated with the occasion of revelation of Surah Abasa?",
+        options: [
+            "Abdullah ibn Umm Maktum",
+            "Abu Hurayrah",
+            "Abdullah ibn Abbas"
+        ],
+        answer: 0,
+        explanation: "Abdullah ibn Umm Maktum رضي الله عنه was the blind companion who came seeking guidance."
+    },
+
+    {
+        question: "Which Surah contains the verse known as Ayat an-Nur, the Verse of Light?",
+        options: [
+            "Surah An-Nur",
+            "Surah Al-Hadid",
+            "Surah Al-Ikhlas"
+        ],
+        answer: 0,
+        explanation: "Ayat an-Nur is verse 35 of Surah An-Nur."
+    },
+
+    {
+        question: "Which Surah contains the account of the three believers who stayed behind from the expedition of Tabuk and later received Allah's forgiveness?",
+        options: [
+            "Surah At-Tawbah",
+            "Surah Al-Anfal",
+            "Surah Muhammad"
+        ],
+        answer: 0,
+        explanation: "Their story is mentioned in Surah At-Tawbah, verses 118 and surrounding passages."
+    },
+
+    {
+        question: "Which Surah contains the account of the night journey and the mention of Al-Masjid Al-Aqsa?",
+        options: [
+            "Surah Al-Isra",
+            "Surah Maryam",
+            "Surah Al-Furqan"
+        ],
+        answer: 0,
+        explanation: "Surah Al-Isra begins by mentioning the night journey from Al-Masjid Al-Haram to Al-Masjid Al-Aqsa."
+    },
+
+    {
+        question: "Which Surah contains the account of Luqman advising his son?",
+        options: [
+            "Surah Luqman",
+            "Surah Ibrahim",
+            "Surah Al-Ankabut"
+        ],
+        answer: 0,
+        explanation: "Surah Luqman includes his advice about worshipping Allah, gratitude and good conduct."
+    },
+
+    // SEERAH AND COMPANIONS
+
+    {
+        question: "Who was the companion whose testimony the Prophet ﷺ counted as equivalent to the testimony of two men?",
+        options: [
+            "Khuzaymah ibn Thabit",
+            "Abu Darda",
+            "Abu Musa al-Ash'ari"
+        ],
+        answer: 0,
+        explanation: "Khuzaymah ibn Thabit رضي الله عنه became known as Dhu al-Shahadatayn, the possessor of two testimonies."
+    },
+
+    {
+        question: "Which companion was entrusted with carrying the banner of the Muslims at the Battle of Mu'tah after Zayd ibn Harithah and Ja'far ibn Abi Talib?",
+        options: [
+            "Abdullah ibn Rawahah",
+            "Abu Ubaydah ibn al-Jarrah",
+            "Sa'd ibn Mu'adh"
+        ],
+        answer: 0,
+        explanation: "Abdullah ibn Rawahah رضي الله عنه took command after Ja'far رضي الله عنه was martyred."
+    },
+
+    {
+        question: "Which companion was known as the possessor of the two migrations?",
+        options: [
+            "Ja'far ibn Abi Talib",
+            "Abdullah ibn Umar",
+            "Abu Hurayrah"
+        ],
+        answer: 0,
+        explanation: "Ja'far ibn Abi Talib رضي الله عنه migrated to Abyssinia and later to Madinah."
+    },
+
+    {
+        question: "Who was the ruler of Abyssinia who gave protection to the Muslim emigrants?",
+        options: [
+            "Heraclius",
+            "An-Najashi",
+            "Kisra"
+        ],
+        answer: 1,
+        explanation: "An-Najashi, the title of the ruler of Abyssinia, granted the Muslim emigrants protection."
+    },
+
+    {
+        question: "Which companion recited verses from Surah Maryam before An-Najashi?",
+        options: [
+            "Ja'far ibn Abi Talib",
+            "Uthman ibn Affan",
+            "Abdur-Rahman ibn Awf"
+        ],
+        answer: 0,
+        explanation: "Ja'far رضي الله عنه explained the Muslim belief about Isa عليه السلام and recited verses from Surah Maryam."
+    },
+
+    {
+        question: "Who was the companion known as the one whose supplication was answered by Allah, and who was famous for his mother praying for him?",
+        options: [
+            "Uways al-Qarani",
+            "Abu Hurayrah",
+            "Abdullah ibn Umar"
+        ],
+        answer: 0,
+        explanation: "Uways al-Qarani was a righteous man from the generation after the companions, known for his devotion to his mother. He was a Tabi'i, not a Sahabi."
+    },
+
+    {
+        question: "Which companion was appointed to lead the Muslims during the Prophet's ﷺ final illness?",
+        options: [
+            "Abu Bakr as-Siddiq",
+            "Umar ibn al-Khattab",
+            "Ali ibn Abi Talib"
+        ],
+        answer: 0,
+        explanation: "The Prophet ﷺ instructed Abu Bakr رضي الله عنه to lead the prayer during his illness."
+    },
+
+    {
+        question: "Which companion was known for having a deep knowledge of the interpretation of dreams?",
+        options: [
+            "Abu Bakr as-Siddiq",
+            "Bilal ibn Rabah",
+            "Ammar ibn Yasir"
+        ],
+        answer: 0,
+        explanation: "Abu Bakr رضي الله عنه interpreted a dream in the presence of the Prophet ﷺ in an authentic narration."
+    },
+
+    {
+        question: "Which companion was known as the first ambassador of Islam to Madinah?",
+        options: [
+            "Mus'ab ibn Umayr",
+            "Salman al-Farisi",
+            "Abu Ayyub al-Ansari"
+        ],
+        answer: 0,
+        explanation: "Mus'ab ibn Umayr رضي الله عنه was sent to teach the people of Madinah before the Hijrah."
+    },
+
+    {
+        question: "Which companion was the first to be buried in the cemetery of Al-Baqi according to well-known historical accounts?",
+        options: [
+            "Uthman ibn Maz'un",
+            "Abu Ayyub al-Ansari",
+            "Sa'd ibn Mu'adh"
+        ],
+        answer: 0,
+        explanation: "Uthman ibn Maz'un رضي الله عنه is widely identified as the first Muhajir buried in Al-Baqi."
+    },
+
+    // PROPHETS AND EARLY HISTORY
+
+    {
+        question: "Which Prophet's father was named Imran?",
+        options: [
+            "Prophet Musa عليه السلام",
+            "Prophet Isa عليه السلام",
+            "Prophet Yusuf عليه السلام"
+        ],
+        answer: 1,
+        explanation: "The Qur'an mentions the family of Imran and the birth of Maryam, the mother of Isa عليه السلام."
+    },
+
+    {
+        question: "Who was the mother of Prophet Isa عليه السلام?",
+        options: [
+            "Maryam",
+            "Asiyah",
+            "Hajar"
+        ],
+        answer: 0,
+        explanation: "Maryam عليها السلام was the mother of Prophet Isa عليه السلام."
+    },
+
+    {
+        question: "Which Prophet built the Ark by Allah's command?",
+        options: [
+            "Prophet Nuh عليه السلام",
+            "Prophet Hud عليه السلام",
+            "Prophet Lut عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Prophet Nuh عليه السلام built the Ark as instructed by Allah before the flood."
+    },
+
+    {
+        question: "Which Prophet was given the ability to interpret dreams while imprisoned?",
+        options: [
+            "Prophet Yusuf عليه السلام",
+            "Prophet Ayyub عليه السلام",
+            "Prophet Harun عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Prophet Yusuf عليه السلام interpreted the dreams of his fellow prisoners."
+    },
+
+    {
+        question: "Which Prophet was the father of Prophet Yahya عليه السلام?",
+        options: [
+            "Prophet Zakariyya عليه السلام",
+            "Prophet Ilyas عليه السلام",
+            "Prophet Dawud عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Prophet Zakariyya عليه السلام was granted Yahya عليه السلام after supplicating to Allah."
+    },
+
+    {
+        question: "Which Prophet was known for building the Ka'bah with his son Ismail?",
+        options: [
+            "Prophet Ibrahim",
+            "Prophet Ya'qub",
+            "Prophet Musa"
+        ],
+        answer: 0,
+        explanation: "Prophet Ibrahim and his son Ismail عليهما السلام raised the foundations of the Ka'bah."
+    },
+
+    {
+        question: "Which son of Prophet Ibrahim عليه السلام helped him raise the foundations of the Ka'bah?",
+        options: [
+            "Ismail",
+            "Ishaq",
+            "Ya'qub"
+        ],
+        answer: 0,
+        explanation: "Ismail عليه السلام helped his father Ibrahim عليه السلام build the Ka'bah."
+    },
+
+    {
+        question: "Which Prophet was swallowed by a fish after leaving his people?",
+        options: [
+            "Yunus عليه السلام",
+            "Yusuf عليه السلام",
+            "Yahya عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Yunus عليه السلام called upon Allah from the darknesses after being swallowed by the fish."
+    },
+
+    {
+        question: "Which Prophet was given the ability to soften iron?",
+        options: [
+            "Dawud عليه السلام",
+            "Sulayman عليه السلام",
+            "Musa عليه السلام"
+        ],
+        answer: 0,
+        explanation: "Allah made iron pliable for Prophet Dawud عليه السلام, as mentioned in Surah Saba."
+    },
+
+    {
+        question: "Which Prophet's people were destroyed by a wind that lasted for several days?",
+        options: [
+            "Hud عليه السلام",
+            "Salih عليه السلام",
+            "Shu'ayb عليه السلام"
+        ],
+        answer: 0,
+        explanation: "The people of 'Ad, to whom Hud عليه السلام was sent, were destroyed by a furious wind."
+    },
+
+    // ISLAMIC HISTORY AND GOVERNANCE
+
+    {
+        question: "Who was the first Abbasid caliph?",
+        options: [
+            "Abu al-Abbas as-Saffah",
+            "Al-Mansur",
+            "Harun al-Rashid"
+        ],
+        answer: 0,
+        explanation: "Abu al-Abbas as-Saffah became the first Abbasid caliph after the Abbasid revolution."
+    },
+
+    {
+        question: "Which Abbasid caliph was known for founding Baghdad?",
+        options: [
+            "Al-Mansur",
+            "Al-Ma'mun",
+            "Al-Mu'tasim"
+        ],
+        answer: 0,
+        explanation: "Al-Mansur founded Baghdad as the new Abbasid capital."
+    },
+
+    {
+        question: "Which famous battle in 636 CE helped establish Muslim rule in Syria against the Byzantine Empire?",
+        options: [
+            "Battle of Yarmouk",
+            "Battle of Badr",
+            "Battle of Talas"
+        ],
+        answer: 0,
+        explanation: "The Battle of Yarmouk was a major turning point in the Muslim-Byzantine conflict."
+    },
+
+    {
+        question: "Which Muslim commander is associated with the conquest of Jerusalem during Umar ibn al-Khattab's caliphate?",
+        options: [
+            "Abu Ubaydah ibn al-Jarrah",
+            "Tariq ibn Ziyad",
+            "Muhammad ibn Qasim"
+        ],
+        answer: 0,
+        explanation: "Abu Ubaydah ibn al-Jarrah رضي الله عنه was a leading commander during the conquest of Syria and Jerusalem."
+    },
+
+    {
+        question: "Which Muslim commander led the conquest of Sindh in the early eighth century?",
+        options: [
+            "Muhammad ibn Qasim",
+            "Tariq ibn Ziyad",
+            "Amr ibn al-As"
+        ],
+        answer: 0,
+        explanation: "Muhammad ibn Qasim led the Umayyad campaign into Sindh."
+    },
+
+    {
+        question: "Which commander is associated with the Muslim crossing into Iberia in 711 CE?",
+        options: [
+            "Tariq ibn Ziyad",
+            "Salahuddin al-Ayyubi",
+            "Khalid ibn al-Walid"
+        ],
+        answer: 0,
+        explanation: "Tariq ibn Ziyad led the Muslim forces into Iberia in 711 CE."
+    },
+
+    {
+        question: "Which Muslim leader recaptured Jerusalem from the Crusaders in 1187 CE?",
+        options: [
+            "Salahuddin al-Ayyubi",
+            "Nur al-Din Zangi",
+            "Baybars"
+        ],
+        answer: 0,
+        explanation: "Salahuddin al-Ayyubi recaptured Jerusalem after the Battle of Hattin."
+    },
+
+    {
+        question: "Which battle in 1187 CE was a major victory for Salahuddin al-Ayyubi before Jerusalem was recaptured?",
+        options: [
+            "Battle of Hattin",
+            "Battle of Ain Jalut",
+            "Battle of Manzikert"
+        ],
+        answer: 0,
+        explanation: "The Battle of Hattin was a decisive victory that weakened Crusader control of the region."
+    },
+
+    {
+        question: "Which Muslim dynasty established the famous Mamluk Sultanate in Egypt?",
+        options: [
+            "The Mamluks",
+            "The Safavids",
+            "The Almoravids"
+        ],
+        answer: 0,
+        explanation: "The Mamluk Sultanate ruled Egypt and parts of the surrounding region for centuries."
+    },
+
+    {
+        question: "Which battle in 1260 CE is remembered for the Mamluks stopping the Mongol advance into the Levant?",
+        options: [
+            "Battle of Ain Jalut",
+            "Battle of Talas",
+            "Battle of Qadisiyyah"
+        ],
+        answer: 0,
+        explanation: "The Mamluks defeated the Mongol army at Ain Jalut in 1260 CE."
+    },
+
+    // SCHOLARS, SCIENCE AND CIVILISATION
+
+    {
+        question: "Which Muslim scholar is known for writing the book Al-Jabr wa'l-Muqabala?",
+        options: [
+            "Al-Khwarizmi",
+            "Al-Biruni",
+            "Ibn Sina"
+        ],
+        answer: 0,
+        explanation: "Al-Khwarizmi's work gave algebra its name and helped shape its development."
+    },
+
+    {
+        question: "Which scholar wrote the famous medical encyclopaedia Al-Hawi?",
+        options: [
+            "Al-Razi",
+            "Ibn al-Nafis",
+            "Al-Zahrawi"
+        ],
+        answer: 0,
+        explanation: "Al-Razi compiled Al-Hawi, a major medical encyclopaedia drawing on medical knowledge and clinical experience."
+    },
+
+    {
+        question: "Which scholar is associated with the work Kitab al-Manazir, known in English as the Book of Optics?",
+        options: [
+            "Ibn al-Haytham",
+            "Al-Farabi",
+            "Al-Idrisi"
+        ],
+        answer: 0,
+        explanation: "Ibn al-Haytham wrote Kitab al-Manazir, a major work on light and vision."
+    },
+
+    {
+        question: "Which scholar is associated with the early development of the science of sociology and the study of social organisation?",
+        options: [
+            "Ibn Khaldun",
+            "Ibn Sina",
+            "Al-Jahiz"
+        ],
+        answer: 0,
+        explanation: "Ibn Khaldun's study of society and civilisation is often regarded as an important precursor to sociology."
+    },
+
+    {
+        question: "Which scholar is known for writing the book The Canon of Medicine?",
+        options: [
+            "Ibn Sina",
+            "Al-Razi",
+            "Ibn Rushd"
+        ],
+        answer: 0,
+        explanation: "Ibn Sina's Al-Qanun fi al-Tibb became an influential medical reference in the Islamic world and Europe."
+    },
+
+    {
+        question: "Which scholar is associated with the work Tahafut al-Falasifa, known as The Incoherence of the Philosophers?",
+        options: [
+            "Al-Ghazali",
+            "Ibn Rushd",
+            "Al-Farabi"
+        ],
+        answer: 0,
+        explanation: "Al-Ghazali wrote Tahafut al-Falasifa, a critique of certain philosophical positions."
+    },
+
+    {
+        question: "Which scholar wrote Tahafut al-Tahafut as a response to Al-Ghazali's critique?",
+        options: [
+            "Ibn Rushd",
+            "Ibn Sina",
+            "Al-Kindi"
+        ],
+        answer: 0,
+        explanation: "Ibn Rushd wrote Tahafut al-Tahafut in response to Al-Ghazali's work."
+    },
+
+    {
+        question: "Which scholar is known for the book Al-Muqaddimah and for discussing the concept of Asabiyyah?",
+        options: [
+            "Ibn Khaldun",
+            "Al-Mas'udi",
+            "Al-Tabari"
+        ],
+        answer: 0,
+        explanation: "Ibn Khaldun used the concept of Asabiyyah to explain group solidarity and the rise and decline of dynasties."
+    },
+
+    {
+        question: "Which scholar is known for the work Kitab al-Aghani, a major collection of Arabic poetry and music?",
+        options: [
+            "Abu al-Faraj al-Isfahani",
+            "Al-Jahiz",
+            "Ibn Qutaybah"
+        ],
+        answer: 0,
+        explanation: "Abu al-Faraj al-Isfahani compiled Kitab al-Aghani, an extensive literary and cultural collection."
+    },
+
+    {
+        question: "Which scholar wrote the famous zoological work Kitab al-Hayawan?",
+        options: [
+            "Al-Jahiz",
+            "Ibn Sina",
+            "Al-Kindi"
+        ],
+        answer: 0,
+        explanation: "Al-Jahiz wrote Kitab al-Hayawan, a wide-ranging work about animals and their behaviour."
+    }
+
+
+
 
 ];
