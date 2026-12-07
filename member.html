@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#07172F">
+
+    <meta name="description"
+        content="Discover IQRANIX community members. Connect, share and grow with the Ummah.">
+
+    <title>Member | IQRANIX</title>
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="member.css">
+
+    <link rel="stylesheet" href="community-nav.css">
+
+</head>
+
+
+<body>
+
+<div class="member-app-shell">
+
+
+    <!-- MEMBER COVER -->
+
+    <header class="member-cover">
+
+        <img
+            class="member-cover-image"
+            src="account-header.png"
+            alt="IQRANIX community cover"
+            fetchpriority="high"
+            decoding="async">
+
+        <div class="member-cover-overlay"></div>
+
+
+        <div class="member-cover-controls">
+
+            <button
+                id="memberBackButton"
+                class="member-cover-button"
+                type="button"
+                aria-label="Go back">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+            </button>
+
+
+            <button
+                id="memberMoreButton"
+                class="member-cover-button"
+                type="button"
+                aria-label="More options">
+
+                <i class="fa-solid fa-ellipsis"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- MORE MENU -->
+
+        <div
+            id="memberMoreMenu"
+            class="member-more-menu hidden">
+
+            <button
+                id="shareMemberButton"
+                type="button">
+
+                <i class="fa-solid fa-share-nodes"></i>
+
+                Share profile
+
+            </button>
+
+
+            <button
+                id="reportMemberButton"
+                type="button">
+
+                <i class="fa-regular fa-flag"></i>
+
+                Report account
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- PUBLIC PROFILE -->
+
+    <main class="member-main">
+
+
+        <section class="member-profile-section">
+
+
+            <!-- PROFILE TOP -->
+
+            <div class="member-profile-top">
+
+
+                <!-- AVATAR -->
+
+                <div class="member-avatar-wrap">
+
+                    <img
+                        id="memberAvatar"
+                        class="member-avatar"
+                        src=""
+                        alt="Member profile picture"
+                        hidden
+                        decoding="async">
+
+                    <div
+                        id="memberAvatarFallback"
+                        class="member-avatar-fallback">
+
+                        <i class="fa-solid fa-user"></i>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- MEMBER IDENTITY -->
+
+                <div class="member-identity">
+
+                    <h1 id="memberName">
+                        Loading member...
+                    </h1>
+
+                    <p id="memberUsername">
+                        @member
+                    </p>
+
+                </div>
+
+
+                <!-- MEMBER EMBLEM -->
+
+                <div
+                    class="member-emblem"
+                    aria-label="IQRANIX Member">
+
+                    <svg
+                        viewBox="0 0 100 112"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true">
+
+                        <path
+                            d="M50 5 L91 20 V52
+                               C91 76 74 94 50 107
+                               C26 94 9 76 9 52 V20 Z"
+                            fill="#102B59"
+                            stroke="#E8CC91"
+                            stroke-width="3.5"/>
+
+                        <path
+                            d="M50 12 L84 25 V51
+                               C84 71 69 87 50 99
+                               C31 87 16 71 16 51 V25 Z"
+                            fill="none"
+                            stroke="#E8CC91"
+                            stroke-width="1"
+                            opacity=".65"/>
+
+                        <path
+                            d="M27 43 L22 27 L38 37
+                               L50 20 L62 37 L78 27
+                               L73 43 Z"
+                            fill="#E8CC91"
+                            stroke="#F7E9C6"
+                            stroke-width="1.5"
+                            stroke-linejoin="round"/>
+
+                        <path
+                            d="M29 47 H71 L68 55 H32 Z"
+                            fill="#E8CC91"/>
+
+                        <circle
+                            cx="22"
+                            cy="25"
+                            r="3"
+                            fill="#F7E9C6"/>
+
+                        <circle
+                            cx="50"
+                            cy="17"
+                            r="3.5"
+                            fill="#F7E9C6"/>
+
+                        <circle
+                            cx="78"
+                            cy="25"
+                            r="3"
+                            fill="#F7E9C6"/>
+
+                        <circle
+                            cx="50"
+                            cy="39"
+                            r="3.5"
+                            fill="#102B59"/>
+
+                    </svg>
+
+                    <span>Member</span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- BIO -->
+
+            <p
+                id="memberBio"
+                class="member-bio">
+            </p>
+
+
+
+            <!-- PROFILE MOTTO -->
+
+            <p class="member-motto">
+
+                𝐈𝐐𝐑𝐀𝐍𝐈𝐗
+                : 𝕿𝖔𝖌𝖊𝖙𝖍𝖊𝖗 𝖋𝖔𝖗 𝖆 𝖇𝖊𝖙𝖙𝖊𝖗 𝖀𝖒𝖒𝖆𝖍 🕌
+
+            </p>
+
+
+
+            <!-- PROFILE TAGLINE -->
+
+            <div class="member-tagline">
+
+                <span aria-hidden="true">📖</span>
+
+                <span>• Learn • Share • Inspire</span>
+
+            </div>
+
+
+
+            <!-- MEMBER STATISTICS -->
+
+            <div class="member-stats">
+
+
+                <div class="member-stat-item">
+
+                    <strong id="memberPostsCount">0</strong>
+
+                    <span>Posts</span>
+
+                </div>
+
+
+                <div class="member-stat-divider"></div>
+
+
+                <div class="member-stat-item">
+
+                    <strong id="memberFollowersCount">0</strong>
+
+                    <span>Followers</span>
+
+                </div>
+
+
+                <div class="member-stat-divider"></div>
+
+
+                <div class="member-stat-item">
+
+                    <strong id="memberFollowingCount">0</strong>
+
+                    <span>Following</span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- PROFILE ACTIONS -->
+
+            <div class="member-actions">
+
+
+                <button
+                    id="memberFollowButton"
+                    class="member-follow-button"
+                    type="button">
+
+                    <i class="fa-solid fa-user-plus"></i>
+
+                    Follow
+
+                </button>
+
+
+                <button
+                    id="memberMessageButton"
+                    class="member-message-button"
+                    type="button">
+
+                    <i class="fa-regular fa-comment-dots"></i>
+
+                    Message
+
+                </button>
+
+            </div>
+
+
+            <p
+                id="memberActionStatus"
+                class="member-action-status"
+                aria-live="polite">
+            </p>
+
+
+        </section>
+
+
+
+        <!-- MEMBER CONTENT -->
+
+        <section class="member-content-section">
+
+
+            <!-- CONTENT TABS -->
+
+            <div class="member-content-tabs">
+
+
+                <button
+                    class="member-content-tab active"
+                    data-tab="posts"
+                    type="button">
+
+                    <i class="fa-solid fa-table-cells"></i>
+
+                    Posts
+
+                </button>
+
+
+                <button
+                    class="member-content-tab"
+                    data-tab="reels"
+                    type="button">
+
+                    <i class="fa-solid fa-clapperboard"></i>
+
+                    Reels
+
+                </button>
+
+            </div>
+
+
+
+            <!-- POSTS PANEL -->
+
+            <div
+                id="memberPostsPanel"
+                class="member-content-panel active">
+
+                <div
+                    id="memberPostsGrid"
+                    class="member-content-grid">
+
+                    <div class="member-loading">
+
+                        <i class="fa-solid fa-circle-notch fa-spin"></i>
+
+                        <p>Loading posts...</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- REELS PANEL -->
+
+            <div
+                id="memberReelsPanel"
+                class="member-content-panel">
+
+                <div
+                    id="memberReelsGrid"
+                    class="member-content-grid">
+
+                    <div class="member-loading">
+
+                        <i class="fa-solid fa-circle-notch fa-spin"></i>
+
+                        <p>Loading Reels...</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- LOADING / ERROR OVERLAY -->
+
+    <div
+        id="memberPageStatus"
+        class="member-page-status hidden"
+        role="status">
+
+        <div class="member-status-content">
+
+            <i
+                id="memberStatusIcon"
+                class="fa-solid fa-circle-notch fa-spin">
+            </i>
+
+            <p id="memberStatusText">
+                Loading member account...
+            </p>
+
+            <button
+                id="memberRetryButton"
+                type="button"
+                class="member-retry-button hidden">
+
+                Try again
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- SHARED COMMUNITY NAVIGATION -->
+
+    <div id="communityNavMount"></div>
+
+
+</div>
+
+
+
+<!-- MEMBER JAVASCRIPT -->
+
+<script type="module" src="member.js"></script>
+
+<!-- SHARED NAVIGATION -->
+
+<script type="module" src="community-nav.js"></script>
+
+
+</body>
+
+</html>
