@@ -1,23 +1,28 @@
 
 /* =========================================================
-   IQRANIX — SIGNATURE REELS
+   IQRANIX — SIGNATURE REELS EXPERIENCE
    Complete Premium Full-Screen Stylesheet
 
    Theme: Royal Sapphire + Champagne Gold
-   Layout: Immersive vertical video
+   Layout: Immersive vertical video feed
    Devices: Phones, tablets and desktops
+
+   ICON COLOUR STANDARD:
+   - Premium action icons: Champagne Gold
+   - Premium button borders: Champagne Gold
+   - Active icons: Bright Champagne Gold
+   - Creator names and captions: White
    ========================================================= */
 
 
 /* =========================================================
-   01. ROOT VARIABLES
+   01. DESIGN TOKENS
    ========================================================= */
 
 :root {
-    --reels-bg: #000000;
     --reels-midnight: #07172F;
     --reels-sapphire: #102B59;
-    --reels-sapphire-light: #193D70;
+    --reels-sapphire-light: #183D70;
 
     --reels-gold: #E8CC91;
     --reels-gold-light: #F7E8C4;
@@ -26,10 +31,10 @@
     --reels-white: #FFFFFF;
     --reels-muted: rgba(255, 255, 255, 0.72);
 
-    --reels-glass: rgba(7, 23, 47, 0.52);
+    --reels-glass: rgba(7, 23, 47, 0.55);
     --reels-glass-strong: rgba(7, 23, 47, 0.88);
 
-    --reels-border: rgba(232, 204, 145, 0.24);
+    --reels-border: rgba(232, 204, 145, 0.30);
 
     --reels-safe-top: env(safe-area-inset-top, 0px);
     --reels-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -91,7 +96,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   03. MAIN PAGE
+   03. MAIN REELS CONTAINER
    ========================================================= */
 
 .iqranix-reels-page .reels-page {
@@ -111,7 +116,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   04. VERTICAL FEED
+   04. REELS FEED
    ========================================================= */
 
 .iqranix-reels-page .reels-feed {
@@ -131,9 +136,9 @@ body.iqranix-reels-page {
 
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
-    scroll-snap-stop: always;
 
     overscroll-behavior-y: contain;
+
     -webkit-overflow-scrolling: touch;
 
     scrollbar-width: none;
@@ -145,7 +150,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   05. REEL CARD
+   05. INDIVIDUAL REEL
    ========================================================= */
 
 .iqranix-reels-page .reel-card {
@@ -161,17 +166,17 @@ body.iqranix-reels-page {
 
     overflow: hidden;
 
+    isolation: isolate;
+
     background: #000;
 
     scroll-snap-align: start;
     scroll-snap-stop: always;
-
-    isolation: isolate;
 }
 
 
 /* =========================================================
-   06. VIDEO PLAYER
+   06. REEL VIDEO
    ========================================================= */
 
 .iqranix-reels-page .reel-video {
@@ -188,10 +193,10 @@ body.iqranix-reels-page {
     object-fit: cover;
     object-position: center;
 
+    background: #000;
+
     border: 0;
     outline: 0;
-
-    background: #000;
 
     -webkit-user-select: none;
     user-select: none;
@@ -236,7 +241,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   07. VIDEO SHADING
+   07. CINEMATIC VIDEO OVERLAYS
    ========================================================= */
 
 .iqranix-reels-page .video-shade {
@@ -251,17 +256,17 @@ body.iqranix-reels-page {
         linear-gradient(
             180deg,
             rgba(0, 0, 0, 0.48) 0%,
-            rgba(0, 0, 0, 0.12) 18%,
-            transparent 35%,
+            rgba(0, 0, 0, 0.12) 17%,
+            transparent 34%,
             transparent 48%,
             rgba(0, 0, 0, 0.12) 64%,
-            rgba(0, 0, 0, 0.68) 100%
+            rgba(0, 0, 0, 0.62) 100%
         );
 }
 
 
 /* =========================================================
-   08. FLOATING HEADER
+   08. TOP HEADER
    ========================================================= */
 
 .iqranix-reels-page .reels-topbar {
@@ -289,8 +294,8 @@ body.iqranix-reels-page {
     background:
         linear-gradient(
             180deg,
-            rgba(4, 12, 27, 0.76),
-            rgba(4, 12, 27, 0.26),
+            rgba(4, 12, 27, 0.72),
+            rgba(4, 12, 27, 0.24),
             transparent
         );
 
@@ -303,7 +308,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   09. TOP TABS
+   09. REELS TABS
    ========================================================= */
 
 .iqranix-reels-page .reels-tabs {
@@ -336,7 +341,7 @@ body.iqranix-reels-page {
 
     background: transparent;
 
-    color: rgba(255, 255, 255, 0.66);
+    color: rgba(255, 255, 255, 0.65);
 
     font-family: "DM Sans", sans-serif;
     font-size: 14px;
@@ -365,7 +370,7 @@ body.iqranix-reels-page {
 }
 
 
-/* Gold active indicator */
+/* Gold tab indicator */
 
 .iqranix-reels-page .reels-tab-indicator {
     position: absolute;
@@ -399,7 +404,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   10. TOP ACTIONS
+   10. TOP ACTION BUTTONS
    ========================================================= */
 
 .iqranix-reels-page .reels-top-actions {
@@ -420,12 +425,12 @@ body.iqranix-reels-page {
     align-items: center;
     justify-content: center;
 
-    border: 1px solid rgba(232, 204, 145, 0.28);
+    border: 1px solid rgba(232, 204, 145, 0.38);
     border-radius: 50%;
 
-    background: rgba(7, 23, 47, 0.48);
+    background: rgba(7, 23, 47, 0.65);
 
-    color: var(--reels-gold-light);
+    color: var(--reels-gold);
 
     font-size: 17px;
 
@@ -437,11 +442,23 @@ body.iqranix-reels-page {
     transition:
         background 0.2s ease,
         border-color 0.2s ease,
+        color 0.2s ease,
         transform 0.2s ease;
 }
 
+/* Top icons always inherit Champagne Gold */
+
+.iqranix-reels-page .top-icon-btn i,
+.iqranix-reels-page .top-icon-btn svg {
+    color: inherit;
+    fill: currentColor;
+}
+
 .iqranix-reels-page .top-icon-btn:hover {
-    background: rgba(16, 43, 89, 0.9);
+    background: rgba(16, 43, 89, 0.95);
+
+    color: var(--reels-gold-light);
+
     border-color: var(--reels-gold);
 
     transform: translateY(-1px);
@@ -453,7 +470,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   11. CREATOR INFORMATION
+   11. REEL CREATOR INFORMATION
    ========================================================= */
 
 .iqranix-reels-page .reel-info {
@@ -468,6 +485,7 @@ body.iqranix-reels-page {
 
     display: flex;
     flex-direction: column;
+
     align-items: flex-start;
 
     gap: 12px;
@@ -494,7 +512,7 @@ body.iqranix-reels-page {
 }
 
 
-/* Profile picture */
+/* Creator avatar */
 
 .iqranix-reels-page .reel-avatar {
     width: 43px;
@@ -558,7 +576,7 @@ body.iqranix-reels-page {
     border: 1px solid var(--reels-gold);
     border-radius: 30px;
 
-    background: rgba(7, 23, 47, 0.62);
+    background: rgba(7, 23, 47, 0.72);
 
     color: var(--reels-gold-light);
 
@@ -589,13 +607,13 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   12. CAPTION
+   12. REEL CAPTION
    ========================================================= */
 
 .iqranix-reels-page .reel-caption {
     max-width: 100%;
 
-    color: rgba(255, 255, 255, 0.97);
+    color: rgba(255, 255, 255, 0.96);
 
     font-size: 13px;
     font-weight: 400;
@@ -616,7 +634,8 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   13. RIGHT ACTION RAIL
+   13. PREMIUM RIGHT-SIDE ACTION COLUMN
+   CHAMPAGNE GOLD ICONS THROUGHOUT
    ========================================================= */
 
 .iqranix-reels-page .reel-actions {
@@ -634,6 +653,9 @@ body.iqranix-reels-page {
     gap: 20px;
 }
 
+
+/* Individual action group */
+
 .iqranix-reels-page .action-group {
     display: flex;
     flex-direction: column;
@@ -645,7 +667,7 @@ body.iqranix-reels-page {
 }
 
 
-/* Action button */
+/* Premium action button */
 
 .iqranix-reels-page .reel-action {
     width: 44px;
@@ -657,12 +679,13 @@ body.iqranix-reels-page {
     align-items: center;
     justify-content: center;
 
-    border: 1px solid rgba(232, 204, 145, 0.24);
+    border: 1px solid rgba(232, 204, 145, 0.42);
     border-radius: 50%;
 
-    background: rgba(7, 23, 47, 0.48);
+    background: rgba(7, 23, 47, 0.72);
 
-    color: #fff;
+    /* Champagne Gold icon colour */
+    color: var(--reels-gold);
 
     font-size: 19px;
 
@@ -672,24 +695,45 @@ body.iqranix-reels-page {
     -webkit-backdrop-filter: blur(12px);
 
     box-shadow:
-        0 3px 14px rgba(0, 0, 0, 0.18);
+        0 3px 14px rgba(0, 0, 0, 0.25),
+        0 0 10px rgba(232, 204, 145, 0.06);
 
     transition:
         transform 0.2s ease,
         color 0.2s ease,
         background 0.2s ease,
-        border-color 0.2s ease;
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
+
+
+/* Make nested Font Awesome and SVG icons inherit gold */
+
+.iqranix-reels-page .reel-action i,
+.iqranix-reels-page .reel-action svg {
+    color: inherit;
+    fill: currentColor;
+}
+
+
+/* Hover state */
 
 .iqranix-reels-page .reel-action:hover {
     color: var(--reels-gold-light);
 
-    background: rgba(16, 43, 89, 0.88);
+    background: rgba(16, 43, 89, 0.95);
 
-    border-color: rgba(232, 204, 145, 0.8);
+    border-color: var(--reels-gold);
+
+    box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.3),
+        0 0 13px rgba(232, 204, 145, 0.15);
 
     transform: translateY(-2px);
 }
+
+
+/* Press state */
 
 .iqranix-reels-page .reel-action:active {
     transform: scale(0.9);
@@ -701,9 +745,9 @@ body.iqranix-reels-page {
 .iqranix-reels-page .reel-action.liked {
     color: #F3C4C4;
 
-    border-color: rgba(243, 196, 196, 0.65);
+    border-color: rgba(243, 196, 196, 0.75);
 
-    background: rgba(75, 18, 29, 0.52);
+    background: rgba(75, 18, 29, 0.65);
 }
 
 
@@ -714,11 +758,14 @@ body.iqranix-reels-page {
 
     border-color: var(--reels-gold);
 
-    background: rgba(16, 43, 89, 0.85);
+    background: rgba(16, 43, 89, 0.92);
+
+    box-shadow:
+        0 0 12px rgba(232, 204, 145, 0.14);
 }
 
 
-/* Action number */
+/* Action count */
 
 .iqranix-reels-page .action-count {
     color: rgba(255, 255, 255, 0.96);
@@ -736,7 +783,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   14. SOUND INDICATOR
+   14. SOUND HINT
    ========================================================= */
 
 .iqranix-reels-page .sound-hint {
@@ -754,10 +801,10 @@ body.iqranix-reels-page {
     align-items: center;
     justify-content: center;
 
-    border: 1px solid rgba(232, 204, 145, 0.5);
+    border: 1px solid rgba(232, 204, 145, 0.65);
     border-radius: 50%;
 
-    background: rgba(7, 23, 47, 0.76);
+    background: rgba(7, 23, 47, 0.82);
 
     color: var(--reels-gold-light);
 
@@ -771,6 +818,12 @@ body.iqranix-reels-page {
 
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+}
+
+.iqranix-reels-page .sound-hint i,
+.iqranix-reels-page .sound-hint svg {
+    color: inherit;
+    fill: currentColor;
 }
 
 .iqranix-reels-page .sound-hint.show {
@@ -800,7 +853,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   15. LOADING INDICATOR
+   15. PROCESSING STATE
    ========================================================= */
 
 .iqranix-reels-page .processing-state {
@@ -850,7 +903,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   16. VIDEO ERROR
+   16. VIDEO ERROR STATE
    ========================================================= */
 
 .iqranix-reels-page .video-error-state {
@@ -896,6 +949,12 @@ body.iqranix-reels-page {
     font-size: 22px;
 }
 
+.iqranix-reels-page .video-error-state .error-icon i,
+.iqranix-reels-page .video-error-state .error-icon svg {
+    color: inherit;
+    fill: currentColor;
+}
+
 .iqranix-reels-page .video-error-state p {
     max-width: 260px;
 
@@ -909,7 +968,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   17. PAGE STATES
+   17. GENERAL PAGE STATES
    ========================================================= */
 
 .iqranix-reels-page .state {
@@ -948,17 +1007,23 @@ body.iqranix-reels-page {
     align-items: center;
     justify-content: center;
 
-    border: 1px solid rgba(232, 204, 145, 0.4);
+    border: 1px solid rgba(232, 204, 145, 0.55);
     border-radius: 50%;
 
-    background: rgba(232, 204, 145, 0.07);
+    background: rgba(232, 204, 145, 0.08);
 
     color: var(--reels-gold);
 
     font-size: 25px;
 
     box-shadow:
-        0 0 28px rgba(232, 204, 145, 0.08);
+        0 0 28px rgba(232, 204, 145, 0.1);
+}
+
+.iqranix-reels-page .state-icon i,
+.iqranix-reels-page .state-icon svg {
+    color: inherit;
+    fill: currentColor;
 }
 
 .iqranix-reels-page .state h2 {
@@ -985,7 +1050,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   18. TOAST
+   18. TOAST NOTIFICATIONS
    ========================================================= */
 
 .iqranix-reels-page .reels-toast {
@@ -1000,7 +1065,7 @@ body.iqranix-reels-page {
 
     padding: 12px 18px;
 
-    border: 1px solid rgba(232, 204, 145, 0.3);
+    border: 1px solid rgba(232, 204, 145, 0.4);
     border-radius: 30px;
 
     background: rgba(7, 23, 47, 0.96);
@@ -1031,12 +1096,13 @@ body.iqranix-reels-page {
 
 .iqranix-reels-page .reels-toast.show {
     opacity: 1;
+
     transform: translate(-50%, 0);
 }
 
 
 /* =========================================================
-   19. SHARE SHEET
+   19. SHARE PANEL
    ========================================================= */
 
 .iqranix-reels-page .share-sheet {
@@ -1076,7 +1142,7 @@ body.iqranix-reels-page {
 
     padding: 22px 18px;
 
-    border: 1px solid rgba(232, 204, 145, 0.22);
+    border: 1px solid rgba(232, 204, 145, 0.35);
     border-radius: 24px 24px 15px 15px;
 
     background:
@@ -1103,9 +1169,17 @@ body.iqranix-reels-page {
     font-weight: 600;
 }
 
+.iqranix-reels-page .share-contact {
+    border-color: rgba(232, 204, 145, 0.25);
+}
+
+.iqranix-reels-page .share-contact:hover {
+    background: rgba(232, 204, 145, 0.09);
+}
+
 
 /* =========================================================
-   20. FULL-SCREEN REELS NAVIGATION
+   20. HIDE SHARED COMMUNITY NAV ON REELS
    ========================================================= */
 
 .iqranix-reels-page #communityNavMount {
@@ -1114,7 +1188,7 @@ body.iqranix-reels-page {
 
 
 /* =========================================================
-   21. MOBILE
+   21. MOBILE PHONES
    ========================================================= */
 
 @media (max-width: 600px) {
