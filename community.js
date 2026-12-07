@@ -1,23 +1,18 @@
 
 /* ============================================================
    IQRANIX COMMUNITY
-   Instagram-inspired community
    Firebase JS SDK 12.17.1
 
-   Uses:
-   - Firebase Authentication
-   - Cloud Firestore
-   - Firebase Storage
+   SHARED NAVIGATION:
+   community-nav.html is mounted through communityNavMount.
+   Navigation styling and construction:
+   community-nav.css
+   community-nav.js
 
-   Community Account:
-   account.html
+   Community Account: account.html
+   Main Spiritual Profile: profile.html
 
-   Main Spiritual Profile:
-   profile.html
-
-   LOADING SCREEN:
-   - Shows on first successful Community entry.
-   - Does not show when navigating between Community pages.
+   First-entry loader preserved.
 ============================================================ */
 
 import { app, auth, db } from "./firebase-config.js";
@@ -103,7 +98,7 @@ function getDisplayName(profile) {
 function getAvatar(profile) {
     return profile?.avatar ||
         profile?.photoURL ||
-        "https://ui-avatars.com/api/?name=IQRANIX&background=123d2b&color=ffffff";
+        "https://ui-avatars.com/api/?name=IQRANIX&background=102B59&color=ffffff";
 }
 
 function showToast(message) {
@@ -254,9 +249,6 @@ onAuthStateChanged(auth, async user => {
     }
 
     if (authRequired) authRequired.hidden = true;
-
-    // Show loader only if Community has not yet been
-    // successfully entered during this tab session.
 
     const firstCommunityEntry = !hasEnteredCommunity();
 
@@ -454,9 +446,6 @@ function setupUsernameForm() {
 
 function initializeCommunity() {
 
-    // Mark successful Community entry.
-    // Subsequent Community navigation skips the loader.
-
     markCommunityEntered();
 
     updateProfileUI();
@@ -514,11 +503,25 @@ function updateProfileUI() {
         profileAvatar.alt = "Profile picture";
     }
 
+    /*
+       The shared navigation creates these same IDs
+       inside communityNavMount.
+
+       Keep the Account avatar synchronized with
+       the currently authenticated user's profile.
+    */
+
     const bottomAvatar = $("bottomNavAvatar");
+    const bottomAvatarFallback = $("bottomNavAvatarFallback");
 
     if (bottomAvatar) {
         bottomAvatar.src = avatar;
         bottomAvatar.alt = "My Account";
+        bottomAvatar.hidden = false;
+    }
+
+    if (bottomAvatarFallback) {
+        bottomAvatarFallback.hidden = true;
     }
 
     updateProfileStats();
@@ -545,26 +548,41 @@ function updateProfileStats() {
 
 
 /* ============================================================
-   NAVIGATION
+   SHARED NAVIGATION INTEGRATION
 ============================================================ */
 
 function setupNavigation() {
 
-    document.querySelectorAll("[data-page]").forEach(button => {
+    const navigationMount = $("communityNavMount");
 
-        if (button.dataset.navigationInitialized) return;
+    if (!navigationMount) {
+        console.error("IQRANIX navigation mount is missing.");
+        return;
+    }
 
-        button.dataset.navigationInitialized = "true";
+    /*
+       Only the Home button inside the shared navigation
+       is handled here.
 
-        button.addEventListener("click", () => {
+       Search, Reels, Messages and Account remain normal
+       links created by community-nav.js.
+    */
 
-            const page = button.dataset.page;
+    const homeButton = navigationMount.querySelector(
+        '[data-page="home"]'
+    );
 
-            if (page === "home") {
-                showPage("home");
-            }
+    if (!homeButton || homeButton.dataset.communityHomeInitialized) {
+        return;
+    }
 
-        });
+    homeButton.dataset.communityHomeInitialized = "true";
+
+    homeButton.addEventListener("click", event => {
+
+        event.preventDefault();
+
+        showPage("home");
 
     });
 
@@ -585,16 +603,26 @@ function showPage(page) {
         homePage.classList.add("active");
     }
 
-    document.querySelectorAll(
-        ".mobile-bottom-nav [data-page]"
-    ).forEach(button => {
+    /*
+       Update active state in the NEW shared navigation.
+       The old .mobile-bottom-nav selector is no longer used.
+    */
 
-        button.classList.toggle(
-            "active",
-            button.dataset.page === "home"
-        );
+    const navigationMount = $("communityNavMount");
 
-    });
+    if (navigationMount) {
+
+        navigationMount.querySelectorAll("[data-page]")
+            .forEach(button => {
+
+                button.classList.toggle(
+                    "active",
+                    button.dataset.page === "home"
+                );
+
+            });
+
+    }
 
     window.scrollTo({
         top: 0,
