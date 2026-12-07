@@ -1,2306 +1,1534 @@
-
 "use strict";
 
 /*
 =========================================================
-IQRANIX KIDS — QUESTION BANK
-STAGE 1 — 50 QUESTIONS
+IQRANIX KIDS — COMPLETE QUESTION BANK
+250 QUESTIONS — 5 AUTOMATIC STAGES OF 50
 
-Rules:
+RULES:
 - Exactly 3 options per question.
-- answer is the correct option's ORIGINAL index (0, 1 or 2).
-- Questions are automatically shuffled by the quiz engine.
-- Add more questions before the final ]; to grow the bank.
-- Every additional 50 questions creates another full stage.
+- answer = correct option's ORIGINAL index (0, 1 or 2).
+- Do not manually create stages.
+- Add future questions before the final ];
+- The quiz engine automatically creates more stages.
 =========================================================
 */
 
 window.IQRANIX_KIDS_QUESTIONS = [
 
-    // ================================================
-    // QUR'AN AND ISLAMIC KNOWLEDGE
-    // ================================================
-
-    {
-        question: "Which Surah of the Qur'an contains the name of Allah in every verse?",
-        options: [
-            "Surah Al-Mujadilah",
-            "Surah Al-Hashr",
-            "Surah Al-Munafiqun"
-        ],
-        answer: 0,
-        explanation: "Surah Al-Mujadilah is the 58th chapter of the Qur'an. Allah's name appears in all 22 verses."
-    },
-
-    {
-        question: "According to the common six articles of Iman, what is the third article of faith?",
-        options: [
-            "Belief in the Last Day",
-            "Belief in the revealed Books",
-            "Belief in the Angels"
-        ],
-        answer: 1,
-        explanation: "The six articles begin with belief in Allah, then His angels, followed by His revealed Books."
-    },
-
-    {
-        question: "Which modern cosmological model is sometimes compared with one interpretation of Qur'an 21:30?",
-        options: [
-            "The Steady State Theory",
-            "The Big Bang Model",
-            "The Geocentric Model"
-        ],
-        answer: 1,
-        explanation: "Some writers compare the Big Bang model with the verse describing the heavens and earth as once joined and then separated. This is a comparison, not proof that the verse gives a scientific description of the Big Bang."
-    },
-
-    {
-        question: "Which Surah is named after a woman who approached the Prophet ﷺ to discuss her marital dispute?",
-        options: [
-            "Surah Maryam",
-            "Surah An-Nisa",
-            "Surah Al-Mujadilah"
-        ],
-        answer: 2,
-        explanation: "Surah Al-Mujadilah begins with the account of a woman who pleaded with the Prophet ﷺ about her marital situation."
-    },
-
-    {
-        question: "Which is the longest Surah in the Qur'an?",
-        options: [
-            "Surah Al-Baqarah",
-            "Surah Aal-Imran",
-            "Surah An-Nisa"
-        ],
-        answer: 0,
-        explanation: "Surah Al-Baqarah is the longest chapter of the Qur'an, containing 286 verses."
-    },
-
-    {
-        question: "Which Surah does not begin with the phrase Bismillahir-Rahmanir-Rahim?",
-        options: [
-            "Surah Al-Anfal",
-            "Surah At-Tawbah",
-            "Surah Yunus"
-        ],
-        answer: 1,
-        explanation: "Surah At-Tawbah is the only Surah that does not begin with the Basmalah."
-    },
-
-    {
-        question: "Which Surah contains two occurrences of Bismillahir-Rahmanir-Rahim in its text?",
-        options: [
-            "Surah An-Naml",
-            "Surah Al-Kahf",
-            "Surah Yusuf"
-        ],
-        answer: 0,
-        explanation: "Surah An-Naml begins with the Basmalah, and another occurrence appears in Prophet Sulayman's letter in verse 30."
-    },
-
-    {
-        question: "How many Surahs are there in the Qur'an?",
-        options: [
-            "110",
-            "114",
-            "120"
-        ],
-        answer: 1,
-        explanation: "The Qur'an contains 114 Surahs."
-    },
-
-    {
-        question: "Which Surah is known as the Heart of the Qur'an in a widely circulated narration?",
-        options: [
-            "Surah Ya-Sin",
-            "Surah Al-Mulk",
-            "Surah Ar-Rahman"
-        ],
-        answer: 0,
-        explanation: "Surah Ya-Sin is popularly called the Heart of the Qur'an. The authenticity of the narration behind this title has been discussed by hadith scholars."
-    },
-
-    {
-        question: "Which Prophet is mentioned by name most frequently in the Qur'an?",
-        options: [
-            "Prophet Ibrahim عليه السلام",
-            "Prophet Musa عليه السلام",
-            "Prophet Isa عليه السلام"
-        ],
-        answer: 1,
-        explanation: "Prophet Musa عليه السلام is mentioned more frequently by name in the Qur'an than any other Prophet."
-    },
-
-    // ================================================
-    // SEERAH AND THE SAHABAH
-    // ================================================
-
-    {
-        question: "Who is traditionally identified in Islamic sources as the leader of the hypocrites in Madinah?",
-        options: [
-            "Abdullah ibn Ubayy ibn Salul",
-            "Abu Sufyan ibn Harb",
-            "Umayyah ibn Khalaf"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Ubayy ibn Salul is widely identified in the Seerah as the chief of the hypocrites in Madinah."
-    },
-
-    {
-        question: "Which companion advised the Prophet ﷺ about the Muslim army's position near the wells at Badr?",
-        options: [
-            "Sa'd ibn Mu'adh",
-            "Al-Hubab ibn al-Mundhir",
-            "Abu Dujanah"
-        ],
-        answer: 1,
-        explanation: "Al-Hubab ibn al-Mundhir رضي الله عنه suggested a different position near the water wells, and the Prophet ﷺ accepted his advice."
-    },
-
-    {
-        question: "Which companion was washed by the angels after his martyrdom at Uhud?",
-        options: [
-            "Mus'ab ibn Umayr",
-            "Hanzalah ibn Abi Amir",
-            "Hamzah ibn Abdul-Muttalib"
-        ],
-        answer: 1,
-        explanation: "Hanzalah رضي الله عنه became known as Ghasil al-Mala'ikah, meaning the one washed by the angels."
-    },
-
-    {
-        question: "Which companion's father was spoken to directly by Allah after being martyred at Uhud, according to a narration in Sahih Muslim?",
-        options: [
-            "Abdullah ibn Amr ibn Haram",
-            "Abu Talhah al-Ansari",
-            "Zayd ibn Harithah"
-        ],
-        answer: 0,
-        explanation: "Jabir ibn Abdullah narrated the special honour given to his father, Abdullah ibn Amr ibn Haram, after his martyrdom."
-    },
-
-    {
-        question: "Who was appointed by the Prophet ﷺ to lead the archers at the Battle of Uhud?",
-        options: [
-            "Abdullah ibn Jubayr",
-            "Khalid ibn al-Walid",
-            "Zubayr ibn al-Awwam"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Jubayr رضي الله عنه was appointed commander of the archers positioned on the hill at Uhud."
-    },
-
-    {
-        question: "Which companion suggested digging the trench around Madinah before the Battle of the Trench?",
-        options: [
-            "Salman al-Farisi",
-            "Abu Hurayrah",
-            "Bilal ibn Rabah"
-        ],
-        answer: 0,
-        explanation: "Salman al-Farisi رضي الله عنه suggested the trench strategy, which was unfamiliar to the Arabs."
-    },
-
-    {
-        question: "Who was the first muezzin of Islam?",
-        options: [
-            "Abdullah ibn Mas'ud",
-            "Bilal ibn Rabah",
-            "Ammar ibn Yasir"
-        ],
-        answer: 1,
-        explanation: "Bilal ibn Rabah رضي الله عنه became famous as the first muezzin of the Muslim community."
-    },
-
-    {
-        question: "Which companion was known by the title Dhun-Nurayn, meaning the possessor of two lights?",
-        options: [
-            "Ali ibn Abi Talib",
-            "Uthman ibn Affan",
-            "Abdur-Rahman ibn Awf"
-        ],
-        answer: 1,
-        explanation: "Uthman ibn Affan رضي الله عنه was given this title because he married two daughters of the Prophet ﷺ at different times."
-    },
-
-    {
-        question: "Which companion was known as the Sword of Allah?",
-        options: [
-            "Khalid ibn al-Walid",
-            "Hamzah ibn Abdul-Muttalib",
-            "Sa'd ibn Abi Waqqas"
-        ],
-        answer: 0,
-        explanation: "Khalid ibn al-Walid رضي الله عنه was given the title Sayfullah, meaning the Sword of Allah."
-    },
-
-    {
-        question: "Who accompanied the Prophet ﷺ in the cave during the Hijrah?",
-        options: [
-            "Umar ibn al-Khattab",
-            "Abu Bakr as-Siddiq",
-            "Uthman ibn Affan"
-        ],
-        answer: 1,
-        explanation: "Abu Bakr رضي الله عنه accompanied the Prophet ﷺ during the migration from Makkah to Madinah."
-    },
-
-    // ================================================
-    // PROPHETS AND THEIR STORIES
-    // ================================================
-
-    {
-        question: "Which Prophet is known as Kalimullah because Allah spoke to him?",
-        options: [
-            "Prophet Musa عليه السلام",
-            "Prophet Ibrahim عليه السلام",
-            "Prophet Yusuf عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Musa عليه السلام is known as Kalimullah because Allah spoke to him."
-    },
-
-    {
-        question: "Which Prophet was swallowed by a great fish?",
-        options: [
-            "Prophet Hud عليه السلام",
-            "Prophet Yunus عليه السلام",
-            "Prophet Salih عليه السلام"
-        ],
-        answer: 1,
-        explanation: "Prophet Yunus عليه السلام was swallowed by a great fish and called upon Allah in repentance."
-    },
-
-    {
-        question: "Which Prophet was given the ability to understand the speech of birds?",
-        options: [
-            "Prophet Dawud عليه السلام",
-            "Prophet Sulayman عليه السلام",
-            "Prophet Idris عليه السلام"
-        ],
-        answer: 1,
-        explanation: "Allah granted Prophet Sulayman عليه السلام the ability to understand the speech of birds and other creatures."
-    },
-
-    {
-        question: "Which Prophet was sent to the people of Thamud?",
-        options: [
-            "Prophet Salih عليه السلام",
-            "Prophet Shu'ayb عليه السلام",
-            "Prophet Lut عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Salih عليه السلام was sent to the people of Thamud, and Allah gave them the sign of the she-camel."
-    },
-
-    {
-        question: "Which Prophet received the Zabur?",
-        options: [
-            "Prophet Musa عليه السلام",
-            "Prophet Dawud عليه السلام",
-            "Prophet Isa عليه السلام"
-        ],
-        answer: 1,
-        explanation: "Allah revealed the Zabur to Prophet Dawud عليه السلام."
-    },
-
-    {
-        question: "Which Prophet interpreted the king's dream about seven fat cows and seven lean cows?",
-        options: [
-            "Prophet Yusuf عليه السلام",
-            "Prophet Ya'qub عليه السلام",
-            "Prophet Ibrahim عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Yusuf عليه السلام interpreted the dream as seven years of abundance followed by seven difficult years."
-    },
-
-    {
-        question: "Which Prophet was raised to a high station according to the Qur'an?",
-        options: [
-            "Prophet Idris عليه السلام",
-            "Prophet Ayyub عليه السلام",
-            "Prophet Ismail عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Surah Maryam, verse 57, says that Allah raised Prophet Idris عليه السلام to a high station."
-    },
-
-    {
-        question: "Which Prophet was given the miracle of healing the blind and the leper by Allah's permission?",
-        options: [
-            "Prophet Isa عليه السلام",
-            "Prophet Musa عليه السلام",
-            "Prophet Nuh عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Isa عليه السلام performed these miracles by Allah's permission, as mentioned in the Qur'an."
-    },
-
-    // ================================================
-    // ISLAMIC HISTORY AND RULERS
-    // ================================================
-
-    {
-        question: "Which ruler is frequently compared in historical discussions to Umar ibn al-Khattab because of his justice and piety?",
-        options: [
-            "Harun al-Rashid",
-            "Umar ibn Abdul-Aziz",
-            "Al-Ma'mun"
-        ],
-        answer: 1,
-        explanation: "Umar ibn Abdul-Aziz is often remembered for his justice and reforms, and is sometimes called the fifth rightly guided caliph."
-    },
-
-    {
-        question: "Harun al-Rashid belonged to which Islamic dynasty?",
-        options: [
-            "Umayyad",
-            "Abbasid",
-            "Fatimid"
-        ],
-        answer: 1,
-        explanation: "Harun al-Rashid was an Abbasid caliph who ruled from Baghdad."
-    },
-
-    {
-        question: "Which city was the capital of the Abbasid Caliphate during Harun al-Rashid's reign?",
-        options: [
-            "Damascus",
-            "Baghdad",
-            "Cairo"
-        ],
-        answer: 1,
-        explanation: "Baghdad was the Abbasid capital and an important centre of learning, trade and culture."
-    },
-
-    {
-        question: "Which famous institution of learning in Baghdad is associated with the Abbasid translation movement?",
-        options: [
-            "Bayt al-Hikmah",
-            "Al-Azhar",
-            "Al-Qarawiyyin"
-        ],
-        answer: 0,
-        explanation: "Bayt al-Hikmah, or the House of Wisdom, is associated with the translation and scholarly activity of the Abbasid period."
-    },
-
-    {
-        question: "Which Abbasid caliph, the son of Harun al-Rashid, is especially associated with expanding the House of Wisdom?",
-        options: [
-            "Al-Ma'mun",
-            "Al-Mansur",
-            "Al-Mu'tasim"
-        ],
-        answer: 0,
-        explanation: "Al-Ma'mun, the son of Harun al-Rashid, is especially associated with supporting scholarship and expanding the translation movement."
-    },
-
-    {
-        question: "What was the name of Harun al-Rashid's father, who was also an Abbasid caliph?",
-        options: [
-            "Al-Mahdi",
-            "Al-Mansur",
-            "Al-Ma'mun"
-        ],
-        answer: 0,
-        explanation: "Harun al-Rashid was the son of the Abbasid caliph Al-Mahdi."
-    },
-
-    {
-        question: "Which famous family served as powerful administrators and viziers during part of Harun al-Rashid's reign?",
-        options: [
-            "The Barmakids",
-            "The Fatimids",
-            "The Ayyubids"
-        ],
-        answer: 0,
-        explanation: "The Barmakid family held influential administrative positions during the early part of Harun al-Rashid's reign."
-    },
-
-    {
-        question: "Which agreement between the Muslims and Quraysh took place in the sixth year after Hijrah?",
-        options: [
-            "The Treaty of Hudaybiyyah",
-            "The Constitution of Madinah",
-            "The Treaty of Ta'if"
-        ],
-        answer: 0,
-        explanation: "The Treaty of Hudaybiyyah was concluded in 6 AH and became an important turning point in Islamic history."
-    },
-
-    // ================================================
-    // MUSLIM SCHOLARS AND SCIENTIFIC CONTRIBUTIONS
-    // ================================================
-
-    {
-        question: "Which famous medical book written by Ibn Sina was studied in universities in Europe for centuries?",
-        options: [
-            "The Book of Optics",
-            "The Canon of Medicine",
-            "The Book of Animals"
-        ],
-        answer: 1,
-        explanation: "Ibn Sina's Al-Qanun fi al-Tibb, known as The Canon of Medicine, became a major medical textbook in European universities."
-    },
-
-    {
-        question: "Which Muslim mathematician is widely associated with the development of algebra as a systematic discipline?",
-        options: [
-            "Al-Khwarizmi",
-            "Ibn Battuta",
-            "Al-Idrisi"
-        ],
-        answer: 0,
-        explanation: "Al-Khwarizmi's influential mathematical work helped establish algebra as a systematic field. The word algorithm is also derived from the Latinised form of his name."
-    },
-
-    {
-        question: "Which scholar wrote the famous Book of Optics and made major contributions to the study of light and vision?",
-        options: [
-            "Ibn al-Haytham",
-            "Al-Farabi",
-            "Ibn Khaldun"
-        ],
-        answer: 0,
-        explanation: "Ibn al-Haytham made important contributions to optics and the study of vision through observation and experimentation."
-    },
-
-    {
-        question: "Which scholar is famous for writing the Muqaddimah, a major work on history and society?",
-        options: [
-            "Ibn Rushd",
-            "Ibn Khaldun",
-            "Al-Ghazali"
-        ],
-        answer: 1,
-        explanation: "Ibn Khaldun wrote the Muqaddimah, which explored history, society, economics and the rise and fall of states."
-    },
-
-    {
-        question: "Which Muslim scholar is especially associated with geography and the creation of a famous world map for King Roger II of Sicily?",
-        options: [
-            "Al-Idrisi",
-            "Al-Kindi",
-            "Ibn Sina"
-        ],
-        answer: 0,
-        explanation: "Al-Idrisi was a renowned geographer who created a major geographical work and map for Roger II of Sicily."
-    },
-
-    {
-        question: "Which scholar is known for important work in astronomy, mathematics and calculating the Earth's dimensions?",
-        options: [
-            "Al-Biruni",
-            "Ibn Battuta",
-            "Al-Jahiz"
-        ],
-        answer: 0,
-        explanation: "Al-Biruni made important contributions to astronomy, mathematics, geography and the measurement of the Earth."
-    },
-
-    {
-        question: "Which Muslim physician wrote influential works on medicine and described smallpox and measles?",
-        options: [
-            "Al-Razi",
-            "Al-Khwarizmi",
-            "Al-Tabari"
-        ],
-        answer: 0,
-        explanation: "Al-Razi, known in Europe as Rhazes, was a celebrated physician whose medical writings included discussions of smallpox and measles."
-    },
-
-    {
-        question: "Which Muslim surgeon wrote the medical encyclopaedia known as Al-Tasrif?",
-        options: [
-            "Al-Zahrawi",
-            "Ibn Rushd",
-            "Al-Farabi"
-        ],
-        answer: 0,
-        explanation: "Al-Zahrawi was a renowned surgeon whose encyclopaedia Al-Tasrif included an important section on surgery."
-    },
-
-    {
-        question: "Which scholar is associated with the famous work Ihya Ulum al-Din?",
-        options: [
-            "Imam Al-Ghazali",
-            "Imam Malik",
-            "Imam Al-Bukhari"
-        ],
-        answer: 0,
-        explanation: "Imam Abu Hamid Al-Ghazali wrote Ihya Ulum al-Din, a major work on worship, ethics and spiritual development."
-    },
-
-    {
-        question: "Which scholar compiled Sahih al-Bukhari?",
-        options: [
-            "Imam Muslim",
-            "Imam Al-Bukhari",
-            "Imam Abu Dawud"
-        ],
-        answer: 1,
-        explanation: "Imam Muhammad ibn Ismail al-Bukhari compiled Sahih al-Bukhari, one of the most respected hadith collections in Sunni Islam."
-    },
-
-    // ================================================
-    // PROPHETIC ANIMALS AND GENERAL KNOWLEDGE
-    // ================================================
-
-    {
-        question: "What is the famous name associated with the Prophet Muhammad's ﷺ camel?",
-        options: [
-            "Al-Qaswa",
-            "Duldul",
-            "Ufair"
-        ],
-        answer: 0,
-        explanation: "Al-Qaswa is the famous name associated with the Prophet's ﷺ camel."
-    },
-
-    {
-        question: "What was the name reported for the Prophet Muhammad's ﷺ donkey?",
-        options: [
-            "Al-Qaswa",
-            "Ufair",
-            "Duldul"
-        ],
-        answer: 1,
-        explanation: "A donkey called Ufair is mentioned in narrations about the Prophet ﷺ."
-    },
-
-    {
-        question: "What was the name of the Prophet Muhammad's ﷺ famous mule?",
-        options: [
-            "Duldul",
-            "Ufair",
-            "Al-Qaswa"
-        ],
-        answer: 0,
-        explanation: "Duldul is the name associated with the Prophet's ﷺ mule."
-    },
-
-    {
-        question: "Which is the third pillar of Islam?",
-        options: [
-            "Zakah",
-            "Salah",
-            "Sawm"
-        ],
-        answer: 0,
-        explanation: "The five pillars begin with the testimony of faith, prayer, and then Zakah."
-    },
-
-    {
-        question: "Which month comes immediately after Ramadan in the Islamic calendar?",
-        options: [
-            "Dhul-Qa'dah",
-            "Shawwal",
-            "Sha'ban"
-        ],
-        answer: 1,
-        explanation: "Shawwal is the tenth month of the Islamic lunar calendar and follows Ramadan."
-    }
-
-    // ================================================
-    // STAGE 2 — ADVANCED ISLAMIC KNOWLEDGE
-    // QUESTIONS 51–100
-    // ================================================
-
-    // SAHABAH AND HADITH
-
-    {
-        question: "According to a narration in Jami' at-Tirmidhi, which companion was described as the most knowledgeable of the Ummah concerning what is lawful and unlawful?",
-        options: [
-            "Mu'adh ibn Jabal",
-            "Zayd ibn Thabit",
-            "Abu Ubaydah ibn al-Jarrah"
-        ],
-        answer: 0,
-        explanation: "The narration identifies Mu'adh ibn Jabal رضي الله عنه for his knowledge of lawful and unlawful matters."
-    },
-
-    {
-        question: "Which companion was given the title 'Amin al-Ummah', meaning the trustworthy one of this Ummah?",
-        options: [
-            "Abu Bakr as-Siddiq",
-            "Abu Ubaydah ibn al-Jarrah",
-            "Talhah ibn Ubaydillah"
-        ],
-        answer: 1,
-        explanation: "The Prophet ﷺ described Abu Ubaydah ibn al-Jarrah رضي الله عنه as the trustworthy one of this Ummah."
-    },
-
-    {
-        question: "Which companion was especially recognised for his knowledge of inheritance shares?",
-        options: [
-            "Zayd ibn Thabit",
-            "Abdullah ibn Mas'ud",
-            "Abu Hurayrah"
-        ],
-        answer: 0,
-        explanation: "Zayd ibn Thabit رضي الله عنه was recognised for his knowledge of inheritance law."
-    },
-
-    {
-        question: "Which companion was especially praised for his Qur'an recitation?",
-        options: [
-            "Ubayy ibn Ka'b",
-            "Abu Dharr al-Ghifari",
-            "Khalid ibn al-Walid"
-        ],
-        answer: 0,
-        explanation: "Ubayy ibn Ka'b رضي الله عنه was recognised for his excellence in Qur'an recitation."
-    },
-
-    {
-        question: "Who was the companion entrusted with carrying the Prophet's ﷺ seal and handling certain official correspondence?",
-        options: [
-            "Hudhayfah ibn al-Yaman",
-            "Mu'ayqib ibn Abi Fatimah",
-            "Abdullah ibn Umar"
-        ],
-        answer: 1,
-        explanation: "Mu'ayqib ibn Abi Fatimah رضي الله عنه is reported to have served as keeper of the Prophet's seal."
-    },
-
-    {
-        question: "Which companion was known as the keeper of the secret concerning the names of certain hypocrites?",
-        options: [
-            "Hudhayfah ibn al-Yaman",
-            "Abu Musa al-Ash'ari",
-            "Abu Darda"
-        ],
-        answer: 0,
-        explanation: "Hudhayfah ibn al-Yaman رضي الله عنه was entrusted with confidential information about certain hypocrites."
-    },
-
-    {
-        question: "Which companion was sent to teach Islam and the Qur'an to the people of Madinah before the Hijrah?",
-        options: [
-            "Mus'ab ibn Umayr",
-            "Ja'far ibn Abi Talib",
-            "Abdullah ibn Rawahah"
-        ],
-        answer: 0,
-        explanation: "Mus'ab ibn Umayr رضي الله عنه was sent to Yathrib and helped prepare the way for the migration."
-    },
-
-    {
-        question: "Which companion was known as the poet who defended the Prophet ﷺ through poetry?",
-        options: [
-            "Hassan ibn Thabit",
-            "Ka'b ibn Malik",
-            "Abdullah ibn Mas'ud"
-        ],
-        answer: 0,
-        explanation: "Hassan ibn Thabit رضي الله عنه was a poet who defended Islam and the Prophet ﷺ through his poetry."
-    },
-
-    {
-        question: "Which companion was sent by the Prophet ﷺ to Yemen as a teacher and judge?",
-        options: [
-            "Mu'adh ibn Jabal",
-            "Abu Hurayrah",
-            "Bilal ibn Rabah"
-        ],
-        answer: 0,
-        explanation: "Mu'adh ibn Jabal رضي الله عنه was sent to Yemen to teach and guide its people."
-    },
-
-    {
-        question: "Which companion was the first child born to the Muhajirun in Madinah after their migration?",
-        options: [
-            "Abdullah ibn Zubayr",
-            "Hasan ibn Ali",
-            "Usamah ibn Zayd"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Zubayr رضي الله عنه was born in Madinah after the migration and his birth brought great happiness to the Muslims."
-    },
-
-    // QUR'AN — DEEPER DETAILS
-
-    {
-        question: "Which companion is mentioned by his personal name in the Qur'an?",
-        options: [
-            "Abu Bakr",
-            "Zayd ibn Harithah",
-            "Umar ibn al-Khattab"
-        ],
-        answer: 1,
-        explanation: "Zayd ibn Harithah رضي الله عنه is mentioned by name in Surah Al-Ahzab, verse 37."
-    },
-
-    {
-        question: "In which Surah is the story of the owner of two gardens described?",
-        options: [
-            "Surah Al-Kahf",
-            "Surah Yusuf",
-            "Surah Al-Qasas"
-        ],
-        answer: 0,
-        explanation: "The parable of the man with two gardens appears in Surah Al-Kahf."
-    },
-
-    {
-        question: "Which Surah contains the account of the woman who disputed with the Prophet ﷺ about her husband?",
-        options: [
-            "Surah Al-Mumtahanah",
-            "Surah Al-Mujadilah",
-            "Surah At-Tahrim"
-        ],
-        answer: 1,
-        explanation: "Surah Al-Mujadilah opens by describing Allah hearing the woman's complaint."
-    },
-
-    {
-        question: "Which Surah contains the account of the people of the trench?",
-        options: [
-            "Surah Al-Buruj",
-            "Surah Al-Fajr",
-            "Surah Al-Qadr"
-        ],
-        answer: 0,
-        explanation: "Surah Al-Buruj refers to the people of the trench in its opening verses."
-    },
-
-    {
-        question: "Which Surah contains the verse known as Ayat al-Kursi?",
-        options: [
-            "Surah Al-Baqarah",
-            "Surah Aal-Imran",
-            "Surah An-Nisa"
-        ],
-        answer: 0,
-        explanation: "Ayat al-Kursi is verse 255 of Surah Al-Baqarah."
-    },
-
-    {
-        question: "What is the longest verse in the Qur'an commonly known as?",
-        options: [
-            "Ayat al-Kursi",
-            "Ayat ad-Dayn, the verse of debt",
-            "The verse of Light"
-        ],
-        answer: 1,
-        explanation: "Surah Al-Baqarah, verse 282, is the long verse concerning debts and financial agreements."
-    },
-
-    {
-        question: "Which Surah is named after iron?",
-        options: [
-            "Surah Al-Hadid",
-            "Surah Al-Anfal",
-            "Surah Al-Fath"
-        ],
-        answer: 0,
-        explanation: "Al-Hadid means iron and is the name of Surah 57."
-    },
-
-    {
-        question: "Which Surah tells the story of the Queen of Sheba and her encounter with Prophet Sulayman?",
-        options: [
-            "Surah An-Naml",
-            "Surah Al-Kahf",
-            "Surah Saba"
-        ],
-        answer: 0,
-        explanation: "Surah An-Naml describes the hoopoe bringing news of the kingdom of Sheba to Prophet Sulayman عليه السلام."
-    },
-
-    {
-        question: "What exact number of the Companions of the Cave is established by the Qur'an?",
-        options: [
-            "Seven",
-            "Eight",
-            "The Qur'an does not establish an exact number"
-        ],
-        answer: 2,
-        explanation: "Surah Al-Kahf mentions different claims about their number and directs attention to Allah's knowledge rather than establishing a definite number."
-    },
-
-    {
-        question: "What name does the Qur'an give to the ruler who travelled to the east and west and built a barrier against Ya'juj and Ma'juj?",
-        options: [
-            "Dhul-Qarnayn",
-            "Talut",
-            "Jalut"
-        ],
-        answer: 0,
-        explanation: "Surah Al-Kahf describes Dhul-Qarnayn and his journey to the people who asked him for protection from Ya'juj and Ma'juj."
-    },
-
-    // PROPHETS AND QUR'ANIC STORIES
-
-    {
-        question: "Who was the person that helped Prophet Musa عليه السلام when he was a baby by placing him in a chest and setting him on the river?",
-        options: [
-            "His sister",
-            "His mother",
-            "Asiyah"
-        ],
-        answer: 1,
-        explanation: "Allah inspired the mother of Musa عليه السلام to place him in the chest and set it afloat."
-    },
-
-    {
-        question: "What was the name given in the Qur'an to the man who led the people astray by making the golden calf?",
-        options: [
-            "Haman",
-            "As-Samiri",
-            "Qarun"
-        ],
-        answer: 1,
-        explanation: "As-Samiri was responsible for making the golden calf during the absence of Prophet Musa عليه السلام."
-    },
-
-    {
-        question: "Which ruler's minister is named Haman in the Qur'an?",
-        options: [
-            "The ruler in the story of Yusuf",
-            "Fir'awn",
-            "Dhul-Qarnayn"
-        ],
-        answer: 1,
-        explanation: "Haman is mentioned in the Qur'an as an important figure associated with Fir'awn."
-    },
-
-    {
-        question: "Which Prophet asked Allah to show him how He gives life to the dead?",
-        options: [
-            "Prophet Ibrahim عليه السلام",
-            "Prophet Nuh عليه السلام",
-            "Prophet Ya'qub عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Ibrahim عليه السلام asked this question, and Allah showed him a sign involving birds."
-    },
-
-    {
-        question: "Which Prophet's people were destroyed by a mighty blast, as described in the Qur'an?",
-        options: [
-            "The people of Thamud",
-            "The people of Madyan",
-            "The people of Nuh"
-        ],
-        answer: 0,
-        explanation: "The people of Thamud were punished after rejecting Prophet Salih عليه السلام."
-    },
-
-    {
-        question: "Which Prophet was described in the Qur'an as patient during a severe trial involving illness and loss?",
-        options: [
-            "Prophet Ayyub عليه السلام",
-            "Prophet Harun عليه السلام",
-            "Prophet Zakariyya عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Ayyub عليه السلام is remembered for his remarkable patience during hardship."
-    },
-
-    {
-        question: "Which Prophet asked Allah for a kingdom that would not belong to anyone after him?",
-        options: [
-            "Prophet Sulayman عليه السلام",
-            "Prophet Dawud عليه السلام",
-            "Prophet Yusuf عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Sulayman عليه السلام made this supplication, recorded in Surah Sad."
-    },
-
-    {
-        question: "Which Prophet was sent to the people of Madyan?",
-        options: [
-            "Prophet Shu'ayb عليه السلام",
-            "Prophet Hud عليه السلام",
-            "Prophet Ilyas عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Shu'ayb عليه السلام called the people of Madyan to worship Allah and deal honestly in trade."
-    },
-
-    // ISLAMIC HISTORY AND THE CALIPHATES
-
-    {
-        question: "Which caliph ordered the preparation of standard copies of the Qur'an and their distribution to major Muslim centres?",
-        options: [
-            "Abu Bakr as-Siddiq",
-            "Umar ibn al-Khattab",
-            "Uthman ibn Affan"
-        ],
-        answer: 2,
-        explanation: "During the caliphate of Uthman رضي الله عنه, standard copies of the Qur'an were prepared and distributed."
-    },
-
-    {
-        question: "During whose caliphate was the Hijri calendar formally established for administrative use?",
-        options: [
-            "Abu Bakr as-Siddiq",
-            "Umar ibn al-Khattab",
-            "Ali ibn Abi Talib"
-        ],
-        answer: 1,
-        explanation: "The Hijri calendar was established during Umar ibn al-Khattab's رضي الله عنه caliphate, with the Hijrah chosen as its starting point."
-    },
-
-    {
-        question: "Which city did Ali ibn Abi Talib رضي الله عنه make the centre of his caliphate?",
-        options: [
-            "Kufa",
-            "Damascus",
-            "Jerusalem"
-        ],
-        answer: 0,
-        explanation: "Ali رضي الله عنه moved the political centre of his caliphate to Kufa in Iraq."
-    },
-
-    {
-        question: "Who became the first Umayyad caliph?",
-        options: [
-            "Abd al-Malik ibn Marwan",
-            "Mu'awiyah ibn Abi Sufyan",
-            "Yazid ibn Mu'awiyah"
-        ],
-        answer: 1,
-        explanation: "Mu'awiyah ibn Abi Sufyan established the Umayyad caliphate after the period of the Rightly Guided Caliphs."
-    },
-
-    {
-        question: "Which Abbasid caliph founded the city of Baghdad as the new capital?",
-        options: [
-            "Harun al-Rashid",
-            "Al-Mansur",
-            "Al-Ma'mun"
-        ],
-        answer: 1,
-        explanation: "The Abbasid caliph Al-Mansur founded Baghdad in the eighth century."
-    },
-
-    {
-        question: "Which Abbasid caliph was ruling when the famous scholar and translator Hunayn ibn Ishaq became active?",
-        options: [
-            "Al-Ma'mun",
-            "Umar ibn Abdul-Aziz",
-            "Abd al-Malik ibn Marwan"
-        ],
-        answer: 0,
-        explanation: "Hunayn ibn Ishaq worked during the Abbasid translation movement, particularly in the period associated with Al-Ma'mun."
-    },
-
-    {
-        question: "Which dynasty ruled from Damascus before the Abbasids took power?",
-        options: [
-            "The Umayyads",
-            "The Fatimids",
-            "The Seljuks"
-        ],
-        answer: 0,
-        explanation: "The Umayyad Caliphate had its main capital in Damascus before the Abbasid revolution."
-    },
-
-    {
-        question: "Which famous battle in 751 CE involved the Abbasid forces and the Tang dynasty?",
-        options: [
-            "Battle of Talas",
-            "Battle of Yarmouk",
-            "Battle of Qadisiyyah"
-        ],
-        answer: 0,
-        explanation: "The Battle of Talas was fought between Abbasid forces and the Tang dynasty in Central Asia."
-    },
-
-    // MUSLIM SCHOLARS AND SCIENTIFIC HISTORY
-
-    {
-        question: "Which scholar is credited with describing pulmonary circulation of the blood centuries before William Harvey?",
-        options: [
-            "Ibn al-Nafis",
-            "Al-Kindi",
-            "Ibn Rushd"
-        ],
-        answer: 0,
-        explanation: "Ibn al-Nafis described the passage of blood between the heart and lungs, a major contribution to the history of medicine."
-    },
-
-    {
-        question: "Which scholar designed sophisticated mechanical devices and wrote The Book of Knowledge of Ingenious Mechanical Devices?",
-        options: [
-            "Al-Jazari",
-            "Al-Biruni",
-            "Ibn Khaldun"
-        ],
-        answer: 0,
-        explanation: "Al-Jazari designed ingenious machines, water devices and mechanical clocks."
-    },
-
-    {
-        question: "Which scholar is associated with the title 'The Second Teacher' after Aristotle?",
-        options: [
-            "Al-Farabi",
-            "Ibn Sina",
-            "Al-Ghazali"
-        ],
-        answer: 0,
-        explanation: "Al-Farabi was known by the title 'The Second Teacher' because of his influential work in philosophy and logic."
-    },
-
-    {
-        question: "Which scholar wrote the Muqaddimah, a work that examined how societies and states develop and decline?",
-        options: [
-            "Ibn Khaldun",
-            "Al-Tabari",
-            "Ibn Battuta"
-        ],
-        answer: 0,
-        explanation: "Ibn Khaldun's Muqaddimah examined history, society, economics and political power."
-    },
-
-    {
-        question: "Which scholar is associated with the work Al-Muwatta?",
-        options: [
-            "Imam Malik",
-            "Imam Abu Hanifah",
-            "Imam Ahmad ibn Hanbal"
-        ],
-        answer: 0,
-        explanation: "Imam Malik ibn Anas compiled Al-Muwatta, an important early work containing hadith and legal teachings."
-    },
-
-    {
-        question: "Which scholar wrote the famous treatise Al-Risalah, an early foundational work on Islamic legal theory?",
-        options: [
-            "Imam Al-Shafi'i",
-            "Imam Al-Bukhari",
-            "Imam Al-Nawawi"
-        ],
-        answer: 0,
-        explanation: "Imam Al-Shafi'i wrote Al-Risalah, which became an influential work in the development of usul al-fiqh."
-    },
-
-    {
-        question: "Which scholar compiled the Musnad, a large hadith collection arranged around the names of companions?",
-        options: [
-            "Imam Ahmad ibn Hanbal",
-            "Imam Malik",
-            "Imam Al-Tirmidhi"
-        ],
-        answer: 0,
-        explanation: "Imam Ahmad ibn Hanbal compiled the Musnad, organising reports according to the companions who narrated them."
-    },
-
-    {
-        question: "Which scholar wrote the historical work Tarikh al-Rusul wa al-Muluk, often called the History of al-Tabari?",
-        options: [
-            "Muhammad ibn Jarir al-Tabari",
-            "Ibn Kathir",
-            "Al-Mas'udi"
-        ],
-        answer: 0,
-        explanation: "Al-Tabari was a major historian and Qur'an commentator whose historical work covers early history and the Muslim world."
-    },
-
-    {
-        question: "Which scholar wrote the influential book Bidayat al-Mujtahid wa Nihayat al-Muqtasid?",
-        options: [
-            "Ibn Rushd",
-            "Ibn Taymiyyah",
-            "Ibn Hazm"
-        ],
-        answer: 0,
-        explanation: "Ibn Rushd wrote this comparative work on Islamic jurisprudence, explaining legal opinions and their reasoning."
-    },
-
-    {
-        question: "Which scholar is associated with the famous geographical work Kitab al-Masalik wa al-Mamalik?",
-        options: [
-            "Ibn Khordadbeh",
-            "Al-Ghazali",
-            "Ibn Sina"
-        ],
-        answer: 0,
-        explanation: "Ibn Khordadbeh wrote an important early geographical and administrative work describing routes and regions."
-    },
-
-    {
-        question: "Which scholar wrote the book Kitab al-Hind, a detailed study of Indian religion, culture, science and society?",
-        options: [
-            "Al-Biruni",
-            "Al-Khwarizmi",
-            "Ibn al-Haytham"
-        ],
-        answer: 0,
-        explanation: "Al-Biruni wrote Kitab al-Hind after studying Indian traditions, languages, mathematics and religious ideas."
-    },
-
-    {
-        question: "Which scholar is known for translating and writing extensively about Greek philosophical works while also making contributions to medicine?",
-        options: [
-            "Hunayn ibn Ishaq",
-            "Al-Jazari",
-            "Al-Idrisi"
-        ],
-        answer: 0,
-        explanation: "Hunayn ibn Ishaq was a renowned translator and physician who played an important role in the Abbasid translation movement."
-    },
-
-    {
-        question: "Which mathematician's name is the origin of the word 'algorithm'?",
-        options: [
-            "Al-Khwarizmi",
-            "Al-Biruni",
-            "Ibn Sina"
-        ],
-        answer: 0,
-        explanation: "The word algorithm comes from the Latinised form of Al-Khwarizmi's name."
-    },
-
-    {
-        question: "Which scholar's work on optics explained vision through the entry of light into the eye, challenging older theories?",
-        options: [
-            "Ibn al-Haytham",
-            "Al-Farabi",
-            "Ibn Khaldun"
-        ],
-        answer: 0,
-        explanation: "Ibn al-Haytham's Book of Optics made major contributions to understanding light, vision and experimentation."
-    }
-
-
-    // ================================================
-    // STAGE 3 — ADVANCED AND SPECIALIST KNOWLEDGE
-    // QUESTIONS 101–150
-    // ================================================
-
-    // QUR'AN AND REVELATION
-
-    {
-        question: "Which Surah contains the account of the slander against Aisha رضي الله عنها?",
-        options: [
-            "Surah An-Nur",
-            "Surah Al-Ahzab",
-            "Surah Al-Hujurat"
-        ],
-        answer: 0,
-        explanation: "The verses addressing the incident of al-Ifk are found in Surah An-Nur."
-    },
-
-    {
-        question: "Which Surah contains the command to verify news brought by an unreliable person?",
-        options: [
-            "Surah Al-Hujurat",
-            "Surah Al-Ma'idah",
-            "Surah Al-Anfal"
-        ],
-        answer: 0,
-        explanation: "Surah Al-Hujurat, verse 6, instructs believers to verify information before acting upon it."
-    },
-
-    {
-        question: "Which Surah contains the verse describing the change of the Qiblah from Jerusalem towards the Ka'bah?",
-        options: [
-            "Surah Al-Baqarah",
-            "Surah Aal-Imran",
-            "Surah Al-Fath"
-        ],
-        answer: 0,
-        explanation: "The change of Qiblah is discussed in Surah Al-Baqarah, particularly verses 142–150."
-    },
-
-    {
-        question: "Which Surah contains the story of the people of the garden who planned to harvest its fruits without giving to the poor?",
-        options: [
-            "Surah Al-Qalam",
-            "Surah Al-Waqi'ah",
-            "Surah Al-Mulk"
-        ],
-        answer: 0,
-        explanation: "The story of the owners of the garden appears in Surah Al-Qalam."
-    },
-
-    {
-        question: "Which Surah mentions the incident of the Prophet ﷺ being frowned at by a blind man?",
-        options: [
-            "Surah Abasa",
-            "Surah Al-Alaq",
-            "Surah Al-Qiyamah"
-        ],
-        answer: 0,
-        explanation: "Surah Abasa opens with this incident involving the blind companion Abdullah ibn Umm Maktum."
-    },
-
-    {
-        question: "Which companion is associated with the occasion of revelation of Surah Abasa?",
-        options: [
-            "Abdullah ibn Umm Maktum",
-            "Abu Hurayrah",
-            "Abdullah ibn Abbas"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Umm Maktum رضي الله عنه was the blind companion who came seeking guidance."
-    },
-
-    {
-        question: "Which Surah contains the verse known as Ayat an-Nur, the Verse of Light?",
-        options: [
-            "Surah An-Nur",
-            "Surah Al-Hadid",
-            "Surah Al-Ikhlas"
-        ],
-        answer: 0,
-        explanation: "Ayat an-Nur is verse 35 of Surah An-Nur."
-    },
-
-    {
-        question: "Which Surah contains the account of the three believers who stayed behind from the expedition of Tabuk and later received Allah's forgiveness?",
-        options: [
-            "Surah At-Tawbah",
-            "Surah Al-Anfal",
-            "Surah Muhammad"
-        ],
-        answer: 0,
-        explanation: "Their story is mentioned in Surah At-Tawbah, verses 118 and surrounding passages."
-    },
-
-    {
-        question: "Which Surah contains the account of the night journey and the mention of Al-Masjid Al-Aqsa?",
-        options: [
-            "Surah Al-Isra",
-            "Surah Maryam",
-            "Surah Al-Furqan"
-        ],
-        answer: 0,
-        explanation: "Surah Al-Isra begins by mentioning the night journey from Al-Masjid Al-Haram to Al-Masjid Al-Aqsa."
-    },
-
-    {
-        question: "Which Surah contains the account of Luqman advising his son?",
-        options: [
-            "Surah Luqman",
-            "Surah Ibrahim",
-            "Surah Al-Ankabut"
-        ],
-        answer: 0,
-        explanation: "Surah Luqman includes his advice about worshipping Allah, gratitude and good conduct."
-    },
-
-    // SEERAH AND COMPANIONS
-
-    {
-        question: "Who was the companion whose testimony the Prophet ﷺ counted as equivalent to the testimony of two men?",
-        options: [
-            "Khuzaymah ibn Thabit",
-            "Abu Darda",
-            "Abu Musa al-Ash'ari"
-        ],
-        answer: 0,
-        explanation: "Khuzaymah ibn Thabit رضي الله عنه became known as Dhu al-Shahadatayn, the possessor of two testimonies."
-    },
-
-    {
-        question: "Which companion was entrusted with carrying the banner of the Muslims at the Battle of Mu'tah after Zayd ibn Harithah and Ja'far ibn Abi Talib?",
-        options: [
-            "Abdullah ibn Rawahah",
-            "Abu Ubaydah ibn al-Jarrah",
-            "Sa'd ibn Mu'adh"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Rawahah رضي الله عنه took command after Ja'far رضي الله عنه was martyred."
-    },
-
-    {
-        question: "Which companion was known as the possessor of the two migrations?",
-        options: [
-            "Ja'far ibn Abi Talib",
-            "Abdullah ibn Umar",
-            "Abu Hurayrah"
-        ],
-        answer: 0,
-        explanation: "Ja'far ibn Abi Talib رضي الله عنه migrated to Abyssinia and later to Madinah."
-    },
-
-    {
-        question: "Who was the ruler of Abyssinia who gave protection to the Muslim emigrants?",
-        options: [
-            "Heraclius",
-            "An-Najashi",
-            "Kisra"
-        ],
-        answer: 1,
-        explanation: "An-Najashi, the title of the ruler of Abyssinia, granted the Muslim emigrants protection."
-    },
-
-    {
-        question: "Which companion recited verses from Surah Maryam before An-Najashi?",
-        options: [
-            "Ja'far ibn Abi Talib",
-            "Uthman ibn Affan",
-            "Abdur-Rahman ibn Awf"
-        ],
-        answer: 0,
-        explanation: "Ja'far رضي الله عنه explained the Muslim belief about Isa عليه السلام and recited verses from Surah Maryam."
-    },
-
-    {
-        question: "Who was the companion known as the one whose supplication was answered by Allah, and who was famous for his mother praying for him?",
-        options: [
-            "Uways al-Qarani",
-            "Abu Hurayrah",
-            "Abdullah ibn Umar"
-        ],
-        answer: 0,
-        explanation: "Uways al-Qarani was a righteous man from the generation after the companions, known for his devotion to his mother. He was a Tabi'i, not a Sahabi."
-    },
-
-    {
-        question: "Which companion was appointed to lead the Muslims during the Prophet's ﷺ final illness?",
-        options: [
-            "Abu Bakr as-Siddiq",
-            "Umar ibn al-Khattab",
-            "Ali ibn Abi Talib"
-        ],
-        answer: 0,
-        explanation: "The Prophet ﷺ instructed Abu Bakr رضي الله عنه to lead the prayer during his illness."
-    },
-
-    {
-        question: "Which companion was known for having a deep knowledge of the interpretation of dreams?",
-        options: [
-            "Abu Bakr as-Siddiq",
-            "Bilal ibn Rabah",
-            "Ammar ibn Yasir"
-        ],
-        answer: 0,
-        explanation: "Abu Bakr رضي الله عنه interpreted a dream in the presence of the Prophet ﷺ in an authentic narration."
-    },
-
-    {
-        question: "Which companion was known as the first ambassador of Islam to Madinah?",
-        options: [
-            "Mus'ab ibn Umayr",
-            "Salman al-Farisi",
-            "Abu Ayyub al-Ansari"
-        ],
-        answer: 0,
-        explanation: "Mus'ab ibn Umayr رضي الله عنه was sent to teach the people of Madinah before the Hijrah."
-    },
-
-    {
-        question: "Which companion was the first to be buried in the cemetery of Al-Baqi according to well-known historical accounts?",
-        options: [
-            "Uthman ibn Maz'un",
-            "Abu Ayyub al-Ansari",
-            "Sa'd ibn Mu'adh"
-        ],
-        answer: 0,
-        explanation: "Uthman ibn Maz'un رضي الله عنه is widely identified as the first Muhajir buried in Al-Baqi."
-    },
-
-    // PROPHETS AND EARLY HISTORY
-
-    {
-        question: "Which Prophet's father was named Imran?",
-        options: [
-            "Prophet Musa عليه السلام",
-            "Prophet Isa عليه السلام",
-            "Prophet Yusuf عليه السلام"
-        ],
-        answer: 1,
-        explanation: "The Qur'an mentions the family of Imran and the birth of Maryam, the mother of Isa عليه السلام."
-    },
-
-    {
-        question: "Who was the mother of Prophet Isa عليه السلام?",
-        options: [
-            "Maryam",
-            "Asiyah",
-            "Hajar"
-        ],
-        answer: 0,
-        explanation: "Maryam عليها السلام was the mother of Prophet Isa عليه السلام."
-    },
-
-    {
-        question: "Which Prophet built the Ark by Allah's command?",
-        options: [
-            "Prophet Nuh عليه السلام",
-            "Prophet Hud عليه السلام",
-            "Prophet Lut عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Nuh عليه السلام built the Ark as instructed by Allah before the flood."
-    },
-
-    {
-        question: "Which Prophet was given the ability to interpret dreams while imprisoned?",
-        options: [
-            "Prophet Yusuf عليه السلام",
-            "Prophet Ayyub عليه السلام",
-            "Prophet Harun عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Yusuf عليه السلام interpreted the dreams of his fellow prisoners."
-    },
-
-    {
-        question: "Which Prophet was the father of Prophet Yahya عليه السلام?",
-        options: [
-            "Prophet Zakariyya عليه السلام",
-            "Prophet Ilyas عليه السلام",
-            "Prophet Dawud عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Prophet Zakariyya عليه السلام was granted Yahya عليه السلام after supplicating to Allah."
-    },
-
-    {
-        question: "Which Prophet was known for building the Ka'bah with his son Ismail?",
-        options: [
-            "Prophet Ibrahim",
-            "Prophet Ya'qub",
-            "Prophet Musa"
-        ],
-        answer: 0,
-        explanation: "Prophet Ibrahim and his son Ismail عليهما السلام raised the foundations of the Ka'bah."
-    },
-
-    {
-        question: "Which son of Prophet Ibrahim عليه السلام helped him raise the foundations of the Ka'bah?",
-        options: [
-            "Ismail",
-            "Ishaq",
-            "Ya'qub"
-        ],
-        answer: 0,
-        explanation: "Ismail عليه السلام helped his father Ibrahim عليه السلام build the Ka'bah."
-    },
-
-    {
-        question: "Which Prophet was swallowed by a fish after leaving his people?",
-        options: [
-            "Yunus عليه السلام",
-            "Yusuf عليه السلام",
-            "Yahya عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Yunus عليه السلام called upon Allah from the darknesses after being swallowed by the fish."
-    },
-
-    {
-        question: "Which Prophet was given the ability to soften iron?",
-        options: [
-            "Dawud عليه السلام",
-            "Sulayman عليه السلام",
-            "Musa عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Allah made iron pliable for Prophet Dawud عليه السلام, as mentioned in Surah Saba."
-    },
-
-    {
-        question: "Which Prophet's people were destroyed by a wind that lasted for several days?",
-        options: [
-            "Hud عليه السلام",
-            "Salih عليه السلام",
-            "Shu'ayb عليه السلام"
-        ],
-        answer: 0,
-        explanation: "The people of 'Ad, to whom Hud عليه السلام was sent, were destroyed by a furious wind."
-    },
-
-    // ISLAMIC HISTORY AND GOVERNANCE
-
-    {
-        question: "Who was the first Abbasid caliph?",
-        options: [
-            "Abu al-Abbas as-Saffah",
-            "Al-Mansur",
-            "Harun al-Rashid"
-        ],
-        answer: 0,
-        explanation: "Abu al-Abbas as-Saffah became the first Abbasid caliph after the Abbasid revolution."
-    },
-
-    {
-        question: "Which Abbasid caliph was known for founding Baghdad?",
-        options: [
-            "Al-Mansur",
-            "Al-Ma'mun",
-            "Al-Mu'tasim"
-        ],
-        answer: 0,
-        explanation: "Al-Mansur founded Baghdad as the new Abbasid capital."
-    },
-
-    {
-        question: "Which famous battle in 636 CE helped establish Muslim rule in Syria against the Byzantine Empire?",
-        options: [
-            "Battle of Yarmouk",
-            "Battle of Badr",
-            "Battle of Talas"
-        ],
-        answer: 0,
-        explanation: "The Battle of Yarmouk was a major turning point in the Muslim-Byzantine conflict."
-    },
-
-    {
-        question: "Which Muslim commander is associated with the conquest of Jerusalem during Umar ibn al-Khattab's caliphate?",
-        options: [
-            "Abu Ubaydah ibn al-Jarrah",
-            "Tariq ibn Ziyad",
-            "Muhammad ibn Qasim"
-        ],
-        answer: 0,
-        explanation: "Abu Ubaydah ibn al-Jarrah رضي الله عنه was a leading commander during the conquest of Syria and Jerusalem."
-    },
-
-    {
-        question: "Which Muslim commander led the conquest of Sindh in the early eighth century?",
-        options: [
-            "Muhammad ibn Qasim",
-            "Tariq ibn Ziyad",
-            "Amr ibn al-As"
-        ],
-        answer: 0,
-        explanation: "Muhammad ibn Qasim led the Umayyad campaign into Sindh."
-    },
-
-    {
-        question: "Which commander is associated with the Muslim crossing into Iberia in 711 CE?",
-        options: [
-            "Tariq ibn Ziyad",
-            "Salahuddin al-Ayyubi",
-            "Khalid ibn al-Walid"
-        ],
-        answer: 0,
-        explanation: "Tariq ibn Ziyad led the Muslim forces into Iberia in 711 CE."
-    },
-
-    {
-        question: "Which Muslim leader recaptured Jerusalem from the Crusaders in 1187 CE?",
-        options: [
-            "Salahuddin al-Ayyubi",
-            "Nur al-Din Zangi",
-            "Baybars"
-        ],
-        answer: 0,
-        explanation: "Salahuddin al-Ayyubi recaptured Jerusalem after the Battle of Hattin."
-    },
-
-    {
-        question: "Which battle in 1187 CE was a major victory for Salahuddin al-Ayyubi before Jerusalem was recaptured?",
-        options: [
-            "Battle of Hattin",
-            "Battle of Ain Jalut",
-            "Battle of Manzikert"
-        ],
-        answer: 0,
-        explanation: "The Battle of Hattin was a decisive victory that weakened Crusader control of the region."
-    },
-
-    {
-        question: "Which Muslim dynasty established the famous Mamluk Sultanate in Egypt?",
-        options: [
-            "The Mamluks",
-            "The Safavids",
-            "The Almoravids"
-        ],
-        answer: 0,
-        explanation: "The Mamluk Sultanate ruled Egypt and parts of the surrounding region for centuries."
-    },
-
-    {
-        question: "Which battle in 1260 CE is remembered for the Mamluks stopping the Mongol advance into the Levant?",
-        options: [
-            "Battle of Ain Jalut",
-            "Battle of Talas",
-            "Battle of Qadisiyyah"
-        ],
-        answer: 0,
-        explanation: "The Mamluks defeated the Mongol army at Ain Jalut in 1260 CE."
-    },
-
-    // SCHOLARS, SCIENCE AND CIVILISATION
-
-    {
-        question: "Which Muslim scholar is known for writing the book Al-Jabr wa'l-Muqabala?",
-        options: [
-            "Al-Khwarizmi",
-            "Al-Biruni",
-            "Ibn Sina"
-        ],
-        answer: 0,
-        explanation: "Al-Khwarizmi's work gave algebra its name and helped shape its development."
-    },
-
-    {
-        question: "Which scholar wrote the famous medical encyclopaedia Al-Hawi?",
-        options: [
-            "Al-Razi",
-            "Ibn al-Nafis",
-            "Al-Zahrawi"
-        ],
-        answer: 0,
-        explanation: "Al-Razi compiled Al-Hawi, a major medical encyclopaedia drawing on medical knowledge and clinical experience."
-    },
-
-    {
-        question: "Which scholar is associated with the work Kitab al-Manazir, known in English as the Book of Optics?",
-        options: [
-            "Ibn al-Haytham",
-            "Al-Farabi",
-            "Al-Idrisi"
-        ],
-        answer: 0,
-        explanation: "Ibn al-Haytham wrote Kitab al-Manazir, a major work on light and vision."
-    },
-
-    {
-        question: "Which scholar is associated with the early development of the science of sociology and the study of social organisation?",
-        options: [
-            "Ibn Khaldun",
-            "Ibn Sina",
-            "Al-Jahiz"
-        ],
-        answer: 0,
-        explanation: "Ibn Khaldun's study of society and civilisation is often regarded as an important precursor to sociology."
-    },
-
-    {
-        question: "Which scholar is known for writing the book The Canon of Medicine?",
-        options: [
-            "Ibn Sina",
-            "Al-Razi",
-            "Ibn Rushd"
-        ],
-        answer: 0,
-        explanation: "Ibn Sina's Al-Qanun fi al-Tibb became an influential medical reference in the Islamic world and Europe."
-    },
-
-    {
-        question: "Which scholar is associated with the work Tahafut al-Falasifa, known as The Incoherence of the Philosophers?",
-        options: [
-            "Al-Ghazali",
-            "Ibn Rushd",
-            "Al-Farabi"
-        ],
-        answer: 0,
-        explanation: "Al-Ghazali wrote Tahafut al-Falasifa, a critique of certain philosophical positions."
-    },
-
-    {
-        question: "Which scholar wrote Tahafut al-Tahafut as a response to Al-Ghazali's critique?",
-        options: [
-            "Ibn Rushd",
-            "Ibn Sina",
-            "Al-Kindi"
-        ],
-        answer: 0,
-        explanation: "Ibn Rushd wrote Tahafut al-Tahafut in response to Al-Ghazali's work."
-    },
-
-    {
-        question: "Which scholar is known for the book Al-Muqaddimah and for discussing the concept of Asabiyyah?",
-        options: [
-            "Ibn Khaldun",
-            "Al-Mas'udi",
-            "Al-Tabari"
-        ],
-        answer: 0,
-        explanation: "Ibn Khaldun used the concept of Asabiyyah to explain group solidarity and the rise and decline of dynasties."
-    },
-
-    {
-        question: "Which scholar is known for the work Kitab al-Aghani, a major collection of Arabic poetry and music?",
-        options: [
-            "Abu al-Faraj al-Isfahani",
-            "Al-Jahiz",
-            "Ibn Qutaybah"
-        ],
-        answer: 0,
-        explanation: "Abu al-Faraj al-Isfahani compiled Kitab al-Aghani, an extensive literary and cultural collection."
-    },
-
-    {
-        question: "Which scholar wrote the famous zoological work Kitab al-Hayawan?",
-        options: [
-            "Al-Jahiz",
-            "Ibn Sina",
-            "Al-Kindi"
-        ],
-        answer: 0,
-        explanation: "Al-Jahiz wrote Kitab al-Hayawan, a wide-ranging work about animals and their behaviour."
-    }
-
-    // ================================================
-    // STAGE 4 — DEEP KNOWLEDGE CHALLENGE
-    // QUESTIONS 151–200
-    // ================================================
-
-    // QUR'AN — COMPILATION AND REVELATION
-
-    {
-        question: "After the Battle of Yamamah, which companion suggested to Abu Bakr that the Qur'an should be collected into one written compilation?",
-        options: [
-            "Umar ibn al-Khattab",
-            "Ali ibn Abi Talib",
-            "Abdullah ibn Mas'ud"
-        ],
-        answer: 0,
-        explanation: "Umar ibn al-Khattab رضي الله عنه suggested collecting the Qur'an after many reciters had been martyred at Yamamah."
-    },
-
-    {
-        question: "Who was appointed by Abu Bakr to lead the collection of the Qur'an into a written compilation?",
-        options: [
-            "Zayd ibn Thabit",
-            "Ubayy ibn Ka'b",
-            "Mu'adh ibn Jabal"
-        ],
-        answer: 0,
-        explanation: "Zayd ibn Thabit رضي الله عنه was entrusted with collecting the Qur'anic material during Abu Bakr's caliphate."
-    },
-
-    {
-        question: "In whose possession were the collected Qur'anic sheets kept after the death of Abu Bakr?",
-        options: [
-            "Hafsah bint Umar",
-            "Aishah bint Abi Bakr",
-            "Umm Salamah"
-        ],
-        answer: 0,
-        explanation: "The collected sheets were kept with Umar and later with his daughter Hafsah رضي الله عنها."
-    },
-
-    {
-        question: "Which caliph ordered the preparation and distribution of standard copies of the Qur'an?",
-        options: [
-            "Uthman ibn Affan",
-            "Ali ibn Abi Talib",
-            "Abu Bakr as-Siddiq"
-        ],
-        answer: 0,
-        explanation: "Uthman رضي الله عنه arranged for standard copies to be prepared and sent to major Muslim centres."
-    },
-
-    {
-        question: "Which companion was among the leading members of the committee that prepared the standard copies of the Qur'an under Uthman?",
-        options: [
-            "Zayd ibn Thabit",
-            "Abu Hurayrah",
-            "Khalid ibn al-Walid"
-        ],
-        answer: 0,
-        explanation: "Zayd ibn Thabit رضي الله عنه led the committee's work, alongside other Qurayshi companions."
-    },
-
-    {
-        question: "Which Surah contains the verse that mentions the debt contract and the importance of recording debts?",
-        options: [
-            "Surah Al-Baqarah",
-            "Surah Al-Ma'idah",
-            "Surah Al-An'am"
-        ],
-        answer: 0,
-        explanation: "Surah Al-Baqarah 2:282 is the Qur'an's longest verse and discusses recording debts."
-    },
-
-    {
-        question: "Which Surah contains the account of the Prophet Yusuf's brothers travelling to Egypt during a famine?",
-        options: [
-            "Surah Yusuf",
-            "Surah Ibrahim",
-            "Surah Al-Qasas"
-        ],
-        answer: 0,
-        explanation: "The story of Yusuf عليه السلام and his brothers is narrated in detail in Surah Yusuf."
-    },
-
-    {
-        question: "Which Surah contains the account of the army of the elephant?",
-        options: [
-            "Surah Al-Fil",
-            "Surah Quraysh",
-            "Surah Al-Ma'un"
-        ],
-        answer: 0,
-        explanation: "Surah Al-Fil describes Allah's protection of the Ka'bah from the army of the elephant."
-    },
-
-    {
-        question: "Which Surah is named after the consultation or mutual counsel among believers?",
-        options: [
-            "Surah Ash-Shura",
-            "Surah Al-Mujadilah",
-            "Surah Al-Mumtahanah"
-        ],
-        answer: 0,
-        explanation: "Ash-Shura means consultation, and the Surah praises believers who conduct their affairs through mutual consultation."
-    },
-
-    {
-        question: "Which Surah contains the statement that Allah does not change the condition of a people until they change what is within themselves?",
-        options: [
-            "Surah Ar-Ra'd",
-            "Surah Al-Kahf",
-            "Surah Al-Fajr"
-        ],
-        answer: 0,
-        explanation: "This statement appears in Surah Ar-Ra'd, verse 11."
-    },
-
-    // SEERAH — EVENTS AND DECISIONS
-
-    {
-        question: "What was the name of the cave in which the Prophet Muhammad ﷺ received the first revelation?",
-        options: [
-            "Cave Hira",
-            "Cave Thawr",
-            "Cave Uhud"
-        ],
-        answer: 0,
-        explanation: "The first revelation came to the Prophet ﷺ while he was worshipping in the Cave of Hira."
-    },
-
-    {
-        question: "Which angel brought the first revelation to Prophet Muhammad ﷺ?",
-        options: [
-            "Jibril عليه السلام",
-            "Mikail عليه السلام",
-            "Israfil عليه السلام"
-        ],
-        answer: 0,
-        explanation: "Angel Jibril عليه السلام brought the first revelation, beginning with the command to read."
-    },
-
-    {
-        question: "Which companion slept in the Prophet's ﷺ bed on the night of the Hijrah?",
-        options: [
-            "Ali ibn Abi Talib",
-            "Umar ibn al-Khattab",
-            "Talhah ibn Ubaydillah"
-        ],
-        answer: 0,
-        explanation: "Ali رضي الله عنه stayed in the Prophet's ﷺ bed and returned entrusted belongings to their owners."
-    },
-
-    {
-        question: "What was the name of the cave in which the Prophet ﷺ and Abu Bakr stayed during the Hijrah?",
-        options: [
-            "Cave Thawr",
-            "Cave Hira",
-            "Cave Uhud"
-        ],
-        answer: 0,
-        explanation: "They stayed in Cave Thawr while travelling from Makkah towards Madinah."
-    },
-
-    {
-        question: "Who guided the Prophet ﷺ and Abu Bakr on the route during their migration?",
-        options: [
-            "Abdullah ibn Urayqit",
-            "Abdullah ibn Abbas",
-            "Zayd ibn Harithah"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Urayqit was hired as a guide for the journey, despite not being Muslim at the time."
-    },
-
-    {
-        question: "Which companion brought food to the Prophet ﷺ and Abu Bakr while they were staying in Cave Thawr?",
-        options: [
-            "Asma bint Abi Bakr",
-            "Fatimah bint Muhammad",
-            "Umm Salamah"
-        ],
-        answer: 0,
-        explanation: "Asma رضي الله عنها brought provisions during the migration and became known as Dhat an-Nitaqayn."
-    },
-
-    {
-        question: "What was the first major battle fought by the Muslims against Quraysh?",
-        options: [
-            "Badr",
-            "Uhud",
-            "Hunayn"
-        ],
-        answer: 0,
-        explanation: "The Battle of Badr took place in 2 AH and was the first major battle between the Muslims and Quraysh."
-    },
-
-    {
-        question: "Which event led to the Treaty of Hudaybiyyah?",
-        options: [
-            "The Muslims' journey intending to perform Umrah",
-            "The conquest of Makkah",
-            "The Battle of Tabuk"
-        ],
-        answer: 0,
-        explanation: "The Muslims travelled towards Makkah intending to perform Umrah, but were prevented from entering, leading to negotiations."
-    },
-
-    {
-        question: "In which year after Hijrah did the conquest of Makkah take place?",
-        options: [
-            "6 AH",
-            "8 AH",
-            "10 AH"
-        ],
-        answer: 1,
-        explanation: "The conquest of Makkah took place in 8 AH."
-    },
-
-    {
-        question: "Which companion carried the letter of the Prophet ﷺ to Heraclius, the Byzantine emperor?",
-        options: [
-            "Dihyah al-Kalbi",
-            "Abu Musa al-Ash'ari",
-            "Amr ibn al-As"
-        ],
-        answer: 0,
-        explanation: "Dihyah al-Kalbi رضي الله عنه was sent with the Prophet's ﷺ letter to Heraclius."
-    },
-
-    // THE FOUR CALIPHS AND THE SAHABAH
-
-    {
-        question: "Which companion was known as the possessor of the two belts, Dhat an-Nitaqayn?",
-        options: [
-            "Asma bint Abi Bakr",
-            "Aishah bint Abi Bakr",
-            "Umm Salamah"
-        ],
-        answer: 0,
-        explanation: "Asma رضي الله عنها earned the title Dhat an-Nitaqayn for her role in preparing provisions during the Hijrah."
-    },
-
-    {
-        question: "Which companion was appointed governor of Egypt during Umar ibn al-Khattab's caliphate?",
-        options: [
-            "Amr ibn al-As",
-            "Sa'd ibn Abi Waqqas",
-            "Abu Ubaydah ibn al-Jarrah"
-        ],
-        answer: 0,
-        explanation: "Amr ibn al-As رضي الله عنه led the Muslim conquest of Egypt and served as its governor."
-    },
-
-    {
-        question: "Which companion was the commander of the Muslim forces at the Battle of Qadisiyyah?",
-        options: [
-            "Sa'd ibn Abi Waqqas",
-            "Khalid ibn al-Walid",
-            "Abu Ubaydah ibn al-Jarrah"
-        ],
-        answer: 0,
-        explanation: "Sa'd ibn Abi Waqqas رضي الله عنه commanded the Muslim forces at Qadisiyyah."
-    },
-
-    {
-        question: "Which companion was known for his exceptional courage and was given the title Asadullah?",
-        options: [
-            "Hamzah ibn Abdul-Muttalib",
-            "Abu Hurayrah",
-            "Zayd ibn Thabit"
-        ],
-        answer: 0,
-        explanation: "Hamzah رضي الله عنه, the Prophet's ﷺ uncle, was known as the Lion of Allah."
-    },
-
-    {
-        question: "Which companion was the father of Abdullah ibn Abbas, the famous Qur'an commentator?",
-        options: [
-            "Al-Abbas ibn Abdul-Muttalib",
-            "Abu Talib",
-            "Hamzah ibn Abdul-Muttalib"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Abbas رضي الله عنهما was the son of Al-Abbas, the Prophet's ﷺ uncle."
-    },
-
-    {
-        question: "Which companion was known as the interpreter of the Qur'an and was also called Hibr al-Ummah?",
-        options: [
-            "Abdullah ibn Abbas",
-            "Abdullah ibn Umar",
-            "Abu Hurayrah"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Abbas رضي الله عنهما was renowned for his knowledge of Qur'anic interpretation."
-    },
-
-    {
-        question: "Which companion was the first to be appointed as a judge in Kufa during Umar's caliphate, according to historical accounts?",
-        options: [
-            "Abdullah ibn Mas'ud",
-            "Mu'adh ibn Jabal",
-            "Zayd ibn Thabit"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Mas'ud رضي الله عنه was sent to Kufa as a teacher and was involved in its judicial and scholarly life."
-    },
-
-    {
-        question: "Which companion was famous for narrating a large number of hadith despite spending only a few years with the Prophet ﷺ?",
-        options: [
-            "Abu Hurayrah",
-            "Abu Bakr",
-            "Talhah ibn Ubaydillah"
-        ],
-        answer: 0,
-        explanation: "Abu Hurayrah رضي الله عنه devoted himself to learning and transmitting the Prophet's ﷺ teachings."
-    },
-
-    {
-        question: "Which companion was known as the first Muslim to shoot an arrow in the cause of Islam?",
-        options: [
-            "Sa'd ibn Abi Waqqas",
-            "Khalid ibn al-Walid",
-            "Abu Dujanah"
-        ],
-        answer: 0,
-        explanation: "Sa'd ibn Abi Waqqas رضي الله عنه is widely remembered as the first to shoot an arrow in the cause of Islam."
-    },
-
-    {
-        question: "Which companion was appointed to lead the Muslims at the Battle of Mu'tah after the deaths of Zayd ibn Harithah and Ja'far ibn Abi Talib?",
-        options: [
-            "Abdullah ibn Rawahah",
-            "Khalid ibn al-Walid",
-            "Abu Ubaydah ibn al-Jarrah"
-        ],
-        answer: 0,
-        explanation: "Abdullah ibn Rawahah رضي الله عنه took command after Ja'far رضي الله عنه. Khalid ibn al-Walid later assumed command after his death."
-    },
-
-    // ISLAMIC LAW AND SCHOLARSHIP
-
-    {
-        question: "Which of the four major Sunni Imams was born in Madinah?",
-        options: [
-            "Imam Malik",
-            "Imam Abu Hanifah",
-            "Imam Al-Shafi'i"
-        ],
-        answer: 0,
-        explanation: "Imam Malik ibn Anas was born and lived most of his life in Madinah."
-    },
-
-    {
-        question: "Which Imam is associated with the Hanafi school of Islamic jurisprudence?",
-        options: [
-            "Abu Hanifah",
-            "Malik ibn Anas",
-            "Ahmad ibn Hanbal"
-        ],
-        answer: 0,
-        explanation: "The Hanafi school takes its name from Imam Abu Hanifah."
-    },
-
-    {
-        question: "Which Imam travelled extensively and studied under Imam Malik before developing his own school?",
-        options: [
-            "Imam Al-Shafi'i",
-            "Imam Ahmad ibn Hanbal",
-            "Imam Abu Hanifah"
-        ],
-        answer: 0,
-        explanation: "Imam Al-Shafi'i studied with Imam Malik and later developed the Shafi'i school."
-    },
-
-    {
-        question: "Which Imam is associated with the Hanbali school?",
-        options: [
-            "Ahmad ibn Hanbal",
-            "Abu Hanifah",
-            "Malik ibn Anas"
-        ],
-        answer: 0,
-        explanation: "The Hanbali school takes its name from Imam Ahmad ibn Hanbal."
-    },
-
-    {
-        question: "Which Imam is associated with the Maliki school?",
-        options: [
-            "Malik ibn Anas",
-            "Al-Shafi'i",
-            "Ahmad ibn Hanbal"
-        ],
-        answer: 0,
-        explanation: "The Maliki school takes its name from Imam Malik ibn Anas."
-    },
-
-    {
-        question: "Which hadith scholar compiled the collection known as Sunan Abi Dawud?",
-        options: [
-            "Abu Dawud al-Sijistani",
-            "Al-Tirmidhi",
-            "Al-Nasa'i"
-        ],
-        answer: 0,
-        explanation: "Imam Abu Dawud compiled Sunan Abi Dawud, one of the well-known Sunni hadith collections."
-    },
-
-    {
-        question: "Which hadith scholar compiled Jami' at-Tirmidhi?",
-        options: [
-            "Imam Al-Tirmidhi",
-            "Imam Muslim",
-            "Imam Al-Bukhari"
-        ],
-        answer: 0,
-        explanation: "Imam Muhammad ibn Isa at-Tirmidhi compiled Jami' at-Tirmidhi."
-    },
-
-    {
-        question: "Which scholar compiled Sahih Muslim?",
-        options: [
-            "Imam Muslim ibn al-Hajjaj",
-            "Imam Al-Nasa'i",
-            "Imam Ibn Majah"
-        ],
-        answer: 0,
-        explanation: "Imam Muslim ibn al-Hajjaj compiled Sahih Muslim."
-    },
-
-    {
-        question: "Which scholar wrote Riyad as-Salihin?",
-        options: [
-            "Imam Al-Nawawi",
-            "Ibn Hajar al-Asqalani",
-            "Ibn Taymiyyah"
-        ],
-        answer: 0,
-        explanation: "Imam Al-Nawawi compiled Riyad as-Salihin, a collection of hadith about worship, character and daily life."
-    },
-
-    {
-        question: "Which scholar wrote Fath al-Bari, a famous commentary on Sahih al-Bukhari?",
-        options: [
-            "Ibn Hajar al-Asqalani",
-            "Imam Al-Nawawi",
-            "Al-Qurtubi"
-        ],
-        answer: 0,
-        explanation: "Ibn Hajar al-Asqalani wrote Fath al-Bari, one of the most influential commentaries on Sahih al-Bukhari."
-    },
-
-    // MUSLIM SCIENCE AND CIVILISATION
-
-    {
-        question: "Which Muslim scientist is associated with early descriptions of the pulmonary circulation of blood?",
-        options: [
-            "Ibn al-Nafis",
-            "Al-Razi",
-            "Ibn Sina"
-        ],
-        answer: 0,
-        explanation: "Ibn al-Nafis described the passage of blood through the lungs, an important development in medical history."
-    },
-
-    {
-        question: "Which scholar is known for calculating the Earth's circumference with remarkable accuracy using mathematical methods?",
-        options: [
-            "Al-Biruni",
-            "Al-Jahiz",
-            "Ibn Rushd"
-        ],
-        answer: 0,
-        explanation: "Al-Biruni developed a mathematical method for estimating the Earth's radius and circumference."
-    },
-
-    {
-        question: "Which Muslim engineer designed an early programmable automaton and elaborate water-powered machines?",
-        options: [
-            "Al-Jazari",
-            "Al-Khwarizmi",
-            "Al-Farabi"
-        ],
-        answer: 0,
-        explanation: "Al-Jazari designed mechanical devices, water clocks and automata described in his famous engineering book."
-    },
-
-    {
-        question: "Which scholar wrote a major work on pharmacology known as Kitab al-Saydalah?",
-        options: [
-            "Al-Biruni",
-            "Ibn Khaldun",
-            "Al-Idrisi"
-        ],
-        answer: 0,
-        explanation: "Al-Biruni wrote Kitab al-Saydalah fi al-Tibb, a work concerning medicines and pharmacology."
-    },
-
-    {
-        question: "Which Muslim scholar is associated with an early systematic classification of knowledge and philosophy?",
-        options: [
-            "Al-Farabi",
-            "Ibn Battuta",
-            "Al-Zahrawi"
-        ],
-        answer: 0,
-        explanation: "Al-Farabi wrote influential works on logic, philosophy and the classification of sciences."
-    },
-
-    {
-        question: "Which famous Muslim traveller wrote an account of journeys across Africa, Asia and parts of Europe?",
-        options: [
-            "Ibn Battuta",
-            "Al-Mas'udi",
-            "Ibn Jubayr"
-        ],
-        answer: 0,
-        explanation: "Ibn Battuta travelled widely and his journeys were recorded in the Rihla."
-    },
-
-    {
-        question: "What is the title commonly given to Ibn Battuta's travel account?",
-        options: [
-            "The Rihla",
-            "The Muqaddimah",
-            "The Canon"
-        ],
-        answer: 0,
-        explanation: "Ibn Battuta's travel narrative is commonly known as the Rihla."
-    },
-
-    {
-        question: "Which scholar wrote the famous work The Book of Animals, Kitab al-Hayawan?",
-        options: [
-            "Al-Jahiz",
-            "Al-Kindi",
-            "Ibn Rushd"
-        ],
-        answer: 0,
-        explanation: "Al-Jahiz wrote Kitab al-Hayawan, a wide-ranging work discussing animals and the natural world."
-    },
-
-    {
-        question: "Which Muslim scholar is associated with the development of the astrolabe and astronomical instruments in the medieval Islamic world?",
-        options: [
-            "Al-Fazari",
-            "Ibn Khaldun",
-            "Al-Ghazali"
-        ],
-        answer: 0,
-        explanation: "Muhammad al-Fazari is associated with early Islamic astronomical instrument-making and the transmission of astronomical knowledge."
-    },
-
-    {
-        question: "Which medieval Muslim scholar wrote a famous treatise on the astrolabe and its uses?",
-        options: [
-            "Al-Sufi",
-            "Ibn Hazm",
-            "Al-Mawardi"
-        ],
-        answer: 0,
-        explanation: "Abd al-Rahman al-Sufi was an important astronomer who wrote on celestial observations and astronomical instruments."
-    }
+/* =====================================================
+   STAGE 1 — QUESTIONS 1–50
+   Qur'an, Prophets, Seerah and Islamic foundations
+===================================================== */
+
+{
+question: "Which Surah is named after a woman?",
+options: ["Maryam", "Fatir", "Al-Anfal"],
+answer: 0,
+explanation: "Surah Maryam is named after Maryam, the mother of Prophet Isa."
+},
+{
+question: "Which angel brought revelation to Prophet Muhammad ﷺ?",
+options: ["Mikail", "Jibril", "Israfil"],
+answer: 1,
+explanation: "Angel Jibril brought Allah's revelations to the Prophets."
+},
+{
+question: "What was the first word revealed from the Qur'an?",
+options: ["Iqra", "Qul", "Alhamdulillah"],
+answer: 0,
+explanation: "The first revealed verses of Surah Al-Alaq begin with Iqra, meaning Read or Recite."
+},
+{
+question: "In which cave did Prophet Muhammad ﷺ receive the first revelation?",
+options: ["Thawr", "Hira", "Uhud"],
+answer: 1,
+explanation: "The first revelation came while the Prophet ﷺ was in the Cave of Hira."
+},
+{
+question: "Which Prophet was swallowed by a great fish?",
+options: ["Yunus", "Yusuf", "Hud"],
+answer: 0,
+explanation: "Prophet Yunus called upon Allah while in the darkness."
+},
+{
+question: "Which Prophet interpreted the king's dream in Egypt?",
+options: ["Musa", "Yusuf", "Ibrahim"],
+answer: 1,
+explanation: "Prophet Yusuf interpreted the dream of the Egyptian ruler."
+},
+{
+question: "Which Prophet was given the ability to understand the speech of birds?",
+options: ["Sulayman", "Dawud", "Isa"],
+answer: 0,
+explanation: "Allah taught Prophet Sulayman the language of birds."
+},
+{
+question: "Which Prophet built the Ark by Allah's command?",
+options: ["Nuh", "Salih", "Shu'ayb"],
+answer: 0,
+explanation: "Prophet Nuh built the Ark before the great flood."
+},
+{
+question: "Which Prophet was thrown into a fire but Allah protected him?",
+options: ["Ibrahim", "Musa", "Harun"],
+answer: 0,
+explanation: "Allah commanded the fire to be cool and safe for Ibrahim."
+},
+{
+question: "Which Prophet was given the Tawrah?",
+options: ["Isa", "Musa", "Dawud"],
+answer: 1,
+explanation: "Allah revealed the Tawrah to Prophet Musa."
+},
+{
+question: "Which Prophet was given the Zabur?",
+options: ["Dawud", "Sulayman", "Yahya"],
+answer: 0,
+explanation: "The Zabur was revealed to Prophet Dawud."
+},
+{
+question: "Which Prophet received the Injil?",
+options: ["Isa", "Musa", "Ibrahim"],
+answer: 0,
+explanation: "Allah revealed the Injil to Prophet Isa."
+},
+{
+question: "Which Prophet is known as Khalilullah, the close friend of Allah?",
+options: ["Ibrahim", "Yunus", "Ayyub"],
+answer: 0,
+explanation: "Ibrahim is described as Allah's close friend."
+},
+{
+question: "Which Prophet was known for extraordinary patience during illness and hardship?",
+options: ["Ayyub", "Yusuf", "Lut"],
+answer: 0,
+explanation: "Prophet Ayyub is an example of patience and trust in Allah."
+},
+{
+question: "Which Prophet was the father of Prophet Yusuf?",
+options: ["Ya'qub", "Ishaq", "Isma'il"],
+answer: 0,
+explanation: "Prophet Ya'qub was the father of Yusuf."
+},
+{
+question: "Which Prophet was the father of Prophet Ya'qub?",
+options: ["Ishaq", "Isma'il", "Harun"],
+answer: 0,
+explanation: "Ya'qub was the son of Prophet Ishaq."
+},
+{
+question: "Which Prophet was sent to the people of 'Ad?",
+options: ["Hud", "Salih", "Shu'ayb"],
+answer: 0,
+explanation: "Prophet Hud was sent to the people of 'Ad."
+},
+{
+question: "Which Prophet was sent to the people of Thamud?",
+options: ["Salih", "Hud", "Lut"],
+answer: 0,
+explanation: "Prophet Salih was sent to Thamud."
+},
+{
+question: "What special sign was given to Prophet Salih?",
+options: ["A she-camel", "A staff", "A speaking bird"],
+answer: 0,
+explanation: "The she-camel was a sign for the people of Thamud."
+},
+{
+question: "Which Prophet was raised without a human father?",
+options: ["Isa", "Yahya", "Ismail"],
+answer: 0,
+explanation: "The Qur'an teaches that Isa was born miraculously without a human father."
+},
+{
+question: "What was the name of the mother of Prophet Isa?",
+options: ["Maryam", "Asiyah", "Hajar"],
+answer: 0,
+explanation: "Maryam was the mother of Prophet Isa."
+},
+{
+question: "Which woman is mentioned by name in the Qur'an?",
+options: ["Maryam", "Hajar", "Khadijah"],
+answer: 0,
+explanation: "Maryam is the only woman mentioned by personal name in the Qur'an."
+},
+{
+question: "Which Surah is the longest in the Qur'an?",
+options: ["Al-Baqarah", "Al-Imran", "An-Nisa"],
+answer: 0,
+explanation: "Surah Al-Baqarah has 286 verses."
+},
+{
+question: "Which Surah is the shortest in the Qur'an?",
+options: ["Al-Kawthar", "Al-Asr", "Al-Ikhlas"],
+answer: 0,
+explanation: "Surah Al-Kawthar has three verses."
+},
+{
+question: "How many Surahs are in the Qur'an?",
+options: ["114", "110", "124"],
+answer: 0,
+explanation: "The Qur'an contains 114 Surahs."
+},
+{
+question: "Which Surah is recited in every unit of the obligatory prayer?",
+options: ["Al-Fatihah", "Al-Falaq", "Al-Mulk"],
+answer: 0,
+explanation: "Al-Fatihah is recited in each rak'ah of the prayer."
+},
+{
+question: "What is the first Surah in the written order of the Qur'an?",
+options: ["Al-Fatihah", "Al-Baqarah", "Al-Alaq"],
+answer: 0,
+explanation: "Al-Fatihah is the opening Surah."
+},
+{
+question: "Which Surah does not begin with Bismillah?",
+options: ["At-Tawbah", "An-Naml", "Al-Mulk"],
+answer: 0,
+explanation: "Surah At-Tawbah does not begin with the basmalah."
+},
+{
+question: "In which Surah is Bismillah mentioned twice?",
+options: ["An-Naml", "Al-Fil", "Al-Kahf"],
+answer: 0,
+explanation: "It appears at the beginning and within the letter of Sulayman in Surah An-Naml."
+},
+{
+question: "Which Surah tells the story of the People of the Cave?",
+options: ["Al-Kahf", "Yasin", "Al-Qasas"],
+answer: 0,
+explanation: "The story of the young believers is told in Surah Al-Kahf."
+},
+{
+question: "Which Surah is named after the ant?",
+options: ["An-Naml", "Al-Ankabut", "Al-Fil"],
+answer: 0,
+explanation: "An-Naml means The Ant."
+},
+{
+question: "Which Surah is named after the spider?",
+options: ["Al-Ankabut", "An-Naml", "Al-Baqarah"],
+answer: 0,
+explanation: "Al-Ankabut means The Spider."
+},
+{
+question: "Which Surah is named after iron?",
+options: ["Al-Hadid", "Al-Qalam", "Al-Fajr"],
+answer: 0,
+explanation: "Al-Hadid means Iron."
+},
+{
+question: "What is the second pillar of Islam?",
+options: ["Salah", "Zakah", "Hajj"],
+answer: 0,
+explanation: "The five pillars begin with the Shahadah, followed by Salah."
+},
+{
+question: "What is the third pillar of Islam?",
+options: ["Zakah", "Sawm", "Hajj"],
+answer: 0,
+explanation: "Zakah is the third pillar of Islam."
+},
+{
+question: "How many articles of faith are commonly taught in the Hadith of Jibril?",
+options: ["Six", "Five", "Seven"],
+answer: 0,
+explanation: "They include belief in Allah, angels, books, messengers, the Last Day and divine decree."
+},
+{
+question: "What is the direction Muslims face during Salah called?",
+options: ["Qiblah", "Mihrab", "Minbar"],
+answer: 0,
+explanation: "The Qiblah is the direction of the Ka'bah."
+},
+{
+question: "In which city is the Ka'bah located?",
+options: ["Makkah", "Madinah", "Jerusalem"],
+answer: 0,
+explanation: "The Ka'bah is in the Sacred Mosque in Makkah."
+},
+{
+question: "What is the name of the migration from Makkah to Madinah?",
+options: ["Hijrah", "Isra", "Mi'raj"],
+answer: 0,
+explanation: "The Hijrah was the migration of the Prophet ﷺ and Muslims to Madinah."
+},
+{
+question: "Who was the first adult man to accept Islam according to the commonly cited early accounts?",
+options: ["Abu Bakr", "Umar ibn al-Khattab", "Uthman ibn Affan"],
+answer: 0,
+explanation: "Abu Bakr was among the earliest converts and is commonly identified as the first adult free man to accept Islam."
+},
+{
+question: "Who was the first woman to accept Islam?",
+options: ["Khadijah bint Khuwaylid", "Aishah bint Abi Bakr", "Hafsah bint Umar"],
+answer: 0,
+explanation: "Khadijah was the first person to believe in the Prophet's message."
+},
+{
+question: "Who was the first child to accept Islam?",
+options: ["Ali ibn Abi Talib", "Abdullah ibn Umar", "Hasan ibn Ali"],
+answer: 0,
+explanation: "Ali accepted Islam while still young."
+},
+{
+question: "Who accompanied Prophet Muhammad ﷺ during the Hijrah?",
+options: ["Abu Bakr", "Uthman", "Bilal"],
+answer: 0,
+explanation: "Abu Bakr accompanied the Prophet ﷺ on the migration."
+},
+{
+question: "In which cave did the Prophet ﷺ and Abu Bakr shelter during the Hijrah?",
+options: ["Thawr", "Hira", "Uhud"],
+answer: 0,
+explanation: "They sheltered in the Cave of Thawr."
+},
+{
+question: "Which battle was the first major battle between the Muslims and Quraysh?",
+options: ["Badr", "Uhud", "Khandaq"],
+answer: 0,
+explanation: "The Battle of Badr took place in the second year after Hijrah."
+},
+{
+question: "Which companion was known as the first muezzin of Islam?",
+options: ["Bilal ibn Rabah", "Salman al-Farisi", "Abu Hurayrah"],
+answer: 0,
+explanation: "Bilal was famous for calling the Adhan."
+},
+{
+question: "Who was the first wife of Prophet Muhammad ﷺ?",
+options: ["Khadijah", "Aishah", "Zaynab bint Jahsh"],
+answer: 0,
+explanation: "Khadijah was the Prophet's first wife."
+},
+{
+question: "Which companion was given the title Al-Faruq?",
+options: ["Umar ibn al-Khattab", "Abu Bakr", "Ali ibn Abi Talib"],
+answer: 0,
+explanation: "Al-Faruq is a title associated with Umar."
+},
+{
+question: "Which companion was known as Dhun-Nurayn?",
+options: ["Uthman ibn Affan", "Ali ibn Abi Talib", "Talhah ibn Ubaydillah"],
+answer: 0,
+explanation: "Uthman was known as the possessor of two lights because he married two daughters of the Prophet ﷺ at different times."
+},
+{
+question: "Which companion was the cousin and son-in-law of Prophet Muhammad ﷺ?",
+options: ["Ali ibn Abi Talib", "Abu Hurayrah", "Zayd ibn Thabit"],
+answer: 0,
+explanation: "Ali was the Prophet's cousin and married his daughter Fatimah."
+},
+
+/* =====================================================
+   STAGE 2 — QUESTIONS 51–100
+   Seerah, Sahabah, Qur'an and Islamic knowledge
+===================================================== */
+
+{
+question: "Who was the leader of the hypocrites in Madinah?",
+options: ["Abdullah ibn Ubayy ibn Salul", "Abu Sufyan", "Abu Jahl"],
+answer: 0,
+explanation: "Abdullah ibn Ubayy ibn Salul is identified in the Seerah as a leading figure among the hypocrites."
+},
+{
+question: "Which companion was known as the trustworthy keeper of the Prophet's secrets?",
+options: ["Hudhayfah ibn al-Yaman", "Khalid ibn al-Walid", "Sa'd ibn Mu'adh"],
+answer: 0,
+explanation: "Hudhayfah was entrusted with confidential information about certain hypocrites."
+},
+{
+question: "Which companion was famous for his knowledge of the Qur'an and was assigned to help compile it?",
+options: ["Zayd ibn Thabit", "Bilal ibn Rabah", "Abu Dharr"],
+answer: 0,
+explanation: "Zayd ibn Thabit played a central role in compiling the Qur'an."
+},
+{
+question: "Who suggested digging a trench around Madinah before the Battle of the Trench?",
+options: ["Salman al-Farisi", "Abu Bakr", "Abdullah ibn Mas'ud"],
+answer: 0,
+explanation: "Salman al-Farisi suggested the defensive trench strategy."
+},
+{
+question: "Which companion was known as the Sword of Allah?",
+options: ["Khalid ibn al-Walid", "Hamzah ibn Abdul-Muttalib", "Ali ibn Abi Talib"],
+answer: 0,
+explanation: "Khalid ibn al-Walid was given the title Sayfullah."
+},
+{
+question: "Which companion was appointed to carry the Muslim banner at the Battle of Mu'tah after Zayd ibn Harithah?",
+options: ["Ja'far ibn Abi Talib", "Abu Ubaydah", "Abdullah ibn Umar"],
+answer: 0,
+explanation: "Ja'far took command after Zayd was killed."
+},
+{
+question: "Which companion took command at Mu'tah after Ja'far ibn Abi Talib?",
+options: ["Abdullah ibn Rawahah", "Bilal ibn Rabah", "Abu Hurayrah"],
+answer: 0,
+explanation: "Abdullah ibn Rawahah was the third appointed commander."
+},
+{
+question: "Who eventually took command at Mu'tah after the three appointed commanders were killed?",
+options: ["Khalid ibn al-Walid", "Umar ibn al-Khattab", "Uthman ibn Affan"],
+answer: 0,
+explanation: "The Muslim army accepted Khalid ibn al-Walid as commander."
+},
+{
+question: "Which companion was known as the interpreter of the Qur'an?",
+options: ["Abdullah ibn Abbas", "Abu Hurayrah", "Zayd ibn Harithah"],
+answer: 0,
+explanation: "Ibn Abbas became renowned for his Qur'anic knowledge and interpretation."
+},
+{
+question: "Which companion narrated many hadith despite spending only a few years with the Prophet ﷺ?",
+options: ["Abu Hurayrah", "Abu Bakr", "Talhah"],
+answer: 0,
+explanation: "Abu Hurayrah devoted himself to learning and preserving the Prophet's teachings."
+},
+{
+question: "Which companion was known for his beautiful Qur'an recitation and was praised by the Prophet ﷺ?",
+options: ["Abdullah ibn Mas'ud", "Abu Lahab", "Abu Jahl"],
+answer: 0,
+explanation: "Ibn Mas'ud was a respected reciter and scholar of the Qur'an."
+},
+{
+question: "Which companion was sent to Yathrib before the Hijrah to teach people about Islam?",
+options: ["Mus'ab ibn Umayr", "Khalid ibn al-Walid", "Abu Sufyan"],
+answer: 0,
+explanation: "Mus'ab ibn Umayr taught the people of Yathrib and helped prepare the way for the Hijrah."
+},
+{
+question: "Which companion was known for giving away much of his wealth in charity?",
+options: ["Uthman ibn Affan", "Abu Lahab", "Musaylimah"],
+answer: 0,
+explanation: "Uthman was remembered for generous contributions to the Muslim community."
+},
+{
+question: "Which companion was the first martyr in Islam according to the well-known Seerah account?",
+options: ["Sumayyah bint Khayyat", "Aishah bint Abi Bakr", "Umm Salamah"],
+answer: 0,
+explanation: "Sumayyah was killed for her faith and is remembered as the first martyr."
+},
+{
+question: "Who was the uncle of the Prophet ﷺ who defended him but did not accept Islam?",
+options: ["Abu Talib", "Hamzah", "Al-Abbas"],
+answer: 0,
+explanation: "Abu Talib protected the Prophet ﷺ in Makkah, though he did not accept Islam."
+},
+{
+question: "Which uncle of the Prophet ﷺ accepted Islam and was martyred at Uhud?",
+options: ["Hamzah ibn Abdul-Muttalib", "Abu Lahab", "Abu Talib"],
+answer: 0,
+explanation: "Hamzah was martyred at the Battle of Uhud."
+},
+{
+question: "What was the name of the Prophet's ﷺ daughter who was married to Ali ibn Abi Talib?",
+options: ["Fatimah", "Ruqayyah", "Zaynab"],
+answer: 0,
+explanation: "Fatimah was married to Ali ibn Abi Talib."
+},
+{
+question: "Which daughter of the Prophet ﷺ was married to Uthman ibn Affan first?",
+options: ["Ruqayyah", "Fatimah", "Zaynab"],
+answer: 0,
+explanation: "Uthman married Ruqayyah and, after her death, married Umm Kulthum."
+},
+{
+question: "Which companion was known as the owner of the two migrations?",
+options: ["Asma bint Abi Bakr", "Abu Jahl", "Abu Lahab"],
+answer: 0,
+explanation: "Asma is remembered for her role in the early migration and the Hijrah to Madinah."
+},
+{
+question: "What nickname was given to Asma bint Abi Bakr because she helped provide provisions during the Hijrah?",
+options: ["Dhat an-Nitaqayn", "Umm al-Masakin", "As-Siddiqah"],
+answer: 0,
+explanation: "Dhat an-Nitaqayn means the woman of the two waist-belts."
+},
+{
+question: "Which treaty was made between the Muslims and Quraysh in the sixth year after Hijrah?",
+options: ["Treaty of Hudaybiyyah", "Treaty of Aqabah", "Treaty of Ta'if"],
+answer: 0,
+explanation: "The Treaty of Hudaybiyyah established a truce between the Muslims and Quraysh."
+},
+{
+question: "Which event took place in the tenth year after Hijrah and is associated with the Prophet's final pilgrimage?",
+options: ["The Farewell Pilgrimage", "The Battle of Badr", "The Treaty of Hudaybiyyah"],
+answer: 0,
+explanation: "The Prophet ﷺ performed the Farewell Pilgrimage in 10 AH."
+},
+{
+question: "Which companion was appointed to lead the Muslims in prayer during the Prophet's final illness?",
+options: ["Abu Bakr", "Umar", "Ali"],
+answer: 0,
+explanation: "The Prophet ﷺ instructed Abu Bakr to lead the prayer."
+},
+{
+question: "Who became the first caliph after the death of Prophet Muhammad ﷺ?",
+options: ["Abu Bakr", "Umar", "Uthman"],
+answer: 0,
+explanation: "Abu Bakr became the first of the Rightly Guided Caliphs."
+},
+{
+question: "Who became the second Rightly Guided Caliph?",
+options: ["Umar ibn al-Khattab", "Ali ibn Abi Talib", "Uthman ibn Affan"],
+answer: 0,
+explanation: "Umar succeeded Abu Bakr."
+},
+{
+question: "Who became the third Rightly Guided Caliph?",
+options: ["Uthman ibn Affan", "Ali ibn Abi Talib", "Mu'awiyah"],
+answer: 0,
+explanation: "Uthman succeeded Umar."
+},
+{
+question: "Who was the fourth Rightly Guided Caliph?",
+options: ["Ali ibn Abi Talib", "Umar ibn Abdul-Aziz", "Abu Ubaydah"],
+answer: 0,
+explanation: "Ali was the fourth of the Rightly Guided Caliphs."
+},
+{
+question: "During whose caliphate was the Qur'an copied into standardised written copies and sent to different regions?",
+options: ["Uthman ibn Affan", "Abu Bakr", "Umar ibn al-Khattab"],
+answer: 0,
+explanation: "Uthman ordered standardised copies to help preserve a unified written text."
+},
+{
+question: "During whose caliphate was the Qur'an first collected into one compiled manuscript after the Battle of Yamamah?",
+options: ["Abu Bakr", "Uthman", "Ali"],
+answer: 0,
+explanation: "Abu Bakr authorised the collection, with Zayd ibn Thabit leading the work."
+},
+{
+question: "Which battle led to the loss of many Qur'an memorizers and helped prompt the first collection of the Qur'an?",
+options: ["Yamamah", "Uhud", "Khandaq"],
+answer: 0,
+explanation: "The Battle of Yamamah prompted concern about preserving the Qur'an in written form."
+},
+{
+question: "Which Surah contains the story of the two sons of Adam?",
+options: ["Al-Ma'idah", "Al-Fil", "Al-Kawthar"],
+answer: 0,
+explanation: "The account of the two sons of Adam appears in Surah Al-Ma'idah."
+},
+{
+question: "Which Prophet is mentioned most frequently by name in the Qur'an?",
+options: ["Musa", "Ibrahim", "Nuh"],
+answer: 0,
+explanation: "Musa is the most frequently mentioned Prophet by name in the Qur'an."
+},
+{
+question: "Which Prophet was commanded to sacrifice his son in a test of obedience?",
+options: ["Ibrahim", "Yusuf", "Dawud"],
+answer: 0,
+explanation: "The Qur'an describes Ibrahim's great test of obedience. The son is not named in the passage."
+},
+{
+question: "Which son of Ibrahim is associated with the building of the Ka'bah alongside his father?",
+options: ["Isma'il", "Ishaq", "Ya'qub"],
+answer: 0,
+explanation: "Ibrahim and Isma'il raised the foundations of the Ka'bah."
+},
+{
+question: "Which Prophet's staff became a sign by Allah's permission?",
+options: ["Musa", "Isa", "Yusuf"],
+answer: 0,
+explanation: "Musa's staff became a serpent by Allah's permission."
+},
+{
+question: "Which Prophet was able to heal the blind and cure leprosy by Allah's permission?",
+options: ["Isa", "Yahya", "Sulayman"],
+answer: 0,
+explanation: "The Qur'an describes these miracles of Isa as occurring by Allah's permission."
+},
+{
+question: "Which Prophet was given wisdom while still a child?",
+options: ["Yahya", "Hud", "Lut"],
+answer: 0,
+explanation: "The Qur'an says Yahya was given judgement while still a boy."
+},
+{
+question: "Which Prophet asked Allah to show him how He gives life to the dead?",
+options: ["Ibrahim", "Musa", "Nuh"],
+answer: 0,
+explanation: "Ibrahim asked this to reassure his heart, not because he doubted Allah's power."
+},
+{
+question: "Which Surah begins with the words Alif Lam Mim?",
+options: ["Al-Baqarah", "Al-Ikhlas", "Al-Falaq"],
+answer: 0,
+explanation: "Alif Lam Mim are the opening letters of Surah Al-Baqarah."
+},
+{
+question: "Which Surah is often called the Heart of the Qur'an in a widely circulated narration whose authenticity is disputed?",
+options: ["Yasin", "Al-Fatihah", "Al-Ikhlas"],
+answer: 0,
+explanation: "Yasin is commonly given this title, but the narration about it has been judged weak by many hadith scholars."
+},
+{
+question: "Which Surah is named after the family of Imran?",
+options: ["Al-Imran", "Al-Mujadilah", "Al-Mumtahanah"],
+answer: 0,
+explanation: "Al-Imran means The Family of Imran."
+},
+{
+question: "Which Surah is named after the cow?",
+options: ["Al-Baqarah", "Al-An'am", "Al-Fil"],
+answer: 0,
+explanation: "Al-Baqarah means The Cow."
+},
+{
+question: "Which Surah is named after the bee?",
+options: ["An-Nahl", "An-Nas", "Al-Qadr"],
+answer: 0,
+explanation: "An-Nahl means The Bee."
+},
+{
+question: "Which Surah is named after the morning brightness?",
+options: ["Ad-Duha", "Al-Layl", "Al-Fajr"],
+answer: 0,
+explanation: "Ad-Duha refers to the morning brightness."
+},
+{
+question: "Which prayer is performed at dawn?",
+options: ["Fajr", "Maghrib", "Isha"],
+answer: 0,
+explanation: "Fajr is the dawn prayer."
+},
+{
+question: "Which month is the month of fasting?",
+options: ["Ramadan", "Shawwal", "Muharram"],
+answer: 0,
+explanation: "Muslims fast during the month of Ramadan."
+},
+{
+question: "Which two days of the week are especially associated with voluntary fasting in the Sunnah?",
+options: ["Monday and Thursday", "Tuesday and Friday", "Saturday and Sunday"],
+answer: 0,
+explanation: "The Prophet ﷺ regularly fasted on Mondays and Thursdays."
+},
+
+/* =====================================================
+   STAGE 3 — QUESTIONS 101–150
+   Islamic history, scholarship, science and reflection
+===================================================== */
+
+{
+question: "Which Muslim ruler founded Baghdad as the capital of the Abbasid Caliphate?",
+options: ["Al-Mansur", "Harun al-Rashid", "Al-Ma'mun"],
+answer: 0,
+explanation: "The Abbasid caliph Al-Mansur founded Baghdad in the eighth century."
+},
+{
+question: "Which Abbasid caliph is especially associated with the flourishing of Baghdad during the Thousand and One Nights era?",
+options: ["Harun al-Rashid", "Al-Mu'tasim", "Al-Mansur"],
+answer: 0,
+explanation: "Harun al-Rashid ruled during a celebrated period of Abbasid power and cultural activity."
+},
+{
+question: "Which Abbasid caliph was a major patron of scholarship and the House of Wisdom?",
+options: ["Al-Ma'mun", "Al-Walid I", "Yazid I"],
+answer: 0,
+explanation: "Al-Ma'mun supported scholarly activity and translation in Baghdad."
+},
+{
+question: "What was Bayt al-Hikmah?",
+options: ["A centre of learning and scholarship in Baghdad", "A military fortress in Damascus", "A market in Makkah"],
+answer: 0,
+explanation: "The House of Wisdom is associated with scholarship, books and translation in Abbasid Baghdad."
+},
+{
+question: "Which scholar is strongly associated with the development of algebra?",
+options: ["Al-Khwarizmi", "Ibn Battuta", "Al-Bukhari"],
+answer: 0,
+explanation: "Al-Khwarizmi's mathematical works helped shape algebra."
+},
+{
+question: "Which scholar wrote the medical encyclopaedia known as The Canon of Medicine?",
+options: ["Ibn Sina", "Al-Farabi", "Ibn Khaldun"],
+answer: 0,
+explanation: "Ibn Sina's Canon of Medicine became influential in medical education for centuries."
+},
+{
+question: "Which scholar is famous for major work on optics and the study of light?",
+options: ["Ibn al-Haytham", "Al-Idrisi", "Al-Jahiz"],
+answer: 0,
+explanation: "Ibn al-Haytham made important contributions to optics and experimental investigation."
+},
+{
+question: "Which historian wrote the Muqaddimah?",
+options: ["Ibn Khaldun", "Al-Tabari", "Ibn Battuta"],
+answer: 0,
+explanation: "Ibn Khaldun's Muqaddimah examines history, society and civilisation."
+},
+{
+question: "Which traveller wrote an account of his extensive journeys across Africa and Asia?",
+options: ["Ibn Battuta", "Al-Kindi", "Al-Ghazali"],
+answer: 0,
+explanation: "Ibn Battuta travelled widely and his journeys were recorded in the Rihla."
+},
+{
+question: "Which Muslim scholar wrote The Book of Animals?",
+options: ["Al-Jahiz", "Ibn Sina", "Al-Biruni"],
+answer: 0,
+explanation: "Al-Jahiz wrote Kitab al-Hayawan, a major work discussing animals and related ideas."
+},
+{
+question: "Which scholar wrote the famous book The Book of Fixed Stars?",
+options: ["Abd al-Rahman al-Sufi", "Ibn Rushd", "Al-Mawardi"],
+answer: 0,
+explanation: "Al-Sufi produced an influential illustrated work on stars and constellations."
+},
+{
+question: "Which scholar is known for studying the measurement and geography of the Earth and writing about India?",
+options: ["Al-Biruni", "Al-Bukhari", "Ibn Hazm"],
+answer: 0,
+explanation: "Al-Biruni made important contributions to astronomy, mathematics, geography and comparative study."
+},
+{
+question: "Which scholar is associated with major work in philosophy and logic and was known as the Second Teacher?",
+options: ["Al-Farabi", "Al-Ghazali", "Ibn Taymiyyah"],
+answer: 0,
+explanation: "Al-Farabi was called the Second Teacher after Aristotle in some scholarly traditions."
+},
+{
+question: "Which scholar wrote The Incoherence of the Philosophers?",
+options: ["Al-Ghazali", "Ibn Rushd", "Ibn Sina"],
+answer: 0,
+explanation: "Al-Ghazali wrote Tahafut al-Falasifah."
+},
+{
+question: "Which scholar wrote a response called The Incoherence of the Incoherence?",
+options: ["Ibn Rushd", "Al-Ghazali", "Al-Khwarizmi"],
+answer: 0,
+explanation: "Ibn Rushd wrote Tahafut al-Tahafut in response to Al-Ghazali's work."
+},
+{
+question: "Which scholar is famous for compiling Sahih al-Bukhari?",
+options: ["Imam al-Bukhari", "Imam Malik", "Imam Ahmad"],
+answer: 0,
+explanation: "Muhammad ibn Isma'il al-Bukhari compiled Sahih al-Bukhari."
+},
+{
+question: "Which scholar compiled Sahih Muslim?",
+options: ["Imam Muslim", "Imam Abu Dawud", "Imam al-Tirmidhi"],
+answer: 0,
+explanation: "Muslim ibn al-Hajjaj compiled Sahih Muslim."
+},
+{
+question: "Which scholar founded the Maliki school of Islamic law?",
+options: ["Imam Malik", "Imam Abu Hanifah", "Imam al-Shafi'i"],
+answer: 0,
+explanation: "Imam Malik ibn Anas is associated with the Maliki school."
+},
+{
+question: "Which scholar founded the Hanafi school of Islamic law?",
+options: ["Abu Hanifah", "Imam Ahmad", "Imam Malik"],
+answer: 0,
+explanation: "Abu Hanifah is the founder of the Hanafi school."
+},
+{
+question: "Which scholar founded the Shafi'i school of Islamic law?",
+options: ["Imam al-Shafi'i", "Imam Malik", "Imam Abu Hanifah"],
+answer: 0,
+explanation: "The Shafi'i school is named after Muhammad ibn Idris al-Shafi'i."
+},
+{
+question: "Which scholar founded the Hanbali school of Islamic law?",
+options: ["Imam Ahmad ibn Hanbal", "Imam Muslim", "Imam al-Bukhari"],
+answer: 0,
+explanation: "The Hanbali school is named after Imam Ahmad ibn Hanbal."
+},
+{
+question: "Which early Muslim scholar is associated with the study of medicine and wrote influential medical works in Arabic?",
+options: ["Al-Razi", "Ibn Battuta", "Al-Mas'udi"],
+answer: 0,
+explanation: "Al-Razi was a major physician and medical writer."
+},
+{
+question: "Which physician wrote a famous medical work known as Al-Hawi?",
+options: ["Al-Razi", "Ibn Khaldun", "Al-Idrisi"],
+answer: 0,
+explanation: "Al-Razi's medical writings were influential in later medical traditions."
+},
+{
+question: "Which Muslim geographer created a famous world map for Roger II of Sicily?",
+options: ["Al-Idrisi", "Al-Jahiz", "Ibn Hazm"],
+answer: 0,
+explanation: "Al-Idrisi created a major geographical work and map for the Norman ruler Roger II."
+},
+{
+question: "Which Muslim mathematician is associated with the development and spread of the Hindu-Arabic numeral system in scholarly writing?",
+options: ["Al-Khwarizmi", "Al-Bukhari", "Ibn Battuta"],
+answer: 0,
+explanation: "Al-Khwarizmi's writings helped transmit important mathematical methods."
+},
+{
+question: "Which language was a major language of scholarship in the medieval Islamic world?",
+options: ["Arabic", "Only Latin", "Only Greek"],
+answer: 0,
+explanation: "Arabic became a major language of scholarship across a wide region."
+},
+{
+question: "What does the Arabic word 'Bayt al-Hikmah' mean?",
+options: ["House of Wisdom", "House of Prayer", "House of Trade"],
+answer: 0,
+explanation: "Bayt al-Hikmah translates as House of Wisdom."
+},
+{
+question: "Which scientific theory describes the expansion of the universe from an early hot, dense state?",
+options: ["The Big Bang model", "The theory of plate tectonics", "The germ theory"],
+answer: 0,
+explanation: "The Big Bang model describes the universe's development from an early hot, dense state."
+},
+{
+question: "Which Qur'anic passage is sometimes discussed in comparisons with the separation of the heavens and the Earth?",
+options: ["Al-Anbiya 21:30", "Al-Masad 111:1", "Al-Kawthar 108:1"],
+answer: 0,
+explanation: "Al-Anbiya 21:30 describes the heavens and Earth as once joined and then separated. Scientific comparisons are interpretations and should be made carefully."
+},
+{
+question: "What is the scientific name for the study of the structure and behaviour of matter and energy?",
+options: ["Physics", "Botany", "Linguistics"],
+answer: 0,
+explanation: "Physics studies matter, energy, motion and their interactions."
+},
+{
+question: "Which field studies living organisms?",
+options: ["Biology", "Geology", "Astronomy"],
+answer: 0,
+explanation: "Biology is the study of life and living organisms."
+},
+{
+question: "Which field studies stars, planets and other objects in space?",
+options: ["Astronomy", "Anatomy", "Chemistry"],
+answer: 0,
+explanation: "Astronomy studies celestial objects and the universe."
+},
+{
+question: "Which field studies rocks, minerals and the structure of the Earth?",
+options: ["Geology", "Zoology", "Botany"],
+answer: 0,
+explanation: "Geology is the study of the Earth and its materials."
+},
+{
+question: "Which Qur'anic Surah is named after the star?",
+options: ["An-Najm", "Al-Qamar", "Ash-Shams"],
+answer: 0,
+explanation: "An-Najm means The Star."
+},
+{
+question: "Which Qur'anic Surah is named after the moon?",
+options: ["Al-Qamar", "An-Najm", "Al-Layl"],
+answer: 0,
+explanation: "Al-Qamar means The Moon."
+},
+{
+question: "Which Qur'anic Surah is named after the sun?",
+options: ["Ash-Shams", "Ad-Duha", "Al-Fajr"],
+answer: 0,
+explanation: "Ash-Shams means The Sun."
+},
+{
+question: "What is the term for the study of past human societies through material remains?",
+options: ["Archaeology", "Meteorology", "Ecology"],
+answer: 0,
+explanation: "Archaeology studies past societies through objects, structures and other remains."
+},
+{
+question: "Which ancient city became the capital of the Umayyad Caliphate?",
+options: ["Damascus", "Baghdad", "Cairo"],
+answer: 0,
+explanation: "Damascus was the capital of the Umayyad Caliphate."
+},
+{
+question: "Which dynasty ruled from Baghdad after the Umayyads in the central caliphate?",
+options: ["Abbasids", "Fatimids", "Ayyubids"],
+answer: 0,
+explanation: "The Abbasids established their caliphate in the eighth century."
+},
+{
+question: "Which Muslim ruler founded the Ayyubid dynasty and recaptured Jerusalem in 1187?",
+options: ["Salahuddin al-Ayyubi", "Harun al-Rashid", "Al-Mansur"],
+answer: 0,
+explanation: "Salahuddin led the campaign that returned Jerusalem to Muslim rule."
+},
+{
+question: "Which battle in 1187 was a major victory for Salahuddin?",
+options: ["Hattin", "Badr", "Yarmouk"],
+answer: 0,
+explanation: "The Battle of Hattin was a decisive victory for Salahuddin."
+},
+{
+question: "Which Muslim commander defeated the Mongol army at Ain Jalut in 1260 as the Mamluk sultan?",
+options: ["Qutuz", "Al-Mansur", "Harun al-Rashid"],
+answer: 0,
+explanation: "Sultan Qutuz led the Mamluk forces at Ain Jalut; Baybars also played an important role."
+},
+{
+question: "Which city was the centre of the Fatimid Caliphate in Egypt?",
+options: ["Cairo", "Cordoba", "Samarkand"],
+answer: 0,
+explanation: "Cairo was founded by the Fatimids in the tenth century."
+},
+{
+question: "Which city in Muslim Spain was famous as a major centre of learning and culture?",
+options: ["Cordoba", "Makkah", "Kufa"],
+answer: 0,
+explanation: "Cordoba became a major centre of scholarship and culture in Al-Andalus."
+},
+{
+question: "What was Al-Andalus?",
+options: ["Muslim-ruled parts of the Iberian Peninsula", "A city in India", "An island in the Red Sea"],
+answer: 0,
+explanation: "Al-Andalus refers to territories of the Iberian Peninsula under Muslim rule."
+},
+{
+question: "Which Muslim scholar wrote a famous work on the classification of sciences and philosophy?",
+options: ["Al-Farabi", "Ibn Battuta", "Abu Hurayrah"],
+answer: 0,
+explanation: "Al-Farabi wrote influential works on philosophy and the sciences."
+},
+{
+question: "Which field is Ibn Khaldun especially associated with?",
+options: ["History and the study of society", "Marine engineering", "Modern genetics"],
+answer: 0,
+explanation: "Ibn Khaldun analysed social organisation, political power and historical change."
+},
+{
+question: "What is the name of Ibn Battuta's famous travel account?",
+options: ["The Rihla", "The Muqaddimah", "The Canon"],
+answer: 0,
+explanation: "His travel account is commonly known as the Rihla."
+},
+{
+question: "Which Muslim scholar is known for a major work called The Revival of the Religious Sciences?",
+options: ["Al-Ghazali", "Al-Khwarizmi", "Al-Idrisi"],
+answer: 0,
+explanation: "Al-Ghazali wrote Ihya Ulum al-Din."
+},
+
+/* =====================================================
+   STAGE 4 — QUESTIONS 151–200
+   Deeper Qur'an, history, scholarship and reasoning
+===================================================== */
+
+{
+question: "Which Surah contains the verse known as Ayat al-Kursi?",
+options: ["Al-Baqarah", "Al-Imran", "An-Nisa"],
+answer: 0,
+explanation: "Ayat al-Kursi is verse 255 of Surah Al-Baqarah."
+},
+{
+question: "What is the number of Ayat al-Kursi?",
+options: ["255", "100", "286"],
+answer: 0,
+explanation: "It is Al-Baqarah, verse 255."
+},
+{
+question: "Which Surah contains the account of the slander against Aishah?",
+options: ["An-Nur", "Al-Fil", "Al-Kawthar"],
+answer: 0,
+explanation: "The verses concerning the incident of the slander are in Surah An-Nur."
+},
+{
+question: "Which Surah contains the command to lower the gaze and guard modesty?",
+options: ["An-Nur", "Al-Masad", "Al-Qadr"],
+answer: 0,
+explanation: "Surah An-Nur includes guidance about modesty and lowering the gaze."
+},
+{
+question: "Which Surah is named after the consultation?",
+options: ["Ash-Shura", "Al-Mulk", "Al-Qalam"],
+answer: 0,
+explanation: "Ash-Shura means The Consultation."
+},
+{
+question: "Which Surah is named after the woman who argues or pleads?",
+options: ["Al-Mujadilah", "Al-Mumtahanah", "Al-Munafiqun"],
+answer: 0,
+explanation: "Al-Mujadilah refers to the woman who pleaded her case."
+},
+{
+question: "Which Surah is named after the iron?",
+options: ["Al-Hadid", "Al-Anfal", "Al-Ahzab"],
+answer: 0,
+explanation: "Al-Hadid means Iron."
+},
+{
+question: "Which Surah contains the story of Qarun?",
+options: ["Al-Qasas", "Al-Fil", "Al-Ma'un"],
+answer: 0,
+explanation: "The account of Qarun appears in Surah Al-Qasas."
+},
+{
+question: "Who was Qarun in the Qur'anic account?",
+options: ["A wealthy man from the people of Musa", "A king of Rome", "A companion of Isa"],
+answer: 0,
+explanation: "Qarun was given great wealth but became arrogant."
+},
+{
+question: "Which ruler in the Qur'an argued with Ibrahim about his Lord?",
+options: ["A king described in Al-Baqarah", "Pharaoh's minister Haman", "The Queen of Sheba"],
+answer: 0,
+explanation: "Al-Baqarah 2:258 describes a ruler debating Ibrahim."
+},
+{
+question: "Which queen is mentioned in the story of Prophet Sulayman?",
+options: ["The Queen of Sheba", "The Queen of Egypt", "The Queen of Rome"],
+answer: 0,
+explanation: "The Qur'an describes the Queen of Sheba in Surah An-Naml."
+},
+{
+question: "What was the name of the kingdom ruled by the Queen of Sheba in the Qur'anic story?",
+options: ["Sheba", "Babylon", "Persia"],
+answer: 0,
+explanation: "The Qur'an refers to her people as the people of Sheba."
+},
+{
+question: "Which Prophet received a letter from Sulayman?",
+options: ["The Queen of Sheba received his letter", "Prophet Musa", "Prophet Yusuf"],
+answer: 0,
+explanation: "Sulayman sent a letter to the Queen of Sheba inviting her to submit to Allah."
+},
+{
+question: "Which Prophet was given control over the wind by Allah?",
+options: ["Sulayman", "Yunus", "Yusuf"],
+answer: 0,
+explanation: "The Qur'an describes the wind being subjected to Sulayman."
+},
+{
+question: "Which Prophet's people were destroyed after rejecting his warning and being struck by a great blast?",
+options: ["Salih's people", "Yusuf's people", "Yunus's people"],
+answer: 0,
+explanation: "The Qur'an describes the punishment of Thamud after rejecting Salih."
+},
+{
+question: "Which Prophet's people were known for cheating in weights and measures?",
+options: ["Shu'ayb", "Ibrahim", "Yahya"],
+answer: 0,
+explanation: "Shu'ayb warned his people against dishonest trade."
+},
+{
+question: "Which Prophet was sent to the people of Madyan?",
+options: ["Shu'ayb", "Hud", "Idris"],
+answer: 0,
+explanation: "Shu'ayb was sent to Madyan."
+},
+{
+question: "Which Prophet was known for building a community around the worship of Allah after leaving his homeland?",
+options: ["Ibrahim", "Yunus", "Zakariyya"],
+answer: 0,
+explanation: "Ibrahim travelled and called people to worship Allah alone."
+},
+{
+question: "Which Prophet was the son of Prophet Dawud?",
+options: ["Sulayman", "Ishaq", "Yahya"],
+answer: 0,
+explanation: "Sulayman was the son and successor of Dawud."
+},
+{
+question: "Which Prophet was the father of Prophet Yahya?",
+options: ["Zakariyya", "Ilyas", "Harun"],
+answer: 0,
+explanation: "Zakariyya was Yahya's father."
+},
+{
+question: "Which Prophet prayed for a righteous child despite his old age?",
+options: ["Zakariyya", "Lut", "Hud"],
+answer: 0,
+explanation: "Zakariyya prayed to Allah and was given the glad tidings of Yahya."
+},
+{
+question: "Which Prophet is mentioned in the Qur'an as being taught the making of coats of armour?",
+options: ["Dawud", "Yunus", "Isa"],
+answer: 0,
+explanation: "Allah taught Dawud to make protective armour."
+},
+{
+question: "Which companion was known for his knowledge of inheritance and Qur'anic recitation?",
+options: ["Zayd ibn Thabit", "Abu Lahab", "Utbah ibn Rabi'ah"],
+answer: 0,
+explanation: "Zayd was a leading scholar among the companions."
+},
+{
+question: "Which companion was sent by the Prophet ﷺ to teach Islam in Yemen and was praised for his knowledge?",
+options: ["Mu'adh ibn Jabal", "Abu Lahab", "Abu Jahl"],
+answer: 0,
+explanation: "Mu'adh ibn Jabal was sent to Yemen and was known for his understanding of religion."
+},
+{
+question: "Which companion was appointed as a governor in Yemen and became known for his legal knowledge?",
+options: ["Mu'adh ibn Jabal", "Bilal ibn Rabah", "Abu Dharr"],
+answer: 0,
+explanation: "Mu'adh was entrusted with teaching and judging in Yemen."
+},
+{
+question: "Which companion was known for his courage and was among the ten promised Paradise?",
+options: ["Talhah ibn Ubaydillah", "Abu Jahl", "Musaylimah"],
+answer: 0,
+explanation: "Talhah was among the ten companions given glad tidings of Paradise."
+},
+{
+question: "Which companion was known as the possessor of two wings after his martyrdom at Mu'tah?",
+options: ["Ja'far ibn Abi Talib", "Khalid ibn al-Walid", "Abu Ubaydah"],
+answer: 0,
+explanation: "Ja'far is known in Islamic tradition as Ja'far al-Tayyar."
+},
+{
+question: "Which companion was entrusted with the Muslim treasury during Umar's caliphate in some historical accounts?",
+options: ["Abu Ubaydah ibn al-Jarrah", "Abu Lahab", "Abu Jahl"],
+answer: 0,
+explanation: "Abu Ubaydah was known for trustworthiness and was a leading companion."
+},
+{
+question: "Which companion was given the title Amin al-Ummah?",
+options: ["Abu Ubaydah ibn al-Jarrah", "Abu Hurayrah", "Salman al-Farisi"],
+answer: 0,
+explanation: "Amin al-Ummah means the trustworthy one of the community."
+},
+{
+question: "Which companion was known for his extraordinary generosity and was nicknamed Abu al-Masakin?",
+options: ["Ja'far ibn Abi Talib", "Abu Sufyan", "Abu Jahl"],
+answer: 0,
+explanation: "Ja'far was remembered for kindness and generosity towards the poor."
+},
+{
+question: "Which companion was a former enslaved person who became one of the most respected Muslims?",
+options: ["Bilal ibn Rabah", "Abu Lahab", "Umayyah ibn Khalaf"],
+answer: 0,
+explanation: "Bilal endured persecution and became the famous muezzin."
+},
+{
+question: "Which companion was sent to the ruler of Egypt with a letter from the Prophet ﷺ?",
+options: ["Hatib ibn Abi Balta'ah", "Abu Hurayrah", "Abdullah ibn Umar"],
+answer: 0,
+explanation: "Hatib carried the Prophet's letter to the ruler of Egypt."
+},
+{
+question: "Which companion carried the Prophet's letter to the Byzantine emperor Heraclius?",
+options: ["Dihyah al-Kalbi", "Salman al-Farisi", "Abu Dharr"],
+answer: 0,
+explanation: "Dihyah al-Kalbi delivered the letter to Heraclius."
+},
+{
+question: "Which companion was known for his beautiful appearance and was sent as an envoy to rulers?",
+options: ["Dihyah al-Kalbi", "Abu Lahab", "Abu Jahl"],
+answer: 0,
+explanation: "Dihyah was entrusted with diplomatic missions."
+},
+{
+question: "Which battle in 636 CE was a major victory for Muslim forces against the Byzantine army?",
+options: ["Yarmouk", "Badr", "Uhud"],
+answer: 0,
+explanation: "The Battle of Yarmouk was a major turning point in the region."
+},
+{
+question: "Who commanded the Muslim forces at the Battle of Qadisiyyah according to the commonly cited historical account?",
+options: ["Sa'd ibn Abi Waqqas", "Abu Hurayrah", "Bilal ibn Rabah"],
+answer: 0,
+explanation: "Sa'd ibn Abi Waqqas commanded the Muslim army at Qadisiyyah."
+},
+{
+question: "Which city became an important early centre of Islamic scholarship in Iraq?",
+options: ["Kufa", "Lisbon", "Paris"],
+answer: 0,
+explanation: "Kufa became a major centre for Qur'an, hadith and legal scholarship."
+},
+{
+question: "Which city was an important early centre of hadith and Islamic scholarship in the Hijaz?",
+options: ["Madinah", "Constantinople", "Delhi"],
+answer: 0,
+explanation: "Madinah remained a major centre of Islamic learning."
+},
+{
+question: "Which scholar is especially associated with the early development of the science of hadith criticism?",
+options: ["Imam al-Bukhari", "Ibn Battuta", "Al-Idrisi"],
+answer: 0,
+explanation: "Al-Bukhari carefully examined narrators and chains in compiling his collection."
+},
+{
+question: "What is an isnad in hadith studies?",
+options: ["The chain of narrators", "The chapter title", "The Arabic alphabet"],
+answer: 0,
+explanation: "An isnad identifies the chain through which a report was transmitted."
+},
+{
+question: "What is a matn in hadith studies?",
+options: ["The text of the report", "The chain of narrators", "A type of mosque"],
+answer: 0,
+explanation: "The matn is the actual wording or content of the narration."
+},
+{
+question: "What is ijma in Islamic legal terminology?",
+options: ["Scholarly consensus", "A type of pilgrimage", "A call to prayer"],
+answer: 0,
+explanation: "Ijma refers to consensus among qualified scholars on a legal matter."
+},
+{
+question: "What is qiyas in Islamic legal reasoning?",
+options: ["Reasoning by analogy", "A type of charity", "A pilgrimage route"],
+answer: 0,
+explanation: "Qiyas applies an established ruling to a new case through a shared effective cause."
+},
+{
+question: "What is zakat al-fitr associated with?",
+options: ["The end of Ramadan", "The beginning of Hajj", "The middle of Muharram"],
+answer: 0,
+explanation: "Zakat al-fitr is due at the end of Ramadan before the Eid prayer."
+},
+{
+question: "Which Islamic month comes immediately after Ramadan?",
+options: ["Shawwal", "Dhul-Qa'dah", "Rajab"],
+answer: 0,
+explanation: "Shawwal follows Ramadan."
+},
+{
+question: "Which Islamic month contains the Day of Arafah?",
+options: ["Dhul-Hijjah", "Ramadan", "Safar"],
+answer: 0,
+explanation: "The Day of Arafah is on the ninth of Dhul-Hijjah."
+},
+{
+question: "Which Islamic month is the first month of the Hijri calendar?",
+options: ["Muharram", "Rajab", "Rabi al-Awwal"],
+answer: 0,
+explanation: "Muharram is the first month of the Islamic lunar calendar."
+},
+{
+question: "How many sacred months are there in the Islamic calendar?",
+options: ["Four", "Three", "Five"],
+answer: 0,
+explanation: "The four sacred months are Dhul-Qa'dah, Dhul-Hijjah, Muharram and Rajab."
+},
+{
+question: "Which month is known as the month of the Prophet's ﷺ birth in the commonly followed historical calendar?",
+options: ["Rabi al-Awwal", "Ramadan", "Dhul-Hijjah"],
+answer: 0,
+explanation: "The Prophet's birth is commonly placed in Rabi al-Awwal, though the exact date is disputed."
+},
+
+/* =====================================================
+   STAGE 5 — QUESTIONS 201–250
+   Advanced thinking, history, Qur'an and scholarship
+===================================================== */
+
+{
+question: "Which event is described in Surah Al-Isra as the Night Journey?",
+options: ["The journey from Al-Masjid al-Haram to Al-Masjid al-Aqsa", "The migration to Abyssinia", "The journey to Ta'if"],
+answer: 0,
+explanation: "Al-Isra refers to the night journey from the Sacred Mosque to the Farthest Mosque."
+},
+{
+question: "What is the name of the Prophet's ﷺ ascension through the heavens?",
+options: ["Al-Mi'raj", "Al-Hijrah", "Al-Hudaybiyyah"],
+answer: 0,
+explanation: "Al-Mi'raj refers to the ascension."
+},
+{
+question: "Which act of worship was made obligatory during the Night Journey according to Islamic tradition?",
+options: ["The five daily prayers", "Zakat al-fitr", "The annual Hajj"],
+answer: 0,
+explanation: "The five daily prayers were made obligatory during Al-Isra wal-Mi'raj."
+},
+{
+question: "Which mosque is described in the Qur'an as the Farthest Mosque?",
+options: ["Al-Masjid al-Aqsa", "Al-Masjid an-Nabawi", "Masjid Quba"],
+answer: 0,
+explanation: "Al-Masjid al-Aqsa is mentioned in Surah Al-Isra."
+},
+{
+question: "Which mosque did the Prophet ﷺ help establish after arriving in Madinah?",
+options: ["Masjid Quba", "The Blue Mosque", "The Great Mosque of Cordoba"],
+answer: 0,
+explanation: "Masjid Quba is associated with the Prophet's arrival near Madinah."
+},
+{
+question: "Which was the first mosque established by the Prophet ﷺ after the Hijrah?",
+options: ["Masjid Quba", "Al-Masjid al-Aqsa", "The Umayyad Mosque"],
+answer: 0,
+explanation: "Masjid Quba was established during the Prophet's journey to Madinah."
+},
+{
+question: "Which companion was known as the first ambassador of Islam in the sense that he was sent to teach the people of Yathrib?",
+options: ["Mus'ab ibn Umayr", "Abu Sufyan", "Abu Lahab"],
+answer: 0,
+explanation: "Mus'ab was sent to teach Islam in Yathrib before the Hijrah."
+},
+{
+question: "Which two tribes of Madinah were central to the early Muslim community there?",
+options: ["Aws and Khazraj", "Quraysh and Thaqif", "Ad and Thamud"],
+answer: 0,
+explanation: "Aws and Khazraj were the two major Arab tribes of Yathrib."
+},
+{
+question: "What name was given to the Muslims who migrated from Makkah to Madinah?",
+options: ["Muhajirun", "Ansar", "Tabi'un"],
+answer: 0,
+explanation: "Muhajirun means those who migrated."
+},
+{
+question: "What name was given to the Muslims of Madinah who welcomed and supported the migrants?",
+options: ["Ansar", "Muhajirun", "Quraysh"],
+answer: 0,
+explanation: "Ansar means helpers or supporters."
+},
+{
+question: "Which agreement established brotherhood between the migrants and the helpers in Madinah?",
+options: ["The brotherhood pact", "The Treaty of Hudaybiyyah", "The Constitution of Rome"],
+answer: 0,
+explanation: "The Prophet ﷺ established bonds of brotherhood between the Muhajirun and Ansar."
+},
+{
+question: "Which document organised relations among different groups in Madinah?",
+options: ["The Constitution of Madinah", "The Treaty of Versailles", "The Charter of Athens"],
+answer: 0,
+explanation: "The Constitution of Madinah set out agreements and responsibilities among the city's communities."
+},
+{
+question: "Which battle is also known as the Battle of the Confederates?",
+options: ["The Battle of the Trench", "The Battle of Badr", "The Battle of Hunayn"],
+answer: 0,
+explanation: "The Battle of the Trench is also called the Battle of the Confederates."
+},
+{
+question: "Which battle took place after the conquest of Makkah and involved the tribes of Hawazin and Thaqif?",
+options: ["Hunayn", "Badr", "Uhud"],
+answer: 0,
+explanation: "The Battle of Hunayn followed the conquest of Makkah."
+},
+{
+question: "In which year after Hijrah did the conquest of Makkah take place?",
+options: ["8 AH", "2 AH", "10 AH"],
+answer: 0,
+explanation: "The conquest of Makkah took place in 8 AH."
+},
+{
+question: "Which companion was the standard-bearer at the conquest of Makkah in a well-known Seerah account?",
+options: ["Sa'd ibn Ubadah", "Abu Lahab", "Abu Jahl"],
+answer: 0,
+explanation: "Sa'd ibn Ubadah is associated with carrying the Ansar's banner during the conquest."
+},
+{
+question: "Which companion was appointed to lead the expedition to Mu'tah before the Prophet ﷺ named the next commanders?",
+options: ["Zayd ibn Harithah", "Abu Hurayrah", "Abdullah ibn Umar"],
+answer: 0,
+explanation: "Zayd ibn Harithah was the first appointed commander at Mu'tah."
+},
+{
+question: "Which companion was known as the beloved son of the Prophet ﷺ before the Qur'anic ruling changed the adoption custom?",
+options: ["Zayd ibn Harithah", "Abu Hurayrah", "Salman al-Farisi"],
+answer: 0,
+explanation: "Zayd was very close to the Prophet ﷺ and was formerly called Zayd ibn Muhammad before the ruling clarified lineage."
+},
+{
+question: "Which Surah contains the name of Zayd ibn Harithah?",
+options: ["Al-Ahzab", "Al-Fath", "Al-Kahf"],
+answer: 0,
+explanation: "Zayd is mentioned by name in Surah Al-Ahzab, verse 37."
+},
+{
+question: "Which Surah contains the command to send blessings upon Prophet Muhammad ﷺ?",
+options: ["Al-Ahzab", "Al-Fil", "Al-Qari'ah"],
+answer: 0,
+explanation: "Al-Ahzab 33:56 instructs believers to send blessings and peace upon the Prophet ﷺ."
+},
+{
+question: "Which Surah describes the believers as brothers?",
+options: ["Al-Hujurat", "Al-Masad", "Al-Kawthar"],
+answer: 0,
+explanation: "Al-Hujurat 49:10 teaches that believers are brothers."
+},
+{
+question: "Which Surah warns against backbiting through the comparison of eating the flesh of one's dead brother?",
+options: ["Al-Hujurat", "Al-Falaq", "Al-Qadr"],
+answer: 0,
+explanation: "The warning appears in Al-Hujurat 49:12."
+},
+{
+question: "Which Surah contains the verse that says Allah does not change the condition of a people until they change what is within themselves?",
+options: ["Ar-Ra'd", "Al-Fil", "Al-Kawthar"],
+answer: 0,
+explanation: "The principle is stated in Surah Ar-Ra'd 13:11."
+},
+{
+question: "Which Surah contains the story of the owners of the elephant?",
+options: ["Al-Fil", "Al-Quraysh", "Al-Ma'un"],
+answer: 0,
+explanation: "Surah Al-Fil recalls the attempted attack on the Ka'bah by the army of the elephant."
+},
+{
+question: "Which ruler led the army associated with the elephant in the traditional account of the Year of the Elephant?",
+options: ["Abraha", "Heraclius", "Kisra"],
+answer: 0,
+explanation: "Abraha is named in historical accounts of the expedition against Makkah."
+},
+{
+question: "What was the Year of the Elephant significant for in the Prophet's ﷺ biography?",
+options: ["It was the year of his birth", "It was the year of the Hijrah", "It was the year of the conquest of Makkah"],
+answer: 0,
+explanation: "The Prophet ﷺ was born in the Year of the Elephant according to the traditional chronology."
+},
+{
+question: "Which Qur'anic Surah is named after the Quraysh tribe?",
+options: ["Quraysh", "Al-Fil", "Al-Kafirun"],
+answer: 0,
+explanation: "Surah Quraysh refers to the tribe of Quraysh."
+},
+{
+question: "Which companion was known for his knowledge of the laws of inheritance?",
+options: ["Zayd ibn Thabit", "Abu Jahl", "Umayyah ibn Khalaf"],
+answer: 0,
+explanation: "Zayd ibn Thabit was particularly renowned for his knowledge of inheritance."
+},
+{
+question: "Which early Muslim scholar is associated with the development of the science of algebra through a book whose title includes 'al-jabr'?",
+options: ["Al-Khwarizmi", "Al-Jahiz", "Ibn Battuta"],
+answer: 0,
+explanation: "Al-Khwarizmi's book gave algebra its name through the term al-jabr."
+},
+{
+question: "Which scholar's work on optics discussed how vision occurs and challenged older ideas about sight?",
+options: ["Ibn al-Haytham", "Al-Mas'udi", "Ibn Khaldun"],
+answer: 0,
+explanation: "Ibn al-Haytham argued that vision occurs when light enters the eye."
+},
+{
+question: "Which scholar is associated with the medical work Al-Qanun fi al-Tibb?",
+options: ["Ibn Sina", "Al-Farabi", "Ibn Rushd"],
+answer: 0,
+explanation: "Al-Qanun fi al-Tibb is the Arabic title of Ibn Sina's Canon of Medicine."
+},
+{
+question: "Which scholar wrote a major account of India after studying its languages, beliefs and sciences?",
+options: ["Al-Biruni", "Al-Bukhari", "Al-Mawardi"],
+answer: 0,
+explanation: "Al-Biruni's work on India is a major example of comparative scholarship."
+},
+{
+question: "Which Muslim scholar is associated with the study of pharmacology and wrote about medicines and their properties?",
+options: ["Ibn al-Baytar", "Ibn Battuta", "Ibn Khaldun"],
+answer: 0,
+explanation: "Ibn al-Baytar was a notable botanist and pharmacologist."
+},
+{
+question: "Which scholar is famous for writing about the history of medicine and major physicians?",
+options: ["Ibn Abi Usaybi'ah", "Al-Khwarizmi", "Al-Jahiz"],
+answer: 0,
+explanation: "Ibn Abi Usaybi'ah wrote a major biographical history of physicians."
+},
+{
+question: "Which Muslim scholar is associated with a famous work on the history of the world called Tarikh al-Rusul wa al-Muluk?",
+options: ["Al-Tabari", "Ibn Sina", "Al-Idrisi"],
+answer: 0,
+explanation: "Al-Tabari compiled a major universal history."
+},
+{
+question: "Which scholar wrote the famous book Al-Ahkam al-Sultaniyyah on governance and public administration?",
+options: ["Al-Mawardi", "Ibn Battuta", "Al-Jahiz"],
+answer: 0,
+explanation: "Al-Mawardi wrote an influential work on political and administrative duties."
+},
+{
+question: "Which Muslim scholar is associated with the work Bidayat al-Mujtahid, a comparative study of Islamic law?",
+options: ["Ibn Rushd", "Al-Bukhari", "Al-Idrisi"],
+answer: 0,
+explanation: "Ibn Rushd wrote Bidayat al-Mujtahid."
+},
+{
+question: "Which scholar is known for the book Al-Muwatta?",
+options: ["Imam Malik", "Imam al-Bukhari", "Imam Muslim"],
+answer: 0,
+explanation: "Al-Muwatta is a well-known collection of hadith and legal practice by Imam Malik."
+},
+{
+question: "Which scholar is associated with the book Musnad Ahmad?",
+options: ["Imam Ahmad ibn Hanbal", "Imam Malik", "Imam al-Shafi'i"],
+answer: 0,
+explanation: "Musnad Ahmad is attributed to Imam Ahmad ibn Hanbal."
+},
+{
+question: "Which scholar is associated with the collection Sunan Abi Dawud?",
+options: ["Abu Dawud", "Al-Tirmidhi", "Al-Nasa'i"],
+answer: 0,
+explanation: "Sunan Abi Dawud is one of the well-known hadith collections."
+},
+{
+question: "Which scholar compiled Jami' al-Tirmidhi?",
+options: ["Imam al-Tirmidhi", "Imam Muslim", "Imam al-Bukhari"],
+answer: 0,
+explanation: "The collection is named after its compiler, Imam al-Tirmidhi."
+},
+{
+question: "What is the term for the generation that met the companions and learned from them?",
+options: ["Tabi'un", "Sahabah", "Muhajirun"],
+answer: 0,
+explanation: "The Tabi'un were the generation after the companions."
+},
+{
+question: "What is the term for a person who met the Prophet ﷺ as a believer and died as a Muslim?",
+options: ["Sahabi", "Tabi'i", "Caliph"],
+answer: 0,
+explanation: "This is the commonly used definition of a companion."
+},
+{
+question: "Which Islamic principle means that actions are judged by intentions?",
+options: ["Niyyah", "Qiyas", "Ijma"],
+answer: 0,
+explanation: "Niyyah means intention, and the famous hadith begins by teaching that actions are judged by intentions."
+},
+{
+question: "What is the term for excellence in worship, as explained in the Hadith of Jibril?",
+options: ["Ihsan", "Hijrah", "Zakah"],
+answer: 0,
+explanation: "Ihsan is to worship Allah as though you see Him, knowing that He sees you."
+},
+{
+question: "What is the term for being conscious of Allah and guarding oneself from wrongdoing?",
+options: ["Taqwa", "Rihla", "Sadaqah"],
+answer: 0,
+explanation: "Taqwa includes awareness of Allah and avoiding what displeases Him."
+},
+{
+question: "Which type of charity continues to benefit people after a person's death?",
+options: ["Sadaqah Jariyah", "A one-time greeting", "A completed journey"],
+answer: 0,
+explanation: "Sadaqah Jariyah is ongoing charity whose benefit continues."
+},
+{
+question: "Which hadith mentions three deeds whose reward continues after death?",
+options: ["Ongoing charity, beneficial knowledge and a righteous child who prays", "Wealth, travel and strength", "Food, clothing and sleep"],
+answer: 0,
+explanation: "This teaching is reported in Sahih Muslim."
+},
+{
+question: "Which Qur'anic concept means that all human beings come from a single soul?",
+options: ["The shared origin of humanity", "The division of humanity into tribes by rank", "The idea that wealth determines worth"],
+answer: 0,
+explanation: "The Qur'an teaches that humanity has a common origin and that righteousness, not ancestry, is the measure of honour before Allah."
+},
+{
+question: "According to the Qur'an, what makes a person most honoured before Allah?",
+options: ["Taqwa", "Wealth", "Family status"],
+answer: 0,
+explanation: "Surah Al-Hujurat 49:13 identifies taqwa as the measure of honour before Allah."
+},
+{
+question: "Which Qur'anic passage says that there is no compulsion in religion?",
+options: ["Al-Baqarah 2:256", "Al-Fil 105:1", "Al-Kawthar 108:1"],
+answer: 0,
+explanation: "The statement appears in Surah Al-Baqarah, verse 256."
+}
 
 ];
 
+/*
+=========================================================
+END OF QUESTION BANK
 
-
-
-
+250 QUESTIONS TOTAL.
+5 AUTOMATIC STAGES OF 50 QUESTIONS EACH.
+=========================================================
+*/
