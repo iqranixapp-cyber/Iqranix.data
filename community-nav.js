@@ -1,15 +1,19 @@
 
 /* =====================================================
-   IQRANIX — SHARED COMMUNITY NAVIGATION
+   IQRANIX — SIGNATURE COMMUNITY NAVIGATION
    Firebase JS SDK 12.17.1
 
    Features:
-   - Shared bottom navigation
-   - Account avatar
+   - Original IQRANIX SVG navigation icons
+   - Royal Sapphire and Champagne Gold appearance
+   - Compact bottom navigation
+   - Signed-in member avatar
    - Prevents reloading the current page
    - Remembers Community entry for this tab session
-   - Android Back returns to index.html
+   - Android/browser Back returns to index.html
 ===================================================== */
+
+"use strict";
 
 import { auth, db } from "./firebase-config.js";
 
@@ -51,6 +55,70 @@ const currentPage = window.location.pathname
 
 
 /* =====================================================
+   CUSTOM IQRANIX ICON COLLECTION
+
+   These are original navigation drawings,
+   not Font Awesome or Instagram icons.
+===================================================== */
+
+const ICONS = {
+
+    home: `
+        <svg class="iq-nav-icon" viewBox="0 0 24 24"
+             aria-hidden="true">
+            <path d="M3.5 10.5 12 3.8l8.5 6.7"/>
+            <path d="M5.5 9.5v10.2h13V9.5"/>
+            <path d="M9.2 19.7v-6.1h5.6v6.1"/>
+            <path d="M3.5 10.5 12 4.2l8.5 6.3"/>
+        </svg>
+    `,
+
+    search: `
+        <svg class="iq-nav-icon" viewBox="0 0 24 24"
+             aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="m15.3 15.3 5 5"/>
+            <path d="m10.5 7.5.8 2.1 2.2.8-2.2.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/>
+        </svg>
+    `,
+
+    reels: `
+        <svg class="iq-nav-icon" viewBox="0 0 24 24"
+             aria-hidden="true">
+            <rect x="3.5" y="4" width="17" height="16"
+                  rx="3"/>
+            <path d="m10 8.2 5.5 3.8-5.5 3.8z"/>
+            <path d="m7 4 3 4"/>
+            <path d="m14 4 3 4"/>
+        </svg>
+    `,
+
+    messages: `
+        <svg class="iq-nav-icon" viewBox="0 0 24 24"
+             aria-hidden="true">
+            <path d="M20 11.5a8 8 0 0 1-8 8
+                     8.7 8.7 0 0 1-3.4-.7L4 20l1.2-4.1
+                     A8 8 0 1 1 20 11.5Z"/>
+            <path d="M8 11.5h.01"/>
+            <path d="M12 11.5h.01"/>
+            <path d="M16 11.5h.01"/>
+        </svg>
+    `,
+
+    account: `
+        <svg viewBox="0 0 24 24"
+             aria-hidden="true">
+            <path d="M12 3.5a8.5 8.5 0 1 0 0 17
+                     8.5 8.5 0 0 0 0-17Z"/>
+            <circle cx="12" cy="9.5" r="2.5"/>
+            <path d="M7.5 17a5.2 5.2 0 0 1 9 0"/>
+        </svg>
+    `
+
+};
+
+
+/* =====================================================
    REMEMBER COMMUNITY ENTRY
 ===================================================== */
 
@@ -76,7 +144,7 @@ function markCommunityEntered() {
 
 
 /* =====================================================
-   ANDROID BACK BUTTON HANDLING
+   ANDROID / BROWSER BACK BUTTON
 ===================================================== */
 
 function setupCommunityBackButton() {
@@ -84,9 +152,6 @@ function setupCommunityBackButton() {
     if (!COMMUNITY_PAGES.includes(currentPage)) {
         return;
     }
-
-    // Create a history entry so Android/browser Back
-    // can be handled while the user is in Community.
 
     history.pushState(
         { iqranixCommunity: true },
@@ -96,9 +161,6 @@ function setupCommunityBackButton() {
 
     window.addEventListener("popstate", () => {
 
-        // First Back press from Community:
-        // return to the main IQRANIX application.
-
         window.location.replace(MAIN_APP_PAGE);
 
     });
@@ -107,10 +169,155 @@ function setupCommunityBackButton() {
 
 
 /* =====================================================
-   NAVIGATION
+   CREATE NAVIGATION ITEM
 ===================================================== */
 
-const mount = document.getElementById("communityNavMount");
+function createNavigationLink(item) {
+
+    const link = document.createElement("a");
+
+    link.href = item.page;
+
+    link.className = "iq-nav-link";
+
+    link.dataset.communityPage = item.page;
+
+    link.setAttribute("aria-label", item.label);
+
+    link.title = item.label;
+
+    if (currentPage === item.page) {
+
+        link.classList.add("active");
+
+        link.setAttribute(
+            "aria-current",
+            "page"
+        );
+
+    }
+
+    link.innerHTML = `
+        ${item.icon}
+        <span class="iq-nav-label">${item.label}</span>
+    `;
+
+    return link;
+
+}
+
+
+/* =====================================================
+   CREATE ACCOUNT NAVIGATION ITEM
+===================================================== */
+
+function createAccountLink() {
+
+    const link = document.createElement("a");
+
+    link.href = "account.html";
+
+    link.className = "iq-nav-link";
+
+    link.dataset.communityPage = "account.html";
+
+    link.setAttribute(
+        "aria-label",
+        "Account"
+    );
+
+    link.title = "Account";
+
+    if (currentPage === "account.html") {
+
+        link.classList.add("active");
+
+        link.setAttribute(
+            "aria-current",
+            "page"
+        );
+
+    }
+
+    const avatarContainer = document.createElement("span");
+
+    avatarContainer.className = "iq-nav-avatar";
+
+    const avatar = document.createElement("img");
+
+    avatar.id = "bottomNavAvatar";
+
+    avatar.alt = "";
+
+    avatar.hidden = true;
+
+    const fallback = document.createElement("span");
+
+    fallback.id = "bottomNavAvatarFallback";
+
+    fallback.innerHTML = ICONS.account;
+
+    avatarContainer.append(
+        avatar,
+        fallback
+    );
+
+    const label = document.createElement("span");
+
+    label.className = "iq-nav-label";
+
+    label.textContent = "Account";
+
+    link.append(
+        avatarContainer,
+        label
+    );
+
+    return link;
+
+}
+
+
+/* =====================================================
+   NAVIGATION DESTINATIONS
+===================================================== */
+
+const navigationItems = [
+
+    {
+        page: "community.html",
+        label: "Home",
+        icon: ICONS.home
+    },
+
+    {
+        page: "search.html",
+        label: "Search",
+        icon: ICONS.search
+    },
+
+    {
+        page: "reels.html",
+        label: "Reels",
+        icon: ICONS.reels
+    },
+
+    {
+        page: "messages.html",
+        label: "Messages",
+        icon: ICONS.messages
+    }
+
+];
+
+
+/* =====================================================
+   BUILD AND MOUNT NAVIGATION
+===================================================== */
+
+const mount = document.getElementById(
+    "communityNavMount"
+);
 
 if (mount) {
 
@@ -118,204 +325,149 @@ if (mount) {
 
     setupCommunityBackButton();
 
-    const navigationItems = [
-
-        {
-            page: "community.html",
-            label: "Home",
-            icon: "fa-solid fa-house"
-        },
-
-        {
-            page: "search.html",
-            label: "Search",
-            icon: "fa-solid fa-magnifying-glass"
-        },
-
-        {
-            page: "reels.html",
-            label: "Reels",
-            icon: "fa-solid fa-clapperboard"
-        },
-
-        {
-            page: "messages.html",
-            label: "Messages",
-            icon: "fa-regular fa-paper-plane"
-        }
-
-    ];
-
-
-    /* =================================================
-       CREATE NAVIGATION
-    ================================================= */
-
     const navigation = document.createElement("nav");
 
     navigation.className = "mobile-bottom-nav";
 
     navigation.setAttribute(
         "aria-label",
-        "Community navigation"
+        "IQRANIX Community navigation"
     );
 
+    navigationItems.forEach(item => {
 
-    navigation.innerHTML = navigationItems.map(item => {
+        navigation.appendChild(
+            createNavigationLink(item)
+        );
 
-        const active = currentPage === item.page;
+    });
 
-        return `
-
-            <a
-                href="${item.page}"
-                class="${active ? "active" : ""}"
-                aria-label="${item.label}"
-                ${active ? 'aria-current="page"' : ""}
-                data-community-page="${item.page}"
-            >
-
-                <i
-                    class="${item.icon}"
-                    aria-hidden="true"
-                ></i>
-
-            </a>
-
-        `;
-
-    }).join("") + `
-
-        <a
-            href="account.html"
-            class="${currentPage === "account.html" ? "active" : ""}"
-            aria-label="Account"
-            ${currentPage === "account.html" ? 'aria-current="page"' : ""}
-            data-community-page="account.html"
-        >
-
-            <span class="nav-profile">
-
-                <img
-                    id="bottomNavAvatar"
-                    src=""
-                    alt=""
-                    hidden
-                >
-
-                <i
-                    id="bottomNavAvatarFallback"
-                    class="fa-regular fa-user"
-                    aria-hidden="true"
-                ></i>
-
-            </span>
-
-        </a>
-
-    `;
-
+    navigation.appendChild(
+        createAccountLink()
+    );
 
     mount.replaceChildren(navigation);
 
 
     /* =================================================
-       HANDLE COMMUNITY NAVIGATION
+       NAVIGATION CLICK HANDLING
     ================================================= */
 
-    navigation.querySelectorAll("[data-community-page]")
-        .forEach(link => {
+    navigation.querySelectorAll(
+        "[data-community-page]"
+    ).forEach(link => {
 
-            link.addEventListener("click", event => {
+        link.addEventListener("click", event => {
 
-                const targetPage =
-                    link.dataset.communityPage;
+            const targetPage =
+                link.dataset.communityPage;
 
-                // Remember Community before navigation.
+            markCommunityEntered();
 
-                markCommunityEntered();
+            if (targetPage === currentPage) {
 
-                // If already on this page, prevent reload.
+                event.preventDefault();
 
-                if (targetPage === currentPage) {
-
-                    event.preventDefault();
-
-                    return;
-
-                }
-
-                // Other Community pages can load normally.
-                // The session flag prevents the loader
-                // from appearing again on Community Home.
-
-            });
+            }
 
         });
 
+    });
 
-    /* =================================================
-       LOAD ACCOUNT PHOTO
-    ================================================= */
+}
 
-    onAuthStateChanged(auth, async user => {
 
-        const avatar = document.getElementById(
-            "bottomNavAvatar"
+/* =====================================================
+   LOAD MEMBER AVATAR
+===================================================== */
+
+function showAvatarFallback(avatar, fallback) {
+
+    avatar.hidden = true;
+
+    fallback.hidden = false;
+
+}
+
+
+function loadMemberAvatar(user) {
+
+    const avatar = document.getElementById(
+        "bottomNavAvatar"
+    );
+
+    const fallback = document.getElementById(
+        "bottomNavAvatarFallback"
+    );
+
+    if (!avatar || !fallback) {
+        return;
+    }
+
+    if (!user) {
+
+        showAvatarFallback(
+            avatar,
+            fallback
         );
 
-        const fallback = document.getElementById(
-            "bottomNavAvatarFallback"
-        );
+        return;
 
-        if (!avatar || !fallback) return;
+    }
 
+    let photoURL = user.photoURL || "";
 
-        if (!user) {
+    getDoc(
+        doc(db, "users", user.uid)
+    ).then(userSnap => {
 
-            avatar.hidden = true;
+        if (userSnap.exists()) {
 
-            fallback.hidden = false;
+            const userData = userSnap.data();
+
+            photoURL =
+                userData.avatar ||
+                userData.photoURL ||
+                photoURL;
+
+        }
+
+        if (!photoURL) {
+
+            showAvatarFallback(
+                avatar,
+                fallback
+            );
 
             return;
 
         }
 
+        avatar.onload = () => {
 
-        let photoURL = user.photoURL || "";
+            avatar.hidden = false;
 
+            fallback.hidden = true;
 
-        try {
+        };
 
-            const userRef = doc(
-                db,
-                "users",
-                user.uid
+        avatar.onerror = () => {
+
+            showAvatarFallback(
+                avatar,
+                fallback
             );
 
-            const userSnap = await getDoc(userRef);
+        };
 
+        avatar.src = photoURL;
 
-            if (userSnap.exists()) {
+    }).catch(error => {
 
-                const userData = userSnap.data();
-
-                photoURL =
-                    userData.avatar ||
-                    userData.photoURL ||
-                    photoURL;
-
-            }
-
-        } catch (error) {
-
-            console.warn(
-                "Could not load navigation profile photo:",
-                error
-            );
-
-        }
-
+        console.warn(
+            "Could not load IQRANIX navigation avatar:",
+            error
+        );
 
         if (photoURL) {
 
@@ -327,26 +479,37 @@ if (mount) {
 
             };
 
-
             avatar.onerror = () => {
 
-                avatar.hidden = true;
-
-                fallback.hidden = false;
+                showAvatarFallback(
+                    avatar,
+                    fallback
+                );
 
             };
-
 
             avatar.src = photoURL;
 
         } else {
 
-            avatar.hidden = true;
-
-            fallback.hidden = false;
+            showAvatarFallback(
+                avatar,
+                fallback
+            );
 
         }
 
     });
 
 }
+
+
+/* =====================================================
+   AUTHENTICATION STATE
+===================================================== */
+
+onAuthStateChanged(auth, user => {
+
+    loadMemberAvatar(user);
+
+});
