@@ -4,16 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#07172F">
     <meta name="description" content="Your IQRANIX community account.">
 
-    <title>Account • IQRANIX</title>
+    <title>My Account • IQRANIX</title>
+
+    <!-- PRIORITY IMAGE PRELOADING -->
+    <link rel="preload" as="image"
+        href="account-header.png"
+        fetchpriority="high">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
     <link rel="stylesheet" href="account.css">
     <link rel="stylesheet" href="community-nav.css">
 </head>
@@ -22,53 +29,102 @@
 
 <div class="app-shell">
 
-    <!-- HEADER -->
-    <header class="account-header">
+    <!-- MOSQUE HEADER -->
+    <header class="account-hero">
 
-        <button id="backButton" class="header-icon" type="button" aria-label="Back">
-            <svg viewBox="0 0 24 24">
-                <path d="M15 18l-6-6 6-6"/>
-            </svg>
-        </button>
+        <div class="hero-topbar">
 
-        <h1 id="headerUsername" class="header-username">Account</h1>
-
-        <div class="header-actions">
-            <button id="settingsButton" class="header-icon" type="button" aria-label="Settings">
-                <svg viewBox="0 0 24 24">
-                    <path d="M6 4v16"/>
-                    <path d="M12 4v16"/>
-                    <path d="M18 4v16"/>
-                </svg>
+            <button id="backButton" class="hero-icon back-hero" type="button" aria-label="Back">
+                <i class="fa-solid fa-arrow-left"></i>
             </button>
+
+            <button id="settingsButton" class="hero-icon settings-hero" type="button" aria-label="Settings">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+
         </div>
 
-        <div id="settingsMenu" class="settings-menu hidden">
-            <button id="settingsEditButton" type="button">Edit account</button>
-            <button id="signOutButton" class="danger-option" type="button">Sign out</button>
+        <div class="hero-brand">
+            <div class="brand-crescent">☾</div>
+            <div class="brand-name">IQRANIX</div>
+            <div class="brand-tagline">Connect · Share · Learn · Grow</div>
         </div>
+
+        <!-- SETTINGS MENU -->
+        <div id="settingsMenu" class="settings-menu hidden">
+
+            <button id="settingsEditButton" type="button">
+                <i class="fa-regular fa-pen-to-square"></i>
+                Edit account
+            </button>
+
+            <button id="signOutButton" class="danger-option" type="button">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Sign out
+            </button>
+
+        </div>
+
+        <!-- CURVED WHITE AND GOLD SEPARATOR -->
+        <svg class="hero-wave" viewBox="0 0 1000 130"
+             preserveAspectRatio="none" aria-hidden="true">
+            <path
+                d="M0 48 C220 -15 440 15 610 35 C790 58 900 105 1000 55 L1000 130 L0 130 Z"
+                fill="#E8CC91"/>
+            <path
+                d="M0 55 C220 -8 440 22 610 42 C790 65 900 112 1000 62 L1000 130 L0 130 Z"
+                fill="#ffffff"/>
+        </svg>
 
     </header>
+
 
     <!-- PROFILE -->
     <section class="profile-section">
 
-        <div class="profile-main">
+        <div class="profile-top">
 
             <div class="avatar-wrap">
-                <img id="accountAvatar" src="" alt="Profile picture" hidden>
-                <div id="avatarFallback" class="avatar-fallback" hidden></div>
+
+                <img id="accountAvatar"
+                     src=""
+                     alt="Profile picture"
+                     decoding="async"
+                     fetchpriority="high"
+                     hidden>
+
+                <div id="avatarFallback"
+                     class="avatar-fallback"
+                     hidden></div>
+
             </div>
 
             <div class="profile-identity">
-                <h2 id="accountName">Loading account...</h2>
+
+                <h1 id="accountName">Loading account...</h1>
+
                 <p id="accountUsername">@member</p>
+
+                <span class="verified-mark" aria-label="IQRANIX account">
+                    <i class="fa-solid fa-check"></i>
+                </span>
+
             </div>
 
         </div>
 
-        <p id="accountBio" class="profile-bio"></p>
 
+        <p id="accountBio" class="profile-bio">
+            Together for a Better Ummah
+        </p>
+
+        <div class="profile-motto">
+            <span>📖</span>
+            <span>Learn · Share · Inspire</span>
+        </div>
+
+
+        <!-- ACCOUNT STATISTICS -->
         <div class="profile-stats">
 
             <div class="stat-item">
@@ -88,26 +144,192 @@
 
         </div>
 
+
+        <!-- PROFILE ACTIONS -->
         <div class="profile-actions">
 
             <button id="editAccountButton" class="primary-action" type="button">
-                Edit profile
+                <i class="fa-solid fa-pen"></i>
+                Edit Profile
             </button>
 
             <button id="shareProfileButton" class="secondary-action" type="button">
-                Share profile
+                <i class="fa-solid fa-share-nodes"></i>
+                Share Profile
             </button>
 
         </div>
 
     </section>
 
+
+    <!-- COMMUNITY IMPACT -->
+    <section class="impact-section">
+
+        <div class="impact-card">
+
+            <div class="impact-trophy">🏆</div>
+
+            <div class="impact-copy">
+                <h2>Your Community Impact</h2>
+                <p>You're part of a growing Ummah on IQRANIX!</p>
+            </div>
+
+            <div class="impact-pill">
+                <i class="fa-solid fa-people-group"></i>
+                <span>IQRANIX<br>Community</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FAITH JOURNEY -->
+    <section class="journey-section">
+
+        <div class="section-title-row">
+
+            <h2>My Faith Journey</h2>
+
+            <a href="javascript:void(0)" class="section-view-link">
+                My Journey
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="journey-card">
+
+            <div class="journey-image">
+                <span>📖</span>
+            </div>
+
+            <div class="journey-content">
+
+                <h3>Quran Reading</h3>
+
+                <p>
+                    <strong id="quranPagesRead">0</strong>
+                    / 604 pages
+                </p>
+
+                <div class="journey-progress">
+                    <div id="quranProgressBar" class="journey-progress-fill"></div>
+                </div>
+
+                <span id="quranProgressText" class="journey-progress-text">
+                    Your Quran journey starts here
+                </span>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right journey-arrow"></i>
+
+        </div>
+
+    </section>
+
+
+    <!-- ACHIEVEMENTS -->
+    <section class="achievements-section">
+
+        <div class="section-title-row">
+
+            <h2>My Achievements</h2>
+
+            <span class="achievement-subtitle">Milestones</span>
+
+        </div>
+
+
+        <div id="achievementsGrid" class="achievements-grid">
+
+            <div class="achievement-card">
+                <span>🏅</span>
+                <strong>Active Member</strong>
+                <small>Milestone</small>
+            </div>
+
+            <div class="achievement-card">
+                <span>📖</span>
+                <strong>Quran Learner</strong>
+                <small>Milestone</small>
+            </div>
+
+            <div class="achievement-card">
+                <span>⭐</span>
+                <strong>Community Helper</strong>
+                <small>Milestone</small>
+            </div>
+
+            <div class="achievement-card">
+                <span>🤝</span>
+                <strong>Ummah Builder</strong>
+                <small>Milestone</small>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- POSTS AND REELS -->
+    <section class="content-section">
+
+        <div class="content-heading">
+            <h2>My Contributions</h2>
+            <p>Your shared posts and videos</p>
+        </div>
+
+        <div class="content-tabs">
+
+            <button class="content-tab active"
+                    data-tab="posts"
+                    type="button">
+
+                <i class="fa-solid fa-table-cells-large"></i>
+                Posts
+
+            </button>
+
+            <button class="content-tab"
+                    data-tab="reels"
+                    type="button">
+
+                <i class="fa-solid fa-clapperboard"></i>
+                Reels
+
+            </button>
+
+        </div>
+
+        <div id="postsPanel" class="content-panel active">
+
+            <div id="postsGrid" class="content-grid">
+                <div class="content-loading">Loading posts...</div>
+            </div>
+
+        </div>
+
+        <div id="reelsPanel" class="content-panel">
+
+            <div id="reelsGrid" class="content-grid">
+                <div class="content-loading">Loading Reels...</div>
+            </div>
+
+        </div>
+
+    </section>
+
+
     <!-- DISCOVER PEOPLE -->
     <section class="discover-section">
 
-        <div class="section-heading">
+        <div class="section-title-row">
             <div>
-                <span class="eyebrow">COMMUNITY</span>
+                <span class="discover-eyebrow">COMMUNITY</span>
                 <h2>Discover people</h2>
             </div>
         </div>
@@ -118,44 +340,6 @@
 
     </section>
 
-    <!-- POSTS AND REELS -->
-    <section class="content-section">
-
-        <div class="content-tabs">
-
-            <button class="content-tab active" data-tab="posts" type="button">
-                <svg viewBox="0 0 24 24">
-                    <rect x="3" y="3" width="7" height="7"/>
-                    <rect x="14" y="3" width="7" height="7"/>
-                    <rect x="3" y="14" width="7" height="7"/>
-                    <rect x="14" y="14" width="7" height="7"/>
-                </svg>
-                Posts
-            </button>
-
-            <button class="content-tab" data-tab="reels" type="button">
-                <svg viewBox="0 0 24 24">
-                    <rect x="3" y="3" width="18" height="18" rx="3"/>
-                    <path d="M10 8l6 4-6 4z"/>
-                </svg>
-                Reels
-            </button>
-
-        </div>
-
-        <div id="postsPanel" class="content-panel active">
-            <div id="postsGrid" class="content-grid">
-                <div class="content-loading">Loading posts...</div>
-            </div>
-        </div>
-
-        <div id="reelsPanel" class="content-panel">
-            <div id="reelsGrid" class="content-grid">
-                <div class="content-loading">Loading Reels...</div>
-            </div>
-        </div>
-
-    </section>
 
     <!-- EDIT PROFILE MODAL -->
     <div id="editModal" class="modal-overlay hidden">
@@ -165,16 +349,25 @@
             <div class="modal-heading">
                 <h2>Edit profile</h2>
 
-                <button id="closeEditModal" class="close-button" type="button" aria-label="Close">
-                    ×
-                </button>
+                <button id="closeEditModal"
+                        class="close-button"
+                        type="button"
+                        aria-label="Close">×</button>
             </div>
 
             <label for="editName">Display name</label>
-            <input id="editName" type="text" maxlength="50" placeholder="Your name">
+
+            <input id="editName"
+                   type="text"
+                   maxlength="50"
+                   placeholder="Your name">
 
             <label for="editBio">Bio</label>
-            <textarea id="editBio" rows="4" maxlength="180" placeholder="Tell people about yourself"></textarea>
+
+            <textarea id="editBio"
+                      rows="4"
+                      maxlength="180"
+                      placeholder="Tell people about yourself"></textarea>
 
             <p id="editStatus" class="form-status"></p>
 
@@ -186,6 +379,7 @@
 
     </div>
 
+
     <!-- SHARE PROFILE MODAL -->
     <div id="shareModal" class="modal-overlay hidden">
 
@@ -194,26 +388,34 @@
             <div class="modal-heading">
                 <h2>Share profile</h2>
 
-                <button id="closeShareModal" class="close-button" type="button" aria-label="Close">
-                    ×
-                </button>
+                <button id="closeShareModal"
+                        class="close-button"
+                        type="button"
+                        aria-label="Close">×</button>
             </div>
 
             <p>Share your IQRANIX account with others.</p>
 
             <div class="share-link-row">
+
                 <span id="shareProfileLink"></span>
-                <button id="copyProfileLink" type="button">Copy</button>
+
+                <button id="copyProfileLink" type="button">
+                    Copy
+                </button>
+
             </div>
 
         </div>
 
     </div>
 
+
     <!-- SHARED BOTTOM NAVIGATION -->
     <div id="communityNavMount"></div>
 
 </div>
+
 
 <script type="module" src="account.js"></script>
 <script type="module" src="community-nav.js"></script>
