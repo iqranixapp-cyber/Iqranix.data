@@ -128,9 +128,10 @@ a {
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    display: block;
+    object-fit: cover;
     object-position: center top;
-    background: var(--navy);
+    background: transparent;
     border: 0;
     outline: 0;
 }
@@ -1612,4 +1613,3 @@ textarea:focus-visible {
         transition-duration: .01ms !important;
     }
 }
-
