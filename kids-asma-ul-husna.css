@@ -1,0 +1,901 @@
+
+/* =========================================================
+   IQRANIX KIDS — ASMA UL HUSNA
+   Royal Sapphire + Champagne Gold
+   Premium Islamic Learning Experience
+========================================================= */
+
+:root {
+    --navy: #07172F;
+    --navy-light: #102B59;
+    --navy-soft: #173967;
+    --gold: #E8CC91;
+    --gold-dark: #C9A967;
+    --ivory: #F7F4EC;
+    --white: #FFFFFF;
+    --text: #17253A;
+    --muted: #788398;
+    --border: #E9E4D8;
+    --green: #25845C;
+    --green-soft: #E8F5ED;
+    --shadow: 0 12px 35px rgba(7, 23, 47, 0.08);
+    --radius: 20px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    scroll-behavior: smooth;
+    background: var(--ivory);
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: var(--ivory);
+    color: var(--text);
+    font-family: "DM Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid rgba(201, 169, 103, 0.5);
+    outline-offset: 3px;
+}
+
+.asma-page {
+    width: 100%;
+    max-width: 900px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding-bottom: 30px;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.asma-header {
+    height: 76px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--navy);
+    color: var(--white);
+}
+
+.back-button {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: rgba(255,255,255,0.09);
+    color: var(--gold);
+    font-size: 25px;
+    transition: background 0.2s ease;
+}
+
+.back-button:active {
+    background: rgba(255,255,255,0.18);
+}
+
+.header-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.header-small {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--gold);
+}
+
+.header-main {
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.header-decoration {
+    width: 42px;
+    text-align: center;
+    color: var(--gold);
+    font-size: 25px;
+}
+
+/* =========================================================
+   HERO SECTION
+========================================================= */
+
+.asma-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 405px;
+    padding: 43px 27px 30px;
+    background:
+        radial-gradient(
+            circle at 88% 18%,
+            rgba(232,204,145,0.15),
+            transparent 28%
+        ),
+        linear-gradient(
+            135deg,
+            #07172F 0%,
+            #102B59 55%,
+            #183C68 100%
+        );
+    color: var(--white);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 530px;
+}
+
+.hero-eyebrow {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid rgba(232,204,145,0.35);
+    border-radius: 30px;
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.asma-hero h1 {
+    margin-top: 23px;
+    font-family: "Playfair Display", serif;
+    font-size: clamp(35px, 8vw, 54px);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.asma-hero h1 span {
+    color: var(--gold);
+}
+
+.hero-arabic {
+    margin-top: 22px;
+    color: var(--gold);
+    font-family: "Amiri", serif;
+    font-size: 30px;
+    line-height: 1.7;
+}
+
+.hero-translation {
+    margin-top: 3px;
+    color: rgba(255,255,255,0.82);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.hero-reference {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.hero-moon {
+    position: absolute;
+    right: 32px;
+    top: 35px;
+    color: rgba(232,204,145,0.18);
+    font-size: 145px;
+    line-height: 1;
+    transform: rotate(-20deg);
+    pointer-events: none;
+}
+
+.hero-decoration {
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    border: 1px solid rgba(232,204,145,0.10);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.hero-decoration-one {
+    right: -85px;
+    bottom: -75px;
+}
+
+.hero-decoration-two {
+    right: -45px;
+    bottom: -35px;
+}
+
+.hero-progress {
+    max-width: 420px;
+    margin-top: 27px;
+    padding: 13px 15px;
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 13px;
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(8px);
+}
+
+.progress-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    color: rgba(255,255,255,0.8);
+    font-size: 10px;
+}
+
+.progress-info strong {
+    color: var(--gold);
+    font-size: 10px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.16);
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+        90deg,
+        var(--gold-dark),
+        var(--gold)
+    );
+    transition: width 0.4s ease;
+}
+
+/* =========================================================
+   INTRODUCTION
+========================================================= */
+
+.intro-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin: 25px 20px 20px;
+    padding: 19px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.intro-icon {
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #F5EBD7;
+    color: var(--gold-dark);
+    font-size: 22px;
+}
+
+.intro-text h2 {
+    margin-bottom: 6px;
+    color: var(--navy);
+    font-family: "Playfair Display", serif;
+    font-size: 19px;
+}
+
+.intro-text p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* =========================================================
+   LEARNING SUMMARY
+========================================================= */
+
+.learning-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    margin: 0 20px 32px;
+    padding: 19px 8px;
+    border-radius: var(--radius);
+    background: var(--navy);
+    box-shadow: 0 10px 25px rgba(7,23,47,0.12);
+}
+
+.summary-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.summary-number {
+    color: var(--gold);
+    font-family: "Playfair Display", serif;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.summary-label {
+    color: rgba(255,255,255,0.75);
+    font-size: 9px;
+    text-align: center;
+}
+
+.summary-divider {
+    width: 1px;
+    height: 36px;
+    background: rgba(255,255,255,0.18);
+}
+
+/* =========================================================
+   SECTION HEADING
+========================================================= */
+
+.search-section {
+    margin: 0 20px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.section-eyebrow {
+    color: var(--gold-dark);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.section-heading h2 {
+    margin-top: 5px;
+    color: var(--navy);
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+}
+
+.section-count {
+    padding-bottom: 4px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* =========================================================
+   SEARCH BOX
+========================================================= */
+
+.search-box {
+    height: 53px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 15px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--white);
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.search-box:focus-within {
+    border-color: var(--gold-dark);
+    box-shadow: 0 0 0 3px rgba(201,169,103,0.12);
+}
+
+.search-icon {
+    color: var(--gold-dark);
+    font-size: 24px;
+    transform: rotate(-25deg);
+}
+
+.search-box input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.search-box input::placeholder {
+    color: #A3AAB6;
+}
+
+.search-box input:focus-visible {
+    outline: none;
+}
+
+.search-box button {
+    display: none;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #F0EEE8;
+    color: var(--muted);
+    font-size: 19px;
+}
+
+/* =========================================================
+   FILTER BUTTONS
+========================================================= */
+
+.filter-section {
+    display: flex;
+    gap: 9px;
+    margin: 17px 20px 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.filter-section::-webkit-scrollbar {
+    display: none;
+}
+
+.filter-button {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    background: var(--white);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.filter-button.active {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: var(--gold);
+}
+
+/* =========================================================
+   NAMES GRID
+========================================================= */
+
+.names-section {
+    margin: 0 20px;
+}
+
+.names-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.name-card {
+    position: relative;
+    min-width: 0;
+    min-height: 173px;
+    overflow: hidden;
+    padding: 15px 12px 13px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--white);
+    box-shadow: 0 5px 18px rgba(7,23,47,0.035);
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.name-card:active {
+    transform: scale(0.98);
+}
+
+.name-card.learned {
+    border-color: rgba(37,132,92,0.35);
+    background: linear-gradient(
+        145deg,
+        #FFFFFF,
+        #F4FBF6
+    );
+}
+
+.name-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+}
+
+.name-number {
+    color: #A5AAB3;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.learned-indicator {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #F0EEE8;
+    color: #A5AAB3;
+    font-size: 12px;
+}
+
+.name-card.learned .learned-indicator {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.name-arabic {
+    margin-top: 13px;
+    color: var(--navy);
+    font-family: "Amiri", serif;
+    font-size: clamp(25px, 6vw, 34px);
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.name-transliteration {
+    margin-top: 4px;
+    color: var(--gold-dark);
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.name-meaning {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.name-card-action {
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px;
+    border-radius: 9px;
+    background: #F5F2EB;
+    color: var(--navy);
+    font-size: 9px;
+    font-weight: 800;
+    transition: background 0.2s ease;
+}
+
+.name-card.learned .name-card-action {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-state {
+    padding: 45px 15px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.empty-icon {
+    margin-bottom: 12px;
+    color: var(--gold-dark);
+    font-size: 35px;
+}
+
+.empty-state h3 {
+    color: var(--navy);
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+}
+
+.empty-state p {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* =========================================================
+   ENCOURAGEMENT
+========================================================= */
+
+.encouragement-section {
+    position: relative;
+    overflow: hidden;
+    margin: 35px 20px 25px;
+    padding: 28px 22px;
+    border: 1px solid rgba(232,204,145,0.3);
+    border-radius: 22px;
+    background: linear-gradient(
+        135deg,
+        #102B59,
+        #07172F
+    );
+    color: var(--white);
+    text-align: center;
+}
+
+.encouragement-decoration {
+    margin-bottom: 10px;
+    color: var(--gold);
+    font-size: 24px;
+}
+
+.encouragement-section h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+    color: var(--gold);
+}
+
+.encouragement-section p {
+    max-width: 420px;
+    margin: 10px auto 16px;
+    color: rgba(255,255,255,0.76);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.encouragement-arabic {
+    display: block;
+    color: var(--gold);
+    font-family: "Amiri", serif;
+    font-size: 28px;
+    line-height: 1.8;
+}
+
+.encouragement-translation {
+    display: block;
+    margin-top: 2px;
+    color: rgba(255,255,255,0.7);
+    font-size: 10px;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.asma-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 20px;
+    text-align: center;
+}
+
+.footer-symbol {
+    color: var(--gold-dark);
+    font-size: 21px;
+}
+
+.asma-footer strong {
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.asma-footer span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.asma-footer small {
+    margin-top: 8px;
+    color: #A3AAB6;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+/* =========================================================
+   TABLET AND DESKTOP
+========================================================= */
+
+@media (min-width: 600px) {
+
+    .asma-page {
+        padding-bottom: 45px;
+    }
+
+    .asma-header {
+        padding: 0 30px;
+    }
+
+    .asma-hero {
+        min-height: 435px;
+        padding: 55px 45px 35px;
+        border-radius: 0 0 25px 25px;
+    }
+
+    .asma-hero h1 {
+        font-size: 58px;
+    }
+
+    .hero-moon {
+        right: 65px;
+        top: 50px;
+        font-size: 190px;
+    }
+
+    .intro-section,
+    .learning-summary {
+        margin-left: 35px;
+        margin-right: 35px;
+    }
+
+    .search-section,
+    .names-section {
+        margin-left: 35px;
+        margin-right: 35px;
+    }
+
+    .filter-section {
+        margin-left: 35px;
+        margin-right: 35px;
+    }
+
+    .names-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .name-card {
+        min-height: 185px;
+        padding: 18px 15px;
+    }
+
+    .name-arabic {
+        font-size: 36px;
+    }
+
+    .name-transliteration {
+        font-size: 12px;
+    }
+
+    .name-meaning {
+        font-size: 11px;
+    }
+
+    .encouragement-section {
+        margin-left: 35px;
+        margin-right: 35px;
+        padding: 35px;
+    }
+}
+
+@media (min-width: 800px) {
+
+    .names-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .asma-header {
+        border-radius: 0 0 15px 15px;
+    }
+}
+
+/* =========================================================
+   SMALL MOBILE DEVICES
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .asma-hero {
+        padding: 35px 20px 25px;
+    }
+
+    .asma-hero h1 {
+        font-size: 34px;
+    }
+
+    .hero-moon {
+        right: 10px;
+        font-size: 110px;
+    }
+
+    .intro-section {
+        margin-left: 13px;
+        margin-right: 13px;
+        padding: 15px;
+    }
+
+    .learning-summary {
+        margin-left: 13px;
+        margin-right: 13px;
+    }
+
+    .search-section,
+    .names-section {
+        margin-left: 13px;
+        margin-right: 13px;
+    }
+
+    .filter-section {
+        margin-left: 13px;
+        margin-right: 13px;
+    }
+
+    .names-grid {
+        gap: 9px;
+    }
+
+    .name-card {
+        min-height: 165px;
+        padding: 12px 8px;
+    }
+
+    .name-arabic {
+        font-size: 27px;
+    }
+
+    .name-transliteration {
+        font-size: 10px;
+    }
+
+    .name-meaning {
+        font-size: 9px;
+    }
+
+    .encouragement-section {
+        margin-left: 13px;
+        margin-right: 13px;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
