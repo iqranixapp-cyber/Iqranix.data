@@ -5,8 +5,8 @@
 
    Features:
    - Original IQRANIX SVG navigation icons
-   - Royal Sapphire and Champagne Gold appearance
-   - Compact bottom navigation
+   - Royal Sapphire and Champagne Gold identity
+   - Compact five-item bottom navigation
    - Signed-in member avatar
    - Prevents reloading the current page
    - Remembers Community entry for this tab session
@@ -55,10 +55,7 @@ const currentPage = window.location.pathname
 
 
 /* =====================================================
-   CUSTOM IQRANIX ICON COLLECTION
-
-   These are original navigation drawings,
-   not Font Awesome or Instagram icons.
+   ORIGINAL IQRANIX ICON COLLECTION
 ===================================================== */
 
 const ICONS = {
@@ -69,7 +66,6 @@ const ICONS = {
             <path d="M3.5 10.5 12 3.8l8.5 6.7"/>
             <path d="M5.5 9.5v10.2h13V9.5"/>
             <path d="M9.2 19.7v-6.1h5.6v6.1"/>
-            <path d="M3.5 10.5 12 4.2l8.5 6.3"/>
         </svg>
     `,
 
@@ -106,7 +102,7 @@ const ICONS = {
     `,
 
     account: `
-        <svg viewBox="0 0 24 24"
+        <svg class="iq-nav-icon" viewBox="0 0 24 24"
              aria-hidden="true">
             <path d="M12 3.5a8.5 8.5 0 1 0 0 17
                      8.5 8.5 0 0 0 0-17Z"/>
@@ -280,6 +276,9 @@ function createAccountLink() {
 
 /* =====================================================
    NAVIGATION DESTINATIONS
+
+   Account is created separately because it contains
+   the signed-in member's profile image.
 ===================================================== */
 
 const navigationItems = [
@@ -306,13 +305,10 @@ const navigationItems = [
         page: "messages.html",
         label: "Messages",
         icon: ICONS.messages
-    },
+    }
 
-        page:"account.html",
-        label:"Account",
-        icon:ICONS.account
-}
 ];
+
 
 /* =====================================================
    BUILD AND MOUNT NAVIGATION
@@ -352,9 +348,7 @@ if (mount) {
     mount.replaceChildren(navigation);
 
 
-    /* =================================================
-       NAVIGATION CLICK HANDLING
-    ================================================= */
+    /* NAVIGATION CLICK HANDLING */
 
     navigation.querySelectorAll(
         "[data-community-page]"
@@ -381,7 +375,7 @@ if (mount) {
 
 
 /* =====================================================
-   LOAD MEMBER AVATAR
+   AVATAR FALLBACK
 ===================================================== */
 
 function showAvatarFallback(avatar, fallback) {
@@ -393,7 +387,11 @@ function showAvatarFallback(avatar, fallback) {
 }
 
 
-function loadMemberAvatar(user) {
+/* =====================================================
+   LOAD MEMBER AVATAR
+===================================================== */
+
+async function loadMemberAvatar(user) {
 
     const avatar = document.getElementById(
         "bottomNavAvatar"
@@ -418,15 +416,21 @@ function loadMemberAvatar(user) {
 
     }
 
+    avatar.hidden = true;
+
+    fallback.hidden = false;
+
     let photoURL = user.photoURL || "";
 
-    getDoc(
-        doc(db, "users", user.uid)
-    ).then(userSnap => {
+    try {
 
-        if (userSnap.exists()) {
+        const userSnapshot = await getDoc(
+            doc(db, "users", user.uid)
+        );
 
-            const userData = userSnap.data();
+        if (userSnapshot.exists()) {
+
+            const userData = userSnapshot.data();
 
             photoURL =
                 userData.avatar ||
@@ -435,74 +439,44 @@ function loadMemberAvatar(user) {
 
         }
 
-        if (!photoURL) {
-
-            showAvatarFallback(
-                avatar,
-                fallback
-            );
-
-            return;
-
-        }
-
-        avatar.onload = () => {
-
-            avatar.hidden = false;
-
-            fallback.hidden = true;
-
-        };
-
-        avatar.onerror = () => {
-
-            showAvatarFallback(
-                avatar,
-                fallback
-            );
-
-        };
-
-        avatar.src = photoURL;
-
-    }).catch(error => {
+    } catch (error) {
 
         console.warn(
-            "Could not load IQRANIX navigation avatar:",
+            "Could not load IQRANIX navigation profile:",
             error
         );
 
-        if (photoURL) {
+    }
 
-            avatar.onload = () => {
+    if (!photoURL) {
 
-                avatar.hidden = false;
+        showAvatarFallback(
+            avatar,
+            fallback
+        );
 
-                fallback.hidden = true;
+        return;
 
-            };
+    }
 
-            avatar.onerror = () => {
+    avatar.onload = () => {
 
-                showAvatarFallback(
-                    avatar,
-                    fallback
-                );
+        avatar.hidden = false;
 
-            };
+        fallback.hidden = true;
 
-            avatar.src = photoURL;
+    };
 
-        } else {
+    avatar.onerror = () => {
 
-            showAvatarFallback(
-                avatar,
-                fallback
-            );
+        showAvatarFallback(
+            avatar,
+            fallback
+        );
 
-        }
+    };
 
-    });
+    avatar.src = photoURL;
 
 }
 
@@ -516,3 +490,8 @@ onAuthStateChanged(auth, user => {
     loadMemberAvatar(user);
 
 });
+
+
+/* =====================================================
+   END — IQRANIX SIGNATURE COMMUNITY NAVIGATION
+===================================================== */
