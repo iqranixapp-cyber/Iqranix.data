@@ -1,17 +1,22 @@
 
 /* =========================================================
-   IQRANIX ACCOUNT — CLEAN WHITE DESIGN
+   IQRANIX COMMUNITY ACCOUNT
+   Original Sapphire + Emerald + Champagne design
 ========================================================= */
 
 :root {
-    --account-bg: #ffffff;
-    --account-card: #ffffff;
-    --account-primary: #087a50;
-    --account-primary-dark: #07583c;
-    --account-text: #17251e;
-    --account-muted: #89938d;
-    --account-border: #eeeeee;
-    --account-danger: #dc4545;
+    --navy: #07172F;
+    --navy-light: #102B59;
+    --gold: #E8CC91;
+    --gold-light: #FFF8E8;
+    --green: #078653;
+    --green-dark: #076B46;
+    --green-light: #EAF6EC;
+    --text: #101916;
+    --muted: #7C8982;
+    --border: #E9EAE7;
+    --white: #ffffff;
+    --danger: #d94343;
 }
 
 * {
@@ -27,7 +32,7 @@ html {
 body {
     min-height: 100vh;
     background: #ffffff;
-    color: var(--account-text);
+    color: var(--text);
     font-family: "DM Sans", Arial, sans-serif;
     padding-bottom: calc(85px + env(safe-area-inset-bottom));
 }
@@ -52,124 +57,184 @@ a {
     max-width: 760px;
     min-height: 100vh;
     margin: 0 auto;
-    background: #ffffff;
-    position: relative;
-}
-
-/* HEADER */
-
-.account-header {
-    height: 62px;
-    padding: 0 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(255,255,255,0.97);
-    border-bottom: 1px solid var(--account-border);
-    backdrop-filter: blur(15px);
-}
-
-.header-username {
-    flex: 1;
-    text-align: center;
-    font-size: 17px;
-    font-weight: 800;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.header-icon {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    border: none;
-    background: transparent;
-    color: var(--account-text);
-    border-radius: 50%;
-}
-
-.header-icon:active {
-    background: #f3f6f4;
-}
-
-.header-icon svg {
-    width: 23px;
-    height: 23px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.header-actions {
-    display: flex;
-    align-items: center;
-}
-
-.settings-menu {
-    position: absolute;
-    top: 55px;
-    right: 15px;
-    width: 190px;
-    padding: 7px;
     background: white;
-    border: 1px solid var(--account-border);
-    border-radius: 13px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.10);
-    z-index: 300;
-}
-
-.settings-menu button {
-    width: 100%;
-    padding: 13px;
-    border: none;
-    background: transparent;
-    text-align: left;
-    color: var(--account-text);
-    border-radius: 8px;
-    font-size: 14px;
-}
-
-.settings-menu button:active {
-    background: #f5f7f5;
-}
-
-.settings-menu .danger-option {
-    color: var(--account-danger);
+    position: relative;
+    overflow: hidden;
 }
 
 .hidden {
     display: none !important;
 }
 
-/* PROFILE */
 
-.profile-section {
-    background: #ffffff;
-    padding: 25px 20px 22px;
-    border-bottom: 1px solid var(--account-border);
+/* =========================================================
+   MOSQUE HEADER
+========================================================= */
+
+.account-hero {
+    height: 345px;
+    width: 100%;
+    position: relative;
+    background-color: var(--navy);
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(4, 19, 42, 0.38),
+            rgba(4, 19, 42, 0.03)
+        ),
+        url("account-header.png");
+    background-size: cover;
+    background-position: center 48%;
+    overflow: visible;
+    z-index: 2;
 }
 
-.profile-main {
+.hero-topbar {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    left: 15px;
+    right: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 8;
+}
+
+.hero-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    background: rgba(4, 20, 43, 0.28);
+    color: white;
+    font-size: 19px;
+    backdrop-filter: blur(8px);
+}
+
+.hero-icon:active {
+    background: rgba(255,255,255,0.18);
+}
+
+.hero-brand {
+    position: absolute;
+    left: 7%;
+    top: 95px;
+    color: var(--gold);
+    text-align: center;
+    z-index: 3;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+}
+
+.brand-crescent {
+    font-family: Georgia, serif;
+    font-size: 35px;
+    line-height: 1;
+    margin-bottom: 2px;
+}
+
+.brand-name {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(27px, 7vw, 43px);
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand-tagline {
+    margin-top: 3px;
+    font-family: Georgia, serif;
+    font-size: clamp(11px, 3vw, 16px);
+    white-space: nowrap;
+}
+
+.hero-wave {
+    position: absolute;
+    width: 100%;
+    height: 105px;
+    bottom: -1px;
+    left: 0;
+    z-index: 4;
+    display: block;
+    overflow: visible;
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   SETTINGS MENU
+========================================================= */
+
+.settings-menu {
+    position: absolute;
+    top: 65px;
+    right: 16px;
+    width: 195px;
+    padding: 7px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.17);
+    z-index: 100;
+}
+
+.settings-menu button {
+    width: 100%;
+    padding: 13px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 10px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    color: var(--text);
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.settings-menu button:active {
+    background: #f4f6f4;
+}
+
+.settings-menu .danger-option {
+    color: var(--danger);
+}
+
+
+/* =========================================================
+   PROFILE
+========================================================= */
+
+.profile-section {
+    position: relative;
+    z-index: 5;
+    background: white;
+    padding: 0 24px 22px;
+    margin-top: -72px;
+}
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-height: 150px;
 }
 
 .avatar-wrap {
-    width: 86px;
-    height: 86px;
-    flex-shrink: 0;
-    padding: 3px;
+    width: 205px;
+    height: 205px;
+    flex: 0 0 205px;
+    padding: 7px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #087a50, #b8ddc8);
-    overflow: hidden;
+    background: linear-gradient(
+        145deg,
+        var(--green),
+        #ffffff 45%,
+        var(--gold)
+    );
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    position: relative;
+    z-index: 6;
 }
 
 .avatar-wrap img,
@@ -178,259 +243,436 @@ a {
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    background: #f0f5f1;
+    background: var(--navy);
+    border: 4px solid white;
 }
 
 .avatar-fallback {
     display: grid;
     place-items: center;
-    color: var(--account-primary);
-    font-size: 28px;
+    color: var(--gold);
+    font-size: 55px;
     font-weight: 800;
 }
 
 .profile-identity {
     min-width: 0;
+    position: relative;
+    padding-right: 20px;
 }
 
-.profile-identity h2 {
-    font-size: 20px;
+.profile-identity h1 {
+    font-size: clamp(20px, 5vw, 29px);
     font-weight: 800;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.8px;
     overflow-wrap: anywhere;
 }
 
 .profile-identity p {
     margin-top: 5px;
-    color: var(--account-muted);
-    font-size: 13px;
-}
-
-.profile-bio {
-    margin-top: 16px;
-    color: #48574e;
-    font-size: 14px;
-    line-height: 1.6;
+    color: var(--muted);
+    font-size: 15px;
     overflow-wrap: anywhere;
 }
 
-/* PROFILE STATS */
+.verified-mark {
+    position: absolute;
+    top: 2px;
+    right: -3px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #1685e8;
+    color: white;
+    font-size: 11px;
+}
+
+.profile-bio {
+    margin: 4px 0 12px;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.profile-motto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 14px;
+    padding: 8px 18px;
+    border-radius: 30px;
+    background: var(--green-light);
+    color: #17241d;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+
+/* =========================================================
+   STATISTICS
+========================================================= */
 
 .profile-stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    margin-top: 22px;
-    padding: 16px 0;
-    border-top: 1px solid var(--account-border);
-    border-bottom: 1px solid var(--account-border);
+    padding: 12px 0 17px;
+    margin-top: 3px;
 }
 
 .stat-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
+    border-right: 1px solid #d8d8d8;
+}
+
+.stat-item:last-child {
+    border-right: none;
 }
 
 .stat-item strong {
-    font-size: 19px;
+    font-size: 25px;
     font-weight: 800;
+    color: #111;
 }
 
 .stat-item span {
-    color: var(--account-muted);
-    font-size: 12px;
+    color: #555f5a;
+    font-size: 14px;
 }
 
-/* PROFILE BUTTONS */
+
+/* =========================================================
+   PROFILE ACTIONS
+========================================================= */
 
 .profile-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 17px;
+    gap: 12px;
+    margin-top: 10px;
 }
 
 .primary-action,
 .secondary-action {
-    min-height: 43px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 700;
+    min-height: 57px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border-radius: 17px;
+    font-size: 15px;
+    font-weight: 800;
     transition: 0.2s ease;
 }
 
 .primary-action {
-    background: var(--account-primary);
+    background: linear-gradient(135deg, #078d59, #08774f);
     color: white;
-    border: 1px solid var(--account-primary);
+    border: 1px solid #078653;
 }
 
 .primary-action:active {
-    background: var(--account-primary-dark);
+    transform: scale(0.98);
 }
 
 .secondary-action {
     background: white;
-    color: var(--account-text);
-    border: 1px solid #dfe5e1;
+    color: #111;
+    border: 1.5px solid #d8d8d8;
 }
 
 .secondary-action:active {
-    background: #f7f9f7;
+    background: #f7f7f7;
 }
 
-/* DISCOVER PEOPLE */
 
-.discover-section {
-    background: #ffffff;
-    padding: 23px 18px;
-    border-bottom: 1px solid var(--account-border);
+/* =========================================================
+   COMMUNITY IMPACT
+========================================================= */
+
+.impact-section {
+    padding: 0 22px 22px;
 }
 
-.section-heading {
+.impact-card {
+    min-height: 91px;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #cce7d6;
+    border-radius: 25px;
+    background: linear-gradient(105deg, #e8f6e9, #eff8ed);
+}
+
+.impact-trophy {
+    flex: 0 0 45px;
+    font-size: 36px;
+    text-align: center;
+}
+
+.impact-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.impact-copy h2 {
+    color: #096d46;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.impact-copy p {
+    margin-top: 5px;
+    color: #24362c;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.impact-pill {
+    flex: 0 0 auto;
+    min-height: 58px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 40px;
+    background: linear-gradient(135deg, #09985f, #08764c);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.impact-pill i {
+    font-size: 23px;
+}
+
+
+/* =========================================================
+   SECTION HEADINGS
+========================================================= */
+
+.journey-section,
+.achievements-section {
+    padding: 0 22px 23px;
+}
+
+.section-title-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 17px;
+    gap: 10px;
+    margin-bottom: 13px;
 }
 
-.eyebrow {
-    color: var(--account-primary);
-    font-size: 10px;
+.section-title-row h2 {
+    font-size: 21px;
     font-weight: 800;
-    letter-spacing: 1.5px;
+    letter-spacing: -0.5px;
 }
 
-.section-heading h2 {
-    margin-top: 5px;
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 22px;
-    font-weight: 700;
-}
-
-.suggested-users {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 2px 0 8px;
-    scrollbar-width: none;
-}
-
-.suggested-users::-webkit-scrollbar {
-    display: none;
-}
-
-.suggestion-loading,
-.suggestion-empty {
-    color: var(--account-muted);
-    font-size: 13px;
-    padding: 10px 0;
-}
-
-.suggestion-card {
-    min-width: 145px;
-    max-width: 145px;
-    padding: 15px 10px;
-    border: 1px solid var(--account-border);
-    border-radius: 13px;
+.section-view-link {
     display: flex;
     align-items: center;
-    flex-direction: column;
-    text-align: center;
-    background: #ffffff;
-}
-
-.suggestion-avatar,
-.suggestion-fallback {
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-bottom: 9px;
-    background: #f0f5f1;
-}
-
-.suggestion-fallback {
-    display: grid;
-    place-items: center;
-    color: var(--account-primary);
-    font-size: 20px;
-    font-weight: 800;
-}
-
-.suggestion-name {
-    max-width: 100%;
-    font-size: 13px;
-    font-weight: 800;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    gap: 8px;
+    color: #08774e;
+    font-size: 14px;
+    font-weight: 700;
     white-space: nowrap;
 }
 
-.suggestion-username {
-    margin-top: 3px;
-    color: var(--account-muted);
-    font-size: 11px;
-    overflow-wrap: anywhere;
-}
-
-.follow-button {
-    width: 100%;
-    margin-top: 12px;
-    padding: 8px;
-    border: none;
-    border-radius: 8px;
-    background: var(--account-primary);
-    color: white;
+.achievement-subtitle {
+    color: var(--green-dark);
     font-size: 12px;
     font-weight: 700;
 }
 
-.follow-button:disabled {
-    opacity: 0.65;
+
+/* =========================================================
+   FAITH JOURNEY
+========================================================= */
+
+.journey-card {
+    min-height: 135px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border: 1px solid #eee3c9;
+    border-radius: 26px;
+    background: linear-gradient(110deg, #fff9e9, #f8f3e7);
 }
 
-/* POSTS AND REELS */
+.journey-image {
+    flex: 0 0 105px;
+    display: grid;
+    place-items: center;
+    font-size: 68px;
+}
+
+.journey-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.journey-content h3 {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.journey-content p {
+    margin-top: 5px;
+    font-size: 15px;
+}
+
+.journey-content p strong {
+    color: #08774e;
+}
+
+.journey-progress {
+    height: 12px;
+    margin-top: 12px;
+    border-radius: 20px;
+    background: #deded4;
+    overflow: hidden;
+}
+
+.journey-progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #07935a, #08774e);
+    transition: width 0.5s ease;
+}
+
+.journey-progress-text {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.journey-arrow {
+    color: #111;
+    font-size: 19px;
+    margin-left: 3px;
+}
+
+
+/* =========================================================
+   ACHIEVEMENTS
+========================================================= */
+
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.achievement-card {
+    min-height: 115px;
+    padding: 12px 5px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #e8e1d2;
+    border-radius: 19px;
+    background: linear-gradient(145deg, #fffaf0, #f5f0e4);
+    text-align: center;
+}
+
+.achievement-card > span {
+    font-size: 31px;
+    line-height: 1.2;
+}
+
+.achievement-card strong {
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+.achievement-card small {
+    color: #8a8170;
+    font-size: 9px;
+}
+
+.achievement-card.unlocked {
+    border-color: #c4dfce;
+    background: linear-gradient(145deg, #f0fbf2, #e5f4e8);
+}
+
+.achievement-card.unlocked small {
+    color: #08774e;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   POSTS AND REELS
+========================================================= */
 
 .content-section {
-    background: #ffffff;
-    min-height: 350px;
+    background: white;
+    border-top: 1px solid var(--border);
+    min-height: 300px;
+}
+
+.content-heading {
+    padding: 22px 22px 13px;
+}
+
+.content-heading h2 {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.content-heading p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
 }
 
 .content-tabs {
-    height: 55px;
+    height: 54px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    border-bottom: 1px solid var(--account-border);
+    border-bottom: 1px solid var(--border);
 }
 
 .content-tab {
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     gap: 9px;
     border: none;
-    border-bottom: 2px solid transparent;
+    border-bottom: 3px solid transparent;
     background: white;
-    color: #929d96;
-    font-size: 13px;
+    color: #8b9690;
+    font-size: 14px;
     font-weight: 700;
 }
 
 .content-tab.active {
-    color: var(--account-primary);
-    border-bottom-color: var(--account-primary);
+    color: var(--green);
+    border-bottom-color: var(--green);
 }
 
-.content-tab svg {
-    width: 19px;
-    height: 19px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.content-tab i {
+    font-size: 17px;
 }
 
 .content-panel {
@@ -452,7 +694,7 @@ a {
     position: relative;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    background: #f5f7f5;
+    background: #f4f6f4;
     cursor: pointer;
 }
 
@@ -503,7 +745,7 @@ a {
     grid-column: 1 / -1;
     padding: 45px 15px;
     text-align: center;
-    color: var(--account-muted);
+    color: var(--muted);
     font-size: 13px;
 }
 
@@ -515,7 +757,7 @@ a {
     align-items: center;
     gap: 10px;
     text-align: center;
-    color: var(--account-muted);
+    color: var(--muted);
 }
 
 .empty-icon {
@@ -524,8 +766,8 @@ a {
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: #f0f5f1;
-    color: var(--account-primary);
+    background: var(--green-light);
+    color: var(--green);
     font-size: 25px;
 }
 
@@ -535,7 +777,115 @@ a {
     line-height: 1.6;
 }
 
-/* MODALS */
+
+/* =========================================================
+   DISCOVER PEOPLE
+========================================================= */
+
+.discover-section {
+    padding: 24px 20px 28px;
+    border-top: 1px solid var(--border);
+}
+
+.discover-eyebrow {
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.discover-section .section-title-row h2 {
+    margin-top: 5px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 23px;
+}
+
+.suggested-users {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    scrollbar-width: none;
+}
+
+.suggested-users::-webkit-scrollbar {
+    display: none;
+}
+
+.suggestion-loading,
+.suggestion-empty {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 10px 0;
+}
+
+.suggestion-card {
+    min-width: 145px;
+    max-width: 145px;
+    padding: 15px 10px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    background: white;
+}
+
+.suggestion-avatar,
+.suggestion-fallback {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 9px;
+    background: #f0f5f1;
+}
+
+.suggestion-fallback {
+    display: grid;
+    place-items: center;
+    color: var(--green);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.suggestion-name {
+    max-width: 100%;
+    font-size: 13px;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suggestion-username {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.follow-button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 9px;
+    border: none;
+    border-radius: 9px;
+    background: var(--green);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.follow-button:disabled {
+    opacity: 0.65;
+}
+
+
+/* =========================================================
+   MODALS
+========================================================= */
 
 .modal-overlay {
     position: fixed;
@@ -547,10 +897,6 @@ a {
     padding: 20px;
     background: rgba(0, 0, 0, 0.48);
     backdrop-filter: blur(4px);
-}
-
-.modal-overlay.hidden {
-    display: none !important;
 }
 
 .modal-card {
@@ -582,7 +928,7 @@ a {
     border: none;
     border-radius: 50%;
     background: #f2f4f2;
-    color: var(--account-text);
+    color: var(--text);
     font-size: 24px;
 }
 
@@ -601,13 +947,13 @@ a {
     border-radius: 9px;
     outline: none;
     background: white;
-    color: var(--account-text);
+    color: var(--text);
     font-size: 14px;
 }
 
 .modal-card input:focus,
 .modal-card textarea:focus {
-    border-color: var(--account-primary);
+    border-color: var(--green);
     box-shadow: 0 0 0 3px rgba(8,122,80,0.08);
 }
 
@@ -618,7 +964,7 @@ a {
 
 .form-status {
     margin-top: 10px;
-    color: var(--account-danger);
+    color: var(--danger);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -629,7 +975,7 @@ a {
     padding: 14px;
     border: none;
     border-radius: 10px;
-    background: var(--account-primary);
+    background: var(--green);
     color: white;
     font-size: 14px;
     font-weight: 800;
@@ -639,10 +985,13 @@ a {
     opacity: 0.6;
 }
 
-/* SHARE PROFILE */
+
+/* =========================================================
+   SHARE PROFILE
+========================================================= */
 
 .share-card > p {
-    color: var(--account-muted);
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.6;
     margin-bottom: 16px;
@@ -653,9 +1002,9 @@ a {
     align-items: center;
     gap: 8px;
     padding: 9px;
-    border: 1px solid var(--account-border);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    background: #ffffff;
+    background: white;
 }
 
 .share-link-row span {
@@ -670,60 +1019,278 @@ a {
     padding: 9px 13px;
     border: none;
     border-radius: 8px;
-    background: var(--account-primary);
+    background: var(--green);
     color: white;
     font-size: 12px;
     font-weight: 700;
 }
 
-/* SHARED NAVIGATION MOUNT */
+
+/* =========================================================
+   SHARED NAVIGATION MOUNT
+========================================================= */
 
 #communityNavMount {
     position: relative;
     z-index: 500;
 }
 
-/* RESPONSIVE */
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
 
 @media (min-width: 600px) {
-    .profile-section {
-        padding: 30px;
+
+    .account-hero {
+        height: 385px;
     }
 
-    .discover-section {
-        padding: 28px;
+    .hero-brand {
+        left: 8%;
+        top: 110px;
+    }
+
+    .profile-section {
+        padding-left: 32px;
+        padding-right: 32px;
     }
 
     .avatar-wrap {
-        width: 100px;
-        height: 100px;
+        width: 220px;
+        height: 220px;
+        flex-basis: 220px;
     }
 
-    .profile-identity h2 {
-        font-size: 23px;
+    .impact-section,
+    .journey-section,
+    .achievements-section {
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+
+    .impact-card {
+        padding: 16px 22px;
+    }
+
+    .journey-image {
+        flex-basis: 125px;
+        font-size: 78px;
+    }
+
+    .achievement-card {
+        min-height: 135px;
     }
 }
 
-@media (max-width: 380px) {
+
+@media (max-width: 520px) {
+
+    .account-hero {
+        height: 300px;
+        background-position: center center;
+    }
+
+    .hero-brand {
+        top: 92px;
+        left: 6%;
+    }
+
+    .hero-wave {
+        height: 91px;
+    }
+
     .profile-section {
-        padding: 20px 14px;
+        margin-top: -65px;
+        padding-left: 17px;
+        padding-right: 17px;
+    }
+
+    .profile-top {
+        min-height: 132px;
+        gap: 12px;
     }
 
     .avatar-wrap {
-        width: 75px;
-        height: 75px;
+        width: 150px;
+        height: 150px;
+        flex-basis: 150px;
+        padding: 5px;
     }
 
-    .profile-identity h2 {
+    .avatar-fallback {
+        font-size: 38px;
+    }
+
+    .profile-identity h1 {
+        font-size: 21px;
+    }
+
+    .profile-identity p {
+        font-size: 13px;
+    }
+
+    .verified-mark {
+        width: 19px;
+        height: 19px;
+        font-size: 9px;
+    }
+
+    .profile-bio {
         font-size: 17px;
+        margin-top: 8px;
+    }
+
+    .profile-motto {
+        font-size: 13px;
     }
 
     .stat-item strong {
-        font-size: 17px;
+        font-size: 22px;
     }
 
-    .suggestion-card {
-        min-width: 130px;
-        max-width: 130px;
+    .stat-item span {
+        font-size: 12px;
+    }
+
+    .primary-action,
+    .secondary-action {
+        min-height: 51px;
+        font-size: 13px;
+        border-radius: 14px;
+    }
+
+    .impact-section {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .impact-card {
+        gap: 8px;
+        padding: 11px 9px;
+        border-radius: 20px;
+    }
+
+    .impact-trophy {
+        flex-basis: 33px;
+        font-size: 29px;
+    }
+
+    .impact-copy h2 {
+        font-size: 12px;
+    }
+
+    .impact-copy p {
+        font-size: 10px;
+    }
+
+    .impact-pill {
+        min-height: 49px;
+        padding: 6px 9px;
+        font-size: 9px;
+    }
+
+    .impact-pill i {
+        font-size: 19px;
+    }
+
+    .journey-section,
+    .achievements-section {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .section-title-row h2 {
+        font-size: 18px;
+    }
+
+    .section-view-link {
+        font-size: 12px;
+    }
+
+    .journey-card {
+        min-height: 116px;
+        padding: 10px;
+        gap: 8px;
+        border-radius: 20px;
+    }
+
+    .journey-image {
+        flex-basis: 72px;
+        font-size: 51px;
+    }
+
+    .journey-content h3 {
+        font-size: 15px;
+    }
+
+    .journey-content p {
+        font-size: 13px;
+    }
+
+    .journey-progress {
+        height: 10px;
+        margin-top: 9px;
+    }
+
+    .journey-arrow {
+        font-size: 16px;
+    }
+
+    .achievement-card {
+        min-height: 100px;
+        border-radius: 15px;
+        padding: 8px 3px;
+    }
+
+    .achievement-card > span {
+        font-size: 26px;
+    }
+
+    .achievement-card strong {
+        font-size: 9px;
+    }
+
+    .achievement-card small {
+        font-size: 8px;
+    }
+}
+
+
+@media (max-width: 360px) {
+
+    .avatar-wrap {
+        width: 125px;
+        height: 125px;
+        flex-basis: 125px;
+    }
+
+    .profile-top {
+        min-height: 115px;
+    }
+
+    .profile-identity h1 {
+        font-size: 18px;
+    }
+
+    .profile-identity p {
+        font-size: 12px;
+    }
+
+    .profile-bio {
+        font-size: 15px;
+    }
+
+    .impact-pill {
+        padding: 5px 7px;
+    }
+
+    .journey-image {
+        flex-basis: 58px;
+        font-size: 43px;
+    }
+
+    .achievement-card strong {
+        font-size: 8px;
     }
 }
