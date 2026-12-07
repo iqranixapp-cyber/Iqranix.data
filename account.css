@@ -2274,3 +2274,454 @@ textarea:focus-visible {
 .profile-tagline {
     overflow-wrap: anywhere;
 }
+
+/* =========================================================
+   IQRANIX ACCOUNT — COMPACT PROFILE CORRECTION
+   Remove unwanted line • Avatar below header • Tight layout
+========================================================= */
+
+
+/* 1. REMOVE UNWANTED HEADER LINES AND CSS CURVES */
+
+.account-cover,
+.account-cover-image,
+.profile-section,
+.profile-main {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none;
+}
+
+.account-cover::before,
+.account-cover::after,
+.profile-section::before,
+.profile-section::after {
+    content: none !important;
+    display: none !important;
+}
+
+.account-cover {
+    overflow: hidden;
+    background: var(--navy);
+}
+
+.account-cover-image {
+    display: block;
+    object-fit: contain;
+    object-position: center top;
+}
+
+
+/* 2. PROFILE STARTS BELOW THE HEADER CURVE */
+
+.profile-section {
+    position: relative;
+    z-index: 2;
+    padding-top: 5px;
+}
+
+.profile-main {
+    position: relative;
+    z-index: 3;
+
+    display: flex;
+    align-items: center;
+
+    min-height: 0;
+    margin-top: 8px;
+
+    gap: 13px;
+}
+
+
+/* 3. SMALLER PROFILE PHOTO */
+
+.avatar-wrap {
+    flex: 0 0 auto;
+
+    width: clamp(78px, 15vw, 108px);
+    padding: 4px;
+
+    z-index: 3;
+}
+
+#accountAvatar,
+.avatar-fallback {
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+}
+
+.avatar-camera {
+    width: 29px;
+    height: 29px;
+    font-size: 11px;
+    bottom: 3px;
+}
+
+
+/* 4. PROFILE NAME AND USERNAME */
+
+.profile-identity {
+    flex: 1;
+    min-width: 0;
+}
+
+.name-line {
+    gap: 5px;
+}
+
+.name-line h1 {
+    font-size: clamp(16px, 2.2vw, 22px);
+    line-height: 1.2;
+}
+
+.verified-mark {
+    width: 19px;
+    height: 19px;
+    font-size: 10px;
+}
+
+.profile-identity > p {
+    margin-top: 3px;
+    font-size: clamp(11px, 1.5vw, 14px);
+}
+
+
+/* 5. SMALLER MOTTO */
+
+.profile-motto {
+    margin-top: 9px;
+    padding: 0 4px;
+
+    font-size: clamp(13px, 1.9vw, 17px);
+    line-height: 1.3;
+}
+
+
+/* 6. SMALLER LEARN • SHARE • INSPIRE */
+
+.profile-tagline {
+    min-height: 30px;
+
+    margin-top: 7px;
+    padding: 5px 13px;
+
+    gap: 5px;
+
+    font-size: clamp(10px, 1.4vw, 13px);
+    line-height: 1.2;
+}
+
+
+/* 7. COMPACT STATISTICS */
+
+.profile-stats {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.stat-item {
+    gap: 1px;
+}
+
+.stat-item strong {
+    font-size: clamp(18px, 2.5vw, 22px);
+    line-height: 1.2;
+}
+
+.stat-item span {
+    font-size: clamp(10px, 1.3vw, 12px);
+}
+
+.stat-divider {
+    height: 32px;
+}
+
+
+/* 8. COMPACT PROFILE BUTTONS */
+
+.profile-actions {
+    gap: 8px;
+}
+
+.profile-actions button {
+    min-height: 42px;
+
+    padding: 7px 9px;
+
+    gap: 6px;
+    border-radius: 12px;
+
+    font-size: clamp(10px, 1.4vw, 13px);
+}
+
+.profile-actions button i {
+    font-size: 11px;
+}
+
+
+/* 9. COMMUNITY IMPACT */
+
+.community-impact {
+    gap: 10px;
+
+    margin-top: 9px;
+    margin-bottom: 20px;
+
+    padding: 12px 13px;
+    border-radius: 16px;
+}
+
+.impact-trophy {
+    font-size: 28px;
+}
+
+.impact-copy h2 {
+    font-size: clamp(12px, 1.6vw, 15px);
+    line-height: 1.25;
+}
+
+.impact-copy p {
+    margin-top: 3px;
+    font-size: clamp(10px, 1.3vw, 12px);
+    line-height: 1.4;
+}
+
+.impact-members {
+    min-width: 88px;
+    gap: 6px;
+    padding: 9px 10px;
+}
+
+.impact-members > i {
+    font-size: 17px;
+}
+
+.impact-members strong {
+    font-size: 13px;
+}
+
+.impact-members span {
+    font-size: 9px;
+}
+
+
+/* 10. COMPACT SECTION HEADINGS */
+
+.faith-section,
+.achievements-section,
+.discover-section,
+.content-section {
+    margin-top: 21px;
+}
+
+.section-title-row {
+    margin-bottom: 9px;
+}
+
+.section-title-row h2,
+.section-heading h2 {
+    font-size: clamp(15px, 1.9vw, 19px);
+}
+
+.section-view-link {
+    font-size: 12px;
+}
+
+
+/* 11. QURAN PROGRESS CARD */
+
+.faith-card {
+    grid-template-columns: 76px minmax(0, 1fr) 15px;
+    gap: 11px;
+    padding: 12px;
+    border-radius: 16px;
+}
+
+.faith-image {
+    font-size: 46px;
+}
+
+.faith-content h3 {
+    font-size: 14px;
+}
+
+.faith-content p {
+    font-size: 11px;
+}
+
+.faith-progress-track {
+    height: 7px;
+    margin-top: 7px;
+}
+
+
+/* 12. ACHIEVEMENTS */
+
+.achievements-grid {
+    gap: 7px;
+}
+
+.achievement-card {
+    min-height: 92px;
+    padding: 8px 4px;
+    border-radius: 13px;
+}
+
+.achievement-icon {
+    font-size: 27px;
+    margin-bottom: 3px;
+}
+
+.achievement-card strong,
+.achievement-card > span:last-child {
+    font-size: 10px;
+}
+
+
+/* 13. SMALL PHONES */
+
+@media (max-width: 420px) {
+
+    .profile-main {
+        margin-top: 7px;
+        gap: 10px;
+    }
+
+    .avatar-wrap {
+        width: 88px;
+    }
+
+    .name-line h1 {
+        font-size: 16px;
+    }
+
+    .profile-identity > p {
+        font-size: 11px;
+    }
+
+    .profile-motto {
+        font-size: 14px;
+        margin-top: 8px;
+    }
+
+    .profile-tagline {
+        min-height: 29px;
+        font-size: 10px;
+        padding: 5px 11px;
+    }
+
+    .profile-stats {
+        margin-top: 13px;
+        margin-bottom: 13px;
+    }
+
+    .stat-item strong {
+        font-size: 18px;
+    }
+
+    .stat-item span {
+        font-size: 10px;
+    }
+
+    .profile-actions button {
+        min-height: 40px;
+        font-size: 10px;
+        padding: 6px 5px;
+    }
+
+    .impact-copy h2 {
+        font-size: 12px;
+    }
+
+    .impact-copy p {
+        font-size: 10px;
+    }
+
+    .impact-members {
+        min-width: 76px;
+        padding: 8px;
+    }
+
+    .impact-members strong {
+        font-size: 12px;
+    }
+
+    .faith-card {
+        grid-template-columns: 62px minmax(0, 1fr) 13px;
+        gap: 9px;
+        padding: 10px;
+    }
+}
+
+
+/* 14. VERY NARROW PHONES */
+
+@media (max-width: 350px) {
+
+    .avatar-wrap {
+        width: 78px;
+    }
+
+    .profile-main {
+        gap: 8px;
+    }
+
+    .name-line h1 {
+        font-size: 15px;
+    }
+
+    .profile-motto {
+        font-size: 12px;
+    }
+
+    .profile-actions button {
+        font-size: 9px;
+    }
+
+    .impact-copy h2 {
+        font-size: 11px;
+    }
+
+    .impact-members {
+        min-width: 69px;
+    }
+
+    .impact-members > i {
+        font-size: 14px;
+    }
+}
+
+
+/* 15. TABLETS AND DESKTOPS */
+
+@media (min-width: 600px) {
+
+    .profile-main {
+        margin-top: 10px;
+    }
+
+    .avatar-wrap {
+        width: 115px;
+    }
+
+    .profile-actions {
+        max-width: 620px;
+    }
+}
+
+@media (min-width: 900px) {
+
+    .profile-main {
+        margin-top: 12px;
+    }
+
+    .avatar-wrap {
+        width: 125px;
+    }
+
+    .profile-motto {
+        font-size: 18px;
+    }
+}
