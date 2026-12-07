@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#07172F">
+
+    <meta name="description"
+          content="Discover and learn the 99 Beautiful Names of Allah with IQRANIX Kids.">
+
+    <title>Asma ul Husna | IQRANIX Kids</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="kids-asma-ul-husna.css">
+</head>
+
+<body>
+
+    <main class="asma-page">
+
+        <!-- TOP NAVIGATION -->
+        <header class="asma-header">
+
+            <button class="back-button"
+                    type="button"
+                    onclick="history.back()"
+                    aria-label="Go back">
+                <span>&#8592;</span>
+            </button>
+
+            <div class="header-title">
+                <span class="header-small">IQRANIX KIDS</span>
+                <span class="header-main">Asma ul Husna</span>
+            </div>
+
+            <div class="header-decoration" aria-hidden="true">
+                &#10022;
+            </div>
+
+        </header>
+
+
+        <!-- HERO SECTION -->
+        <section class="asma-hero">
+
+            <div class="hero-decoration hero-decoration-one"></div>
+            <div class="hero-decoration hero-decoration-two"></div>
+
+            <div class="hero-content">
+
+                <span class="hero-eyebrow">
+                    THE 99 BEAUTIFUL NAMES
+                </span>
+
+                <h1>
+                    Learn the<br>
+                    Beautiful Names<br>
+                    <span>of Allah</span>
+                </h1>
+
+                <div class="hero-arabic" lang="ar" dir="rtl">
+                    وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ
+                </div>
+
+                <p class="hero-translation">
+                    And to Allah belong the Most Beautiful Names.
+                </p>
+
+                <span class="hero-reference">
+                    Qur'an 7:180
+                </span>
+
+                <div class="hero-progress">
+
+                    <div class="progress-info">
+                        <span>Your learning journey</span>
+                        <strong id="heroProgressText">0 / 99 learned</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             id="heroProgressBar"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="hero-moon" aria-hidden="true">
+                ☾
+            </div>
+
+        </section>
+
+
+        <!-- INTRODUCTION -->
+        <section class="intro-section">
+
+            <div class="intro-icon">
+                <span>&#10022;</span>
+            </div>
+
+            <div class="intro-text">
+
+                <h2>A Beautiful Journey</h2>
+
+                <p>
+                    Discover the beautiful Names of Allah, learn
+                    their meanings and reflect on what they teach us
+                    about our Creator.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- LEARNING SUMMARY -->
+        <section class="learning-summary">
+
+            <div class="summary-card">
+
+                <span class="summary-number" id="totalNames">
+                    99
+                </span>
+
+                <span class="summary-label">
+                    Beautiful Names
+                </span>
+
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-card">
+
+                <span class="summary-number" id="learnedCount">
+                    0
+                </span>
+
+                <span class="summary-label">
+                    Names Learned
+                </span>
+
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-card">
+
+                <span class="summary-number" id="remainingCount">
+                    99
+                </span>
+
+                <span class="summary-label">
+                    To Discover
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- SEARCH -->
+        <section class="search-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-eyebrow">
+                        EXPLORE
+                    </span>
+
+                    <h2>The Beautiful Names</h2>
+                </div>
+
+                <span class="section-count">
+                    01 — 99
+                </span>
+
+            </div>
+
+            <div class="search-box">
+
+                <span class="search-icon">&#9906;</span>
+
+                <input
+                    type="search"
+                    id="nameSearch"
+                    placeholder="Search Arabic name or meaning..."
+                    autocomplete="off"
+                    aria-label="Search the Beautiful Names">
+
+                <button id="clearSearch"
+                        type="button"
+                        aria-label="Clear search">
+                    &times;
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- FILTERS -->
+        <section class="filter-section">
+
+            <button class="filter-button active"
+                    data-filter="all"
+                    type="button">
+                All Names
+            </button>
+
+            <button class="filter-button"
+                    data-filter="not-learned"
+                    type="button">
+                To Learn
+            </button>
+
+            <button class="filter-button"
+                    data-filter="learned"
+                    type="button">
+                Learned
+            </button>
+
+        </section>
+
+
+        <!-- NAMES GRID -->
+        <section class="names-section">
+
+            <div class="names-grid" id="namesGrid">
+
+                <!-- Names will be rendered by JavaScript -->
+
+            </div>
+
+            <div class="empty-state" id="emptyState" hidden>
+
+                <div class="empty-icon">
+                    &#10022;
+                </div>
+
+                <h3>No Names Found</h3>
+
+                <p>
+                    Try another name or search term.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- LEARNING ENCOURAGEMENT -->
+        <section class="encouragement-section">
+
+            <div class="encouragement-decoration">
+                &#10022;
+            </div>
+
+            <h2>Keep Discovering</h2>
+
+            <p>
+                Every Name you learn is an opportunity to increase
+                your knowledge and reflection.
+            </p>
+
+            <span class="encouragement-arabic" lang="ar" dir="rtl">
+                سُبْحَانَ اللَّهِ
+            </span>
+
+            <span class="encouragement-translation">
+                Glory be to Allah
+            </span>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="asma-footer">
+
+            <div class="footer-symbol">
+                &#10022;
+            </div>
+
+            <strong>IQRANIX KIDS</strong>
+
+            <span>
+                Learning, discovering and growing.
+            </span>
+
+            <small>
+                © IQRANIX 2026
+            </small>
+
+        </footer>
+
+    </main>
+
+
+    <script src="kids-asma-ul-husna.js"></script>
+
+</body>
+</html>
