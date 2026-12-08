@@ -36,15 +36,15 @@ import {
 
    Text • Images • Voice • Audio • Video
 
-   Calling improvements:
-   - Early Firestore call invitations
+   Calling:
+   - Firestore-compatible offer publishing
+   - Early call invitations
    - Parallel media and TURN preparation
-   - In-memory TURN credential caching
+   - TURN credential caching
    - Incoming call before SDP is ready
-   - Offer waiting with timeout
-   - Safer WebRTC candidate handling
-   - Connection and reconnection states
-   - Cancellation and stale-call protection
+   - Reliable ICE candidate signalling
+   - Stale-call protection
+   - Safer cancellation and cleanup
 ========================================================= */
 
 const storage = getStorage(app);
@@ -142,7 +142,16 @@ let remoteStream = null;
 
 let candidateQueue = [];
 let remoteDescriptionReady = false;
+
+/*
+   ICE candidates can be generated before the offer or answer
+   has been published. They wait on this gate.
+
+   Unlike the old Promise-only implementation, this gate can
+   always be released during cleanup.
+*/
 let signalReady = Promise.resolve();
+let releaseSignalGate = null;
 
 let mediaRecorder = null;
 let recordingStream = null;
@@ -301,6 +310,37 @@ function setCallStatus(status) {
     if ($("activeCallStatus")) {
         $("activeCallStatus").textContent = status;
     }
+
+    if ($("preparingCallStatus") && callPreparing) {
+        $("preparingCallStatus").textContent = status;
+    }
+}
+
+/* =========================================================
+   CALL SIGNAL GATE
+========================================================= */
+
+function createSignalGate() {
+    releaseSignalGate = null;
+
+    signalReady = new Promise(resolve => {
+        releaseSignalGate = resolve;
+    });
+}
+
+function releaseSignal() {
+    if (releaseSignalGate) {
+        const release = releaseSignalGate;
+        releaseSignalGate = null;
+        release();
+    }
+}
+
+function resetSignalGate() {
+    // Never leave ICE callbacks waiting on an unresolved promise.
+    releaseSignal();
+
+    signalReady = Promise.resolve();
 }
 
 /* =========================================================
@@ -1596,7 +1636,6 @@ async function getTurnIceServers() {
         return cachedTurnIceServers;
     }
 
-    // Concurrent requests share the same Worker request.
     if (turnRequestPromise) {
         return turnRequestPromise;
     }
@@ -1628,7 +1667,6 @@ async function getTurnIceServers() {
 
         const expiresIn = Number(data.expiresIn) || 3600;
 
-        // Keep a safety margin before the Worker credentials expire.
         const safeLifetime = Math.max(
             60,
             expiresIn - 300
@@ -1647,6 +1685,65 @@ async function getTurnIceServers() {
     } finally {
         turnRequestPromise = null;
     }
+}
+
+/* =========================================================
+   CALL MEDIA + TURN PREPARATION
+========================================================= */
+
+/*
+   Promise.allSettled prevents a camera/microphone stream from
+   being leaked if the TURN request fails, or vice versa.
+*/
+
+async function prepareCallResources(type, callId, generation) {
+    const mediaPromise = navigator.mediaDevices.getUserMedia({
+        audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+        },
+        video: type === "video"
+            ? {
+                facingMode: "user",
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+                frameRate: { ideal: 30, max: 30 }
+            }
+            : false
+    });
+
+    const turnPromise = getTurnIceServers();
+
+    const [mediaResult, turnResult] = await Promise.allSettled([
+        mediaPromise,
+        turnPromise
+    ]);
+
+    if (mediaResult.status === "rejected") {
+        if (turnResult.status === "fulfilled") {
+            console.warn("TURN prepared, but media access failed.");
+        }
+
+        throw mediaResult.reason;
+    }
+
+    const stream = mediaResult.value;
+
+    if (turnResult.status === "rejected") {
+        stream.getTracks().forEach(track => track.stop());
+        throw turnResult.reason;
+    }
+
+    if (!isCurrentCall(callId, generation)) {
+        stream.getTracks().forEach(track => track.stop());
+        throw new Error("Call preparation was cancelled.");
+    }
+
+    return {
+        stream,
+        iceServers: turnResult.value
+    };
 }
 
 /* =========================================================
@@ -1679,9 +1776,11 @@ function hidePreparingCall() {
 $("cancelPreparingCallButton")?.addEventListener(
     "click",
     async () => {
-        callGeneration++;
+        if (!callPreparing && !activeCallId) return;
+
         callPreparing = false;
         hidePreparingCall();
+
         await cleanupCall(true);
     }
 );
@@ -1714,9 +1813,6 @@ function showActiveCall(name, avatar, status = "Connecting…") {
 
     $("remoteVideo").classList.toggle("hidden", !videoCall);
     $("localVideo").classList.toggle("hidden", !videoCall);
-
-    $("remoteAudio").muted = isRemoteAudioMuted;
-    $("remoteVideo").muted = isRemoteAudioMuted;
 }
 
 function hideCallScreens() {
@@ -1795,7 +1891,6 @@ function listenForIncomingCalls() {
                         ? callerSnap.data()
                         : {};
 
-                    // The call may have ended while the profile was loading.
                     const latestCall = await getDoc(
                         doc(db, "calls", callDoc.id)
                     );
@@ -2179,9 +2274,13 @@ function listenForCallChanges(callId, role) {
                 !peerConnection.currentRemoteDescription
             ) {
                 try {
-                    await peerConnection.setRemoteDescription(
+                    const pc = peerConnection;
+
+                    await pc.setRemoteDescription(
                         new RTCSessionDescription(data.answer)
                     );
+
+                    if (!isCurrentCall(callId)) return;
 
                     await flushCandidateQueue(callId);
 
@@ -2207,7 +2306,7 @@ function listenForCallChanges(callId, role) {
 }
 
 /* =========================================================
-   START CALL — EARLY INVITATION
+   START CALL — FIRESTORE-COMPATIBLE OFFER
 ========================================================= */
 
 async function startCall(type) {
@@ -2250,7 +2349,7 @@ async function startCall(type) {
             throw new Error("You have blocked this user.");
         }
 
-        // Publish the invitation BEFORE requesting media or TURN.
+        // Publish the invitation before preparing media or TURN.
         callRef = doc(collection(db, "calls"));
 
         activeCallId = callRef.id;
@@ -2275,53 +2374,31 @@ async function startCall(type) {
 
         if (!isCurrentCall(callRef.id, generation)) return;
 
-        // Start signalling listener and ringback as soon as invitation exists.
         listenForCallChanges(callRef.id, "caller");
         playOutgoingRingback();
 
         $("preparingCallStatus").textContent =
             "Calling… Preparing secure connection";
 
-        /*
-           Media and TURN preparation happen concurrently.
-           The receiver has already received the invitation.
-        */
-        const [stream, iceServers] = await Promise.all([
-            navigator.mediaDevices.getUserMedia({
-                audio: {
-                    echoCancellation: true,
-                    noiseSuppression: true,
-                    autoGainControl: true
-                },
-                video: type === "video"
-                    ? {
-                        facingMode: "user",
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 },
-                        frameRate: { ideal: 30, max: 30 }
-                    }
-                    : false
-            }),
-            getTurnIceServers()
-        ]);
+        const resources = await prepareCallResources(
+            type,
+            callRef.id,
+            generation
+        );
 
         if (!isCurrentCall(callRef.id, generation)) {
-            stream.getTracks().forEach(track => track.stop());
+            resources.stream.getTracks().forEach(track => track.stop());
             return;
         }
 
-        localStream = stream;
+        localStream = resources.stream;
 
-        let releaseSignal;
+        createSignalGate();
 
-        signalReady = new Promise(resolve => {
-            releaseSignal = resolve;
-        });
-
-        await createPeerConnection(
+        const pc = await createPeerConnection(
             callRef.id,
             "caller",
-            iceServers
+            resources.iceServers
         );
 
         if (!isCurrentCall(callRef.id, generation)) return;
@@ -2332,32 +2409,39 @@ async function startCall(type) {
             $("localVideo").play().catch(() => {});
         }
 
-        const offer = await peerConnection.createOffer({
+        const offer = await pc.createOffer({
             offerToReceiveAudio: true,
             offerToReceiveVideo: type === "video"
         });
 
         if (!isCurrentCall(callRef.id, generation)) return;
 
-        await peerConnection.setLocalDescription(offer);
+        await pc.setLocalDescription(offer);
 
         if (!isCurrentCall(callRef.id, generation)) return;
 
+        /*
+           CRITICAL FIRESTORE RULES FIX:
+
+           Your rules permit the caller to change ONLY "offer"
+           in this update.
+
+           Do not add offerReadyAt or any other field here.
+        */
         await updateDoc(callRef, {
             offer: {
-                type: peerConnection.localDescription.type,
-                sdp: peerConnection.localDescription.sdp
-            },
-            offerReadyAt: serverTimestamp()
+                type: pc.localDescription.type,
+                sdp: pc.localDescription.sdp
+            }
         });
 
-        // Release queued ICE writes only after the offer is published.
+        // ICE candidate writes can now proceed.
         releaseSignal();
 
         if (!isCurrentCall(callRef.id, generation)) return;
 
-        hidePreparingCall();
         callPreparing = false;
+        hidePreparingCall();
 
         showActiveCall(
             userName(activeOtherUser),
@@ -2368,6 +2452,8 @@ async function startCall(type) {
         listenForRemoteCandidates(callRef.id, "callee");
 
     } catch (error) {
+        if (generation !== callGeneration) return;
+
         showError("Start call error:", error);
 
         if (error.name === "NotAllowedError") {
@@ -2379,13 +2465,6 @@ async function startCall(type) {
         } else {
             toast(error.message || "Could not start the call.");
         }
-
-        // Invalidate any pending asynchronous preparation.
-        if (generation === callGeneration) {
-            callGeneration++;
-        }
-
-        callPreparing = false;
 
         await cleanupCall(true);
 
@@ -2433,43 +2512,25 @@ $("acceptCallButton")?.addEventListener(
 
             setCallStatus("Preparing secure connection…");
 
-            // Start TURN and local media preparation concurrently.
-            const [stream, iceServers] = await Promise.all([
-                navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        echoCancellation: true,
-                        noiseSuppression: true,
-                        autoGainControl: true
-                    },
-                    video: activeCallData.type === "video"
-                        ? {
-                            facingMode: "user",
-                            width: { ideal: 1280 },
-                            height: { ideal: 720 },
-                            frameRate: { ideal: 30, max: 30 }
-                        }
-                        : false
-                }),
-                getTurnIceServers()
-            ]);
+            const resources = await prepareCallResources(
+                activeCallData.type,
+                callId,
+                generation
+            );
 
             if (!isCurrentCall(callId, generation)) {
-                stream.getTracks().forEach(track => track.stop());
+                resources.stream.getTracks().forEach(track => track.stop());
                 return;
             }
 
-            localStream = stream;
+            localStream = resources.stream;
 
-            let releaseSignal;
+            createSignalGate();
 
-            signalReady = new Promise(resolve => {
-                releaseSignal = resolve;
-            });
-
-            await createPeerConnection(
+            const pc = await createPeerConnection(
                 callId,
                 "callee",
-                iceServers
+                resources.iceServers
             );
 
             if (!isCurrentCall(callId, generation)) return;
@@ -2479,7 +2540,6 @@ $("acceptCallButton")?.addEventListener(
 
             setCallStatus("Waiting for caller…");
 
-            // The invitation may arrive before the offer is ready.
             const data = await waitForCallOffer(
                 callId,
                 generation,
@@ -2492,17 +2552,17 @@ $("acceptCallButton")?.addEventListener(
                 throw new Error("This call is no longer ringing.");
             }
 
-            await peerConnection.setRemoteDescription(
+            await pc.setRemoteDescription(
                 new RTCSessionDescription(data.offer)
             );
 
-            await flushCandidateQueue(callId);
-
             if (!isCurrentCall(callId, generation)) return;
 
-            const answer = await peerConnection.createAnswer();
+            await flushCandidateQueue(callId);
 
-            await peerConnection.setLocalDescription(answer);
+            const answer = await pc.createAnswer();
+
+            await pc.setLocalDescription(answer);
 
             if (!isCurrentCall(callId, generation)) return;
 
@@ -2511,13 +2571,14 @@ $("acceptCallButton")?.addEventListener(
                 {
                     status: "answered",
                     answer: {
-                        type: peerConnection.localDescription.type,
-                        sdp: peerConnection.localDescription.sdp
+                        type: pc.localDescription.type,
+                        sdp: pc.localDescription.sdp
                     },
                     answeredAt: serverTimestamp()
                 }
             );
 
+            // Publish the answer before allowing callee ICE writes.
             releaseSignal();
 
             if (!isCurrentCall(callId, generation)) return;
@@ -2624,7 +2685,6 @@ $("speakerCallButton")?.addEventListener("click", () => {
 $("endCallButton")?.addEventListener(
     "click",
     async () => {
-        callGeneration++;
         await cleanupCall(true);
     }
 );
@@ -2648,9 +2708,16 @@ async function cleanupCall(notifyOtherUser) {
 
     const callId = activeCallId;
 
-    // Invalidate pending operations before waiting on Firestore.
+    /*
+       Invalidate pending asynchronous work immediately.
+       This prevents late media/SDP operations from reviving
+       a call after the user has cancelled it.
+    */
     callGeneration++;
     callPreparing = false;
+
+    // Release any ICE callbacks waiting for offer/answer publishing.
+    resetSignalGate();
 
     if (notifyOtherUser && callId) {
         try {
@@ -2658,7 +2725,8 @@ async function cleanupCall(notifyOtherUser) {
             const snap = await getDoc(callRef);
 
             if (snap.exists()) {
-                const status = snap.data().status;
+                const data = snap.data();
+                const status = data.status;
 
                 if (
                     status === "ringing" ||
@@ -2709,12 +2777,15 @@ async function cleanupCall(notifyOtherUser) {
 
     candidateQueue = [];
     remoteDescriptionReady = false;
-    signalReady = Promise.resolve();
 
     isMuted = false;
     isRemoteAudioMuted = false;
 
     incomingCallBusy = false;
+
+    if (callId) {
+        incomingCallSeen.delete(callId);
+    }
 
     if ($("muteCallButton")) {
         $("muteCallButton").innerHTML =
@@ -2818,6 +2889,8 @@ $("closeBlockedUsers")?.addEventListener("click", () => {
 
 window.addEventListener("beforeunload", () => {
     stopAllCallSounds();
+
+    resetSignalGate();
 
     unsubscribeConversations?.();
     unsubscribeMessages?.();
