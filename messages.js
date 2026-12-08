@@ -31,9 +31,20 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-storage.js";
 
 /* =========================================================
-   IQRANIX MESSAGES
+   IQRANIX MESSAGES & SIGNATURE CALLING ENGINE
    Firebase SDK 12.17.1
+
    Text • Images • Voice • Audio • Video
+
+   Calling improvements:
+   - Early Firestore call invitations
+   - Parallel media and TURN preparation
+   - In-memory TURN credential caching
+   - Incoming call before SDP is ready
+   - Offer waiting with timeout
+   - Safer WebRTC candidate handling
+   - Connection and reconnection states
+   - Cancellation and stale-call protection
 ========================================================= */
 
 const storage = getStorage(app);
@@ -47,7 +58,7 @@ const DEFAULT_AVATAR =
     "https://ui-avatars.com/api/?name=User&background=eaf3ed&color=27865b";
 
 /* =========================================================
-   IQRANIX SIGNATURE CALLING SOUNDS
+   SIGNATURE CALLING SOUNDS
 ========================================================= */
 
 const incomingRingtone = new Audio(
@@ -73,10 +84,7 @@ function playIncomingRingtone() {
     incomingRingtone.currentTime = 0;
 
     incomingRingtone.play().catch(error => {
-        console.warn(
-            "Incoming ringtone playback blocked:",
-            error
-        );
+        console.warn("Incoming ringtone blocked:", error);
     });
 }
 
@@ -91,10 +99,7 @@ function playOutgoingRingback() {
     outgoingRingback.currentTime = 0;
 
     outgoingRingback.play().catch(error => {
-        console.warn(
-            "Outgoing ringback playback blocked:",
-            error
-        );
+        console.warn("Outgoing ringback blocked:", error);
     });
 }
 
@@ -154,6 +159,13 @@ let callGeneration = 0;
 
 let peopleSearchTimer = null;
 
+let incomingCallBusy = false;
+let incomingCallSeen = new Set();
+
+let cachedTurnIceServers = null;
+let cachedTurnExpiry = 0;
+let turnRequestPromise = null;
+
 let currentBlockStatus = {
     blockedByMe: false,
     blockedByThem: false,
@@ -184,7 +196,7 @@ function showError(prefix, error) {
     const code = error?.code || "";
 
     if (code === "permission-denied") {
-        toast("Permission denied. Check the Firestore operation and rules.");
+        toast("Permission denied. Check Firebase rules.");
     } else if (code === "unavailable") {
         toast("Connection unavailable. Please try again.");
     } else {
@@ -276,6 +288,19 @@ function blockRef(blockerUid, blockedUid) {
 function stopBlockListener() {
     unsubscribeBlockStatus?.();
     unsubscribeBlockStatus = null;
+}
+
+function isCurrentCall(callId, generation = callGeneration) {
+    return (
+        activeCallId === callId &&
+        callGeneration === generation
+    );
+}
+
+function setCallStatus(status) {
+    if ($("activeCallStatus")) {
+        $("activeCallStatus").textContent = status;
+    }
 }
 
 /* =========================================================
@@ -1558,34 +1583,70 @@ async function startConversation(otherUid, otherData) {
 }
 
 /* =========================================================
-   CLOUDFLARE TURN CREDENTIALS
+   TURN CREDENTIAL CACHE
 ========================================================= */
 
 async function getTurnIceServers() {
-    const token = await currentUser.getIdToken(true);
-
-    const response = await fetch(TURN_WORKER_URL, {
-        method: "POST",
-        headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json"
-        },
-        body: "{}"
-    });
-
-    const data = await response.json();
+    const now = Date.now();
 
     if (
-        !response.ok ||
-        !Array.isArray(data.iceServers) ||
-        !data.iceServers.length
+        cachedTurnIceServers &&
+        now < cachedTurnExpiry
     ) {
-        throw new Error(
-            data.error || "TURN server configuration unavailable."
-        );
+        return cachedTurnIceServers;
     }
 
-    return data.iceServers;
+    // Concurrent requests share the same Worker request.
+    if (turnRequestPromise) {
+        return turnRequestPromise;
+    }
+
+    turnRequestPromise = (async () => {
+        const token = await currentUser.getIdToken();
+
+        const response = await fetch(TURN_WORKER_URL, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: "{}",
+            cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (
+            !response.ok ||
+            !Array.isArray(data.iceServers) ||
+            !data.iceServers.length
+        ) {
+            throw new Error(
+                data.error || "TURN server configuration unavailable."
+            );
+        }
+
+        const expiresIn = Number(data.expiresIn) || 3600;
+
+        // Keep a safety margin before the Worker credentials expire.
+        const safeLifetime = Math.max(
+            60,
+            expiresIn - 300
+        );
+
+        cachedTurnIceServers = data.iceServers;
+        cachedTurnExpiry =
+            Date.now() + safeLifetime * 1000;
+
+        return cachedTurnIceServers;
+
+    })();
+
+    try {
+        return await turnRequestPromise;
+    } finally {
+        turnRequestPromise = null;
+    }
 }
 
 /* =========================================================
@@ -1641,7 +1702,7 @@ function showIncomingCall(data, callerData) {
     $("incomingCallScreen").classList.remove("hidden");
 }
 
-function showActiveCall(name, avatar, status = "Connecting") {
+function showActiveCall(name, avatar, status = "Connecting…") {
     $("activeCallName").textContent = name;
     $("activeCallAvatar").src = avatar;
     $("activeCallStatus").textContent = status;
@@ -1653,6 +1714,9 @@ function showActiveCall(name, avatar, status = "Connecting") {
 
     $("remoteVideo").classList.toggle("hidden", !videoCall);
     $("localVideo").classList.toggle("hidden", !videoCall);
+
+    $("remoteAudio").muted = isRemoteAudioMuted;
+    $("remoteVideo").muted = isRemoteAudioMuted;
 }
 
 function hideCallScreens() {
@@ -1681,26 +1745,37 @@ function listenForIncomingCalls() {
     unsubscribeIncomingCalls = onSnapshot(
         incomingQuery,
         async snapshot => {
-            if (activeCallId || callPreparing) return;
+            if (
+                activeCallId ||
+                callPreparing ||
+                incomingCallBusy
+            ) {
+                return;
+            }
 
             for (const callDoc of snapshot.docs) {
-                if (activeCallId || callPreparing) return;
+                if (
+                    activeCallId ||
+                    callPreparing ||
+                    incomingCallBusy
+                ) {
+                    return;
+                }
+
+                if (incomingCallSeen.has(callDoc.id)) continue;
 
                 const data = callDoc.data();
 
                 if (data.calleeId !== currentUser.uid) continue;
+                if (!data.callerId || data.callerId === currentUser.uid) continue;
 
-                let blockStatus;
+                incomingCallBusy = true;
 
                 try {
-                    blockStatus = await checkBlockStatus(data.callerId);
-                } catch (error) {
-                    console.error("Incoming call block check:", error);
-                    continue;
-                }
+                    const blockStatus =
+                        await checkBlockStatus(data.callerId);
 
-                if (blockStatus.blocked) {
-                    try {
+                    if (blockStatus.blocked) {
                         await updateDoc(
                             doc(db, "calls", callDoc.id),
                             {
@@ -1708,37 +1783,53 @@ function listenForIncomingCalls() {
                                 endedAt: serverTimestamp()
                             }
                         );
-                    } catch (error) {
-                        console.warn("Could not reject blocked call:", error);
+
+                        continue;
                     }
 
-                    continue;
+                    const callerSnap = await getDoc(
+                        doc(db, "users", data.callerId)
+                    );
+
+                    const callerData = callerSnap.exists()
+                        ? callerSnap.data()
+                        : {};
+
+                    // The call may have ended while the profile was loading.
+                    const latestCall = await getDoc(
+                        doc(db, "calls", callDoc.id)
+                    );
+
+                    if (
+                        !latestCall.exists() ||
+                        latestCall.data().status !== "ringing"
+                    ) {
+                        continue;
+                    }
+
+                    activeCallId = callDoc.id;
+                    activeCallRole = "callee";
+                    activeCallData = latestCall.data();
+
+                    incomingCallSeen.add(callDoc.id);
+
+                    showIncomingCall(activeCallData, callerData);
+                    playIncomingRingtone();
+
+                    listenForCallChanges(callDoc.id, "callee");
+
+                    break;
+
+                } catch (error) {
+                    showError("Incoming call error:", error);
+
+                } finally {
+                    incomingCallBusy = false;
                 }
-
-                const callerSnap = await getDoc(
-                    doc(db, "users", data.callerId)
-                );
-
-                const callerData = callerSnap.exists()
-                    ? callerSnap.data()
-                    : {};
-
-                activeCallId = callDoc.id;
-                activeCallRole = "callee";
-                activeCallData = data;
-
-                showIncomingCall(data, callerData);
-
-                // Play the receiver's own ringtone.
-                playIncomingRingtone();
-
-                // Monitor the call in case the caller cancels or ends it.
-                listenForCallChanges(activeCallId, "callee");
-
-                break;
             }
         },
         error => {
+            incomingCallBusy = false;
             showError("Incoming call listener error:", error);
         }
     );
@@ -1748,17 +1839,29 @@ function listenForIncomingCalls() {
    WEBRTC PEER CONNECTION
 ========================================================= */
 
-async function createPeerConnection(callId, role) {
-    const iceServers = await getTurnIceServers();
+async function createPeerConnection(callId, role, iceServers) {
+    if (!isCurrentCall(callId)) {
+        throw new Error("This call is no longer active.");
+    }
 
-    peerConnection = new RTCPeerConnection({
+    const pc = new RTCPeerConnection({
         iceServers,
-        iceCandidatePoolSize: 10
+        iceCandidatePoolSize: 10,
+        bundlePolicy: "max-bundle",
+        rtcpMuxPolicy: "require"
     });
 
+    peerConnection = pc;
     remoteStream = new MediaStream();
 
-    peerConnection.ontrack = event => {
+    pc.ontrack = event => {
+        if (
+            !isCurrentCall(callId) ||
+            peerConnection !== pc
+        ) {
+            return;
+        }
+
         const tracks =
             event.streams[0]?.getTracks() || [event.track];
 
@@ -1774,64 +1877,119 @@ async function createPeerConnection(callId, role) {
 
         if (activeCallData?.type === "video") {
             $("remoteVideo").srcObject = remoteStream;
+            $("remoteVideo").play().catch(() => {});
         } else {
             $("remoteAudio").srcObject = remoteStream;
+            $("remoteAudio").play().catch(() => {});
         }
     };
 
-    peerConnection.oniceconnectionstatechange = () => {
-        const state = peerConnection?.iceConnectionState;
+    pc.oniceconnectionstatechange = () => {
+        if (
+            !isCurrentCall(callId) ||
+            peerConnection !== pc
+        ) {
+            return;
+        }
+
+        const state = pc.iceConnectionState;
 
         if (state === "connected" || state === "completed") {
-            $("activeCallStatus").textContent = "Connected";
+            setCallStatus("Connected");
+        } else if (state === "checking") {
+            setCallStatus("Connecting…");
         } else if (state === "disconnected") {
-            $("activeCallStatus").textContent = "Reconnecting…";
+            setCallStatus("Reconnecting…");
         } else if (state === "failed") {
-            $("activeCallStatus").textContent = "Connection failed";
+            setCallStatus("Connection failed");
+            toast("The network connection failed. You may need to call again.");
         }
     };
 
-    const ownCandidateCollection =
-        role === "caller"
-            ? "callerCandidates"
-            : "calleeCandidates";
+    pc.onconnectionstatechange = () => {
+        if (
+            !isCurrentCall(callId) ||
+            peerConnection !== pc
+        ) {
+            return;
+        }
 
-    peerConnection.onicecandidate = async event => {
+        const state = pc.connectionState;
+
+        if (state === "connected") {
+            setCallStatus("Connected");
+        } else if (state === "connecting") {
+            setCallStatus("Connecting…");
+        } else if (state === "disconnected") {
+            setCallStatus("Reconnecting…");
+        } else if (state === "failed") {
+            setCallStatus("Connection failed");
+        }
+    };
+
+    pc.onicecandidate = async event => {
         if (!event.candidate) return;
+
+        if (
+            !isCurrentCall(callId) ||
+            peerConnection !== pc
+        ) {
+            return;
+        }
 
         try {
             await signalReady;
+
+            if (
+                !isCurrentCall(callId) ||
+                peerConnection !== pc
+            ) {
+                return;
+            }
+
+            const ownCollection =
+                role === "caller"
+                    ? "callerCandidates"
+                    : "calleeCandidates";
 
             await addDoc(
                 collection(
                     db,
                     "calls",
                     callId,
-                    ownCandidateCollection
+                    ownCollection
                 ),
                 event.candidate.toJSON()
             );
 
         } catch (error) {
-            showError("ICE candidate write error:", error);
+            if (isCurrentCall(callId)) {
+                showError("ICE candidate write error:", error);
+            }
         }
     };
 
     if (localStream) {
         localStream.getTracks().forEach(track => {
-            peerConnection.addTrack(track, localStream);
+            pc.addTrack(track, localStream);
         });
     }
 
-    return peerConnection;
+    return pc;
 }
 
 /* =========================================================
    REMOTE ICE CANDIDATES
 ========================================================= */
 
-async function addRemoteCandidate(candidateData) {
-    if (!peerConnection || !candidateData) return;
+async function addRemoteCandidate(candidateData, callId) {
+    if (
+        !candidateData ||
+        !isCurrentCall(callId) ||
+        !peerConnection
+    ) {
+        return;
+    }
 
     const candidate = new RTCIceCandidate(candidateData);
 
@@ -1840,24 +1998,39 @@ async function addRemoteCandidate(candidateData) {
         return;
     }
 
+    const pc = peerConnection;
+
     try {
-        await peerConnection.addIceCandidate(candidate);
+        await pc.addIceCandidate(candidate);
     } catch (error) {
-        console.warn("Could not add ICE candidate:", error);
+        if (isCurrentCall(callId)) {
+            console.warn("Could not add ICE candidate:", error);
+        }
     }
 }
 
-async function flushCandidateQueue() {
+async function flushCandidateQueue(callId) {
+    if (!isCurrentCall(callId) || !peerConnection) return;
+
     remoteDescriptionReady = true;
 
     const queued = [...candidateQueue];
     candidateQueue = [];
 
+    const pc = peerConnection;
+
     for (const candidate of queued) {
+        if (
+            !isCurrentCall(callId) ||
+            peerConnection !== pc
+        ) {
+            return;
+        }
+
         try {
-            await peerConnection.addIceCandidate(candidate);
+            await pc.addIceCandidate(candidate);
         } catch (error) {
-            console.warn("Queued candidate error:", error);
+            console.warn("Queued ICE candidate error:", error);
         }
     }
 }
@@ -1865,7 +2038,7 @@ async function flushCandidateQueue() {
 function listenForRemoteCandidates(callId, remoteRole) {
     unsubscribeCandidates?.();
 
-    const remoteCandidateCollection =
+    const remoteCollection =
         remoteRole === "caller"
             ? "callerCandidates"
             : "calleeCandidates";
@@ -1875,19 +2048,87 @@ function listenForRemoteCandidates(callId, remoteRole) {
             db,
             "calls",
             callId,
-            remoteCandidateCollection
+            remoteCollection
         ),
         snapshot => {
+            if (!isCurrentCall(callId)) return;
+
             snapshot.docChanges().forEach(change => {
                 if (change.type === "added") {
-                    addRemoteCandidate(change.doc.data());
+                    addRemoteCandidate(
+                        change.doc.data(),
+                        callId
+                    );
                 }
             });
         },
         error => {
-            showError("Remote candidate listener error:", error);
+            if (isCurrentCall(callId)) {
+                showError("Remote ICE listener error:", error);
+            }
         }
     );
+}
+
+/* =========================================================
+   WAIT FOR OFFER
+========================================================= */
+
+function waitForCallOffer(callId, generation, timeoutMs = 25000) {
+    return new Promise((resolve, reject) => {
+        let finished = false;
+        let unsubscribe = null;
+
+        const timeout = setTimeout(() => {
+            finish(
+                new Error("The caller is taking too long to prepare the call.")
+            );
+        }, timeoutMs);
+
+        function finish(error, data) {
+            if (finished) return;
+
+            finished = true;
+            clearTimeout(timeout);
+            unsubscribe?.();
+
+            if (error) reject(error);
+            else resolve(data);
+        }
+
+        unsubscribe = onSnapshot(
+            doc(db, "calls", callId),
+            snapshot => {
+                if (
+                    finished ||
+                    !isCurrentCall(callId, generation)
+                ) {
+                    finish(new Error("This call is no longer active."));
+                    return;
+                }
+
+                if (!snapshot.exists()) {
+                    finish(new Error("This call is no longer available."));
+                    return;
+                }
+
+                const data = snapshot.data();
+
+                if (
+                    data.status === "ended" ||
+                    data.status === "rejected"
+                ) {
+                    finish(new Error("The caller cancelled the call."));
+                    return;
+                }
+
+                if (data.offer?.type && data.offer?.sdp) {
+                    finish(null, data);
+                }
+            },
+            error => finish(error)
+        );
+    });
 }
 
 /* =========================================================
@@ -1900,19 +2141,22 @@ function listenForCallChanges(callId, role) {
     unsubscribeCall = onSnapshot(
         doc(db, "calls", callId),
         async snapshot => {
-            if (!snapshot.exists()) return;
+            if (!isCurrentCall(callId)) return;
+
+            if (!snapshot.exists()) {
+                toast("Call is no longer available.");
+                await cleanupCall(false);
+                return;
+            }
 
             const data = snapshot.data();
 
-            // Caller stops hearing ringback once the receiver answers.
-            if (
-                role === "caller" &&
-                data.status === "answered"
-            ) {
-                stopOutgoingRingback();
+            if (data.status === "answered") {
+                if (role === "caller") {
+                    stopOutgoingRingback();
+                }
             }
 
-            // Both sides stop ringing when the call is rejected.
             if (data.status === "rejected") {
                 stopAllCallSounds();
                 toast("Call declined.");
@@ -1920,7 +2164,6 @@ function listenForCallChanges(callId, role) {
                 return;
             }
 
-            // Both sides stop ringing when the call ends.
             if (data.status === "ended") {
                 stopAllCallSounds();
                 toast("Call ended.");
@@ -1940,25 +2183,31 @@ function listenForCallChanges(callId, role) {
                         new RTCSessionDescription(data.answer)
                     );
 
-                    await flushCandidateQueue();
+                    await flushCandidateQueue(callId);
 
-                    $("activeCallStatus").textContent = "Connecting…";
+                    if (isCurrentCall(callId)) {
+                        setCallStatus("Connecting…");
+                    }
 
                 } catch (error) {
-                    showError("Apply answer error:", error);
-                    toast("Could not connect the call.");
-                    await cleanupCall(true);
+                    if (isCurrentCall(callId)) {
+                        showError("Apply answer error:", error);
+                        toast("Could not connect the call.");
+                        await cleanupCall(true);
+                    }
                 }
             }
         },
         error => {
-            showError("Call listener error:", error);
+            if (isCurrentCall(callId)) {
+                showError("Call listener error:", error);
+            }
         }
     );
 }
 
 /* =========================================================
-   START CALL
+   START CALL — EARLY INVITATION
 ========================================================= */
 
 async function startCall(type) {
@@ -1977,60 +2226,43 @@ async function startCall(type) {
         return;
     }
 
-    const thisGeneration = ++callGeneration;
+    if (!navigator.mediaDevices?.getUserMedia) {
+        toast("This browser does not support calling.");
+        return;
+    }
+
+    const generation = ++callGeneration;
+
     callPreparing = true;
 
     stopAllCallSounds();
     showPreparingCall(type);
 
+    let callRef = null;
+
     try {
         const blockStatus =
             await checkBlockStatus(activeOtherUser.uid);
+
+        if (generation !== callGeneration) return;
 
         if (blockStatus.blocked) {
             throw new Error("You have blocked this user.");
         }
 
-        localStream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: type === "video"
-                ? { facingMode: "user" }
-                : false
-        });
-
-        if (thisGeneration !== callGeneration) {
-            localStream.getTracks().forEach(track => track.stop());
-            localStream = null;
-            return;
-        }
-
-        activeCallData = {
-            type,
-            callerId: currentUser.uid,
-            calleeId: activeOtherUser.uid
-        };
-
-        const callRef = doc(collection(db, "calls"));
+        // Publish the invitation BEFORE requesting media or TURN.
+        callRef = doc(collection(db, "calls"));
 
         activeCallId = callRef.id;
         activeCallRole = "caller";
 
-        let releaseSignal;
-
-        signalReady = new Promise(resolve => {
-            releaseSignal = resolve;
-        });
-
-        await createPeerConnection(activeCallId, "caller");
-
-        const offer = await peerConnection.createOffer();
-
-        await peerConnection.setLocalDescription(offer);
-
-        if (thisGeneration !== callGeneration) {
-            await cleanupCall(false);
-            return;
-        }
+        activeCallData = {
+            callerId: currentUser.uid,
+            calleeId: activeOtherUser.uid,
+            type,
+            status: "ringing",
+            conversationId: activeConversationId
+        };
 
         await setDoc(callRef, {
             callerId: currentUser.uid,
@@ -2038,20 +2270,91 @@ async function startCall(type) {
             type,
             status: "ringing",
             conversationId: activeConversationId,
+            createdAt: serverTimestamp()
+        });
 
+        if (!isCurrentCall(callRef.id, generation)) return;
+
+        // Start signalling listener and ringback as soon as invitation exists.
+        listenForCallChanges(callRef.id, "caller");
+        playOutgoingRingback();
+
+        $("preparingCallStatus").textContent =
+            "Calling… Preparing secure connection";
+
+        /*
+           Media and TURN preparation happen concurrently.
+           The receiver has already received the invitation.
+        */
+        const [stream, iceServers] = await Promise.all([
+            navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                },
+                video: type === "video"
+                    ? {
+                        facingMode: "user",
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        frameRate: { ideal: 30, max: 30 }
+                    }
+                    : false
+            }),
+            getTurnIceServers()
+        ]);
+
+        if (!isCurrentCall(callRef.id, generation)) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+        }
+
+        localStream = stream;
+
+        let releaseSignal;
+
+        signalReady = new Promise(resolve => {
+            releaseSignal = resolve;
+        });
+
+        await createPeerConnection(
+            callRef.id,
+            "caller",
+            iceServers
+        );
+
+        if (!isCurrentCall(callRef.id, generation)) return;
+
+        if (type === "video") {
+            $("localVideo").srcObject = localStream;
+            $("localVideo").muted = true;
+            $("localVideo").play().catch(() => {});
+        }
+
+        const offer = await peerConnection.createOffer({
+            offerToReceiveAudio: true,
+            offerToReceiveVideo: type === "video"
+        });
+
+        if (!isCurrentCall(callRef.id, generation)) return;
+
+        await peerConnection.setLocalDescription(offer);
+
+        if (!isCurrentCall(callRef.id, generation)) return;
+
+        await updateDoc(callRef, {
             offer: {
                 type: peerConnection.localDescription.type,
                 sdp: peerConnection.localDescription.sdp
             },
-
-            createdAt: serverTimestamp()
+            offerReadyAt: serverTimestamp()
         });
 
+        // Release queued ICE writes only after the offer is published.
         releaseSignal();
 
-        if (type === "video") {
-            $("localVideo").srcObject = localStream;
-        }
+        if (!isCurrentCall(callRef.id, generation)) return;
 
         hidePreparingCall();
         callPreparing = false;
@@ -2062,29 +2365,34 @@ async function startCall(type) {
             "Calling…"
         );
 
-        // Play the caller's separate outgoing ringback.
-        playOutgoingRingback();
-
-        listenForRemoteCandidates(activeCallId, "callee");
-        listenForCallChanges(activeCallId, "caller");
+        listenForRemoteCandidates(callRef.id, "callee");
 
     } catch (error) {
         showError("Start call error:", error);
 
-        callPreparing = false;
-        hidePreparingCall();
-
-        stopAllCallSounds();
-
         if (error.name === "NotAllowedError") {
             toast("Allow microphone and camera permissions.");
+        } else if (error.name === "NotFoundError") {
+            toast("A required microphone or camera was not found.");
         } else if (error.code === "permission-denied") {
-            toast("Call denied by Firestore rules. Check the console error.");
+            toast("Call denied by Firestore rules.");
         } else {
             toast(error.message || "Could not start the call.");
         }
 
-        await cleanupCall(false);
+        // Invalidate any pending asynchronous preparation.
+        if (generation === callGeneration) {
+            callGeneration++;
+        }
+
+        callPreparing = false;
+
+        await cleanupCall(true);
+
+    } finally {
+        if (generation === callGeneration) {
+            callPreparing = false;
+        }
     }
 }
 
@@ -2095,14 +2403,27 @@ async function startCall(type) {
 $("acceptCallButton")?.addEventListener(
     "click",
     async () => {
-        if (!activeCallId || !activeCallData) return;
+        if (
+            !activeCallId ||
+            !activeCallData ||
+            activeCallRole !== "callee"
+        ) {
+            return;
+        }
 
-        // Stop the receiver's ringtone immediately on answer.
+        const callId = activeCallId;
+        const generation = callGeneration;
+
         stopIncomingRingtone();
+
+        $("acceptCallButton").disabled = true;
+        $("declineCallButton").disabled = true;
 
         try {
             const status =
                 await checkBlockStatus(activeCallData.callerId);
+
+            if (!isCurrentCall(callId, generation)) return;
 
             if (status.blocked) {
                 toast("This call is unavailable.");
@@ -2110,13 +2431,34 @@ $("acceptCallButton")?.addEventListener(
                 return;
             }
 
-            localStream =
-                await navigator.mediaDevices.getUserMedia({
-                    audio: true,
+            setCallStatus("Preparing secure connection…");
+
+            // Start TURN and local media preparation concurrently.
+            const [stream, iceServers] = await Promise.all([
+                navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    },
                     video: activeCallData.type === "video"
-                        ? { facingMode: "user" }
+                        ? {
+                            facingMode: "user",
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 },
+                            frameRate: { ideal: 30, max: 30 }
+                        }
                         : false
-                });
+                }),
+                getTurnIceServers()
+            ]);
+
+            if (!isCurrentCall(callId, generation)) {
+                stream.getTracks().forEach(track => track.stop());
+                return;
+            }
+
+            localStream = stream;
 
             let releaseSignal;
 
@@ -2124,16 +2466,27 @@ $("acceptCallButton")?.addEventListener(
                 releaseSignal = resolve;
             });
 
-            await createPeerConnection(activeCallId, "callee");
+            await createPeerConnection(
+                callId,
+                "callee",
+                iceServers
+            );
 
-            const callRef = doc(db, "calls", activeCallId);
-            const callSnap = await getDoc(callRef);
+            if (!isCurrentCall(callId, generation)) return;
 
-            if (!callSnap.exists()) {
-                throw new Error("This call is no longer available.");
-            }
+            // Listen before applying the offer so early ICE is not missed.
+            listenForRemoteCandidates(callId, "caller");
 
-            const data = callSnap.data();
+            setCallStatus("Waiting for caller…");
+
+            // The invitation may arrive before the offer is ready.
+            const data = await waitForCallOffer(
+                callId,
+                generation,
+                25000
+            );
+
+            if (!isCurrentCall(callId, generation)) return;
 
             if (data.status !== "ringing") {
                 throw new Error("This call is no longer ringing.");
@@ -2143,26 +2496,37 @@ $("acceptCallButton")?.addEventListener(
                 new RTCSessionDescription(data.offer)
             );
 
-            await flushCandidateQueue();
+            await flushCandidateQueue(callId);
+
+            if (!isCurrentCall(callId, generation)) return;
 
             const answer = await peerConnection.createAnswer();
 
             await peerConnection.setLocalDescription(answer);
 
-            await updateDoc(callRef, {
-                status: "answered",
-                answer: {
-                    type: peerConnection.localDescription.type,
-                    sdp: peerConnection.localDescription.sdp
-                },
-                answeredAt: serverTimestamp()
-            });
+            if (!isCurrentCall(callId, generation)) return;
+
+            await updateDoc(
+                doc(db, "calls", callId),
+                {
+                    status: "answered",
+                    answer: {
+                        type: peerConnection.localDescription.type,
+                        sdp: peerConnection.localDescription.sdp
+                    },
+                    answeredAt: serverTimestamp()
+                }
+            );
 
             releaseSignal();
+
+            if (!isCurrentCall(callId, generation)) return;
 
             const callerSnap = await getDoc(
                 doc(db, "users", data.callerId)
             );
+
+            if (!isCurrentCall(callId, generation)) return;
 
             const callerData = callerSnap.exists()
                 ? callerSnap.data()
@@ -2170,6 +2534,8 @@ $("acceptCallButton")?.addEventListener(
 
             if (data.type === "video") {
                 $("localVideo").srcObject = localStream;
+                $("localVideo").muted = true;
+                $("localVideo").play().catch(() => {});
             }
 
             showActiveCall(
@@ -2178,13 +2544,21 @@ $("acceptCallButton")?.addEventListener(
                 "Connecting…"
             );
 
-            listenForRemoteCandidates(activeCallId, "caller");
-            listenForCallChanges(activeCallId, "callee");
-
         } catch (error) {
-            showError("Accept call error:", error);
-            toast(error.message || "Could not answer the call.");
-            await cleanupCall(true);
+            if (isCurrentCall(callId, generation)) {
+                showError("Accept call error:", error);
+                toast(error.message || "Could not answer the call.");
+                await cleanupCall(true);
+            }
+
+        } finally {
+            if ($("acceptCallButton")) {
+                $("acceptCallButton").disabled = false;
+            }
+
+            if ($("declineCallButton")) {
+                $("declineCallButton").disabled = false;
+            }
         }
     }
 );
@@ -2198,11 +2572,13 @@ $("declineCallButton")?.addEventListener(
     async () => {
         if (!activeCallId) return;
 
+        const callId = activeCallId;
+
         stopIncomingRingtone();
 
         try {
             await updateDoc(
-                doc(db, "calls", activeCallId),
+                doc(db, "calls", callId),
                 {
                     status: "rejected",
                     endedAt: serverTimestamp()
@@ -2248,6 +2624,7 @@ $("speakerCallButton")?.addEventListener("click", () => {
 $("endCallButton")?.addEventListener(
     "click",
     async () => {
+        callGeneration++;
         await cleanupCall(true);
     }
 );
@@ -2267,10 +2644,13 @@ $("videoCallButton")?.addEventListener(
 ========================================================= */
 
 async function cleanupCall(notifyOtherUser) {
-    // Always stop both signature sounds.
     stopAllCallSounds();
 
     const callId = activeCallId;
+
+    // Invalidate pending operations before waiting on Firestore.
+    callGeneration++;
+    callPreparing = false;
 
     if (notifyOtherUser && callId) {
         try {
@@ -2301,11 +2681,16 @@ async function cleanupCall(notifyOtherUser) {
     unsubscribeCall = null;
     unsubscribeCandidates = null;
 
-    if (peerConnection) {
-        peerConnection.onicecandidate = null;
-        peerConnection.ontrack = null;
-        peerConnection.close();
-        peerConnection = null;
+    const pc = peerConnection;
+
+    peerConnection = null;
+
+    if (pc) {
+        pc.onicecandidate = null;
+        pc.ontrack = null;
+        pc.oniceconnectionstatechange = null;
+        pc.onconnectionstatechange = null;
+        pc.close();
     }
 
     localStream?.getTracks().forEach(track => track.stop());
@@ -2329,7 +2714,7 @@ async function cleanupCall(notifyOtherUser) {
     isMuted = false;
     isRemoteAudioMuted = false;
 
-    callPreparing = false;
+    incomingCallBusy = false;
 
     if ($("muteCallButton")) {
         $("muteCallButton").innerHTML =
@@ -2339,6 +2724,14 @@ async function cleanupCall(notifyOtherUser) {
     if ($("speakerCallButton")) {
         $("speakerCallButton").innerHTML =
             '<i class="fa-solid fa-volume-high"></i><span>Audio</span>';
+    }
+
+    if ($("acceptCallButton")) {
+        $("acceptCallButton").disabled = false;
+    }
+
+    if ($("declineCallButton")) {
+        $("declineCallButton").disabled = false;
     }
 
     hideCallScreens();
@@ -2431,6 +2824,7 @@ window.addEventListener("beforeunload", () => {
     unsubscribeIncomingCalls?.();
     unsubscribeCall?.();
     unsubscribeCandidates?.();
+
     stopBlockListener();
 
     peerConnection?.close();
