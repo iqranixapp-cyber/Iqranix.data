@@ -1,35 +1,25 @@
 
-/* =========================================================
-   IQRANIX — SIGNATURE MESSAGING EXPERIENCE
-   Royal Sapphire • Champagne Gold • Soft Ivory
-   Responsive mobile-first interface
-   Firebase / WebRTC compatible
-========================================================= */
+/* ============================================================
+   IQRANIX — SIGNATURE MESSAGES
+   Royal Sapphire / Champagne Gold
+   Compact • Refined • Responsive
+============================================================ */
 
 :root {
     --msg-midnight: #07172F;
     --msg-sapphire: #102B59;
-    --msg-sapphire-light: #173967;
-    --msg-sapphire-soft: #EDF1F8;
-
+    --msg-sapphire-light: #193B69;
     --msg-gold: #E8CC91;
-    --msg-gold-light: #F5E7C4;
     --msg-gold-dark: #B99758;
-
+    --msg-gold-pale: #F5E7C4;
     --msg-ivory: #F7F4EC;
     --msg-white: #FFFFFF;
     --msg-background: #FAF9F6;
-
-    --msg-text: #14233B;
-    --msg-muted: #8791A0;
-    --msg-border: #E9E7E0;
-    --msg-soft: #F2F3F5;
-
+    --msg-text: #17263C;
+    --msg-muted: #929BA7;
+    --msg-border: #EAE7E0;
     --msg-danger: #C94F55;
-    --msg-success: #4B9A78;
-
-    --msg-radius: 20px;
-    --msg-shadow: 0 8px 28px rgba(7, 23, 47, .07);
+    --msg-success: #399675;
 
     font-family: "DM Sans", sans-serif;
 }
@@ -45,8 +35,8 @@ body {
     min-height: 100%;
     margin: 0;
     padding: 0;
-    background: var(--msg-background);
     color: var(--msg-text);
+    background: var(--msg-background);
 }
 
 body {
@@ -76,8 +66,9 @@ button:disabled {
 }
 
 svg {
-    width: 22px;
-    height: 22px;
+    display: block;
+    width: 21px;
+    height: 21px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -98,9 +89,9 @@ svg {
 }
 
 
-/* =========================================================
-   INBOX HEADER
-========================================================= */
+/* ============================================================
+   INBOX
+============================================================ */
 
 .messages-screen {
     min-height: 100dvh;
@@ -110,46 +101,41 @@ svg {
 
 .messages-header {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
     width: 100%;
     padding:
-        calc(12px + env(safe-area-inset-top))
-        20px
-        19px;
+        calc(10px + env(safe-area-inset-top))
+        19px
+        17px;
     color: white;
     background:
         radial-gradient(
             circle at 100% 0%,
-            rgba(232, 204, 145, .12),
+            rgba(232, 204, 145, .13),
             transparent 42%
         ),
-        linear-gradient(
-            135deg,
-            #07172F 0%,
-            #102B59 65%,
-            #173967 100%
-        );
+        linear-gradient(125deg, #07172F 0%, #102B59 70%, #173967 100%);
 }
 
-.messages-header::after {
+.messages-header::before {
     content: "";
     position: absolute;
-    right: -55px;
-    bottom: -100px;
-    width: 190px;
-    height: 190px;
+    z-index: -1;
+    right: -75px;
+    bottom: -130px;
+    width: 220px;
+    height: 220px;
     border: 1px solid rgba(232, 204, 145, .13);
     border-radius: 50%;
-    pointer-events: none;
 }
 
 .messages-header-inner {
-    position: relative;
-    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    width: 100%;
     max-width: 760px;
     margin: 0 auto;
 }
@@ -160,7 +146,7 @@ svg {
 
 .messages-eyebrow {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     color: var(--msg-gold);
     font-size: 9px;
     font-weight: 800;
@@ -169,48 +155,52 @@ svg {
 
 .messages-heading-group h1 {
     margin: 0;
+    color: #fff;
     font-family: "Playfair Display", serif;
-    font-size: clamp(28px, 7vw, 35px);
-    line-height: 1.12;
+    font-size: clamp(27px, 7vw, 34px);
     font-weight: 700;
+    line-height: 1.15;
     letter-spacing: -.5px;
 }
 
 .messages-heading-group p {
-    margin: 5px 0 0;
-    color: rgba(255, 255, 255, .66);
-    font-size: 12px;
+    max-width: 260px;
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, .67);
+    font-size: 11px;
     line-height: 1.4;
 }
 
 .messages-header-actions {
     display: flex;
-    flex-shrink: 0;
+    flex: 0 0 auto;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
 }
 
 .header-icon-button,
 .header-compose-button {
     display: grid;
-    width: 45px;
-    height: 45px;
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
     place-items: center;
-    border-radius: 15px;
+    padding: 0;
+    border-radius: 14px;
     transition: transform .18s ease, background .18s ease;
 }
 
 .header-icon-button {
     color: var(--msg-gold);
-    background: rgba(255, 255, 255, .07);
-    border: 1px solid rgba(232, 204, 145, .25);
+    background: rgba(255, 255, 255, .065);
+    border: 1px solid rgba(232, 204, 145, .28);
 }
 
 .header-compose-button {
     color: var(--msg-midnight);
-    background: linear-gradient(145deg, #F8EAC8, #E8CC91);
+    background: linear-gradient(145deg, #F8EBCB, #E8CC91);
     border: 1px solid rgba(255, 255, 255, .35);
-    box-shadow: 0 5px 16px rgba(0, 0, 0, .12);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .13);
 }
 
 .header-icon-button svg,
@@ -225,37 +215,37 @@ svg {
 }
 
 
-/* =========================================================
-   INBOX CONTENT / SEARCH
-========================================================= */
+/* ============================================================
+   INBOX SEARCH
+============================================================ */
 
 .inbox-content {
     width: 100%;
     max-width: 760px;
     margin: 0 auto;
-    padding: 17px 17px 24px;
+    padding: 16px 17px 25px;
 }
 
 .conversation-search-wrap,
 .secondary-search {
     display: flex;
-    height: 54px;
     align-items: center;
     gap: 12px;
-    padding: 0 16px;
-    background: white;
+    width: 100%;
+    height: 51px;
+    padding: 0 15px;
+    background: #fff;
     border: 1px solid #E9E6DE;
-    border-radius: 17px;
+    border-radius: 16px;
     box-shadow: 0 3px 12px rgba(7, 23, 47, .035);
 }
 
 .conversation-search-wrap svg,
 .secondary-search svg {
     flex: 0 0 auto;
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
     color: var(--msg-gold-dark);
-    stroke-width: 2;
 }
 
 .conversation-search-wrap input,
@@ -268,12 +258,12 @@ svg {
     background: transparent;
     border: 0;
     outline: none;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .conversation-search-wrap input::placeholder,
 .secondary-search input::placeholder {
-    color: #9BA1A8;
+    color: #9AA1AA;
 }
 
 .conversation-search-wrap input:focus,
@@ -281,56 +271,128 @@ svg {
     outline: none;
 }
 
+
+/* ============================================================
+   CONVERSATION LIST — MATCHES messages.js
+============================================================ */
+
 .conversation-list {
     display: flex;
     flex-direction: column;
-    margin-top: 13px;
+    gap: 0;
+    width: 100%;
+    margin-top: 10px;
 }
 
-/* Conversation rows created by messages.js */
-.conversation-list > *,
-.conversation-item,
-.conversation-row {
+/* The actual button generated by renderConversationList */
+.conversation-list .conversation-item {
+    display: flex;
+    position: relative;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
     min-width: 0;
+    min-height: 78px;
+    padding: 10px 4px;
+    color: var(--msg-text);
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(7, 23, 47, .065);
+    border-radius: 0;
+    box-shadow: none;
+    appearance: none;
+    -webkit-appearance: none;
 }
 
-.conversation-list > * {
-    border-bottom: 1px solid rgba(7, 23, 47, .055);
+.conversation-list .conversation-item:active {
+    background: rgba(16, 43, 89, .035);
 }
 
-.conversation-list img {
+/* Avatar */
+.conversation-list .conversation-avatar {
+    display: block;
+    flex: 0 0 53px;
+    width: 53px;
+    height: 53px;
+    min-width: 53px;
+    max-width: 53px;
     object-fit: cover;
-}
-
-.conversation-list button {
-    font-family: inherit;
-}
-
-/* Common conversation avatar styles */
-.conversation-avatar,
-.conversation-list .avatar,
-.conversation-list img {
-    flex-shrink: 0;
+    object-position: center;
+    background: #E9E7E0;
+    border: 2px solid var(--msg-gold);
     border-radius: 50%;
 }
 
-.conversation-list .conversation-name,
-.conversation-list h3 {
-    color: var(--msg-text);
-    font-size: 14px;
+/* Text area */
+.conversation-list .conversation-details {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.conversation-list .conversation-topline,
+.conversation-list .conversation-bottomline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+}
+
+.conversation-list .conversation-name {
+    display: block;
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    margin: 0;
+    color: var(--msg-midnight);
+    font-size: 13.5px;
     font-weight: 800;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.conversation-list .conversation-preview,
-.conversation-list p {
-    color: #9299A3;
-    font-size: 12px;
+.conversation-list .conversation-time {
+    flex: 0 0 auto;
+    color: #9AA1AA;
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.conversation-list .conversation-preview {
+    display: block;
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    margin: 0;
+    color: #929BA7;
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conversation-list .conversation-unread-dot {
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--msg-gold-dark);
 }
 
 
-/* =========================================================
-   CHAT SCREEN
-========================================================= */
+/* ============================================================
+   CHAT VIEW
+============================================================ */
 
 .chat-screen {
     position: fixed;
@@ -342,8 +404,8 @@ svg {
     height: 100dvh;
     min-height: 0;
     overflow: hidden;
-    background: var(--msg-background);
     padding-top: env(safe-area-inset-top);
+    background: var(--msg-background);
 }
 
 .chat-screen.hidden {
@@ -351,9 +413,9 @@ svg {
 }
 
 
-/* =========================================================
+/* ============================================================
    CHAT HEADER
-========================================================= */
+============================================================ */
 
 .chat-header {
     position: relative;
@@ -361,24 +423,20 @@ svg {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 10px;
-    min-height: 75px;
-    padding: 10px 13px;
-    color: white;
+    gap: 9px;
+    min-height: 73px;
+    padding: 9px 12px;
+    color: #fff;
     background:
-        radial-gradient(
-            circle at 100% 0%,
-            rgba(232, 204, 145, .12),
-            transparent 48%
-        ),
+        radial-gradient(circle at 100% 0%, rgba(232, 204, 145, .1), transparent 45%),
         linear-gradient(115deg, #07172F, #102B59);
-    box-shadow: 0 3px 12px rgba(7, 23, 47, .12);
+    box-shadow: 0 3px 12px rgba(7, 23, 47, .11);
 }
 
 .chat-back-button {
     display: grid;
-    flex: 0 0 34px;
-    width: 34px;
+    flex: 0 0 32px;
+    width: 32px;
     height: 42px;
     place-items: center;
     padding: 0;
@@ -395,9 +453,9 @@ svg {
 
 .chat-header-avatar {
     display: block;
-    flex: 0 0 48px;
-    width: 48px;
-    height: 48px;
+    flex: 0 0 47px;
+    width: 47px;
+    height: 47px;
     object-fit: cover;
     border: 2px solid var(--msg-gold);
     border-radius: 50%;
@@ -405,15 +463,15 @@ svg {
 }
 
 .chat-header-details {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
 }
 
 .chat-header-details h2 {
     overflow: hidden;
     margin: 0;
-    color: white;
-    font-size: 15px;
+    color: #fff;
+    font-size: 14px;
     font-weight: 800;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -424,7 +482,7 @@ svg {
     overflow: hidden;
     margin-top: 4px;
     color: rgba(255, 255, 255, .62);
-    font-size: 11px;
+    font-size: 10.5px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -437,14 +495,16 @@ svg {
 
 .chat-call-button {
     display: grid;
-    width: 43px;
-    height: 43px;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
     place-items: center;
+    padding: 0;
     color: var(--msg-gold);
     background: rgba(255, 255, 255, .065);
-    border: 1px solid rgba(232, 204, 145, .25);
+    border: 1px solid rgba(232, 204, 145, .26);
     border-radius: 14px;
-    transition: background .2s ease, transform .2s ease;
+    transition: transform .18s ease, background .18s ease;
 }
 
 .chat-call-button svg {
@@ -458,137 +518,180 @@ svg {
 }
 
 
-/* =========================================================
-   MESSAGE HISTORY
-========================================================= */
+/* ============================================================
+   MESSAGE HISTORY — EXACT RENDERER CLASSES
+============================================================ */
 
 .message-list {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
     min-height: 0;
-    gap: 5px;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 17px 13px 18px;
+    padding: 15px 13px 18px;
     background:
-        radial-gradient(
-            circle at 50% 0%,
-            rgba(232, 204, 145, .045),
-            transparent 40%
-        ),
+        radial-gradient(circle at 50% 0%, rgba(232, 204, 145, .045), transparent 45%),
         var(--msg-background);
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
 }
 
-/* Compact message layout */
-.message-list > *,
-.message-row,
-.message-item {
-    max-width: 100%;
+/* Each message row */
+.message-list .message-row {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
     min-width: 0;
-}
-
-/* Outgoing and incoming message bubbles */
-.message-bubble,
-.message-content,
-.message-text,
-.message-body {
-    overflow-wrap: anywhere;
-    word-break: normal;
-}
-
-/* Keep text bubbles compact instead of stretching */
-.message-bubble {
-    width: fit-content;
-    max-width: min(78%, 420px);
-    padding: 9px 12px;
-    border-radius: 16px;
-    font-size: 13px;
-    line-height: 1.48;
-}
-
-.message-bubble p,
-.message-content p {
     margin: 0;
 }
 
-/* Outgoing bubble */
-.message-bubble.sent,
-.sent .message-bubble,
-.message-row.sent .message-bubble,
-.message-item.sent .message-bubble {
-    color: #F9FAFC;
-    background: linear-gradient(145deg, #102B59, #07172F);
-    border: 1px solid rgba(232, 204, 145, .16);
+.message-list .message-row.mine {
+    justify-content: flex-end;
+}
+
+.message-list .message-row.theirs {
+    justify-content: flex-start;
+}
+
+/* Bubble */
+.message-list .message-bubble {
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+    min-width: 45px;
+    max-width: min(78%, 370px);
+    padding: 9px 11px 7px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    font-size: 12.5px;
+    line-height: 1.48;
+    border-radius: 15px;
+}
+
+.message-list .message-row.mine .message-bubble {
+    color: #F9FAFD;
+    background: linear-gradient(145deg, #173967 0%, #07172F 100%);
+    border: 1px solid rgba(232, 204, 145, .19);
     border-bottom-right-radius: 5px;
+    box-shadow: 0 3px 9px rgba(7, 23, 47, .09);
 }
 
-/* Incoming bubble */
-.message-bubble.received,
-.received .message-bubble,
-.message-row.received .message-bubble,
-.message-item.received .message-bubble {
+.message-list .message-row.theirs .message-bubble {
     color: var(--msg-text);
-    background: white;
-    border: 1px solid #ECE9E2;
+    background: #fff;
+    border: 1px solid #EAE7E0;
     border-bottom-left-radius: 5px;
-    box-shadow: 0 2px 7px rgba(7, 23, 47, .035);
+    box-shadow: 0 2px 8px rgba(7, 23, 47, .035);
 }
 
-/* Metadata and time */
-.message-time,
-.message-date,
-.message-meta,
-.message-timestamp {
-    color: var(--msg-muted);
-    font-size: 10px;
+/* Message text */
+.message-list .message-bubble p {
+    margin: 0;
+    white-space: pre-wrap;
 }
 
-.sent .message-time,
-.sent .message-meta {
-    color: rgba(255, 255, 255, .65);
+.message-list .message-bubble a {
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: rgba(232, 204, 145, .6);
+    text-underline-offset: 2px;
+}
+
+/* Timestamp */
+.message-list .message-time {
+    display: block;
+    align-self: flex-end;
+    margin-top: 5px;
+    color: #929BA7;
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.message-list .message-row.mine .message-time {
+    color: rgba(255, 255, 255, .63);
 }
 
 /* Unsend action */
-.message-unsend,
-.unsend-message,
-.message-list button {
-    font-size: 11px;
-}
-
-.message-unsend,
-.unsend-message {
-    padding: 3px 0;
-    color: var(--msg-muted);
+.message-list .unsend-message-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-end;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    margin-top: 4px;
+    padding: 2px 0;
+    color: #929BA7;
     background: transparent;
     border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-family: "DM Sans", sans-serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    appearance: none;
+    -webkit-appearance: none;
 }
 
-.sent .message-unsend,
-.sent .unsend-message {
-    color: rgba(255, 255, 255, .68);
+.message-list .message-row.mine .unsend-message-button {
+    color: rgba(255, 255, 255, .64);
 }
 
-/* Images inside messages */
-.message-list img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 12px;
+.message-list .unsend-message-button:active {
+    opacity: .65;
+    transform: none;
 }
 
-/* Voice message player */
-.message-list audio {
+/* Message images */
+.message-list .message-image {
     display: block;
-    width: min(230px, 65vw);
+    width: auto;
+    max-width: 100%;
+    max-height: 290px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+/* Voice notes */
+.message-list .voice-message {
+    display: block;
+    width: min(245px, 65vw);
     max-width: 100%;
 }
 
+.message-list .voice-message audio {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+}
 
-/* =========================================================
-   MESSAGE COMPOSER
-========================================================= */
+/* Empty conversation prompt */
+.message-list .chat-start-note {
+    align-self: center;
+    max-width: 270px;
+    margin: auto;
+    padding: 13px 18px;
+    color: #8A929E;
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid var(--msg-border);
+    border-radius: 15px;
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+
+/* ============================================================
+   COMPOSER
+============================================================ */
 
 .message-composer {
     position: relative;
@@ -596,23 +699,23 @@ svg {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     width: 100%;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    padding: 9px 11px calc(9px + env(safe-area-inset-bottom));
     background: rgba(255, 255, 255, .98);
-    border-top: 1px solid rgba(7, 23, 47, .075);
+    border-top: 1px solid rgba(7, 23, 47, .07);
 }
 
 .composer-tool-button,
 .send-message-button {
     display: grid;
-    flex: 0 0 45px;
-    width: 45px;
-    height: 45px;
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
     place-items: center;
     padding: 0;
-    border-radius: 15px;
-    transition: transform .16s ease, background .16s ease;
+    border-radius: 14px;
+    transition: transform .16s ease;
 }
 
 .composer-tool-button {
@@ -622,22 +725,20 @@ svg {
 }
 
 .composer-tool-button svg {
-    width: 22px;
-    height: 22px;
-    stroke-width: 1.9;
+    width: 21px;
+    height: 21px;
 }
 
 .send-message-button {
     color: var(--msg-midnight);
-    background: linear-gradient(145deg, #F8EAC8, #E8CC91);
-    border: 1px solid #E2C681;
+    background: linear-gradient(145deg, #F8EBCB, #E8CC91);
+    border: 1px solid #E0C47F;
     box-shadow: 0 3px 9px rgba(185, 151, 88, .16);
 }
 
 .send-message-button svg {
     width: 21px;
     height: 21px;
-    stroke-width: 1.9;
 }
 
 .composer-tool-button:active,
@@ -650,12 +751,11 @@ svg {
     flex: 1 1 auto;
     align-items: center;
     min-width: 0;
-    height: 47px;
-    padding: 0 15px;
-    background: white;
-    border: 1.4px solid #CDBB8A;
+    height: 45px;
+    padding: 0 14px;
+    background: #fff;
+    border: 1.3px solid #CDBB8A;
     border-radius: 25px;
-    transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .message-input-shell:focus-within {
@@ -676,7 +776,7 @@ svg {
 }
 
 .message-input-shell input::placeholder {
-    color: #9AA0A7;
+    color: #9AA1AA;
 }
 
 .message-input-shell input:focus {
@@ -684,29 +784,29 @@ svg {
 }
 
 
-/* =========================================================
-   RECORDING NOTICE
-========================================================= */
+/* ============================================================
+   RECORDING BAR
+============================================================ */
 
 .recording-notice {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
     gap: 9px;
-    min-height: 43px;
-    padding: 8px 15px;
+    min-height: 42px;
+    padding: 8px 14px;
     color: var(--msg-text);
     background: #FFF8EA;
     border-top: 1px solid #F0E1BF;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .recording-indicator {
     width: 8px;
     height: 8px;
+    flex: 0 0 8px;
     border-radius: 50%;
     background: #D94D55;
-    box-shadow: 0 0 0 4px rgba(217, 77, 85, .12);
     animation: recordingPulse 1.2s infinite;
 }
 
@@ -716,7 +816,7 @@ svg {
 }
 
 .recording-notice button {
-    padding: 6px 10px;
+    padding: 5px 9px;
     color: var(--msg-danger);
     background: transparent;
     border: 0;
@@ -725,15 +825,13 @@ svg {
 }
 
 @keyframes recordingPulse {
-    50% {
-        opacity: .4;
-    }
+    50% { opacity: .4; }
 }
 
 
-/* =========================================================
+/* ============================================================
    SECONDARY SCREENS
-========================================================= */
+============================================================ */
 
 .secondary-screen {
     position: fixed;
@@ -741,7 +839,7 @@ svg {
     z-index: 30;
     overflow-y: auto;
     padding:
-        calc(12px + env(safe-area-inset-top))
+        calc(13px + env(safe-area-inset-top))
         17px
         calc(25px + env(safe-area-inset-bottom));
     background: var(--msg-background);
@@ -750,26 +848,26 @@ svg {
 .secondary-header {
     display: flex;
     align-items: center;
-    gap: 13px;
-    min-height: 62px;
-    margin-bottom: 22px;
+    gap: 12px;
+    min-height: 59px;
+    margin-bottom: 20px;
 }
 
 .secondary-back-button {
     display: grid;
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
+    flex: 0 0 41px;
+    width: 41px;
+    height: 41px;
     place-items: center;
-    color: var(--msg-gold-dark);
+    color: var(--msg-gold);
     background: var(--msg-sapphire);
     border: 0;
-    border-radius: 14px;
+    border-radius: 13px;
 }
 
 .secondary-back-button svg {
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
 }
 
 .secondary-eyebrow {
@@ -783,11 +881,11 @@ svg {
     margin: 3px 0 0;
     color: var(--msg-midnight);
     font-family: "Playfair Display", serif;
-    font-size: 25px;
+    font-size: 24px;
 }
 
 .secondary-search {
-    margin-bottom: 15px;
+    margin-bottom: 14px;
 }
 
 .people-results,
@@ -803,9 +901,9 @@ svg {
 }
 
 
-/* =========================================================
-   CALL OVERLAYS
-========================================================= */
+/* ============================================================
+   CALL SCREENS
+============================================================ */
 
 .call-overlay {
     position: fixed;
@@ -816,16 +914,12 @@ svg {
     justify-content: center;
     overflow: hidden;
     padding:
-        calc(25px + env(safe-area-inset-top))
+        calc(24px + env(safe-area-inset-top))
         22px
-        calc(25px + env(safe-area-inset-bottom));
-    color: white;
+        calc(24px + env(safe-area-inset-bottom));
+    color: #fff;
     background:
-        radial-gradient(
-            circle at 50% 32%,
-            rgba(37, 72, 117, .7),
-            transparent 45%
-        ),
+        radial-gradient(circle at 50% 32%, rgba(37, 72, 117, .7), transparent 45%),
         linear-gradient(155deg, #07172F, #102B59 68%, #07172F);
 }
 
@@ -833,8 +927,8 @@ svg {
     position: absolute;
     top: 16%;
     left: 50%;
-    width: 300px;
-    height: 300px;
+    width: 290px;
+    height: 290px;
     border: 1px solid rgba(232, 204, 145, .13);
     border-radius: 50%;
     transform: translateX(-50%);
@@ -869,7 +963,7 @@ svg {
     display: grid;
     width: 42px;
     height: 42px;
-    margin-bottom: 35px;
+    margin-bottom: 34px;
     place-items: center;
     color: var(--msg-midnight);
     background: linear-gradient(145deg, #F5E7C4, #D8B66F);
@@ -881,8 +975,8 @@ svg {
 
 .call-avatar {
     display: block;
-    width: 116px;
-    height: 116px;
+    width: 112px;
+    height: 112px;
     object-fit: cover;
     border: 3px solid var(--msg-gold);
     border-radius: 50%;
@@ -892,22 +986,22 @@ svg {
 
 .call-preparing-content h2,
 .incoming-call-content h2 {
-    margin: 24px 0 5px;
-    font-size: 23px;
+    margin: 23px 0 5px;
+    font-size: 22px;
     font-weight: 800;
 }
 
 .call-preparing-content p,
 .incoming-call-content p {
     margin: 0;
-    color: rgba(255, 255, 255, .67);
-    font-size: 13px;
+    color: rgba(255, 255, 255, .68);
+    font-size: 12px;
 }
 
 .call-loading-ring {
-    width: 34px;
-    height: 34px;
-    margin-top: 32px;
+    width: 33px;
+    height: 33px;
+    margin-top: 30px;
     border: 3px solid rgba(232, 204, 145, .2);
     border-top-color: var(--msg-gold);
     border-radius: 50%;
@@ -915,24 +1009,22 @@ svg {
 }
 
 @keyframes callSpin {
-    to {
-        transform: rotate(360deg);
-    }
+    to { transform: rotate(360deg); }
 }
 
 .call-cancel-button {
-    margin-top: 35px;
-    padding: 12px 35px;
-    color: white;
+    margin-top: 34px;
+    padding: 11px 34px;
+    color: #fff;
     background: rgba(255, 255, 255, .08);
     border: 1px solid rgba(255, 255, 255, .2);
-    border-radius: 25px;
-    font-size: 13px;
+    border-radius: 24px;
+    font-size: 12px;
     font-weight: 700;
 }
 
 .call-eyebrow {
-    margin-bottom: 37px;
+    margin-bottom: 35px;
     color: var(--msg-gold);
     font-size: 10px;
     font-weight: 800;
@@ -943,24 +1035,24 @@ svg {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 55px;
-    margin-top: 65px;
+    gap: 54px;
+    margin-top: 60px;
 }
 
 .call-action-button {
     display: grid;
-    width: 65px;
-    height: 65px;
+    width: 64px;
+    height: 64px;
     place-items: center;
-    color: white;
+    color: #fff;
     border: 0;
     border-radius: 50%;
     box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
 }
 
 .call-action-button svg {
-    width: 25px;
-    height: 25px;
+    width: 24px;
+    height: 24px;
 }
 
 .decline-call {
@@ -973,9 +1065,9 @@ svg {
 }
 
 
-/* =========================================================
+/* ============================================================
    ACTIVE CALL
-========================================================= */
+============================================================ */
 
 .active-call-screen {
     display: block;
@@ -993,15 +1085,15 @@ svg {
 
 .local-video {
     position: absolute;
-    top: calc(20px + env(safe-area-inset-top));
-    right: 17px;
+    top: calc(19px + env(safe-area-inset-top));
+    right: 16px;
     z-index: 2;
-    width: 104px;
-    height: 145px;
+    width: 102px;
+    height: 142px;
     object-fit: cover;
     background: #17263A;
     border: 1.5px solid rgba(232, 204, 145, .65);
-    border-radius: 17px;
+    border-radius: 16px;
 }
 
 .active-call-info {
@@ -1019,42 +1111,42 @@ svg {
 }
 
 .active-call-avatar {
-    width: 100px;
-    height: 100px;
+    width: 96px;
+    height: 96px;
     object-fit: cover;
     border: 2px solid var(--msg-gold);
     border-radius: 50%;
 }
 
 .active-call-info h2 {
-    margin: 16px 0 5px;
-    font-size: 22px;
+    margin: 15px 0 5px;
+    font-size: 21px;
 }
 
 .active-call-info p {
     margin: 0;
     color: rgba(255, 255, 255, .7);
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .active-call-controls {
     position: absolute;
     right: 0;
-    bottom: calc(35px + env(safe-area-inset-bottom));
+    bottom: calc(34px + env(safe-area-inset-bottom));
     left: 0;
     z-index: 3;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 24px;
+    gap: 23px;
 }
 
 .call-control-button {
     display: grid;
-    width: 57px;
-    height: 57px;
+    width: 56px;
+    height: 56px;
     place-items: center;
-    color: white;
+    color: #fff;
     background: rgba(255, 255, 255, .16);
     border: 1px solid rgba(255, 255, 255, .2);
     border-radius: 50%;
@@ -1062,13 +1154,13 @@ svg {
 }
 
 .call-control-button svg {
-    width: 23px;
-    height: 23px;
+    width: 22px;
+    height: 22px;
 }
 
 .end-call-button {
-    width: 65px;
-    height: 65px;
+    width: 64px;
+    height: 64px;
     background: #C94F55;
     border: 0;
 }
@@ -1078,9 +1170,9 @@ svg {
 }
 
 
-/* =========================================================
+/* ============================================================
    TOAST
-========================================================= */
+============================================================ */
 
 .messages-toast {
     position: fixed;
@@ -1091,27 +1183,30 @@ svg {
     width: fit-content;
     max-width: calc(100% - 36px);
     margin: 0 auto;
-    padding: 11px 17px;
-    color: white;
-    background: #102B59;
+    padding: 10px 16px;
+    color: #fff;
+    background: var(--msg-sapphire);
     border: 1px solid rgba(232, 204, 145, .25);
     border-radius: 13px;
     box-shadow: 0 8px 25px rgba(7, 23, 47, .2);
-    font-size: 12px;
+    font-size: 11px;
     text-align: center;
 }
 
+.messages-toast:empty {
+    display: none !important;
+}
 
-/* =========================================================
-   SHARED COMMUNITY NAVIGATION
-========================================================= */
+
+/* ============================================================
+   COMMUNITY NAVIGATION MOUNT
+============================================================ */
 
 #communityNavMount {
     position: relative;
     z-index: 10;
 }
 
-/* Keep shared navigation above the device bottom inset. */
 #communityNavMount nav,
 #communityNavMount .community-nav,
 #communityNavMount .bottom-nav {
@@ -1119,9 +1214,9 @@ svg {
 }
 
 
-/* =========================================================
-   KEYBOARD / SMALL SCREEN ADJUSTMENTS
-========================================================= */
+/* ============================================================
+   MOBILE REFINEMENTS
+============================================================ */
 
 @media (max-width: 390px) {
     .messages-header {
@@ -1134,84 +1229,100 @@ svg {
     }
 
     .messages-heading-group p {
-        font-size: 11px;
+        max-width: 210px;
+        font-size: 10.5px;
     }
 
     .header-icon-button,
     .header-compose-button {
-        width: 41px;
-        height: 41px;
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
         border-radius: 13px;
     }
 
+    .conversation-list .conversation-avatar {
+        width: 50px;
+        height: 50px;
+        flex-basis: 50px;
+        min-width: 50px;
+        max-width: 50px;
+    }
+
     .chat-header {
-        gap: 8px;
-        padding-right: 10px;
-        padding-left: 9px;
+        gap: 7px;
+        padding-right: 9px;
+        padding-left: 8px;
     }
 
     .chat-header-avatar {
-        width: 44px;
-        height: 44px;
-        flex-basis: 44px;
+        width: 43px;
+        height: 43px;
+        flex-basis: 43px;
     }
 
     .chat-call-button {
-        width: 40px;
-        height: 40px;
+        width: 39px;
+        height: 39px;
+        flex-basis: 39px;
+    }
+
+    .message-list {
+        padding-right: 11px;
+        padding-left: 11px;
+    }
+
+    .message-list .message-bubble {
+        max-width: 82%;
+        padding: 8px 10px 6px;
+        font-size: 12px;
     }
 
     .message-composer {
         gap: 6px;
-        padding-right: 9px;
-        padding-left: 9px;
+        padding-right: 8px;
+        padding-left: 8px;
     }
 
     .composer-tool-button,
     .send-message-button {
-        width: 42px;
-        height: 42px;
-        flex-basis: 42px;
-        border-radius: 14px;
+        width: 41px;
+        height: 41px;
+        flex-basis: 41px;
+        border-radius: 13px;
     }
 
     .message-input-shell {
-        height: 44px;
-        padding-right: 12px;
-        padding-left: 12px;
-    }
-
-    .message-bubble {
-        max-width: 83%;
-        padding: 8px 10px;
-        font-size: 12.5px;
+        height: 43px;
+        padding-right: 11px;
+        padding-left: 11px;
     }
 }
 
 @media (max-height: 560px) {
     .call-avatar {
-        width: 85px;
-        height: 85px;
+        width: 82px;
+        height: 82px;
     }
 
     .call-brand-mark {
-        margin-bottom: 15px;
+        margin-bottom: 14px;
     }
 
     .call-preparing-content h2,
     .incoming-call-content h2 {
-        margin-top: 15px;
+        margin-top: 14px;
     }
 
     .incoming-call-actions {
-        margin-top: 30px;
+        margin-top: 27px;
     }
 }
 
 
-/* =========================================================
-   ACCESSIBILITY / MOTION
-========================================================= */
+/* ============================================================
+   REDUCED MOTION
+============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
     *,
