@@ -1823,9 +1823,7 @@ chatBackButton.addEventListener("click", closeChat);
 
 
 conversationSearch.addEventListener("input", () => {
-    // The active conversation snapshot will refresh this list.
-    // Re-rendering is handled by the next snapshot.
-    // Search filtering is also applied during each render.
+    // Search filtering is applied during each conversation render.
 });
 
 
@@ -1857,25 +1855,41 @@ messagesHelpModal.addEventListener("click", event => {
 // ============================================================
 
 async function getIceServers() {
+    if (!auth.currentUser) {
+        throw new Error("You must be signed in to make a call.");
+    }
+
     const token = await auth.currentUser.getIdToken(true);
 
+    // IMPORTANT:
+    // The Cloudflare Worker expects POST, not GET.
+    // Its OPTIONS handler allows POST and Authorization.
     const response = await fetch(TURN_WORKER_URL, {
-        method: "GET",
+        method: "POST",
         headers: {
-            Authorization: `Bearer ${token}`
-        }
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
     });
 
+    const data = await response.json().catch(() => ({}));
+
     if (!response.ok) {
+        console.error("TURN service response:", data);
+
         throw new Error(
+            data.error ||
             `TURN service error: ${response.status}`
         );
     }
 
-    const data = await response.json();
+    if (!Array.isArray(data.iceServers) || !data.iceServers.length) {
+        console.error("Invalid TURN response:", data);
 
-    if (!data.iceServers) {
-        throw new Error("TURN credentials were not returned.");
+        throw new Error(
+            "TURN credentials were not returned correctly."
+        );
     }
 
     return data.iceServers;
@@ -2095,8 +2109,6 @@ async function startOutgoingCall(type) {
             createdAt: serverTimestamp()
         });
 
-        // If cancellation happened while the call document
-        // was being created, close the newly created call.
         if (generation !== callGeneration) {
             await updateDoc(createdCallRef, {
                 status: "ended",
@@ -2115,7 +2127,6 @@ async function startOutgoingCall(type) {
 
         await pc.setLocalDescription(offer);
 
-        // Keep this update limited to the offer field.
         await updateDoc(createdCallRef, {
             offer: {
                 type: pc.localDescription.type,
