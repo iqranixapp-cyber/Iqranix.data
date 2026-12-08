@@ -3,734 +3,432 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    >
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 
     <meta name="theme-color" content="#07172F">
+    <meta name="description" content="Private conversations with the IQRANIX community.">
 
-    <meta
-        name="description"
-        content="Send messages, share photos and voice notes, and make calls with the IQRANIX community."
-    >
+    <title>Messages • IQRANIX</title>
 
-    <title>Messages | IQRANIX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <!-- Premium IQRANIX Messages -->
-    <link rel="stylesheet" href="messages.css?v=5">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+          rel="stylesheet">
 
-    <!-- Shared IQRANIX Community Navigation -->
-    <link rel="stylesheet" href="community-nav.css?v=1">
+    <link rel="stylesheet" href="messages.css">
+
+    <script type="module" src="messages.js"></script>
 </head>
 
 <body>
 
-    <!-- =====================================================
-         IQRANIX SVG ICON LIBRARY
-         Custom sapphire and champagne icon identity
-    ====================================================== -->
+<!-- SVG ICON LIBRARY -->
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-library"
+     aria-hidden="true">
 
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="iqranix-icon-library"
-        aria-hidden="true"
-    >
+    <symbol id="msg-icon-back" viewBox="0 0 24 24">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </symbol>
 
-        <symbol id="icon-back" viewBox="0 0 24 24">
-            <path d="M19 12H5"/>
-            <path d="M12 19L5 12L12 5"/>
-        </symbol>
+    <symbol id="msg-icon-shield" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+        <path d="m9 12 2 2 4-4"/>
+    </symbol>
 
-        <symbol id="icon-shield" viewBox="0 0 24 24">
-            <path d="M12 3L20 6V11C20 16.2 16.6 19.5 12 21C7.4 19.5 4 16.2 4 11V6L12 3Z"/>
-            <path d="M9 12L11 14L15.5 9.5"/>
-        </symbol>
+    <symbol id="msg-icon-compose" viewBox="0 0 24 24">
+        <path d="M12 20H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6"/>
+        <path d="m16 20 5-5-3-3-5 5-1 4 4-1Z"/>
+    </symbol>
 
-        <symbol id="icon-compose" viewBox="0 0 24 24">
-            <path d="M13 5H6.5C5.1 5 4 6.1 4 7.5V17.5C4 18.9 5.1 20 6.5 20H16.5C17.9 20 19 18.9 19 17.5V12"/>
-            <path d="M15.5 4.5L19.5 8.5"/>
-            <path d="M10 14L18.8 5.2C19.5 4.5 20.5 4.5 21.2 5.2C21.9 5.9 21.9 6.9 21.2 7.6L12.4 16.4L9 17L10 14Z"/>
-        </symbol>
+    <symbol id="msg-icon-search" viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="7.2"/>
+        <path d="m16.2 16.2 4.3 4.3"/>
+    </symbol>
 
-        <symbol id="icon-search" viewBox="0 0 24 24">
-            <circle cx="10.8" cy="10.8" r="6.8"/>
-            <path d="M16 16L21 21"/>
-        </symbol>
+    <symbol id="msg-icon-phone" viewBox="0 0 24 24">
+        <path d="M22 16.9v3a2 2 0 0 1-2.2 2
+        19.8 19.8 0 0 1-8.6-3.1
+        19.4 19.4 0 0 1-6-6
+        A19.8 19.8 0 0 1 2.1 4.2
+        2 2 0 0 1 4.1 2h3
+        a2 2 0 0 1 2 1.7
+        c.1 1 .4 2 .7 2.9
+        a2 2 0 0 1-.5 2.1L8 10
+        a16 16 0 0 0 6 6l1.3-1.3
+        a2 2 0 0 1 2.1-.5
+        c.9.3 1.9.6 2.9.7
+        a2 2 0 0 1 1.7 2Z"/>
+    </symbol>
 
-        <symbol id="icon-message" viewBox="0 0 24 24">
-            <path d="M20 11.5C20 15.6 16.4 19 12 19C10.7 19 9.5 18.7 8.4 18.2L4 20L5.3 15.8C4.5 14.6 4 13.1 4 11.5C4 7.4 7.6 4 12 4C16.4 4 20 7.4 20 11.5Z"/>
-            <path d="M8 11.5H16"/>
-            <path d="M8 14.5H13"/>
-        </symbol>
+    <symbol id="msg-icon-video" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="13" height="14" rx="3"/>
+        <path d="m16 10 5-3v10l-5-3"/>
+    </symbol>
 
-        <symbol id="icon-image" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="16" rx="3"/>
-            <circle cx="8.5" cy="9" r="1.5"/>
-            <path d="M4 17L9.5 12L13 15L16 12L20 16"/>
-            <path d="M15 4V2"/>
-        </symbol>
+    <symbol id="msg-icon-image" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="4"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <path d="m21 15-5-5L5 21"/>
+    </symbol>
 
-        <symbol id="icon-microphone" viewBox="0 0 24 24">
-            <rect x="9" y="3" width="6" height="12" rx="3"/>
-            <path d="M5.5 11.5C5.5 15.1 8.4 18 12 18C15.6 18 18.5 15.1 18.5 11.5"/>
-            <path d="M12 18V22"/>
-            <path d="M9 22H15"/>
-        </symbol>
+    <symbol id="msg-icon-mic" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="13" rx="3"/>
+        <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>
+    </symbol>
 
-        <symbol id="icon-send" viewBox="0 0 24 24">
-            <path d="M21 3L10.8 20L9 13L3 10.8L21 3Z"/>
-            <path d="M9 13L21 3"/>
-        </symbol>
+    <symbol id="msg-icon-send" viewBox="0 0 24 24">
+        <path d="m22 2-7 20-4-9-9-4Z"/>
+        <path d="M22 2 11 13"/>
+    </symbol>
 
-        <symbol id="icon-phone" viewBox="0 0 24 24">
-            <path d="M7 3H5C3.9 3 3 3.9 3 5C3 13.8 10.2 21 19 21C20.1 21 21 20.1 21 19V17L16.5 14.8L14.2 17.1C11 15.9 8.1 13 6.9 9.8L9.2 7.5L7 3Z"/>
-        </symbol>
+    <symbol id="msg-icon-close" viewBox="0 0 24 24">
+        <path d="m18 6-12 12M6 6l12 12"/>
+    </symbol>
 
-        <symbol id="icon-video" viewBox="0 0 24 24">
-            <rect x="3" y="6" width="12" height="12" rx="3"/>
-            <path d="M15 10L21 6.5V17.5L15 14"/>
-            <path d="M7 10H11"/>
-        </symbol>
+    <symbol id="msg-icon-speaker" viewBox="0 0 24 24">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+    </symbol>
 
-        <symbol id="icon-comments" viewBox="0 0 24 24">
-            <path d="M4 5.5C4 4.1 5.1 3 6.5 3H17.5C18.9 3 20 4.1 20 5.5V13.5C20 14.9 18.9 16 17.5 16H11L6 20V16H6.5C5.1 16 4 14.9 4 13.5V5.5Z"/>
-            <path d="M8 8H16"/>
-            <path d="M8 11.5H13"/>
-        </symbol>
+    <symbol id="msg-icon-mute" viewBox="0 0 24 24">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+        <path d="m17 9 5 6m0-6-5 6"/>
+    </symbol>
 
-        <symbol id="icon-close" viewBox="0 0 24 24">
-            <path d="M6 6L18 18"/>
-            <path d="M18 6L6 18"/>
-        </symbol>
+    <symbol id="msg-icon-end" viewBox="0 0 24 24">
+        <path d="M3 15a15 15 0 0 1 18 0"/>
+        <path d="m5 14-2 4 4 2 3-4m6 0 3 4 4-2-2-4"/>
+    </symbol>
+</svg>
 
-        <symbol id="icon-phone-off" viewBox="0 0 24 24">
-            <path d="M4 4L20 20"/>
-            <path d="M7 8.5L9.2 7.5L7 3H5C3.9 3 3 3.9 3 5C3 13.8 10.2 21 19 21C20.1 21 21 20.1 21 19V17L16.5 14.8L14.2 17.1"/>
-        </symbol>
+<!-- INBOX -->
+<main id="inboxView" class="messages-screen">
 
-        <symbol id="icon-volume" viewBox="0 0 24 24">
-            <path d="M3 9V15H7L12 19V5L7 9H3Z"/>
-            <path d="M16 9C17.8 10.8 17.8 13.2 16 15"/>
-            <path d="M19 6C22.3 9.3 22.3 14.7 19 18"/>
-        </symbol>
+    <header class="messages-header">
 
-        <symbol id="icon-mute" viewBox="0 0 24 24">
-            <path d="M3 9V15H7L12 19V5L7 9H3Z"/>
-            <path d="M16 9L21 15"/>
-            <path d="M21 9L16 15"/>
-        </symbol>
-
-    </svg>
-
-
-    <!-- =====================================================
-         INBOX SCREEN
-    ====================================================== -->
-
-    <main id="inboxView" class="messages-screen">
-
-        <header class="messages-header">
+        <div class="messages-header-inner">
 
             <div class="messages-heading-group">
                 <span class="messages-eyebrow">IQRANIX COMMUNITY</span>
                 <h1>Messages</h1>
-                <p class="messages-heading-subtitle">
-                    Your conversations, thoughtfully connected.
-                </p>
+                <p>Your conversations, thoughtfully connected.</p>
             </div>
 
             <div class="messages-header-actions">
 
-                <button
-                    type="button"
-                    id="blockedUsersButton"
-                    class="messages-icon-button"
-                    aria-label="Blocked users"
-                    title="Blocked users"
-                >
-                    <svg class="iq-icon" viewBox="0 0 24 24">
-                        <use href="#icon-shield"/>
-                    </svg>
+                <button id="blockedUsersButton"
+                        class="header-icon-button"
+                        type="button"
+                        aria-label="Blocked users">
+                    <svg><use href="#msg-icon-shield"/></svg>
                 </button>
 
-                <button
-                    type="button"
-                    id="newMessageButton"
-                    class="messages-compose-button"
-                    aria-label="New message"
-                    title="New message"
-                >
-                    <svg class="iq-icon" viewBox="0 0 24 24">
-                        <use href="#icon-compose"/>
-                    </svg>
-                    <span>Compose</span>
+                <button id="newMessageButton"
+                        class="header-compose-button"
+                        type="button"
+                        aria-label="New message">
+                    <svg><use href="#msg-icon-compose"/></svg>
                 </button>
 
             </div>
-
-        </header>
-
-
-        <div class="messages-search-wrap">
-
-            <label class="messages-search">
-
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-search"/>
-                </svg>
-
-                <input
-                    type="search"
-                    id="conversationSearch"
-                    placeholder="Search conversations"
-                    autocomplete="off"
-                >
-
-            </label>
 
         </div>
+    </header>
+
+    <section class="inbox-content">
+
+        <div class="conversation-search-wrap">
+            <svg><use href="#msg-icon-search"/></svg>
+            <input id="conversationSearch"
+                   type="search"
+                   placeholder="Search conversations"
+                   autocomplete="off">
+        </div>
+
+        <div id="conversationList" class="conversation-list"></div>
+
+    </section>
+
+</main>
 
 
-        <section
-            id="conversationList"
-            class="conversation-list"
-            aria-label="Your conversations"
-        >
+<!-- CHAT -->
+<main id="chatView" class="chat-screen hidden">
 
-            <div class="empty-state">
+    <header class="chat-header">
 
-                <div class="empty-icon">
-                    <svg class="iq-icon" viewBox="0 0 24 24">
-                        <use href="#icon-message"/>
-                    </svg>
-                </div>
-
-                <h3>Your conversations</h3>
-
-                <p>
-                    Your messages will find their place here.
-                </p>
-
-            </div>
-
-        </section>
-
-    </main>
-
-
-    <!-- =====================================================
-         CHAT SCREEN
-    ====================================================== -->
-
-    <main id="chatView" class="chat-screen hidden">
-
-        <header class="chat-header">
-
-            <button
-                type="button"
+        <button id="chatBackButton"
                 class="chat-back-button"
-                id="chatBackButton"
-                aria-label="Back to messages"
-            >
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-back"/>
-                </svg>
+                type="button"
+                aria-label="Back to messages">
+            <svg><use href="#msg-icon-back"/></svg>
+        </button>
+
+        <img id="chatAvatar"
+             class="chat-header-avatar"
+             src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+             alt="">
+
+        <div class="chat-header-details">
+            <h2 id="chatName">Conversation</h2>
+            <span id="chatUsername"></span>
+        </div>
+
+        <div class="chat-header-actions">
+
+            <button id="audioCallButton"
+                    class="chat-call-button"
+                    type="button"
+                    aria-label="Audio call">
+                <svg><use href="#msg-icon-phone"/></svg>
             </button>
 
-
-            <img
-                src="https://ui-avatars.com/api/?name=User&background=102B59&color=E8CC91"
-                id="chatAvatar"
-                class="chat-header-avatar"
-                alt="Profile picture"
-            >
-
-
-            <div class="chat-header-details">
-
-                <h2 id="chatName">User</h2>
-
-                <span id="chatUsername">@username</span>
-
-            </div>
-
-
-            <div class="chat-header-actions">
-
-                <button
+            <button id="videoCallButton"
+                    class="chat-call-button"
                     type="button"
-                    id="audioCallButton"
-                    aria-label="Audio call"
-                    title="Audio call"
-                >
-                    <svg class="iq-icon" viewBox="0 0 24 24">
-                        <use href="#icon-phone"/>
-                    </svg>
-                </button>
-
-
-                <button
-                    type="button"
-                    id="videoCallButton"
-                    aria-label="Video call"
-                    title="Video call"
-                >
-                    <svg class="iq-icon" viewBox="0 0 24 24">
-                        <use href="#icon-video"/>
-                    </svg>
-                </button>
-
-            </div>
-
-        </header>
-
-
-        <!-- Message history -->
-
-        <section
-            id="messageList"
-            class="message-list"
-            aria-label="Messages"
-        >
-
-            <div class="chat-start-note">
-
-                <div class="chat-start-icon">
-                    <svg class="iq-icon" viewBox="0 0 24 24">
-                        <use href="#icon-comments"/>
-                    </svg>
-                </div>
-
-                <p>This is the beginning of your conversation.</p>
-
-            </div>
-
-        </section>
-
-
-        <!-- Recording notice -->
-
-        <div id="recordingNotice" class="recording-notice hidden">
-
-            <span id="recordingTimer">
-                Recording voice message…
-            </span>
-
-            <button
-                type="button"
-                id="cancelRecordingButton"
-                class="recording-cancel-button"
-            >
-                Cancel
+                    aria-label="Video call">
+                <svg><use href="#msg-icon-video"/></svg>
             </button>
 
         </div>
 
+    </header>
 
-        <!-- Message composer -->
+    <section id="messageList" class="message-list"></section>
 
-        <form id="messageForm" class="message-composer">
+    <div id="recordingNotice" class="recording-notice hidden">
+        <span class="recording-indicator"></span>
+        <span>Recording voice message</span>
+        <strong id="recordingTimer">0:00</strong>
 
-            <input
-                type="file"
-                id="imageInput"
-                accept="image/*"
-                hidden
-            >
+        <button id="cancelRecordingButton" type="button">
+            Cancel
+        </button>
+    </div>
 
+    <form id="messageForm" class="message-composer">
 
-            <button
+        <input id="imageInput"
+               type="file"
+               accept="image/*"
+               hidden>
+
+        <button id="attachImageButton"
+                class="composer-tool-button"
                 type="button"
-                id="attachImageButton"
-                class="composer-icon-button"
-                aria-label="Attach image"
-                title="Attach image"
-            >
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-image"/>
-                </svg>
-            </button>
+                aria-label="Attach image">
+            <svg><use href="#msg-icon-image"/></svg>
+        </button>
 
-
-            <button
+        <button id="voiceNoteButton"
+                class="composer-tool-button"
                 type="button"
-                id="voiceNoteButton"
-                class="composer-icon-button"
-                aria-label="Record voice message"
-                title="Voice message"
-            >
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-microphone"/>
-                </svg>
-            </button>
+                aria-label="Record voice message">
+            <svg><use href="#msg-icon-mic"/></svg>
+        </button>
 
+        <div class="message-input-shell">
+            <input id="messageInput"
+                   type="text"
+                   placeholder="Write a message..."
+                   autocomplete="off">
+        </div>
 
-            <input
-                type="text"
-                id="messageInput"
-                placeholder="Write a message..."
-                autocomplete="off"
-                maxlength="5000"
-            >
-
-
-            <button
+        <button class="send-message-button"
                 type="submit"
-                class="send-message-button"
-                aria-label="Send message"
-                title="Send"
-            >
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-send"/>
-                </svg>
-            </button>
+                aria-label="Send message">
+            <svg><use href="#msg-icon-send"/></svg>
+        </button>
 
-        </form>
+    </form>
 
-    </main>
+</main>
 
 
-    <!-- =====================================================
-         NEW MESSAGE SCREEN
-    ====================================================== -->
+<!-- NEW MESSAGE -->
+<section id="newMessageView" class="secondary-screen hidden">
 
-    <main id="newMessageView" class="new-message-screen hidden">
-
-        <header class="new-message-header">
-
-            <button
+    <header class="secondary-header">
+        <button id="closeNewMessage"
+                class="secondary-back-button"
                 type="button"
-                id="closeNewMessage"
-                class="messages-icon-button"
-                aria-label="Back"
-            >
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-back"/>
-                </svg>
-            </button>
+                aria-label="Close">
+            <svg><use href="#msg-icon-back"/></svg>
+        </button>
 
-            <div>
-                <span class="messages-eyebrow">CONNECT</span>
-                <h2>New message</h2>
-            </div>
+        <div>
+            <span class="secondary-eyebrow">START A CONVERSATION</span>
+            <h2>New message</h2>
+        </div>
+    </header>
 
-        </header>
+    <div class="secondary-search">
+        <svg><use href="#msg-icon-search"/></svg>
+        <input id="peopleSearchInput"
+               type="search"
+               placeholder="Search people"
+               autocomplete="off">
+    </div>
 
+    <div id="peopleResults" class="people-results"></div>
 
-        <label class="people-search">
-
-            <svg class="iq-icon" viewBox="0 0 24 24">
-                <use href="#icon-search"/>
-            </svg>
-
-            <input
-                type="search"
-                id="peopleSearchInput"
-                placeholder="Find someone..."
-                autocomplete="off"
-            >
-
-        </label>
+</section>
 
 
-        <section id="peopleResults">
+<!-- BLOCKED USERS -->
+<section id="blockedUsersScreen" class="secondary-screen hidden">
 
-            <p class="subtle-message">
-                Search for someone to start a conversation.
-            </p>
-
-        </section>
-
-    </main>
-
-
-    <!-- =====================================================
-         BLOCKED USERS SCREEN
-    ====================================================== -->
-
-    <main id="blockedUsersScreen" class="blocked-users-screen hidden">
-
-        <header class="blocked-users-header">
-
-            <button
+    <header class="secondary-header">
+        <button id="closeBlockedUsers"
+                class="secondary-back-button"
                 type="button"
-                id="closeBlockedUsers"
-                class="messages-icon-button"
-                aria-label="Back"
-            >
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-back"/>
-                </svg>
-            </button>
+                aria-label="Close">
+            <svg><use href="#msg-icon-back"/></svg>
+        </button>
 
-            <div>
-                <span class="messages-eyebrow">PRIVACY</span>
-                <h2>Blocked users</h2>
-            </div>
+        <div>
+            <span class="secondary-eyebrow">PRIVACY & SAFETY</span>
+            <h2>Blocked users</h2>
+        </div>
+    </header>
 
-        </header>
+    <div id="blockedUsersList" class="blocked-users-list"></div>
+
+</section>
 
 
-        <section id="blockedUsersList">
+<!-- CALL PREPARING -->
+<section id="callPreparingScreen"
+         class="call-overlay hidden">
 
-            <p class="subtle-message">
-                Your blocked users will appear here.
-            </p>
+    <div class="call-screen-decoration"></div>
 
-        </section>
+    <div class="call-preparing-content">
 
-    </main>
+        <div class="call-brand-mark">I</div>
 
+        <img id="preparingCallAvatar"
+             class="call-avatar"
+             alt="">
 
-    <!-- =====================================================
-         CALL PREPARATION SCREEN
-    ====================================================== -->
+        <h2 id="preparingCallName">Connecting</h2>
+        <p id="preparingCallStatus">Preparing secure connection...</p>
 
-    <section
-        id="callPreparingScreen"
-        class="call-overlay hidden"
-        aria-label="Preparing call"
-    >
+        <div class="call-loading-ring"></div>
 
-        <div class="call-screen-decoration"></div>
-
-        <img
-            id="preparingCallAvatar"
-            src="https://ui-avatars.com/api/?name=User&background=102B59&color=E8CC91"
-            alt="Profile picture"
-        >
-
-        <span class="messages-eyebrow">IQRANIX CALLING</span>
-
-        <h2 id="preparingCallName">
-            Preparing call
-        </h2>
-
-        <p id="preparingCallStatus">
-            Preparing your call…
-        </p>
-
-        <button
-            type="button"
-            id="cancelPreparingCallButton"
-            class="call-cancel-button"
-        >
+        <button id="cancelPreparingCallButton"
+                class="call-cancel-button"
+                type="button">
             Cancel
         </button>
 
-    </section>
+    </div>
+</section>
 
 
-    <!-- =====================================================
-         INCOMING CALL SCREEN
-    ====================================================== -->
+<!-- INCOMING CALL -->
+<section id="incomingCallScreen"
+         class="call-overlay hidden">
 
-    <section
-        id="incomingCallScreen"
-        class="call-overlay hidden"
-        aria-label="Incoming call"
-    >
+    <div class="call-screen-decoration"></div>
 
-        <div class="call-screen-decoration"></div>
+    <div class="incoming-call-content">
 
-        <img
-            id="incomingCallerAvatar"
-            src="https://ui-avatars.com/api/?name=User&background=102B59&color=E8CC91"
-            alt="Caller profile picture"
-        >
+        <span class="call-eyebrow">INCOMING IQRANIX CALL</span>
 
-        <span class="messages-eyebrow">INCOMING CONNECTION</span>
+        <img id="incomingCallerAvatar"
+             class="call-avatar"
+             alt="">
 
-        <h2 id="incomingCallerName">
-            Incoming call
-        </h2>
-
-        <p id="incomingCallType">
-            Incoming audio call
-        </p>
-
+        <h2 id="incomingCallerName">Incoming call</h2>
+        <p id="incomingCallType">Audio call</p>
 
         <div class="incoming-call-actions">
 
-            <button
-                type="button"
-                id="declineCallButton"
-                aria-label="Decline call"
-                class="call-action-button decline-call"
-            >
-
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-phone-off"/>
-                </svg>
-
-                <span>Decline</span>
-
+            <button id="declineCallButton"
+                    class="call-action-button decline-call"
+                    type="button"
+                    aria-label="Decline call">
+                <svg><use href="#msg-icon-end"/></svg>
             </button>
 
-
-            <button
-                type="button"
-                id="acceptCallButton"
-                aria-label="Accept call"
-                class="call-action-button accept-call"
-            >
-
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-phone"/>
-                </svg>
-
-                <span>Accept</span>
-
+            <button id="acceptCallButton"
+                    class="call-action-button accept-call"
+                    type="button"
+                    aria-label="Accept call">
+                <svg><use href="#msg-icon-phone"/></svg>
             </button>
 
         </div>
 
-    </section>
+    </div>
+</section>
 
 
-    <!-- =====================================================
-         ACTIVE CALL SCREEN
-    ====================================================== -->
+<!-- ACTIVE CALL -->
+<section id="activeCallScreen"
+         class="call-overlay active-call-screen hidden">
 
-    <section
-        id="activeCallScreen"
-        class="active-call-screen hidden"
-        aria-label="Active call"
-    >
+    <video id="remoteVideo"
+           class="remote-video"
+           autoplay
+           playsinline></video>
 
-        <!-- Remote video -->
+    <video id="localVideo"
+           class="local-video"
+           autoplay
+           muted
+           playsinline></video>
 
-        <video
-            id="remoteVideo"
-            class="remote-video hidden"
-            autoplay
-            playsinline
-        ></video>
+    <audio id="remoteAudio" autoplay></audio>
 
+    <div class="active-call-info">
 
-        <!-- Local video -->
+        <img id="activeCallAvatar"
+             class="active-call-avatar"
+             alt="">
 
-        <video
-            id="localVideo"
-            class="local-video hidden"
-            autoplay
-            muted
-            playsinline
-        ></video>
+        <h2 id="activeCallName">Connected</h2>
+        <p id="activeCallStatus">Connecting...</p>
 
+    </div>
 
-        <!-- Remote audio -->
+    <div class="active-call-controls">
 
-        <audio
-            id="remoteAudio"
-            autoplay
-            playsinline
-        ></audio>
-
-
-        <!-- Audio call profile -->
-
-        <img
-            id="activeCallAvatar"
-            src="https://ui-avatars.com/api/?name=User&background=102B59&color=E8CC91"
-            alt="Profile picture"
-        >
-
-
-        <span class="messages-eyebrow">IQRANIX CONNECTION</span>
-
-
-        <h2 id="activeCallName">
-            User
-        </h2>
-
-
-        <p id="activeCallStatus">
-            Connecting…
-        </p>
-
-
-        <!-- Call controls -->
-
-        <div class="active-call-controls">
-
-            <button
+        <button id="muteCallButton"
+                class="call-control-button"
                 type="button"
-                id="muteCallButton"
-                aria-label="Mute microphone"
-            >
+                aria-label="Mute microphone">
+            <svg><use href="#msg-icon-mute"/></svg>
+        </button>
 
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-microphone"/>
-                </svg>
-
-                <span>Mute</span>
-
-            </button>
-
-
-            <button
+        <button id="speakerCallButton"
+                class="call-control-button"
                 type="button"
-                id="speakerCallButton"
-                aria-label="Toggle remote audio"
-            >
+                aria-label="Speaker">
+            <svg><use href="#msg-icon-speaker"/></svg>
+        </button>
 
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-volume"/>
-                </svg>
-
-                <span>Audio</span>
-
-            </button>
-
-
-            <button
+        <button id="endCallButton"
+                class="call-control-button end-call-button"
                 type="button"
-                id="endCallButton"
-                aria-label="End call"
-            >
+                aria-label="End call">
+            <svg><use href="#msg-icon-end"/></svg>
+        </button>
 
-                <svg class="iq-icon" viewBox="0 0 24 24">
-                    <use href="#icon-phone-off"/>
-                </svg>
+    </div>
 
-                <span>End</span>
-
-            </button>
-
-        </div>
-
-    </section>
+</section>
 
 
-    <!-- =====================================================
-         TOAST NOTIFICATIONS
-    ====================================================== -->
-
-    <div
-        id="messagesToast"
-        class="messages-toast"
-        role="status"
-        aria-live="polite"
-    ></div>
+<!-- TOAST -->
+<div id="messagesToast" class="messages-toast" role="status"></div>
 
 
-    <!-- =====================================================
-         SHARED COMMUNITY NAVIGATION
-    ====================================================== -->
-
-    <div id="communityNavMount"></div>
-
-
-    <!-- =====================================================
-         JAVASCRIPT
-    ====================================================== -->
-
-    <script type="module" src="messages.js?v=5"></script>
-
-    <script type="module" src="community-nav.js?v=1"></script>
+<!-- SHARED COMMUNITY NAVIGATION -->
+<div id="communityNavMount"></div>
 
 </body>
 </html>
