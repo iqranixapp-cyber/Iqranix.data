@@ -1,23 +1,3 @@
-// ============================================================
-// IQRANIX MESSAGES — REBUILT
-// Firebase JS SDK 12.17.1
-//
-// Core features:
-// - Firebase authentication
-// - Real-time conversation inbox
-// - New conversation / people search
-// - Firestore text messaging
-// - Image, video, document and audio attachments
-// - Voice notes
-// - Replies, reactions, editing and deletion
-// - Forward messages
-// - Pin, mute, hide and block
-// - Conversation themes
-// - Unread and pinned filters
-//
-// Storage: Firebase Storage (temporary)
-// Calls: disabled in this rebuild
-// ============================================================
 
 import { app, auth, db } from "./firebase-config.js";
 
@@ -38,23 +18,15 @@ import {
     where,
     limit,
     onSnapshot,
-    serverTimestamp,
-    arrayUnion
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
-
-import {
-    getStorage,
-    ref,
-    uploadBytes,
-    getDownloadURL
-} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-storage.js";
-
 
 // ============================================================
 // CONFIGURATION
 // ============================================================
 
-const storage = getStorage(app);
+const MEDIA_WORKER_URL =
+    "https://iqranix-messages-media.athmanbilal16.workers.dev";
 
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_IMAGE_SIZE = 15 * 1024 * 1024;
@@ -63,21 +35,17 @@ const MAX_DOCUMENT_SIZE = 20 * 1024 * 1024;
 const MAX_AUDIO_SIZE = 20 * 1024 * 1024;
 const MAX_VOICE_DURATION = 120;
 
-const TURN_WORKER_URL =
-    "https://iqranix-turn-auth.athmanbilal16.workers.dev/";
-
+const $ = id => document.getElementById(id);
 
 // ============================================================
 // DOM HELPERS
 // ============================================================
 
-const $ = (id) => document.getElementById(id);
-
-const show = (element) => {
+const show = element => {
     if (element) element.hidden = false;
 };
 
-const hide = (element) => {
+const hide = element => {
     if (element) element.hidden = true;
 };
 
@@ -187,7 +155,6 @@ function showChat() {
     setScreen("chatScreen");
 }
 
-
 // ============================================================
 // APPLICATION STATE
 // ============================================================
@@ -197,6 +164,7 @@ let currentProfile = null;
 
 let conversations = [];
 let people = [];
+
 let blockedUsers = new Set();
 let hiddenConversations = new Set();
 
@@ -205,6 +173,7 @@ let activeContact = null;
 let activeConversation = null;
 
 let currentMessages = [];
+
 let selectedMessage = null;
 let selectedMessages = new Set();
 let selectedForwardIds = new Set();
@@ -223,6 +192,233 @@ let recordingTimer = null;
 let recordingStartedAt = 0;
 let recordingStream = null;
 
+let replyingTo = null;
+
+let forwardingMessage = null;
+let forwardingSourceConversationId = null;
+
+// Cache authenticated media downloads while a chat is open.
+const mediaURLCache = new Map();
+
+// ============================================================
+// MEDIA CACHE
+// ============================================================
+
+function clearMediaURLCache() {
+    for (const value of mediaURLCache.values()) {
+        if (value.url) URL.revokeObjectURL(value.url);
+    }
+
+    mediaURLCache.clear();
+}
+
+async function getFirebaseToken() {
+    if (!currentUser) {
+        throw new Error("You are not signed in.");
+    }
+
+    return currentUser.getIdToken();
+}
+
+async function uploadToR2(file, conversationId) {
+    const token = await getFirebaseToken();
+
+    const formData = new FormData();
+
+    formData.append("file", file, file.name);
+    formData.append("conversationId", conversationId);
+
+    const response = await fetch(`${MEDIA_WORKER_URL}/upload`, {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+        body: formData
+    });
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch {
+        throw new Error("The media server returned an invalid response.");
+    }
+
+    if (!response.ok || !result.success || !result.key) {
+        throw new Error(
+            result.error || `Upload failed (${response.status}).`
+        );
+    }
+
+    return result;
+}
+
+async function downloadR2Media(conversationId, key) {
+    const token = await getFirebaseToken();
+
+    const url =
+        `${MEDIA_WORKER_URL}/download` +
+        `?conversationId=${encodeURIComponent(conversationId)}` +
+        `&key=${encodeURIComponent(key)}`;
+
+    const response = await fetch(url, {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        let errorMessage = "Could not download this attachment.";
+
+        try {
+            const result = await response.json();
+            errorMessage = result.error || errorMessage;
+        } catch {
+            // Keep the default message.
+        }
+
+        throw new Error(errorMessage);
+    }
+
+    return response.blob();
+}
+
+async function getR2ObjectURL(conversationId, key) {
+    const cacheKey = `${conversationId}|${key}`;
+
+    if (mediaURLCache.has(cacheKey)) {
+        return mediaURLCache.get(cacheKey).promise;
+    }
+
+    const entry = {
+        url: null,
+        promise: null
+    };
+
+    entry.promise = downloadR2Media(conversationId, key)
+        .then(blob => {
+            const objectURL = URL.createObjectURL(blob);
+
+            entry.url = objectURL;
+
+            return objectURL;
+        })
+        .catch(error => {
+            mediaURLCache.delete(cacheKey);
+            throw error;
+        });
+
+    mediaURLCache.set(cacheKey, entry);
+
+    return entry.promise;
+}
+
+function attachR2Media(element, message, conversationId) {
+    if (!element || !message.mediaKey) return;
+
+    element.dataset.loading = "true";
+
+    getR2ObjectURL(conversationId, message.mediaKey)
+        .then(objectURL => {
+            if (!element.isConnected) return;
+
+            if (activeConversationId !== conversationId) return;
+
+            if (message.type === "document") {
+                element.href = objectURL;
+                element.download = message.fileName || "attachment";
+            } else {
+                element.src = objectURL;
+            }
+
+            element.dataset.loading = "false";
+        })
+        .catch(error => {
+            console.error("Media download:", error);
+
+            if (!element.isConnected) return;
+
+            element.dataset.loading = "false";
+
+            if (message.type === "document") {
+                element.textContent = "Attachment unavailable";
+            } else {
+                element.alt = "Attachment unavailable";
+                element.poster = "";
+            }
+
+            toast("Unable to load an attachment.");
+        });
+}
+
+// ============================================================
+// FILE TYPE VALIDATION
+// ============================================================
+
+function getFileExtension(filename = "") {
+    return filename.includes(".")
+        ? filename.split(".").pop().toLowerCase()
+        : "";
+}
+
+function isAllowedDocument(file) {
+    const extension = getFileExtension(file.name);
+
+    const allowedExtensions = [
+        "pdf",
+        "txt",
+        "doc",
+        "docx"
+    ];
+
+    const allowedTypes = [
+        "application/pdf",
+        "text/plain",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ];
+
+    return (
+        allowedExtensions.includes(extension) &&
+        allowedTypes.includes(file.type)
+    );
+}
+
+function validateAttachment(file, type) {
+    const limits = {
+        image: MAX_IMAGE_SIZE,
+        video: MAX_VIDEO_SIZE,
+        document: MAX_DOCUMENT_SIZE,
+        audio: MAX_AUDIO_SIZE
+    };
+
+    if (!limits[type]) {
+        throw new Error("Unsupported attachment type.");
+    }
+
+    if (file.size > limits[type]) {
+        throw new Error("This file is too large.");
+    }
+
+    if (type === "image" && !file.type.startsWith("image/")) {
+        throw new Error("Choose an image file.");
+    }
+
+    if (type === "video" && !file.type.startsWith("video/")) {
+        throw new Error("Choose a video file.");
+    }
+
+    if (type === "audio" && !file.type.startsWith("audio/")) {
+        throw new Error("Choose an audio file.");
+    }
+
+    if (type === "document" && !isAllowedDocument(file)) {
+        throw new Error(
+            "Only PDF, TXT, DOC and DOCX files are supported currently."
+        );
+    }
+}
 
 // ============================================================
 // INITIAL SCREEN
@@ -231,11 +427,9 @@ let recordingStream = null;
 showInbox();
 
 hide($("messagesLoading"));
-
 hide($("emptyInboxState"));
 hide($("peopleEmptyState"));
 hide($("chatEmptyState"));
-
 
 // ============================================================
 // PROFILE HELPERS
@@ -286,7 +480,6 @@ async function loadCurrentProfile(user) {
     };
 }
 
-
 // ============================================================
 // AUTHENTICATION
 // ============================================================
@@ -313,7 +506,6 @@ onAuthStateChanged(auth, async user => {
         toast("Unable to load your profile. Please refresh.");
     }
 });
-
 
 // ============================================================
 // BLOCKED USERS
@@ -353,6 +545,7 @@ async function blockContact(uid) {
 
         toast("Contact blocked.");
         closeConversationOptions();
+        closeChatListener();
         showInbox();
 
     } catch (error) {
@@ -360,7 +553,6 @@ async function blockContact(uid) {
         toast("Could not block this contact.");
     }
 }
-
 
 // ============================================================
 // HIDDEN CONVERSATIONS
@@ -415,7 +607,6 @@ async function hideConversation() {
     }
 }
 
-
 // ============================================================
 // INBOX LISTENER
 // ============================================================
@@ -445,7 +636,6 @@ function startInboxListeners() {
                     item => item.id === activeConversationId
                 ) || activeConversation;
             }
-
         },
         error => {
             console.error("Inbox listener:", error);
@@ -453,7 +643,6 @@ function startInboxListeners() {
         }
     );
 }
-
 
 // ============================================================
 // CONVERSATION HELPERS
@@ -467,8 +656,6 @@ function getOtherParticipant(conversation) {
     );
 
     if (!uid) return null;
-
-    const index = participants.indexOf(uid);
 
     const names = conversation.participantNames || {};
     const usernames = conversation.participantUsernames || {};
@@ -505,7 +692,6 @@ function getLastMessageText(conversation) {
     const message = conversation?.lastMessage;
 
     if (!message) return "Start a conversation";
-
     if (typeof message === "string") return message;
 
     if (message.type === "image") return "📷 Photo";
@@ -516,7 +702,6 @@ function getLastMessageText(conversation) {
 
     return message.text || "Message";
 }
-
 
 // ============================================================
 // RENDER INBOX
@@ -536,18 +721,14 @@ function renderConversations() {
         0
     );
 
-    const pinnedTotal = conversations.filter(
-        isPinned
-    ).length;
+    const pinnedTotal = conversations.filter(isPinned).length;
 
-    $("allCount").textContent = conversations.length;
-    $("unreadCount").textContent = unreadTotal;
-    $("pinnedCount").textContent = pinnedTotal;
+    if ($("allCount")) $("allCount").textContent = conversations.length;
+    if ($("unreadCount")) $("unreadCount").textContent = unreadTotal;
+    if ($("pinnedCount")) $("pinnedCount").textContent = pinnedTotal;
 
     let filtered = conversations.filter(conversation => {
-        if (hiddenConversations.has(conversation.id)) {
-            return false;
-        }
+        if (hiddenConversations.has(conversation.id)) return false;
 
         const contact = getOtherParticipant(conversation);
 
@@ -559,10 +740,9 @@ function renderConversations() {
             getUnreadCount(conversation) === 0
         ) return false;
 
-        if (
-            activeFilter === "pinned" &&
-            !isPinned(conversation)
-        ) return false;
+        if (activeFilter === "pinned" && !isPinned(conversation)) {
+            return false;
+        }
 
         if (search) {
             const searchable = [
@@ -592,17 +772,17 @@ function renderConversations() {
 
     list.innerHTML = "";
 
-    $("emptyInboxState").classList.toggle(
+    $("emptyInboxState")?.classList.toggle(
         "visible",
         filtered.length === 0
     );
 
-    list.style.display = filtered.length === 0
-        ? "none"
-        : "block";
+    list.style.display = filtered.length === 0 ? "none" : "block";
 
     if (!filtered.length) {
-        $("emptyInboxNewMessage").onclick = showPeople;
+        if ($("emptyInboxNewMessage")) {
+            $("emptyInboxNewMessage").onclick = showPeople;
+        }
         return;
     }
 
@@ -642,12 +822,12 @@ function renderConversations() {
                     <span class="conversation-meta">
                         ${isPinned(conversation)
                             ? '<span class="pinned-indicator">⌖</span>'
-                            : ''
+                            : ""
                         }
 
                         ${unread
                             ? `<span class="unread-badge">${unread}</span>`
-                            : ''
+                            : ""
                         }
                     </span>
                 </div>
@@ -661,7 +841,6 @@ function renderConversations() {
         list.appendChild(row);
     });
 }
-
 
 // ============================================================
 // INBOX FILTERS AND SEARCH
@@ -686,7 +865,10 @@ $("inboxFilters")?.addEventListener("click", event => {
 $("conversationSearch")?.addEventListener("input", () => {
     const value = $("conversationSearch").value;
 
-    $("clearConversationSearch").hidden = !value;
+    if ($("clearConversationSearch")) {
+        $("clearConversationSearch").hidden = !value;
+    }
+
     renderConversations();
 });
 
@@ -710,26 +892,25 @@ $("sortConversationsButton")?.addEventListener("click", () => {
     renderConversations();
 });
 
-
 // ============================================================
 // NEW CONVERSATION
 // ============================================================
 
 $("newMessageButton")?.addEventListener("click", showPeople);
-
 $("emptyInboxNewMessage")?.addEventListener("click", showPeople);
-
 $("peopleBackButton")?.addEventListener("click", showInbox);
 
 $("peopleSearch")?.addEventListener("input", event => {
     const value = event.target.value.trim();
 
-    $("clearPeopleSearch").hidden = !value;
+    if ($("clearPeopleSearch")) {
+        $("clearPeopleSearch").hidden = !value;
+    }
 
     if (!value) {
         $("peopleList").innerHTML = "";
         $("peopleResultsCount").textContent = "";
-        $("peopleEmptyState").classList.add("visible");
+        $("peopleEmptyState")?.classList.add("visible");
         return;
     }
 
@@ -741,7 +922,6 @@ $("clearPeopleSearch")?.addEventListener("click", () => {
     $("peopleSearch").dispatchEvent(new Event("input"));
     $("peopleSearch").focus();
 });
-
 
 // ============================================================
 // SEARCH REGISTERED USERS
@@ -774,21 +954,14 @@ function searchPeople(searchTerm) {
                     ...item.data()
                 }))
                 .filter(profile => {
-                    if (profile.uid === currentUser.uid) {
-                        return false;
-                    }
-
+                    if (profile.uid === currentUser.uid) return false;
                     if (!profile.username) return false;
-
-                    if (blockedUsers.has(profile.uid)) {
-                        return false;
-                    }
+                    if (blockedUsers.has(profile.uid)) return false;
 
                     const name = profileName(profile).toLowerCase();
                     const username = profileUsername(profile).toLowerCase();
 
-                    return name.includes(term) ||
-                        username.includes(term);
+                    return name.includes(term) || username.includes(term);
                 });
 
             renderPeople();
@@ -797,7 +970,6 @@ function searchPeople(searchTerm) {
             console.error("People search:", error);
             toast("Unable to search members.");
         }
-
     }, 300);
 }
 
@@ -807,10 +979,9 @@ function renderPeople() {
 
     list.innerHTML = "";
 
-    $("peopleResultsCount").textContent =
-        `${people.length} found`;
+    $("peopleResultsCount").textContent = `${people.length} found`;
 
-    $("peopleEmptyState").classList.toggle(
+    $("peopleEmptyState")?.classList.toggle(
         "visible",
         people.length === 0
     );
@@ -858,7 +1029,6 @@ function renderPeople() {
         list.appendChild(row);
     });
 }
-
 
 // ============================================================
 // CREATE OR OPEN CONVERSATION
@@ -948,7 +1118,6 @@ async function startConversation(profile) {
     }
 }
 
-
 // ============================================================
 // OPEN CHAT
 // ============================================================
@@ -969,10 +1138,14 @@ async function openConversation(conversation, contact) {
 
     selectedMessage = null;
     selectedMessages.clear();
+    replyingTo = null;
 
     $("chatHeaderName").textContent = contact.name;
+
     $("chatHeaderStatus").textContent =
-        contact.username ? `@${contact.username}` : "IQRANIX member";
+        contact.username
+            ? `@${contact.username}`
+            : "IQRANIX member";
 
     $("chatHeaderAvatar").src = contact.photo || "";
     $("chatHeaderAvatar").alt = contact.name;
@@ -980,7 +1153,7 @@ async function openConversation(conversation, contact) {
     $("chatHeaderOnline").style.display = "none";
 
     $("chatMessageList").innerHTML = "";
-    $("chatEmptyState").classList.add("visible");
+    $("chatEmptyState")?.classList.add("visible");
 
     $("messageInput").value = "";
     hide($("replyPreview"));
@@ -1017,9 +1190,7 @@ async function openConversation(conversation, contact) {
         unsubscribeMessages = onSnapshot(
             messagesQuery,
             snapshot => {
-                if (activeConversationId !== conversation.id) {
-                    return;
-                }
+                if (activeConversationId !== conversation.id) return;
 
                 currentMessages = snapshot.docs
                     .map(item => ({
@@ -1032,7 +1203,6 @@ async function openConversation(conversation, contact) {
                     );
 
                 renderMessages();
-
             },
             error => {
                 console.error("Messages listener:", error);
@@ -1052,13 +1222,14 @@ function closeChatListener() {
         unsubscribeMessages = null;
     }
 
+    clearMediaURLCache();
+
     activeConversationId = null;
     activeConversation = null;
     activeContact = null;
 
     currentMessages = [];
 }
-
 
 // ============================================================
 // RENDER MESSAGES
@@ -1068,9 +1239,11 @@ function renderMessages() {
     const list = $("chatMessageList");
     if (!list) return;
 
+    const conversationId = activeConversationId;
+
     list.innerHTML = "";
 
-    $("chatEmptyState").classList.toggle(
+    $("chatEmptyState")?.classList.toggle(
         "visible",
         currentMessages.length === 0
     );
@@ -1092,32 +1265,41 @@ function renderMessages() {
 
         let content = "";
 
-        if (message.type === "image" && message.fileURL) {
+        const hasR2Media = Boolean(message.mediaKey);
+        const hasLegacyMedia = Boolean(message.fileURL);
+        const hasMedia = hasR2Media || hasLegacyMedia;
+
+        const mediaSource = hasLegacyMedia
+            ? `src="${escapeHTML(message.fileURL)}"`
+            : "";
+
+        if (message.type === "image" && hasMedia) {
             content = `
                 <img
                     class="message-media message-image"
-                    src="${escapeHTML(message.fileURL)}"
+                    ${mediaSource}
                     alt="Shared image"
                     loading="lazy"
                 >
             `;
-        } else if (message.type === "video" && message.fileURL) {
+        } else if (message.type === "video" && hasMedia) {
             content = `
                 <video
                     class="message-media message-video"
-                    src="${escapeHTML(message.fileURL)}"
+                    ${mediaSource}
                     controls
                     preload="metadata"
+                    playsinline
                 ></video>
             `;
         } else if (
             ["document", "audio", "voice"].includes(message.type) &&
-            message.fileURL
+            hasMedia
         ) {
             if (message.type === "audio" || message.type === "voice") {
                 content = `
                     <audio
-                        src="${escapeHTML(message.fileURL)}"
+                        ${mediaSource}
                         controls
                         preload="metadata"
                     ></audio>
@@ -1126,13 +1308,18 @@ function renderMessages() {
                 content = `
                     <a
                         class="message-file-card"
-                        href="${escapeHTML(message.fileURL)}"
+                        ${hasLegacyMedia
+                            ? `href="${escapeHTML(message.fileURL)}"`
+                            : ""
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                     >
                         <span class="message-file-icon">📄</span>
                         <span class="message-file-info">
-                            <strong>${escapeHTML(message.fileName || "Document")}</strong>
+                            <strong>
+                                ${escapeHTML(message.fileName || "Document")}
+                            </strong>
                             <span>Open attachment</span>
                         </span>
                     </a>
@@ -1141,7 +1328,10 @@ function renderMessages() {
         } else {
             content = `
                 <div class="message-text">
-                    ${escapeHTML(message.text || "")}
+                    ${escapeHTML(message.recalled
+                        ? "This message was recalled."
+                        : message.text || ""
+                    )}
                 </div>
             `;
         }
@@ -1151,24 +1341,28 @@ function renderMessages() {
         if (message.replyTo) {
             reply = `
                 <div class="message-reply-quote">
-                    <strong>${escapeHTML(message.replyTo.author || "Message")}</strong>
-                    <span>${escapeHTML(message.replyTo.text || "")}</span>
+                    <strong>
+                        ${escapeHTML(message.replyTo.author || "Message")}
+                    </strong>
+                    <span>
+                        ${escapeHTML(message.replyTo.text || "")}
+                    </span>
                 </div>
             `;
         }
 
         const time = formatTime(message.createdAt);
 
-        const edited = message.edited
-            ? " · edited"
-            : "";
+        const edited = message.edited ? " · edited" : "";
 
         const reactionEntries = Object.values(
             message.reactions || {}
         );
 
         const reaction = reactionEntries.length
-            ? `<span class="message-reaction">${escapeHTML(reactionEntries[0])}</span>`
+            ? `<span class="message-reaction">
+                    ${escapeHTML(reactionEntries[0])}
+               </span>`
             : "";
 
         row.innerHTML = `
@@ -1178,19 +1372,41 @@ function renderMessages() {
 
                 <div class="message-time">
                     ${escapeHTML(time + edited)}
-                    ${sent ? '<span class="message-status">✓</span>' : ""}
+                    ${sent
+                        ? '<span class="message-status">✓</span>'
+                        : ""
+                    }
                 </div>
 
                 ${reaction}
             </div>
         `;
 
+        if (hasR2Media && hasMedia) {
+            const mediaElement =
+                row.querySelector(
+                    message.type === "document"
+                        ? ".message-file-card"
+                        : message.type === "image"
+                            ? ".message-image"
+                            : message.type === "video"
+                                ? ".message-video"
+                                : "audio"
+                );
+
+            attachR2Media(
+                mediaElement,
+                message,
+                conversationId
+            );
+        }
+
         row.addEventListener("contextmenu", event => {
             event.preventDefault();
             openMessageActions(message);
         });
 
-        row.addEventListener("click", event => {
+        row.addEventListener("click", () => {
             if (selectedMessages.size > 0) {
                 toggleMessageSelection(message.id);
             }
@@ -1201,12 +1417,12 @@ function renderMessages() {
 
     requestAnimationFrame(() => {
         const area = $("chatMessages");
+
         if (area) {
             area.scrollTop = area.scrollHeight;
         }
     });
 }
-
 
 // ============================================================
 // SEND TEXT MESSAGE
@@ -1231,7 +1447,6 @@ $("messageInput")?.addEventListener("input", event => {
 
 async function sendTextMessage() {
     const input = $("messageInput");
-
     const text = input.value.trim();
 
     if (!text) return;
@@ -1264,17 +1479,38 @@ async function sendTextMessage() {
     }
 }
 
-
 // ============================================================
 // SAVE MESSAGE TO FIRESTORE
 // ============================================================
 
 async function sendMessage(messageData) {
-    if (!activeConversationId || !currentUser) {
+    if (!activeConversationId || !activeContact || !currentUser) {
         throw new Error("No active conversation.");
     }
 
     const conversationId = activeConversationId;
+    const contactUid = activeContact.uid;
+    const replyContext = replyingTo;
+
+    await sendMessageToConversation(
+        conversationId,
+        contactUid,
+        messageData,
+        replyContext
+    );
+
+    replyingTo = null;
+}
+
+async function sendMessageToConversation(
+    conversationId,
+    contactUid,
+    messageData,
+    replyContext = null
+) {
+    if (!currentUser) {
+        throw new Error("You are not signed in.");
+    }
 
     const conversationRef = doc(
         db,
@@ -1295,13 +1531,13 @@ async function sendMessage(messageData) {
         createdAt: serverTimestamp()
     };
 
-    if (replyingTo) {
+    if (replyContext) {
         message.replyTo = {
-            id: replyingTo.id,
-            author: replyingTo.senderId === currentUser.uid
+            id: replyContext.id,
+            author: replyContext.senderId === currentUser.uid
                 ? "You"
-                : activeContact.name,
-            text: replyingTo.text || "Attachment"
+                : "Member",
+            text: replyContext.text || "Attachment"
         };
     }
 
@@ -1316,18 +1552,13 @@ async function sendMessage(messageData) {
         lastMessage: preview,
         lastMessageAt: serverTimestamp(),
         lastSenderId: currentUser.uid,
-        [`unreadCounts.${activeContact.uid}`]: 1
+        [`unreadCounts.${contactUid}`]: 1
     });
-
-    replyingTo = null;
 }
-
 
 // ============================================================
 // REPLIES
 // ============================================================
-
-let replyingTo = null;
 
 $("cancelReplyButton")?.addEventListener("click", () => {
     replyingTo = null;
@@ -1346,10 +1577,8 @@ function setReply(message) {
         message.text || "Attachment";
 
     show($("replyPreview"));
-
     $("messageInput").focus();
 }
-
 
 // ============================================================
 // MESSAGE ACTION MENU
@@ -1380,6 +1609,7 @@ $("messageActionMenu")?.addEventListener("click", async event => {
     }
 
     const actionButton = event.target.closest("[data-action]");
+
     if (!actionButton || !selectedMessage) return;
 
     const action = actionButton.dataset.action;
@@ -1425,7 +1655,6 @@ $("messageActionMenu")?.addEventListener("click", async event => {
     }
 });
 
-
 // ============================================================
 // REACTIONS
 // ============================================================
@@ -1453,7 +1682,6 @@ async function reactToMessage(reaction) {
         toast("Could not add reaction.");
     }
 }
-
 
 // ============================================================
 // EDIT MESSAGE
@@ -1508,7 +1736,6 @@ async function editMessage(message) {
     }
 }
 
-
 // ============================================================
 // RECALL MESSAGE
 // ============================================================
@@ -1533,6 +1760,7 @@ async function recallMessage(message) {
                 type: "text",
                 recalled: true,
                 fileURL: "",
+                mediaKey: "",
                 recalledAt: serverTimestamp()
             }
         );
@@ -1545,7 +1773,6 @@ async function recallMessage(message) {
     }
 }
 
-
 // ============================================================
 // DELETE MESSAGE
 // ============================================================
@@ -1556,10 +1783,7 @@ async function deleteMessage(message) {
         return;
     }
 
-    const confirmed = window.confirm(
-        "Delete this message?"
-    );
-
+    const confirmed = window.confirm("Delete this message?");
     if (!confirmed) return;
 
     try {
@@ -1580,7 +1804,6 @@ async function deleteMessage(message) {
         toast("Could not delete message.");
     }
 }
-
 
 // ============================================================
 // MULTI-MESSAGE SELECTION
@@ -1640,6 +1863,7 @@ $("deleteSelectedButton")?.addEventListener("click", async () => {
 
         selectedMessages.clear();
         $("selectionToolbar").hidden = true;
+
         toast("Selected messages deleted.");
 
     } catch (error) {
@@ -1658,15 +1882,14 @@ $("forwardSelectedButton")?.addEventListener("click", () => {
     if (message) openForwardSheet(message);
 });
 
-
 // ============================================================
 // FORWARD MESSAGES
 // ============================================================
 
-let forwardingMessage = null;
-
 function openForwardSheet(message) {
     forwardingMessage = message;
+    forwardingSourceConversationId = activeConversationId;
+
     selectedForwardIds.clear();
 
     renderForwardList();
@@ -1686,10 +1909,11 @@ function renderForwardList() {
     list.innerHTML = "";
 
     const available = conversations.filter(conversation => {
-        if (conversation.id === activeConversationId) return false;
+        if (conversation.id === forwardingSourceConversationId) return false;
         if (hiddenConversations.has(conversation.id)) return false;
 
         const contact = getOtherParticipant(conversation);
+
         if (!contact || blockedUsers.has(contact.uid)) return false;
 
         return contact.name.toLowerCase().includes(search);
@@ -1699,6 +1923,7 @@ function renderForwardList() {
         const contact = getOtherParticipant(conversation);
 
         const row = document.createElement("label");
+
         row.className = "forward-item";
         row.dataset.conversationId = conversation.id;
 
@@ -1738,39 +1963,109 @@ $("closeForwardButton")?.addEventListener("click", () => {
     hide($("forwardOverlay"));
 });
 
+async function forwardMessageToConversation(
+    message,
+    sourceConversationId,
+    destinationConversationId
+) {
+    let mediaData = {};
+
+    if (message.mediaKey) {
+        const blob = await downloadR2Media(
+            sourceConversationId,
+            message.mediaKey
+        );
+
+        const filename = message.fileName || "attachment";
+
+        const file = new File(
+            [blob],
+            filename,
+            {
+                type: message.mimeType || blob.type || "application/octet-stream"
+            }
+        );
+
+        const uploaded = await uploadToR2(
+            file,
+            destinationConversationId
+        );
+
+        mediaData = {
+            mediaKey: uploaded.key,
+            conversationId: destinationConversationId,
+            fileName: message.fileName || filename,
+            fileSize: message.fileSize || file.size,
+            mimeType: message.mimeType || file.type
+        };
+
+    } else if (message.fileURL) {
+        // Keep compatibility with older Firebase Storage messages.
+        mediaData = {
+            fileURL: message.fileURL,
+            fileName: message.fileName || "",
+            fileSize: message.fileSize || 0,
+            mimeType: message.mimeType || ""
+        };
+    }
+
+    const targetConversation = conversations.find(
+        item => item.id === destinationConversationId
+    );
+
+    const contact = getOtherParticipant(targetConversation);
+
+    if (!contact) {
+        throw new Error("The destination conversation is unavailable.");
+    }
+
+    const forwardedMessage = {
+        type: message.type || "text",
+        text: message.text || "",
+        ...mediaData,
+        forwarded: true,
+        senderId: currentUser.uid,
+        createdAt: serverTimestamp()
+    };
+
+    await addDoc(
+        collection(
+            db,
+            "conversations",
+            destinationConversationId,
+            "messages"
+        ),
+        forwardedMessage
+    );
+
+    await updateDoc(
+        doc(db, "conversations", destinationConversationId),
+        {
+            lastMessage: {
+                type: message.type || "text",
+                text: message.text || message.fileName || "Forwarded message"
+            },
+            lastMessageAt: serverTimestamp(),
+            lastSenderId: currentUser.uid,
+            [`unreadCounts.${contact.uid}`]: 1
+        }
+    );
+}
+
 $("confirmForwardButton")?.addEventListener("click", async () => {
     if (!forwardingMessage || !selectedForwardIds.size) return;
 
-    try {
-        for (const conversationId of selectedForwardIds) {
-            await addDoc(
-                collection(
-                    db,
-                    "conversations",
-                    conversationId,
-                    "messages"
-                ),
-                {
-                    type: forwardingMessage.type || "text",
-                    text: forwardingMessage.text || "",
-                    fileURL: forwardingMessage.fileURL || "",
-                    fileName: forwardingMessage.fileName || "",
-                    forwarded: true,
-                    senderId: currentUser.uid,
-                    createdAt: serverTimestamp()
-                }
-            );
+    const targets = [...selectedForwardIds];
 
-            await updateDoc(
-                doc(db, "conversations", conversationId),
-                {
-                    lastMessage: {
-                        type: forwardingMessage.type || "text",
-                        text: forwardingMessage.text || "Forwarded message"
-                    },
-                    lastMessageAt: serverTimestamp(),
-                    lastSenderId: currentUser.uid
-                }
+    const button = $("confirmForwardButton");
+    button.disabled = true;
+
+    try {
+        for (const conversationId of targets) {
+            await forwardMessageToConversation(
+                forwardingMessage,
+                forwardingSourceConversationId,
+                conversationId
             );
         }
 
@@ -1781,11 +2076,12 @@ $("confirmForwardButton")?.addEventListener("click", async () => {
         $("selectionToolbar").hidden = true;
 
     } catch (error) {
-        console.error(error);
-        toast("Could not forward message.");
+        console.error("Forward message:", error);
+        toast(error.message || "Could not forward message.");
+    } finally {
+        button.disabled = selectedForwardIds.size === 0;
     }
 });
-
 
 // ============================================================
 // ATTACHMENT SHEET
@@ -1821,7 +2117,7 @@ $("attachmentOverlay")?.addEventListener("click", event => {
     };
 
     if (inputMap[type]) {
-        $(inputMap[type]).click();
+        $(inputMap[type])?.click();
         return;
     }
 
@@ -1832,9 +2128,8 @@ $("attachmentOverlay")?.addEventListener("click", event => {
     );
 });
 
-
 // ============================================================
-// FILE UPLOADS
+// FILE UPLOADS — CLOUDFLARE R2
 // ============================================================
 
 const fileInputs = [
@@ -1857,79 +2152,56 @@ fileInputs.forEach(([inputId, type]) => {
 });
 
 async function uploadMessageFile(file, type) {
-    if (!activeConversationId) {
+    if (!activeConversationId || !activeContact) {
         toast("Open a conversation first.");
         return;
     }
 
-    const limits = {
-        image: MAX_IMAGE_SIZE,
-        video: MAX_VIDEO_SIZE,
-        document: MAX_DOCUMENT_SIZE,
-        audio: MAX_AUDIO_SIZE
-    };
-
-    if (file.size > limits[type]) {
-        toast("This file is too large.");
-        return;
-    }
-
-    if (type === "image" && !file.type.startsWith("image/")) {
-        toast("Choose an image file.");
-        return;
-    }
-
-    if (type === "video" && !file.type.startsWith("video/")) {
-        toast("Choose a video file.");
-        return;
-    }
-
-    if (type === "audio" && !file.type.startsWith("audio/")) {
-        toast("Choose an audio file.");
+    try {
+        validateAttachment(file, type);
+    } catch (error) {
+        toast(error.message);
         return;
     }
 
     const conversationId = activeConversationId;
+    const contactUid = activeContact.uid;
+    const replyContext = replyingTo;
 
     try {
         toast("Uploading attachment...");
 
-        const fileId =
-            Date.now() + "_" +
-            Math.random().toString(36).slice(2);
+        const uploaded = await uploadToR2(
+            file,
+            conversationId
+        );
 
-        const path =
-            `chat-media/${currentUser.uid}/${fileId}_${file.name}`;
+        await sendMessageToConversation(
+            conversationId,
+            contactUid,
+            {
+                type,
+                mediaKey: uploaded.key,
+                conversationId,
+                fileName: file.name,
+                fileSize: file.size,
+                mimeType: file.type
+            },
+            replyContext
+        );
 
-        const fileRef = ref(storage, path);
-
-        await uploadBytes(fileRef, file, {
-            contentType: file.type
-        });
-
-        const fileURL = await getDownloadURL(fileRef);
-
-        if (activeConversationId !== conversationId) {
-            toast("Upload finished. Reopen the conversation to continue.");
-            return;
+        if (activeConversationId === conversationId) {
+            replyingTo = null;
+            hide($("replyPreview"));
         }
-
-        await sendMessage({
-            type,
-            fileURL,
-            fileName: file.name,
-            fileSize: file.size,
-            mimeType: file.type
-        });
 
         toast("Attachment sent.");
 
     } catch (error) {
         console.error("Attachment upload:", error);
-        toast("Upload failed. Check Firebase Storage permissions.");
+        toast(error.message || "Upload failed.");
     }
 }
-
 
 // ============================================================
 // VOICE NOTES
@@ -1945,7 +2217,15 @@ $("recordVoiceButton")?.addEventListener("click", async () => {
 });
 
 async function startVoiceRecording() {
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    if (!activeConversationId || !activeContact) {
+        toast("Open a conversation first.");
+        return;
+    }
+
+    if (
+        !navigator.mediaDevices?.getUserMedia ||
+        !window.MediaRecorder
+    ) {
         toast("Voice recording is not supported by this browser.");
         return;
     }
@@ -1974,9 +2254,13 @@ async function startVoiceRecording() {
             }
         };
 
+        const recordingConversationId = activeConversationId;
+        const recordingContactUid = activeContact.uid;
+        const recordingReplyContext = replyingTo;
+
         mediaRecorder.onstop = async () => {
             const blob = new Blob(recordingChunks, {
-                type: mediaRecorder.mimeType || "audio/webm"
+                type: mediaRecorder?.mimeType || "audio/webm"
             });
 
             recordingStream?.getTracks().forEach(track => track.stop());
@@ -1989,7 +2273,12 @@ async function startVoiceRecording() {
                     { type: blob.type }
                 );
 
-                await uploadVoiceNote(file);
+                await uploadVoiceNote(
+                    file,
+                    recordingConversationId,
+                    recordingContactUid,
+                    recordingReplyContext
+                );
             }
 
             mediaRecorder = null;
@@ -2024,52 +2313,62 @@ function stopVoiceRecording() {
         mediaRecorder.stop();
     }
 
-    $("recordVoiceButton").style.background = "";
-    $("recordVoiceButton").style.color = "";
+    if ($("recordVoiceButton")) {
+        $("recordVoiceButton").style.background = "";
+        $("recordVoiceButton").style.color = "";
+    }
 }
 
-async function uploadVoiceNote(file) {
-    if (!activeConversationId) {
-        toast("No active conversation.");
+async function uploadVoiceNote(
+    file,
+    conversationId,
+    contactUid,
+    replyContext
+) {
+    if (!conversationId || !contactUid) {
+        toast("No conversation was selected.");
         return;
     }
 
-    const conversationId = activeConversationId;
+    if (file.size > MAX_AUDIO_SIZE) {
+        toast("Voice note is too large.");
+        return;
+    }
 
     try {
         toast("Sending voice note...");
 
-        const path =
-            `voice-notes/${currentUser.uid}/${Date.now()}.webm`;
+        const uploaded = await uploadToR2(
+            file,
+            conversationId
+        );
 
-        const fileRef = ref(storage, path);
+        await sendMessageToConversation(
+            conversationId,
+            contactUid,
+            {
+                type: "voice",
+                mediaKey: uploaded.key,
+                conversationId,
+                fileName: file.name,
+                fileSize: file.size,
+                mimeType: file.type
+            },
+            replyContext
+        );
 
-        await uploadBytes(fileRef, file, {
-            contentType: file.type
-        });
-
-        const fileURL = await getDownloadURL(fileRef);
-
-        if (activeConversationId !== conversationId) {
-            toast("Voice note uploaded.");
-            return;
+        if (activeConversationId === conversationId) {
+            replyingTo = null;
+            hide($("replyPreview"));
         }
-
-        await sendMessage({
-            type: "voice",
-            fileURL,
-            fileName: file.name,
-            fileSize: file.size
-        });
 
         toast("Voice note sent.");
 
     } catch (error) {
         console.error("Voice note:", error);
-        toast("Could not send voice note.");
+        toast(error.message || "Could not send voice note.");
     }
 }
-
 
 // ============================================================
 // EMOJI BUTTON
@@ -2084,7 +2383,6 @@ $("emojiButton")?.addEventListener("click", () => {
     input.dispatchEvent(new Event("input"));
 });
 
-
 // ============================================================
 // CHAT NAVIGATION
 // ============================================================
@@ -2093,7 +2391,6 @@ $("chatBackButton")?.addEventListener("click", () => {
     closeChatListener();
     showInbox();
 });
-
 
 // ============================================================
 // CONVERSATION OPTIONS
@@ -2131,9 +2428,10 @@ $("pinConversationButton")?.addEventListener("click", async () => {
             }
         );
 
-        toast(currentlyPinned
-            ? "Conversation unpinned."
-            : "Conversation pinned."
+        toast(
+            currentlyPinned
+                ? "Conversation unpinned."
+                : "Conversation pinned."
         );
 
         closeConversationOptions();
@@ -2157,9 +2455,10 @@ $("muteConversationButton")?.addEventListener("click", async () => {
             }
         );
 
-        toast(currentlyMuted
-            ? "Notifications unmuted."
-            : "Conversation muted."
+        toast(
+            currentlyMuted
+                ? "Notifications unmuted."
+                : "Conversation muted."
         );
 
         closeConversationOptions();
@@ -2186,7 +2485,6 @@ $("blockContactButton")?.addEventListener("click", async () => {
         await blockContact(activeContact.uid);
     }
 });
-
 
 // ============================================================
 // CHAT THEMES
@@ -2240,11 +2538,8 @@ document.querySelectorAll("[data-theme]").forEach(button => {
     });
 });
 
-
 // ============================================================
-// CALL BUTTONS
-// Calls are intentionally disabled in this first rebuild.
-// This avoids showing a fake call experience.
+// CALL BUTTONS — DISABLED
 // ============================================================
 
 $("audioCallButton")?.addEventListener("click", () => {
@@ -2254,7 +2549,6 @@ $("audioCallButton")?.addEventListener("click", () => {
 $("videoCallButton")?.addEventListener("click", () => {
     toast("Video calling will be connected in the next stage.");
 });
-
 
 // ============================================================
 // HEADER ACTIONS
@@ -2277,7 +2571,6 @@ $("chatContactDetails")?.addEventListener("click", () => {
         );
     }
 });
-
 
 // ============================================================
 // PAGE VISIBILITY — MARK CONVERSATION READ
@@ -2302,7 +2595,6 @@ document.addEventListener("visibilitychange", async () => {
     }
 });
 
-
 // ============================================================
 // CLEANUP
 // ============================================================
@@ -2313,14 +2605,15 @@ window.addEventListener("beforeunload", () => {
     unsubscribeBlocks?.();
     unsubscribeHidden?.();
 
+    clearMediaURLCache();
+
     if (recordingStream) {
         recordingStream.getTracks().forEach(track => track.stop());
     }
 });
 
-
 // ============================================================
 // STARTUP
 // ============================================================
 
-console.log("IQRANIX Messages initialized.");
+console.log("IQRANIX Messages initialized with Cloudflare R2.");
