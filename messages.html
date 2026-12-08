@@ -9,7 +9,7 @@
         content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     >
 
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#07172F">
 
     <meta
         name="description"
@@ -18,50 +18,154 @@
 
     <title>Messages | IQRANIX</title>
 
-    <!-- Font Awesome -->
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-    >
+    <!-- Premium IQRANIX Messages -->
+    <link rel="stylesheet" href="messages.css?v=5">
 
-    <!-- Messages CSS -->
-    <link rel="stylesheet" href="messages.css?v=4">
-
-    <!-- Shared Community Navigation -->
+    <!-- Shared IQRANIX Community Navigation -->
     <link rel="stylesheet" href="community-nav.css?v=1">
-
 </head>
 
 <body>
 
     <!-- =====================================================
+         IQRANIX SVG ICON LIBRARY
+         Custom sapphire and champagne icon identity
+    ====================================================== -->
+
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="iqranix-icon-library"
+        aria-hidden="true"
+    >
+
+        <symbol id="icon-back" viewBox="0 0 24 24">
+            <path d="M19 12H5"/>
+            <path d="M12 19L5 12L12 5"/>
+        </symbol>
+
+        <symbol id="icon-shield" viewBox="0 0 24 24">
+            <path d="M12 3L20 6V11C20 16.2 16.6 19.5 12 21C7.4 19.5 4 16.2 4 11V6L12 3Z"/>
+            <path d="M9 12L11 14L15.5 9.5"/>
+        </symbol>
+
+        <symbol id="icon-compose" viewBox="0 0 24 24">
+            <path d="M13 5H6.5C5.1 5 4 6.1 4 7.5V17.5C4 18.9 5.1 20 6.5 20H16.5C17.9 20 19 18.9 19 17.5V12"/>
+            <path d="M15.5 4.5L19.5 8.5"/>
+            <path d="M10 14L18.8 5.2C19.5 4.5 20.5 4.5 21.2 5.2C21.9 5.9 21.9 6.9 21.2 7.6L12.4 16.4L9 17L10 14Z"/>
+        </symbol>
+
+        <symbol id="icon-search" viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="6.8"/>
+            <path d="M16 16L21 21"/>
+        </symbol>
+
+        <symbol id="icon-message" viewBox="0 0 24 24">
+            <path d="M20 11.5C20 15.6 16.4 19 12 19C10.7 19 9.5 18.7 8.4 18.2L4 20L5.3 15.8C4.5 14.6 4 13.1 4 11.5C4 7.4 7.6 4 12 4C16.4 4 20 7.4 20 11.5Z"/>
+            <path d="M8 11.5H16"/>
+            <path d="M8 14.5H13"/>
+        </symbol>
+
+        <symbol id="icon-image" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <circle cx="8.5" cy="9" r="1.5"/>
+            <path d="M4 17L9.5 12L13 15L16 12L20 16"/>
+            <path d="M15 4V2"/>
+        </symbol>
+
+        <symbol id="icon-microphone" viewBox="0 0 24 24">
+            <rect x="9" y="3" width="6" height="12" rx="3"/>
+            <path d="M5.5 11.5C5.5 15.1 8.4 18 12 18C15.6 18 18.5 15.1 18.5 11.5"/>
+            <path d="M12 18V22"/>
+            <path d="M9 22H15"/>
+        </symbol>
+
+        <symbol id="icon-send" viewBox="0 0 24 24">
+            <path d="M21 3L10.8 20L9 13L3 10.8L21 3Z"/>
+            <path d="M9 13L21 3"/>
+        </symbol>
+
+        <symbol id="icon-phone" viewBox="0 0 24 24">
+            <path d="M7 3H5C3.9 3 3 3.9 3 5C3 13.8 10.2 21 19 21C20.1 21 21 20.1 21 19V17L16.5 14.8L14.2 17.1C11 15.9 8.1 13 6.9 9.8L9.2 7.5L7 3Z"/>
+        </symbol>
+
+        <symbol id="icon-video" viewBox="0 0 24 24">
+            <rect x="3" y="6" width="12" height="12" rx="3"/>
+            <path d="M15 10L21 6.5V17.5L15 14"/>
+            <path d="M7 10H11"/>
+        </symbol>
+
+        <symbol id="icon-comments" viewBox="0 0 24 24">
+            <path d="M4 5.5C4 4.1 5.1 3 6.5 3H17.5C18.9 3 20 4.1 20 5.5V13.5C20 14.9 18.9 16 17.5 16H11L6 20V16H6.5C5.1 16 4 14.9 4 13.5V5.5Z"/>
+            <path d="M8 8H16"/>
+            <path d="M8 11.5H13"/>
+        </symbol>
+
+        <symbol id="icon-close" viewBox="0 0 24 24">
+            <path d="M6 6L18 18"/>
+            <path d="M18 6L6 18"/>
+        </symbol>
+
+        <symbol id="icon-phone-off" viewBox="0 0 24 24">
+            <path d="M4 4L20 20"/>
+            <path d="M7 8.5L9.2 7.5L7 3H5C3.9 3 3 3.9 3 5C3 13.8 10.2 21 19 21C20.1 21 21 20.1 21 19V17L16.5 14.8L14.2 17.1"/>
+        </symbol>
+
+        <symbol id="icon-volume" viewBox="0 0 24 24">
+            <path d="M3 9V15H7L12 19V5L7 9H3Z"/>
+            <path d="M16 9C17.8 10.8 17.8 13.2 16 15"/>
+            <path d="M19 6C22.3 9.3 22.3 14.7 19 18"/>
+        </symbol>
+
+        <symbol id="icon-mute" viewBox="0 0 24 24">
+            <path d="M3 9V15H7L12 19V5L7 9H3Z"/>
+            <path d="M16 9L21 15"/>
+            <path d="M21 9L16 15"/>
+        </symbol>
+
+    </svg>
+
+
+    <!-- =====================================================
          INBOX SCREEN
     ====================================================== -->
 
-    <main id="inboxView">
+    <main id="inboxView" class="messages-screen">
 
         <header class="messages-header">
 
-            <h1>Messages</h1>
+            <div class="messages-heading-group">
+                <span class="messages-eyebrow">IQRANIX COMMUNITY</span>
+                <h1>Messages</h1>
+                <p class="messages-heading-subtitle">
+                    Your conversations, thoughtfully connected.
+                </p>
+            </div>
 
             <div class="messages-header-actions">
 
                 <button
                     type="button"
                     id="blockedUsersButton"
+                    class="messages-icon-button"
                     aria-label="Blocked users"
                     title="Blocked users"
                 >
-                    <i class="fa-solid fa-shield-halved"></i>
+                    <svg class="iq-icon" viewBox="0 0 24 24">
+                        <use href="#icon-shield"/>
+                    </svg>
                 </button>
 
                 <button
                     type="button"
                     id="newMessageButton"
+                    class="messages-compose-button"
                     aria-label="New message"
                     title="New message"
                 >
-                    <i class="fa-regular fa-pen-to-square"></i>
+                    <svg class="iq-icon" viewBox="0 0 24 24">
+                        <use href="#icon-compose"/>
+                    </svg>
+                    <span>Compose</span>
                 </button>
 
             </div>
@@ -73,12 +177,14 @@
 
             <label class="messages-search">
 
-                <i class="fa-solid fa-magnifying-glass"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-search"/>
+                </svg>
 
                 <input
                     type="search"
                     id="conversationSearch"
-                    placeholder="Search messages"
+                    placeholder="Search conversations"
                     autocomplete="off"
                 >
 
@@ -89,18 +195,23 @@
 
         <section
             id="conversationList"
+            class="conversation-list"
             aria-label="Your conversations"
         >
 
             <div class="empty-state">
 
                 <div class="empty-icon">
-                    <i class="fa-regular fa-paper-plane"></i>
+                    <svg class="iq-icon" viewBox="0 0 24 24">
+                        <use href="#icon-message"/>
+                    </svg>
                 </div>
 
-                <h3>Your messages</h3>
+                <h3>Your conversations</h3>
 
-                <p>Your conversations will appear here.</p>
+                <p>
+                    Your messages will find their place here.
+                </p>
 
             </div>
 
@@ -113,7 +224,7 @@
          CHAT SCREEN
     ====================================================== -->
 
-    <main id="chatView" class="hidden">
+    <main id="chatView" class="chat-screen hidden">
 
         <header class="chat-header">
 
@@ -122,19 +233,15 @@
                 class="chat-back-button"
                 id="chatBackButton"
                 aria-label="Back to messages"
-                onclick="
-                    document.getElementById('chatView').classList.add('hidden');
-                    document.getElementById('inboxView').classList.remove('hidden');
-                    document.getElementById('communityNavMount').classList.remove('hidden');
-                    document.body.classList.remove('chat-keyboard-open');
-                "
             >
-                <i class="fa-solid fa-arrow-left"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-back"/>
+                </svg>
             </button>
 
 
             <img
-                src="https://ui-avatars.com/api/?name=User&background=eaf3ed&color=27865b"
+                src="https://ui-avatars.com/api/?name=User&background=102B59&color=E8CC91"
                 id="chatAvatar"
                 class="chat-header-avatar"
                 alt="Profile picture"
@@ -158,7 +265,9 @@
                     aria-label="Audio call"
                     title="Audio call"
                 >
-                    <i class="fa-solid fa-phone"></i>
+                    <svg class="iq-icon" viewBox="0 0 24 24">
+                        <use href="#icon-phone"/>
+                    </svg>
                 </button>
 
 
@@ -168,7 +277,9 @@
                     aria-label="Video call"
                     title="Video call"
                 >
-                    <i class="fa-solid fa-video"></i>
+                    <svg class="iq-icon" viewBox="0 0 24 24">
+                        <use href="#icon-video"/>
+                    </svg>
                 </button>
 
             </div>
@@ -180,12 +291,17 @@
 
         <section
             id="messageList"
+            class="message-list"
             aria-label="Messages"
         >
 
             <div class="chat-start-note">
 
-                <i class="fa-regular fa-comments"></i>
+                <div class="chat-start-icon">
+                    <svg class="iq-icon" viewBox="0 0 24 24">
+                        <use href="#icon-comments"/>
+                    </svg>
+                </div>
 
                 <p>This is the beginning of your conversation.</p>
 
@@ -196,7 +312,7 @@
 
         <!-- Recording notice -->
 
-        <div id="recordingNotice" class="hidden">
+        <div id="recordingNotice" class="recording-notice hidden">
 
             <span id="recordingTimer">
                 Recording voice message…
@@ -205,6 +321,7 @@
             <button
                 type="button"
                 id="cancelRecordingButton"
+                class="recording-cancel-button"
             >
                 Cancel
             </button>
@@ -214,7 +331,7 @@
 
         <!-- Message composer -->
 
-        <form id="messageForm">
+        <form id="messageForm" class="message-composer">
 
             <input
                 type="file"
@@ -227,27 +344,33 @@
             <button
                 type="button"
                 id="attachImageButton"
+                class="composer-icon-button"
                 aria-label="Attach image"
                 title="Attach image"
             >
-                <i class="fa-regular fa-image"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-image"/>
+                </svg>
             </button>
 
 
             <button
                 type="button"
                 id="voiceNoteButton"
+                class="composer-icon-button"
                 aria-label="Record voice message"
                 title="Voice message"
             >
-                <i class="fa-solid fa-microphone"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-microphone"/>
+                </svg>
             </button>
 
 
             <input
                 type="text"
                 id="messageInput"
-                placeholder="Message..."
+                placeholder="Write a message..."
                 autocomplete="off"
                 maxlength="5000"
             >
@@ -255,10 +378,13 @@
 
             <button
                 type="submit"
+                class="send-message-button"
                 aria-label="Send message"
                 title="Send"
             >
-                <i class="fa-solid fa-paper-plane"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-send"/>
+                </svg>
             </button>
 
         </form>
@@ -270,31 +396,39 @@
          NEW MESSAGE SCREEN
     ====================================================== -->
 
-    <main id="newMessageView" class="hidden">
+    <main id="newMessageView" class="new-message-screen hidden">
 
         <header class="new-message-header">
 
             <button
                 type="button"
                 id="closeNewMessage"
+                class="messages-icon-button"
                 aria-label="Back"
             >
-                <i class="fa-solid fa-arrow-left"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-back"/>
+                </svg>
             </button>
 
-            <h2>New message</h2>
+            <div>
+                <span class="messages-eyebrow">CONNECT</span>
+                <h2>New message</h2>
+            </div>
 
         </header>
 
 
         <label class="people-search">
 
-            <i class="fa-solid fa-magnifying-glass"></i>
+            <svg class="iq-icon" viewBox="0 0 24 24">
+                <use href="#icon-search"/>
+            </svg>
 
             <input
                 type="search"
                 id="peopleSearchInput"
-                placeholder="Search people..."
+                placeholder="Find someone..."
                 autocomplete="off"
             >
 
@@ -316,19 +450,25 @@
          BLOCKED USERS SCREEN
     ====================================================== -->
 
-    <main id="blockedUsersScreen" class="hidden">
+    <main id="blockedUsersScreen" class="blocked-users-screen hidden">
 
         <header class="blocked-users-header">
 
             <button
                 type="button"
                 id="closeBlockedUsers"
+                class="messages-icon-button"
                 aria-label="Back"
             >
-                <i class="fa-solid fa-arrow-left"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-back"/>
+                </svg>
             </button>
 
-            <h2>Blocked users</h2>
+            <div>
+                <span class="messages-eyebrow">PRIVACY</span>
+                <h2>Blocked users</h2>
+            </div>
 
         </header>
 
@@ -350,15 +490,19 @@
 
     <section
         id="callPreparingScreen"
-        class="hidden"
+        class="call-overlay hidden"
         aria-label="Preparing call"
     >
 
+        <div class="call-screen-decoration"></div>
+
         <img
             id="preparingCallAvatar"
-            src="https://ui-avatars.com/api/?name=User"
+            src="https://ui-avatars.com/api/?name=User&background=102B59&color=E8CC91"
             alt="Profile picture"
         >
+
+        <span class="messages-eyebrow">IQRANIX CALLING</span>
 
         <h2 id="preparingCallName">
             Preparing call
@@ -371,6 +515,7 @@
         <button
             type="button"
             id="cancelPreparingCallButton"
+            class="call-cancel-button"
         >
             Cancel
         </button>
@@ -384,15 +529,19 @@
 
     <section
         id="incomingCallScreen"
-        class="hidden"
+        class="call-overlay hidden"
         aria-label="Incoming call"
     >
 
+        <div class="call-screen-decoration"></div>
+
         <img
             id="incomingCallerAvatar"
-            src="https://ui-avatars.com/api/?name=User"
+            src="https://ui-avatars.com/api/?name=User&background=102B59&color=E8CC91"
             alt="Caller profile picture"
         >
+
+        <span class="messages-eyebrow">INCOMING CONNECTION</span>
 
         <h2 id="incomingCallerName">
             Incoming call
@@ -409,9 +558,12 @@
                 type="button"
                 id="declineCallButton"
                 aria-label="Decline call"
+                class="call-action-button decline-call"
             >
 
-                <i class="fa-solid fa-phone-slash"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-phone-off"/>
+                </svg>
 
                 <span>Decline</span>
 
@@ -422,9 +574,12 @@
                 type="button"
                 id="acceptCallButton"
                 aria-label="Accept call"
+                class="call-action-button accept-call"
             >
 
-                <i class="fa-solid fa-phone"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-phone"/>
+                </svg>
 
                 <span>Accept</span>
 
@@ -441,7 +596,7 @@
 
     <section
         id="activeCallScreen"
-        class="hidden"
+        class="active-call-screen hidden"
         aria-label="Active call"
     >
 
@@ -449,7 +604,7 @@
 
         <video
             id="remoteVideo"
-            class="hidden"
+            class="remote-video hidden"
             autoplay
             playsinline
         ></video>
@@ -459,7 +614,7 @@
 
         <video
             id="localVideo"
-            class="hidden"
+            class="local-video hidden"
             autoplay
             muted
             playsinline
@@ -479,9 +634,12 @@
 
         <img
             id="activeCallAvatar"
-            src="https://ui-avatars.com/api/?name=User"
+            src="https://ui-avatars.com/api/?name=User&background=102B59&color=E8CC91"
             alt="Profile picture"
         >
+
+
+        <span class="messages-eyebrow">IQRANIX CONNECTION</span>
 
 
         <h2 id="activeCallName">
@@ -504,7 +662,9 @@
                 aria-label="Mute microphone"
             >
 
-                <i class="fa-solid fa-microphone"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-microphone"/>
+                </svg>
 
                 <span>Mute</span>
 
@@ -517,7 +677,9 @@
                 aria-label="Toggle remote audio"
             >
 
-                <i class="fa-solid fa-volume-high"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-volume"/>
+                </svg>
 
                 <span>Audio</span>
 
@@ -530,7 +692,9 @@
                 aria-label="End call"
             >
 
-                <i class="fa-solid fa-phone-slash"></i>
+                <svg class="iq-icon" viewBox="0 0 24 24">
+                    <use href="#icon-phone-off"/>
+                </svg>
 
                 <span>End</span>
 
@@ -547,6 +711,7 @@
 
     <div
         id="messagesToast"
+        class="messages-toast"
         role="status"
         aria-live="polite"
     ></div>
@@ -563,7 +728,7 @@
          JAVASCRIPT
     ====================================================== -->
 
-    <script type="module" src="messages.js?v=4"></script>
+    <script type="module" src="messages.js?v=5"></script>
 
     <script type="module" src="community-nav.js?v=1"></script>
 
