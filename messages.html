@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,370 +5,123 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <meta name="theme-color" content="#071426">
+    <meta name="theme-color" content="#10264B">
     <meta name="description"
-          content="IQRANIX Messages — connect, share and belong.">
+          content="Connect and communicate with the IQRANIX community.">
 
-    <title>Messages • IQRANIX</title>
+    <title>Messages | IQRANIX</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
           rel="stylesheet">
 
     <link rel="stylesheet" href="messages.css">
-
-    <script type="module" src="messages.js"></script>
 </head>
 
 <body>
 
-<div class="messages-app" id="messagesPage">
+<div class="messages-app">
 
-    <!-- =====================================================
-         INBOX VIEW
-    ====================================================== -->
-
+    <!-- INBOX -->
     <main class="inbox-view" id="inboxView">
-
-        <!-- HEADER -->
 
         <header class="messages-header">
 
-            <button class="icon-button menu-button"
-                    id="menuButton"
-                    type="button"
-                    aria-label="Open navigation menu">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8"
-                     stroke-linecap="round">
-                    <path d="M4 7h16M4 12h16M4 17h16"/>
-                </svg>
+            <button class="menu-button"
+                    id="openMessagesMenu"
+                    aria-label="Open messages menu">
+                <span></span>
+                <span></span>
+                <span></span>
             </button>
 
-            <div class="brand-heading">
-
-                <div class="brand-emblem">
-                    <svg viewBox="0 0 64 64" fill="none"
-                         stroke="currentColor" stroke-width="2.2"
-                         stroke-linejoin="round">
-                        <path d="M10 55V27L32 7l22 20v28"/>
-                        <path d="M19 55V31l13-13 13 13v24"/>
-                        <path d="M27 55V35l5-5 5 5v20"/>
-                    </svg>
-                </div>
-
-                <div class="brand-name">IQRANIX</div>
-                <div class="brand-subtitle">MESSAGES</div>
-
+            <div class="header-brand">
+                <span class="brand-kicker">IQRANIX</span>
+                <h1>Messages</h1>
             </div>
 
-            <div class="header-actions">
-
-                <button class="icon-button"
-                        id="helpButton"
-                        type="button"
-                        aria-label="Help">
-
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8"
-                         stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path d="M9.6 9a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2.1-2.4 3.7"/>
-                        <path d="M12 17h.01"/>
-                    </svg>
-                </button>
-
-                <button class="icon-button"
-                        id="newMessageBtn"
-                        type="button"
-                        aria-label="New message">
-
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8"
-                         stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 20H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10"/>
-                        <path d="M16 3l5 5"/>
-                        <path d="M10 14l-1 5 5-1L22 10l-4-4z"/>
-                    </svg>
-                </button>
-
-            </div>
+            <button class="header-action"
+                    id="newMessageButton"
+                    aria-label="New message">
+                <span>＋</span>
+            </button>
 
         </header>
 
-
-        <!-- SEARCH -->
-
-        <section class="search-section">
-
-            <div class="search-box">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round">
-                    <circle cx="11" cy="11" r="7"/>
-                    <path d="m16 16 5 5"/>
-                </svg>
-
-                <input type="search"
-                       id="conversationSearch"
-                       placeholder="Search conversations..."
-                       autocomplete="off">
-
-                <button id="clearSearchBtn"
-                        type="button"
-                        aria-label="Clear search"
-                        hidden>
-                    ×
-                </button>
-
+        <section class="inbox-welcome">
+            <div>
+                <p class="section-eyebrow">YOUR CONNECTIONS</p>
+                <h2>Stay connected.</h2>
+                <p class="welcome-description">
+                    Meaningful conversations, all in one place.
+                </p>
             </div>
-
         </section>
 
-
-        <!-- FILTERS -->
-
-        <section class="conversation-filters"
-                 aria-label="Conversation filters">
-
-            <button class="filter-button active"
-                    id="allFilter"
-                    type="button"
-                    data-filter="all">
-
-                <span class="filter-icon">⌘</span>
-                <span>All</span>
-                <span class="filter-count" id="allCount">0</span>
-
-            </button>
-
-            <button class="filter-button"
-                    id="unreadFilter"
-                    type="button"
-                    data-filter="unread">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M12 7v5l3 2"/>
-                </svg>
-
-                <span>Unread</span>
-                <span class="filter-count" id="unreadCount">0</span>
-
-            </button>
-
-            <button class="filter-button"
-                    id="groupsFilter"
-                    type="button"
-                    data-filter="groups">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8"
-                     stroke-linecap="round">
-                    <circle cx="9" cy="8" r="3"/>
-                    <path d="M3 20v-2a6 6 0 0 1 12 0v2"/>
-                    <path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/>
-                </svg>
-
-                <span>Groups</span>
-                <span class="filter-count" id="groupsCount">0</span>
-
-            </button>
-
-        </section>
-
-
-        <!-- CONVERSATION LIST -->
+        <div class="inbox-search">
+            <span class="search-icon">⌕</span>
+            <input
+                type="search"
+                id="conversationSearch"
+                placeholder="Search conversations"
+                autocomplete="off">
+        </div>
 
         <section class="conversation-section">
-
             <div class="section-heading">
-                <div>
-                    <span class="section-kicker">YOUR CONNECTIONS</span>
-                    <h2>Conversations</h2>
-                </div>
-
-                <button class="text-action"
-                        id="refreshMessagesBtn"
-                        type="button">
-                    Refresh
-                </button>
+                <h2>Recent conversations</h2>
             </div>
 
-            <div class="conversation-list"
-                 id="conversationList">
+            <div id="conversationList" class="conversation-list">
 
-                <!-- Conversation items are rendered by messages.js -->
-
-            </div>
-
-            <div class="empty-state"
-                 id="emptyConversations"
-                 hidden>
-
-                <div class="empty-emblem">
-                    <svg viewBox="0 0 64 64" fill="none"
-                         stroke="currentColor" stroke-width="1.7">
-                        <path d="M9 14h46v31H29L16 55v-10H9z"/>
-                        <path d="M20 26h24M20 34h15"/>
-                    </svg>
-                </div>
-
-                <h3>Your conversations begin here</h3>
-                <p>Connect with someone and start a meaningful conversation.</p>
-
-                <button type="button"
-                        id="emptyNewMessageBtn"
-                        class="gold-button">
-                    Start a conversation
-                </button>
-
-            </div>
-
-            <div class="search-status"
-                 id="searchStatus"
-                 aria-live="polite"></div>
-
-        </section>
-
-
-        <!-- USERNAME SEARCH / NEW MESSAGE -->
-
-        <section class="new-message-panel"
-                 id="newMessagePanel"
-                 hidden>
-
-            <div class="panel-heading">
-
-                <button type="button"
-                        class="back-icon-button"
-                        id="closeNewMessageBtn"
-                        aria-label="Back">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2">
-                        <path d="m15 18-6-6 6-6"/>
-                    </svg>
-                </button>
-
-                <div>
-                    <span class="section-kicker">MAKE A CONNECTION</span>
-                    <h2>New message</h2>
+                <div class="inbox-empty" id="inboxEmpty">
+                    <div class="empty-symbol">✦</div>
+                    <h3>Your conversations begin here</h3>
+                    <p>Start a conversation with someone in the IQRANIX community.</p>
                 </div>
 
             </div>
-
-            <div class="username-search-box">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="7"/>
-                    <path d="m16 16 5 5"/>
-                </svg>
-
-                <input type="text"
-                       id="usernameSearch"
-                       placeholder="Search by username..."
-                       autocomplete="off">
-
-            </div>
-
-            <div class="username-results"
-                 id="usernameResults">
-            </div>
-
         </section>
 
     </main>
 
 
-    <!-- =====================================================
-         CHAT VIEW
-    ====================================================== -->
-
-    <main class="chat-view"
-          id="chatView"
-          hidden>
+    <!-- CONVERSATION -->
+    <main class="chat-view hidden" id="chatView">
 
         <header class="chat-header">
 
-            <button class="back-icon-button"
-                    id="backBtn"
-                    type="button"
-                    aria-label="Back to conversations">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <path d="m15 18-6-6 6-6"/>
-                </svg>
-
+            <button class="back-button"
+                    id="chatBackButton"
+                    aria-label="Back to messages">
+                ‹
             </button>
 
-            <button class="chat-profile-button"
-                    id="chatProfileButton"
-                    type="button">
+            <img
+                src="https://placehold.co/100x100/10264B/FFFFFF?text=I"
+                alt=""
+                class="chat-avatar"
+                id="chatAvatar">
 
-                <div class="chat-avatar-wrap">
-                    <img id="chatAvatar"
-                         src=""
-                         alt=""
-                         class="chat-avatar">
-
-                    <span class="online-indicator"
-                          id="chatOnlineIndicator"></span>
-                </div>
-
-                <span class="chat-heading-text">
-                    <strong id="chatName">Conversation</strong>
-                    <small id="chatUsername"></small>
-                </span>
-
-            </button>
+            <div class="chat-person">
+                <h2 id="chatName">Conversation</h2>
+                <p id="chatUsername"></p>
+            </div>
 
             <div class="chat-header-actions">
 
-                <button class="icon-button"
-                        id="audioCallButton"
-                        type="button"
+                <button id="audioCallButton"
+                        class="chat-action"
                         aria-label="Audio call">
-
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8"
-                         stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 4h4l2 5-3 2a15 15 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2C9 21 3 15 3 6a2 2 0 0 1 2-2z"/>
-                    </svg>
-
+                    ♧
                 </button>
 
-                <button class="icon-button"
-                        id="videoCallButton"
-                        type="button"
+                <button id="videoCallButton"
+                        class="chat-action"
                         aria-label="Video call">
-
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8"
-                         stroke-linejoin="round">
-                        <rect x="3" y="6" width="13" height="12" rx="2"/>
-                        <path d="m16 10 5-3v10l-5-3z"/>
-                    </svg>
-
-                </button>
-
-                <button class="icon-button"
-                        id="chatMoreButton"
-                        type="button"
-                        aria-label="More conversation options">
-
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="12" cy="5" r="1.7"/>
-                        <circle cx="12" cy="12" r="1.7"/>
-                        <circle cx="12" cy="19" r="1.7"/>
-                    </svg>
-
+                    ▣
                 </button>
 
             </div>
@@ -377,151 +129,65 @@
         </header>
 
 
-        <!-- CHAT PROFILE / DETAILS POPUP -->
-
-        <div class="chat-details-menu"
-             id="chatDetailsMenu"
-             hidden>
-
-            <button type="button" id="viewChatProfileBtn">
-                View profile
+        <div class="conversation-theme-bar">
+            <button id="conversationThemeButton"
+                    class="theme-button">
+                <span>◐</span>
+                Conversation colour
             </button>
-
-            <button type="button" id="searchInChatBtn">
-                Search conversation
-            </button>
-
-            <button type="button" id="saveChatBtn">
-                Save conversation
-            </button>
-
-            <button type="button" id="blockUserBtn">
-                Block user
-            </button>
-
         </div>
 
 
-        <!-- MESSAGES -->
-
-        <section class="chat-messages-area"
-                 id="chatMessagesArea">
-
-            <div class="chat-date-divider"
-                 id="chatDateDivider">
-                <span>Today</span>
-            </div>
-
-            <div class="message-list"
-                 id="messageList">
-
-                <!-- Messages are rendered by messages.js -->
-
-            </div>
-
-            <div class="typing-indicator"
-                 id="typingIndicator"
-                 hidden>
-
-                <span></span>
-                <span></span>
-                <span></span>
-
-            </div>
-
+        <section class="message-list" id="messageList">
         </section>
 
 
-        <!-- MEDIA PREVIEW -->
+        <div class="recording-notice hidden" id="recordingNotice">
+            <span class="recording-indicator"></span>
+            <span>Recording voice note</span>
+            <span id="recordingTimer">00:00</span>
 
-        <div class="media-preview"
-             id="mediaPreview"
-             hidden>
-
-            <div class="media-preview-content"
-                 id="mediaPreviewContent">
-            </div>
-
-            <button type="button"
-                    id="removeMediaPreviewBtn"
-                    aria-label="Remove attachment">
-                ×
+            <button id="cancelRecordingButton">
+                Cancel
             </button>
-
         </div>
 
 
-        <!-- MESSAGE COMPOSER -->
+        <form class="message-composer" id="messageForm">
 
-        <form class="message-composer"
-              id="messageForm">
+            <input
+                type="file"
+                id="imageInput"
+                accept="image/*"
+                hidden>
 
-            <input type="file"
-                   id="imageInput"
-                   accept="image/*,video/*"
-                   hidden>
-
-            <button class="composer-icon-button"
-                    type="button"
-                    id="plusBtn"
-                    aria-label="Attach media">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <path d="M12 5v14M5 12h14"/>
-                </svg>
-
+            <button type="button"
+                    id="attachImageButton"
+                    class="composer-action"
+                    aria-label="Attach image">
+                ＋
             </button>
 
-            <div class="composer-input-wrap">
-
-                <textarea id="messageInput"
-                          rows="1"
-                          placeholder="Write a message..."
-                          autocomplete="off"></textarea>
-
+            <div class="message-input-wrap">
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Write a message..."
+                    autocomplete="off"
+                    maxlength="2000">
             </div>
 
-            <button class="composer-icon-button"
-                    type="button"
-                    id="emojiBtn"
-                    aria-label="Emoji">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.7">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
-                    <path d="M9 9h.01M15 9h.01"/>
-                </svg>
-
+            <button type="button"
+                    id="voiceNoteButton"
+                    class="composer-action"
+                    aria-label="Record voice note">
+                ◖
             </button>
 
-            <button class="composer-icon-button"
-                    type="button"
-                    id="voiceMessageBtn"
-                    aria-label="Record voice message">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8"
-                     stroke-linecap="round">
-                    <rect x="9" y="3" width="6" height="12" rx="3"/>
-                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>
-                </svg>
-
-            </button>
-
-            <button class="send-message-button"
-                    type="submit"
-                    id="sendMessageBtn"
+            <button type="submit"
+                    class="send-button"
                     aria-label="Send message">
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m22 2-7 20-4-9-9-4z"/>
-                    <path d="M22 2 11 13"/>
-                </svg>
-
+                ↑
             </button>
 
         </form>
@@ -529,437 +195,165 @@
     </main>
 
 
-    <!-- =====================================================
-         NAVIGATION DRAWER
-    ====================================================== -->
+    <!-- MESSAGING MENU -->
+    <div class="menu-overlay hidden" id="messagesMenuOverlay"></div>
 
-    <div class="drawer-backdrop"
-         id="drawerBackdrop"
-         hidden>
-    </div>
-
-    <aside class="navigation-drawer"
-          id="navigationDrawer"
-          aria-label="Messages navigation"
-          aria-hidden="true">
+    <aside class="messages-drawer hidden" id="messagesDrawer">
 
         <div class="drawer-header">
+            <div>
+                <span class="brand-kicker">IQRANIX</span>
+                <h2>Connections</h2>
+            </div>
 
-            <button class="drawer-close-button"
-                    id="closeDrawerBtn"
-                    type="button"
+            <button id="closeMessagesMenu"
+                    class="drawer-close"
                     aria-label="Close menu">
                 ×
             </button>
-
-            <div class="drawer-brand-emblem">
-                <svg viewBox="0 0 64 64" fill="none"
-                     stroke="currentColor" stroke-width="2.2">
-                    <path d="M10 55V27L32 7l22 20v28"/>
-                    <path d="M19 55V31l13-13 13 13v24"/>
-                    <path d="M27 55V35l5-5 5 5v20"/>
-                </svg>
-            </div>
-
-            <div class="drawer-brand-name">IQRANIX</div>
-            <span class="drawer-brand-caption">CONNECT · SHARE · BELONG</span>
-
         </div>
-
 
         <nav class="drawer-navigation">
 
-            <button class="drawer-link active"
-                    type="button"
-                    data-destination="messages">
-
-                <span class="drawer-link-icon">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8">
-                        <path d="M4 5h16v12H9l-5 4z"/>
-                        <path d="M8 10h8M8 13h5"/>
-                    </svg>
-                </span>
-
+            <button class="drawer-link active" data-section="messages">
+                <span class="drawer-icon">✉</span>
                 <span>Messages</span>
             </button>
 
-
-            <button class="drawer-link"
-                    type="button"
-                    data-destination="moments"
-                    id="momentsNavBtn">
-
-                <span class="drawer-link-icon">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8">
-                        <path d="M6 4h12v17l-6-4-6 4z"/>
-                    </svg>
-                </span>
-
-                <span>Moments</span>
-            </button>
-
-
-            <button class="drawer-link"
-                    type="button"
-                    data-destination="people"
-                    id="peopleNavBtn">
-
-                <span class="drawer-link-icon">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8">
-                        <circle cx="9" cy="8" r="3"/>
-                        <path d="M3 20v-2a6 6 0 0 1 12 0v2"/>
-                        <path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/>
-                    </svg>
-                </span>
-
+            <button class="drawer-link" id="drawerPeopleButton">
+                <span class="drawer-icon">♙</span>
                 <span>People</span>
             </button>
 
-
-            <button class="drawer-link"
-                    type="button"
-                    data-destination="privacy"
-                    id="privacyNavBtn">
-
-                <span class="drawer-link-icon">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8"
-                         stroke-linejoin="round">
-                        <path d="M12 3 20 6v5c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6z"/>
-                        <path d="m8.5 12 2.2 2.2 4.8-5"/>
-                    </svg>
-                </span>
-
-                <span>Privacy</span>
-            </button>
-
-
-            <button class="drawer-link"
-                    type="button"
-                    data-destination="more"
-                    id="moreNavBtn">
-
-                <span class="drawer-link-icon">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8">
-                        <rect x="3" y="3" width="7" height="7" rx="1"/>
-                        <rect x="14" y="3" width="7" height="7" rx="1"/>
-                        <rect x="3" y="14" width="7" height="7" rx="1"/>
-                        <rect x="14" y="14" width="7" height="7" rx="1"/>
-                    </svg>
-                </span>
-
-                <span>More</span>
+            <button class="drawer-link" id="blockedUsersButton">
+                <span class="drawer-icon">⊘</span>
+                <span>Blocked users</span>
             </button>
 
         </nav>
 
+        <div class="drawer-divider"></div>
+
+        <button class="drawer-link" id="messagesHelpButton">
+            <span class="drawer-icon">?</span>
+            <span>Help</span>
+        </button>
 
         <div class="drawer-footer">
-
-            <div class="drawer-profile"
-                 id="drawerProfileButton">
-
-                <img id="drawerUserAvatar"
-                     src=""
-                     alt=""
-                     class="drawer-user-avatar">
-
-                <div class="drawer-user-details">
-                    <strong id="drawerUserName">Your account</strong>
-                    <small id="drawerUserStatus">IQRANIX member</small>
-                </div>
-
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8">
-                    <path d="m9 18 6-6-6-6"/>
-                </svg>
-
-            </div>
-
-            <div class="drawer-signature">
-                THE PRIVATE SIGNAL
-            </div>
-
+            <span>PRIVATE CONVERSATIONS</span>
+            <p>Connect with purpose.</p>
         </div>
 
     </aside>
 
 
-    <!-- =====================================================
-         HELP CENTRE
-    ====================================================== -->
+    <!-- NEW MESSAGE -->
+    <main class="new-message-view hidden" id="newMessageView">
 
-    <section class="help-overlay"
-             id="helpOverlay"
-             hidden>
+        <header class="simple-page-header">
+            <button id="closeNewMessage" class="back-button">‹</button>
+            <h2>New message</h2>
+        </header>
 
-        <div class="help-panel">
-
-            <header class="overlay-header">
-
-                <div>
-                    <span class="section-kicker">IQRANIX GUIDE</span>
-                    <h2>How Messages Works</h2>
-                </div>
-
-                <button class="overlay-close-button"
-                        id="closeHelpBtn"
-                        type="button"
-                        aria-label="Close help">
-                    ×
-                </button>
-
-            </header>
-
-            <p class="help-introduction">
-                A smarter, more meaningful way to communicate.
-            </p>
-
-
-            <div class="help-feature-list">
-
-                <article class="help-feature">
-                    <span class="help-feature-icon">✉</span>
-                    <div>
-                        <h3>Send & Share</h3>
-                        <p>Send messages, images and voice notes.</p>
-                    </div>
-                </article>
-
-                <article class="help-feature">
-                    <span class="help-feature-icon">⌕</span>
-                    <div>
-                        <h3>Call Freely</h3>
-                        <p>Connect through audio and video calls.</p>
-                    </div>
-                </article>
-
-                <article class="help-feature">
-                    <span class="help-feature-icon">◇</span>
-                    <div>
-                        <h3>Preserve Moments</h3>
-                        <p>Keep the conversations and media that matter.</p>
-                    </div>
-                </article>
-
-                <article class="help-feature">
-                    <span class="help-feature-icon">⬡</span>
-                    <div>
-                        <h3>Stay Private</h3>
-                        <p>Manage your messaging privacy and controls.</p>
-                    </div>
-                </article>
-
-                <article class="help-feature">
-                    <span class="help-feature-icon">▦</span>
-                    <div>
-                        <h3>Explore More</h3>
-                        <p>Discover Moments, People and other features.</p>
-                    </div>
-                </article>
-
-            </div>
-
-            <button class="gold-button help-done-button"
-                    id="closeHelpDoneBtn"
-                    type="button">
-                Got it
-            </button>
-
+        <div class="inbox-search">
+            <span class="search-icon">⌕</span>
+            <input
+                type="search"
+                id="peopleSearchInput"
+                placeholder="Find someone by name or username"
+                autocomplete="off">
         </div>
+
+        <div id="peopleResults" class="people-results"></div>
+
+    </main>
+
+
+    <!-- BLOCKED USERS -->
+    <main class="blocked-users-screen hidden" id="blockedUsersScreen">
+
+        <header class="simple-page-header">
+            <button id="closeBlockedUsers" class="back-button">‹</button>
+            <h2>Blocked users</h2>
+        </header>
+
+        <div id="blockedUsersList" class="blocked-users-list"></div>
+
+    </main>
+
+
+    <!-- CALL PREPARING -->
+    <section class="call-screen preparing-call hidden"
+             id="callPreparingScreen">
+
+        <div class="call-profile">
+            <img id="preparingCallAvatar" src="" alt="">
+            <h2 id="preparingCallName">Connecting...</h2>
+            <p id="preparingCallStatus">Establishing a secure connection</p>
+        </div>
+
+        <button id="cancelPreparingCallButton"
+                class="call-end-button">
+            Cancel
+        </button>
 
     </section>
 
 
-    <!-- =====================================================
-         PROFILE POPUP
-    ====================================================== -->
+    <!-- INCOMING CALL -->
+    <section class="call-screen incoming-call hidden"
+             id="incomingCallScreen">
 
-    <section class="profile-popup"
-             id="profilePopup"
-             hidden>
-
-        <div class="profile-popup-content">
-
-            <button class="overlay-close-button"
-                    id="closeProfilePopupBtn"
-                    type="button"
-                    aria-label="Close profile">
-                ×
-            </button>
-
-            <img id="popupAvatar"
-                 src=""
-                 alt=""
-                 class="popup-avatar">
-
-            <h2 id="popupName">Member</h2>
-            <p id="popupUsername"></p>
-
-            <div class="profile-popup-actions">
-
-                <button type="button"
-                        id="popupMessageBtn">
-                    Message
-                </button>
-
-                <button type="button"
-                        id="popupBlockBtn">
-                    Block
-                </button>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- =====================================================
-         INCOMING CALL
-    ====================================================== -->
-
-    <section class="incoming-call-overlay"
-             id="incomingCall"
-             hidden>
-
-        <div class="incoming-call-card">
-
-            <div class="call-emblem">
-                <svg viewBox="0 0 64 64" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <path d="M10 55V27L32 7l22 20v28"/>
-                    <path d="M19 55V31l13-13 13 13v24"/>
-                </svg>
-            </div>
-
-            <span class="section-kicker">INCOMING CONNECTION</span>
-
-            <img id="incomingCallerAvatar"
-                 src=""
-                 alt=""
-                 class="incoming-caller-avatar">
-
+        <div class="call-profile">
+            <img id="incomingCallerAvatar" src="" alt="">
             <h2 id="incomingCallerName">Incoming call</h2>
             <p id="incomingCallType">Audio call</p>
+        </div>
 
-            <div class="incoming-call-actions">
+        <div class="incoming-call-actions">
 
-                <button class="call-decline-button"
-                        id="declineCallBtn"
-                        type="button">
-                    Decline
-                </button>
+            <button id="declineCallButton"
+                    class="call-end-button">
+                Decline
+            </button>
 
-                <button class="call-accept-button"
-                        id="acceptCallBtn"
-                        type="button">
-                    Accept
-                </button>
-
-            </div>
+            <button id="acceptCallButton"
+                    class="call-accept-button">
+                Accept
+            </button>
 
         </div>
 
     </section>
 
 
-    <!-- =====================================================
-         ACTIVE CALL SCREEN
-    ====================================================== -->
+    <!-- ACTIVE CALL -->
+    <section class="call-screen active-call hidden"
+             id="activeCallScreen">
 
-    <section class="call-screen"
-             id="callScreen"
-             hidden>
+        <audio id="remoteAudio" autoplay playsinline></audio>
 
         <video id="remoteVideo"
-               class="remote-video"
                autoplay
                playsinline></video>
 
         <video id="localVideo"
-               class="local-video"
                autoplay
                muted
                playsinline></video>
 
-
-        <div class="audio-call-background"
-             id="audioCallBackground">
-
-            <div class="call-emblem">
-                <svg viewBox="0 0 64 64" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <path d="M10 55V27L32 7l22 20v28"/>
-                    <path d="M19 55V31l13-13 13 13v24"/>
-                </svg>
-            </div>
-
-            <img id="activeCallerAvatar"
-                 src=""
-                 alt=""
-                 class="active-call-avatar">
-
+        <div class="active-call-info">
+            <img id="activeCallAvatar" src="" alt="">
+            <h2 id="activeCallName">Call</h2>
+            <p id="activeCallStatus">Connected</p>
         </div>
 
+        <div class="active-call-controls">
 
-        <div class="call-information">
-
-            <span class="section-kicker">IQRANIX CONNECTION</span>
-
-            <h2 id="activeCallName">Connecting...</h2>
-
-            <p id="callStatus">Establishing secure connection</p>
-
-            <span id="callDuration">00:00</span>
-
-        </div>
-
-
-        <div class="call-controls">
-
-            <button type="button"
-                    id="muteCallBtn"
-                    aria-label="Mute microphone">
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8">
-                    <rect x="9" y="3" width="6" height="12" rx="3"/>
-                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
-                </svg>
-            </button>
-
-            <button type="button"
-                    id="speakerCallBtn"
-                    aria-label="Speaker">
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8">
-                    <path d="M4 10v4h4l5 4V6l-5 4z"/>
-                    <path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>
-                </svg>
-            </button>
-
-            <button type="button"
-                    id="switchCameraBtn"
-                    aria-label="Switch camera">
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8">
-                    <path d="M3 8h4l2-3h6l2 3h4v11H3z"/>
-                    <circle cx="12" cy="13" r="3"/>
-                </svg>
-            </button>
-
-            <button type="button"
-                    id="endCallBtn"
-                    class="end-call-button"
-                    aria-label="End call">
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <path d="M4 15c5-5 11-5 16 0l-3 4-4-2-2-2-2 2-4 2z"/>
-                </svg>
+            <button id="muteCallButton">Mute</button>
+            <button id="speakerCallButton">Speaker</button>
+            <button id="endCallButton" class="call-end-button">
+                End
             </button>
 
         </div>
@@ -967,27 +361,95 @@
     </section>
 
 
-    <!-- =====================================================
-         TOAST / NOTIFICATIONS
-    ====================================================== -->
+    <!-- THEME PICKER -->
+    <div class="theme-modal hidden" id="themeModal">
 
-    <div class="messages-toast"
-         id="messagesToast"
-         role="status"
-         aria-live="polite">
+        <div class="theme-panel">
+
+            <div class="theme-panel-heading">
+                <div>
+                    <span class="section-eyebrow">MAKE IT YOURS</span>
+                    <h2>Conversation colour</h2>
+                </div>
+
+                <button id="closeThemeModal">×</button>
+            </div>
+
+            <p>Choose a background for this conversation.</p>
+
+            <div class="theme-options">
+
+                <button class="theme-option"
+                        data-theme="white"
+                        aria-label="White">
+                    <span class="theme-swatch swatch-white"></span>
+                    <span>White</span>
+                </button>
+
+                <button class="theme-option"
+                        data-theme="sapphire"
+                        aria-label="Royal sapphire">
+                    <span class="theme-swatch swatch-sapphire"></span>
+                    <span>Sapphire</span>
+                </button>
+
+                <button class="theme-option"
+                        data-theme="cream"
+                        aria-label="Champagne cream">
+                    <span class="theme-swatch swatch-cream"></span>
+                    <span>Champagne</span>
+                </button>
+
+                <button class="theme-option"
+                        data-theme="midnight"
+                        aria-label="Midnight">
+                    <span class="theme-swatch swatch-midnight"></span>
+                    <span>Midnight</span>
+                </button>
+
+            </div>
+
+        </div>
+
     </div>
 
 
-    <!-- =====================================================
-         SHARED COMMUNITY NAVIGATION MOUNT
+    <!-- HELP -->
+    <div class="help-modal hidden" id="messagesHelpModal">
 
-         The existing Community navigation is managed outside
-         this Messages interface. No duplicate navigation here.
-    ====================================================== -->
+        <div class="help-panel">
+
+            <button id="closeMessagesHelp" class="help-close">×</button>
+
+            <span class="section-eyebrow">IQRANIX GUIDE</span>
+            <h2>Messages, made simple.</h2>
+
+            <p>
+                Send messages, share images, record voice notes and
+                connect through audio or video calls.
+            </p>
+
+            <p>
+                Your conversation colour can be changed at any time
+                using the colour control inside a conversation.
+            </p>
+
+            <p>
+                Use the menu to find people and manage blocked users.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="messages-toast" id="messagesToast"></div>
 
     <div id="communityNavMount"></div>
 
 </div>
+
+<script type="module" src="messages.js"></script>
 
 </body>
 </html>
