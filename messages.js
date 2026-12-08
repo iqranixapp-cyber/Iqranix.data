@@ -1,4 +1,3 @@
-
 import { app, auth, db } from "./firebase-config.js";
 
 import {
@@ -44,7 +43,7 @@ import {
    - Incoming call before SDP is ready
    - Reliable ICE candidate signalling
    - Stale-call protection
-   - Safer cancellation and cleanup
+   - Safe cancellation and cleanup
 ========================================================= */
 
 const storage = getStorage(app);
@@ -58,7 +57,7 @@ const DEFAULT_AVATAR =
     "https://ui-avatars.com/api/?name=User&background=eaf3ed&color=27865b";
 
 /* =========================================================
-   SIGNATURE CALLING SOUNDS
+   CALLING SOUNDS
 ========================================================= */
 
 const incomingRingtone = new Audio(
@@ -143,13 +142,6 @@ let remoteStream = null;
 let candidateQueue = [];
 let remoteDescriptionReady = false;
 
-/*
-   ICE candidates can be generated before the offer or answer
-   has been published. They wait on this gate.
-
-   Unlike the old Promise-only implementation, this gate can
-   always be released during cleanup.
-*/
 let signalReady = Promise.resolve();
 let releaseSignalGate = null;
 
@@ -318,6 +310,12 @@ function setCallStatus(status) {
 
 /* =========================================================
    CALL SIGNAL GATE
+
+   Local ICE candidates may be generated before SDP has been
+   saved to Firestore. They wait until the offer/answer update
+   succeeds.
+
+   Cleanup always releases the gate.
 ========================================================= */
 
 function createSignalGate() {
@@ -329,15 +327,15 @@ function createSignalGate() {
 }
 
 function releaseSignal() {
-    if (releaseSignalGate) {
-        const release = releaseSignalGate;
-        releaseSignalGate = null;
-        release();
-    }
+    if (!releaseSignalGate) return;
+
+    const release = releaseSignalGate;
+    releaseSignalGate = null;
+
+    release();
 }
 
 function resetSignalGate() {
-    // Never leave ICE callbacks waiting on an unresolved promise.
     releaseSignal();
 
     signalReady = Promise.resolve();
@@ -384,6 +382,7 @@ function updateChatAvailability() {
             notice.className = "blocked-chat-notice";
             notice.textContent =
                 "You have blocked this user. Messaging and calling are unavailable.";
+
             $("chatView").appendChild(notice);
         }
 
@@ -1691,11 +1690,6 @@ async function getTurnIceServers() {
    CALL MEDIA + TURN PREPARATION
 ========================================================= */
 
-/*
-   Promise.allSettled prevents a camera/microphone stream from
-   being leaked if the TURN request fails, or vice versa.
-*/
-
 async function prepareCallResources(type, callId, generation) {
     const mediaPromise = navigator.mediaDevices.getUserMedia({
         audio: {
@@ -1721,10 +1715,6 @@ async function prepareCallResources(type, callId, generation) {
     ]);
 
     if (mediaResult.status === "rejected") {
-        if (turnResult.status === "fulfilled") {
-            console.warn("TURN prepared, but media access failed.");
-        }
-
         throw mediaResult.reason;
     }
 
@@ -1778,7 +1768,6 @@ $("cancelPreparingCallButton")?.addEventListener(
     async () => {
         if (!callPreparing && !activeCallId) return;
 
-        callPreparing = false;
         hidePreparingCall();
 
         await cleanupCall(true);
@@ -2306,7 +2295,7 @@ function listenForCallChanges(callId, role) {
 }
 
 /* =========================================================
-   START CALL — FIRESTORE-COMPATIBLE OFFER
+   START CALL
 ========================================================= */
 
 async function startCall(type) {
@@ -2349,7 +2338,6 @@ async function startCall(type) {
             throw new Error("You have blocked this user.");
         }
 
-        // Publish the invitation before preparing media or TURN.
         callRef = doc(collection(db, "calls"));
 
         activeCallId = callRef.id;
@@ -2372,7 +2360,22 @@ async function startCall(type) {
             createdAt: serverTimestamp()
         });
 
-        if (!isCurrentCall(callRef.id, generation)) return;
+        /*
+           If cancellation happened while setDoc was pending,
+           explicitly end the invitation after it has been created.
+        */
+        if (!isCurrentCall(callRef.id, generation)) {
+            try {
+                await updateDoc(callRef, {
+                    status: "ended",
+                    endedAt: serverTimestamp()
+                });
+            } catch (error) {
+                console.warn("Could not close cancelled invitation:", error);
+            }
+
+            return;
+        }
 
         listenForCallChanges(callRef.id, "caller");
         playOutgoingRingback();
@@ -2421,12 +2424,12 @@ async function startCall(type) {
         if (!isCurrentCall(callRef.id, generation)) return;
 
         /*
-           CRITICAL FIRESTORE RULES FIX:
+           IMPORTANT:
 
-           Your rules permit the caller to change ONLY "offer"
-           in this update.
+           Firestore rules permit the caller to change ONLY
+           the "offer" field in this update.
 
-           Do not add offerReadyAt or any other field here.
+           Do not add offerReadyAt or other fields here.
         */
         await updateDoc(callRef, {
             offer: {
@@ -2435,7 +2438,7 @@ async function startCall(type) {
             }
         });
 
-        // ICE candidate writes can now proceed.
+        // ICE writes are released only after offer publication.
         releaseSignal();
 
         if (!isCurrentCall(callRef.id, generation)) return;
@@ -2578,7 +2581,7 @@ $("acceptCallButton")?.addEventListener(
                 }
             );
 
-            // Publish the answer before allowing callee ICE writes.
+            // Publish answer before allowing callee ICE writes.
             releaseSignal();
 
             if (!isCurrentCall(callId, generation)) return;
@@ -2710,13 +2713,12 @@ async function cleanupCall(notifyOtherUser) {
 
     /*
        Invalidate pending asynchronous work immediately.
-       This prevents late media/SDP operations from reviving
-       a call after the user has cancelled it.
+       Cleanup increments the generation exactly once.
     */
     callGeneration++;
     callPreparing = false;
 
-    // Release any ICE callbacks waiting for offer/answer publishing.
+    // Release ICE callbacks waiting for offer/answer publication.
     resetSignalGate();
 
     if (notifyOtherUser && callId) {
