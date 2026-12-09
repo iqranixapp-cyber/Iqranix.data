@@ -6,6 +6,9 @@
 
    Features:
    - Account profile
+   - TRUE profile image preloading
+   - Preload first four suggested-member avatars
+   - Lazy loading for remaining images
    - Profile picture gallery upload
    - Posts and Reels
    - Suggested members
@@ -147,6 +150,22 @@ let avatarUploadRunning = false;
 let avatarFileInput = null;
 
 let avatarCameraButton = null;
+
+/*
+   Stores image preload promises.
+
+   This prevents the same image from being downloaded
+   repeatedly when it is preloaded and then displayed.
+*/
+
+const preloadedImages = new Map();
+
+/*
+   Number of suggested-member avatars to preload
+   before displaying the suggestion cards.
+*/
+
+const SUGGESTION_PRELOAD_LIMIT = 4;
 
 const BUNNY_CDN_HOSTNAME =
     "vz-6b8c98ef-d07c-cdn.net";
@@ -377,7 +396,105 @@ function emptyState(container, symbol, message) {
 
 
 /* =========================================================
-   IMAGE LOADING
+   TRUE IMAGE PRELOADING
+
+   Downloads and decodes an image before it is displayed.
+
+   The browser can then reuse the loaded image when the
+   actual <img> element is created.
+========================================================= */
+
+function preloadImage(url) {
+
+    const safeUrl = validMediaUrl(url);
+
+    if (!safeUrl) {
+        return Promise.resolve(false);
+    }
+
+    /*
+       Reuse an existing preload request.
+    */
+
+    if (preloadedImages.has(safeUrl)) {
+        return preloadedImages.get(safeUrl);
+    }
+
+    const preloadPromise = new Promise(resolve => {
+
+        const image = new Image();
+
+        image.decoding = "async";
+
+        image.fetchPriority = "high";
+
+        image.onload = async () => {
+
+            try {
+
+                if (typeof image.decode === "function") {
+                    await image.decode();
+                }
+
+                resolve(true);
+
+            } catch {
+
+                /*
+                   The image has loaded even if decode()
+                   is unavailable or rejects.
+                */
+
+                resolve(true);
+            }
+        };
+
+        image.onerror = () => {
+
+            resolve(false);
+        };
+
+        image.src = safeUrl;
+
+    });
+
+    preloadedImages.set(
+        safeUrl,
+        preloadPromise
+    );
+
+    return preloadPromise;
+}
+
+
+/*
+   Preload several images together.
+
+   Failed images do not prevent the rest from loading.
+*/
+
+async function preloadImages(urls) {
+
+    const uniqueUrls = [
+        ...new Set(
+            urls
+                .map(validMediaUrl)
+                .filter(Boolean)
+        )
+    ];
+
+    if (!uniqueUrls.length) return;
+
+    await Promise.allSettled(
+
+        uniqueUrls.map(url => preloadImage(url))
+
+    );
+}
+
+
+/* =========================================================
+   OPTIMIZED IMAGE CREATION
 ========================================================= */
 
 function createOptimizedImage({
@@ -402,12 +519,22 @@ function createOptimizedImage({
 
     image.decoding = "async";
 
+    /*
+       Priority images are already preloaded where possible.
+       Other images remain lazy-loaded.
+    */
+
     image.loading = priority
         ? "eager"
         : "lazy";
 
     if (priority) {
+
         image.fetchPriority = "high";
+
+    } else {
+
+        image.fetchPriority = "auto";
     }
 
     image.src = safeUrl;
@@ -433,16 +560,27 @@ onAuthStateChanged(auth, async user => {
 
     try {
 
+        /*
+           Load account data first.
+        */
+
         await loadAccount();
 
         /*
-           IMPORTANT:
            Load saved relationships before suggestions.
+
            This prevents followed members from appearing
            as new suggestions after refreshing.
         */
 
         await loadFollowStats();
+
+        /*
+           Load content and suggestions.
+
+           Suggested images are preloaded inside
+           loadSuggestedUsers() before their cards appear.
+        */
 
         await Promise.allSettled([
 
@@ -541,6 +679,22 @@ async function loadAccount() {
     followersTotal = 0;
 
     followingTotal = 0;
+
+    /*
+       PRELOAD ACCOUNT AVATAR BEFORE RENDERING.
+
+       This gives the account picture a chance to load
+       and decode before it is placed on the page.
+    */
+
+    const accountPhoto = validMediaUrl(
+        avatarUrl()
+    );
+
+    if (accountPhoto) {
+
+        await preloadImage(accountPhoto);
+    }
 
     renderAccount();
 }
@@ -717,10 +871,6 @@ function renderAccount() {
 
 /* =========================================================
    PROFILE PICTURE GALLERY UPLOADER
-
-   Opens the phone's image picker.
-   Uploads to Firebase Storage.
-   Saves the image URL in users/{uid}.
 ========================================================= */
 
 function setupAvatarUploader() {
@@ -974,6 +1124,13 @@ async function uploadProfilePicture(file) {
         const downloadUrl = await getDownloadURL(
             uploadResult.ref
         );
+
+
+        /*
+           PRELOAD NEW IMAGE BEFORE DISPLAYING IT.
+        */
+
+        await preloadImage(downloadUrl);
 
 
         /* SAVE PROFILE IMAGE TO FIRESTORE */
@@ -1493,10 +1650,43 @@ async function loadSuggestedUsers() {
         return;
     }
 
-    users.forEach(user => {
+
+    /*
+       PRELOAD FIRST FOUR SUGGESTED AVATARS.
+
+       Wait for these images to load before creating
+       and displaying the suggestion cards.
+
+       Members without profile pictures are skipped.
+    */
+
+    const priorityUsers = users.slice(
+        0,
+        SUGGESTION_PRELOAD_LIMIT
+    );
+
+    const priorityAvatarUrls = priorityUsers
+
+        .map(user => avatarUrl(user))
+
+        .map(validMediaUrl)
+
+        .filter(Boolean);
+
+    await preloadImages(priorityAvatarUrls);
+
+
+    /*
+       DISPLAY SUGGESTIONS AFTER PRIORITY PRELOADING.
+    */
+
+    users.forEach((user, index) => {
 
         container.appendChild(
-            createSuggestionCard(user)
+            createSuggestionCard(
+                user,
+                index < SUGGESTION_PRELOAD_LIMIT
+            )
         );
 
     });
@@ -1507,7 +1697,7 @@ async function loadSuggestedUsers() {
    CREATE TAPPABLE MEMBER CARD
 ========================================================= */
 
-function createSuggestionCard(user) {
+function createSuggestionCard(user, priority = false) {
 
     const card = makeElement(
         "article",
@@ -1594,7 +1784,9 @@ function createSuggestionCard(user) {
 
             alt: `${name}'s profile picture`,
 
-            className: "suggestion-avatar"
+            className: "suggestion-avatar",
+
+            priority
 
         });
 
@@ -1741,6 +1933,7 @@ function createSuggestionCard(user) {
 
 /* =========================================================
    FOLLOW USER
+
    Relationship document:
    follows/{followerUid}/following/{targetUid}
 ========================================================= */
