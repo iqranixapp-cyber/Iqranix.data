@@ -1,1356 +1,810 @@
-"use strict";
 
 /* =========================================================
    IQRANIX — ISLAMIC NAMES
-   islamic-names.js
-   =========================================================
-   FEATURES
-   • Boys / Girls selection
-   • Dedicated collection view
-   • Search by name or meaning
-   • Colourful name rows
-   • Name counts
-   • Print
-   • Back navigation
-   • Keyboard Escape navigation
-   ========================================================= */
+   Complete JavaScript
+   Navigation | Search | Filters | Details | Favourites
+========================================================= */
 
 
 /* =========================================================
-   BOYS' NAMES
-   ========================================================= */
-
-const boysNames = [
-
-    ["Bilal", "Moistening; fresh; name of a famous companion"],
-    ["Mansur", "Victorious"],
-    ["Abbas", "Lion; stern"],
-    ["Abdullah", "Servant of Allah"],
-    ["Abdurrahman", "Servant of the Most Merciful"],
-    ["Abdulaziz", "Servant of the Almighty"],
-    ["Abdulkarim", "Servant of the Generous"],
-    ["Abdulmalik", "Servant of the King"],
-    ["Abdulqadir", "Servant of the Powerful"],
-    ["Abdulhadi", "Servant of the Guide"],
-    ["Abdulwahid", "Servant of the One"],
-    ["Abdulhakim", "Servant of the Wise"],
-    ["Abdulmajid", "Servant of the Glorious"],
-    ["Abdulbasit", "Servant of the One who expands"],
-    ["Abdulghafur", "Servant of the Forgiving"],
-    ["Abdulhamid", "Servant of the Praiseworthy"],
-    ["Abduljalil", "Servant of the Majestic"],
-    ["Abduljabbar", "Servant of the Compeller"],
-    ["Abdulsalam", "Servant of the Peace"],
-    ["Abdulazim", "Servant of the Magnificent"],
-
-    ["Adam", "Name of the first human and a prophet"],
-    ["Adil", "Just; fair"],
-    ["Adnan", "Traditional Arabic name"],
-    ["Ahmad", "Most praised"],
-    ["Ahsan", "Best; excellent"],
-    ["Alaa", "Excellence; nobility"],
-    ["Ali", "Noble; exalted"],
-    ["Amin", "Trustworthy"],
-    ["Amir", "Prince; commander"],
-    ["Anas", "Affection; companionship"],
-    ["Anwar", "More radiant; luminous"],
-    ["Aqil", "Intelligent; wise"],
-    ["Arif", "Knowledgeable"],
-    ["Arham", "Merciful; compassionate"],
-    ["Asad", "Lion"],
-    ["Ashraf", "Most honorable"],
-    ["Asim", "Protector"],
-    ["Atif", "Kind; compassionate"],
-    ["Ayman", "Blessed; fortunate"],
-    ["Azhar", "Bright; shining"],
-    ["Aziz", "Powerful; beloved"],
-
-    ["Badr", "Full moon"],
-    ["Bashir", "Bearer of good news"],
-    ["Basim", "Smiling"],
-    ["Burhan", "Proof; evidence"],
-    ["Dawud", "A prophet of Allah"],
-    ["Daniyal", "Traditional prophetic name"],
-    ["Eesa", "A prophet of Allah"],
-    ["Fadil", "Virtuous"],
-    ["Fahim", "Intelligent; understanding"],
-    ["Faisal", "Decisive"],
-    ["Farid", "Unique; precious"],
-    ["Farhan", "Joyful; happy"],
-    ["Faris", "Knight; horseman"],
-    ["Fawaz", "Successful; victorious"],
-    ["Furqan", "Criterion between truth and falsehood"],
-    ["Habib", "Beloved"],
-    ["Hadi", "Guide"],
-    ["Hafiz", "Guardian; preserver"],
-    ["Hakim", "Wise"],
-    ["Hamdan", "One who praises"],
-    ["Hamid", "Praiseworthy"],
-    ["Hamza", "Strong; steadfast"],
-    ["Haris", "Guardian; protector"],
-    ["Hasan", "Good; handsome"],
-    ["Hassan", "Very good; handsome"],
-    ["Haydar", "Lion"],
-    ["Hilal", "Crescent moon"],
-    ["Hisham", "Generous"],
-    ["Hud", "A prophet of Allah"],
-    ["Ibrahim", "A prophet of Allah"],
-    ["Idris", "A prophet of Allah"],
-    ["Ihsan", "Excellence; kindness"],
-    ["Ilyas", "A prophet of Allah"],
-    ["Imad", "Support; pillar"],
-    ["Imran", "Prosperity"],
-    ["Iqbal", "Prosperity; good fortune"],
-    ["Ismail", "A prophet of Allah"],
-    ["Jabir", "One who comforts or mends"],
-    ["Jafar", "Small river"],
-    ["Jalal", "Majesty; glory"],
-    ["Jamal", "Beauty"],
-    ["Jameel", "Beautiful"],
-    ["Jasim", "Strong"],
-    ["Jawad", "Generous"],
-    ["Jibril", "Angel Gabriel"],
-    ["Kamal", "Perfection"],
-    ["Kareem", "Generous; noble"],
-    ["Khalid", "Everlasting"],
-    ["Khalil", "Close friend"],
-    ["Luqman", "Wise man mentioned in the Qur'an"],
-    ["Mahdi", "Rightly guided"],
-    ["Mahmoud", "Praiseworthy"],
-    ["Majid", "Glorious; noble"],
-    ["Malik", "King; owner"],
-    ["Marwan", "Traditional Arabic name"],
-    ["Masood", "Fortunate"],
-    ["Mazin", "Traditional Arabic name"],
-    ["Mikael", "Angel Michael"],
-    ["Mishal", "Torch; light"],
-    ["Muhammad", "Highly praised"],
-    ["Musa", "A prophet of Allah"],
-    ["Mustafa", "Chosen one"],
-    ["Nabil", "Noble"],
-    ["Nadeem", "Companion; friend"],
-    ["Nadir", "Rare; precious"],
-    ["Naeem", "Comfort; blessing"],
-    ["Nasir", "Helper; supporter"],
-    ["Nawfal", "Generous"],
-    ["Nuh", "A prophet of Allah"],
-    ["Omar", "Flourishing; long-lived"],
-    ["Qasim", "One who distributes"],
-    ["Rafi", "Exalted; noble"],
-    ["Rafiq", "Companion; friend"],
-    ["Rayyan", "Well-watered; associated with a gate of Paradise"],
-    ["Ridwan", "Contentment"],
-    ["Saad", "Happiness; good fortune"],
-    ["Sabir", "Patient"],
-    ["Sadiq", "Truthful"],
-    ["Saeed", "Happy; fortunate"],
-    ["Salih", "Righteous"],
-    ["Salman", "Safe; peaceful"],
-    ["Samir", "Companion"],
-    ["Shakir", "Thankful"],
-    ["Sharif", "Noble; honorable"],
-    ["Siddiq", "Truthful"],
-    ["Sulayman", "A prophet of Allah"],
-    ["Taha", "Qur'anic name"],
-    ["Talha", "Name of a companion"],
-    ["Tariq", "Morning star; night visitor"],
-    ["Umar", "Flourishing; long-lived"],
-    ["Usama", "Lion"],
-    ["Uthman", "Traditional Islamic name"],
-    ["Waleed", "Newborn child"],
-    ["Yahya", "A prophet of Allah"],
-    ["Yasin", "Qur'anic name"],
-    ["Yusuf", "A prophet of Allah"],
-    ["Yunus", "A prophet of Allah"],
-    ["Zakariya", "A prophet of Allah"],
-    ["Zayd", "Growth; abundance"],
-    ["Zain", "Beauty; grace"],
-    ["Zakir", "One who remembers"],
-    ["Zubair", "Name of a companion"],
-
-    ["Aariz", "Respectable; intelligent"],
-    ["Adeel", "Just; fair"],
-    ["Aftab", "Sun"],
-    ["Areeb", "Wise; intelligent"],
-    ["Arsalan", "Lion"],
-    ["Azaan", "Call to prayer"],
-    ["Baraa", "Innocence; freedom from blame"],
-    ["Danish", "Knowledge; wisdom"],
-    ["Faizan", "Grace; generosity"],
-    ["Hammad", "One who praises"],
-    ["Haroon", "A prophet of Allah"],
-    ["Irfan", "Knowledge; awareness"],
-    ["Junaid", "Traditional Arabic name"],
-    ["Kashif", "Discoverer"],
-    ["Laith", "Lion"],
-    ["Mahir", "Skilled; expert"],
-    ["Mubashir", "Bearer of good news"],
-    ["Mujtaba", "Chosen"],
-    ["Munir", "Luminous; bright"],
-    ["Noman", "Traditional Arabic name"],
-    ["Rashid", "Rightly guided"],
-    ["Rayan", "Well-watered"],
-    ["Sultan", "Authority; ruler"],
-    ["Tahir", "Pure"],
-    ["Wasim", "Graceful; handsome"],
-    ["Yasir", "Easy; prosperous"],
-    ["Zahir", "Bright; apparent"],
-    ["Zaki", "Pure; intelligent"],
-    ["Zaman", "Time; age"],
-    ["Zarar", "Brave; courageous"],
-    ["Zeeshan", "Dignified; honorable"],
-
-    ["Abid", "Worshipper"],
-    ["Abrar", "Righteous"],
-    ["Afzal", "Best; superior"],
-    ["Akram", "Most generous"],
-    ["Ammar", "Builder; long-lived"],
-    ["Aqib", "Successor"],
-    ["Arafat", "Place near Makkah"],
-    ["Baha", "Splendor; beauty"],
-    ["Ehsan", "Kindness; excellence"],
-    ["Fateh", "Victory"],
-    ["Fayyaz", "Very generous"],
-    ["Ghalib", "Victorious"],
-    ["Haseeb", "Respected; noble"],
-    ["Ibad", "Worshippers"],
-    ["Jalil", "Great; majestic"],
-    ["Khalilullah", "Friend of Allah"],
-    ["Mujahid", "One who strives"],
-    ["Murtaza", "Chosen; approved"],
-    ["Naseer", "Helper"],
-    ["Rauf", "Kind; compassionate"],
-    ["Rashad", "Guidance"],
-    ["Sajid", "One who prostrates"],
-    ["Shahzaib", "Honorable; dignified"],
-    ["Taimur", "Strong; courageous"],
-    ["Waqas", "Traditional Islamic name"],
-    ["Yaqoob", "A prophet of Allah"],
-    ["Zainul", "Beauty of"],
-    ["Zulfiqar", "Traditional Islamic name"],
-
-    ["Aabid", "Worshipper"],
-    ["Aarif", "Knowledgeable"],
-    ["Aasim", "Protector"],
-    ["Aatif", "Kind; compassionate"],
-    ["Aayan", "Time; era"],
-    ["Aazim", "Determined; resolute"],
-    ["Aban", "Clear; distinct"],
-    ["Abdulhakeem", "Servant of the Wise"],
-    ["Abduljaleel", "Servant of the Majestic"],
-    ["Abdulmueez", "Servant of the Honorer"],
-    ["Abdulnaseer", "Servant of the Helper"],
-    ["Abdulrauf", "Servant of the Compassionate"],
-    ["Abdussamad", "Servant of the Eternal"],
-    ["Adib", "Cultured; refined"],
-    ["Afaq", "Horizons"],
-    ["Akif", "Devoted to worship"],
-    ["Alim", "Knowledgeable"],
-    ["Aman", "Safety; peace"],
-    ["Anis", "Friendly companion"],
-    ["Asif", "Strong; capable"],
-    ["Azam", "Greatest; determined"],
-    ["Badruddin", "Full moon of the faith"],
-    ["Bahauddin", "Splendor of the faith"],
-    ["Burhanuddin", "Proof of the faith"],
-    ["Fakhruddin", "Pride of the faith"],
-    ["Fakhr", "Honor; pride"],
-    ["Farrukh", "Fortunate; auspicious"],
-    ["Fazal", "Grace; favor"],
-    ["Ghazi", "Warrior; victor"],
-    ["Habibullah", "Beloved of Allah"],
-    ["Hamidullah", "One who praises Allah"],
-    ["Hanzala", "Traditional companion's name"],
-    ["Ikram", "Honor; generosity"],
-    ["Imtiaz", "Distinction"],
-    ["Intisar", "Victory"],
-    ["Jalaluddin", "Majesty of the faith"],
-    ["Jamaluddin", "Beauty of the faith"],
-    ["Kamran", "Successful; fortunate"],
-    ["Kausar", "Abundance"],
-    ["Khair", "Goodness"],
-    ["Khairuddin", "Goodness of the faith"],
-    ["Majeed", "Glorious"],
-    ["Mansoor", "Victorious"],
-    ["Maqsood", "Desired; intended"],
-    ["Mubarak", "Blessed"],
-    ["Muhsin", "Beneficent; one who does good"],
-    ["Muneer", "Luminous"],
-    ["Najeeb", "Noble"],
-    ["Najib", "Noble; distinguished"],
-    ["Najm", "Star"],
-    ["Naseem", "Gentle breeze"],
-    ["Nizam", "Order; system"],
-    ["Qadir", "Powerful; capable"],
-    ["Rizwan", "Contentment"],
-    ["Salah", "Righteousness"],
-    ["Salahuddin", "Righteousness of the faith"],
-    ["Sami", "Elevated; sublime"],
-    ["Sarmad", "Eternal"],
-    ["Shahab", "Meteor; shooting star"],
-    ["Shamsuddin", "Sun of the faith"],
-    ["Shihab", "Flame; meteor"],
-    ["Siraj", "Lamp; light"],
-    ["Sirajuddin", "Lamp of the faith"],
-    ["Tajuddin", "Crown of the faith"],
-    ["Taqi", "God-conscious; pious"],
-    ["Taqiyuddin", "Piety of the faith"],
-    ["Ubayd", "Little servant"],
-    ["Wali", "Friend; protector"],
-    ["Waliullah", "Friend of Allah"],
-    ["Zia", "Light; splendor"],
-    ["Ziauddin", "Light of the faith"],
-    ["Fahd", "Leopard"],
-    ["Karam", "Generosity"],
-    ["Khalaf", "Successor"],
-    ["Munawwar", "Illuminated"],
-    ["Qudamah", "Courage; bravery"],
-    ["Rabi", "Spring"],
-    ["Raghib", "Desirous; willing"],
-    ["Rami", "Archer"],
-    ["Sabih", "Beautiful; radiant"],
-    ["Safi", "Pure; sincere"],
-    ["Safwan", "Pure; clear"],
-    ["Shuja", "Brave"],
-    ["Wajid", "Finder; one who achieves"],
-    ["Yamin", "Blessed; right side"],
-    ["Zahid", "Devout; ascetic"],
-    ["Ziyad", "Growth; increase"]
-
-];
-
-
-/* =========================================================
-   GIRLS' NAMES
-   =========================================================
-   IMPORTANT:
-   Fathia, Shadia and Suad are deliberately separated.
-   They are NOT together at the end of the list.
-   ========================================================= */
-
-const girlsNames = [
-
-    ["Aaliyah", "Exalted; noble"],
-    ["Aamina", "Trustworthy; safe"],
-    ["Abeer", "Fragrance; perfume"],
-    ["Aisha", "Living; prosperous"],
-    ["Alia", "Noble; exalted"],
-    ["Amal", "Hope"],
-    ["Amani", "Wishes; aspirations"],
-    ["Amira", "Princess; commander"],
-    ["Anisa", "Friendly; affectionate companion"],
-    ["Aqsa", "Farthest"],
-    ["Arwa", "Graceful"],
-    ["Asma", "Lofty; excellent"],
-    ["Asiya", "Traditional Islamic name"],
-    ["Atiya", "Gift"],
-    ["Aya", "Sign; verse"],
-    ["Ayah", "Sign; verse"],
-    ["Aziza", "Beloved; precious"],
-    ["Basma", "Smile"],
-    ["Bushra", "Good news"],
-    ["Dania", "Near; close"],
-    ["Dua", "Supplication"],
-    ["Eman", "Faith"],
-    ["Fadila", "Virtuous"],
-    ["Faiza", "Successful; victorious"],
-    ["Fatima", "Traditional Islamic name"],
-
-    /* Fathia is separated here */
-    ["Fathia", "Victory; opening"],
-
-    ["Fiza", "Breeze; atmosphere"],
-    ["Ghada", "Graceful young woman"],
-    ["Hafsa", "Traditional Islamic name"],
-    ["Hala", "Halo around the moon"],
-    ["Halima", "Gentle; patient"],
-    ["Hana", "Happiness; bliss"],
-    ["Hanan", "Compassion; tenderness"],
-    ["Haniya", "Happy; delighted"],
-    ["Haya", "Modesty"],
-    ["Hiba", "Gift"],
-    ["Huda", "Guidance"],
-    ["Ibtisam", "Smile"],
-    ["Ilham", "Inspiration"],
-    ["Iman", "Faith"],
-    ["Inaya", "Care; protection"],
-    ["Iqra", "Read; recite"],
-    ["Isra", "Night journey"],
-    ["Jannah", "Paradise; garden"],
-    ["Jasmine", "Jasmine flower"],
-    ["Javeria", "Traditional Islamic name"],
-    ["Khadija", "Traditional Islamic name"],
-    ["Khawla", "Gazelle"],
-    ["Laila", "Night"],
-    ["Lamia", "Radiant; beautiful"],
-    ["Latifa", "Gentle; kind"],
-    ["Lubna", "Fragrant tree"],
-    ["Maha", "Beautiful eyes"],
-    ["Mahira", "Skilled; talented"],
-    ["Mariam", "Mary; pious woman"],
-    ["Marwa", "Sacred hill in Makkah"],
-    ["Maryam", "Mary; pious"],
-    ["Maysa", "Graceful"],
-    ["Munira", "Luminous; shining"],
-    ["Nadia", "Tender"],
-    ["Naila", "One who attains"],
-    ["Najma", "Star"],
-    ["Najwa", "Secret conversation"],
-    ["Nawal", "Gift; blessing"],
-    ["Noor", "Light"],
-    ["Noura", "Light"],
-    ["Qamar", "Moon"],
-    ["Rabia", "Spring"],
-    ["Rahma", "Mercy"],
-    ["Rania", "Queenly"],
-    ["Rasha", "Young gazelle"],
-    ["Razia", "Content; satisfied"],
-    ["Reem", "White gazelle"],
-    ["Ruqayya", "Rise; ascent"],
-    ["Saba", "Morning breeze"],
-    ["Safa", "Purity; clarity"],
-    ["Safiya", "Pure; chosen friend"],
-    ["Sakina", "Peace; tranquility"],
-    ["Salma", "Safe; peaceful"],
-    ["Samia", "Elevated"],
-
-    /* Shadia is separated from Suad */
-    ["Shadia", "Singer; melodious"],
-
-    ["Sara", "Princess; noble woman"],
-    ["Sarah", "Princess; noblewoman"],
-    ["Sawsan", "Lily flower"],
-    ["Shifa", "Healing"],
-    ["Sidra", "Lote tree"],
-    ["Sumaya", "Traditional Islamic name"],
-    ["Sumayyah", "Traditional companion's name"],
-    ["Tahira", "Pure"],
-    ["Tasneem", "Spring in Paradise"],
-    ["Wafa", "Loyalty; faithfulness"],
-    ["Wardah", "Rose"],
-    ["Yasmin", "Jasmine flower"],
-    ["Yumna", "Blessed; fortunate"],
-    ["Zahra", "Radiant; flower"],
-    ["Zainab", "Traditional Islamic name"],
-    ["Zakia", "Pure; intelligent"],
-    ["Zara", "Princess; flower"],
-    ["Zubaida", "Best part; excellent"],
-
-    ["Aafiya", "Health; well-being"],
-    ["Aarifa", "Knowledgeable"],
-    ["Adila", "Just; fair"],
-    ["Afifa", "Chaste; pure"],
-    ["Afra", "White; fair"],
-    ["Ahlam", "Dreams"],
-    ["Almas", "Diamond"],
-    ["Anam", "Blessing; gift"],
-    ["Anaya", "Care; protection"],
-    ["Anjum", "Stars"],
-    ["Arisha", "High; noble"],
-    ["Arshi", "Heavenly"],
-    ["Ayesha", "Living; prosperous"],
-    ["Azra", "Pure"],
-    ["Baraa", "Innocence; purity"],
-    ["Basmah", "Smile"],
-    ["Dalia", "Vine; branch"],
-    ["Daniah", "Near; close"],
-    ["Elaf", "Familiarity; harmony"],
-    ["Fariha", "Joyful; happy"],
-    ["Farah", "Joy; happiness"],
-    ["Fareeha", "Cheerful; joyful"],
-    ["Gul", "Flower"],
-    ["Hafiza", "Guardian"],
-    ["Hoor", "Maiden of Paradise"],
-    ["Hoorain", "Maidens of Paradise"],
-    ["Iffat", "Chastity; purity"],
-    ["Ilma", "Knowledge"],
-    ["Iram", "Garden"],
-    ["Jannat", "Paradise"],
-    ["Kainat", "Universe"],
-    ["Kanza", "Treasure"],
-    ["Kashaf", "Revelation"],
-    ["Kausar", "Abundance"],
-    ["Kiran", "Ray of light"],
-    ["Laiba", "Popular Muslim name"],
-    ["Maham", "Greatness"],
-    ["Mahnoor", "Moonlight"],
-    ["Malaika", "Angels"],
-    ["Maliha", "Beautiful; graceful"],
-    ["Mehar", "Kindness; grace"],
-    ["Minal", "Achievement"],
-    ["Misbah", "Lamp; light"],
-    ["Muneeba", "One who turns to Allah"],
-    ["Nabeela", "Noble"],
-    ["Nafeesa", "Precious; valuable"],
-    ["Nashita", "Energetic; lively"],
-    ["Nazia", "Pride; glory"],
-    ["Nida", "Call; voice"],
-    ["Nimra", "Pure; gentle"],
-    ["Nisa", "Women"],
-    ["Parisa", "Graceful"],
-    ["Qudsia", "Holy; sacred"],
-    ["Rafia", "Exalted; noble"],
-    ["Raihana", "Sweet basil; fragrant flower"],
-    ["Ramsha", "Beautiful bouquet"],
-    ["Rida", "Contentment"],
-    ["Rimsha", "Bouquet of flowers"],
-    ["Roshni", "Light"],
-    ["Sadia", "Fortunate; happy"],
-    ["Saira", "Traveler"],
-    ["Saliha", "Righteous; virtuous"],
-    ["Samina", "Valuable; precious"],
-    ["Sana", "Radiance; praise"],
-    ["Sania", "Brilliant; radiant"],
-    ["Seher", "Dawn"],
-    ["Shahida", "Witness"],
-    ["Shahira", "Famous; distinguished"],
-    ["Shamsa", "Like the sun"],
-    ["Shazia", "Fragrant; rare"],
-    ["Sheza", "Virtuous; graceful"],
-    ["Sobia", "Good; virtuous"],
-    ["Suhana", "Pleasant; beautiful"],
-    ["Tabassum", "Smile"],
-    ["Tayyiba", "Good; pure"],
-    ["Tehmina", "Strong; brave"],
-    ["Uzma", "Greatest"],
-    ["Warda", "Rose"],
-    ["Yusra", "Ease; prosperity"],
-    ["Zaira", "Visitor; pilgrim"],
-    ["Zareen", "Golden"],
-    ["Zoya", "Life; loving"],
-
-    ["Bayan", "Clarity; eloquence"],
-    ["Dima", "Gentle rain"],
-    ["Haneen", "Longing; yearning"],
-    ["Jumana", "Silver pearl"],
-    ["Lujain", "Silver"],
-    ["Misk", "Musk; fragrance"],
-    ["Rahaf", "Delicate; gentle"],
-    ["Rima", "White gazelle"],
-    ["Sama", "Sky"],
-    ["Samara", "Evening companion"],
-    ["Shams", "Sun"],
-    ["Tala", "Young palm tree"],
-    ["Thuraya", "Star cluster"],
-    ["Widad", "Love; affection"],
-    ["Yara", "Beloved"],
-    ["Zaina", "Beautiful; graceful"],
-    ["Areej", "Fragrance"],
-    ["Jouri", "Damask rose"],
-    ["Lamis", "Soft to touch"],
-    ["Layan", "Softness; gentleness"],
-    ["Narmeen", "Gentle; soft"],
-    ["Salsabil", "Spring in Paradise"],
-    ["Shahd", "Honey"],
-    ["Sundus", "Fine silk"],
-    ["Taqwa", "God-consciousness; piety"],
-    ["Urooj", "Rise; ascent"],
-    ["Wajiha", "Distinguished; beautiful"],
-    ["Zohra", "Bright; radiant"],
-    ["Zulekha", "Traditional Islamic name"],
-    ["Afnan", "Branches; growth"],
-    ["Ayla", "Moonlight"],
-    ["Durria", "Brilliant; pearl-like"],
-    ["Fajr", "Dawn"],
-    ["Husna", "Beautiful; excellent"],
-    ["Jameela", "Beautiful"],
-    ["Khadra", "Green"],
-    ["Kubra", "Great; greatest"],
-    ["Lina", "Tender; delicate"],
-    ["Madiha", "Praiseworthy"],
-    ["Maimuna", "Blessed; fortunate"],
-    ["Muneera", "Luminous"],
-    ["Nadira", "Rare; precious"],
-    ["Naima", "Comfortable; tranquil"],
-    ["Naseema", "Gentle breeze"],
-    ["Nasreen", "Wild rose"],
-    ["Rameen", "Peaceful"],
-    ["Sabiha", "Beautiful; graceful"],
-    ["Sahar", "Dawn"],
-    ["Tasnim", "Spring in Paradise"],
-    ["Zahira", "Bright; shining"],
-    ["Zunaira", "Traditional Islamic name"],
-
-    ["Aabida", "Worshipper"],
-    ["Aadila", "Just; fair"],
-    ["Aafira", "One who gives life or refreshes"],
-    ["Aaliya", "Exalted; high"],
-    ["Aarifah", "Knowledgeable"],
-    ["Aasma", "Lofty; excellent"],
-    ["Aatifa", "Kind; compassionate"],
-    ["Abida", "Worshipper"],
-    ["Adab", "Good manners; courtesy"],
-    ["Afreen", "Praise; encouragement"],
-    ["Afsana", "Story; tale"],
-    ["Aiza", "Noble; respected"],
-    ["Alina", "Noble; bright"],
-    ["Alya", "High; exalted"],
-    ["Amatullah", "Female servant of Allah"],
-    ["Ameena", "Trustworthy; faithful"],
-    ["Amna", "Safe; secure"],
-    ["Anabia", "Traditional Muslim name"],
-    ["Anila", "Gentle breeze"],
-    ["Areeba", "Wise; intelligent"],
-    ["Arfa", "Exalted; high"],
-    ["Arifa", "Knowledgeable"],
-    ["Asifa", "Strong; capable"],
-    ["Atifa", "Kind; compassionate"],
-    ["Arooba", "Loving; affectionate"],
-    ["Badia", "Unique; wonderful"],
-    ["Badiya", "Unique; wonderful"],
-    ["Bahar", "Spring"],
-    ["Balqis", "Traditional name associated with the Queen of Sheba"],
-    ["Barakah", "Blessing"],
-    ["Batool", "Devout; chaste"],
-    ["Benazir", "Incomparable"],
-    ["Dareen", "Traditional Arabic name"],
-    ["Durrah", "Pearl"],
-    ["Eiliyah", "Traditional Muslim name"],
-    ["Eimaan", "Faith"],
-    ["Eshal", "Traditional Muslim name"],
-    ["Fadwa", "Self-sacrifice"],
-    ["Faiha", "Fragrant"],
-    ["Falak", "Sky; heaven"],
-    ["Fathima", "Traditional variant of Fatima"],
-    ["Firdaws", "Paradise"],
-    ["Firdaus", "Paradise"],
-    ["Ghazala", "Gazelle"],
-    ["Ghazal", "Poetry; love poem"],
-    ["Habiba", "Beloved"],
-    ["Haleema", "Gentle; patient"],
-    ["Hamida", "Praiseworthy"],
-    ["Haseena", "Beautiful"],
-    ["Hasina", "Beautiful"],
-    ["Hawa", "Eve"],
-    ["Hifza", "Protection"],
-    ["Hooriya", "Heavenly maiden"],
-    ["Humaira", "Reddish; rosy"],
-    ["Iffah", "Chastity; purity"],
-    ["Ihsana", "Kindness; excellence"],
-    ["Inshirah", "Relief; joy"],
-    ["Jannatul", "Of Paradise"],
-    ["Kalsoom", "Traditional Islamic name"],
-    ["Kareema", "Generous; noble"],
-    ["Laraib", "Without doubt"],
-    ["Mahjabeen", "Moon-faced"],
-    ["Mahmooda", "Praiseworthy"],
-    ["Mahveen", "Moon-like"],
-    ["Maimoona", "Blessed; fortunate"],
-    ["Majida", "Glorious; noble"],
-    ["Masooma", "Innocent; pure"],
-    ["Mehwish", "Moon-like"],
-    ["Mishal", "Torch; light"],
-    ["Mubeena", "Clear; evident"],
-    ["Mufida", "Useful; beneficial"],
-    ["Mumtaz", "Distinguished"],
-    ["Musarrat", "Happiness; joy"],
-    ["Nabila", "Noble"],
-    ["Nafeesa", "Precious"],
-    ["Najat", "Salvation"],
-    ["Najiba", "Noble; distinguished"],
-    ["Najla", "Large-eyed; beautiful"],
-    ["Nargis", "Narcissus flower"],
-    ["Nasima", "Gentle breeze"],
-    ["Nour", "Light"],
-    ["Nusaybah", "Traditional companion's name"],
-    ["Rafiya", "Exalted"],
-    ["Rahima", "Merciful; compassionate"],
-    ["Rashida", "Rightly guided"],
-    ["Ruqaiya", "Rise; ascent"],
-    ["Sabah", "Morning"],
-    ["Sabeena", "Morning"],
-    ["Sabira", "Patient"],
-    ["Sadaf", "Seashell"],
-    ["Safaa", "Purity; clarity"],
-    ["Sajida", "One who prostrates"],
-    ["Salihah", "Righteous; virtuous"],
-    ["Sameera", "Companion"],
-    ["Samira", "Companion"],
-    ["Saniya", "Brilliant; radiant"],
-    ["Shakira", "Thankful"],
-    ["Shamim", "Fragrance"],
-    ["Sharmeen", "Modest; shy"],
-    ["Shukria", "Thankfulness"],
-    ["Siddiqah", "Truthful"],
-    ["Suhaila", "Gentle; easy"],
-
-    /* Suad is deliberately far from Fathia and Shadia */
-    ["Suad", "Happiness; good fortune"],
-
-    ["Sultana", "Queen; female ruler"],
-    ["Tazeen", "Adornment; beauty"],
-    ["Tuba", "Blessedness; goodness"],
-    ["Wahida", "Unique; one"],
-    ["Yamina", "Blessed; right side"],
-    ["Yasira", "Easy; prosperous"],
-    ["Zahida", "Devout; ascetic"],
-    ["Zakiya", "Pure; intelligent"],
-    ["Zarifa", "Witty; graceful"],
-    ["Zeba", "Beautiful; adorned"],
-    ["Zeenat", "Beauty; adornment"]
-
-];
-
-
-/* =========================================================
-   ELEMENTS
-   ========================================================= */
-
-const homePage = document.getElementById("homePage");
-const collectionPage = document.getElementById("collectionPage");
-
-const boysCard = document.getElementById("boysCard");
-const girlsCard = document.getElementById("girlsCard");
-
-const backButton = document.getElementById("backButton");
-const homeBackButton = document.getElementById("homeBackButton");
-
-const printButton = document.getElementById("printButton");
-const printTopButton = document.getElementById("printTopButton");
-
-const searchInput = document.getElementById("searchInput");
-const clearButton = document.getElementById("clearButton");
-
-const namesList = document.getElementById("namesList");
-const resultCount = document.getElementById("resultCount");
-
-const collectionCount = document.getElementById("collectionCount");
-const collectionNumber = document.getElementById("collectionNumber");
-
-const collectionTitle = document.getElementById("collectionTitle");
-const collectionType = document.getElementById("collectionType");
-const collectionIcon = document.getElementById("collectionIcon");
-const collectionSubtitle = document.getElementById("collectionSubtitle");
-const collectionHero = document.getElementById("collectionHero");
-
-const emptyState = document.getElementById("emptyState");
-
-const boysCount = document.getElementById("boysCount");
-const girlsCount = document.getElementById("girlsCount");
-const totalNames = document.getElementById("totalNames");
-
-
-/* =========================================================
-   STATE
-   ========================================================= */
-
-let currentNames = [];
-let currentType = "boys";
-
-
-/* =========================================================
-   ROW COLOURS
-   Every row gets a different colour.
-   The palette cycles only after all colours are used.
-   ========================================================= */
-
-const rowColours = [
-
-    "#0B6E4F",
-    "#1769AA",
-    "#9B3E74",
-    "#C27A16",
-    "#7652A8",
-    "#087E8B",
-    "#B44B4B",
-    "#3C7A57",
-    "#7A4E2D",
-    "#315A91",
-    "#A13D70",
-    "#557A1F",
-    "#8E44AD",
-    "#00897B",
-    "#D35400",
-    "#2E86C1",
-    "#AF601A",
-    "#7D3C98",
-    "#148F77",
-    "#B03A2E"
-
-];
-
-
-/* =========================================================
-   INITIAL COUNTS
-   ========================================================= */
-
-if (boysCount) {
-    boysCount.textContent = boysNames.length;
-}
-
-if (girlsCount) {
-    girlsCount.textContent = girlsNames.length;
-}
-
-if (totalNames) {
-    totalNames.textContent =
-        boysNames.length + girlsNames.length;
-}
-
-
-/* =========================================================
-   OPEN BOYS
-   ========================================================= */
-
-function showBoys() {
-
-    openCollection(
-        boysNames,
-        "BOYS",
-        "Islamic Boys' Names",
-        "fa-child",
-        "STRONG • NOBLE • MEANINGFUL"
-    );
-
-}
-
-
-/* =========================================================
-   OPEN GIRLS
-   ========================================================= */
-
-function showGirls() {
-
-    openCollection(
-        girlsNames,
-        "GIRLS",
-        "Islamic Girls' Names",
-        "fa-child-dress",
-        "BEAUTIFUL • ELEGANT • MEANINGFUL"
-    );
-
-}
-
-
-/* =========================================================
-   OPEN COLLECTION
-   ========================================================= */
-
-function openCollection(
-    names,
-    type,
-    title,
-    icon,
-    subtitle
-) {
-
-    currentNames = names;
-    currentType = type.toLowerCase();
-
-    if (collectionType) {
-        collectionType.textContent = type;
-    }
-
-    if (collectionTitle) {
-        collectionTitle.textContent = title;
-    }
-
-    if (collectionSubtitle) {
-        collectionSubtitle.textContent = subtitle;
-    }
-
-    if (collectionNumber) {
-        collectionNumber.textContent =
-            `${names.length} Names`;
-    }
-
-    if (collectionCount) {
-        collectionCount.textContent =
-            `${names.length} names`;
-    }
-
-    if (collectionIcon) {
-
-        collectionIcon.innerHTML =
-            `<i class="fa-solid ${icon}"></i>`;
-
-    }
-
-    if (searchInput) {
-        searchInput.value = "";
-    }
-
-    if (clearButton) {
-        clearButton.classList.add("hidden");
-    }
-
-    if (homePage) {
-        homePage.classList.add("hidden");
-    }
-
-    if (collectionPage) {
-        collectionPage.classList.remove("hidden");
-    }
-
-    renderNames(currentNames);
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-
-}
-
-
-/* =========================================================
-   RENDER NAMES
-   ========================================================= */
-
-function renderNames(names) {
-
-    if (!namesList) return;
-
-    namesList.innerHTML = "";
-
-    if (resultCount) {
-        resultCount.textContent = names.length;
-    }
-
-    if (!names.length) {
-
-        if (emptyState) {
-            emptyState.classList.remove("hidden");
-        }
-
-        return;
-    }
-
-    if (emptyState) {
-        emptyState.classList.add("hidden");
-    }
-
-    const fragment =
-        document.createDocumentFragment();
-
-    names.forEach(function(item, index) {
-
-        const row =
-            document.createElement("div");
-
-        row.className = "name-row";
-
-        const colour =
-            rowColours[index % rowColours.length];
-
-        row.style.setProperty(
-            "--row-color",
-            colour
-        );
-
-
-        /* -------------------------------------------------
-           Number
-           ------------------------------------------------- */
-
-        const number =
-            document.createElement("div");
-
-        number.className =
-            "name-number";
-
-        number.textContent =
-            `${index + 1}`;
-
-
-        /* -------------------------------------------------
-           Name
-           ------------------------------------------------- */
-
-        const name =
-            document.createElement("div");
-
-        name.className =
-            "name-value";
-
-        name.textContent =
-            item[0];
-
-
-        /* -------------------------------------------------
-           Meaning
-           ------------------------------------------------- */
-
-        const meaning =
-            document.createElement("div");
-
-        meaning.className =
-            "meaning-value";
-
-        meaning.textContent =
-            item[1];
-
-
-        /* -------------------------------------------------
-           Decorative arrow
-           ------------------------------------------------- */
-
-        const arrow =
-            document.createElement("div");
-
-        arrow.className =
-            "name-arrow";
-
-        arrow.innerHTML =
-            `<i class="fa-solid fa-chevron-right"></i>`;
-
-
-        row.appendChild(number);
-        row.appendChild(name);
-        row.appendChild(meaning);
-        row.appendChild(arrow);
-
-        fragment.appendChild(row);
-
-    });
-
-    namesList.appendChild(fragment);
-
-}
-
-
-/* =========================================================
-   SEARCH
-   ========================================================= */
-
-function performSearch() {
-
-    if (!searchInput) return;
-
-    const query =
-        searchInput.value
-            .trim()
-            .toLowerCase();
-
-
-    if (!query) {
-
-        if (clearButton) {
-            clearButton.classList.add("hidden");
-        }
-
-        renderNames(currentNames);
-
-        return;
-    }
-
-
-    if (clearButton) {
-        clearButton.classList.remove("hidden");
-    }
-
-
-    const filtered =
-        currentNames.filter(function(item) {
-
-            const name =
-                String(item[0]).toLowerCase();
-
-            const meaning =
-                String(item[1]).toLowerCase();
-
-            return (
-                name.includes(query) ||
-                meaning.includes(query)
-            );
-
-        });
-
-
-    renderNames(filtered);
-
-}
-
-
-/* =========================================================
-   CLEAR SEARCH
-   ========================================================= */
-
-function clearSearch() {
-
-    if (!searchInput) return;
-
-    searchInput.value = "";
-
-    if (clearButton) {
-        clearButton.classList.add("hidden");
-    }
-
-    renderNames(currentNames);
-
-    searchInput.focus();
-
-}
-
-
-/* =========================================================
-   BACK TO SELECTION
-   ========================================================= */
-
-function goBack() {
-
-    if (collectionPage) {
-        collectionPage.classList.add("hidden");
-    }
-
-    if (homePage) {
-        homePage.classList.remove("hidden");
-    }
-
-    if (searchInput) {
-        searchInput.value = "";
-    }
-
-    if (clearButton) {
-        clearButton.classList.add("hidden");
-    }
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-
-}
-
-
-/* =========================================================
-   PRINT
-   ========================================================= */
-
-function printNames() {
-
-    if (!currentNames.length) {
-        return;
-    }
-
-    window.print();
-
-}
-
-
-/* =========================================================
-   BOYS CARD EVENT
-   ========================================================= */
-
-if (boysCard) {
-
-    boysCard.addEventListener(
-        "click",
-        showBoys
-    );
-
-}
-
-
-/* =========================================================
-   GIRLS CARD EVENT
-   ========================================================= */
-
-if (girlsCard) {
-
-    girlsCard.addEventListener(
-        "click",
-        showGirls
-    );
-
-}
-
-
-/* =========================================================
-   BACK BUTTON
-   ========================================================= */
-
-if (backButton) {
-
-    backButton.addEventListener(
-        "click",
-        goBack
-    );
-
-}
-
-
-/* =========================================================
-   HOME BACK BUTTON
-   ========================================================= */
-
-if (homeBackButton) {
-
-    homeBackButton.addEventListener(
-        "click",
-        function() {
-
-            if (collectionPage &&
-                !collectionPage.classList.contains("hidden")) {
-
-                goBack();
-
-                return;
-            }
-
-            if (window.history.length > 1) {
-                window.history.back();
-            }
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   SEARCH INPUT
-   ========================================================= */
-
-if (searchInput) {
-
-    searchInput.addEventListener(
-        "input",
-        performSearch
-    );
-
-}
-
-
-/* =========================================================
-   CLEAR BUTTON
-   ========================================================= */
-
-if (clearButton) {
-
-    clearButton.addEventListener(
-        "click",
-        clearSearch
-    );
-
-}
-
-
-/* =========================================================
-   PRINT BUTTON
-   ========================================================= */
-
-if (printButton) {
-
-    printButton.addEventListener(
-        "click",
-        printNames
-    );
-
-}
-
-
-/* =========================================================
-   TOP PRINT BUTTON
-   ========================================================= */
-
-if (printTopButton) {
-
-    printTopButton.addEventListener(
-        "click",
-        printNames
-    );
-
-}
-
-
-/* =========================================================
-   KEYBOARD
-   ========================================================= */
-
-document.addEventListener(
-    "keydown",
-    function(event) {
-
-        if (
-            event.key === "Escape" &&
-            collectionPage &&
-            !collectionPage.classList.contains("hidden")
-        ) {
-
-            goBack();
-
-        }
-
-    }
-);
-
-
-/* =========================================================
-   BROWSER BACK BUTTON
-   ========================================================= */
-
-window.addEventListener(
-    "popstate",
-    function() {
-
-        if (
-            collectionPage &&
-            !collectionPage.classList.contains("hidden")
-        ) {
-
-            goBack();
-
-        }
-
-    }
-);
-
-
-/* =========================================================
-   INITIAL STATE
-   ========================================================= */
-
-if (homePage) {
-    homePage.classList.remove("hidden");
-}
-
-if (collectionPage) {
-    collectionPage.classList.add("hidden");
-}
-
-
-/* =========================================================
-   PUBLIC FUNCTIONS
-   ========================================================= */
-
-window.IqranixNames = {
-
-    boys: boysNames,
-    girls: girlsNames,
-
-    showBoys: showBoys,
-    showGirls: showGirls,
-
-    print: printNames,
-
-    search: performSearch,
-
-    clearSearch: clearSearch,
-
-    goBack: goBack
+   1. NAMES DATABASE
+
+   Format:
+   [English name, Arabic spelling, meaning, category, origin]
+
+   Categories:
+   quranic | prophets | companions | arabic
+========================================================= */
+
+const namesDatabase = {
+
+boys: [
+
+  // YOUR REQUESTED ORDER — DO NOT CHANGE
+  ["Bilal","بلال","Moisture, freshness","companions","Arabic"],
+  ["Yahya","يحيى","He lives; living","prophets","Arabic"],
+  ["Jamal","جمال","Beauty, grace","arabic","Arabic"],
+  ["Yasir","ياسر","Ease, prosperity","arabic","Arabic"],
+  ["Bashir","بشير","Bearer of good news","quranic","Arabic"],
+  ["Mansoor","منصور","Victorious, supported","arabic","Arabic"],
+
+  ["Abdullah","عبد الله","Servant of Allah","companions","Arabic"],
+  ["Abdur-Rahman","عبد الرحمن","Servant of the Most Merciful","companions","Arabic"],
+  ["Abdul-Aziz","عبد العزيز","Servant of the Almighty","arabic","Arabic"],
+  ["Abdul-Karim","عبد الكريم","Servant of the Most Generous","arabic","Arabic"],
+  ["Abdul-Hakim","عبد الحكيم","Servant of the All-Wise","arabic","Arabic"],
+  ["Abdul-Latif","عبد اللطيف","Servant of the Most Gentle","arabic","Arabic"],
+  ["Abdul-Malik","عبد الملك","Servant of the King","arabic","Arabic"],
+  ["Abdul-Qadir","عبد القادر","Servant of the All-Powerful","arabic","Arabic"],
+  ["Abdul-Wahhab","عبد الوهاب","Servant of the Bestower","arabic","Arabic"],
+  ["Abdul-Hadi","عبد الهادي","Servant of the Guide","arabic","Arabic"],
+  ["Abdul-Majid","عبد المجيد","Servant of the Most Glorious","arabic","Arabic"],
+  ["Abdul-Hamid","عبد الحميد","Servant of the Praiseworthy","arabic","Arabic"],
+  ["Abdul-Ghani","عبد الغني","Servant of the Self-Sufficient","arabic","Arabic"],
+  ["Abdul-Wadud","عبد الودود","Servant of the Most Loving","arabic","Arabic"],
+
+  ["Adam","آدم","Adam; the first prophet","prophets","Arabic"],
+  ["Ahmad","أحمد","Most praiseworthy","quranic","Arabic"],
+  ["Ahsan","أحسن","Best, most excellent","quranic","Arabic"],
+  ["Amin","أمين","Trustworthy, faithful","arabic","Arabic"],
+  ["Anas","أنس","Friendliness, affection","companions","Arabic"],
+  ["Ammar","عمار","One who builds or cultivates","companions","Arabic"],
+  ["Amir","أمير","Leader, commander","arabic","Arabic"],
+  ["Arham","أرحم","More merciful","arabic","Arabic"],
+  ["Asad","أسد","Lion","arabic","Arabic"],
+  ["Asim","عاصم","Protector, defender","arabic","Arabic"],
+  ["Ayman","أيمن","Blessed, fortunate","arabic","Arabic"],
+  ["Ayub","أيوب","Job; prophet's name","prophets","Arabic"],
+  ["Abbas","عباس","Lion; stern","companions","Arabic"],
+  ["Abu Bakr","أبو بكر","Name of the first Caliph","companions","Arabic"],
+  ["Ali","علي","Exalted, high, noble","companions","Arabic"],
+  ["Aqil","عاقل","Intelligent, wise","arabic","Arabic"],
+  ["Aziz","عزيز","Mighty, dear, precious","quranic","Arabic"],
+  ["Badr","بدر","Full moon","arabic","Arabic"],
+  ["Bakr","بكر","Young camel; early","companions","Arabic"],
+  ["Baraa","براء","Innocence, freedom from blame","arabic","Arabic"],
+  ["Burhan","برهان","Proof, clear evidence","quranic","Arabic"],
+  ["Dawud","داود","David; prophet's name","prophets","Arabic"],
+  ["Fahd","فهد","Leopard","arabic","Arabic"],
+  ["Faisal","فيصل","Decisive judge","arabic","Arabic"],
+  ["Farhan","فرحان","Joyful, happy","arabic","Arabic"],
+  ["Faris","فارس","Horseman, knight","arabic","Arabic"],
+  ["Faruq","فاروق","One who distinguishes truth from falsehood","companions","Arabic"],
+  ["Fawzan","فوزان","Success, victory","arabic","Arabic"],
+  ["Fadil","فاضل","Virtuous, excellent","arabic","Arabic"],
+  ["Firas","فراس","Perceptive, intelligent","arabic","Arabic"],
+  ["Habib","حبيب","Beloved, dear","arabic","Arabic"],
+  ["Hamza","حمزة","Strong, steadfast; lion","companions","Arabic"],
+  ["Harith","حارث","Cultivator, one who works","companions","Arabic"],
+  ["Hasan","حسن","Good, handsome, beautiful","companions","Arabic"],
+  ["Hassan","حسان","Very handsome, good","arabic","Arabic"],
+  ["Husayn","حسين","Beautiful; diminutive of Hasan","companions","Arabic"],
+  ["Hud","هود","Hud; prophet's name","prophets","Arabic"],
+  ["Ibrahim","إبراهيم","Abraham; prophet's name","prophets","Arabic"],
+  ["Idris","إدريس","Idris; prophet's name","prophets","Arabic"],
+  ["Ilyas","إلياس","Elijah; prophet's name","prophets","Arabic"],
+  ["Imran","عمران","Prosperity; name in the Quran","quranic","Arabic"],
+  ["Ismail","إسماعيل","Ishmael; prophet's name","prophets","Arabic"],
+  ["Ishaq","إسحاق","Isaac; prophet's name","prophets","Arabic"],
+  ["Isa","عيسى","Jesus; prophet's name","prophets","Arabic"],
+  ["Jafar","جعفر","Stream, small river","companions","Arabic"],
+  ["Jalal","جلال","Majesty, greatness","arabic","Arabic"],
+  ["Jibril","جبريل","Gabriel","quranic","Arabic"],
+  ["Khalid","خالد","Everlasting","companions","Arabic"],
+  ["Khalil","خليل","Close friend","quranic","Arabic"],
+  ["Karim","كريم","Generous, noble","quranic","Arabic"],
+  ["Luqman","لقمان","Luqman; wise figure named in the Quran","quranic","Arabic"],
+  ["Mahmoud","محمود","Praiseworthy","arabic","Arabic"],
+  ["Malik","مالك","Owner, master","arabic","Arabic"],
+  ["Musa","موسى","Moses; prophet's name","prophets","Arabic"],
+  ["Mustafa","مصطفى","Chosen, selected","arabic","Arabic"],
+  ["Muadh","معاذ","Protected, sheltered","companions","Arabic"],
+  ["Muhammad","محمد","Much praised","quranic","Arabic"],
+  ["Mubarak","مبارك","Blessed","arabic","Arabic"],
+  ["Munir","منير","Radiant, illuminating","quranic","Arabic"],
+  ["Nabil","نبيل","Noble, honourable","arabic","Arabic"],
+  ["Nuh","نوح","Noah; prophet's name","prophets","Arabic"],
+  ["Omar","عمر","Life, long-lived","companions","Arabic"],
+  ["Osman","عثمان","Uthman; name of the third Caliph","companions","Arabic"],
+  ["Qasim","قاسم","One who distributes","companions","Arabic"],
+  ["Rafi","رافع","One who raises","arabic","Arabic"],
+  ["Rashid","رشيد","Rightly guided, wise","arabic","Arabic"],
+  ["Rayyan","ريان","Well-watered; name of a gate of Paradise","arabic","Arabic"],
+  ["Saad","سعد","Good fortune, happiness","companions","Arabic"],
+  ["Sadiq","صادق","Truthful, sincere","quranic","Arabic"],
+  ["Salah","صلاح","Righteousness, goodness","arabic","Arabic"],
+  ["Salim","سليم","Safe, sound, unharmed","arabic","Arabic"],
+  ["Salman","سلمان","Safe, peaceful","companions","Arabic"],
+  ["Sami","سامي","Elevated, exalted","arabic","Arabic"],
+  ["Samir","سمير","Companion in evening conversation","arabic","Arabic"],
+  ["Sulaiman","سليمان","Solomon; prophet's name","prophets","Arabic"],
+  ["Taha","طه","Quranic opening letters","quranic","Arabic"],
+  ["Talha","طلحة","Name of a Companion","companions","Arabic"],
+  ["Tariq","طارق","Night visitor; morning star","quranic","Arabic"],
+  ["Tawfiq","توفيق","Guidance, success","arabic","Arabic"],
+  ["Umar","عمر","Life, long-lived","companions","Arabic"],
+  ["Usama","أسامة","Lion","companions","Arabic"],
+  ["Uwais","أويس","Traditional Arabic name","arabic","Arabic"],
+  ["Waleed","وليد","Newborn child","arabic","Arabic"],
+  ["Yunus","يونس","Jonah; prophet's name","prophets","Arabic"],
+  ["Yusuf","يوسف","Joseph; prophet's name","prophets","Arabic"],
+  ["Zayd","زيد","Growth, increase","companions","Arabic"],
+  ["Zakariya","زكريا","Zechariah; prophet's name","prophets","Arabic"],
+  ["Zubair","زبير","Strong, firm","companions","Arabic"],
+  ["Ziyad","زياد","Increase, abundance","arabic","Arabic"],
+  ["Zain","زين","Beauty, adornment","arabic","Arabic"],
+  ["Zaki","زكي","Pure, virtuous","quranic","Arabic"],
+  ["Yamin","يمين","Right side; blessed","arabic","Arabic"],
+  ["Yaqoub","يعقوب","Jacob; prophet's name","prophets","Arabic"],
+  ["Bashar","بشار","Bearer of glad tidings","arabic","Arabic"],
+  ["Bishr","بشر","Joy, gladness","arabic","Arabic"],
+  ["Fadhl","فضل","Virtue, bounty","quranic","Arabic"],
+  ["Hadi","هادي","Guide","arabic","Arabic"],
+  ["Hakeem","حكيم","Wise","quranic","Arabic"],
+  ["Junaid","جنيد","Traditional Arabic name","arabic","Arabic"],
+  ["Kamil","كامل","Complete, perfect","arabic","Arabic"],
+  ["Mazin","مازن","Rain-bearing cloud","arabic","Arabic"],
+  ["Naseer","نصير","Helper, supporter","quranic","Arabic"],
+  ["Nawfal","نوفل","Generous; traditional name","arabic","Arabic"],
+  ["Riyad","رياض","Gardens, meadows","arabic","Arabic"],
+  ["Suhail","سهيل","Canopus star; gentle","arabic","Arabic"],
+  ["Tamim","تميم","Complete, strong","companions","Arabic"],
+  ["Thabit","ثابت","Firm, steadfast","companions","Arabic"],
+  ["Wael","وائل","One who seeks shelter","arabic","Arabic"],
+  ["Wafi","وافي","Faithful, complete","arabic","Arabic"],
+  ["Yahya","يحيى","He lives; living","prophets","Arabic"],
+  ["Zuhair","زهير","Bright, flourishing","arabic","Arabic"]
+
+],
+
+girls: [
+
+  ["Aaliyah","عالية","High, exalted","arabic","Arabic"],
+  ["Aafiya","عافية","Well-being, good health","arabic","Arabic"],
+  ["Abida","عابدة","Worshipper","arabic","Arabic"],
+  ["Afifa","عفيفة","Chaste, virtuous","arabic","Arabic"],
+  ["Aisha","عائشة","Living, alive","companions","Arabic"],
+  ["Amina","آمنة","Safe, secure","companions","Arabic"],
+  ["Amal","أمل","Hope","arabic","Arabic"],
+  ["Amira","أميرة","Princess, leader","arabic","Arabic"],
+  ["Anisa","أنيسة","Friendly, companionable","arabic","Arabic"],
+  ["Asma","أسماء","Lofty, exalted","companions","Arabic"],
+  ["Asiya","آسية","Asiya; righteous woman mentioned in hadith","companions","Arabic"],
+  ["Aya","آية","Sign, verse","quranic","Arabic"],
+  ["Aziza","عزيزة","Precious, dear","arabic","Arabic"],
+  ["Basma","بسمة","Smile","arabic","Arabic"],
+  ["Batool","بتول","Devoted, chaste","arabic","Arabic"],
+  ["Bushra","بشرى","Good news","quranic","Arabic"],
+  ["Dania","دانية","Near, close","quranic","Arabic"],
+  ["Dua","دعاء","Supplication","quranic","Arabic"],
+  ["Durra","درة","Pearl","arabic","Arabic"],
+  ["Eman","إيمان","Faith, belief","quranic","Arabic"],
+  ["Fadwa","فدوى","Self-sacrifice, devotion","arabic","Arabic"],
+  ["Fahima","فهيمة","Intelligent, understanding","arabic","Arabic"],
+  ["Farah","فرح","Joy, happiness","arabic","Arabic"],
+  ["Fariha","فريحة","Happy, joyful","arabic","Arabic"],
+  ["Fathia","فتحية","Victorious; related to opening or victory","arabic","Arabic"],
+  ["Fatima","فاطمة","Traditional name; commonly linked to weaning","companions","Arabic"],
+  ["Firdaus","فردوس","Paradise, garden","quranic","Arabic"],
+  ["Ghada","غادة","Graceful young woman","arabic","Arabic"],
+  ["Habiba","حبيبة","Beloved","arabic","Arabic"],
+  ["Hafsa","حفصة","Traditional name; commonly interpreted as young lioness","companions","Arabic"],
+  ["Hajar","هاجر","Hagar; mother of Ismail","prophets","Arabic"],
+  ["Hala","هالة","Halo around the moon","arabic","Arabic"],
+  ["Halima","حليمة","Gentle, patient","companions","Arabic"],
+  ["Hana","هناء","Happiness, bliss","arabic","Arabic"],
+  ["Hanan","حنان","Tenderness, compassion","quranic","Arabic"],
+  ["Hasna","حسناء","Beautiful","arabic","Arabic"],
+  ["Hiba","هبة","Gift","arabic","Arabic"],
+  ["Huda","هدى","Guidance","quranic","Arabic"],
+  ["Husna","حسنى","Most beautiful, goodness","quranic","Arabic"],
+  ["Ibtisam","ابتسام","Smile","arabic","Arabic"],
+  ["Ilham","إلهام","Inspiration","arabic","Arabic"],
+  ["Inaya","عناية","Care, concern","arabic","Arabic"],
+  ["Iman","إيمان","Faith","quranic","Arabic"],
+  ["Jamila","جميلة","Beautiful","arabic","Arabic"],
+  ["Jana","جنى","Harvest, fruit","quranic","Arabic"],
+  ["Jannah","جنة","Garden, Paradise","quranic","Arabic"],
+  ["Joud","جود","Generosity, bounty","arabic","Arabic"],
+  ["Kawthar","كوثر","Abundance; name of a Quranic surah","quranic","Arabic"],
+  ["Khadija","خديجة","Traditional name; early-born is a common interpretation","companions","Arabic"],
+  ["Khuolud","خلود","Eternity, everlasting life","arabic","Arabic"],
+  ["Khawla","خولة","Traditional Arabic name","companions","Arabic"],
+  ["Kulthum","كلثوم","Traditional Arabic name","companions","Arabic"],
+  ["Laila","ليلى","Night","arabic","Arabic"],
+  ["Lina","لينة","Tender palm tree","quranic","Arabic"],
+  ["Lubna","لبنى","Storax tree","arabic","Arabic"],
+  ["Lujain","لجين","Silver","arabic","Arabic"],
+  ["Maha","مها","Oryx; beautiful eyes in Arabic poetry","arabic","Arabic"],
+  ["Maimuna","ميمونة","Blessed, fortunate","companions","Arabic"],
+  ["Malak","ملاك","Angel","arabic","Arabic"],
+  ["Manal","منال","Attainment, achievement","arabic","Arabic"],
+  ["Marwa","مروة","Marwah; sacred hill in Makkah","quranic","Arabic"],
+  ["Maryam","مريم","Mary; mother of Prophet Isa","quranic","Arabic"],
+  ["Maysa","ميساء","Graceful walk","arabic","Arabic"],
+  ["Muna","منى","Wishes, hopes","arabic","Arabic"],
+  ["Munira","منيرة","Radiant, illuminating","arabic","Arabic"],
+  ["Nadia","نادية","Tender, delicate","arabic","Arabic"],
+  ["Naila","نائلة","One who attains","arabic","Arabic"],
+  ["Najma","نجمة","Star","arabic","Arabic"],
+  ["Nawal","نوال","Gift, favour","arabic","Arabic"],
+  ["Nasima","نسيمة","Gentle breeze","arabic","Arabic"],
+  ["Nour","نور","Light","quranic","Arabic"],
+  ["Nura","نورة","Light","arabic","Arabic"],
+  ["Qamar","قمر","Moon","arabic","Arabic"],
+  ["Rabia","رابعة","Fourth; traditional name","companions","Arabic"],
+  ["Rahma","رحمة","Mercy","quranic","Arabic"],
+  ["Rania","رانية","One who gazes","arabic","Arabic"],
+  ["Rasha","رشا","Young gazelle","arabic","Arabic"],
+  ["Rayhana","ريحانة","Sweet basil, fragrant plant","arabic","Arabic"],
+  ["Rim","ريم","White antelope","arabic","Arabic"],
+  ["Ruqayya","رقية","Elevation, ascent","companions","Arabic"],
+  ["Safa","صفا","Purity; Safa hill in Makkah","quranic","Arabic"],
+  ["Safiya","صفية","Pure, chosen","companions","Arabic"],
+  ["Sakina","سكينة","Tranquillity, peace","quranic","Arabic"],
+  ["Salma","سلمى","Safe, peaceful","arabic","Arabic"],
+  ["Samira","سميرة","Companion in evening conversation","arabic","Arabic"],
+  ["Sara","سارة","Sarah; wife of Prophet Ibrahim","prophets","Arabic"],
+  ["Shadia","شادية","One who sings or recites beautifully","arabic","Arabic"],
+  ["Shifa","شفاء","Healing","quranic","Arabic"],
+  ["Sidra","سدرة","Lote tree","quranic","Arabic"],
+  ["Suad","سعاد","Happiness, good fortune","arabic","Arabic"],
+  ["Sumayya","سمية","High, exalted","companions","Arabic"],
+  ["Tasnim","تسنيم","A spring in Paradise","quranic","Arabic"],
+  ["Thurayya","ثريا","The Pleiades star cluster","arabic","Arabic"],
+  ["Wafa","وفاء","Loyalty, faithfulness","arabic","Arabic"],
+  ["Warda","وردة","Rose","arabic","Arabic"],
+  ["Yasmin","ياسمين","Jasmine","arabic","Arabic"],
+  ["Yumna","يمنى","Blessed, fortunate","arabic","Arabic"],
+  ["Yusra","يسرى","Ease, prosperity","quranic","Arabic"],
+  ["Zahra","زهراء","Radiant, bright","arabic","Arabic"],
+  ["Zainab","زينب","Traditional name; commonly associated with a fragrant tree","companions","Arabic"],
+  ["Zakiyya","زكية","Pure, virtuous","quranic","Arabic"],
+  ["Zubaida","زبيدة","Choice part, elite","arabic","Arabic"],
+  ["Abeer","عبير","Fragrance, scent","arabic","Arabic"],
+  ["Afnan","أفنان","Branches","quranic","Arabic"],
+  ["Arwa","أروى","Graceful; female ibex","companions","Arabic"],
+  ["Areej","أريج","Fragrance, perfume","arabic","Arabic"],
+  ["Bayan","بيان","Clarity, eloquence","quranic","Arabic"],
+  ["Buthaina","بثينة","Beautiful, delicate","arabic","Arabic"],
+  ["Dima","ديمة","Steady gentle rain","arabic","Arabic"],
+  ["Ghusun","غصون","Branches","arabic","Arabic"],
+  ["Haya","حياء","Modesty, shyness","arabic","Arabic"],
+  ["Hind","هند","Traditional Arabic female name","companions","Arabic"],
+  ["Ihsan","إحسان","Excellence, goodness","quranic","Arabic"],
+  ["Isra","إسراء","Night journey","quranic","Arabic"],
+  ["Jumana","جمانة","Silver pearl","arabic","Arabic"],
+  ["Kamilah","كاملة","Complete, perfect","arabic","Arabic"],
+  ["Karima","كريمة","Generous, noble","arabic","Arabic"],
+  ["Latifa","لطيفة","Gentle, kind","arabic","Arabic"],
+  ["Lamis","لميس","Soft to the touch","arabic","Arabic"],
+  ["Mahira","ماهرة","Skilful, talented","arabic","Arabic"],
+  ["Misk","مسك","Musk","quranic","Arabic"],
+  ["Nadira","نادرة","Rare, precious","arabic","Arabic"],
+  ["Naima","نعيمة","Comfortable, blessed","arabic","Arabic"],
+  ["Rabab","رباب","White cloud; traditional name","arabic","Arabic"],
+  ["Raghad","رغد","Comfortable, pleasant living","quranic","Arabic"],
+  ["Rawda","روضة","Garden, meadow","quranic","Arabic"],
+  ["Sahar","سحر","Dawn, just before sunrise","arabic","Arabic"],
+  ["Saliha","صالحة","Righteous, virtuous","arabic","Arabic"],
+  ["Samar","سمر","Evening conversation","arabic","Arabic"],
+  ["Shahd","شهد","Honey","arabic","Arabic"],
+  ["Sundus","سندس","Fine silk","quranic","Arabic"],
+  ["Tahira","طاهرة","Pure, clean","arabic","Arabic"],
+  ["Taqwa","تقوى","God-consciousness, piety","quranic","Arabic"],
+  ["Widad","وداد","Love, affection","arabic","Arabic"],
+  ["Yaquta","ياقوتة","Ruby, precious gem","arabic","Arabic"],
+  ["Zahira","ظاهرة","Bright, shining","arabic","Arabic"],
+  ["Amani","أماني","Wishes, aspirations","quranic","Arabic"],
+  ["Amatullah","أمة الله","Female servant of Allah","arabic","Arabic"],
+  ["Barakah","بركة","Blessing","arabic","Arabic"],
+  ["Hafiza","حافظة","Guardian; one who memorises","arabic","Arabic"],
+  ["Madiha","مادحة","One who praises","arabic","Arabic"],
+  ["Nusayba","نسيبة","Name of a female Companion","companions","Arabic"],
+  ["Ramla","رملة","Sand; name of a female Companion","companions","Arabic"],
+  ["Rufaida","رفيدة","Name of an early Muslim woman","companions","Arabic"],
+  ["Salwa","سلوى","Comfort, consolation","quranic","Arabic"],
+  ["Sawsan","سوسن","Lily flower","arabic","Arabic"],
+  ["Tayyiba","طيبة","Good, pure","arabic","Arabic"],
+  ["Ulfah","ألفة","Affection, friendship","arabic","Arabic"],
+  ["Wajiha","وجيهة","Distinguished, respected","arabic","Arabic"],
+  ["Zamzam","زمزم","The sacred well in Makkah","arabic","Arabic"]
+
+]
 
 };
 
 
 /* =========================================================
-   DEBUG INFORMATION
-   ========================================================= */
+   2. PAGE NAVIGATION
 
-console.log(
-    "Iqranix Islamic Names loaded."
-);
+   This version correctly handles HTML hidden attributes.
+========================================================= */
 
-console.log(
-    "Boys:",
-    boysNames.length
-);
+let currentNamesType = "boys";
+let previousNamesType = "boys";
 
-console.log(
-    "Girls:",
-    girlsNames.length
-);
+function setPageVisibility(id, visible) {
+  const page = document.getElementById(id);
 
-console.log(
-    "Total:",
-    boysNames.length + girlsNames.length
-);
+  if (!page) return;
+
+  page.hidden = !visible;
+  page.style.display = visible ? "block" : "none";
+}
+
+function showNamesPage(type) {
+
+  if (!namesDatabase[type]) return;
+
+  currentNamesType = type;
+
+  setPageVisibility("namesHomePage", false);
+  setPageVisibility("boyNamesPage", type === "boys");
+  setPageVisibility("girlNamesPage", type === "girls");
+  setPageVisibility("nameDetailsPage", false);
+
+  renderNames(type);
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function showHomePage() {
+
+  setPageVisibility("namesHomePage", true);
+  setPageVisibility("boyNamesPage", false);
+  setPageVisibility("girlNamesPage", false);
+  setPageVisibility("nameDetailsPage", false);
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function closeNameDetails() {
+  showNamesPage(previousNamesType);
+}
+
+
+/* =========================================================
+   3. NAME CARD RENDERING
+========================================================= */
+
+function renderNames(type) {
+
+  const isBoy = type === "boys";
+
+  const list = document.getElementById(
+    isBoy ? "boyNamesList" : "girlNamesList"
+  );
+
+  const searchInput = document.getElementById(
+    isBoy ? "boyNameSearch" : "girlNameSearch"
+  );
+
+  const countElement = document.getElementById(
+    isBoy ? "boyNamesCount" : "girlNamesCount"
+  );
+
+  const emptyState = document.getElementById(
+    isBoy ? "boyEmptyState" : "girlEmptyState"
+  );
+
+  if (!list) return;
+
+  const searchTerm = searchInput
+    ? searchInput.value.trim().toLowerCase()
+    : "";
+
+  const page = document.getElementById(
+    isBoy ? "boyNamesPage" : "girlNamesPage"
+  );
+
+  const activeFilter = page
+    ? page.querySelector(".filter-chip.active")
+    : null;
+
+  const filter = activeFilter
+    ? activeFilter.dataset.filter
+    : "all";
+
+  const filteredNames = namesDatabase[type].filter(name => {
+
+    const [english, arabic, meaning, category] = name;
+
+    const matchesSearch =
+      english.toLowerCase().includes(searchTerm) ||
+      arabic.includes(searchTerm) ||
+      meaning.toLowerCase().includes(searchTerm);
+
+    const matchesFilter =
+      filter === "all" || category === filter;
+
+    return matchesSearch && matchesFilter;
+
+  });
+
+  list.innerHTML = "";
+
+  filteredNames.forEach((name, index) => {
+
+    const [english, arabic, meaning] = name;
+
+    const card = document.createElement("button");
+
+    card.type = "button";
+    card.className = "name-card";
+
+    card.innerHTML = `
+      <span class="name-card-number">${index + 1}</span>
+
+      <span class="name-card-main">
+        <span class="name-card-title">
+          ${escapeHTML(english)}
+        </span>
+
+        <span class="name-card-meaning">
+          ${escapeHTML(meaning)}
+        </span>
+      </span>
+
+      <span class="name-card-arabic" dir="rtl">
+        ${escapeHTML(arabic)}
+      </span>
+
+      <span class="name-card-arrow">›</span>
+    `;
+
+    card.addEventListener("click", () => {
+      openNameDetails(type, english);
+    });
+
+    list.appendChild(card);
+
+  });
+
+  if (countElement) {
+    countElement.textContent =
+      `${filteredNames.length} ${filteredNames.length === 1 ? "Name" : "Names"}`;
+  }
+
+  if (emptyState) {
+    emptyState.hidden = filteredNames.length !== 0;
+    emptyState.style.display =
+      filteredNames.length !== 0 ? "none" : "block";
+  }
+
+}
+
+
+/* =========================================================
+   4. SEARCH
+========================================================= */
+
+function searchNames(type) {
+  renderNames(type);
+}
+
+function clearNameSearch(inputId) {
+
+  const input = document.getElementById(inputId);
+
+  if (!input) return;
+
+  input.value = "";
+
+  const type = inputId === "boyNameSearch"
+    ? "boys"
+    : "girls";
+
+  renderNames(type);
+}
+
+
+/* =========================================================
+   5. FILTER BUTTONS
+
+   Each page has its own independent filters.
+========================================================= */
+
+function setupNameFilters() {
+
+  document.querySelectorAll(".filter-chip").forEach(chip => {
+
+    chip.addEventListener("click", () => {
+
+      const page = chip.closest(".names-list-page");
+
+      if (!page) return;
+
+      page.querySelectorAll(".filter-chip").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      chip.classList.add("active");
+
+      const type = page.id === "boyNamesPage"
+        ? "boys"
+        : "girls";
+
+      renderNames(type);
+
+    });
+
+  });
+
+}
+
+
+/* =========================================================
+   6. NAME DETAILS
+========================================================= */
+
+function openNameDetails(type, name) {
+
+  const selected = namesDatabase[type].find(item =>
+    item[0].toLowerCase() === name.toLowerCase()
+  );
+
+  if (!selected) return;
+
+  previousNamesType = type;
+
+  const [
+    english,
+    arabic,
+    meaning,
+    category,
+    origin
+  ] = selected;
+
+  setPageVisibility("namesHomePage", false);
+  setPageVisibility("boyNamesPage", false);
+  setPageVisibility("girlNamesPage", false);
+  setPageVisibility("nameDetailsPage", true);
+
+  const categoryLabels = {
+
+    quranic: "Qur'anic name",
+
+    prophets: "Name of a Prophet",
+
+    companions: "Companion or early Muslim figure",
+
+    arabic: "Arabic name"
+
+  };
+
+  document.getElementById("detailCategory").textContent =
+    categoryLabels[category] || "Islamic name";
+
+  document.getElementById("detailArabic").textContent = arabic;
+
+  document.getElementById("detailName").textContent = english;
+
+  document.getElementById("detailMeaning").textContent = meaning;
+
+  document.getElementById("detailMeaningFull").textContent =
+    `${english} is commonly understood to mean: ${meaning}.`;
+
+  document.getElementById("detailOrigin").textContent = origin;
+
+  document.getElementById("detailPronunciation").textContent = english;
+
+  document.getElementById("detailType").textContent =
+    type === "boys" ? "Boy's name" : "Girl's name";
+
+  let description = "";
+
+  if (category === "quranic") {
+
+    description =
+      "This name is associated with a word, expression or name found in the Holy Quran.";
+
+  } else if (category === "prophets") {
+
+    description =
+      "This name is associated with one of Allah's Prophets.";
+
+  } else if (category === "companions") {
+
+    description =
+      "This name is associated with a Companion or an early Muslim figure.";
+
+  } else {
+
+    description =
+      "This is an Arabic name with a commonly given meaning and cultural heritage.";
+
+  }
+
+  document.getElementById("detailDescription").textContent = description;
+
+  updateFavoriteButton(english, type);
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+
+/* =========================================================
+   7. FAVOURITES STORAGE
+========================================================= */
+
+function getFavorites() {
+
+  try {
+
+    return JSON.parse(
+      localStorage.getItem("iqranixFavoriteNames")
+    ) || [];
+
+  } catch (error) {
+
+    return [];
+
+  }
+
+}
+
+function saveFavorites(favorites) {
+
+  try {
+
+    localStorage.setItem(
+      "iqranixFavoriteNames",
+      JSON.stringify(favorites)
+    );
+
+  } catch (error) {
+
+    showNamesToast("Unable to save favourites on this device.");
+
+  }
+
+}
+
+function updateFavoriteButton(name, type) {
+
+  const button = document.getElementById("favoriteNameBtn");
+
+  if (!button) return;
+
+  const favorites = getFavorites();
+
+  const exists = favorites.some(item =>
+    item.name === name && item.type === type
+  );
+
+  button.innerHTML = exists
+    ? `<i class="fa-solid fa-heart"></i><span>Added to Favorites</span>`
+    : `<i class="fa-regular fa-heart"></i><span>Add to Favorites</span>`;
+
+  button.classList.toggle("is-favorite", exists);
+
+  button.setAttribute(
+    "aria-label",
+    exists ? "Remove from favorites" : "Add to favorites"
+  );
+
+  button.onclick = () => toggleFavorite(name, type);
+
+}
+
+function toggleFavorite(name, type) {
+
+  let favorites = getFavorites();
+
+  const exists = favorites.some(item =>
+    item.name === name && item.type === type
+  );
+
+  if (exists) {
+
+    favorites = favorites.filter(item =>
+      !(item.name === name && item.type === type)
+    );
+
+    showNamesToast("Removed from favorites");
+
+  } else {
+
+    favorites.push({
+      name: name,
+      type: type
+    });
+
+    showNamesToast("Added to favorites");
+
+  }
+
+  saveFavorites(favorites);
+
+  updateFavoriteButton(name, type);
+
+}
+
+
+/* =========================================================
+   8. TOAST NOTIFICATIONS
+========================================================= */
+
+function showNamesToast(message) {
+
+  const toast = document.getElementById("namesToast");
+
+  if (!toast) return;
+
+  toast.textContent = message;
+
+  toast.classList.add("show");
+
+  clearTimeout(window.iqranixToastTimer);
+
+  window.iqranixToastTimer = setTimeout(() => {
+
+    toast.classList.remove("show");
+
+  }, 2300);
+
+}
+
+
+/* =========================================================
+   9. SAFE TEXT DISPLAY
+========================================================= */
+
+function escapeHTML(value) {
+
+  return String(value).replace(/[&<>"']/g, character => ({
+
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+
+  })[character]);
+
+}
+
+
+/* =========================================================
+   10. INITIALISE EVERYTHING
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const boySearch = document.getElementById("boyNameSearch");
+
+  const girlSearch = document.getElementById("girlNameSearch");
+
+  if (boySearch) {
+
+    boySearch.addEventListener("input", () => {
+      searchNames("boys");
+    });
+
+  }
+
+  if (girlSearch) {
+
+    girlSearch.addEventListener("input", () => {
+      searchNames("girls");
+    });
+
+  }
+
+  setupNameFilters();
+
+  // Start on the home screen
+  showHomePage();
+
+});
