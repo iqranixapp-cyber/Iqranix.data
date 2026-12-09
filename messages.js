@@ -561,7 +561,8 @@ async function openConversation(conversationId) {
         username: conversation.participantUsernames?.[otherUid] || "",
         photoURL: photo
     };
-
+    window.IQRANIX_ACTIVE_CONTACT = state.activeContact;
+window.IQRANIX_ACTIVE_CONVERSATION_ID = conversationId;
     setText("contactName", name);
     setText("contactInitial", initials(name));
     setText("contactStatus", "Connected");
