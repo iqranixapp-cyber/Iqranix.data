@@ -795,3 +795,402 @@ async function renderMessages() {
         scrollToBottom();
     }
 }
+async function renderMessageContent(bubble, message, version) {
+    if (message.replyTo) {
+        const reply = document.createElement("div");
+        reply.className = "message-reply-reference";
+        reply.textContent = message.replyTo.text || "Replied message";
+        bubble.appendChild(reply);
+    }
+
+    if (message.type === "text") {
+        const text = document.createElement("div");
+        text.textContent = message.text || "";
+        bubble.appendChild(text);
+        return;
+    }
+
+    if (!message.mediaKey) {
+        const legacy = document.createElement("div");
+        legacy.textContent =
+            message.fileName || "Attachment unavailable";
+        bubble.appendChild(legacy);
+        return;
+    }
+
+    try {
+        const blob = await downloadR2Media(message);
+
+        if (version !== state.renderVersion) return;
+
+        const objectURL = URL.createObjectURL(blob);
+        state.objectUrls.push(objectURL);
+
+        if (message.type === "image") {
+            const image = document.createElement("img");
+            image.src = objectURL;
+            image.alt = message.fileName || "Shared image";
+            image.className = "message-image";
+            image.loading = "lazy";
+
+            image.style.display = "block";
+            image.style.width = "auto";
+            image.style.height = "auto";
+            image.style.maxWidth = "min(260px, 70vw)";
+            image.style.maxHeight = "320px";
+            image.style.objectFit = "contain";
+            image.style.borderRadius = "12px";
+
+            bubble.appendChild(image);
+
+        } else if (message.type === "video") {
+            const video = document.createElement("video");
+            video.src = objectURL;
+            video.controls = true;
+            video.playsInline = true;
+            video.className = "message-video";
+
+            video.style.display = "block";
+            video.style.width = "min(280px, 70vw)";
+            video.style.maxHeight = "320px";
+            video.style.objectFit = "contain";
+            video.style.borderRadius = "12px";
+
+            bubble.appendChild(video);
+
+        } else if (
+            message.type === "audio" ||
+            message.type === "voice"
+        ) {
+            bubble.appendChild(createCustomAudioPlayer(
+                objectURL,
+                message.type === "voice" ? "Voice message" : "Audio"
+            ));
+
+        } else {
+            const link = document.createElement("a");
+            link.href = objectURL;
+            link.download = message.fileName || "attachment";
+            link.textContent = `📄 ${message.fileName || "Download document"}`;
+            link.className = "message-document";
+            bubble.appendChild(link);
+        }
+
+    } catch (error) {
+        console.error("Media rendering error:", error);
+
+        const unavailable = document.createElement("div");
+        unavailable.textContent = "Unable to load this attachment.";
+        bubble.appendChild(unavailable);
+    }
+}
+
+
+/* =========================================================
+   CUSTOM AUDIO PLAYER
+========================================================= */
+
+function createCustomAudioPlayer(url, label) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "iq-audio-player";
+
+    wrapper.style.cssText = `
+        width:min(245px,65vw);
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:11px;
+        border-radius:13px;
+        background:#081a32;
+        border:1px solid rgba(216,182,110,.45);
+        color:#fff;
+        box-sizing:border-box;
+    `;
+
+    const audio = document.createElement("audio");
+    audio.src = url;
+    audio.preload = "metadata";
+
+    const play = document.createElement("button");
+    play.type = "button";
+    play.textContent = "▶";
+    play.setAttribute("aria-label", "Play audio");
+    play.style.cssText = `
+        width:36px;height:36px;flex-shrink:0;
+        border:1px solid #d8b66e;border-radius:50%;
+        background:#10294a;color:#e8cc91;
+        cursor:pointer;font-size:14px;
+    `;
+
+    const middle = document.createElement("div");
+    middle.style.cssText = "min-width:0;flex:1;";
+
+    const title = document.createElement("div");
+    title.textContent = label;
+    title.style.cssText = `
+        font-size:12px;font-weight:600;
+        color:#f4e4c2;margin-bottom:6px;
+    `;
+
+    const progress = document.createElement("input");
+    progress.type = "range";
+    progress.min = "0";
+    progress.max = "100";
+    progress.value = "0";
+    progress.setAttribute("aria-label", "Audio progress");
+    progress.style.cssText = `
+        display:block;width:100%;height:4px;
+        accent-color:#d8b66e;cursor:pointer;
+    `;
+
+    const time = document.createElement("div");
+    time.textContent = "0:00";
+    time.style.cssText = `
+        color:#aab7c9;font-size:10px;margin-top:4px;
+    `;
+
+    middle.append(title, progress, time);
+    wrapper.append(play, middle);
+
+    function timeLabel(seconds) {
+        if (!Number.isFinite(seconds)) return "0:00";
+
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+
+        return `${mins}:${String(secs).padStart(2, "0")}`;
+    }
+
+    play.addEventListener("click", () => {
+        if (audio.paused) {
+            audio.play().catch(() => toast("Unable to play this audio."));
+        } else {
+            audio.pause();
+        }
+    });
+
+    audio.addEventListener("play", () => {
+        play.textContent = "Ⅱ";
+        play.setAttribute("aria-label", "Pause audio");
+    });
+
+    audio.addEventListener("pause", () => {
+        play.textContent = "▶";
+        play.setAttribute("aria-label", "Play audio");
+    });
+
+    audio.addEventListener("timeupdate", () => {
+        if (audio.duration) {
+            progress.value = String(
+                (audio.currentTime / audio.duration) * 100
+            );
+        }
+
+        time.textContent =
+            `${timeLabel(audio.currentTime)} / ${timeLabel(audio.duration)}`;
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+        time.textContent = `0:00 / ${timeLabel(audio.duration)}`;
+    });
+
+    audio.addEventListener("ended", () => {
+        progress.value = "0";
+        audio.currentTime = 0;
+    });
+
+    progress.addEventListener("input", () => {
+        if (audio.duration) {
+            audio.currentTime =
+                (Number(progress.value) / 100) * audio.duration;
+        }
+    });
+
+    wrapper.appendChild(audio);
+    audio.style.display = "none";
+
+    return wrapper;
+}
+
+
+/* =========================================================
+   CLOUDFLARE R2
+========================================================= */
+
+async function uploadToR2(file, conversationId) {
+    const token = await state.user.getIdToken();
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("conversationId", conversationId);
+
+    const response = await fetch(
+        `${MEDIA_WORKER_URL}/upload`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            body: formData
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success || !result.key) {
+        throw new Error(result.error || "Media upload failed.");
+    }
+
+    return result;
+}
+
+async function downloadR2Media(message) {
+    const token = await state.user.getIdToken();
+
+    const url =
+        `${MEDIA_WORKER_URL}/download` +
+        `?conversationId=${encodeURIComponent(message.conversationId || state.activeConversationId)}` +
+        `&key=${encodeURIComponent(message.mediaKey)}`;
+
+    const response = await fetch(url, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Media download failed.");
+    }
+
+    return response.blob();
+}
+
+async function deleteR2Media(message) {
+    if (!message.mediaKey) return;
+
+    const token = await state.user.getIdToken();
+
+    const response = await fetch(
+        `${MEDIA_WORKER_URL}/delete`,
+        {
+            method: "DELETE",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                conversationId: message.conversationId || state.activeConversationId,
+                key: message.mediaKey
+            })
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error("Unable to delete media from storage.");
+    }
+}
+
+
+/* =========================================================
+   SEND MESSAGE
+========================================================= */
+
+async function sendTextMessage() {
+    const input = $("messageInput");
+    const text = input?.value.trim();
+
+    if (!text) return;
+
+    if (text.length > MAX_MESSAGE_LENGTH) {
+        toast(`Messages are limited to ${MAX_MESSAGE_LENGTH} characters.`);
+        return;
+    }
+
+    const sent = await sendMessage({
+        type: "text",
+        text
+    });
+
+    if (sent && input) {
+        input.value = "";
+        input.style.height = "auto";
+    }
+}
+
+async function sendMessage(data) {
+    if (!state.activeConversationId || !state.activeContact) {
+        toast("Open a conversation first.");
+        return false;
+    }
+
+    const conversationId = state.activeConversationId;
+    const receiverId = state.activeContact.uid;
+
+    const messageData = {
+        senderId: state.user.uid,
+        receiverId,
+        conversationId,
+        type: data.type,
+        text: data.text || "",
+        createdAt: serverTimestamp(),
+        replyTo: state.replyMessage
+            ? {
+                id: state.replyMessage.id,
+                text: state.replyMessage.text || "",
+                senderId: state.replyMessage.senderId
+            }
+            : null
+    };
+
+    if (data.mediaKey) {
+        messageData.mediaKey = data.mediaKey;
+        messageData.fileName = data.fileName || "";
+        messageData.fileSize = data.fileSize || 0;
+        messageData.mimeType = data.mimeType || "";
+    }
+
+    try {
+        await addDoc(
+            collection(db, "conversations", conversationId, "messages"),
+            messageData
+        );
+
+        await updateDoc(
+            doc(db, "conversations", conversationId),
+            {
+                lastMessage: getPreviewForMessage(data),
+                lastMessageAt: serverTimestamp(),
+                lastSenderId: state.user.uid,
+                [`unreadCounts.${receiverId}`]: increment(1)
+            }
+        );
+
+        state.replyMessage = null;
+        hide("replyPreview");
+
+        return true;
+
+    } catch (error) {
+        console.error("Send message error:", error);
+        toast("Message could not be sent.");
+        return false;
+    }
+}
+
+
+/* =========================================================
+   FILE ATTACHMENTS
+========================================================= */
+
+async function sendAttachment(file, type) {
+    if (!file) return;
+
+    if (!state.activeConversationId) {
+        toast("Open a conversation first.");
+        return;
+    }
+
+    let maximum = MAX_DOCUMENT_SIZE;
+
+    if (type === "image") maximum = MAX_IMAGE_SIZE;
+    if (type === "video") maximum = MAX_VIDEO_SIZE;
