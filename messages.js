@@ -646,7 +646,7 @@ function closeChatListener() {
     hide("activeChat");
     show("welcomeScreen");
 
-    $("chatPanel")?.classList.remove("mobile-open");
+    $("messagingApp")?.classList.remove("chat-open");
 
     hide("replyPreview");
     hide("attachmentPreview");
