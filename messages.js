@@ -171,6 +171,7 @@ function formatTime(timestamp) {
 
 function formatFileSize(bytes = 0) {
     if (bytes < 1024) return `${bytes} B`;
+
     if (bytes < 1024 * 1024) {
         return `${(bytes / 1024).toFixed(1)} KB`;
     }
@@ -241,6 +242,7 @@ function isMobile() {
 function scrollToBottom() {
     requestAnimationFrame(() => {
         const area = $("chatArea");
+
         if (area) {
             area.scrollTo({
                 top: area.scrollHeight,
@@ -348,6 +350,8 @@ function initializeApplication() {
     hide("activeChat");
     show("welcomeScreen");
 
+    hide("conversationOptionsOverlay");
+
     console.log("IQRANIX Messages initialized.");
 }
 
@@ -370,10 +374,17 @@ function listenToConversations() {
             ...item.data()
         }));
 
-        state.conversations.sort((a, b) =>
-            getTimestampValue(b.lastMessageAt) -
-            getTimestampValue(a.lastMessageAt)
-        );
+        state.conversations.sort((a, b) => {
+            const aPinned = (a.pinnedBy || []).includes(state.user.uid);
+            const bPinned = (b.pinnedBy || []).includes(state.user.uid);
+
+            if (aPinned !== bPinned) {
+                return Number(bPinned) - Number(aPinned);
+            }
+
+            return getTimestampValue(b.lastMessageAt) -
+                getTimestampValue(a.lastMessageAt);
+        });
 
         if (state.activeConversationId) {
             const updated = state.conversations.find(
@@ -383,6 +394,7 @@ function listenToConversations() {
             if (updated) {
                 state.activeConversation = updated;
                 renderPinnedMessage(updated);
+                updateConversationOptionsLabels(updated);
             }
         }
 
@@ -551,6 +563,8 @@ async function openConversation(conversationId) {
     }
 
     renderPinnedMessage(conversation);
+    updateConversationOptionsLabels(conversation);
+    hideConversationOptions();
 
     state.messageUnsubscribe?.();
     state.messageUnsubscribe = null;
@@ -611,6 +625,7 @@ function closeChatListener() {
 
     hide("replyPreview");
     hide("attachmentPreview");
+    hideConversationOptions();
 
     renderConversationList();
 }
@@ -688,8 +703,6 @@ async function renderMessages() {
     revokeObjectUrls();
     container.innerHTML = "";
 
-    // Recalled messages and messages hidden by this user are
-    // completely removed from the rendered conversation.
     const visibleMessages = state.messages.filter(message =>
         !message.recalled &&
         !(message.hiddenFor || []).includes(state.user.uid)
@@ -711,7 +724,6 @@ async function renderMessages() {
 
         if (version !== state.renderVersion) return;
 
-        // A message may have been recalled while its media was loading.
         const latest = state.messages.find(item => item.id === message.id);
         if (!latest || latest.recalled) continue;
 
@@ -748,7 +760,7 @@ async function renderMessages() {
             openMessageMenu(message, event.clientX, event.clientY);
         });
 
-        row.addEventListener("dblclick", event => {
+        row.addEventListener("dblclick", () => {
             showReactionPicker(message);
         });
 
@@ -919,8 +931,10 @@ function createCustomAudioPlayer(url, label) {
 
     function timeLabel(seconds) {
         if (!Number.isFinite(seconds)) return "0:00";
+
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
+
         return `${mins}:${String(secs).padStart(2, "0")}`;
     }
 
@@ -954,8 +968,7 @@ function createCustomAudioPlayer(url, label) {
     });
 
     audio.addEventListener("loadedmetadata", () => {
-        time.textContent =
-            `0:00 / ${timeLabel(audio.duration)}`;
+        time.textContent = `0:00 / ${timeLabel(audio.duration)}`;
     });
 
     audio.addEventListener("ended", () => {
@@ -970,7 +983,6 @@ function createCustomAudioPlayer(url, label) {
         }
     });
 
-    // Keep the audio element available to the player controls.
     wrapper.appendChild(audio);
     audio.style.display = "none";
 
@@ -1159,6 +1171,7 @@ async function sendAttachment(file, type) {
 
     if (type === "image") maximum = MAX_IMAGE_SIZE;
     if (type === "video") maximum = MAX_VIDEO_SIZE;
+
     if (type === "audio" || type === "voice") {
         maximum = MAX_AUDIO_SIZE;
     }
@@ -1194,7 +1207,6 @@ async function sendAttachment(file, type) {
         });
 
         if (!sent) {
-            // Prevent orphaned R2 uploads if the Firestore message fails.
             try {
                 await deleteR2Media({
                     conversationId,
@@ -1454,9 +1466,8 @@ async function editMessage(message) {
 }
 
 
-
 /* =========================================================
-   RECALL MESSAGE FOR EVERYONE — NO MANUAL FULL RE-RENDER
+   RECALL MESSAGE FOR EVERYONE
 ========================================================= */
 
 async function recallMessage(message) {
@@ -1474,8 +1485,6 @@ async function recallMessage(message) {
         message.conversationId || state.activeConversationId;
 
     try {
-        // Update Firestore. The existing onSnapshot listener
-        // should update the visible message list automatically.
         await updateDoc(getMessageDocumentRef(message), {
             recalled: true,
             text: "",
@@ -1483,8 +1492,6 @@ async function recallMessage(message) {
             recalledAt: serverTimestamp()
         });
 
-        // Calculate the latest remaining message without
-        // modifying the currently displayed message list.
         const remaining = state.messages.filter(item =>
             item.id !== message.id &&
             !item.recalled &&
@@ -1495,7 +1502,6 @@ async function recallMessage(message) {
             ? remaining[remaining.length - 1]
             : null;
 
-        // Update the conversation preview.
         try {
             await updateDoc(
                 doc(db, "conversations", conversationId),
@@ -1513,7 +1519,6 @@ async function recallMessage(message) {
             );
         }
 
-        // Delete the recalled attachment from R2 if present.
         if (mediaKey) {
             try {
                 await deleteR2Media({
@@ -1526,23 +1531,21 @@ async function recallMessage(message) {
                     storageError
                 );
 
-                toast(
-                    "Message recalled, but media cleanup failed."
-                );
+                toast("Message recalled, but media cleanup failed.");
                 return;
             }
         }
 
         toast("Message recalled.");
 
-   } catch (error) {
-    console.error("RECALL FIRESTORE ERROR:", error);
+    } catch (error) {
+        console.error("RECALL FIRESTORE ERROR:", error);
 
-    toast(
-        "Recall failed: " +
-        (error.code || error.message || "Unknown error")
-    );
-        } 
+        toast(
+            "Recall failed: " +
+            (error.code || error.message || "Unknown error")
+        );
+    }
 }
 
 
@@ -1947,33 +1950,62 @@ async function startConversation(person) {
 
 
 /* =========================================================
-   CONVERSATION OPTIONS
+   CONVERSATION OPTIONS SHEET
 ========================================================= */
 
-async function showConversationOptions() {
-    if (!state.activeConversationId) return;
+function showConversationOptions() {
+    if (!state.activeConversationId || !state.activeConversation) {
+        toast("Open a conversation first.");
+        return;
+    }
 
-    const choice = prompt(
-        "Conversation options:\n\n" +
-        "1. Pin or unpin conversation\n" +
-        "2. Hide conversation\n" +
-        "3. Mute or unmute conversation\n\n" +
-        "Enter 1, 2 or 3:"
+    updateConversationOptionsLabels(state.activeConversation);
+    show("conversationOptionsOverlay");
+
+    $("closeConversationOptions")?.focus();
+}
+
+function hideConversationOptions() {
+    hide("conversationOptionsOverlay");
+}
+
+function updateConversationOptionsLabels(conversation) {
+    if (!conversation || !state.user) return;
+
+    const uid = state.user.uid;
+
+    const pinned = (conversation.pinnedBy || []).includes(uid);
+    const muted = (conversation.mutedBy || []).includes(uid);
+
+    setText(
+        "pinConversationLabel",
+        pinned ? "Unpin conversation" : "Pin conversation"
     );
 
-    if (!choice) return;
+    setText(
+        "muteConversationLabel",
+        muted ? "Unmute notifications" : "Mute notifications"
+    );
+}
+
+async function handleConversationOption(action) {
+    if (!state.activeConversationId || !state.activeConversation) {
+        hideConversationOptions();
+        return;
+    }
+
+    const conversationId = state.activeConversationId;
+    const conversation = state.activeConversation;
+    const uid = state.user.uid;
 
     const conversationRef = doc(
         db,
         "conversations",
-        state.activeConversationId
+        conversationId
     );
 
-    const conversation = state.activeConversation;
-    const uid = state.user.uid;
-
     try {
-        if (choice === "1") {
+        if (action === "pin") {
             const pinned = (conversation.pinnedBy || []).includes(uid);
 
             await updateDoc(conversationRef, {
@@ -1982,17 +2014,25 @@ async function showConversationOptions() {
                     : arrayUnion(uid)
             });
 
-            toast(pinned ? "Conversation unpinned." : "Conversation pinned.");
+            const updated = {
+                ...conversation,
+                pinnedBy: pinned
+                    ? (conversation.pinnedBy || []).filter(id => id !== uid)
+                    : [...(conversation.pinnedBy || []), uid]
+            };
 
-        } else if (choice === "2") {
-            await updateDoc(conversationRef, {
-                hiddenBy: arrayUnion(uid)
-            });
+            state.activeConversation = updated;
+            updateConversationOptionsLabels(updated);
 
-            toast("Conversation hidden.");
-            closeChatListener();
+            toast(pinned
+                ? "Conversation unpinned."
+                : "Conversation pinned."
+            );
 
-        } else if (choice === "3") {
+            return;
+        }
+
+        if (action === "mute") {
             const muted = (conversation.mutedBy || []).includes(uid);
 
             await updateDoc(conversationRef, {
@@ -2001,11 +2041,44 @@ async function showConversationOptions() {
                     : arrayUnion(uid)
             });
 
-            toast(muted ? "Notifications unmuted." : "Conversation muted.");
+            const updated = {
+                ...conversation,
+                mutedBy: muted
+                    ? (conversation.mutedBy || []).filter(id => id !== uid)
+                    : [...(conversation.mutedBy || []), uid]
+            };
+
+            state.activeConversation = updated;
+            updateConversationOptionsLabels(updated);
+
+            toast(muted
+                ? "Notifications unmuted."
+                : "Conversation muted."
+            );
+
+            return;
+        }
+
+        if (action === "hide") {
+            const confirmed = confirm(
+                "Hide this conversation from your messages list?"
+            );
+
+            if (!confirmed) return;
+
+            await updateDoc(conversationRef, {
+                hiddenBy: arrayUnion(uid)
+            });
+
+            hideConversationOptions();
+            toast("Conversation hidden.");
+            closeChatListener();
+
+            return;
         }
 
     } catch (error) {
-        console.error(error);
+        console.error("Conversation option error:", error);
         toast("Unable to update conversation.");
     }
 }
@@ -2023,8 +2096,6 @@ function handleTabs(tab) {
     }
 
     if (tab === "groups") {
-        // Change this filename only if your actual group page
-        // uses a different filename.
         window.location.href = "group.html";
         return;
     }
@@ -2095,6 +2166,7 @@ function setupPeerEvents() {
         });
 
         const remoteVideo = $("remoteVideo");
+
         if (remoteVideo) {
             remoteVideo.srcObject = state.remoteStream;
             remoteVideo.play().catch(() => {});
@@ -2247,6 +2319,7 @@ function listenToOutgoingCall(callId) {
 
                     setText("callStatus", "Connected");
                     startCallTimer(true);
+
                 } catch (error) {
                     console.error("Remote answer error:", error);
                 }
@@ -2536,6 +2609,7 @@ function toggleCallMute() {
     });
 
     const label = $("muteCallButton")?.querySelector("span");
+
     if (label) {
         label.textContent = state.muted ? "Unmute" : "Mute";
     }
@@ -2558,6 +2632,7 @@ function toggleCallCamera() {
     });
 
     const label = $("cameraCallButton")?.querySelector("span");
+
     if (label) {
         label.textContent = state.cameraEnabled ? "Camera" : "Camera off";
     }
@@ -2567,11 +2642,13 @@ function toggleCallSpeaker() {
     state.speakerEnabled = !state.speakerEnabled;
 
     const remoteVideo = $("remoteVideo");
+
     if (remoteVideo) {
         remoteVideo.volume = state.speakerEnabled ? 1 : 0;
     }
 
     const label = $("speakerCallButton")?.querySelector("span");
+
     if (label) {
         label.textContent = state.speakerEnabled ? "Speaker" : "Muted";
     }
@@ -2810,10 +2887,34 @@ function bindEvents() {
         hide("replyPreview");
     });
 
+    /* Conversation options sheet */
     $("chatMoreButton")?.addEventListener(
         "click",
         showConversationOptions
     );
+
+    $("closeConversationOptions")?.addEventListener(
+        "click",
+        hideConversationOptions
+    );
+
+    $("conversationOptionsOverlay")?.addEventListener("click", event => {
+        if (event.target === $("conversationOptionsOverlay")) {
+            hideConversationOptions();
+        }
+    });
+
+    $("conversationOptionsSheet")?.addEventListener("click", event => {
+        event.stopPropagation();
+    });
+
+    document.querySelectorAll("[data-conversation-action]").forEach(button => {
+        button.addEventListener("click", () => {
+            handleConversationOption(
+                button.dataset.conversationAction
+            );
+        });
+    });
 
     $("closePinnedMessage")?.addEventListener("click", () => {
         hide("pinnedMessage");
@@ -2914,6 +3015,7 @@ function bindEvents() {
             hide("messageOptions");
             hide("attachmentOverlay");
             hide("incomingCallOverlay");
+            hideConversationOptions();
         }
     });
 
@@ -2957,3 +3059,4 @@ hide("attachmentPreview");
 hide("pinnedMessage");
 hide("messageLoading");
 hide("conversationEmpty");
+hide("conversationOptionsOverlay");
