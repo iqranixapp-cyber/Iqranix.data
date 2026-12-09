@@ -1535,10 +1535,14 @@ async function recallMessage(message) {
 
         toast("Message recalled.");
 
-    } catch (error) {
-        console.error("Recall error:", error);
-        toast("Unable to recall this message.");
-    }
+   } catch (error) {
+    console.error("RECALL FIRESTORE ERROR:", error);
+
+    toast(
+        "Recall failed: " +
+        (error.code || error.message || "Unknown error")
+    );
+        } 
 }
 
 
