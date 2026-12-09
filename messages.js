@@ -1887,40 +1887,8 @@ function renderPeopleResults(search) {
     });
 }
 
-async function startConversation(person) {
-    try {
-        const ids = [
-            state.user.uid,
-            person.uid
-        ].sort();
 
-        const conversationId = ids.join("_");
-
-        const conversationRef = doc(
-            db,
-            "conversations",
-            conversationId
-        );
-
-        const existing = await getDoc(conversationRef);
-
-        if (!existing.exists()) {
-            const names = {
-                [state.user.uid]: currentUserName(),
-                [person.uid]: getContactName(person)
-            };
-
-            const usernames = {
-                [state.user.uid]: state.profile.username || "",
-                [person.uid]: person.username || ""
-            };
-
-            const photos = {
-                [state.user.uid]: getContactPhoto(state.profile),
-                [person.uid]: getContactPhoto(person)
-            };
-
-            await setDoc(conversationRef, {
+ await setDoc(conversationRef, {
                 participants: ids,
                 participantNames: names,
                 participantUsernames: usernames,
@@ -1966,7 +1934,7 @@ async function startConversation(person) {
         console.error("Start conversation:", error);
         toast("Unable to start this conversation.");
     }
-}
+}           
 
 
 /* =========================================================
