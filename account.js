@@ -1,11 +1,14 @@
 
 /* =========================================================
    IQRANIX COMMUNITY ACCOUNT
-   Complete Account JavaScript
+   Complete Corrected Account JavaScript
    Firebase SDK 12.17.1
 
    Features:
    - Account profile
+   - Non-blocking profile image preloading
+   - Priority preload for first four suggested avatars
+   - Lazy loading for remaining images
    - Profile picture gallery upload
    - Posts and Reels
    - Suggested members
@@ -18,6 +21,7 @@
    - Profile editing
    - Share profile
    - Account settings
+   - Immediate event initialization
 ========================================================= */
 
 import { app, auth, db } from "./firebase-config.js";
@@ -51,6 +55,31 @@ import {
     getDownloadURL,
     deleteObject
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-storage.js";
+
+
+/* =========================================================
+   ERROR LOGGING
+========================================================= */
+
+window.addEventListener("error", event => {
+
+    console.error(
+        "IQRANIX ACCOUNT JS ERROR:",
+        event.message,
+        event.filename,
+        event.lineno
+    );
+
+});
+
+window.addEventListener("unhandledrejection", event => {
+
+    console.error(
+        "IQRANIX ACCOUNT PROMISE ERROR:",
+        event.reason
+    );
+
+});
 
 
 /* =========================================================
@@ -148,6 +177,25 @@ let avatarFileInput = null;
 
 let avatarCameraButton = null;
 
+let authInitializationStarted = false;
+
+let authInitializationUserId = null;
+
+
+/*
+   Stores image preload promises to avoid
+   downloading the same image repeatedly.
+*/
+
+const preloadedImages = new Map();
+
+
+/* CONFIGURATION */
+
+const SUGGESTION_PRELOAD_LIMIT = 4;
+
+const IMAGE_PRELOAD_TIMEOUT = 8000;
+
 const BUNNY_CDN_HOSTNAME =
     "vz-6b8c98ef-d07c-cdn.net";
 
@@ -168,6 +216,7 @@ function displayName(user = currentUserData) {
         user.username ||
         "IQRANIX Member"
     );
+
 }
 
 
@@ -175,6 +224,7 @@ function username(user = currentUserData) {
 
     return String(user.username || "member")
         .replace(/^@/, "");
+
 }
 
 
@@ -185,12 +235,14 @@ function avatarUrl(user = currentUserData) {
         user.photoURL ||
         ""
     );
+
 }
 
 
 function safeArray(value) {
 
     return Array.isArray(value) ? value : [];
+
 }
 
 
@@ -199,18 +251,21 @@ function setText(element, value) {
     if (element) {
         element.textContent = value ?? "";
     }
+
 }
 
 
 function show(element) {
 
     element?.classList.remove("hidden");
+
 }
 
 
 function hide(element) {
 
     element?.classList.add("hidden");
+
 }
 
 
@@ -227,6 +282,7 @@ function makeElement(tag, className = "", text) {
     }
 
     return node;
+
 }
 
 
@@ -247,6 +303,7 @@ function timestampValue(value) {
     }
 
     return 0;
+
 }
 
 
@@ -260,6 +317,7 @@ function newestFirst(items) {
         );
 
     });
+
 }
 
 
@@ -290,6 +348,7 @@ function validMediaUrl(value) {
     }
 
     return "";
+
 }
 
 
@@ -304,6 +363,7 @@ function postImage(post) {
         ""
 
     );
+
 }
 
 
@@ -318,6 +378,7 @@ function reelThumbnail(reel) {
         ""
 
     );
+
 }
 
 
@@ -341,9 +402,11 @@ function reelVideoUrl(reel) {
             `https://${BUNNY_CDN_HOSTNAME}/` +
             `${videoId}/play_720p.mp4`
         );
+
     }
 
     return "";
+
 }
 
 
@@ -373,11 +436,128 @@ function emptyState(container, symbol, message) {
     wrapper.append(icon, text);
 
     container.appendChild(wrapper);
+
 }
 
 
 /* =========================================================
-   IMAGE LOADING
+   IMAGE PRELOADING
+
+   Includes a timeout so an image that never responds
+   cannot keep account initialization stuck.
+========================================================= */
+
+function preloadImage(url) {
+
+    const safeUrl = validMediaUrl(url);
+
+    if (!safeUrl) {
+        return Promise.resolve(false);
+    }
+
+    if (preloadedImages.has(safeUrl)) {
+        return preloadedImages.get(safeUrl);
+    }
+
+    const preloadPromise = new Promise(resolve => {
+
+        const image = new Image();
+
+        let completed = false;
+
+        let timeoutId;
+
+        function finish(success) {
+
+            if (completed) return;
+
+            completed = true;
+
+            clearTimeout(timeoutId);
+
+            image.onload = null;
+
+            image.onerror = null;
+
+            resolve(success);
+
+        }
+
+        timeoutId = setTimeout(() => {
+
+            finish(false);
+
+        }, IMAGE_PRELOAD_TIMEOUT);
+
+        image.decoding = "async";
+
+        image.fetchPriority = "high";
+
+        image.onload = async () => {
+
+            try {
+
+                if (typeof image.decode === "function") {
+                    await image.decode();
+                }
+
+                finish(true);
+
+            } catch {
+
+                finish(true);
+
+            }
+
+        };
+
+        image.onerror = () => {
+
+            finish(false);
+
+        };
+
+        image.src = safeUrl;
+
+    });
+
+    preloadedImages.set(
+        safeUrl,
+        preloadPromise
+    );
+
+    return preloadPromise;
+
+}
+
+
+/*
+   Preload several images together.
+*/
+
+async function preloadImages(urls) {
+
+    const uniqueUrls = [
+        ...new Set(
+            urls
+                .map(validMediaUrl)
+                .filter(Boolean)
+        )
+    ];
+
+    if (!uniqueUrls.length) return;
+
+    await Promise.allSettled(
+
+        uniqueUrls.map(url => preloadImage(url))
+
+    );
+
+}
+
+
+/* =========================================================
+   OPTIMIZED IMAGE CREATION
 ========================================================= */
 
 function createOptimizedImage({
@@ -407,76 +587,175 @@ function createOptimizedImage({
         : "lazy";
 
     if (priority) {
+
         image.fetchPriority = "high";
+
+    } else {
+
+        image.fetchPriority = "auto";
+
     }
 
     image.src = safeUrl;
 
     return image;
+
 }
 
 
 /* =========================================================
    AUTHENTICATION
+
+   Important:
+   Event listeners are initialized immediately.
+
+   Account loading, follow statistics and content loading
+   cannot prevent the buttons from working.
 ========================================================= */
 
 onAuthStateChanged(auth, async user => {
 
     if (!user) {
 
+        currentUser = null;
+
         window.location.replace("login.html");
 
         return;
     }
 
+    /*
+       Avoid repeating initialization for the same user.
+    */
+
+    if (
+        authInitializationStarted &&
+        authInitializationUserId === user.uid
+    ) {
+        return;
+    }
+
+    authInitializationStarted = true;
+
+    authInitializationUserId = user.uid;
+
     currentUser = user;
 
-    try {
 
-        await loadAccount();
+    /* INITIALIZE BUTTONS IMMEDIATELY */
 
-        /*
-           IMPORTANT:
-           Load saved relationships before suggestions.
-           This prevents followed members from appearing
-           as new suggestions after refreshing.
-        */
+    if (!eventsInitialized) {
 
-        await loadFollowStats();
+        setupEvents();
 
-        await Promise.allSettled([
+        eventsInitialized = true;
 
-            loadPosts(),
+    }
 
-            loadReels(),
 
-            loadSuggestedUsers(),
+    /* INITIALIZE EXISTING AVATAR CAMERA BUTTON */
 
-            loadCommunityMembers()
+    setupAvatarUploader();
 
-        ]);
 
-        loadFaithProgress();
+    /*
+       Load account and relationships concurrently.
 
-        setupAvatarUploader();
+       Neither operation can block event initialization.
+    */
 
-        if (!eventsInitialized) {
+    const accountPromise = loadAccount()
+        .catch(error => {
 
-            setupEvents();
+            console.error(
+                "Account loading error:",
+                error
+            );
 
-            eventsInitialized = true;
-        }
+        });
 
-    } catch (error) {
+    const followPromise = loadFollowStats()
+        .catch(error => {
+
+            console.error(
+                "Follow statistics loading error:",
+                error
+            );
+
+        });
+
+
+    /*
+       Load posts, reels and community count independently.
+    */
+
+    loadPosts().catch(error => {
 
         console.error(
-            "IQRANIX account loading error:",
+            "Posts loading error:",
             error
         );
 
-        alert(
-            "Unable to load your account. Please refresh the page."
+    });
+
+
+    loadReels().catch(error => {
+
+        console.error(
+            "Reels loading error:",
+            error
         );
+
+    });
+
+
+    loadCommunityMembers().catch(error => {
+
+        console.error(
+            "Community count loading error:",
+            error
+        );
+
+    });
+
+
+    /*
+       Wait for the profile and relationship data before
+       loading suggestions.
+
+       This prevents followed users from appearing
+       as suggestions after refreshing.
+    */
+
+    await Promise.allSettled([
+
+        accountPromise,
+
+        followPromise
+
+    ]);
+
+
+    /*
+       Only load suggestions if the same user is still active.
+    */
+
+    if (
+        currentUser &&
+        currentUser.uid === user.uid
+    ) {
+
+        loadSuggestedUsers().catch(error => {
+
+            console.error(
+                "Suggested members loading error:",
+                error
+            );
+
+        });
+
+        loadFaithProgress();
+
     }
 
 });
@@ -487,6 +766,8 @@ onAuthStateChanged(auth, async user => {
 ========================================================= */
 
 async function loadAccount() {
+
+    if (!currentUser) return;
 
     const userRef = doc(
         db,
@@ -534,7 +815,15 @@ async function loadAccount() {
             currentUserData,
             { merge: true }
         );
+
     }
+
+
+    /*
+       Reset relationship state.
+
+       loadFollowStats() loads the real relationship data.
+    */
 
     followingIds = [];
 
@@ -542,7 +831,27 @@ async function loadAccount() {
 
     followingTotal = 0;
 
+
+    /*
+       Start image preloading in the background.
+
+       Do not await it. A slow image must never block
+       account rendering.
+    */
+
+    const accountPhoto = validMediaUrl(
+        avatarUrl()
+    );
+
+    if (accountPhoto) {
+
+        preloadImage(accountPhoto);
+
+    }
+
+
     renderAccount();
+
 }
 
 
@@ -550,6 +859,7 @@ async function loadAccount() {
    LOAD FOLLOW RELATIONSHIPS AND COUNTS
 
    Source of truth:
+
    follows/{followerUid}/following/{targetUid}
 ========================================================= */
 
@@ -589,6 +899,7 @@ async function loadFollowStats() {
 
         ]);
 
+
         followingIds = followingSnapshot.docs.map(
             item => item.id
         );
@@ -597,6 +908,7 @@ async function loadFollowStats() {
 
         followersTotal =
             followersSnapshot.data().count;
+
 
         renderAccount();
 
@@ -607,12 +919,20 @@ async function loadFollowStats() {
             error
         );
 
-        setText(el.followersCount, "—");
+        setText(
+            el.followersCount,
+            "—"
+        );
 
-        setText(el.followingCount, "—");
+        setText(
+            el.followingCount,
+            "—"
+        );
 
         throw error;
+
     }
+
 }
 
 
@@ -627,6 +947,7 @@ function renderAccount() {
     const userName = username();
 
     const photo = avatarUrl();
+
 
     setText(
         el.accountName,
@@ -658,8 +979,11 @@ function renderAccount() {
                     name.charAt(0).toUpperCase();
 
                 el.avatarFallback.hidden = false;
+
             }
+
         };
+
 
         const safePhoto = validMediaUrl(photo);
 
@@ -691,8 +1015,11 @@ function renderAccount() {
                     name.charAt(0).toUpperCase();
 
                 el.avatarFallback.hidden = false;
+
             }
+
         }
+
     }
 
 
@@ -712,15 +1039,18 @@ function renderAccount() {
         el.followingCount,
         Number(followingTotal).toLocaleString()
     );
+
 }
 
 
 /* =========================================================
    PROFILE PICTURE GALLERY UPLOADER
 
-   Opens the phone's image picker.
-   Uploads to Firebase Storage.
-   Saves the image URL in users/{uid}.
+   Uses the existing HTML button:
+
+   .avatar-camera
+
+   Does not create a duplicate camera button.
 ========================================================= */
 
 function setupAvatarUploader() {
@@ -732,9 +1062,29 @@ function setupAvatarUploader() {
         );
 
         return;
+
     }
 
+
     if (avatarFileInput) return;
+
+
+    /* FIND EXISTING HTML CAMERA BUTTON */
+
+    avatarCameraButton = document.querySelector(
+        ".avatar-camera"
+    );
+
+
+    if (!avatarCameraButton) {
+
+        console.error(
+            "Existing .avatar-camera button was not found in acc.html."
+        );
+
+        return;
+
+    }
 
 
     /* HIDDEN PHONE GALLERY INPUT */
@@ -752,119 +1102,8 @@ function setupAvatarUploader() {
         "Choose a profile picture"
     );
 
-    document.body.appendChild(avatarFileInput);
-
-
-    /* CAMERA BUTTON */
-
-    avatarCameraButton = document.createElement("button");
-
-    avatarCameraButton.type = "button";
-
-    avatarCameraButton.className =
-        "account-avatar-camera";
-
-    avatarCameraButton.setAttribute(
-        "aria-label",
-        "Change profile picture"
-    );
-
-    avatarCameraButton.title =
-        "Change profile picture";
-
-
-    /* CAMERA ICON */
-
-    const cameraSvg = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "svg"
-    );
-
-    cameraSvg.setAttribute("viewBox", "0 0 24 24");
-
-    cameraSvg.setAttribute("width", "19");
-
-    cameraSvg.setAttribute("height", "19");
-
-    cameraSvg.setAttribute("fill", "none");
-
-    cameraSvg.setAttribute("stroke", "currentColor");
-
-    cameraSvg.setAttribute("stroke-width", "2");
-
-    cameraSvg.setAttribute(
-        "stroke-linecap",
-        "round"
-    );
-
-    cameraSvg.setAttribute(
-        "stroke-linejoin",
-        "round"
-    );
-
-    const cameraBody = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "path"
-    );
-
-    cameraBody.setAttribute(
-        "d",
-        "M14 4H10L8 7H4C2.9 7 2 7.9 2 9V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V9C22 7.9 21.1 7 20 7H16L14 4Z"
-    );
-
-    const cameraLens = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "circle"
-    );
-
-    cameraLens.setAttribute("cx", "12");
-
-    cameraLens.setAttribute("cy", "13");
-
-    cameraLens.setAttribute("r", "3");
-
-    cameraSvg.append(
-        cameraBody,
-        cameraLens
-    );
-
-    avatarCameraButton.appendChild(cameraSvg);
-
-
-    /* BUTTON POSITIONING */
-
-    const avatarContainer =
-        el.accountAvatar.parentElement;
-
-    if (!avatarContainer) return;
-
-    if (
-        getComputedStyle(avatarContainer).position === "static"
-    ) {
-        avatarContainer.style.position = "relative";
-    }
-
-    avatarCameraButton.style.cssText = `
-        position: absolute;
-        right: 2px;
-        bottom: 2px;
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        border: 2px solid #ffffff;
-        background: #d8bd83;
-        color: #061329;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
-        cursor: pointer;
-        z-index: 20;
-        box-shadow: 0 3px 12px rgba(0,0,0,0.22);
-    `;
-
-    avatarContainer.appendChild(
-        avatarCameraButton
+    document.body.appendChild(
+        avatarFileInput
     );
 
 
@@ -877,6 +1116,7 @@ function setupAvatarUploader() {
             if (avatarUploadRunning) return;
 
             avatarFileInput.click();
+
         }
     );
 
@@ -891,11 +1131,19 @@ function setupAvatarUploader() {
 
             if (!file) return;
 
-            await uploadProfilePicture(file);
+            try {
 
-            avatarFileInput.value = "";
+                await uploadProfilePicture(file);
+
+            } finally {
+
+                avatarFileInput.value = "";
+
+            }
+
         }
     );
+
 }
 
 
@@ -907,6 +1155,7 @@ async function uploadProfilePicture(file) {
 
     if (!currentUser || avatarUploadRunning) return;
 
+
     if (!file.type.startsWith("image/")) {
 
         alert(
@@ -914,7 +1163,9 @@ async function uploadProfilePicture(file) {
         );
 
         return;
+
     }
+
 
     if (file.size > MAX_AVATAR_SIZE) {
 
@@ -923,32 +1174,44 @@ async function uploadProfilePicture(file) {
         );
 
         return;
+
     }
 
+
     avatarUploadRunning = true;
+
 
     if (avatarCameraButton) {
 
         avatarCameraButton.disabled = true;
 
         avatarCameraButton.style.opacity = "0.6";
+
     }
+
 
     const previousPath =
         currentUserData.avatarStoragePath || "";
 
+
     const extension = (
+
         file.name.split(".").pop() || "jpg"
+
     ).toLowerCase().replace(/[^a-z0-9]/g, "");
 
+
     const storagePath =
+
         `profile-avatars/${currentUser.uid}/` +
         `avatar_${Date.now()}.${extension || "jpg"}`;
+
 
     const storageRef = ref(
         storage,
         storagePath
     );
+
 
     try {
 
@@ -956,24 +1219,46 @@ async function uploadProfilePicture(file) {
 
             avatarCameraButton.title =
                 "Uploading profile picture...";
+
         }
 
+
         const uploadResult = await uploadBytes(
+
             storageRef,
+
             file,
+
             {
+
                 contentType: file.type,
 
                 customMetadata: {
+
                     uid: currentUser.uid,
+
                     purpose: "profile-avatar"
+
                 }
+
             }
+
         );
+
 
         const downloadUrl = await getDownloadURL(
             uploadResult.ref
         );
+
+
+        /*
+           Start preloading the new image.
+
+           Do not let image decoding prevent saving
+           the new profile picture.
+        */
+
+        preloadImage(downloadUrl);
 
 
         /* SAVE PROFILE IMAGE TO FIRESTORE */
@@ -983,6 +1268,7 @@ async function uploadProfilePicture(file) {
             doc(db, "users", currentUser.uid),
 
             {
+
                 avatar: downloadUrl,
 
                 photoURL: downloadUrl,
@@ -990,10 +1276,13 @@ async function uploadProfilePicture(file) {
                 avatarStoragePath: storagePath,
 
                 avatarUpdatedAt: serverTimestamp()
+
             },
 
             {
+
                 merge: true
+
             }
 
         );
@@ -1007,6 +1296,7 @@ async function uploadProfilePicture(file) {
 
         currentUserData.avatarStoragePath = storagePath;
 
+
         renderAccount();
 
 
@@ -1015,10 +1305,15 @@ async function uploadProfilePicture(file) {
         try {
 
             await updateProfile(
+
                 currentUser,
+
                 {
+
                     photoURL: downloadUrl
+
                 }
+
             );
 
         } catch (authError) {
@@ -1027,14 +1322,18 @@ async function uploadProfilePicture(file) {
                 "Firebase Auth photo update unavailable:",
                 authError
             );
+
         }
 
 
         /* REMOVE OLD STORAGE IMAGE IF AVAILABLE */
 
         if (
+
             previousPath &&
+
             previousPath !== storagePath
+
         ) {
 
             try {
@@ -1049,12 +1348,16 @@ async function uploadProfilePicture(file) {
                     "Old profile picture cleanup skipped:",
                     deleteError
                 );
+
             }
+
         }
+
 
         alert(
             "Your profile picture has been updated."
         );
+
 
     } catch (error) {
 
@@ -1079,8 +1382,11 @@ async function uploadProfilePicture(file) {
 
             avatarCameraButton.title =
                 "Change profile picture";
+
         }
+
     }
+
 }
 
 
@@ -1089,6 +1395,8 @@ async function uploadProfilePicture(file) {
 ========================================================= */
 
 async function loadPosts() {
+
+    if (!currentUser) return;
 
     const postsQuery = query(
 
@@ -1100,7 +1408,9 @@ async function loadPosts() {
 
     );
 
+
     const snapshot = await getDocs(postsQuery);
+
 
     postsData = newestFirst(
 
@@ -1114,12 +1424,15 @@ async function loadPosts() {
 
     );
 
+
     renderPosts();
+
 
     setText(
         el.postsCount,
         postsData.length
     );
+
 }
 
 
@@ -1133,18 +1446,26 @@ function renderPosts() {
 
     if (!grid) return;
 
+
     grid.replaceChildren();
+
 
     if (!postsData.length) {
 
         emptyState(
+
             grid,
+
             "▧",
+
             "You have not shared any posts yet."
+
         );
 
         return;
+
     }
+
 
     postsData.forEach(post => {
 
@@ -1153,7 +1474,9 @@ function renderPosts() {
             "content-tile"
         );
 
+
         const imageUrl = postImage(post);
+
 
         if (imageUrl) {
 
@@ -1167,6 +1490,7 @@ function renderPosts() {
 
             });
 
+
             if (image) {
 
                 image.onerror = () => {
@@ -1174,41 +1498,65 @@ function renderPosts() {
                     image.remove();
 
                     tile.appendChild(
+
                         makeElement(
+
                             "div",
+
                             "tile-text",
+
                             post.text || "IQRANIX Post"
+
                         )
+
                     );
+
                 };
+
 
                 tile.appendChild(image);
 
             } else {
 
                 tile.appendChild(
+
                     makeElement(
+
                         "div",
+
                         "tile-text",
+
                         post.text || "IQRANIX Post"
+
                     )
+
                 );
+
             }
 
         } else {
 
             tile.appendChild(
+
                 makeElement(
+
                     "div",
+
                     "tile-text",
+
                     post.text || "IQRANIX Post"
+
                 )
+
             );
+
         }
+
 
         grid.appendChild(tile);
 
     });
+
 }
 
 
@@ -1217,6 +1565,8 @@ function renderPosts() {
 ========================================================= */
 
 async function loadReels() {
+
+    if (!currentUser) return;
 
     const reelsQuery = query(
 
@@ -1228,7 +1578,9 @@ async function loadReels() {
 
     );
 
+
     const snapshot = await getDocs(reelsQuery);
+
 
     reelsData = newestFirst(
 
@@ -1242,7 +1594,9 @@ async function loadReels() {
 
     );
 
+
     renderReels();
+
 }
 
 
@@ -1256,18 +1610,26 @@ function renderReels() {
 
     if (!grid) return;
 
+
     grid.replaceChildren();
+
 
     if (!reelsData.length) {
 
         emptyState(
+
             grid,
+
             "▷",
+
             "You have not shared any Reels yet."
+
         );
 
         return;
+
     }
+
 
     reelsData.forEach(reel => {
 
@@ -1276,9 +1638,11 @@ function renderReels() {
             "content-tile"
         );
 
+
         const thumbnail = reelThumbnail(reel);
 
         const videoUrl = reelVideoUrl(reel);
+
 
         if (thumbnail) {
 
@@ -1292,6 +1656,7 @@ function renderReels() {
 
             });
 
+
             if (image) {
 
                 image.onerror = () => {
@@ -1299,82 +1664,128 @@ function renderReels() {
                     image.remove();
 
                     tile.appendChild(
+
                         makeElement(
+
                             "div",
+
                             "tile-text",
+
                             reel.caption || "IQRANIX Reel"
+
                         )
+
                     );
+
                 };
+
 
                 tile.appendChild(image);
 
             } else {
 
                 tile.appendChild(
+
                     makeElement(
+
                         "div",
+
                         "tile-text",
+
                         reel.caption || "IQRANIX Reel"
+
                     )
+
                 );
+
             }
 
         } else {
 
             tile.appendChild(
+
                 makeElement(
+
                     "div",
+
                     "tile-text",
+
                     reel.caption || "IQRANIX Reel"
+
                 )
+
             );
+
         }
 
+
         const play = makeElement(
+
             "span",
+
             "reel-play",
+
             "▶"
+
         );
 
         tile.appendChild(play);
 
+
         const deleteButton = makeElement(
+
             "button",
+
             "delete-reel",
+
             "Delete"
+
         );
 
         deleteButton.type = "button";
 
+
         deleteButton.addEventListener(
+
             "click",
+
             event => {
 
                 event.stopPropagation();
 
                 deleteOwnReel(reel.id);
+
             }
+
         );
 
+
         tile.appendChild(deleteButton);
+
 
         if (videoUrl) {
 
             tile.addEventListener("click", () => {
 
                 window.open(
+
                     videoUrl,
+
                     "_blank",
+
                     "noopener,noreferrer"
+
                 );
 
             });
+
         }
+
 
         grid.appendChild(tile);
 
     });
+
 }
 
 
@@ -1385,10 +1796,13 @@ function renderReels() {
 async function deleteOwnReel(reelId) {
 
     const confirmed = confirm(
+
         "Are you sure you want to delete this Reel?"
+
     );
 
     if (!confirmed) return;
+
 
     try {
 
@@ -1398,16 +1812,22 @@ async function deleteOwnReel(reelId) {
             reelId
         );
 
+
         const snapshot = await getDoc(reelRef);
+
 
         if (!snapshot.exists()) {
 
-            alert("This Reel no longer exists.");
+            alert(
+                "This Reel no longer exists."
+            );
 
             await loadReels();
 
             return;
+
         }
+
 
         if (snapshot.data().uid !== currentUser.uid) {
 
@@ -1416,13 +1836,20 @@ async function deleteOwnReel(reelId) {
             );
 
             return;
+
         }
+
 
         await deleteDoc(reelRef);
 
+
         await loadReels();
 
-        alert("Reel deleted successfully.");
+
+        alert(
+            "Reel deleted successfully."
+        );
+
 
     } catch (error) {
 
@@ -1434,7 +1861,9 @@ async function deleteOwnReel(reelId) {
         alert(
             "Unable to delete this Reel. Please try again."
         );
+
     }
+
 }
 
 
@@ -1448,7 +1877,9 @@ async function loadSuggestedUsers() {
 
     if (!container) return;
 
+
     container.replaceChildren();
+
 
     const usersQuery = query(
 
@@ -1458,7 +1889,9 @@ async function loadSuggestedUsers() {
 
     );
 
+
     const snapshot = await getDocs(usersQuery);
+
 
     const users = snapshot.docs
 
@@ -1480,26 +1913,85 @@ async function loadSuggestedUsers() {
 
         .slice(0, 12);
 
+
     if (!users.length) {
 
         container.appendChild(
+
             makeElement(
+
                 "p",
+
                 "suggestion-empty",
+
                 "No new people to suggest right now."
+
             )
+
         );
 
         return;
+
     }
 
-    users.forEach(user => {
+
+    /*
+       PRIORITY PRELOADING
+
+       First four suggested members' avatars are
+       preloaded before their cards are displayed.
+
+       The preload timeout prevents endless waiting.
+    */
+
+    const priorityUsers = users.slice(
+
+        0,
+
+        SUGGESTION_PRELOAD_LIMIT
+
+    );
+
+
+    const priorityAvatarUrls = priorityUsers
+
+        .map(user => avatarUrl(user))
+
+        .map(validMediaUrl)
+
+        .filter(Boolean);
+
+
+    await preloadImages(priorityAvatarUrls);
+
+
+    /*
+       Check that the same user is still signed in.
+    */
+
+    if (!currentUser) return;
+
+
+    /*
+       DISPLAY SUGGESTION CARDS
+    */
+
+    users.forEach((user, index) => {
 
         container.appendChild(
-            createSuggestionCard(user)
+
+            createSuggestionCard(
+
+                user,
+
+                index < SUGGESTION_PRELOAD_LIMIT
+
+            )
+
         );
 
     });
+
 }
 
 
@@ -1507,12 +1999,16 @@ async function loadSuggestedUsers() {
    CREATE TAPPABLE MEMBER CARD
 ========================================================= */
 
-function createSuggestionCard(user) {
+function createSuggestionCard(user, priority = false) {
 
     const card = makeElement(
+
         "article",
+
         "suggestion-card"
+
     );
+
 
     const name = displayName(user);
 
@@ -1545,14 +2041,20 @@ function createSuggestionCard(user) {
     function openMemberAccount() {
 
         if (
+
             !user.id ||
+
             user.id === currentUser.uid
+
         ) {
             return;
         }
 
+
         window.location.href =
+
             `member.html?uid=${encodeURIComponent(user.id)}`;
+
     }
 
 
@@ -1565,6 +2067,7 @@ function createSuggestionCard(user) {
         }
 
         openMemberAccount();
+
     });
 
 
@@ -1573,14 +2076,19 @@ function createSuggestionCard(user) {
     card.addEventListener("keydown", event => {
 
         if (
+
             event.key === "Enter" ||
+
             event.key === " "
+
         ) {
 
             event.preventDefault();
 
             openMemberAccount();
+
         }
+
     });
 
 
@@ -1594,101 +2102,157 @@ function createSuggestionCard(user) {
 
             alt: `${name}'s profile picture`,
 
-            className: "suggestion-avatar"
+            className: "suggestion-avatar",
+
+            priority
 
         });
+
 
         if (image) {
 
             image.onerror = () => {
 
                 image.replaceWith(
+
                     makeElement(
+
                         "div",
+
                         "suggestion-fallback",
+
                         name.charAt(0).toUpperCase()
+
                     )
+
                 );
+
             };
+
 
             card.appendChild(image);
 
         } else {
 
             card.appendChild(
+
                 makeElement(
+
                     "div",
+
                     "suggestion-fallback",
+
                     name.charAt(0).toUpperCase()
+
                 )
+
             );
+
         }
 
     } else {
 
         card.appendChild(
+
             makeElement(
+
                 "div",
+
                 "suggestion-fallback",
+
                 name.charAt(0).toUpperCase()
+
             )
+
         );
+
     }
 
 
     /* MEMBER NAME */
 
     card.appendChild(
+
         makeElement(
+
             "div",
+
             "suggestion-name",
+
             name
+
         )
+
     );
 
 
     /* USERNAME */
 
     card.appendChild(
+
         makeElement(
+
             "div",
+
             "suggestion-username",
+
             `@${userName}`
+
         )
+
     );
 
 
     /* FOLLOW BUTTON */
 
     const alreadyFollowed =
+
         followingIds.includes(user.id);
 
+
     const button = makeElement(
+
         "button",
+
         "follow-button",
+
         alreadyFollowed ? "Followed" : "Follow"
+
     );
 
     button.type = "button";
 
     button.disabled = alreadyFollowed;
 
+
     button.setAttribute(
+
         "aria-label",
+
         alreadyFollowed
+
             ? `Followed ${name}`
+
             : `Follow ${name}`
+
     );
 
+
     button.addEventListener(
+
         "click",
+
         async event => {
 
             event.stopPropagation();
 
+
             if (
+
                 followingIds.includes(user.id) ||
+
                 button.disabled
+
             ) {
 
                 button.textContent = "Followed";
@@ -1696,24 +2260,42 @@ function createSuggestionCard(user) {
                 button.disabled = true;
 
                 return;
+
             }
+
 
             button.disabled = true;
 
             button.textContent = "Following...";
 
+
             try {
 
-                await followUser(user.id);
+                const followed = await followUser(user.id);
 
-                button.textContent = "Followed";
 
-                button.disabled = true;
+                if (followed) {
 
-                button.setAttribute(
-                    "aria-label",
-                    `Followed ${name}`
-                );
+                    button.textContent = "Followed";
+
+                    button.disabled = true;
+
+
+                    button.setAttribute(
+
+                        "aria-label",
+
+                        `Followed ${name}`
+
+                    );
+
+                } else {
+
+                    button.textContent = "Follow";
+
+                    button.disabled = false;
+
+                }
 
             } catch (error) {
 
@@ -1722,74 +2304,125 @@ function createSuggestionCard(user) {
                     error
                 );
 
+
                 button.disabled = false;
 
                 button.textContent = "Follow";
 
+
                 alert(
+
                     "Unable to follow this account. Please try again."
+
                 );
+
             }
+
         }
+
     );
+
 
     card.appendChild(button);
 
+
     return card;
+
 }
 
 
 /* =========================================================
    FOLLOW USER
+
    Relationship document:
+
    follows/{followerUid}/following/{targetUid}
+
+   The document ID is the target UID.
+
+   This prevents the same account from being followed
+   more than once by the same user.
 ========================================================= */
 
 async function followUser(targetUid) {
 
     if (
+
         !currentUser ||
+
         !targetUid ||
+
         targetUid === currentUser.uid
+
     ) {
+
         return false;
+
     }
 
+
     const myUserRef = doc(
+
         db,
+
         "users",
+
         currentUser.uid
+
     );
+
 
     const targetUserRef = doc(
+
         db,
+
         "users",
+
         targetUid
+
     );
+
 
     const relationshipRef = doc(
+
         db,
+
         "follows",
+
         currentUser.uid,
+
         "following",
+
         targetUid
+
     );
 
+
     const result = await runTransaction(
+
         db,
+
         async transaction => {
 
+
             const relationshipSnapshot =
+
                 await transaction.get(relationshipRef);
+
 
             if (relationshipSnapshot.exists()) {
 
                 return "already-followed";
+
             }
 
+
             const [
+
                 myUserSnapshot,
+
                 targetUserSnapshot
+
             ] = await Promise.all([
 
                 transaction.get(myUserRef),
@@ -1798,18 +2431,26 @@ async function followUser(targetUid) {
 
             ]);
 
+
             if (
+
                 !myUserSnapshot.exists() ||
+
                 !targetUserSnapshot.exists()
+
             ) {
 
                 throw new Error(
                     "User account not found."
                 );
+
             }
 
+
             transaction.set(
+
                 relationshipRef,
+
                 {
 
                     followerUid: currentUser.uid,
@@ -1819,32 +2460,52 @@ async function followUser(targetUid) {
                     createdAt: serverTimestamp()
 
                 }
+
             );
 
+
             return "followed";
+
         }
+
     );
 
+
     if (
+
         result === "followed" ||
+
         result === "already-followed"
+
     ) {
 
         if (!followingIds.includes(targetUid)) {
 
             followingIds.push(targetUid);
+
         }
+
 
         followingTotal = followingIds.length;
 
+
         renderAccount();
+
+
+        /*
+           Refresh the real relationship counts.
+        */
 
         await loadFollowStats();
 
+
         return true;
+
     }
 
+
     return false;
+
 }
 
 
@@ -1855,50 +2516,86 @@ async function followUser(targetUid) {
 async function unfollowUser(targetUid) {
 
     if (
+
         !currentUser ||
+
         !targetUid ||
+
         targetUid === currentUser.uid
+
     ) {
+
         return false;
+
     }
 
+
     const relationshipRef = doc(
+
         db,
+
         "follows",
+
         currentUser.uid,
+
         "following",
+
         targetUid
+
     );
 
+
     const result = await runTransaction(
+
         db,
+
         async transaction => {
 
+
             const relationshipSnapshot =
+
                 await transaction.get(relationshipRef);
+
 
             if (!relationshipSnapshot.exists()) {
 
                 return false;
+
             }
+
 
             transaction.delete(relationshipRef);
 
+
             return true;
+
         }
+
     );
 
-    followingIds = followingIds.filter(
-        id => id !== targetUid
-    );
 
-    followingTotal = followingIds.length;
+    if (result) {
 
-    renderAccount();
+        followingIds = followingIds.filter(
 
-    await loadFollowStats();
+            id => id !== targetUid
+
+        );
+
+
+        followingTotal = followingIds.length;
+
+
+        renderAccount();
+
+
+        await loadFollowStats();
+
+    }
+
 
     return result;
+
 }
 
 
@@ -1910,31 +2607,49 @@ async function loadCommunityMembers() {
 
     if (!el.communityMembersCount) return;
 
+
     try {
 
         const result = await getCountFromServer(
+
             collection(db, "users")
+
         );
+
 
         const total = result.data().count;
 
+
         setText(
+
             el.communityMembersCount,
+
             Number(total).toLocaleString()
+
         );
+
 
     } catch (error) {
 
         console.warn(
+
             "Community member count unavailable:",
+
             error
+
         );
 
+
         setText(
+
             el.communityMembersCount,
+
             "—"
+
         );
+
     }
+
 }
 
 
@@ -1949,41 +2664,65 @@ function loadFaithProgress() {
 
        users/{uid}.quranPagesRead
 
-       This does not create or modify Quran progress.
-       It only displays a value if one is already saved.
+       This only displays an existing saved value.
     */
 
+
     const savedPages = Number(
+
         currentUserData.quranPagesRead || 0
+
     );
+
 
     const pages = Math.max(
+
         0,
+
         Math.min(
+
             TOTAL_QURAN_PAGES,
+
             Math.floor(savedPages)
+
         )
+
     );
+
 
     const percentage = (
+
         pages / TOTAL_QURAN_PAGES
+
     ) * 100;
 
-    setText(
-        el.quranPagesRead,
-        pages
-    );
 
     setText(
-        el.quranTotalPages,
-        TOTAL_QURAN_PAGES
+
+        el.quranPagesRead,
+
+        pages
+
     );
+
+
+    setText(
+
+        el.quranTotalPages,
+
+        TOTAL_QURAN_PAGES
+
+    );
+
 
     if (el.quranProgressBar) {
 
         el.quranProgressBar.style.width =
+
             `${percentage}%`;
+
     }
+
 }
 
 
@@ -1995,69 +2734,122 @@ function openEditModal() {
 
     if (!el.editName || !el.editBio) return;
 
+
     el.editName.value = displayName();
 
+
     el.editBio.value =
+
         currentUserData.bio || "";
 
+
     setText(
+
         el.editStatus,
+
         ""
+
     );
 
+
     show(el.editModal);
+
 }
 
 
+/* =========================================================
+   SAVE ACCOUNT
+========================================================= */
+
 async function saveAccount() {
+
+    if (
+
+        !el.editName ||
+
+        !el.editBio ||
+
+        !el.saveAccountButton ||
+
+        !currentUser
+
+    ) {
+        return;
+    }
+
 
     const name = el.editName.value.trim();
 
     const bio = el.editBio.value.trim();
 
+
     if (!name) {
 
         setText(
+
             el.editStatus,
+
             "Please enter your display name."
+
         );
 
         return;
+
     }
 
+
     if (
+
         name.length > 50 ||
+
         bio.length > 180
+
     ) {
 
         setText(
+
             el.editStatus,
+
             "Please shorten your information."
+
         );
 
         return;
+
     }
+
 
     el.saveAccountButton.disabled = true;
 
-    el.saveAccountButton.textContent =
-        "Saving...";
+    el.saveAccountButton.textContent = "Saving...";
+
 
     setText(
+
         el.editStatus,
+
         ""
+
     );
+
 
     try {
 
         const userRef = doc(
+
             db,
+
             "users",
+
             currentUser.uid
+
         );
 
+
         await setDoc(
+
             userRef,
+
             {
 
                 displayName: name,
@@ -2067,17 +2859,28 @@ async function saveAccount() {
                 bio: bio
 
             },
+
             {
+
                 merge: true
+
             }
+
         );
 
+
         await updateProfile(
+
             currentUser,
+
             {
+
                 displayName: name
+
             }
+
         );
+
 
         currentUserData.displayName = name;
 
@@ -2085,20 +2888,30 @@ async function saveAccount() {
 
         currentUserData.bio = bio;
 
+
         renderAccount();
 
+
         hide(el.editModal);
+
 
     } catch (error) {
 
         console.error(
+
             "Profile update error:",
+
             error
+
         );
 
+
         setText(
+
             el.editStatus,
+
             "Could not save changes. Please try again."
+
         );
 
     } finally {
@@ -2106,8 +2919,11 @@ async function saveAccount() {
         el.saveAccountButton.disabled = false;
 
         el.saveAccountButton.textContent =
+
             "Save changes";
+
     }
+
 }
 
 
@@ -2117,47 +2933,85 @@ async function saveAccount() {
 
 function openShareModal() {
 
+    if (
+
+        !el.shareProfileLink ||
+
+        !el.copyProfileLink
+
+    ) {
+        return;
+    }
+
+
     const userName = username();
 
+
     const link =
+
         `${window.location.origin}` +
+
         `${window.location.pathname}` +
+
         `?username=${encodeURIComponent(userName)}`;
 
+
     setText(
+
         el.shareProfileLink,
+
         link
+
     );
+
 
     el.copyProfileLink.textContent = "Copy";
 
+
     show(el.shareModal);
+
 }
 
+
+/* =========================================================
+   COPY PROFILE LINK
+========================================================= */
 
 async function copyProfileLink() {
 
     const link =
+
         el.shareProfileLink?.textContent;
 
+
     if (!link) return;
+
 
     try {
 
         await navigator.clipboard.writeText(link);
 
+
         el.copyProfileLink.textContent =
+
             "Copied!";
+
 
     } catch (error) {
 
         console.warn(
+
             "Clipboard API unavailable:",
+
             error
+
         );
 
+
         const temporaryInput =
+
             document.createElement("textarea");
+
 
         temporaryInput.value = link;
 
@@ -2165,34 +3019,53 @@ async function copyProfileLink() {
 
         temporaryInput.style.opacity = "0";
 
+
         document.body.appendChild(
+
             temporaryInput
+
         );
 
+
         temporaryInput.select();
+
 
         try {
 
             const copied =
+
                 document.execCommand("copy");
 
+
             if (!copied) {
-                throw new Error("Copy command failed.");
+
+                throw new Error(
+                    "Copy command failed."
+                );
+
             }
 
+
             el.copyProfileLink.textContent =
+
                 "Copied!";
+
 
         } catch {
 
             alert(
+
                 "Unable to copy the profile link."
+
             );
 
         }
 
+
         temporaryInput.remove();
+
     }
+
 }
 
 
@@ -2203,34 +3076,56 @@ async function copyProfileLink() {
 function setupTabs() {
 
     document.querySelectorAll(
+
         ".content-tab"
+
     ).forEach(tab => {
+
 
         tab.addEventListener("click", () => {
 
+
             const selected = tab.dataset.tab;
 
+
             document.querySelectorAll(
+
                 ".content-tab"
+
             ).forEach(item => {
 
                 item.classList.toggle(
+
                     "active",
+
                     item === tab
+
                 );
+
             });
 
+
             el.postsPanel?.classList.toggle(
+
                 "active",
+
                 selected === "posts"
+
             );
 
+
             el.reelsPanel?.classList.toggle(
+
                 "active",
+
                 selected === "reels"
+
             );
+
         });
+
     });
+
 }
 
 
@@ -2244,8 +3139,11 @@ function setupEvents() {
     /* BACK BUTTON */
 
     el.backButton?.addEventListener(
+
         "click",
+
         () => {
+
 
             if (window.history.length > 1) {
 
@@ -2254,144 +3152,217 @@ function setupEvents() {
             } else {
 
                 window.location.href =
+
                     "community.html";
+
             }
+
         }
+
     );
 
 
     /* SETTINGS MENU */
 
     el.settingsButton?.addEventListener(
+
         "click",
+
         event => {
+
 
             event.stopPropagation();
 
+
             el.settingsMenu?.classList.toggle(
+
                 "hidden"
+
             );
+
         }
+
     );
 
 
+    /* SETTINGS EDIT BUTTON */
+
     el.settingsEditButton?.addEventListener(
+
         "click",
+
         () => {
+
 
             hide(el.settingsMenu);
 
+
             openEditModal();
+
         }
+
     );
 
 
     /* EDIT PROFILE */
 
     el.editAccountButton?.addEventListener(
+
         "click",
+
         openEditModal
+
     );
 
 
     el.closeEditModal?.addEventListener(
+
         "click",
+
         () => hide(el.editModal)
+
     );
 
 
     el.saveAccountButton?.addEventListener(
+
         "click",
+
         saveAccount
+
     );
 
 
     /* SHARE PROFILE */
 
     el.shareProfileButton?.addEventListener(
+
         "click",
+
         openShareModal
+
     );
 
 
     el.closeShareModal?.addEventListener(
+
         "click",
+
         () => hide(el.shareModal)
+
     );
 
 
     el.copyProfileLink?.addEventListener(
+
         "click",
+
         copyProfileLink
+
     );
 
 
     /* SIGN OUT */
 
     el.signOutButton?.addEventListener(
+
         "click",
+
         async () => {
 
+
             const confirmed = confirm(
+
                 "Are you sure you want to sign out?"
+
             );
 
+
             if (!confirmed) return;
+
 
             try {
 
                 await signOut(auth);
 
+
                 window.location.replace(
+
                     "login.html"
+
                 );
+
 
             } catch (error) {
 
                 console.error(
+
                     "Sign out error:",
+
                     error
+
                 );
 
+
                 alert(
+
                     "Unable to sign out. Please try again."
+
                 );
+
             }
+
         }
+
     );
 
 
     /* CLOSE MODALS WHEN BACKGROUND IS TAPPED */
 
     el.editModal?.addEventListener(
+
         "click",
+
         event => {
+
 
             if (event.target === el.editModal) {
 
                 hide(el.editModal);
+
             }
+
         }
+
     );
 
 
     el.shareModal?.addEventListener(
+
         "click",
+
         event => {
+
 
             if (event.target === el.shareModal) {
 
                 hide(el.shareModal);
+
             }
+
         }
+
     );
 
 
     /* CLOSE SETTINGS WHEN OUTSIDE IS TAPPED */
 
     document.addEventListener(
+
         "click",
+
         event => {
+
 
             if (
 
@@ -2402,8 +3373,11 @@ function setupEvents() {
             ) {
 
                 hide(el.settingsMenu);
+
             }
+
         }
+
     );
 
 
@@ -2415,8 +3389,11 @@ function setupEvents() {
     /* ESCAPE KEY */
 
     document.addEventListener(
+
         "keydown",
+
         event => {
+
 
             if (event.key === "Escape") {
 
@@ -2425,8 +3402,11 @@ function setupEvents() {
                 hide(el.shareModal);
 
                 hide(el.settingsMenu);
+
             }
+
         }
+
     );
 
 }
