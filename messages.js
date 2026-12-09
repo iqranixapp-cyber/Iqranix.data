@@ -584,8 +584,8 @@ window.IQRANIX_ACTIVE_CONVERSATION_ID = conversationId;
     show("activeChat");
 
     if (isMobile()) {
-        $("chatPanel")?.classList.add("mobile-open");
-    }
+    $("messagingApp")?.classList.add("chat-open");
+}
 
     renderPinnedMessage(conversation);
     updateConversationOptionsLabels(conversation);
