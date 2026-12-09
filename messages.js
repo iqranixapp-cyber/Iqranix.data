@@ -1904,3 +1904,445 @@ function renderPeopleResults(search) {
         container.appendChild(button);
     });
 }
+/* =========================================================
+   CONVERSATION OPTIONS SHEET
+========================================================= */
+
+function showConversationOptions() {
+    if (!state.activeConversationId || !state.activeConversation) {
+        toast("Open a conversation first.");
+        return;
+    }
+
+    updateConversationOptionsLabels(state.activeConversation);
+    show("conversationOptionsOverlay");
+
+    $("closeConversationOptions")?.focus();
+}
+
+function hideConversationOptions() {
+    hide("conversationOptionsOverlay");
+}
+
+function updateConversationOptionsLabels(conversation) {
+    if (!conversation || !state.user) return;
+
+    const uid = state.user.uid;
+
+    const pinned = (conversation.pinnedBy || []).includes(uid);
+    const muted = (conversation.mutedBy || []).includes(uid);
+
+    setText(
+        "pinConversationLabel",
+        pinned ? "Unpin conversation" : "Pin conversation"
+    );
+
+    setText(
+        "muteConversationLabel",
+        muted ? "Unmute notifications" : "Mute notifications"
+    );
+}
+
+async function handleConversationOption(action) {
+    if (!state.activeConversationId || !state.activeConversation) {
+        hideConversationOptions();
+        return;
+    }
+
+    const conversationId = state.activeConversationId;
+    const conversation = state.activeConversation;
+    const uid = state.user.uid;
+
+    const conversationRef = doc(
+        db,
+        "conversations",
+        conversationId
+    );
+
+    try {
+        if (action === "pin") {
+            const pinned = (conversation.pinnedBy || []).includes(uid);
+
+            await updateDoc(conversationRef, {
+                pinnedBy: pinned
+                    ? (conversation.pinnedBy || []).filter(id => id !== uid)
+                    : arrayUnion(uid)
+            });
+
+            const updated = {
+                ...conversation,
+                pinnedBy: pinned
+                    ? (conversation.pinnedBy || []).filter(id => id !== uid)
+                    : [...(conversation.pinnedBy || []), uid]
+            };
+
+            state.activeConversation = updated;
+            updateConversationOptionsLabels(updated);
+
+            toast(pinned
+                ? "Conversation unpinned."
+                : "Conversation pinned."
+            );
+
+            return;
+        }
+
+        if (action === "mute") {
+            const muted = (conversation.mutedBy || []).includes(uid);
+
+            await updateDoc(conversationRef, {
+                mutedBy: muted
+                    ? (conversation.mutedBy || []).filter(id => id !== uid)
+                    : arrayUnion(uid)
+            });
+
+            const updated = {
+                ...conversation,
+                mutedBy: muted
+                    ? (conversation.mutedBy || []).filter(id => id !== uid)
+                    : [...(conversation.mutedBy || []), uid]
+            };
+
+            state.activeConversation = updated;
+            updateConversationOptionsLabels(updated);
+
+            toast(muted
+                ? "Notifications unmuted."
+                : "Conversation muted."
+            );
+
+            return;
+        }
+
+        if (action === "hide") {
+            const confirmed = confirm(
+                "Hide this conversation from your messages list?"
+            );
+
+            if (!confirmed) return;
+
+            await updateDoc(conversationRef, {
+                hiddenBy: arrayUnion(uid)
+            });
+
+            hideConversationOptions();
+            toast("Conversation hidden.");
+            closeChatListener();
+
+            return;
+        }
+
+    } catch (error) {
+        console.error("Conversation option error:", error);
+        toast("Unable to update conversation.");
+    }
+}
+
+
+/* =========================================================
+   TABS
+========================================================= */
+
+function handleTabs(tab) {
+    if (tab === "chats") {
+        setText("listTitle", "Messages");
+        renderConversationList();
+        return;
+    }
+
+    if (tab === "groups") {
+        window.location.href = "group.html";
+        return;
+    }
+
+    if (tab === "calls") {
+        toast("Call history will be available when call-history records are added.");
+    }
+}
+
+function bindTabButtons() {
+    document.querySelectorAll("[data-tab]").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll("[data-tab]").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            button.classList.add("active");
+            handleTabs(button.dataset.tab);
+        });
+    });
+}
+
+
+/* =========================================================
+   CALLING: TURN CREDENTIALS
+========================================================= */
+
+async function getTurnIceServers() {
+    const token = await state.user.getIdToken();
+
+    const response = await fetch(TURN_WORKER_URL, {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !Array.isArray(result.iceServers)) {
+        throw new Error(
+            result.error || "Unable to obtain call connection credentials."
+        );
+    }
+
+    return result.iceServers;
+}
+
+
+/* =========================================================
+   CALLING: PEER SETUP
+========================================================= */
+
+function setupPeerEvents() {
+    state.callPeer.ontrack = event => {
+        if (!state.remoteStream) {
+            state.remoteStream = new MediaStream();
+        }
+
+        event.streams[0].getTracks().forEach(track => {
+            if (!state.remoteStream.getTracks().some(
+                existing => existing.id === track.id
+            )) {
+                state.remoteStream.addTrack(track);
+            }
+        });
+
+        const remoteVideo = $("remoteVideo");
+
+        if (remoteVideo) {
+            remoteVideo.srcObject = state.remoteStream;
+            remoteVideo.play().catch(() => {});
+        }
+    };
+
+    state.callPeer.onicecandidate = async event => {
+        if (!event.candidate || !state.activeCallId) return;
+
+        const collectionName =
+            state.activeCallRole === "caller"
+                ? "callerCandidates"
+                : "calleeCandidates";
+
+        try {
+            await addDoc(
+                collection(
+                    db,
+                    "calls",
+                    state.activeCallId,
+                    collectionName
+                ),
+                event.candidate.toJSON()
+            );
+        } catch (error) {
+            console.error("ICE candidate upload:", error);
+        }
+    };
+}
+
+
+/* =========================================================
+   CALLING: START OUTGOING CALL
+========================================================= */
+
+async function startCall(type) {
+    if (!state.activeConversationId || !state.activeContact) {
+        toast("Open a conversation first.");
+        return;
+    }
+
+    if (state.activeCallId) {
+        toast("A call is already active.");
+        return;
+    }
+
+    try {
+        state.activeCallType = type;
+        state.activeCallRole = "caller";
+        state.activeCallContact = state.activeContact;
+        state.pendingIceCandidates = [];
+        state.remoteDescriptionReady = false;
+
+        setText("callParticipantName", state.activeContact.displayName);
+        setText("callAvatar", initials(state.activeContact.displayName));
+        setText("callStatus", "Preparing secure connection...");
+
+        show("callOverlay");
+
+        state.callStream =
+            await navigator.mediaDevices.getUserMedia({
+                audio: true,
+                video: type === "video"
+            });
+
+        if (type === "video") {
+            $("localVideo").srcObject = state.callStream;
+            show("localVideoWrap");
+        } else {
+            hide("localVideoWrap");
+        }
+
+        const iceServers = await getTurnIceServers();
+
+        state.callPeer = new RTCPeerConnection({ iceServers });
+
+        state.callStream.getTracks().forEach(track => {
+            state.callPeer.addTrack(track, state.callStream);
+        });
+
+        state.remoteStream = new MediaStream();
+        $("remoteVideo").srcObject = state.remoteStream;
+
+        setupPeerEvents();
+
+        const callRef = doc(collection(db, "calls"));
+        state.activeCallId = callRef.id;
+
+        await setDoc(callRef, {
+            callerId: state.user.uid,
+            calleeId: state.activeContact.uid,
+            type,
+            status: "ringing",
+            conversationId: state.activeConversationId,
+            createdAt: serverTimestamp()
+        });
+
+        const offer = await state.callPeer.createOffer();
+        await state.callPeer.setLocalDescription(offer);
+
+        await updateDoc(callRef, {
+            offer: {
+                type: offer.type,
+                sdp: offer.sdp
+            }
+        });
+
+        listenToOutgoingCall(callRef.id);
+        listenForCandidates(callRef.id, "calleeCandidates");
+
+        setText("callStatus", "Calling...");
+
+    } catch (error) {
+        console.error("Start call error:", error);
+        toast(error.message || "Unable to start the call.");
+        await cleanupCall();
+    }
+}
+
+
+/* =========================================================
+   CALLING: OUTGOING CALL LISTENER
+========================================================= */
+
+function listenToOutgoingCall(callId) {
+    const callRef = doc(db, "calls", callId);
+
+    state.callUnsubscribe?.();
+
+    state.callUnsubscribe = onSnapshot(callRef, async snapshot => {
+        if (!snapshot.exists()) {
+            await cleanupCall();
+            return;
+        }
+
+        const call = snapshot.data();
+
+        if (call.status === "answered" && call.answer) {
+            if (
+                state.callPeer &&
+                !state.callPeer.currentRemoteDescription
+            ) {
+                try {
+                    await state.callPeer.setRemoteDescription(
+                        new RTCSessionDescription(call.answer)
+                    );
+
+                    state.remoteDescriptionReady = true;
+                    await flushPendingIceCandidates();
+
+                    setText("callStatus", "Connected");
+                    startCallTimer(true);
+
+                } catch (error) {
+                    console.error("Remote answer error:", error);
+                }
+            }
+        }
+
+        if (call.status === "rejected") {
+            toast("The call was declined.");
+            await cleanupCall();
+        }
+
+        if (call.status === "ended") {
+            toast("Call ended.");
+            await cleanupCall();
+        }
+    });
+}
+
+
+/* =========================================================
+   CALLING: INCOMING CALL LISTENER
+========================================================= */
+
+function listenForIncomingCalls() {
+    const q = query(
+        collection(db, "calls"),
+        where("calleeId", "==", state.user.uid),
+        where("status", "==", "ringing"),
+        limit(5)
+    );
+
+    state.incomingCallUnsubscribe = onSnapshot(q, async snapshot => {
+        for (const change of snapshot.docChanges()) {
+            if (change.type !== "added") continue;
+
+            const call = {
+                id: change.doc.id,
+                ...change.doc.data()
+            };
+
+            if (state.activeCallId || state.pendingIncomingCall) continue;
+
+            await showIncomingCall(call);
+        }
+    }, error => {
+        console.error("Incoming call listener:", error);
+    });
+}
+
+async function showIncomingCall(call) {
+    state.pendingIncomingCall = call;
+
+    const callerSnapshot = await getDoc(
+        doc(db, "users", call.callerId)
+    );
+
+    const caller = callerSnapshot.exists()
+        ? callerSnapshot.data()
+        : {};
+
+    const name = getContactName(caller);
+
+    setText("incomingCallerName", name);
+
+    setText(
+        "incomingCallType",
+        call.type === "video" ? "Video call" : "Voice call"
+    );
+
+    show("incomingCallOverlay");
+}
