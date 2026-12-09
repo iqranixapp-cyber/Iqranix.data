@@ -2235,3 +2235,238 @@ svg {
         transition-duration: .01ms !important;
     }
 }
+
+/* =========================================================
+   IQRANIX MESSAGES — THREE TARGETED FIXES
+========================================================= */
+
+/* 1. COMPACT CONVERSATION PREVIEWS */
+
+.conversation-item,
+.conversation-card,
+.chat-list-item {
+    width: 100%;
+    min-width: 0;
+    min-height: 76px;
+    padding: 11px 16px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    overflow: hidden;
+
+    color: var(--white);
+    background: transparent;
+
+    border: 0;
+    border-bottom: 1px solid rgba(216,182,110,.12);
+    border-radius: 0;
+
+    box-shadow: none;
+}
+
+.conversation-item:hover,
+.conversation-card:hover,
+.chat-list-item:hover {
+    background: rgba(216,182,110,.07);
+}
+
+.conversation-item img,
+.conversation-card img,
+.chat-list-item img {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+
+    object-fit: cover;
+    border-radius: 50%;
+    border: 1px solid var(--gold-dark);
+}
+
+.conversation-item > div,
+.conversation-card > div,
+.chat-list-item > div {
+    min-width: 0;
+}
+
+.conversation-item h3,
+.conversation-card h3,
+.chat-list-item h3,
+.conversation-item strong,
+.conversation-card strong,
+.chat-list-item strong {
+    overflow: hidden;
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conversation-item p,
+.conversation-card p,
+.chat-list-item p {
+    overflow: hidden;
+    margin-top: 5px;
+
+    color: var(--muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 2. CHAT IMAGES */
+
+.message-bubble {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.message-bubble img,
+.message-image,
+.message-media-image {
+    display: block;
+
+    width: auto;
+    max-width: min(260px, 70vw);
+    max-height: 320px;
+
+    height: auto;
+    object-fit: contain;
+
+    border-radius: 12px;
+}
+
+.message-bubble video,
+.message-video {
+    display: block;
+
+    width: 100%;
+    max-width: 260px;
+    max-height: 320px;
+
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+/* 3. AUDIO PLAYER — NAVY & CHAMPAGNE */
+
+.message-bubble audio {
+    display: none !important;
+}
+
+.voice-player,
+.audio-player,
+.custom-audio-player {
+    width: 100%;
+    min-width: 0;
+    max-width: 270px;
+    min-height: 54px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 9px 11px;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(156,117,54,.5);
+    border-radius: 13px;
+
+    color: var(--gold-light);
+    background: linear-gradient(135deg,#10294a,#061329);
+
+    box-shadow: 0 4px 13px rgba(0,0,0,.16);
+}
+
+.message-row.sent .voice-player,
+.message-row.sent .audio-player,
+.message-row.sent .custom-audio-player {
+    border-color: rgba(156,117,54,.5);
+    color: #fff1cf;
+    background: linear-gradient(135deg,#765b2d,#493619);
+}
+
+.voice-player button,
+.audio-player button,
+.custom-audio-player button {
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(244,217,155,.45);
+    border-radius: 50%;
+
+    color: var(--gold-light);
+    background: rgba(216,182,110,.13);
+}
+
+.voice-player button svg,
+.audio-player button svg,
+.custom-audio-player button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.voice-player audio,
+.audio-player audio,
+.custom-audio-player audio {
+    display: none !important;
+}
+
+.voice-player *,
+.audio-player *,
+.custom-audio-player * {
+    min-width: 0;
+}
+
+.voice-player .progress,
+.audio-player .progress,
+.custom-audio-player .progress {
+    flex: 1;
+    height: 4px;
+
+    overflow: hidden;
+    border-radius: 10px;
+
+    background: rgba(244,217,155,.22);
+}
+
+.voice-player .progress-fill,
+.audio-player .progress-fill,
+.custom-audio-player .progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--gold-light);
+}
+
+.voice-player .duration,
+.audio-player .duration,
+.custom-audio-player .duration {
+    flex-shrink: 0;
+    color: inherit;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+/* MOBILE MEDIA CONTAINMENT */
+
+@media(max-width:650px) {
+    .message-bubble img,
+    .message-image,
+    .message-media-image {
+        max-width: min(230px, 68vw);
+        max-height: 280px;
+    }
+
+    .voice-player,
+    .audio-player,
+    .custom-audio-player {
+        max-width: 245px;
+    }
+}
