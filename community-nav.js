@@ -491,6 +491,164 @@ onAuthStateChanged(auth, user => {
 
 });
 
+/* ============================================================
+   IQRANIX COMMUNITY — HORIZONTAL SWIPE NAVIGATION
+   Swipe left  = Next Community page
+   Swipe right = Previous Community page
+
+   Order:
+   community.html → search.html → reels.html
+   → messages.html → account.html
+
+   Existing bottom navigation remains unchanged.
+============================================================ */
+
+(function setupCommunitySwipeNavigation() {
+    "use strict";
+
+    const SWIPE_PAGES = [
+        "community.html",
+        "search.html",
+        "reels.html",
+        "messages.html",
+        "account.html"
+    ];
+
+    const SWIPE_DISTANCE = 70;
+    const DIRECTION_RATIO = 1.35;
+
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let tracking = false;
+
+    const currentFile =
+        window.location.pathname.split("/").pop().toLowerCase();
+
+    const currentIndex = SWIPE_PAGES.indexOf(currentFile);
+
+    // Do not activate on pages outside the main Community navigation.
+    if (currentIndex === -1) return;
+
+    function isExcludedTarget(target) {
+        if (!(target instanceof Element)) return true;
+
+        // Never interfere with interactive controls.
+        if (
+            target.closest(
+                'input, textarea, select, button, a, ' +
+                '[contenteditable="true"], [data-no-swipe], ' +
+                '[role="dialog"], video, audio'
+            )
+        ) {
+            return true;
+        }
+
+        // Preserve horizontal scrolling areas such as galleries.
+        let element = target;
+
+        while (element && element !== document.body) {
+            const style = window.getComputedStyle(element);
+
+            const canScrollHorizontally =
+                element.scrollWidth > element.clientWidth + 5 &&
+                (
+                    style.overflowX === "auto" ||
+                    style.overflowX === "scroll"
+                );
+
+            if (canScrollHorizontally) return true;
+
+            element = element.parentElement;
+        }
+
+        return false;
+    }
+
+    document.addEventListener("touchstart", function (event) {
+        if (event.touches.length !== 1) {
+            tracking = false;
+            return;
+        }
+
+        const touch = event.touches[0];
+
+        if (isExcludedTarget(event.target)) {
+            tracking = false;
+            return;
+        }
+
+        startX = touch.clientX;
+        startY = touch.clientY;
+        startTime = Date.now();
+        tracking = true;
+
+    }, { passive: true });
+
+    document.addEventListener("touchmove", function (event) {
+        if (!tracking || event.touches.length !== 1) {
+            tracking = false;
+        }
+    }, { passive: true });
+
+    document.addEventListener("touchend", function (event) {
+        if (!tracking || !event.changedTouches.length) {
+            tracking = false;
+            return;
+        }
+
+        tracking = false;
+
+        const touch = event.changedTouches[0];
+
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+
+        const elapsed = Date.now() - startTime;
+
+        // Ignore vertical scrolling and small movements.
+        if (
+            Math.abs(deltaX) < SWIPE_DISTANCE ||
+            Math.abs(deltaX) < Math.abs(deltaY) * DIRECTION_RATIO
+        ) {
+            return;
+        }
+
+        // Ignore unusually long gestures.
+        if (elapsed > 1000) return;
+
+        let nextIndex = currentIndex;
+
+        if (deltaX < 0) {
+            // Swipe left: move forward.
+            nextIndex++;
+        } else {
+            // Swipe right: move backward.
+            nextIndex--;
+        }
+
+        // Do not wrap around at either end.
+        if (
+            nextIndex < 0 ||
+            nextIndex >= SWIPE_PAGES.length
+        ) {
+            return;
+        }
+
+        const destination = SWIPE_PAGES[nextIndex];
+
+        if (destination) {
+            window.location.href = destination;
+        }
+
+    }, { passive: true });
+
+    document.addEventListener("touchcancel", function () {
+        tracking = false;
+    }, { passive: true });
+
+})();
+
 
 /* =====================================================
    END — IQRANIX SIGNATURE COMMUNITY NAVIGATION
