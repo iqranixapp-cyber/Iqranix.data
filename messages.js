@@ -2346,3 +2346,718 @@ async function showIncomingCall(call) {
 
     show("incomingCallOverlay");
 }
+/* =========================================================
+   CALLING: ACCEPT INCOMING CALL
+========================================================= */
+
+async function acceptIncomingCall() {
+    const call = state.pendingIncomingCall;
+    if (!call) return;
+
+    try {
+        hide("incomingCallOverlay");
+        show("callOverlay");
+
+        state.activeCallId = call.id;
+        state.activeCallType = call.type;
+        state.activeCallRole = "callee";
+        state.pendingIceCandidates = [];
+        state.remoteDescriptionReady = false;
+
+        state.activeCallContact = {
+            uid: call.callerId,
+            displayName: $("incomingCallerName").textContent
+        };
+
+        setText(
+            "callParticipantName",
+            state.activeCallContact.displayName
+        );
+
+        setText("callStatus", "Connecting...");
+
+        state.callStream =
+            await navigator.mediaDevices.getUserMedia({
+                audio: true,
+                video: call.type === "video"
+            });
+
+        if (call.type === "video") {
+            $("localVideo").srcObject = state.callStream;
+            show("localVideoWrap");
+        } else {
+            hide("localVideoWrap");
+        }
+
+        const iceServers = await getTurnIceServers();
+
+        state.callPeer = new RTCPeerConnection({ iceServers });
+
+        state.callStream.getTracks().forEach(track => {
+            state.callPeer.addTrack(track, state.callStream);
+        });
+
+        state.remoteStream = new MediaStream();
+        $("remoteVideo").srcObject = state.remoteStream;
+
+        setupPeerEvents();
+
+        await state.callPeer.setRemoteDescription(
+            new RTCSessionDescription(call.offer)
+        );
+
+        state.remoteDescriptionReady = true;
+
+        listenForCandidates(call.id, "callerCandidates");
+        await flushPendingIceCandidates();
+
+        const answer = await state.callPeer.createAnswer();
+        await state.callPeer.setLocalDescription(answer);
+
+        await updateDoc(
+            doc(db, "calls", call.id),
+            {
+                status: "answered",
+                answer: {
+                    type: answer.type,
+                    sdp: answer.sdp
+                }
+            }
+        );
+
+        listenToIncomingActiveCall(call.id);
+
+        setText("callStatus", "Connected");
+        startCallTimer(true);
+
+    } catch (error) {
+        console.error("Accept call error:", error);
+        toast(error.message || "Unable to answer the call.");
+        await cleanupCall();
+    }
+}
+
+
+/* =========================================================
+   CALLING: DECLINE
+========================================================= */
+
+async function declineIncomingCall() {
+    const call = state.pendingIncomingCall;
+
+    hide("incomingCallOverlay");
+
+    if (!call) return;
+
+    try {
+        await updateDoc(
+            doc(db, "calls", call.id),
+            {
+                status: "rejected",
+                rejectedAt: serverTimestamp()
+            }
+        );
+    } catch (error) {
+        console.error(error);
+        toast("Unable to decline call.");
+    }
+
+    state.pendingIncomingCall = null;
+}
+
+
+/* =========================================================
+   CALLING: ACTIVE CALLEE LISTENER
+========================================================= */
+
+function listenToIncomingActiveCall(callId) {
+    const callRef = doc(db, "calls", callId);
+
+    state.callUnsubscribe?.();
+
+    state.callUnsubscribe = onSnapshot(callRef, async snapshot => {
+        if (!snapshot.exists()) {
+            await cleanupCall();
+            return;
+        }
+
+        const call = snapshot.data();
+
+        if (call.status === "ended" || call.status === "rejected") {
+            toast("Call ended.");
+            await cleanupCall();
+        }
+    });
+}
+
+
+/* =========================================================
+   CALLING: ICE CANDIDATES
+========================================================= */
+
+async function flushPendingIceCandidates() {
+    if (!state.callPeer || !state.remoteDescriptionReady) return;
+
+    const pending = [...state.pendingIceCandidates];
+    state.pendingIceCandidates = [];
+
+    for (const candidate of pending) {
+        try {
+            await state.callPeer.addIceCandidate(
+                new RTCIceCandidate(candidate)
+            );
+        } catch (error) {
+            console.warn("Queued ICE candidate:", error);
+        }
+    }
+}
+
+function listenForCandidates(callId, collectionName) {
+    const candidateQuery = collection(
+        db,
+        "calls",
+        callId,
+        collectionName
+    );
+
+    const unsubscribe = onSnapshot(candidateQuery, snapshot => {
+        snapshot.docChanges().forEach(async change => {
+            if (change.type !== "added") return;
+            if (!state.callPeer) return;
+
+            const candidate = change.doc.data();
+
+            if (!state.remoteDescriptionReady) {
+                state.pendingIceCandidates.push(candidate);
+                return;
+            }
+
+            try {
+                await state.callPeer.addIceCandidate(
+                    new RTCIceCandidate(candidate)
+                );
+            } catch (error) {
+                console.warn("ICE candidate:", error);
+            }
+        });
+    }, error => {
+        console.error("Candidate listener:", error);
+    });
+
+    state.candidateUnsubscribes.push(unsubscribe);
+}
+
+
+/* =========================================================
+   CALLING: CONTROLS
+========================================================= */
+
+function toggleCallMute() {
+    if (!state.callStream) return;
+
+    state.muted = !state.muted;
+
+    state.callStream.getAudioTracks().forEach(track => {
+        track.enabled = !state.muted;
+    });
+
+    const label = $("muteCallButton")?.querySelector("span");
+
+    if (label) {
+        label.textContent = state.muted ? "Unmute" : "Mute";
+    }
+}
+
+function toggleCallCamera() {
+    if (!state.callStream) return;
+
+    const videoTracks = state.callStream.getVideoTracks();
+
+    if (!videoTracks.length) {
+        toast("Camera is not available in this voice call.");
+        return;
+    }
+
+    state.cameraEnabled = !state.cameraEnabled;
+
+    videoTracks.forEach(track => {
+        track.enabled = state.cameraEnabled;
+    });
+
+    const label = $("cameraCallButton")?.querySelector("span");
+
+    if (label) {
+        label.textContent = state.cameraEnabled ? "Camera" : "Camera off";
+    }
+}
+
+function toggleCallSpeaker() {
+    state.speakerEnabled = !state.speakerEnabled;
+
+    const remoteVideo = $("remoteVideo");
+
+    if (remoteVideo) {
+        remoteVideo.volume = state.speakerEnabled ? 1 : 0;
+    }
+
+    const label = $("speakerCallButton")?.querySelector("span");
+
+    if (label) {
+        label.textContent = state.speakerEnabled ? "Speaker" : "Muted";
+    }
+}
+
+function startCallTimer(started) {
+    if (!started) return;
+
+    if (state.callTimer) {
+        clearInterval(state.callTimer);
+    }
+
+    state.callStartedAt = Date.now();
+
+    state.callTimer = setInterval(() => {
+        const elapsed = Math.floor(
+            (Date.now() - state.callStartedAt) / 1000
+        );
+
+        const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
+        const seconds = String(elapsed % 60).padStart(2, "0");
+
+        setText("callDuration", `${minutes}:${seconds}`);
+    }, 1000);
+}
+
+
+/* =========================================================
+   CALLING: END AND CLEANUP
+========================================================= */
+
+async function endCall() {
+    const callId = state.activeCallId;
+
+    if (callId) {
+        try {
+            await updateDoc(
+                doc(db, "calls", callId),
+                {
+                    status: "ended",
+                    endedAt: serverTimestamp()
+                }
+            );
+        } catch (error) {
+            console.warn("End call update:", error);
+        }
+    }
+
+    await cleanupCall();
+}
+
+async function cleanupCall() {
+    state.callUnsubscribe?.();
+    state.callUnsubscribe = null;
+
+    state.candidateUnsubscribes.forEach(unsubscribe => unsubscribe());
+    state.candidateUnsubscribes = [];
+
+    if (state.callTimer) {
+        clearInterval(state.callTimer);
+        state.callTimer = null;
+    }
+
+    if (state.callPeer) {
+        state.callPeer.ontrack = null;
+        state.callPeer.onicecandidate = null;
+        state.callPeer.close();
+        state.callPeer = null;
+    }
+
+    if (state.callStream) {
+        state.callStream.getTracks().forEach(track => track.stop());
+        state.callStream = null;
+    }
+
+    if (state.remoteStream) {
+        state.remoteStream.getTracks().forEach(track => track.stop());
+        state.remoteStream = null;
+    }
+
+    if ($("localVideo")) $("localVideo").srcObject = null;
+    if ($("remoteVideo")) $("remoteVideo").srcObject = null;
+
+    hide("localVideoWrap");
+    hide("remoteVideoWrap");
+    hide("callOverlay");
+    hide("incomingCallOverlay");
+
+    setText("callDuration", "00:00");
+    setText("callStatus", "Connecting...");
+
+    state.activeCallId = null;
+    state.activeCallType = null;
+    state.activeCallRole = null;
+    state.activeCallContact = null;
+    state.pendingIncomingCall = null;
+
+    state.pendingIceCandidates = [];
+    state.remoteDescriptionReady = false;
+
+    state.muted = false;
+    state.cameraEnabled = true;
+    state.speakerEnabled = true;
+}
+
+
+/* =========================================================
+   ATTACHMENT MENU
+========================================================= */
+
+function openAttachmentMenu() {
+    show("attachmentOverlay");
+}
+
+function closeAttachmentMenu() {
+    hide("attachmentOverlay");
+}
+
+function openFilePicker(inputId) {
+    closeAttachmentMenu();
+    $(inputId)?.click();
+}
+
+
+/* =========================================================
+   EVENT HANDLERS
+========================================================= */
+
+function bindEvents() {
+    bindTabButtons();
+
+    $("sendMessageButton")?.addEventListener(
+        "click",
+        sendTextMessage
+    );
+
+    $("messageInput")?.addEventListener("keydown", event => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            sendTextMessage();
+        }
+    });
+
+    $("messageInput")?.addEventListener("input", event => {
+        event.target.style.height = "auto";
+        event.target.style.height =
+            `${Math.min(event.target.scrollHeight, 120)}px`;
+    });
+
+    $("backToConversations")?.addEventListener(
+        "click",
+        closeChatListener
+    );
+
+    $("newMessageButton")?.addEventListener(
+        "click",
+        openPeopleSearch
+    );
+
+    $("startConversationButton")?.addEventListener(
+        "click",
+        openPeopleSearch
+    );
+
+    $("conversationSearch")?.addEventListener(
+        "input",
+        renderConversationList
+    );
+
+    $("attachmentButton")?.addEventListener(
+        "click",
+        openAttachmentMenu
+    );
+
+    $("closeAttachmentSheet")?.addEventListener(
+        "click",
+        closeAttachmentMenu
+    );
+
+    $("attachmentOverlay")?.addEventListener("click", event => {
+        if (event.target === $("attachmentOverlay")) {
+            closeAttachmentMenu();
+        }
+    });
+
+    $("selectImageButton")?.addEventListener(
+        "click",
+        () => openFilePicker("imageInput")
+    );
+
+    $("selectVideoButton")?.addEventListener(
+        "click",
+        () => openFilePicker("videoInput")
+    );
+
+    $("selectDocumentButton")?.addEventListener(
+        "click",
+        () => openFilePicker("documentInput")
+    );
+
+    $("selectAudioButton")?.addEventListener(
+        "click",
+        () => openFilePicker("audioInput")
+    );
+
+    $("imageInput")?.addEventListener("change", event => {
+        sendAttachment(event.target.files[0], "image");
+        event.target.value = "";
+    });
+
+    $("videoInput")?.addEventListener("change", event => {
+        sendAttachment(event.target.files[0], "video");
+        event.target.value = "";
+    });
+
+    $("documentInput")?.addEventListener("change", event => {
+        sendAttachment(event.target.files[0], "document");
+        event.target.value = "";
+    });
+
+    $("audioInput")?.addEventListener("change", event => {
+        sendAttachment(event.target.files[0], "audio");
+        event.target.value = "";
+    });
+
+    $("voiceNoteButton")?.addEventListener("click", () => {
+        if (state.recorder && state.recorder.state !== "inactive") {
+            stopVoiceRecording();
+        } else {
+            startVoiceRecording();
+        }
+    });
+
+    $("cancelReply")?.addEventListener("click", () => {
+        state.replyMessage = null;
+        hide("replyPreview");
+    });
+
+    /* Conversation options sheet */
+    $("chatMoreButton")?.addEventListener(
+        "click",
+        showConversationOptions
+    );
+
+    $("closeConversationOptions")?.addEventListener(
+        "click",
+        hideConversationOptions
+    );
+
+    $("conversationOptionsOverlay")?.addEventListener("click", event => {
+        if (event.target === $("conversationOptionsOverlay")) {
+            hideConversationOptions();
+        }
+    });
+
+    $("conversationOptionsSheet")?.addEventListener("click", event => {
+        event.stopPropagation();
+    });
+
+    document.querySelectorAll("[data-conversation-action]").forEach(button => {
+        button.addEventListener("click", () => {
+            handleConversationOption(
+                button.dataset.conversationAction
+            );
+        });
+    });
+
+    $("closePinnedMessage")?.addEventListener("click", () => {
+        hide("pinnedMessage");
+    });
+
+    $("messageOptions")?.addEventListener("click", event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+
+        handleMessageAction(button.dataset.action);
+    });
+
+    $("messageList")?.addEventListener("click", event => {
+        const row = event.target.closest(".message-row");
+        if (!row) return;
+
+        if (event.target.closest("img, video, audio, a, button, input")) {
+            return;
+        }
+
+        const message = state.messages.find(
+            item => item.id === row.dataset.messageId
+        );
+
+        if (message) {
+            state.selectedMessage = message;
+        }
+    });
+
+    $("voiceCallButton")?.addEventListener(
+        "click",
+        () => startCall("audio")
+    );
+
+    $("videoCallButton")?.addEventListener(
+        "click",
+        () => startCall("video")
+    );
+
+    $("endCallButton")?.addEventListener("click", endCall);
+
+    $("muteCallButton")?.addEventListener(
+        "click",
+        toggleCallMute
+    );
+
+    $("speakerCallButton")?.addEventListener(
+        "click",
+        toggleCallSpeaker
+    );
+
+    $("cameraCallButton")?.addEventListener(
+        "click",
+        toggleCallCamera
+    );
+
+    $("acceptCallButton")?.addEventListener(
+        "click",
+        acceptIncomingCall
+    );
+
+    $("declineCallButton")?.addEventListener(
+        "click",
+        declineIncomingCall
+    );
+
+    $("minimizeCallButton")?.addEventListener("click", () => {
+        toast("Your call is still active.");
+    });
+
+    $("profileButton")?.addEventListener("click", () => {
+        window.location.href = "profile.html";
+    });
+
+    $("notificationsButton")?.addEventListener("click", () => {
+        window.location.href = "notifications.html";
+    });
+
+    $("searchFilterButton")?.addEventListener("click", () => {
+        toast("Search currently filters conversation names.");
+    });
+
+    document.addEventListener("click", event => {
+        const menu = $("messageOptions");
+
+        if (
+            menu &&
+            !menu.hidden &&
+            !menu.contains(event.target) &&
+            !event.target.closest(".message-row")
+        ) {
+            hide("messageOptions");
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            hide("messageOptions");
+            hide("attachmentOverlay");
+            hide("incomingCallOverlay");
+            hideConversationOptions();
+        }
+    });
+
+    window.addEventListener("beforeunload", () => {
+        state.conversationUnsubscribe?.();
+        state.messageUnsubscribe?.();
+        state.incomingCallUnsubscribe?.();
+
+        state.candidateUnsubscribes.forEach(unsubscribe => unsubscribe());
+
+        if (state.callPeer) {
+            state.callPeer.close();
+        }
+
+        if (state.callStream) {
+            state.callStream.getTracks().forEach(track => track.stop());
+        }
+
+        if (state.recordingStream) {
+            state.recordingStream.getTracks().forEach(track => track.stop());
+        }
+
+        revokeObjectUrls();
+    });
+}
+
+
+/* =========================================================
+   INITIAL UI STATE
+========================================================= */
+
+hide("activeChat");
+show("welcomeScreen");
+
+hide("attachmentOverlay");
+hide("callOverlay");
+hide("incomingCallOverlay");
+hide("messageOptions");
+hide("replyPreview");
+hide("attachmentPreview");
+hide("pinnedMessage");
+hide("messageLoading");
+hide("conversationEmpty");
+hide("conversationOptionsOverlay");
+
+
+/* =====================================================
+   IQRANIX — VOICE RECORDING WAVE ANIMATION
+===================================================== */
+
+function setupVoiceWaveAnimation() {
+    const button = document.getElementById("recordVoiceButton");
+
+    if (!button || button.dataset.waveReady === "true") return;
+
+    button.dataset.waveReady = "true";
+
+    const wave = document.createElement("div");
+    wave.className = "iq-voice-wave";
+    wave.hidden = true;
+    wave.setAttribute("aria-label", "Voice recording in progress");
+
+    for (let i = 0; i < 8; i++) {
+        wave.appendChild(document.createElement("span"));
+    }
+
+    button.insertAdjacentElement("afterend", wave);
+
+    function updateWave() {
+        const recording = button.classList.contains("recording");
+
+        wave.hidden = !recording;
+        button.setAttribute("aria-pressed", String(recording));
+    }
+
+    const observer = new MutationObserver(updateWave);
+
+    observer.observe(button, {
+        attributes: true,
+        attributeFilter: ["class"]
+    });
+
+    updateWave();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupVoiceWaveAnimation, {
+        once: true
+    });
+} else {
+    setupVoiceWaveAnimation();
+}
