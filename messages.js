@@ -1246,6 +1246,25 @@ async function sendAttachment(file, type) {
 /* =========================================================
    VOICE NOTES
 ========================================================= */
+function showVoiceRecordingWave() {
+    const status = $("contactStatus");
+    if (!status) return;
+
+    status.innerHTML = `
+        <span class="iq-live-recording">
+            <span>Recording</span>
+            <span class="iq-wave">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+        </span>
+    `;
+}
 
 async function startVoiceRecording() {
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -1286,7 +1305,10 @@ async function startVoiceRecording() {
 
             stopRecordingStream();
 
-            if (!blob.size) return;
+            if (!blob.size) {
+                setText("contactStatus", "Connected");
+                return;
+            }
 
             const file = new File(
                 [blob],
@@ -1294,19 +1316,24 @@ async function startVoiceRecording() {
                 { type: blob.type }
             );
 
-            await sendAttachment(file, "voice");
-            setText("contactStatus", "Connected");
+            try {
+                await sendAttachment(file, "voice");
+            } finally {
+                setText("contactStatus", "Connected");
+            }
         };
 
         state.recorder.start();
         state.recordingStartedAt = Date.now();
 
-        setText("contactStatus", "Recording voice message...");
+        showVoiceRecordingWave();
+
         toast("Recording started. Tap the microphone again to finish.");
 
     } catch (error) {
         console.error(error);
         stopRecordingStream();
+        setText("contactStatus", "Connected");
         toast("Microphone permission was not granted.");
     }
 }
@@ -1319,14 +1346,7 @@ function stopVoiceRecording() {
     setText("contactStatus", "Sending voice message...");
 }
 
-function stopRecordingStream() {
-    if (state.recordingStream) {
-        state.recordingStream.getTracks().forEach(track => track.stop());
-        state.recordingStream = null;
-    }
-
-    state.recorder = null;
-}
+            
 
 
 /* =========================================================
