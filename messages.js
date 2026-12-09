@@ -364,7 +364,7 @@ function initializeApplication() {
 
     // These listeners connect after the interface is already ready.
     listenToConversations();
-    listenForIncomingCalls();
+    
 
     console.log("IQRANIX Messages interface opened.");
 }
