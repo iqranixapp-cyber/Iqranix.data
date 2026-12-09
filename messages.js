@@ -1587,3 +1587,320 @@ async function recallMessage(message) {
         );
     }
 }
+/* =========================================================
+   DELETE FOR ME
+========================================================= */
+
+async function deleteMessageForMe(message) {
+    if (!confirm("Hide this message from your chat?")) return;
+
+    await updateDoc(getMessageDocumentRef(message), {
+        hiddenFor: arrayUnion(state.user.uid)
+    });
+
+    toast("Message hidden from your view.");
+}
+
+
+/* =========================================================
+   REACTIONS
+========================================================= */
+
+async function addReaction(message, emoji) {
+    try {
+        await updateDoc(getMessageDocumentRef(message), {
+            [`reactions.${state.user.uid}`]: emoji
+        });
+    } catch (error) {
+        console.error(error);
+        toast("Unable to add reaction.");
+    }
+}
+
+function showReactionPicker(message) {
+    const existing = document.querySelector(".reaction-picker");
+    existing?.remove();
+
+    const picker = document.createElement("div");
+    picker.className = "reaction-picker";
+
+    picker.innerHTML = REACTIONS.map(emoji => `
+        <button type="button" data-emoji="${emoji}">
+            ${emoji}
+        </button>
+    `).join("");
+
+    document.body.appendChild(picker);
+
+    picker.style.position = "fixed";
+    picker.style.left = "50%";
+    picker.style.top = "50%";
+    picker.style.transform = "translate(-50%,-50%)";
+    picker.style.zIndex = "300";
+    picker.style.padding = "12px";
+    picker.style.borderRadius = "15px";
+    picker.style.background = "#102443";
+    picker.style.border = "1px solid #d8b66e";
+    picker.style.display = "flex";
+    picker.style.gap = "8px";
+
+    picker.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", async () => {
+            await addReaction(message, button.dataset.emoji);
+            picker.remove();
+        });
+    });
+
+    setTimeout(() => {
+        const closePicker = event => {
+            if (!picker.contains(event.target)) {
+                picker.remove();
+                document.removeEventListener("click", closePicker);
+            }
+        };
+
+        document.addEventListener("click", closePicker);
+    }, 100);
+}
+
+
+/* =========================================================
+   FORWARD MESSAGE
+========================================================= */
+
+async function forwardMessage(message) {
+    if (message.recalled) {
+        toast("This message is no longer available.");
+        return;
+    }
+
+    const targetId = prompt(
+        "Enter the conversation ID to forward this message to:"
+    );
+
+    if (!targetId) return;
+
+    const cleanTargetId = targetId.trim();
+
+    const targetSnapshot = await getDoc(
+        doc(db, "conversations", cleanTargetId)
+    );
+
+    if (!targetSnapshot.exists()) {
+        toast("That conversation was not found.");
+        return;
+    }
+
+    const target = targetSnapshot.data();
+
+    if (!(target.participants || []).includes(state.user.uid)) {
+        toast("You are not a participant in that conversation.");
+        return;
+    }
+
+    let mediaKey = null;
+
+    if (message.mediaKey) {
+        const blob = await downloadR2Media(message);
+
+        const file = new File(
+            [blob],
+            message.fileName || "forwarded-file",
+            { type: message.mimeType || blob.type }
+        );
+
+        const uploaded = await uploadToR2(file, cleanTargetId);
+        mediaKey = uploaded.key;
+    }
+
+    const otherUid = (target.participants || [])
+        .find(uid => uid !== state.user.uid);
+
+    const forwarded = {
+        senderId: state.user.uid,
+        receiverId: otherUid,
+        conversationId: cleanTargetId,
+        type: message.type,
+        text: message.text || "",
+        createdAt: serverTimestamp(),
+        forwarded: true,
+        replyTo: null
+    };
+
+    if (mediaKey) {
+        forwarded.mediaKey = mediaKey;
+        forwarded.fileName = message.fileName || "";
+        forwarded.fileSize = message.fileSize || 0;
+        forwarded.mimeType = message.mimeType || "";
+    }
+
+    await addDoc(
+        collection(db, "conversations", cleanTargetId, "messages"),
+        forwarded
+    );
+
+    await updateDoc(
+        doc(db, "conversations", cleanTargetId),
+        {
+            lastMessage: getPreviewForMessage(message),
+            lastMessageAt: serverTimestamp(),
+            lastSenderId: state.user.uid,
+            [`unreadCounts.${otherUid}`]: increment(1)
+        }
+    );
+
+    toast("Message forwarded.");
+}
+
+
+/* =========================================================
+   PEOPLE SEARCH
+========================================================= */
+
+function createPeopleModal() {
+    if (state.peopleModal) return state.peopleModal;
+
+    const modal = document.createElement("div");
+    modal.id = "peopleModal";
+    modal.className = "overlay";
+
+    modal.innerHTML = `
+        <section class="attachment-sheet people-sheet">
+            <div class="sheet-heading">
+                <h2>New conversation</h2>
+                <button type="button"
+                        class="icon-button"
+                        id="closePeopleModal">
+                    ✕
+                </button>
+            </div>
+
+            <input
+                id="peopleSearchInput"
+                type="search"
+                placeholder="Search usernames..."
+                autocomplete="off"
+                style="
+                    width:100%;
+                    padding:14px;
+                    border:1px solid rgba(216,182,110,.35);
+                    border-radius:12px;
+                    background:#020c1c;
+                    color:white;
+                    margin-bottom:15px;
+                "
+            >
+
+            <div id="peopleResults"
+                 style="max-height:55vh;overflow:auto;">
+            </div>
+        </section>
+    `;
+
+    document.body.appendChild(modal);
+    state.peopleModal = modal;
+
+    $("closePeopleModal").addEventListener("click", () => {
+        modal.remove();
+        state.peopleModal = null;
+    });
+
+    $("peopleSearchInput").addEventListener("input", event => {
+        renderPeopleResults(event.target.value);
+    });
+
+    return modal;
+}
+
+async function openPeopleSearch() {
+    createPeopleModal();
+
+    $("peopleSearchInput").value = "";
+    $("peopleResults").innerHTML =
+        `<p style="color:#9ba9c1;padding:15px">Loading people...</p>`;
+
+    try {
+        const snapshot = await getDocs(
+            query(collection(db, "users"), limit(100))
+        );
+
+        state.people = snapshot.docs
+            .map(item => ({
+                uid: item.id,
+                ...item.data()
+            }))
+            .filter(person => person.uid !== state.user.uid);
+
+        renderPeopleResults("");
+
+    } catch (error) {
+        console.error(error);
+        $("peopleResults").textContent = "Unable to load people.";
+    }
+}
+
+function renderPeopleResults(search) {
+    const container = $("peopleResults");
+    if (!container) return;
+
+    const term = search.toLowerCase().replace(/^@/, "").trim();
+
+    const results = state.people.filter(person => {
+        const username = (person.username || "").toLowerCase();
+        const name = getContactName(person).toLowerCase();
+
+        return !term ||
+            username.includes(term) ||
+            name.includes(term);
+    });
+
+    container.innerHTML = "";
+
+    if (!results.length) {
+        container.textContent = "No matching users found.";
+        return;
+    }
+
+    results.forEach(person => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.style.cssText = `
+            width:100%;
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:13px;
+            margin-bottom:7px;
+            border:1px solid rgba(216,182,110,.16);
+            border-radius:12px;
+            background:rgba(255,255,255,.035);
+            color:white;
+            text-align:left;
+        `;
+
+        button.innerHTML = `
+            <span style="
+                width:42px;height:42px;border-radius:50%;
+                display:grid;place-items:center;
+                overflow:hidden;background:#18385f;
+                border:1px solid #d8b66e;
+            ">
+                ${safeAvatar(person)}
+            </span>
+
+            <span>
+                <strong>${escapeHTML(getContactName(person))}</strong>
+                <small style="display:block;color:#9ba9c1;margin-top:4px">
+                    @${escapeHTML(person.username || "")}
+                </small>
+            </span>
+        `;
+
+        button.addEventListener("click", () => {
+            startConversation(person);
+        });
+
+        container.appendChild(button);
+    });
+}
