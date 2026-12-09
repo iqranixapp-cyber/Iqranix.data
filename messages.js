@@ -3060,3 +3060,49 @@ hide("pinnedMessage");
 hide("messageLoading");
 hide("conversationEmpty");
 hide("conversationOptionsOverlay");
+/* =====================================================
+   IQRANIX — VOICE RECORDING WAVE ANIMATION
+===================================================== */
+
+function setupVoiceWaveAnimation() {
+    const button = document.getElementById("recordVoiceButton");
+
+    if (!button || button.dataset.waveReady === "true") return;
+
+    button.dataset.waveReady = "true";
+
+    const wave = document.createElement("div");
+    wave.className = "iq-voice-wave";
+    wave.hidden = true;
+    wave.setAttribute("aria-label", "Voice recording in progress");
+
+    for (let i = 0; i < 8; i++) {
+        wave.appendChild(document.createElement("span"));
+    }
+
+    button.insertAdjacentElement("afterend", wave);
+
+    function updateWave() {
+        const recording = button.classList.contains("recording");
+
+        wave.hidden = !recording;
+        button.setAttribute("aria-pressed", String(recording));
+    }
+
+    const observer = new MutationObserver(updateWave);
+
+    observer.observe(button, {
+        attributes: true,
+        attributeFilter: ["class"]
+    });
+
+    updateWave();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupVoiceWaveAnimation, {
+        once: true
+    });
+} else {
+    setupVoiceWaveAnimation();
+}
