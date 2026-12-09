@@ -1904,42 +1904,107 @@ function renderPeopleResults(search) {
         container.appendChild(button);
     });
 }
- {
-  
-: [],
+
+async function startConversation(person) {
+    if (!person?.uid || !state.user) {
+        toast("Unable to identify this user.");
+        return;
+    }
+
+    if (person.uid === state.user.uid) {
+        toast("You cannot start a conversation with yourself.");
+        return;
+    }
+
+    const ids = [state.user.uid, person.uid].sort();
+    const conversationId = ids.join("_");
+
+    const conversationRef = doc(
+        db,
+        "conversations",
+        conversationId
+    );
+
+    try {
+        let conversationSnapshot = await getDoc(conversationRef);
+
+        if (!conversationSnapshot.exists()) {
+            const names = {
+                [state.user.uid]: currentUserName(),
+                [person.uid]: getContactName(person)
+            };
+
+            const usernames = {
+                [state.user.uid]: state.profile?.username || "",
+                [person.uid]: person.username || ""
+            };
+
+            const photos = {
+                [state.user.uid]: getContactPhoto(state.profile),
+                [person.uid]: getContactPhoto(person)
+            };
+
+            await setDoc(conversationRef, {
+                participants: ids,
+
+                participantNames: names,
+                participantUsernames: usernames,
+                participantPhotos: photos,
+
+                lastMessage: "",
+                lastMessageAt: serverTimestamp(),
+
+                unreadCounts: {
+                    [state.user.uid]: 0,
+                    [person.uid]: 0
+                },
+
+                createdAt: serverTimestamp(),
+
+                hiddenBy: [],
+                pinnedBy: [],
                 mutedBy: []
             });
+
+            conversationSnapshot = await getDoc(conversationRef);
+        }
+
+        if (!conversationSnapshot.exists()) {
+            throw new Error("Conversation document was not created.");
+        }
+
+        const conversation = {
+            id: conversationId,
+            ...conversationSnapshot.data()
+        };
+
+        const index = state.conversations.findIndex(
+            item => item.id === conversationId
+        );
+
+        if (index === -1) {
+            state.conversations.unshift(conversation);
+        } else {
+            state.conversations[index] = conversation;
         }
 
         state.peopleModal?.remove();
         state.peopleModal = null;
 
-        const updated = await getDoc(conversationRef);
-
-        if (updated.exists()) {
-            const conversation = {
-                id: conversationId,
-                ...updated.data()
-            };
-
-            const index = state.conversations.findIndex(
-                item => item.id === conversationId
-            );
-
-            if (index === -1) {
-                state.conversations.unshift(conversation);
-            } else {
-                state.conversations[index] = conversation;
-            }
-
-            await openConversation(conversationId);
-        }
+        await openConversation(conversationId);
 
     } catch (error) {
         console.error("Start conversation:", error);
-        toast("Unable to start this conversation.");
+        console.error("Error code:", error.code);
+
+        if (error.code === "permission-denied") {
+            toast("Permission denied. Check your Firestore conversation rules.");
+        } else {
+            toast("Unable to start this conversation. Please try again.");
+        }
     }
 }
+
                   
 /* =========================================================
    CONVERSATION OPTIONS SHEET
