@@ -1906,62 +1906,7 @@ function renderPeopleResults(search) {
 }
  {
   
-async function startConversation(person) {
-    if (!person?.uid || !state.user) return;
-
-    try {
-        const ids = [state.user.uid, person.uid].sort();
-
-        const conversationId = ids.join("_");
-
-        const conversationRef = doc(
-            db,
-            "conversations",
-            conversationId
-        );
-
-        let existing = null;
-
-        try {
-            existing = await getDoc(conversationRef);
-        } catch (error) {
-            // A conversation that does not exist yet may fail
-            // the current participant-only read rule.
-            if (error.code !== "permission-denied") {
-                throw error;
-            }
-        }
-
-        if (!existing?.exists()) {
-            const names = {
-                [state.user.uid]: currentUserName(),
-                [person.uid]: getContactName(person)
-            };
-
-            const usernames = {
-                [state.user.uid]: state.profile?.username || "",
-                [person.uid]: person.username || ""
-            };
-
-            const photos = {
-                [state.user.uid]: getContactPhoto(state.profile),
-                [person.uid]: getContactPhoto(person)
-            };
-
-            await setDoc(conversationRef, {
-                participants: ids,
-                participantNames: names,
-                participantUsernames: usernames,
-                participantPhotos: photos,
-                lastMessage: "",
-                lastMessageAt: serverTimestamp(),
-                unreadCounts: {
-                    [state.user.uid]: 0,
-                    [person.uid]: 0
-                },
-                createdAt: serverTimestamp(),
-                hiddenBy: [],
-                pinnedBy: [],
+: [],
                 mutedBy: []
             });
         }
