@@ -11,6 +11,8 @@
    - Tappable member cards
    - Public member account navigation
    - Follow / Unfollow
+   - Duplicate-follow protection
+   - Live follower/following counts
    - Community member count
    - Profile editing
    - Share profile
@@ -27,6 +29,7 @@ import {
 
 import {
     collection,
+    collectionGroup,
     doc,
     getDoc,
     getDocs,
@@ -36,9 +39,8 @@ import {
     limit,
     setDoc,
     deleteDoc,
-    arrayUnion,
-    arrayRemove,
-    writeBatch
+    runTransaction,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
@@ -117,6 +119,10 @@ let postsData = [];
 let reelsData = [];
 
 let followingIds = [];
+
+let followersTotal = 0;
+
+let followingTotal = 0;
 
 let eventsInitialized = false;
 
@@ -413,7 +419,9 @@ onAuthStateChanged(auth, async user => {
 
             loadSuggestedUsers(),
 
-            loadCommunityMembers()
+            loadCommunityMembers(),
+
+            loadFollowStats()
 
         ]);
 
@@ -495,11 +503,82 @@ async function loadAccount() {
         );
     }
 
-    followingIds = safeArray(
-        currentUserData.following
-    );
+    followingIds = [];
+
+    followersTotal = 0;
+
+    followingTotal = 0;
 
     renderAccount();
+}
+
+
+/* =========================================================
+   LOAD FOLLOW RELATIONSHIPS AND COUNTS
+========================================================= */
+
+async function loadFollowStats() {
+
+    if (!currentUser) return;
+
+    const myFollowingRef = collection(
+        db,
+        "follows",
+        currentUser.uid,
+        "following"
+    );
+
+    const followersQuery = query(
+
+        collectionGroup(db, "following"),
+
+        where(
+            "followingUid",
+            "==",
+            currentUser.uid
+        )
+
+    );
+
+    try {
+
+        const [
+            followingSnapshot,
+            followersCountSnapshot,
+            followingCountSnapshot
+        ] = await Promise.all([
+
+            getDocs(myFollowingRef),
+
+            getCountFromServer(followersQuery),
+
+            getCountFromServer(myFollowingRef)
+
+        ]);
+
+        followingIds = followingSnapshot.docs.map(
+            item => item.id
+        );
+
+        followersTotal =
+            followersCountSnapshot.data().count;
+
+        followingTotal =
+            followingCountSnapshot.data().count;
+
+        renderAccount();
+
+    } catch (error) {
+
+        console.error(
+            "Follow statistics loading error:",
+            error
+        );
+
+        setText(el.followersCount, "—");
+
+        setText(el.followingCount, "—");
+    }
 }
 
 
@@ -592,12 +671,12 @@ function renderAccount() {
 
     setText(
         el.followersCount,
-        safeArray(currentUserData.followers).length
+        Number(followersTotal).toLocaleString()
     );
 
     setText(
         el.followingCount,
-        safeArray(currentUserData.following).length
+        Number(followingTotal).toLocaleString()
     );
 }
 
@@ -1197,6 +1276,15 @@ function createSuggestionCard(user) {
 
             event.stopPropagation();
 
+            if (followingIds.includes(user.id)) {
+
+                button.textContent = "Followed";
+
+                button.disabled = true;
+
+                return;
+            }
+
             button.disabled = true;
 
             button.textContent = "Following...";
@@ -1205,12 +1293,12 @@ function createSuggestionCard(user) {
 
                 await followUser(user.id);
 
-                card.remove();
+                button.textContent = "Followed";
 
-                if (!containerHasSuggestions()) {
-
-                    await loadSuggestedUsers();
-                }
+                button.setAttribute(
+                    "aria-label",
+                    `Followed ${name}`
+                );
 
             } catch (error) {
 
@@ -1250,73 +1338,108 @@ function containerHasSuggestions() {
 
 /* =========================================================
    FOLLOW USER
+   Relationship document:
+   follows/{followerUid}/following/{targetUid}
 ========================================================= */
 
 async function followUser(targetUid) {
 
     if (
+        !currentUser ||
         !targetUid ||
         targetUid === currentUser.uid
     ) {
         return;
     }
 
-    const myRef = doc(
+    const myUserRef = doc(
         db,
         "users",
         currentUser.uid
     );
 
-    const targetRef = doc(
+    const targetUserRef = doc(
         db,
         "users",
         targetUid
     );
 
-    const [mySnapshot, targetSnapshot] = await Promise.all([
+    const relationshipRef = doc(
+        db,
+        "follows",
+        currentUser.uid,
+        "following",
+        targetUid
+    );
 
-        getDoc(myRef),
+    const result = await runTransaction(
+        db,
+        async transaction => {
 
-        getDoc(targetRef)
+            const relationshipSnapshot =
+                await transaction.get(relationshipRef);
 
-    ]);
+            if (relationshipSnapshot.exists()) {
+
+                return "already-followed";
+            }
+
+            const [
+                myUserSnapshot,
+                targetUserSnapshot
+            ] = await Promise.all([
+
+                transaction.get(myUserRef),
+
+                transaction.get(targetUserRef)
+
+            ]);
+
+            if (
+                !myUserSnapshot.exists() ||
+                !targetUserSnapshot.exists()
+            ) {
+
+                throw new Error(
+                    "User account not found."
+                );
+            }
+
+            transaction.set(
+                relationshipRef,
+                {
+
+                    followerUid: currentUser.uid,
+
+                    followingUid: targetUid,
+
+                    createdAt: serverTimestamp()
+
+                }
+            );
+
+            return "followed";
+        }
+    );
 
     if (
-        !mySnapshot.exists() ||
-        !targetSnapshot.exists()
+        result === "followed" ||
+        result === "already-followed"
     ) {
-        throw new Error("User account not found.");
+
+        if (!followingIds.includes(targetUid)) {
+
+            followingIds.push(targetUid);
+        }
+
+        followingTotal = followingIds.length;
+
+        currentUserData.following = followingIds;
+
+        renderAccount();
+
+        await loadFollowStats();
     }
-
-    const batch = writeBatch(db);
-
-    batch.update(myRef, {
-
-        following: arrayUnion(targetUid)
-
-    });
-
-    batch.update(targetRef, {
-
-        followers: arrayUnion(currentUser.uid)
-
-    });
-
-    await batch.commit();
-
-    followingIds = [
-        ...new Set([
-            ...followingIds,
-            targetUid
-        ])
-    ];
-
-    currentUserData.following = followingIds;
-
-    currentUserData.followers =
-        safeArray(currentUserData.followers);
-
-    renderAccount();
 }
 
 
@@ -1327,47 +1450,48 @@ async function followUser(targetUid) {
 async function unfollowUser(targetUid) {
 
     if (
+        !currentUser ||
         !targetUid ||
         targetUid === currentUser.uid
     ) {
         return;
     }
 
-    const myRef = doc(
+    const relationshipRef = doc(
         db,
-        "users",
-        currentUser.uid
-    );
-
-    const targetRef = doc(
-        db,
-        "users",
+        "follows",
+        currentUser.uid,
+        "following",
         targetUid
     );
 
-    const batch = writeBatch(db);
+    await runTransaction(
+        db,
+        async transaction => {
 
-    batch.update(myRef, {
+            const relationshipSnapshot =
+                await transaction.get(relationshipRef);
 
-        following: arrayRemove(targetUid)
+            if (!relationshipSnapshot.exists()) {
 
-    });
+                return;
+            }
 
-    batch.update(targetRef, {
-
-        followers: arrayRemove(currentUser.uid)
-
-    });
-
-    await batch.commit();
+            transaction.delete(relationshipRef);
+        }
+    );
 
     followingIds = followingIds.filter(
         id => id !== targetUid
     );
 
+    followingTotal = followingIds.length;
+
     currentUserData.following = followingIds;
 
     renderAccount();
+
+    await loadFollowStats();
 }
 
 
