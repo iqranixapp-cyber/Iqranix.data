@@ -1904,21 +1904,35 @@ function renderPeopleResults(search) {
         container.appendChild(button);
     });
 }
+ {
+  
 async function startConversation(person) {
     if (!person?.uid || !state.user) return;
 
     try {
         const ids = [state.user.uid, person.uid].sort();
+
         const conversationId = ids.join("_");
+
         const conversationRef = doc(
             db,
             "conversations",
             conversationId
         );
 
-        const existing = await getDoc(conversationRef);
+        let existing = null;
 
-        if (!existing.exists()) {
+        try {
+            existing = await getDoc(conversationRef);
+        } catch (error) {
+            // A conversation that does not exist yet may fail
+            // the current participant-only read rule.
+            if (error.code !== "permission-denied") {
+                throw error;
+            }
+        }
+
+        if (!existing?.exists()) {
             const names = {
                 [state.user.uid]: currentUserName(),
                 [person.uid]: getContactName(person)
@@ -1981,6 +1995,7 @@ async function startConversation(person) {
         toast("Unable to start this conversation.");
     }
 }
+                  
 /* =========================================================
    CONVERSATION OPTIONS SHEET
 ========================================================= */
