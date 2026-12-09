@@ -1454,8 +1454,9 @@ async function editMessage(message) {
 }
 
 
+
 /* =========================================================
-   RECALL MESSAGE FOR EVERYONE
+   RECALL MESSAGE FOR EVERYONE — NO MANUAL FULL RE-RENDER
 ========================================================= */
 
 async function recallMessage(message) {
@@ -1468,13 +1469,13 @@ async function recallMessage(message) {
 
     if (message.recalled) return;
 
-    // Keep the key before clearing it from Firestore.
     const mediaKey = message.mediaKey || null;
     const conversationId =
         message.conversationId || state.activeConversationId;
 
     try {
-        // First remove the message content for both participants.
+        // Update Firestore. The existing onSnapshot listener
+        // should update the visible message list automatically.
         await updateDoc(getMessageDocumentRef(message), {
             recalled: true,
             text: "",
@@ -1482,37 +1483,37 @@ async function recallMessage(message) {
             recalledAt: serverTimestamp()
         });
 
-        // Remove it immediately from this screen.
-        state.messages = state.messages.filter(
-            item => item.id !== message.id
-        );
-
-        state.renderVersion++;
-        renderMessages();
-
-        // Update the conversation preview so recalled text is not
-        // left visible in the conversation list.
+        // Calculate the latest remaining message without
+        // modifying the currently displayed message list.
         const remaining = state.messages.filter(item =>
+            item.id !== message.id &&
             !item.recalled &&
             !(item.hiddenFor || []).includes(state.user.uid)
         );
 
-        const latest = remaining[remaining.length - 1];
+        const latest = remaining.length
+            ? remaining[remaining.length - 1]
+            : null;
 
+        // Update the conversation preview.
         try {
             await updateDoc(
                 doc(db, "conversations", conversationId),
                 {
                     lastMessage: getPreviewForMessage(latest),
-                    lastMessageAt: latest?.createdAt || serverTimestamp(),
+                    lastMessageAt:
+                        latest?.createdAt || serverTimestamp(),
                     lastSenderId: latest?.senderId || ""
                 }
             );
         } catch (previewError) {
-            console.warn("Conversation preview update:", previewError);
+            console.warn(
+                "Conversation preview update:",
+                previewError
+            );
         }
 
-        // Delete the original media from R2 after Firestore recall.
+        // Delete the recalled attachment from R2 if present.
         if (mediaKey) {
             try {
                 await deleteR2Media({
@@ -1520,10 +1521,14 @@ async function recallMessage(message) {
                     mediaKey
                 });
             } catch (storageError) {
-                // The message is already recalled in Firestore.
-                // A failed R2 deletion may leave an orphaned object.
-                console.error("Recalled media cleanup failed:", storageError);
-                toast("Message recalled. Media storage cleanup needs attention.");
+                console.error(
+                    "Recalled media cleanup failed:",
+                    storageError
+                );
+
+                toast(
+                    "Message recalled, but media cleanup failed."
+                );
                 return;
             }
         }
