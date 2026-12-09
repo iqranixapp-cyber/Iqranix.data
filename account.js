@@ -6,20 +6,21 @@
 
    Features:
    - Account profile
+   - Profile picture gallery upload
    - Posts and Reels
    - Suggested members
    - Tappable member cards
    - Public member account navigation
    - Follow / Unfollow
    - Duplicate-follow protection
-   - Live follower/following counts
+   - Relationship-based follower/following counts
    - Community member count
    - Profile editing
    - Share profile
    - Account settings
 ========================================================= */
 
-import { auth, db } from "./firebase-config.js";
+import { app, auth, db } from "./firebase-config.js";
 
 import {
     onAuthStateChanged,
@@ -42,6 +43,21 @@ import {
     runTransaction,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+import {
+    getStorage,
+    ref,
+    uploadBytes,
+    getDownloadURL,
+    deleteObject
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-storage.js";
+
+
+/* =========================================================
+   FIREBASE STORAGE
+========================================================= */
+
+const storage = getStorage(app);
 
 
 /* =========================================================
@@ -126,10 +142,18 @@ let followingTotal = 0;
 
 let eventsInitialized = false;
 
+let avatarUploadRunning = false;
+
+let avatarFileInput = null;
+
+let avatarCameraButton = null;
+
 const BUNNY_CDN_HOSTNAME =
     "vz-6b8c98ef-d07c-cdn.net";
 
 const TOTAL_QURAN_PAGES = 604;
+
+const MAX_AVATAR_SIZE = 15 * 1024 * 1024;
 
 
 /* =========================================================
@@ -411,6 +435,15 @@ onAuthStateChanged(auth, async user => {
 
         await loadAccount();
 
+        /*
+           IMPORTANT:
+           Load saved relationships before suggestions.
+           This prevents followed members from appearing
+           as new suggestions after refreshing.
+        */
+
+        await loadFollowStats();
+
         await Promise.allSettled([
 
             loadPosts(),
@@ -419,13 +452,13 @@ onAuthStateChanged(auth, async user => {
 
             loadSuggestedUsers(),
 
-            loadCommunityMembers(),
-
-            loadFollowStats()
+            loadCommunityMembers()
 
         ]);
 
         loadFaithProgress();
+
+        setupAvatarUploader();
 
         if (!eventsInitialized) {
 
@@ -515,6 +548,9 @@ async function loadAccount() {
 
 /* =========================================================
    LOAD FOLLOW RELATIONSHIPS AND COUNTS
+
+   Source of truth:
+   follows/{followerUid}/following/{targetUid}
 ========================================================= */
 
 async function loadFollowStats() {
@@ -544,15 +580,12 @@ async function loadFollowStats() {
 
         const [
             followingSnapshot,
-            followersCountSnapshot,
-            followingCountSnapshot
+            followersSnapshot
         ] = await Promise.all([
 
             getDocs(myFollowingRef),
 
-            getCountFromServer(followersQuery),
-
-            getCountFromServer(myFollowingRef)
+            getCountFromServer(followersQuery)
 
         ]);
 
@@ -560,11 +593,10 @@ async function loadFollowStats() {
             item => item.id
         );
 
-        followersTotal =
-            followersCountSnapshot.data().count;
+        followingTotal = followingIds.length;
 
-        followingTotal =
-            followingCountSnapshot.data().count;
+        followersTotal =
+            followersSnapshot.data().count;
 
         renderAccount();
 
@@ -578,6 +610,8 @@ async function loadFollowStats() {
         setText(el.followersCount, "—");
 
         setText(el.followingCount, "—");
+
+        throw error;
     }
 }
 
@@ -678,6 +712,375 @@ function renderAccount() {
         el.followingCount,
         Number(followingTotal).toLocaleString()
     );
+}
+
+
+/* =========================================================
+   PROFILE PICTURE GALLERY UPLOADER
+
+   Opens the phone's image picker.
+   Uploads to Firebase Storage.
+   Saves the image URL in users/{uid}.
+========================================================= */
+
+function setupAvatarUploader() {
+
+    if (!el.accountAvatar) {
+
+        console.warn(
+            "Account avatar element was not found."
+        );
+
+        return;
+    }
+
+    if (avatarFileInput) return;
+
+
+    /* HIDDEN PHONE GALLERY INPUT */
+
+    avatarFileInput = document.createElement("input");
+
+    avatarFileInput.type = "file";
+
+    avatarFileInput.accept = "image/*";
+
+    avatarFileInput.hidden = true;
+
+    avatarFileInput.setAttribute(
+        "aria-label",
+        "Choose a profile picture"
+    );
+
+    document.body.appendChild(avatarFileInput);
+
+
+    /* CAMERA BUTTON */
+
+    avatarCameraButton = document.createElement("button");
+
+    avatarCameraButton.type = "button";
+
+    avatarCameraButton.className =
+        "account-avatar-camera";
+
+    avatarCameraButton.setAttribute(
+        "aria-label",
+        "Change profile picture"
+    );
+
+    avatarCameraButton.title =
+        "Change profile picture";
+
+
+    /* CAMERA ICON */
+
+    const cameraSvg = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+    );
+
+    cameraSvg.setAttribute("viewBox", "0 0 24 24");
+
+    cameraSvg.setAttribute("width", "19");
+
+    cameraSvg.setAttribute("height", "19");
+
+    cameraSvg.setAttribute("fill", "none");
+
+    cameraSvg.setAttribute("stroke", "currentColor");
+
+    cameraSvg.setAttribute("stroke-width", "2");
+
+    cameraSvg.setAttribute(
+        "stroke-linecap",
+        "round"
+    );
+
+    cameraSvg.setAttribute(
+        "stroke-linejoin",
+        "round"
+    );
+
+    const cameraBody = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path"
+    );
+
+    cameraBody.setAttribute(
+        "d",
+        "M14 4H10L8 7H4C2.9 7 2 7.9 2 9V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V9C22 7.9 21.1 7 20 7H16L14 4Z"
+    );
+
+    const cameraLens = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "circle"
+    );
+
+    cameraLens.setAttribute("cx", "12");
+
+    cameraLens.setAttribute("cy", "13");
+
+    cameraLens.setAttribute("r", "3");
+
+    cameraSvg.append(
+        cameraBody,
+        cameraLens
+    );
+
+    avatarCameraButton.appendChild(cameraSvg);
+
+
+    /* BUTTON POSITIONING */
+
+    const avatarContainer =
+        el.accountAvatar.parentElement;
+
+    if (!avatarContainer) return;
+
+    if (
+        getComputedStyle(avatarContainer).position === "static"
+    ) {
+        avatarContainer.style.position = "relative";
+    }
+
+    avatarCameraButton.style.cssText = `
+        position: absolute;
+        right: 2px;
+        bottom: 2px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        background: #d8bd83;
+        color: #061329;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        z-index: 20;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.22);
+    `;
+
+    avatarContainer.appendChild(
+        avatarCameraButton
+    );
+
+
+    /* OPEN PHONE GALLERY */
+
+    avatarCameraButton.addEventListener(
+        "click",
+        () => {
+
+            if (avatarUploadRunning) return;
+
+            avatarFileInput.click();
+        }
+    );
+
+
+    /* HANDLE SELECTED IMAGE */
+
+    avatarFileInput.addEventListener(
+        "change",
+        async () => {
+
+            const file = avatarFileInput.files?.[0];
+
+            if (!file) return;
+
+            await uploadProfilePicture(file);
+
+            avatarFileInput.value = "";
+        }
+    );
+}
+
+
+/* =========================================================
+   UPLOAD PROFILE PICTURE
+========================================================= */
+
+async function uploadProfilePicture(file) {
+
+    if (!currentUser || avatarUploadRunning) return;
+
+    if (!file.type.startsWith("image/")) {
+
+        alert(
+            "Please choose an image file."
+        );
+
+        return;
+    }
+
+    if (file.size > MAX_AVATAR_SIZE) {
+
+        alert(
+            "Your profile picture must be 15 MB or smaller."
+        );
+
+        return;
+    }
+
+    avatarUploadRunning = true;
+
+    if (avatarCameraButton) {
+
+        avatarCameraButton.disabled = true;
+
+        avatarCameraButton.style.opacity = "0.6";
+    }
+
+    const previousPath =
+        currentUserData.avatarStoragePath || "";
+
+    const extension = (
+        file.name.split(".").pop() || "jpg"
+    ).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+    const storagePath =
+        `profile-avatars/${currentUser.uid}/` +
+        `avatar_${Date.now()}.${extension || "jpg"}`;
+
+    const storageRef = ref(
+        storage,
+        storagePath
+    );
+
+    try {
+
+        if (avatarCameraButton) {
+
+            avatarCameraButton.title =
+                "Uploading profile picture...";
+        }
+
+        const uploadResult = await uploadBytes(
+            storageRef,
+            file,
+            {
+                contentType: file.type,
+
+                customMetadata: {
+                    uid: currentUser.uid,
+                    purpose: "profile-avatar"
+                }
+            }
+        );
+
+        const downloadUrl = await getDownloadURL(
+            uploadResult.ref
+        );
+
+
+        /* SAVE PROFILE IMAGE TO FIRESTORE */
+
+        await setDoc(
+
+            doc(db, "users", currentUser.uid),
+
+            {
+                avatar: downloadUrl,
+
+                photoURL: downloadUrl,
+
+                avatarStoragePath: storagePath,
+
+                avatarUpdatedAt: serverTimestamp()
+            },
+
+            {
+                merge: true
+            }
+
+        );
+
+
+        /* UPDATE LOCAL PROFILE DATA */
+
+        currentUserData.avatar = downloadUrl;
+
+        currentUserData.photoURL = downloadUrl;
+
+        currentUserData.avatarStoragePath = storagePath;
+
+        renderAccount();
+
+
+        /* UPDATE FIREBASE AUTH PROFILE */
+
+        try {
+
+            await updateProfile(
+                currentUser,
+                {
+                    photoURL: downloadUrl
+                }
+            );
+
+        } catch (authError) {
+
+            console.warn(
+                "Firebase Auth photo update unavailable:",
+                authError
+            );
+        }
+
+
+        /* REMOVE OLD STORAGE IMAGE IF AVAILABLE */
+
+        if (
+            previousPath &&
+            previousPath !== storagePath
+        ) {
+
+            try {
+
+                await deleteObject(
+                    ref(storage, previousPath)
+                );
+
+            } catch (deleteError) {
+
+                console.warn(
+                    "Old profile picture cleanup skipped:",
+                    deleteError
+                );
+            }
+        }
+
+        alert(
+            "Your profile picture has been updated."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Profile picture upload error:",
+            error
+        );
+
+        alert(
+            "Unable to upload your profile picture. Please check your connection and Firebase Storage rules."
+        );
+
+    } finally {
+
+        avatarUploadRunning = false;
+
+        if (avatarCameraButton) {
+
+            avatarCameraButton.disabled = false;
+
+            avatarCameraButton.style.opacity = "1";
+
+            avatarCameraButton.title =
+                "Change profile picture";
+        }
+    }
 }
 
 
@@ -1257,17 +1660,24 @@ function createSuggestionCard(user) {
 
     /* FOLLOW BUTTON */
 
+    const alreadyFollowed =
+        followingIds.includes(user.id);
+
     const button = makeElement(
         "button",
         "follow-button",
-        "Follow"
+        alreadyFollowed ? "Followed" : "Follow"
     );
 
     button.type = "button";
 
+    button.disabled = alreadyFollowed;
+
     button.setAttribute(
         "aria-label",
-        `Follow ${name}`
+        alreadyFollowed
+            ? `Followed ${name}`
+            : `Follow ${name}`
     );
 
     button.addEventListener(
@@ -1276,7 +1686,10 @@ function createSuggestionCard(user) {
 
             event.stopPropagation();
 
-            if (followingIds.includes(user.id)) {
+            if (
+                followingIds.includes(user.id) ||
+                button.disabled
+            ) {
 
                 button.textContent = "Followed";
 
@@ -1294,6 +1707,8 @@ function createSuggestionCard(user) {
                 await followUser(user.id);
 
                 button.textContent = "Followed";
+
+                button.disabled = true;
 
                 button.setAttribute(
                     "aria-label",
@@ -1325,18 +1740,6 @@ function createSuggestionCard(user) {
 
 
 /* =========================================================
-   CHECK SUGGESTION CARDS
-========================================================= */
-
-function containerHasSuggestions() {
-
-    return !!el.suggestedUsers?.querySelector(
-        ".suggestion-card"
-    );
-}
-
-
-/* =========================================================
    FOLLOW USER
    Relationship document:
    follows/{followerUid}/following/{targetUid}
@@ -1349,7 +1752,7 @@ async function followUser(targetUid) {
         !targetUid ||
         targetUid === currentUser.uid
     ) {
-        return;
+        return false;
     }
 
     const myUserRef = doc(
@@ -1434,12 +1837,14 @@ async function followUser(targetUid) {
 
         followingTotal = followingIds.length;
 
-        currentUserData.following = followingIds;
-
         renderAccount();
 
         await loadFollowStats();
+
+        return true;
     }
+
+    return false;
 }
 
 
@@ -1454,7 +1859,7 @@ async function unfollowUser(targetUid) {
         !targetUid ||
         targetUid === currentUser.uid
     ) {
-        return;
+        return false;
     }
 
     const relationshipRef = doc(
@@ -1465,7 +1870,7 @@ async function unfollowUser(targetUid) {
         targetUid
     );
 
-    await runTransaction(
+    const result = await runTransaction(
         db,
         async transaction => {
 
@@ -1474,10 +1879,12 @@ async function unfollowUser(targetUid) {
 
             if (!relationshipSnapshot.exists()) {
 
-                return;
+                return false;
             }
 
             transaction.delete(relationshipRef);
+
+            return true;
         }
     );
 
@@ -1487,11 +1894,11 @@ async function unfollowUser(targetUid) {
 
     followingTotal = followingIds.length;
 
-    currentUserData.following = followingIds;
-
     renderAccount();
 
     await loadFollowStats();
+
+    return result;
 }
 
 
