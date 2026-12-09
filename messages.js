@@ -1194,3 +1194,396 @@ async function sendAttachment(file, type) {
 
     if (type === "image") maximum = MAX_IMAGE_SIZE;
     if (type === "video") maximum = MAX_VIDEO_SIZE;
+    if (type === "audio" || type === "voice") {
+        maximum = MAX_AUDIO_SIZE;
+    }
+
+    if (file.size > maximum) {
+        toast(`This file is too large. Maximum: ${formatFileSize(maximum)}.`);
+        return;
+    }
+
+    if (
+        type === "document" &&
+        !ALLOWED_DOCUMENTS.includes(file.type)
+    ) {
+        toast("This document format is not supported.");
+        return;
+    }
+
+    const conversationId = state.activeConversationId;
+    let uploadedKey = null;
+
+    try {
+        toast("Uploading attachment...");
+
+        const result = await uploadToR2(file, conversationId);
+        uploadedKey = result.key;
+
+        const sent = await sendMessage({
+            type,
+            mediaKey: result.key,
+            fileName: file.name,
+            fileSize: file.size,
+            mimeType: file.type
+        });
+
+        if (!sent) {
+            try {
+                await deleteR2Media({
+                    conversationId,
+                    mediaKey: uploadedKey
+                });
+            } catch (cleanupError) {
+                console.error("R2 cleanup after failed send:", cleanupError);
+            }
+
+            return;
+        }
+
+        hide("attachmentOverlay");
+        hide("attachmentPreview");
+
+        toast("Attachment sent.");
+
+    } catch (error) {
+        console.error("Attachment upload:", error);
+
+        if (uploadedKey) {
+            try {
+                await deleteR2Media({
+                    conversationId,
+                    mediaKey: uploadedKey
+                });
+            } catch (cleanupError) {
+                console.error("R2 cleanup error:", cleanupError);
+            }
+        }
+
+        toast(error.message || "Attachment upload failed.");
+    }
+}
+
+
+/* =========================================================
+   VOICE NOTES
+========================================================= */
+function showVoiceRecordingWave() {
+    const status = $("contactStatus");
+    if (!status) return;
+
+    status.innerHTML = `
+        <span class="iq-live-recording">
+            <span>Recording</span>
+            <span class="iq-wave">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+        </span>
+    `;
+}
+
+async function startVoiceRecording() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+        toast("Voice recording is not supported here.");
+        return;
+    }
+
+    try {
+        state.recordingStream =
+            await navigator.mediaDevices.getUserMedia({
+                audio: true
+            });
+
+        state.recorderChunks = [];
+
+        const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+            ? { mimeType: "audio/webm;codecs=opus" }
+            : undefined;
+
+        state.recorder = new MediaRecorder(
+            state.recordingStream,
+            options
+        );
+
+        state.recorder.ondataavailable = event => {
+            if (event.data.size > 0) {
+                state.recorderChunks.push(event.data);
+            }
+        };
+
+        state.recorder.onstop = async () => {
+            const blob = new Blob(
+                state.recorderChunks,
+                {
+                    type: state.recorder.mimeType || "audio/webm"
+                }
+            );
+
+            stopRecordingStream();
+
+            if (!blob.size) {
+                setText("contactStatus", "Connected");
+                return;
+            }
+
+            const file = new File(
+                [blob],
+                `voice-${Date.now()}.webm`,
+                { type: blob.type }
+            );
+
+            try {
+                await sendAttachment(file, "voice");
+            } finally {
+                setText("contactStatus", "Connected");
+            }
+        };
+
+        state.recorder.start();
+        state.recordingStartedAt = Date.now();
+
+        showVoiceRecordingWave();
+
+        toast("Recording started. Tap the microphone again to finish.");
+
+    } catch (error) {
+        console.error(error);
+        stopRecordingStream();
+        setText("contactStatus", "Connected");
+        toast("Microphone permission was not granted.");
+    }
+}
+
+function stopVoiceRecording() {
+    if (state.recorder && state.recorder.state !== "inactive") {
+        state.recorder.stop();
+    }
+
+    setText("contactStatus", "Sending voice message...");
+}
+
+
+/* =========================================================
+   REPLY
+========================================================= */
+
+function replyToMessage(message) {
+    state.replyMessage = message;
+
+    setText(
+        "replySender",
+        message.senderId === state.user.uid
+            ? "You"
+            : state.activeContact?.displayName || "Contact"
+    );
+
+    setText(
+        "replyText",
+        message.text || message.fileName || "Attachment"
+    );
+
+    show("replyPreview");
+    hide("messageOptions");
+
+    $("messageInput")?.focus();
+}
+
+
+/* =========================================================
+   MESSAGE MENU
+========================================================= */
+
+function openMessageMenu(message, x, y) {
+    if (message.recalled) return;
+
+    state.selectedMessage = message;
+
+    const menu = $("messageOptions");
+    if (!menu) return;
+
+    const width = 230;
+    const height = 340;
+
+    menu.style.left =
+        `${Math.max(10, Math.min(x, innerWidth - width - 10))}px`;
+
+    menu.style.top =
+        `${Math.max(10, Math.min(y, innerHeight - height - 10))}px`;
+
+    const isMine = message.senderId === state.user.uid;
+
+    const editButton = menu.querySelector('[data-action="edit"]');
+    const recallButton = menu.querySelector('[data-action="recall"]');
+
+    if (editButton) {
+        editButton.hidden = !isMine || message.type !== "text";
+    }
+
+    if (recallButton) {
+        recallButton.hidden = !isMine;
+    }
+
+    show("messageOptions");
+}
+
+async function handleMessageAction(action) {
+    const message = state.selectedMessage;
+    if (!message) return;
+
+    hide("messageOptions");
+
+    try {
+        switch (action) {
+            case "reply":
+                replyToMessage(message);
+                break;
+
+            case "copy":
+                await navigator.clipboard.writeText(
+                    message.text || message.fileName || ""
+                );
+                toast("Copied.");
+                break;
+
+            case "pin":
+                await pinMessage(message);
+                break;
+
+            case "edit":
+                await editMessage(message);
+                break;
+
+            case "recall":
+                await recallMessage(message);
+                break;
+
+            case "delete":
+                await deleteMessageForMe(message);
+                break;
+
+            case "forward":
+                await forwardMessage(message);
+                break;
+        }
+    } catch (error) {
+        console.error("Message action:", error);
+        toast("That action could not be completed.");
+    }
+}
+
+async function editMessage(message) {
+    if (message.senderId !== state.user.uid || message.type !== "text") {
+        return;
+    }
+
+    const updated = prompt(
+        "Edit your message:",
+        message.text || ""
+    );
+
+    if (updated === null) return;
+
+    const text = updated.trim();
+
+    if (!text || text.length > MAX_MESSAGE_LENGTH) {
+        toast("Please enter a valid message.");
+        return;
+    }
+
+    await updateDoc(getMessageDocumentRef(message), {
+        text,
+        edited: true,
+        editedAt: serverTimestamp()
+    });
+
+    toast("Message updated.");
+}
+
+
+/* =========================================================
+   RECALL MESSAGE FOR EVERYONE
+========================================================= */
+
+async function recallMessage(message) {
+    if (!confirm("Recall this message for everyone?")) return;
+
+    if (message.senderId !== state.user.uid) {
+        toast("You can only recall your own messages.");
+        return;
+    }
+
+    if (message.recalled) return;
+
+    const mediaKey = message.mediaKey || null;
+    const conversationId =
+        message.conversationId || state.activeConversationId;
+
+    try {
+        await updateDoc(getMessageDocumentRef(message), {
+            recalled: true,
+            text: "",
+            mediaKey: null,
+            recalledAt: serverTimestamp()
+        });
+
+        const remaining = state.messages.filter(item =>
+            item.id !== message.id &&
+            !item.recalled &&
+            !(item.hiddenFor || []).includes(state.user.uid)
+        );
+
+        const latest = remaining.length
+            ? remaining[remaining.length - 1]
+            : null;
+
+        try {
+            await updateDoc(
+                doc(db, "conversations", conversationId),
+                {
+                    lastMessage: getPreviewForMessage(latest),
+                    lastMessageAt:
+                        latest?.createdAt || serverTimestamp(),
+                    lastSenderId: latest?.senderId || ""
+                }
+            );
+        } catch (previewError) {
+            console.warn(
+                "Conversation preview update:",
+                previewError
+            );
+        }
+
+        if (mediaKey) {
+            try {
+                await deleteR2Media({
+                    conversationId,
+                    mediaKey
+                });
+            } catch (storageError) {
+                console.error(
+                    "Recalled media cleanup failed:",
+                    storageError
+                );
+
+                toast("Message recalled, but media cleanup failed.");
+                return;
+            }
+        }
+
+        toast("Message recalled.");
+
+    } catch (error) {
+        console.error("RECALL FIRESTORE ERROR:", error);
+
+        toast(
+            "Recall failed: " +
+            (error.code || error.message || "Unknown error")
+        );
+    }
+}
