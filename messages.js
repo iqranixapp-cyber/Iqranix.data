@@ -426,3 +426,372 @@ function listenToConversations() {
         toast("Unable to load conversations. Please check your connection and try again.");
     });
 }
+function renderConversationList() {
+    const container = $("conversationList");
+    if (!container) return;
+
+    hide("conversationLoading");
+
+    const search = (
+        $("conversationSearch")?.value || ""
+    ).toLowerCase().trim();
+
+    const conversations = state.conversations.filter(conversation => {
+        const otherUid = getOtherParticipant(conversation);
+        if (!otherUid) return false;
+
+        if ((conversation.hiddenBy || []).includes(state.user.uid)) {
+            return false;
+        }
+
+        const name =
+            conversation.participantNames?.[otherUid] ||
+            conversation.participantUsernames?.[otherUid] ||
+            "User";
+
+        return name.toLowerCase().includes(search);
+    });
+
+    setText("conversationCount", conversations.length);
+
+    container.querySelectorAll(".conversation-item").forEach(item => {
+        item.remove();
+    });
+
+    if (!conversations.length) {
+        if (state.conversationsLoaded) {
+            show("conversationEmpty");
+        } else {
+            hide("conversationEmpty");
+        }
+        return;
+    }
+
+    hide("conversationEmpty");
+
+    conversations.forEach(conversation => {
+        const otherUid = getOtherParticipant(conversation);
+
+        const name =
+            conversation.participantNames?.[otherUid] ||
+            conversation.participantUsernames?.[otherUid] ||
+            "User";
+
+        const photo =
+            conversation.participantPhotos?.[otherUid] || "";
+
+        const isPinned = (conversation.pinnedBy || [])
+            .includes(state.user.uid);
+
+        const unread = Number(
+            conversation.unreadCounts?.[state.user.uid] || 0
+        );
+
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "conversation-item";
+        item.dataset.conversationId = conversation.id;
+
+        item.innerHTML = `
+            <div class="conversation-avatar">
+                ${photo
+                    ? `<img src="${escapeHTML(photo)}" alt="">`
+                    : `<span>${escapeHTML(initials(name))}</span>`
+                }
+            </div>
+
+            <div class="conversation-info">
+                <div class="conversation-topline">
+                    <strong>${escapeHTML(name)}</strong>
+                    <span>${escapeHTML(formatTime(conversation.lastMessageAt))}</span>
+                </div>
+
+                <div class="conversation-bottomline">
+                    <p>${escapeHTML(getConversationPreview(conversation))}</p>
+                    ${unread ? `<span class="unread-count">${unread}</span>` : ""}
+                    ${isPinned ? `<span class="conversation-pin">📌</span>` : ""}
+                </div>
+            </div>
+        `;
+
+        item.addEventListener("click", () => {
+            openConversation(conversation.id);
+        });
+
+        container.appendChild(item);
+    });
+}
+
+
+/* =========================================================
+   OPEN CHAT
+========================================================= */
+
+async function openConversation(conversationId) {
+    const conversation = state.conversations.find(
+        item => item.id === conversationId
+    );
+
+    if (!conversation) {
+        toast("Conversation not found.");
+        return;
+    }
+
+    const otherUid = getOtherParticipant(conversation);
+
+    if (!otherUid) {
+        toast("Invalid conversation.");
+        return;
+    }
+
+    state.activeConversationId = conversationId;
+    state.activeConversation = conversation;
+
+    const name =
+        conversation.participantNames?.[otherUid] ||
+        conversation.participantUsernames?.[otherUid] ||
+        "User";
+
+    const photo =
+        conversation.participantPhotos?.[otherUid] || "";
+
+    state.activeContact = {
+        uid: otherUid,
+        displayName: name,
+        username: conversation.participantUsernames?.[otherUid] || "",
+        photoURL: photo
+    };
+
+    setText("contactName", name);
+    setText("contactInitial", initials(name));
+    setText("contactStatus", "Connected");
+
+    const contactPhoto = $("contactPhoto");
+
+    if (contactPhoto) {
+        if (photo) {
+            contactPhoto.src = photo;
+            contactPhoto.hidden = false;
+            hide("contactInitial");
+        } else {
+            contactPhoto.hidden = true;
+            show("contactInitial");
+        }
+    }
+
+    hide("welcomeScreen");
+    show("activeChat");
+
+    if (isMobile()) {
+        $("chatPanel")?.classList.add("mobile-open");
+    }
+
+    renderPinnedMessage(conversation);
+    updateConversationOptionsLabels(conversation);
+    hideConversationOptions();
+
+    state.messageUnsubscribe?.();
+    state.messageUnsubscribe = null;
+
+    show("messageLoading");
+
+    const messagesRef = collection(
+        db,
+        "conversations",
+        conversationId,
+        "messages"
+    );
+
+    state.messageUnsubscribe = onSnapshot(
+        query(messagesRef, limit(200)),
+        snapshot => {
+            if (state.activeConversationId !== conversationId) return;
+
+            state.messages = snapshot.docs
+                .map(item => ({
+                    id: item.id,
+                    ...item.data()
+                }))
+                .sort((a, b) =>
+                    getTimestampValue(a.createdAt) -
+                    getTimestampValue(b.createdAt)
+                );
+
+            renderMessages();
+            hide("messageLoading");
+            markConversationRead();
+        },
+        error => {
+            console.error("Message listener:", error);
+            hide("messageLoading");
+            toast("Unable to load messages.");
+        }
+    );
+}
+
+function closeChatListener() {
+    state.messageUnsubscribe?.();
+    state.messageUnsubscribe = null;
+
+    state.activeConversationId = null;
+    state.activeContact = null;
+    state.activeConversation = null;
+    state.messages = [];
+    state.replyMessage = null;
+
+    state.renderVersion++;
+    revokeObjectUrls();
+
+    hide("activeChat");
+    show("welcomeScreen");
+
+    $("chatPanel")?.classList.remove("mobile-open");
+
+    hide("replyPreview");
+    hide("attachmentPreview");
+    hideConversationOptions();
+
+    renderConversationList();
+}
+
+async function markConversationRead() {
+    if (!state.activeConversationId) return;
+
+    try {
+        await updateDoc(
+            doc(db, "conversations", state.activeConversationId),
+            {
+                [`unreadCounts.${state.user.uid}`]: 0
+            }
+        );
+    } catch (error) {
+        console.warn("Unable to mark conversation read:", error);
+    }
+}
+
+
+/* =========================================================
+   PINNED MESSAGE
+========================================================= */
+
+function renderPinnedMessage(conversation) {
+    const pinned = conversation?.pinnedMessage;
+
+    if (!pinned) {
+        hide("pinnedMessage");
+        return;
+    }
+
+    setText(
+        "pinnedMessageText",
+        pinned.text || "Pinned message"
+    );
+
+    show("pinnedMessage");
+}
+
+async function pinMessage(message) {
+    if (!state.activeConversationId) return;
+
+    try {
+        await updateDoc(
+            doc(db, "conversations", state.activeConversationId),
+            {
+                pinnedMessage: {
+                    id: message.id,
+                    text: message.text || message.fileName || "Attachment",
+                    senderId: message.senderId
+                }
+            }
+        );
+
+        toast("Message pinned.");
+
+    } catch (error) {
+        console.error(error);
+        toast("Unable to pin this message.");
+    }
+}
+
+
+/* =========================================================
+   MESSAGE RENDERING
+========================================================= */
+
+async function renderMessages() {
+    const container = $("messageList");
+    if (!container) return;
+
+    const version = ++state.renderVersion;
+
+    revokeObjectUrls();
+    container.innerHTML = "";
+
+    const visibleMessages = state.messages.filter(message =>
+        !message.recalled &&
+        !(message.hiddenFor || []).includes(state.user.uid)
+    );
+
+    for (const message of visibleMessages) {
+        if (version !== state.renderVersion) return;
+
+        const row = document.createElement("div");
+        const sent = message.senderId === state.user.uid;
+
+        row.className = `message-row ${sent ? "sent" : "received"}`;
+        row.dataset.messageId = message.id;
+
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble";
+
+        await renderMessageContent(bubble, message, version);
+
+        if (version !== state.renderVersion) return;
+
+        const latest = state.messages.find(item => item.id === message.id);
+        if (!latest || latest.recalled) continue;
+
+        const time = document.createElement("span");
+        time.className = "message-time";
+        time.textContent = formatTime(message.createdAt);
+
+        if (message.edited) {
+            const edited = document.createElement("small");
+            edited.textContent = " · edited";
+            time.appendChild(edited);
+        }
+
+        bubble.appendChild(time);
+
+        const reactionList = document.createElement("div");
+        reactionList.className = "message-reactions";
+
+        if (message.reactions) {
+            Object.entries(message.reactions).forEach(([uid, emoji]) => {
+                if (!emoji) return;
+
+                const reaction = document.createElement("span");
+                reaction.textContent = emoji;
+                reactionList.appendChild(reaction);
+            });
+        }
+
+        bubble.appendChild(reactionList);
+        row.appendChild(bubble);
+
+        row.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            openMessageMenu(message, event.clientX, event.clientY);
+        });
+
+        row.addEventListener("dblclick", () => {
+            showReactionPicker(message);
+        });
+
+        container.appendChild(row);
+    }
+
+    if (version === state.renderVersion) {
+        scrollToBottom();
+    }
+}
