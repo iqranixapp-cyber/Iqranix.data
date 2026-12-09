@@ -2,58 +2,46 @@
 /* =========================================================
    IQRANIX — PREMIUM PUBLIC MEMBER PROFILE
    Complete JavaScript
-
-   File: member.js
    Firebase SDK: 12.17.1
 
    Features:
    - Public member profile
    - Fast profile picture preloading
    - Follow / Unfollow
-   - Followers and following statistics
+   - Duplicate-follow protection
+   - Live followers and following statistics
    - Posts and Reels
    - Private profile handling
    - Share and report
    - Retry and error handling
 
-   Collections:
-   - users
-   - posts
-   - reels
+   Follow relationship:
+   follows/{followerUid}/following/{targetUid}
 
 ========================================================= */
 
-
 import {
-
     onAuthStateChanged
-
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
-
 import {
-
     doc,
     getDoc,
     getDocs,
+    getCountFromServer,
     collection,
+    collectionGroup,
     query,
     where,
     limit,
-    writeBatch,
-    arrayUnion,
-    arrayRemove
-
+    runTransaction,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
-
 import {
-
     auth,
     db
-
 } from "./firebase-config.js";
-
 
 
 /* =========================================================
@@ -140,7 +128,6 @@ const elements = {
 };
 
 
-
 /* =========================================================
    2. PAGE STATE
 ========================================================= */
@@ -149,9 +136,7 @@ const params = new URLSearchParams(
     window.location.search
 );
 
-
 const memberUid = params.get("uid");
-
 
 let currentUser = null;
 
@@ -171,6 +156,9 @@ let followRequestRunning = false;
 
 let profilePictureLoader = null;
 
+let memberFollowersTotal = 0;
+
+let memberFollowingTotal = 0;
 
 
 /* =========================================================
@@ -253,7 +241,7 @@ function showActionMessage(message) {
 }
 
 
-function setButtonLoading(button, loading, originalText) {
+function setButtonLoading(button, loading) {
 
     if (!button) return;
 
@@ -278,7 +266,6 @@ function setButtonLoading(button, loading, originalText) {
 }
 
 
-
 /* =========================================================
    4. PAGE STATUS
 ========================================================= */
@@ -292,7 +279,6 @@ function showPageStatus(message, type = "loading") {
     setText(elements.statusText, message);
 
     elements.retryButton?.classList.add("hidden");
-
 
     if (type === "loading") {
 
@@ -318,22 +304,13 @@ function hidePageStatus() {
 }
 
 
-
 /* =========================================================
    5. PROFILE PICTURE PRELOADER
-
-   Starts downloading the image immediately after its
-   URL is retrieved.
-
-   The image is displayed only after loading succeeds.
-
-   This prevents the profile from showing a broken image.
 ========================================================= */
 
 function preloadMemberAvatar(imageURL) {
 
     const safeURL = safeImageURL(imageURL);
-
 
     if (!safeURL) {
 
@@ -343,7 +320,6 @@ function preloadMemberAvatar(imageURL) {
 
     }
 
-
     if (profilePictureLoader) {
 
         profilePictureLoader.onload = null;
@@ -352,7 +328,6 @@ function preloadMemberAvatar(imageURL) {
 
     }
 
-
     const loader = new Image();
 
     profilePictureLoader = loader;
@@ -360,7 +335,6 @@ function preloadMemberAvatar(imageURL) {
     loader.fetchPriority = "high";
 
     loader.decoding = "async";
-
 
     loader.onload = async function () {
 
@@ -380,12 +354,9 @@ function preloadMemberAvatar(imageURL) {
 
         }
 
-
         if (profilePictureLoader !== loader) return;
 
-
         if (!elements.avatar) return;
-
 
         elements.avatar.src = safeURL;
 
@@ -401,7 +372,6 @@ function preloadMemberAvatar(imageURL) {
 
     };
 
-
     loader.onerror = function () {
 
         if (profilePictureLoader !== loader) return;
@@ -409,7 +379,6 @@ function preloadMemberAvatar(imageURL) {
         showAvatarFallback();
 
     };
-
 
     loader.src = safeURL;
 
@@ -426,7 +395,6 @@ function showAvatarFallback() {
 
     }
 
-
     if (elements.avatarFallback) {
 
         elements.avatarFallback.hidden = false;
@@ -434,7 +402,6 @@ function showAvatarFallback() {
     }
 
 }
-
 
 
 /* =========================================================
@@ -466,7 +433,6 @@ function getMemberAvatarURL(data) {
     );
 
 }
-
 
 
 /* =========================================================
@@ -502,7 +468,6 @@ function getMemberUsername(data) {
 
         "member";
 
-
     username = String(username).replace(/^@/, "");
 
     return "@" + username;
@@ -510,56 +475,136 @@ function getMemberUsername(data) {
 }
 
 
+/* =========================================================
+   8. FOLLOW RELATIONSHIP REFERENCES
+========================================================= */
+
+function getFollowingRef(followerUid, targetUid) {
+
+    return doc(
+
+        db,
+
+        "follows",
+
+        followerUid,
+
+        "following",
+
+        targetUid
+
+    );
+
+}
+
 
 /* =========================================================
-   8. MEMBER STATISTICS
+   9. LOAD FOLLOW STATUS
+========================================================= */
+
+async function loadFollowStatus() {
+
+    if (!currentUser || !memberUid) return;
+
+    const relationshipRef = getFollowingRef(
+
+        currentUser.uid,
+
+        memberUid
+
+    );
+
+    const relationshipSnapshot = await getDoc(
+        relationshipRef
+    );
+
+    memberIsFollowing = relationshipSnapshot.exists();
+
+    updateFollowButton();
+
+}
+
+
+/* =========================================================
+   10. LOAD MEMBER STATISTICS
+========================================================= */
+
+async function loadMemberStatistics() {
+
+    if (!memberUid) return;
+
+    const memberFollowingRef = collection(
+
+        db,
+
+        "follows",
+
+        memberUid,
+
+        "following"
+
+    );
+
+    const memberFollowersQuery = query(
+
+        collectionGroup(db, "following"),
+
+        where(
+            "followingUid",
+            "==",
+            memberUid
+        )
+
+    );
+
+    const [
+
+        followersSnapshot,
+
+        followingSnapshot
+
+    ] = await Promise.all([
+
+        getCountFromServer(memberFollowersQuery),
+
+        getCountFromServer(memberFollowingRef)
+
+    ]);
+
+    memberFollowersTotal =
+        followersSnapshot.data().count;
+
+    memberFollowingTotal =
+        followingSnapshot.data().count;
+
+    updateMemberStatistics();
+
+}
+
+
+/* =========================================================
+   11. MEMBER STATISTICS DISPLAY
 ========================================================= */
 
 function updateMemberStatistics() {
 
     if (!memberData) return;
 
-
-    const followers = getArray(memberData.followers);
-
-    const following = getArray(memberData.following);
-
-
-    const followerCount =
-
-        typeof memberData.followersCount === "number"
-
-            ? memberData.followersCount
-
-            : followers.length;
-
-
-    const followingCount =
-
-        typeof memberData.followingCount === "number"
-
-            ? memberData.followingCount
-
-            : following.length;
-
-
     setText(
 
         elements.followersCount,
 
-        formatCount(followerCount)
+        formatCount(memberFollowersTotal)
 
     );
-
 
     setText(
 
         elements.followingCount,
 
-        formatCount(followingCount)
+        formatCount(memberFollowingTotal)
 
     );
-
 
     setText(
 
@@ -572,15 +617,13 @@ function updateMemberStatistics() {
 }
 
 
-
 /* =========================================================
-   9. FOLLOW BUTTON DISPLAY
+   12. FOLLOW BUTTON DISPLAY
 ========================================================= */
 
 function updateFollowButton() {
 
     if (!elements.followButton) return;
-
 
     if (memberIsFollowing) {
 
@@ -590,7 +633,12 @@ function updateFollowButton() {
 
             '<i class="fa-solid fa-user-check"></i>' +
 
-            '<span>Following</span>';
+            '<span>Followed</span>';
+
+        elements.followButton.setAttribute(
+            "aria-label",
+            "Followed"
+        );
 
     } else {
 
@@ -602,14 +650,18 @@ function updateFollowButton() {
 
             '<span>Follow</span>';
 
+        elements.followButton.setAttribute(
+            "aria-label",
+            "Follow"
+        );
+
     }
 
 }
 
 
-
 /* =========================================================
-   10. LOAD MEMBER PROFILE
+   13. LOAD MEMBER PROFILE
 ========================================================= */
 
 async function loadMemberProfile() {
@@ -620,9 +672,7 @@ async function loadMemberProfile() {
 
     }
 
-
     showPageStatus("Loading member profile...");
-
 
     const memberRef = doc(
 
@@ -634,23 +684,17 @@ async function loadMemberProfile() {
 
     );
 
-
     const memberSnapshot = await getDoc(memberRef);
-
 
     if (!memberSnapshot.exists()) {
 
         throw new Error(
-
             "This member account could not be found."
-
         );
 
     }
 
-
     memberData = memberSnapshot.data();
-
 
     if (
         memberData.disabled === true ||
@@ -658,30 +702,10 @@ async function loadMemberProfile() {
     ) {
 
         throw new Error(
-
             "This member profile is unavailable."
-
         );
 
     }
-
-
-    memberIsPrivate =
-
-        memberData.isPrivate === true ||
-
-        memberData.private === true ||
-
-        memberData.privateAccount === true;
-
-
-    const followers = getArray(memberData.followers);
-
-
-    memberIsFollowing =
-
-        followers.includes(currentUser.uid);
-
 
     // Own profile should use the Account page.
 
@@ -692,6 +716,19 @@ async function loadMemberProfile() {
         return;
 
     }
+
+    memberIsPrivate =
+
+        memberData.isPrivate === true ||
+
+        memberData.private === true ||
+
+        memberData.privateAccount === true;
+
+
+    // Load the real relationship document.
+
+    await loadFollowStatus();
 
 
     // Begin avatar loading immediately.
@@ -711,7 +748,6 @@ async function loadMemberProfile() {
 
     );
 
-
     setText(
 
         elements.username,
@@ -719,7 +755,6 @@ async function loadMemberProfile() {
         getMemberUsername(memberData)
 
     );
-
 
     setText(
 
@@ -733,22 +768,32 @@ async function loadMemberProfile() {
 
     );
 
-
-    updateFollowButton();
-
-
     if (elements.messageButton) {
 
         elements.messageButton.disabled = false;
 
     }
 
+    // Load actual relationship-based statistics.
 
-    updateMemberStatistics();
+    try {
 
+        await loadMemberStatistics();
+
+    } catch (error) {
+
+        console.error(
+            "Member statistics error:",
+            error
+        );
+
+        setText(elements.followersCount, "—");
+
+        setText(elements.followingCount, "—");
+
+    }
 
     hidePageStatus();
-
 
     if (memberIsPrivate && !memberIsFollowing) {
 
@@ -758,15 +803,13 @@ async function loadMemberProfile() {
 
     }
 
-
     await loadMemberContent();
 
 }
 
 
-
 /* =========================================================
-   11. PRIVATE PROFILE
+   14. PRIVATE PROFILE
 ========================================================= */
 
 function showPrivateProfile() {
@@ -774,7 +817,6 @@ function showPrivateProfile() {
     memberPosts = [];
 
     memberReels = [];
-
 
     if (elements.postsGrid) {
 
@@ -800,7 +842,6 @@ function showPrivateProfile() {
 
     }
 
-
     if (elements.reelsGrid) {
 
         elements.reelsGrid.innerHTML = `
@@ -825,21 +866,18 @@ function showPrivateProfile() {
 
     }
 
-
     updateMemberStatistics();
 
 }
 
 
-
 /* =========================================================
-   12. LOAD POSTS
+   15. LOAD POSTS
 ========================================================= */
 
 async function loadMemberPosts() {
 
     const postsRef = collection(db, "posts");
-
 
     const postsQuery = query(
 
@@ -851,9 +889,7 @@ async function loadMemberPosts() {
 
     );
 
-
     const snapshot = await getDocs(postsQuery);
-
 
     memberPosts = snapshot.docs
 
@@ -873,21 +909,18 @@ async function loadMemberPosts() {
 
         );
 
-
     renderMemberPosts();
 
 }
 
 
-
 /* =========================================================
-   13. LOAD REELS
+   16. LOAD REELS
 ========================================================= */
 
 async function loadMemberReels() {
 
     const reelsRef = collection(db, "reels");
-
 
     const reelsQuery = query(
 
@@ -899,9 +932,7 @@ async function loadMemberReels() {
 
     );
 
-
     const snapshot = await getDocs(reelsQuery);
-
 
     memberReels = snapshot.docs
 
@@ -921,15 +952,13 @@ async function loadMemberReels() {
 
         );
 
-
     renderMemberReels();
 
 }
 
 
-
 /* =========================================================
-   14. GET POST IMAGE
+   17. GET POST IMAGE
 ========================================================= */
 
 function getPostImage(post) {
@@ -955,9 +984,8 @@ function getPostImage(post) {
 }
 
 
-
 /* =========================================================
-   15. GET REEL THUMBNAIL
+   18. GET REEL THUMBNAIL
 ========================================================= */
 
 function getReelThumbnail(reel) {
@@ -983,9 +1011,8 @@ function getReelThumbnail(reel) {
 }
 
 
-
 /* =========================================================
-   16. CREATE CONTENT CARD
+   19. CREATE CONTENT CARD
 ========================================================= */
 
 function createContentCard(item, type) {
@@ -1000,12 +1027,9 @@ function createContentCard(item, type) {
 
     );
 
-
     if (!imageURL) return null;
 
-
     const card = document.createElement("div");
-
 
     card.className =
 
@@ -1015,9 +1039,7 @@ function createContentCard(item, type) {
 
             : "member-reel-item";
 
-
     card.dataset.contentId = item.id;
-
 
     const image = document.createElement("img");
 
@@ -1031,37 +1053,30 @@ function createContentCard(item, type) {
 
             : "Member Reel thumbnail";
 
-
     image.loading = "lazy";
 
     image.decoding = "async";
 
-
     card.appendChild(image);
-
 
     return card;
 
 }
 
 
-
 /* =========================================================
-   17. EMPTY CONTENT DISPLAY
+   20. EMPTY CONTENT DISPLAY
 ========================================================= */
 
 function renderEmptyContent(grid, type) {
 
     if (!grid) return;
 
-
     grid.innerHTML = "";
-
 
     const empty = document.createElement("div");
 
     empty.className = "member-empty-state";
-
 
     const icon = document.createElement("i");
 
@@ -1073,7 +1088,6 @@ function renderEmptyContent(grid, type) {
 
             : "fa-solid fa-clapperboard";
 
-
     const heading = document.createElement("h3");
 
     heading.textContent =
@@ -1083,7 +1097,6 @@ function renderEmptyContent(grid, type) {
             ? "No posts yet"
 
             : "No Reels yet";
-
 
     const description = document.createElement("p");
 
@@ -1095,7 +1108,6 @@ function renderEmptyContent(grid, type) {
 
             : "This member has not shared any Reels yet.";
 
-
     empty.append(icon, heading, description);
 
     grid.appendChild(empty);
@@ -1103,9 +1115,8 @@ function renderEmptyContent(grid, type) {
 }
 
 
-
 /* =========================================================
-   18. RENDER POSTS
+   21. RENDER POSTS
 ========================================================= */
 
 function renderMemberPosts() {
@@ -1114,15 +1125,11 @@ function renderMemberPosts() {
 
     if (!grid) return;
 
-
     grid.innerHTML = "";
-
 
     const fragment = document.createDocumentFragment();
 
-
     let visibleCount = 0;
-
 
     memberPosts.forEach(post => {
 
@@ -1136,7 +1143,6 @@ function renderMemberPosts() {
 
     });
 
-
     if (!visibleCount) {
 
         renderEmptyContent(grid, "posts");
@@ -1145,15 +1151,13 @@ function renderMemberPosts() {
 
     }
 
-
     grid.appendChild(fragment);
 
 }
 
 
-
 /* =========================================================
-   19. RENDER REELS
+   22. RENDER REELS
 ========================================================= */
 
 function renderMemberReels() {
@@ -1162,15 +1166,11 @@ function renderMemberReels() {
 
     if (!grid) return;
 
-
     grid.innerHTML = "";
-
 
     const fragment = document.createDocumentFragment();
 
-
     let visibleCount = 0;
-
 
     memberReels.forEach(reel => {
 
@@ -1184,7 +1184,6 @@ function renderMemberReels() {
 
     });
 
-
     if (!visibleCount) {
 
         renderEmptyContent(grid, "reels");
@@ -1193,15 +1192,13 @@ function renderMemberReels() {
 
     }
 
-
     grid.appendChild(fragment);
 
 }
 
 
-
 /* =========================================================
-   20. LOAD MEMBER CONTENT
+   23. LOAD MEMBER CONTENT
 ========================================================= */
 
 async function loadMemberContent() {
@@ -1213,7 +1210,6 @@ async function loadMemberContent() {
         return;
 
     }
-
 
     if (elements.postsGrid) {
 
@@ -1231,7 +1227,6 @@ async function loadMemberContent() {
 
     }
 
-
     if (elements.reelsGrid) {
 
         elements.reelsGrid.innerHTML = `
@@ -1248,7 +1243,6 @@ async function loadMemberContent() {
 
     }
 
-
     const results = await Promise.allSettled([
 
         loadMemberPosts(),
@@ -1257,13 +1251,11 @@ async function loadMemberContent() {
 
     ]);
 
-
     const failed = results.some(
 
         result => result.status === "rejected"
 
     );
-
 
     if (failed) {
 
@@ -1281,55 +1273,49 @@ async function loadMemberContent() {
 
     }
 
-
     updateMemberStatistics();
 
 }
 
 
-
 /* =========================================================
-   21. FOLLOW / UNFOLLOW
+   24. FOLLOW / UNFOLLOW
 
-   Uses the existing followers and following arrays.
+   Uses:
+   follows/{followerUid}/following/{targetUid}
 
-   Firestore security rules must permit the authenticated
-   user to update their own following array and the target
-   user's followers array.
+   No user arrays or user counters are modified.
 
+   Transactions prevent duplicate follows.
 ========================================================= */
 
 async function toggleFollow() {
 
     if (!currentUser || !memberUid) return;
 
-
     if (followRequestRunning) return;
 
-
-    if (memberIsPrivate && !memberIsFollowing) {
-
-        showActionMessage(
-
-            "Follow this member to request access."
-
-        );
-
-    }
-
+    if (memberUid === currentUser.uid) return;
 
     followRequestRunning = true;
-
 
     const wasFollowing = memberIsFollowing;
 
     const nextFollowingState = !wasFollowing;
 
-
     setButtonLoading(elements.followButton, true);
 
+    showActionMessage("");
 
     try {
+
+        const relationshipRef = getFollowingRef(
+
+            currentUser.uid,
+
+            memberUid
+
+        );
 
         const currentUserRef = doc(
 
@@ -1341,7 +1327,6 @@ async function toggleFollow() {
 
         );
 
-
         const memberRef = doc(
 
             db,
@@ -1352,133 +1337,128 @@ async function toggleFollow() {
 
         );
 
+        const transactionResult = await runTransaction(
 
-        const batch = writeBatch(db);
+            db,
 
+            async transaction => {
 
-        if (nextFollowingState) {
+                const relationshipSnapshot =
+                    await transaction.get(relationshipRef);
 
-            batch.update(
+                // FOLLOW
 
-                currentUserRef,
+                if (nextFollowingState) {
 
-                {
+                    // Already followed: do not create a duplicate.
 
-                    following: arrayUnion(memberUid)
+                    if (relationshipSnapshot.exists()) {
+
+                        return "already-followed";
+
+                    }
+
+                    const [
+
+                        currentUserSnapshot,
+
+                        memberSnapshot
+
+                    ] = await Promise.all([
+
+                        transaction.get(currentUserRef),
+
+                        transaction.get(memberRef)
+
+                    ]);
+
+                    if (
+                        !currentUserSnapshot.exists() ||
+                        !memberSnapshot.exists()
+                    ) {
+
+                        throw new Error(
+                            "One of these accounts no longer exists."
+                        );
+
+                    }
+
+                    transaction.set(
+
+                        relationshipRef,
+
+                        {
+
+                            followerUid: currentUser.uid,
+
+                            followingUid: memberUid,
+
+                            createdAt: serverTimestamp()
+
+                        }
+
+                    );
+
+                    return "followed";
 
                 }
 
-            );
+                // UNFOLLOW
 
+                if (!relationshipSnapshot.exists()) {
 
-            batch.update(
-
-                memberRef,
-
-                {
-
-                    followers: arrayUnion(currentUser.uid)
+                    return "already-unfollowed";
 
                 }
 
-            );
+                transaction.delete(relationshipRef);
 
-        } else {
-
-            batch.update(
-
-                currentUserRef,
-
-                {
-
-                    following: arrayRemove(memberUid)
-
-                }
-
-            );
-
-
-            batch.update(
-
-                memberRef,
-
-                {
-
-                    followers: arrayRemove(currentUser.uid)
-
-                }
-
-            );
-
-        }
-
-
-        await batch.commit();
-
-
-        memberIsFollowing = nextFollowingState;
-
-
-        // Keep the locally displayed profile data in sync.
-
-        const followers = getArray(memberData.followers);
-
-
-        if (memberIsFollowing) {
-
-            if (!followers.includes(currentUser.uid)) {
-
-                followers.push(currentUser.uid);
+                return "unfollowed";
 
             }
 
+        );
+
+
+        // Update local state only after the transaction succeeds.
+
+        if (
+            transactionResult === "followed" ||
+            transactionResult === "already-followed"
+        ) {
+
+            memberIsFollowing = true;
+
         } else {
 
-            memberData.followers = followers.filter(
-
-                uid => uid !== currentUser.uid
-
-            );
+            memberIsFollowing = false;
 
         }
-
-
-        if (memberIsFollowing) {
-
-            memberData.followers = followers;
-
-        }
-
 
         updateFollowButton();
 
 
-        const updatedFollowers = getArray(
+        // Refresh real counts from Firestore.
 
-            memberData.followers
-
-        );
+        await loadMemberStatistics();
 
 
-        setText(
+        if (memberIsFollowing) {
 
-            elements.followersCount,
+            showActionMessage(
+                "You are now following this member."
+            );
 
-            formatCount(updatedFollowers.length)
+        } else {
 
-        );
+            showActionMessage(
+                "You unfollowed this member."
+            );
+
+        }
 
 
-        showActionMessage(
-
-            memberIsFollowing
-
-                ? "You are now following this member."
-
-                : "You unfollowed this member."
-
-        );
-
+        // Private profile access changes with follow status.
 
         if (memberIsPrivate) {
 
@@ -1496,8 +1476,16 @@ async function toggleFollow() {
 
     } catch (error) {
 
-        console.error("Follow operation failed:", error);
+        console.error(
+            "Follow operation failed:",
+            error
+        );
 
+        // Restore the state shown before the request.
+
+        memberIsFollowing = wasFollowing;
+
+        updateFollowButton();
 
         showActionMessage(
 
@@ -1522,9 +1510,8 @@ async function toggleFollow() {
 }
 
 
-
 /* =========================================================
-   22. CONTENT TAB SWITCHING
+   25. CONTENT TAB SWITCHING
 ========================================================= */
 
 function activateTab(tabName) {
@@ -1537,7 +1524,6 @@ function activateTab(tabName) {
 
     });
 
-
     elements.postsPanel?.classList.toggle(
 
         "active",
@@ -1545,7 +1531,6 @@ function activateTab(tabName) {
         tabName === "posts"
 
     );
-
 
     elements.reelsPanel?.classList.toggle(
 
@@ -1558,15 +1543,13 @@ function activateTab(tabName) {
 }
 
 
-
 /* =========================================================
-   23. MESSAGE MEMBER
+   26. MESSAGE MEMBER
 ========================================================= */
 
 function messageMember() {
 
     if (!memberUid) return;
-
 
     window.location.href =
 
@@ -1577,15 +1560,13 @@ function messageMember() {
 }
 
 
-
 /* =========================================================
-   24. SHARE MEMBER PROFILE
+   27. SHARE MEMBER PROFILE
 ========================================================= */
 
 async function shareMemberProfile() {
 
     const profileURL = window.location.href;
-
 
     const shareData = {
 
@@ -1596,7 +1577,6 @@ async function shareMemberProfile() {
         url: profileURL
 
     };
-
 
     try {
 
@@ -1629,9 +1609,7 @@ async function shareMemberProfile() {
             console.error("Share failed:", error);
 
             showActionMessage(
-
                 "Unable to share this profile."
-
             );
 
         }
@@ -1641,22 +1619,19 @@ async function shareMemberProfile() {
 }
 
 
-
 /* =========================================================
-   25. REPORT MEMBER
+   28. REPORT MEMBER
 ========================================================= */
 
 function reportMember() {
 
     if (!memberUid) return;
 
-
     const subject = encodeURIComponent(
 
         "IQRANIX Community Account Report"
 
     );
-
 
     const body = encodeURIComponent(
 
@@ -1672,7 +1647,6 @@ function reportMember() {
 
     );
 
-
     window.location.href =
 
         "mailto:iqranix.app@gmail.com" +
@@ -1684,9 +1658,8 @@ function reportMember() {
 }
 
 
-
 /* =========================================================
-   26. MORE MENU
+   29. MORE MENU
 ========================================================= */
 
 function toggleMoreMenu() {
@@ -1703,9 +1676,8 @@ function closeMoreMenu() {
 }
 
 
-
 /* =========================================================
-   27. BACK BUTTON
+   30. BACK BUTTON
 ========================================================= */
 
 function goBack() {
@@ -1723,18 +1695,15 @@ function goBack() {
 }
 
 
-
 /* =========================================================
-   28. RETRY PROFILE
+   31. RETRY PROFILE
 ========================================================= */
 
 async function retryProfile() {
 
     if (loadingProfile) return;
 
-
     loadingProfile = true;
-
 
     try {
 
@@ -1742,8 +1711,10 @@ async function retryProfile() {
 
     } catch (error) {
 
-        console.error("Member profile loading failed:", error);
-
+        console.error(
+            "Member profile loading failed:",
+            error
+        );
 
         showPageStatus(
 
@@ -1766,9 +1737,8 @@ async function retryProfile() {
 }
 
 
-
 /* =========================================================
-   29. EVENT LISTENERS
+   32. EVENT LISTENERS
 ========================================================= */
 
 elements.backButton?.addEventListener(
@@ -1889,9 +1859,8 @@ document.addEventListener("keydown", event => {
 });
 
 
-
 /* =========================================================
-   30. FIREBASE AUTHENTICATION
+   33. FIREBASE AUTHENTICATION
 ========================================================= */
 
 onAuthStateChanged(auth, async user => {
@@ -1903,7 +1872,6 @@ onAuthStateChanged(auth, async user => {
             "member.html?uid=" +
 
             encodeURIComponent(memberUid || "");
-
 
         window.location.replace(
 
@@ -1917,10 +1885,13 @@ onAuthStateChanged(auth, async user => {
 
     }
 
-
     currentUser = user;
-
 
     await retryProfile();
 
 });
+
+
+/* =========================================================
+   END — IQRANIX PUBLIC MEMBER PROFILE
+========================================================= */
