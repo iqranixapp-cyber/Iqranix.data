@@ -46,6 +46,9 @@ const callState = {
     activeCall: null,
     activeCallId: null,
     activeCallRole: null,
+    activeCallContact: null,
+    starting: false,
+    incomingLookupId: null,
 
     pendingIncomingCall: null,
 
@@ -226,11 +229,22 @@ async function createCall({
         throw new Error("You already have an active call.");
     }
 
+    if (!Array.isArray(participantIds)) {
+        throw new Error("Please select the call participants.");
+    }
+
+    if (!Number.isInteger(maxParticipants) ||
+        maxParticipants < 2 ||
+        maxParticipants > MAX_GROUP_PARTICIPANTS) {
+        throw new Error("Invalid call participant limit.");
+    }
+
     const uniqueIds = [
         ...new Set(
-            participantIds.filter(uid =>
-                uid && uid !== callState.user.uid
-            )
+            participantIds
+                .filter(uid => typeof uid === "string")
+                .map(uid => uid.trim())
+                .filter(uid => uid && uid !== callState.user.uid)
         )
     ];
 
@@ -318,8 +332,18 @@ async function startPrivateCall(type) {
         return;
     }
 
+    if (callState.activeCallId || callState.starting) {
+        notify("You already have a call in progress.");
+        return;
+    }
+
+    callState.starting = true;
+    callState.activeCallContact = contact;
+
+    let createdCall = null;
+
     try {
-        const call = await createCall({
+        createdCall = await createCall({
             participantIds: [contact.uid],
             type,
             conversationId:
@@ -327,12 +351,27 @@ async function startPrivateCall(type) {
             maxParticipants: 2
         });
 
-        await joinCall(call.id, call, "host");
+        await joinCall(createdCall.id, createdCall, "host");
 
     } catch (error) {
         console.error("Private call error:", error);
+
+        if (createdCall?.id) {
+            try {
+                await updateDoc(callRef(createdCall.id), {
+                    status: "ended",
+                    endedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+            } catch (updateError) {
+                console.warn("Could not close failed private call:", updateError);
+            }
+        }
+
         notify(error.message || "Unable to start the call.");
         await cleanupCall();
+    } finally {
+        callState.starting = false;
     }
 }
 
@@ -346,23 +385,48 @@ async function startGroupCall({
     type = "audio",
     groupId = null
 }) {
+    if (callState.activeCallId || callState.starting) {
+        notify("You already have a call in progress.");
+        return null;
+    }
+
+    callState.starting = true;
+    callState.activeCallContact = null;
+
+    let createdCall = null;
+
     try {
-        const call = await createCall({
+        createdCall = await createCall({
             participantIds,
             type,
             conversationId: groupId,
             maxParticipants: MAX_GROUP_PARTICIPANTS
         });
 
-        await joinCall(call.id, call, "host");
+        await joinCall(createdCall.id, createdCall, "host");
 
-        return call.id;
+        return createdCall.id;
 
     } catch (error) {
         console.error("Group call error:", error);
+
+        if (createdCall?.id) {
+            try {
+                await updateDoc(callRef(createdCall.id), {
+                    status: "ended",
+                    endedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+            } catch (updateError) {
+                console.warn("Could not close failed group call:", updateError);
+            }
+        }
+
         notify(error.message || "Unable to start group call.");
         await cleanupCall();
         return null;
+    } finally {
+        callState.starting = false;
     }
 }
 
@@ -394,6 +458,8 @@ async function joinCall(callId, call, role) {
     setText(
         "callParticipantName",
         callState.activeCallContact?.displayName ||
+        callState.activeCallContact?.name ||
+        callState.activeCallContact?.username ||
         callState.profile?.displayName ||
         getName(callState.profile)
     );
@@ -449,7 +515,13 @@ async function joinCall(callId, call, role) {
 
     renderExistingParticipants();
 
-    setText("callStatus", "Waiting for participants...");
+    if (room.remoteParticipants.size > 0) {
+        setText("callStatus", "Connected");
+        startCallTimer();
+    } else {
+        setText("callStatus", "Waiting for participants...");
+    }
+
     renderParticipantCount();
 
     console.log("IQRANIX connected to LiveKit:", room.name);
@@ -944,36 +1016,60 @@ function stopInvitationWatcher(callId) {
 }
 
 async function showIncomingCall(call) {
-    if (callState.pendingIncomingCall || callState.activeCallId) return;
+    if (
+        callState.pendingIncomingCall ||
+        callState.activeCallId ||
+        callState.incomingLookupId
+    ) {
+        return;
+    }
 
-    const hostSnapshot = await getDoc(
-        doc(db, "users", call.hostId)
-    );
+    callState.incomingLookupId = call.id;
 
-    const host = hostSnapshot.exists()
-        ? hostSnapshot.data()
-        : {};
+    try {
+        const hostSnapshot = await getDoc(
+            doc(db, "users", call.hostId)
+        );
 
-    const name = getName(host);
+        if (
+            callState.incomingLookupId !== call.id ||
+            callState.pendingIncomingCall ||
+            callState.activeCallId
+        ) {
+            return;
+        }
 
-    callState.pendingIncomingCall = {
-        ...call,
-        hostName: name
-    };
+        const host = hostSnapshot.exists()
+            ? hostSnapshot.data()
+            : {};
 
-    setText("incomingCallerName", name);
+        const name = getName(host);
 
-    setText(
-        "incomingCallType",
-        `${call.type === "video" ? "Video" : "Audio"} call`
-    );
+        callState.pendingIncomingCall = {
+            ...call,
+            hostName: name
+        };
 
-    show("incomingCallOverlay");
+        setText("incomingCallerName", name);
 
-    const ringtone = $("iqranixIncomingRingtone");
+        setText(
+            "incomingCallType",
+            `${call.type === "video" ? "Video" : "Audio"} call`
+        );
 
-    if (ringtone?.src) {
-        ringtone.play().catch(() => {});
+        show("incomingCallOverlay");
+
+        const ringtone = $("iqranixIncomingRingtone");
+
+        if (ringtone?.src) {
+            ringtone.play().catch(() => {});
+        }
+    } catch (error) {
+        console.error("Incoming caller profile:", error);
+    } finally {
+        if (callState.incomingLookupId === call.id) {
+            callState.incomingLookupId = null;
+        }
     }
 }
 
@@ -989,14 +1085,6 @@ async function acceptIncomingCall() {
     try {
         stopRingtones();
 
-        await updateDoc(
-            participantRef(call.id, callState.user.uid),
-            {
-                status: "joined",
-                joinedAt: serverTimestamp()
-            }
-        );
-
         callState.activeCallContact = {
             uid: call.hostId,
             displayName: call.hostName
@@ -1009,6 +1097,13 @@ async function acceptIncomingCall() {
 
         for (let attempt = 0; attempt < 4; attempt++) {
             try {
+                // cleanupCall() clears call state between retries, so restore
+                // the caller details before each connection attempt.
+                callState.activeCallContact = {
+                    uid: call.hostId,
+                    displayName: call.hostName
+                };
+
                 await joinCall(call.id, call, "participant");
                 connected = true;
                 break;
@@ -1034,6 +1129,18 @@ async function acceptIncomingCall() {
     } catch (error) {
         console.error("Accept LiveKit call:", error);
         notify(error.message || "Unable to join this call.");
+
+        try {
+            await updateDoc(
+                participantRef(call.id, callState.user.uid),
+                {
+                    status: "left",
+                    leftAt: serverTimestamp()
+                }
+            );
+        } catch (updateError) {
+            console.warn("Could not update failed invitation:", updateError);
+        }
 
         callState.pendingIncomingCall = null;
         hide("incomingCallOverlay");
@@ -1332,6 +1439,7 @@ async function cleanupCall() {
     callState.activeCallRole = null;
     callState.activeCallContact = null;
     callState.pendingIncomingCall = null;
+    callState.incomingLookupId = null;
 
     callState.muted = false;
     callState.cameraEnabled = true;
@@ -1347,7 +1455,11 @@ async function cleanupCall() {
 
 function bindCallButtons() {
     document.addEventListener("click", event => {
-        const button = event.target.closest(
+        const target = event.target instanceof Element
+            ? event.target
+            : event.target?.parentElement;
+
+        const button = target?.closest(
             "#voiceCallButton, #videoCallButton, #endCallButton, #muteCallButton, #speakerCallButton, #cameraCallButton, #acceptCallButton, #declineCallButton, #showCallParticipantsButton, #closeCallParticipants, #minimizeCallButton"
         );
 
@@ -1410,7 +1522,24 @@ function bindCallButtons() {
 ========================================================= */
 
 onAuthStateChanged(auth, async user => {
-    if (!user || callState.initialized) return;
+    if (!user) {
+        callState.incomingListener?.();
+        callState.incomingListener = null;
+
+        callState.invitationWatchers.forEach(unsubscribe => unsubscribe());
+        callState.invitationWatchers.clear();
+
+        if (callState.activeCallId || callState.room) {
+            await cleanupCall();
+        }
+
+        callState.user = null;
+        callState.profile = null;
+        callState.initialized = false;
+        return;
+    }
+
+    if (callState.initialized) return;
 
     callState.initialized = true;
     callState.user = user;
@@ -1453,6 +1582,7 @@ window.addEventListener("beforeunload", () => {
     callState.invitationWatchers.forEach(unsubscribe => {
         unsubscribe();
     });
+    callState.invitationWatchers.clear();
 
     if (callState.timer) {
         clearInterval(callState.timer);
