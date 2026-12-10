@@ -21,7 +21,10 @@ import {
     RoomEvent,
     Track
 } from "https://cdn.jsdelivr.net/npm/livekit-client@2.25.0/+esm";
-
+import {
+    KrispNoiseFilter,
+    isKrispNoiseFilterSupported
+} from "./iqranix-krisp.bundle.js";
 /* =========================================================
    IQRANIX LIVEKIT CALLING
    One-to-one + Group Audio/Video
