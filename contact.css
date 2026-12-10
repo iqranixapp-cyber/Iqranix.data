@@ -1,731 +1,384 @@
-/*==================================
-        IQRANIX CONTACT
-===================================*/
 
-:root{
+/* =====================================================
+   IQRANIX — CONTACT DOCUMENT
+   Royal Sapphire + Champagne Gold
+===================================================== */
 
---primary:#0B6E4F;
---primary-light:#17A673;
---secondary:#F7D774;
+:root {
+    --sapphire: #173D70;
+    --sapphire-dark: #102D53;
+    --sapphire-light: #EAF0F8;
 
---background:#071614;
---surface:#102A27;
+    --gold: #C6A45C;
+    --gold-light: #E2D1A5;
 
---text:#FFFFFF;
---text-secondary:#D7E6E2;
-
---border:rgba(255,255,255,.08);
-
---shadow:0 18px 45px rgba(0,0,0,.28);
-
---radius:24px;
-
+    --text: #3E4249;
+    --muted: #777E88;
+    --line: #E5E5E5;
+    --white: #FFFFFF;
 }
 
-/*==================================
-            RESET
-===================================*/
-
-*{
-
-margin:0;
-padding:0;
-box-sizing:border-box;
-
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-html{
-
-scroll-behavior:smooth;
-
+html {
+    scroll-behavior: smooth;
 }
 
-body{
-
-font-family:"Poppins",sans-serif;
-
-background:linear-gradient(
-180deg,
-#061311 0%,
-#0A1E1B 50%,
-#102A27 100%
-);
-
-color:var(--text);
-
-line-height:1.8;
-
-overflow-x:hidden;
-
+body {
+    min-height: 100vh;
+    background: var(--white);
+    color: var(--text);
+    font-family: "DM Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
-/*==================================
-        CONTAINER
-===================================*/
-
-.contact-container{
-
-width:min(100%,900px);
-
-margin:auto;
-
-padding-bottom:80px;
-
+.contact-page {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--white);
 }
 
-a{
-
-text-decoration:none;
-
-color:inherit;
-
+.document-content {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 82px 34px 42px;
 }
 
-/*==================================
-            HERO
-===================================*/
+/* =====================================================
+   GREETING
+===================================================== */
 
-.hero{
-
-position:relative;
-
-margin:18px;
-
-overflow:hidden;
-
-border-radius:32px;
-
-background:var(--surface);
-
-box-shadow:var(--shadow);
-
+.greeting-section {
+    margin-bottom: 76px;
 }
 
-.hero-banner{
-
-display:block;
-
-width:100%;
-
+.greeting-decoration {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 25px;
 }
 
-.hero-overlay{
-
-position:absolute;
-
-inset:0;
-
-display:flex;
-
-flex-direction:column;
-
-justify-content:center;
-
-align-items:center;
-
-text-align:center;
-
-padding:30px;
-
-background:linear-gradient(
-to top,
-rgba(6,19,17,.94),
-rgba(6,19,17,.25)
-);
-
+.gold-star {
+    color: var(--gold);
+    font-size: 23px;
 }
 
-.back-btn{
-
-position:absolute;
-
-top:18px;
-
-left:18px;
-
-width:48px;
-
-height:48px;
-
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-border-radius:16px;
-
-background:rgba(255,255,255,.10);
-
-backdrop-filter:blur(12px);
-
-font-size:24px;
-
-color:#FFFFFF;
-
-transition:.3s;
-
+.greeting-label {
+    color: var(--sapphire);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
 
-.back-btn:hover{
-
-background:var(--primary);
-
+.greeting-section h1 {
+    color: var(--sapphire);
+    font-family: "Playfair Display", serif;
+    font-size: clamp(30px, 5vw, 43px);
+    line-height: 1.35;
+    font-weight: 700;
 }
 
-.hero-logo{
-
-width:110px;
-
-height:110px;
-
-object-fit:contain;
-
-margin-bottom:20px;
-
-filter:drop-shadow(0 10px 20px rgba(0,0,0,.35));
-
+.greeting-section h1 span {
+    color: var(--sapphire-dark);
 }
 
-.hero-badge{
-
-padding:8px 18px;
-
-border-radius:999px;
-
-background:rgba(247,215,116,.15);
-
-border:1px solid rgba(247,215,116,.25);
-
-color:var(--secondary);
-
-font-size:13px;
-
-font-weight:600;
-
-margin-bottom:18px;
-
+.greeting-intro {
+    margin-top: 19px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.8;
 }
 
-.hero h1{
+/* =====================================================
+   DOCUMENT SECTIONS
+===================================================== */
 
-font-size:40px;
-
-font-weight:700;
-
-letter-spacing:1px;
-
-color:var(--secondary);
-
-margin-bottom:10px;
-
+.document-section {
+    margin-bottom: 76px;
 }
 
-.hero-tagline{
-
-font-size:17px;
-
-color:#FFFFFF;
-
-max-width:540px;
-
-}/*==================================
-        CONTACT CARDS
-===================================*/
-
-.contact-card{
-
-background:rgba(255,255,255,.05);
-
-border:1px solid var(--border);
-
-border-radius:var(--radius);
-
-padding:32px;
-
-margin:22px 18px;
-
-box-shadow:var(--shadow);
-
-backdrop-filter:blur(18px);
-
-transition:all .35s ease;
-
+.document-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--sapphire);
+    font-size: clamp(23px, 4vw, 32px);
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -0.7px;
 }
 
-.contact-card:hover{
-
-transform:translateY(-6px);
-
-border-color:rgba(23,166,115,.35);
-
-box-shadow:0 22px 48px rgba(0,0,0,.35);
-
+.section-star {
+    flex-shrink: 0;
+    color: var(--gold);
+    font-size: 23px;
 }
 
-/*==================================
-        SECTION TITLE
-===================================*/
-
-.section-title{
-
-display:inline-block;
-
-padding:8px 18px;
-
-border-radius:999px;
-
-background:rgba(23,166,115,.15);
-
-border:1px solid rgba(23,166,115,.25);
-
-color:var(--primary-light);
-
-font-size:13px;
-
-font-weight:600;
-
-letter-spacing:.5px;
-
-margin-bottom:18px;
-
+.section-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--line);
+    margin: 24px 0 35px;
 }
 
-/*==================================
-            HEADINGS
-===================================*/
-
-.contact-card h2{
-
-font-size:30px;
-
-font-weight:700;
-
-color:var(--secondary);
-
-margin-bottom:20px;
-
-line-height:1.3;
-
+.document-section > p {
+    margin: 0 0 34px;
+    padding-left: 12px;
+    color: var(--text);
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.95;
+    letter-spacing: 0.05px;
 }
 
-.contact-card h3{
-
-font-size:22px;
-
-font-weight:600;
-
-color:var(--secondary);
-
-margin-bottom:12px;
-
+.document-section > p:last-of-type {
+    margin-bottom: 0;
 }
 
-/*==================================
-        PARAGRAPHS
-===================================*/
+/* =====================================================
+   CONTACT CHANNELS
+===================================================== */
 
-.contact-card p{
-
-font-size:16px;
-
-line-height:1.9;
-
-color:var(--text-secondary);
-
-margin-bottom:18px;
-
+.contact-details-section > p {
+    margin-bottom: 30px;
 }
 
-.contact-card strong{
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    width: 100%;
+    min-height: 91px;
+    margin-bottom: 17px;
+    padding: 17px 20px;
 
-color:#FFFFFF;
+    background: var(--white);
+    border: 1px solid #E5E8ED;
+    border-radius: 13px;
 
-font-weight:600;
+    text-decoration: none;
+    color: inherit;
 
+    transition:
+        border-color 0.25s ease,
+        background 0.25s ease,
+        transform 0.25s ease;
 }
 
-/*==================================
-        EMAIL BOX
-===================================*/
-
-.email-box{
-
-margin-top:24px;
-
-padding:24px;
-
-border-radius:20px;
-
-background:linear-gradient(
-135deg,
-rgba(23,166,115,.18),
-rgba(247,215,116,.08)
-);
-
-border:1px solid rgba(23,166,115,.25);
-
-text-align:center;
-
+.contact-item:hover {
+    border-color: var(--gold);
+    background: #FCFBF8;
+    transform: translateY(-2px);
 }
 
-.email-box a{
+.contact-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
 
-display:inline-block;
+    width: 49px;
+    height: 49px;
 
-padding:14px 26px;
-
-border-radius:16px;
-
-background:var(--primary);
-
-color:#FFFFFF;
-
-font-weight:600;
-
-font-size:16px;
-
-transition:.3s;
-
-word-break:break-word;
-
+    border-radius: 12px;
+    background: var(--sapphire-light);
+    color: var(--sapphire);
 }
 
-.email-box a:hover{
-
-background:var(--primary-light);
-
-transform:translateY(-3px);
-
+.contact-icon svg {
+    width: 23px;
+    height: 23px;
 }
 
-/*==================================
-        INSTAGRAM CARD
-===================================*/
-
-.social-card{
-
-margin-top:24px;
-
-padding:24px;
-
-border-radius:20px;
-
-background:rgba(255,255,255,.04);
-
-border:1px solid rgba(255,255,255,.08);
-
-text-align:center;
-
+.contact-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
 }
 
-.social-card a{
-
-display:inline-block;
-
-margin-top:12px;
-
-padding:14px 30px;
-
-border-radius:16px;
-
-background:#E1306C;
-
-color:#FFFFFF;
-
-font-weight:600;
-
-transition:.3s;
-
+.contact-label {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
 }
 
-.social-card a:hover{
-
-transform:translateY(-3px);
-
-box-shadow:0 10px 25px rgba(225,48,108,.35);
-
+.contact-info strong {
+    color: var(--sapphire-dark);
+    font-size: 16px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
-/*==================================
-            LISTS
-===================================*/
-
-.contact-card ul{
-
-margin-top:18px;
-
-padding-left:24px;
-
+.contact-arrow {
+    color: var(--gold);
+    font-size: 22px;
+    font-weight: 600;
 }
 
-.contact-card li{
+/* =====================================================
+   RESPONSE SECTION
+===================================================== */
 
-margin-bottom:14px;
-
-line-height:1.9;
-
-color:var(--text-secondary);
-
+.response-section {
+    margin-bottom: 70px;
 }
 
-/*==================================
-        BLOCKQUOTE
-===================================*/
-
-blockquote{
-
-margin-top:28px;
-
-padding:24px;
-
-border-left:5px solid var(--secondary);
-
-background:rgba(247,215,116,.08);
-
-border-radius:18px;
-
-font-style:italic;
-
-font-size:17px;
-
-line-height:1.9;
-
-color:#FFFFFF;
-
-}/*==================================
-        FINAL MESSAGE
-===================================*/
-
-.final-message{
-
-text-align:center;
-
+.closing-message {
+    margin-top: 44px;
+    padding: 30px 20px;
+    text-align: center;
+    border-top: 1px solid var(--gold-light);
+    border-bottom: 1px solid var(--gold-light);
 }
 
-.dua{
-
-font-family:"Noto Naskh Arabic",serif;
-
-font-size:34px;
-
-line-height:2;
-
-color:var(--secondary);
-
-margin:35px 0 20px;
-
-text-align:center;
-
+.closing-star {
+    color: var(--gold);
+    font-size: 23px;
 }
 
-.ameen{
-
-font-size:26px;
-
-font-weight:700;
-
-color:var(--primary-light);
-
-text-align:center;
-
+.closing-message p {
+    margin-top: 12px;
+    color: var(--sapphire);
+    font-family: "Playfair Display", serif;
+    font-size: 27px;
+    font-weight: 700;
 }
 
-/*==================================
-            FOOTER
-===================================*/
-
-.footer{
-
-margin:40px 18px;
-
-padding:55px 25px;
-
-background:rgba(255,255,255,.04);
-
-border:1px solid rgba(255,255,255,.08);
-
-border-radius:28px;
-
-text-align:center;
-
-box-shadow:var(--shadow);
-
+.closing-subtitle {
+    display: block;
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 14px;
 }
 
-.footer-logo{
+/* =====================================================
+   FOOTER
+===================================================== */
 
-width:100px;
-
-height:100px;
-
-object-fit:contain;
-
-margin-bottom:18px;
-
-filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));
-
+.contact-footer {
+    padding-top: 10px;
+    text-align: center;
 }
 
-.footer h2{
-
-font-size:34px;
-
-letter-spacing:3px;
-
-color:var(--secondary);
-
-margin-bottom:10px;
-
+.footer-line {
+    width: 100%;
+    height: 1px;
+    margin-bottom: 28px;
+    background: var(--line);
 }
 
-.footer p{
-
-color:var(--text-secondary);
-
-margin-bottom:12px;
-
+.footer-brand {
+    color: var(--sapphire);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 3px;
 }
 
-.footer-divider{
-
-width:90px;
-
-height:4px;
-
-background:var(--secondary);
-
-border-radius:999px;
-
-margin:24px auto;
-
+.contact-footer > p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
 }
 
-.footer small{
-
-display:block;
-
-color:#BDD4CE;
-
-line-height:1.8;
-
+.footer-copyright {
+    display: block;
+    margin-top: 24px;
+    color: #969BA2;
+    font-size: 11px;
 }
 
-/*==================================
-        SCROLL ANIMATION
-===================================*/
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
 
-.hidden{
+@media (max-width: 600px) {
 
-opacity:0;
+    .document-content {
+        padding: 82px 34px 34px;
+    }
 
-transform:translateY(40px);
+    .greeting-section {
+        margin-bottom: 66px;
+    }
 
-transition:all .8s ease;
+    .greeting-section h1 {
+        font-size: 30px;
+        line-height: 1.45;
+    }
 
+    .greeting-intro {
+        font-size: 14px;
+    }
+
+    .document-section {
+        margin-bottom: 68px;
+    }
+
+    .document-section h2 {
+        gap: 13px;
+        font-size: 25px;
+    }
+
+    .section-divider {
+        margin: 23px 0 35px;
+    }
+
+    .document-section > p {
+        padding-left: 12px;
+        margin-bottom: 34px;
+        font-size: 17px;
+        line-height: 1.95;
+    }
+
+    .contact-item {
+        gap: 13px;
+        min-height: 82px;
+        padding: 14px;
+    }
+
+    .contact-icon {
+        width: 43px;
+        height: 43px;
+    }
+
+    .contact-info strong {
+        font-size: 14px;
+    }
+
+    .contact-arrow {
+        font-size: 19px;
+    }
+
+    .closing-message p {
+        font-size: 25px;
+    }
 }
 
-.show{
+@media (max-width: 360px) {
 
-opacity:1;
+    .document-content {
+        padding-right: 23px;
+        padding-left: 23px;
+    }
 
-transform:translateY(0);
+    .document-section h2 {
+        font-size: 22px;
+    }
 
-}
+    .document-section > p {
+        font-size: 16px;
+    }
 
-/*==================================
-        MOBILE RESPONSIVE
-===================================*/
-
-@media (max-width:768px){
-
-.hero{
-
-margin:12px;
-
-border-radius:24px;
-
-}
-
-.hero h1{
-
-font-size:32px;
-
-}
-
-.hero-logo{
-
-width:90px;
-
-height:90px;
-
-}
-
-.hero-tagline{
-
-font-size:15px;
-
-}
-
-.contact-card{
-
-margin:18px 12px;
-
-padding:24px;
-
-}
-
-.contact-card h2{
-
-font-size:24px;
-
-}
-
-.email-box a,
-.social-card a{
-
-width:100%;
-
-text-align:center;
-
-}
-
-blockquote{
-
-padding:20px;
-
-font-size:16px;
-
-}
-
-.dua{
-
-font-size:28px;
-
-line-height:1.9;
-
-}
-
-.footer{
-
-margin:24px 12px;
-
-padding:40px 20px;
-
-}
-
-.footer-logo{
-
-width:80px;
-
-height:80px;
-
-}
-
-.footer h2{
-
-font-size:28px;
-
-}
-
+    .contact-info strong {
+        font-size: 13px;
+    }
 }
