@@ -1,670 +1,434 @@
-/*==================================
-          IQRANIX FAQ
-===================================*/
 
-:root{
+/* =====================================================
+   IQRANIX — FREQUENTLY ASKED QUESTIONS
+   Royal Sapphire + Champagne Gold
+===================================================== */
 
---primary:#0B6E4F;
---primary-light:#17A673;
---secondary:#F7D774;
+:root {
+    --sapphire: #173D70;
+    --sapphire-dark: #102D53;
+    --sapphire-light: #EAF0F8;
 
---background:#071614;
---surface:#102A27;
+    --gold: #C6A45C;
+    --gold-light: #E2D1A5;
 
---text:#FFFFFF;
---text-secondary:#D7E6E2;
-
---border:rgba(255,255,255,.08);
-
---shadow:0 18px 45px rgba(0,0,0,.28);
-
---radius:24px;
-
+    --text: #3E4249;
+    --muted: #777E88;
+    --line: #E5E5E5;
+    --white: #FFFFFF;
 }
 
-/*==================================
-            RESET
-===================================*/
-
-*{
-
-margin:0;
-padding:0;
-box-sizing:border-box;
-
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-html{
-
-scroll-behavior:smooth;
-
+html {
+    scroll-behavior: smooth;
 }
 
-body{
-
-font-family:"Poppins",sans-serif;
-
-background:linear-gradient(
-180deg,
-#061311 0%,
-#0A1E1B 50%,
-#102A27 100%
-);
-
-color:var(--text);
-
-line-height:1.8;
-
-overflow-x:hidden;
-
+body {
+    min-height: 100vh;
+    background: var(--white);
+    color: var(--text);
+    font-family: "DM Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
-/*==================================
-        CONTAINER
-===================================*/
-
-.faq-container{
-
-width:min(100%,900px);
-
-margin:auto;
-
-padding-bottom:80px;
-
+.faq-page {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--white);
 }
 
-a{
-
-text-decoration:none;
-
-color:inherit;
-
+.faq-content {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 82px 34px 42px;
 }
 
-/*==================================
-            HERO
-===================================*/
+/* =====================================================
+   INTRODUCTION
+===================================================== */
 
-.hero{
-
-position:relative;
-
-margin:18px;
-
-overflow:hidden;
-
-border-radius:32px;
-
-background:var(--surface);
-
-box-shadow:var(--shadow);
-
+.faq-intro {
+    margin-bottom: 75px;
 }
 
-.hero-banner{
-
-display:block;
-
-width:100%;
-
+.intro-decoration {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 25px;
 }
 
-.hero-overlay{
-
-position:absolute;
-
-inset:0;
-
-display:flex;
-
-flex-direction:column;
-
-justify-content:center;
-
-align-items:center;
-
-text-align:center;
-
-padding:30px;
-
-background:linear-gradient(
-to top,
-rgba(6,19,17,.94),
-rgba(6,19,17,.25)
-);
-
+.intro-decoration > span:first-child {
+    color: var(--gold);
+    font-size: 23px;
 }
 
-.back-btn{
-
-position:absolute;
-
-top:18px;
-
-left:18px;
-
-width:48px;
-
-height:48px;
-
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-border-radius:16px;
-
-background:rgba(255,255,255,.10);
-
-backdrop-filter:blur(12px);
-
-font-size:24px;
-
-color:#FFFFFF;
-
-transition:.3s;
-
+.intro-label {
+    color: var(--sapphire);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
 
-.back-btn:hover{
-
-background:var(--primary);
-
+.faq-intro h1 {
+    color: var(--sapphire);
+    font-family: "Playfair Display", serif;
+    font-size: clamp(32px, 5vw, 45px);
+    font-weight: 700;
+    line-height: 1.3;
 }
 
-.hero-logo{
-
-width:110px;
-
-height:110px;
-
-object-fit:contain;
-
-margin-bottom:20px;
-
-filter:drop-shadow(0 10px 20px rgba(0,0,0,.35));
-
+.faq-intro h1 span {
+    display: block;
+    color: var(--sapphire-dark);
 }
 
-.hero-badge{
-
-padding:8px 18px;
-
-border-radius:999px;
-
-background:rgba(247,215,116,.15);
-
-border:1px solid rgba(247,215,116,.25);
-
-color:var(--secondary);
-
-font-size:13px;
-
-font-weight:600;
-
-margin-bottom:18px;
-
+.intro-greeting {
+    margin-top: 25px;
+    color: var(--gold);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.8;
 }
 
-.hero h1{
-
-font-size:40px;
-
-font-weight:700;
-
-letter-spacing:1px;
-
-color:var(--secondary);
-
-margin-bottom:10px;
-
+.intro-description {
+    margin-top: 22px;
+    padding-left: 12px;
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1.95;
 }
 
-.hero-tagline{
+/* =====================================================
+   SECTION HEADINGS
+===================================================== */
 
-font-size:17px;
-
-color:#FFFFFF;
-
-max-width:520px;
-
-}/*==================================
-            FAQ CARDS
-===================================*/
-
-.faq-card{
-
-background:rgba(255,255,255,.05);
-
-border:1px solid var(--border);
-
-border-radius:var(--radius);
-
-padding:32px;
-
-margin:22px 18px;
-
-box-shadow:var(--shadow);
-
-backdrop-filter:blur(18px);
-
-transition:all .35s ease;
-
+.faq-main {
+    width: 100%;
 }
 
-.faq-card:hover{
-
-transform:translateY(-6px);
-
-border-color:rgba(23,166,115,.35);
-
-box-shadow:0 22px 48px rgba(0,0,0,.35);
-
+.faq-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 68px;
 }
 
-/*==================================
-        SECTION TITLE
-===================================*/
-
-.section-title{
-
-display:inline-block;
-
-padding:8px 18px;
-
-border-radius:999px;
-
-background:rgba(23,166,115,.15);
-
-border:1px solid rgba(23,166,115,.25);
-
-color:var(--primary-light);
-
-font-size:13px;
-
-font-weight:600;
-
-letter-spacing:.5px;
-
-margin-bottom:18px;
-
+.faq-heading:first-child {
+    margin-top: 0;
 }
 
-/*==================================
-            HEADINGS
-===================================*/
-
-.faq-card h2{
-
-font-size:30px;
-
-font-weight:700;
-
-color:var(--secondary);
-
-margin-bottom:20px;
-
-line-height:1.3;
-
+.faq-heading > span {
+    flex-shrink: 0;
+    color: var(--gold);
+    font-size: 23px;
 }
 
-.faq-card h3{
-
-font-size:22px;
-
-font-weight:600;
-
-color:var(--secondary);
-
-margin-bottom:15px;
-
+.faq-heading h2 {
+    color: var(--sapphire);
+    font-size: clamp(23px, 4vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    line-height: 1.4;
 }
 
-/*==================================
-            PARAGRAPHS
-===================================*/
-
-.faq-card p{
-
-font-size:16px;
-
-line-height:1.9;
-
-color:var(--text-secondary);
-
-margin-bottom:18px;
-
+.faq-divider {
+    width: 100%;
+    height: 1px;
+    margin: 23px 0 20px;
+    background: var(--line);
 }
 
-.faq-card strong{
+/* =====================================================
+   FAQ ITEMS
+===================================================== */
 
-color:#FFFFFF;
-
-font-weight:600;
-
+.faq-item {
+    position: relative;
+    width: 100%;
+    padding: 22px 12px 23px;
+    border-bottom: 1px solid #EEEEEE;
 }
 
-/*==================================
-        BLOCKQUOTE
-===================================*/
-
-blockquote{
-
-margin-top:28px;
-
-padding:24px;
-
-border-left:5px solid var(--secondary);
-
-background:rgba(247,215,116,.08);
-
-border-radius:18px;
-
-font-style:italic;
-
-font-size:17px;
-
-line-height:1.9;
-
-color:#FFFFFF;
-
+.faq-item h3 {
+    position: relative;
+    color: var(--sapphire-dark);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.65;
+    letter-spacing: -0.2px;
 }
 
-/*==================================
-        CONTACT CARD
-===================================*/
-
-.contact-card{
-
-margin-top:25px;
-
-padding:30px;
-
-border-radius:24px;
-
-background:linear-gradient(
-135deg,
-rgba(23,166,115,.18),
-rgba(247,215,116,.08)
-);
-
-border:1px solid rgba(23,166,115,.25);
-
-text-align:center;
-
-box-shadow:0 15px 35px rgba(0,0,0,.20);
-
+.faq-item h3::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 9px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
 }
 
-.contact-card h3{
-
-font-size:22px;
-
-color:var(--secondary);
-
-margin-bottom:10px;
-
+.faq-item p {
+    margin-top: 15px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.9;
 }
 
-.contact-card p{
-
-color:var(--text-secondary);
-
-margin-bottom:15px;
-
+.faq-item p + p {
+    margin-top: 17px;
 }
 
-.contact-card a{
-
-display:inline-block;
-
-padding:14px 26px;
-
-border-radius:16px;
-
-background:var(--primary);
-
-color:#FFFFFF;
-
-font-weight:600;
-
-transition:.3s;
-
-word-break:break-word;
-
+.faq-item strong {
+    color: var(--sapphire);
+    font-weight: 800;
 }
 
-.contact-card a:hover{
+/* =====================================================
+   FINAL CONTACT SECTION
+===================================================== */
 
-background:var(--primary-light);
-
-transform:translateY(-3px);
-
-}/*==================================
-        FINAL MESSAGE
-===================================*/
-
-.final-message{
-
-text-align:center;
-
+.faq-final-text {
+    padding-left: 12px;
+    margin-bottom: 27px;
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.95;
 }
 
-.dua{
+/* =====================================================
+   CONTACT LINKS
+===================================================== */
 
-font-family:"Noto Naskh Arabic",serif;
-
-font-size:34px;
-
-line-height:2;
-
-color:var(--secondary);
-
-margin:35px 0 20px;
-
-text-align:center;
-
+.faq-contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin-top: 30px;
 }
 
-.ameen{
+.faq-contact-links a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 63px;
+    padding: 15px 19px;
 
-font-size:26px;
+    border: 1px solid #E5E8ED;
+    border-radius: 11px;
 
-font-weight:700;
+    color: var(--sapphire-dark);
+    background: var(--white);
 
-color:var(--primary-light);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
 
-text-align:center;
-
+    transition: 0.25s ease;
 }
 
-/*==================================
-            FOOTER
-===================================*/
-
-.footer{
-
-margin:40px 18px;
-
-padding:55px 25px;
-
-background:rgba(255,255,255,.04);
-
-border:1px solid rgba(255,255,255,.08);
-
-border-radius:28px;
-
-text-align:center;
-
-box-shadow:var(--shadow);
-
+.faq-contact-links a:hover {
+    border-color: var(--gold);
+    background: #FCFBF8;
+    transform: translateY(-2px);
 }
 
-.footer-logo{
-
-width:100px;
-
-height:100px;
-
-object-fit:contain;
-
-margin-bottom:18px;
-
-filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));
-
+.faq-contact-links a span {
+    color: var(--gold);
+    font-size: 23px;
 }
 
-.footer h2{
+/* =====================================================
+   CLOSING MESSAGE
+===================================================== */
 
-font-size:34px;
+.faq-closing {
+    margin-top: 65px;
+    padding: 34px 20px;
 
-letter-spacing:3px;
+    text-align: center;
 
-color:var(--secondary);
-
-margin-bottom:10px;
-
+    border-top: 1px solid var(--gold-light);
+    border-bottom: 1px solid var(--gold-light);
 }
 
-.footer p{
-
-color:var(--text-secondary);
-
-margin-bottom:12px;
-
+.faq-closing > span {
+    color: var(--gold);
+    font-size: 25px;
 }
 
-.footer-divider{
-
-width:90px;
-
-height:4px;
-
-margin:24px auto;
-
-background:var(--secondary);
-
-border-radius:999px;
-
+.faq-closing h3 {
+    margin-top: 13px;
+    color: var(--sapphire);
+    font-family: "Playfair Display", serif;
+    font-size: 27px;
+    font-weight: 700;
 }
 
-.footer small{
-
-display:block;
-
-color:#BDD4CE;
-
-line-height:1.8;
-
+.faq-closing p {
+    margin-top: 13px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
 }
 
-/*==================================
-        SCROLL ANIMATION
-===================================*/
-
-.hidden{
-
-opacity:0;
-
-transform:translateY(40px);
-
-transition:all .8s ease;
-
+.faq-closing .closing-dua {
+    max-width: 510px;
+    margin: 17px auto 0;
+    color: var(--text);
+    font-size: 15px;
 }
 
-.show{
+/* =====================================================
+   FOOTER
+===================================================== */
 
-opacity:1;
-
-transform:translateY(0);
-
+.faq-footer {
+    margin-top: 55px;
+    text-align: center;
 }
 
-/*==================================
-        MOBILE RESPONSIVE
-===================================*/
-
-@media (max-width:768px){
-
-.hero{
-
-margin:12px;
-
-border-radius:24px;
-
+.footer-divider {
+    width: 100%;
+    height: 1px;
+    margin-bottom: 28px;
+    background: var(--line);
 }
 
-.hero h1{
-
-font-size:32px;
-
+.faq-footer strong {
+    color: var(--sapphire);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 3px;
 }
 
-.hero-logo{
-
-width:90px;
-
-height:90px;
-
+.faq-footer p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
 }
 
-.hero-tagline{
-
-font-size:15px;
-
+.faq-footer > span {
+    display: block;
+    margin-top: 24px;
+    color: #969BA2;
+    font-size: 11px;
 }
 
-.faq-card{
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
 
-margin:18px 12px;
+@media (max-width: 600px) {
 
-padding:24px;
+    .faq-content {
+        padding: 82px 34px 35px;
+    }
 
+    .faq-intro {
+        margin-bottom: 65px;
+    }
+
+    .faq-intro h1 {
+        font-size: 33px;
+    }
+
+    .intro-greeting {
+        font-size: 15px;
+    }
+
+    .intro-description {
+        font-size: 17px;
+        line-height: 1.95;
+    }
+
+    .faq-heading {
+        gap: 13px;
+        margin-top: 62px;
+    }
+
+    .faq-heading h2 {
+        font-size: 25px;
+    }
+
+    .faq-divider {
+        margin: 22px 0 17px;
+    }
+
+    .faq-item {
+        padding: 21px 12px 22px;
+    }
+
+    .faq-item h3 {
+        font-size: 16px;
+        line-height: 1.7;
+    }
+
+    .faq-item p {
+        font-size: 16px;
+        line-height: 1.95;
+    }
+
+    .faq-final-text {
+        font-size: 16px;
+    }
+
+    .faq-closing {
+        margin-top: 55px;
+        padding: 30px 15px;
+    }
+
+    .faq-closing h3 {
+        font-size: 25px;
+    }
 }
 
-.faq-card h2{
+@media (max-width: 360px) {
 
-font-size:24px;
+    .faq-content {
+        padding-right: 23px;
+        padding-left: 23px;
+    }
 
+    .faq-intro h1 {
+        font-size: 29px;
+    }
+
+    .faq-heading h2 {
+        font-size: 22px;
+    }
+
+    .faq-item h3 {
+        font-size: 15px;
+    }
+
+    .faq-item p {
+        font-size: 15px;
+    }
 }
 
-blockquote{
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
 
-padding:20px;
+@media (prefers-reduced-motion: reduce) {
 
-font-size:16px;
+    html {
+        scroll-behavior: auto;
+    }
 
-}
-
-.dua{
-
-font-size:28px;
-
-line-height:1.9;
-
-}
-
-.footer{
-
-margin:24px 12px;
-
-padding:40px 20px;
-
-}
-
-.footer-logo{
-
-width:80px;
-
-height:80px;
-
-}
-
-.footer h2{
-
-font-size:28px;
-
-}
-
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
 }
