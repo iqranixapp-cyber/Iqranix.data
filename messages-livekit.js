@@ -33,17 +33,21 @@ import {
 
 /* =========================================================
    IQRANIX LIVEKIT CALLING
-   One-to-one + Group Audio/Video
+   Private + Group Audio/Video
    Maximum group participants: 10
 
-   AUDIO IMPROVEMENTS:
+   AUDIO:
    - WebRTC echo cancellation
    - Krisp noise cancellation
    - Browser noise suppression fallback
    - Automatic gain control
-   - Track-ID-based remote audio management
-   - Improved audio playback recovery
+   - Track-SID-based remote audio management
+   - Audio playback recovery
    - Microphone diagnostics
+
+   IMPORTANT:
+   Krisp is attached after LocalTrackPublished.
+   LiveKit has assigned the audio context by then.
 ========================================================= */
 
 const LIVEKIT_WORKER_URL =
@@ -84,7 +88,7 @@ const callState = {
     cameraEnabled: true,
     speakerEnabled: true,
 
-    // Remote audio is keyed by individual track SID.
+    // Keyed by individual remote audio track SID.
     audioElements: new Map(),
     audioTracks: new Map(),
 
@@ -97,7 +101,6 @@ const callState = {
     krispEnabled: false,
     krispSupported: false,
 
-    // Audio diagnostics.
     echoWarningShown: false,
 
     cleaningUp: false,
@@ -270,15 +273,8 @@ function logMicrophoneDiagnostics(track = null) {
                 callState.krispEnabled
         });
 
-        console.log(
-            "Actual microphone settings:",
-            settings
-        );
-
-        console.log(
-            "Microphone constraints:",
-            constraints
-        );
+        console.log("Actual settings:", settings);
+        console.log("Constraints:", constraints);
 
         console.groupEnd();
 
@@ -303,18 +299,21 @@ function logMicrophoneDiagnostics(track = null) {
 
 
 /* =========================================================
-   KRISP PROCESSOR ACTIVATION
+   KRISP PROCESSOR
 
-   Krisp is attached through audioCaptureDefaults during
-   microphone creation.
+   Do not attach Krisp through audioCaptureDefaults.
 
-   This function enables the already-attached processor.
-   It does not attach or replace the processor after
-   microphone publication.
+   LiveKit assigns the audio context to the local track
+   before LocalTrackPublished. We attach the processor
+   only after that event.
 ========================================================= */
 
 async function enableKrispForTrack(track) {
-    if (!track || !callState.krispProcessor) {
+    if (
+        !track ||
+        !(track instanceof LocalAudioTrack) ||
+        !callState.krispSupported
+    ) {
         return false;
     }
 
@@ -325,28 +324,43 @@ async function enableKrispForTrack(track) {
         return true;
     }
 
-    // Prevent simultaneous activation attempts.
+    // Avoid two simultaneous processor initialisations.
     if (callState.krispActivationPromise) {
         return callState.krispActivationPromise;
     }
 
-    const processor = callState.krispProcessor;
-
     callState.krispActivationPromise = (async () => {
+        let processor = null;
+        let processorAttached = false;
+
         try {
-            if (typeof processor.setEnabled === "function") {
-                await processor.setEnabled(true);
+            // Create the processor only when a published
+            // microphone track is available.
+            processor = KrispNoiseFilter();
 
-            } else if (typeof processor.enableNC === "function") {
-                await processor.enableNC();
-
-            } else {
+            if (!processor) {
                 throw new Error(
-                    "Krisp processor does not expose a supported enable method."
+                    "Krisp processor could not be created."
                 );
             }
 
+            // LiveKit has assigned the AudioContext by this
+            // point in the LocalTrackPublished lifecycle.
+            await track.setProcessor(processor);
+
+            processorAttached = true;
+
+            callState.krispProcessor = processor;
             callState.krispTrack = track;
+
+            if (typeof processor.setEnabled !== "function") {
+                throw new Error(
+                    "Krisp processor does not support setEnabled()."
+                );
+            }
+
+            await processor.setEnabled(true);
+
             callState.krispEnabled = true;
 
             console.log(
@@ -358,14 +372,29 @@ async function enableKrispForTrack(track) {
             return true;
 
         } catch (error) {
-            callState.krispEnabled = false;
-
             console.error(
                 "[IQRANIX AUDIO] Krisp activation failed:",
                 error
             );
 
-            // Restore browser noise suppression as fallback.
+            callState.krispEnabled = false;
+
+            // Clean up a partially attached processor.
+            if (processorAttached) {
+                try {
+                    await track.stopProcessor();
+                } catch (stopError) {
+                    console.warn(
+                        "[IQRANIX AUDIO] Processor cleanup:",
+                        stopError
+                    );
+                }
+            }
+
+            callState.krispProcessor = null;
+            callState.krispTrack = null;
+
+            // Browser noise suppression fallback.
             try {
                 const mediaTrack = track.mediaStreamTrack;
 
@@ -380,6 +409,10 @@ async function enableKrispForTrack(track) {
                     fallbackError
                 );
             }
+
+            notify(
+                "Advanced noise cancellation could not start. Using your device's microphone processing instead."
+            );
 
             logMicrophoneDiagnostics(track);
 
@@ -397,10 +430,9 @@ async function enableKrispForTrack(track) {
 /* =========================================================
    REMOTE AUDIO CLEANUP
 
-   Audio maps use track IDs, not participant UIDs.
-
-   This allows one participant to have more than one
-   audio track without overwriting an existing element.
+   Each remote audio track gets its own map entry.
+   This prevents multiple audio tracks from overwriting
+   each other when they belong to the same participant.
 ========================================================= */
 
 function getAudioTrackKey(track) {
@@ -428,9 +460,7 @@ function removeRemoteAudioTrack(track) {
     }
 
     const audio = callState.audioElements.get(key);
-
-    const storedTrack =
-        callState.audioTracks.get(key);
+    const storedTrack = callState.audioTracks.get(key);
 
     if (audio) {
         try {
@@ -793,7 +823,6 @@ async function joinCall(callId, call, role) {
     callState.krispTrack = null;
     callState.krispActivationPromise = null;
     callState.krispEnabled = false;
-    callState.krispSupported = false;
 
     show("callOverlay");
     hide("incomingCallOverlay");
@@ -822,76 +851,48 @@ async function joinCall(callId, call, role) {
 
 
     /* -----------------------------------------------------
-       PREPARE KRISP BEFORE MICROPHONE CREATION
-    ----------------------------------------------------- */
+       CHECK KRISP SUPPORT
 
-    let processor = null;
+       Do not instantiate or attach the processor here.
+       It will be created after microphone publication.
+    ----------------------------------------------------- */
 
     try {
         callState.krispSupported =
             isKrispNoiseFilterSupported();
-
-        if (callState.krispSupported) {
-            processor = KrispNoiseFilter();
-
-            callState.krispProcessor = processor;
-
-            console.log(
-                "[IQRANIX AUDIO] Krisp processor prepared."
-            );
-
-        } else {
-            console.warn(
-                "[IQRANIX AUDIO] Krisp is not supported on this device."
-            );
-        }
-
     } catch (error) {
         callState.krispSupported = false;
-        callState.krispProcessor = null;
-        processor = null;
 
         console.warn(
-            "[IQRANIX AUDIO] Krisp initialization failed:",
+            "[IQRANIX AUDIO] Krisp support check failed:",
             error
         );
     }
 
 
     /* -----------------------------------------------------
-       MICROPHONE CAPTURE SETTINGS
+       AUDIO CAPTURE SETTINGS
 
-       Echo cancellation stays enabled.
+       Echo cancellation: enabled
+       Browser noise suppression:
+         - Off when Krisp is supported
+         - On when Krisp is unavailable
+       Automatic gain control: enabled
 
-       If Krisp is available:
-       - Krisp handles noise suppression.
-       - Browser noise suppression is initially disabled
-         to avoid stacking two noise filters.
-
-       If Krisp is unavailable:
-       - Browser noise suppression is enabled.
-
-       AGC remains enabled initially.
+       No processor is passed here.
     ----------------------------------------------------- */
 
     const audioCaptureDefaults = {
         echoCancellation: true,
-        noiseSuppression: !processor,
+        noiseSuppression: !callState.krispSupported,
         autoGainControl: true
     };
-
-    if (processor) {
-        audioCaptureDefaults.processor = processor;
-    }
 
 
     const room = new Room({
         adaptiveStream: true,
         dynacast: true,
-
-        // Keep remote playback on standard audio elements.
         webAudioMix: false,
-
         audioCaptureDefaults
     });
 
@@ -903,10 +904,10 @@ async function joinCall(callId, call, role) {
     /* -----------------------------------------------------
        MICROPHONE PUBLICATION
 
-       The processor is already supplied through
-       audioCaptureDefaults.
+       LiveKit has prepared the track and assigned its
+       audio context before this event.
 
-       Do not attach it again after publication.
+       This is where Krisp is attached.
     ----------------------------------------------------- */
 
     room.on(
@@ -919,7 +920,7 @@ async function joinCall(callId, call, role) {
                 return;
             }
 
-            if (callState.krispProcessor) {
+            if (callState.krispSupported) {
                 await enableKrispForTrack(publication.track);
             } else {
                 logMicrophoneDiagnostics(publication.track);
@@ -957,8 +958,8 @@ async function joinCall(callId, call, role) {
     /* -----------------------------------------------------
        ENSURE KRISP ACTIVATION
 
-       The publication event and this check share the
-       same activation promise, avoiding duplicate setup.
+       The event listener and this check share the same
+       activation promise, preventing duplicate setup.
     ----------------------------------------------------- */
 
     const microphonePublication =
@@ -969,7 +970,7 @@ async function joinCall(callId, call, role) {
     if (
         microphonePublication?.track instanceof LocalAudioTrack
     ) {
-        if (callState.krispProcessor) {
+        if (callState.krispSupported) {
             await enableKrispForTrack(
                 microphonePublication.track
             );
@@ -1146,7 +1147,6 @@ function removeParticipantTile(uid) {
         callState.participantTiles.delete(uid);
     }
 
-    // Remove every audio track belonging to this participant.
     removeRemoteAudio(uid);
 }
 
@@ -1250,8 +1250,6 @@ function attachRemoteTrack(track, participant) {
     const existingTrack =
         callState.audioTracks.get(key);
 
-
-    // Same track is already attached.
     if (
         existingAudio &&
         existingTrack === track &&
@@ -1260,14 +1258,10 @@ function attachRemoteTrack(track, participant) {
         return;
     }
 
-
-    // Remove only the old track with this exact key.
     if (existingAudio) {
         removeRemoteAudioTrack(existingTrack || track);
     }
 
-
-    // Let LiveKit create and attach its audio element.
     const audio = track.attach();
 
     audio.autoplay = true;
@@ -1288,8 +1282,8 @@ function attachRemoteTrack(track, participant) {
         key
     );
 
-    // Do not repeatedly call play() here.
-    // LiveKit manages playback and reports autoplay failures.
+    // LiveKit handles playback and reports autoplay status.
+    // Do not repeatedly call audio.play() here.
 }
 
 
@@ -1867,9 +1861,21 @@ async function toggleCallMute() {
             callState.muted
         );
 
-        // Recheck the microphone if it was re-enabled.
         if (!nextMuted) {
-            logMicrophoneDiagnostics();
+            const publication =
+                room.localParticipant.getTrackPublication(
+                    Track.Source.Microphone
+                );
+
+            if (
+                publication?.track instanceof LocalAudioTrack &&
+                callState.krispSupported &&
+                !callState.krispEnabled
+            ) {
+                await enableKrispForTrack(publication.track);
+            } else {
+                logMicrophoneDiagnostics(publication?.track);
+            }
         }
 
     } catch (error) {
@@ -1913,6 +1919,10 @@ async function toggleCallCamera() {
             !nextEnabled
         );
 
+        if (nextEnabled) {
+            renderLocalParticipant();
+        }
+
     } catch (error) {
         console.error(error);
         notify("Unable to change camera settings.");
@@ -1931,7 +1941,7 @@ async function toggleCallSpeaker() {
 
     if (callState.room && nextEnabled) {
         try {
-            // User interaction can unlock blocked playback.
+            // Must be called from the user's speaker-button tap.
             await callState.room.startAudio();
 
         } catch (error) {
@@ -2057,13 +2067,14 @@ async function cleanupCall() {
 
 
     /* -----------------------------------------------------
-       STOP KRISP
+       STOP KRISP PROCESSOR
     ----------------------------------------------------- */
 
-    if (callState.krispTrack) {
-        try {
-            await callState.krispTrack.stopProcessor();
+    const krispTrack = callState.krispTrack;
 
+    if (krispTrack) {
+        try {
+            await krispTrack.stopProcessor();
         } catch (error) {
             console.warn(
                 "[IQRANIX AUDIO] Krisp cleanup:",
@@ -2086,7 +2097,6 @@ async function cleanupCall() {
     if (room) {
         try {
             await room.disconnect();
-
         } catch (error) {
             console.warn(
                 "LiveKit disconnect:",
