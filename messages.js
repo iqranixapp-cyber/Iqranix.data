@@ -362,11 +362,11 @@ function initializeApplication() {
     show("welcomeScreen");
     hide("conversationOptionsOverlay");
 
-    // These listeners connect after the interface is already ready.
+    // Start both live listeners after Firebase authenticates the user.
+    // Incoming calls are watched globally, not only while a chat is open.
     listenToConversations();
-    
-
-    console.log("IQRANIX Messages interface opened.");
+    listenForIncomingCalls();
+console.log("IQRANIX Messages interface opened.");
 }
 
 
@@ -2261,6 +2261,9 @@ function setupPeerEvents() {
 ========================================================= */
 
 async function startCall(type) {
+    let callDocumentCreated = false;
+    let callDocumentRef = null;
+
     if (!state.activeConversationId || !state.activeContact) {
         toast("Open a conversation first.");
         return;
@@ -2311,6 +2314,7 @@ async function startCall(type) {
         setupPeerEvents();
 
         const callRef = doc(collection(db, "calls"));
+        callDocumentRef = callRef;
         state.activeCallId = callRef.id;
 
         await setDoc(callRef, {
@@ -2321,6 +2325,7 @@ async function startCall(type) {
             conversationId: state.activeConversationId,
             createdAt: serverTimestamp()
         });
+        callDocumentCreated = true;
 
         const offer = await state.callPeer.createOffer();
         await state.callPeer.setLocalDescription(offer);
@@ -2338,8 +2343,37 @@ async function startCall(type) {
         setText("callStatus", "Calling...");
 
     } catch (error) {
-        console.error("Start call error:", error);
-        toast(error.message || "Unable to start the call.");
+        console.error("Start call failed:", {
+            code: error.code || "unknown",
+            message: error.message,
+            callId: callDocumentRef?.id,
+            conversationId: state.activeConversationId,
+            callerId: state.user?.uid,
+            calleeId: state.activeContact?.uid,
+            stage: callDocumentCreated ? "offer-or-listener-setup" : "media-or-call-create"
+        });
+
+        // Close a call record if WebRTC setup failed after it was created.
+        if (callDocumentCreated && callDocumentRef) {
+            try {
+                await updateDoc(callDocumentRef, {
+                    status: "ended",
+                    endedAt: serverTimestamp()
+                });
+            } catch (closeError) {
+                console.warn("Could not close failed outgoing call:", {
+                    code: closeError.code || "unknown",
+                    message: closeError.message,
+                    callId: callDocumentRef.id
+                });
+            }
+        }
+
+        toast(
+            error.code === "permission-denied"
+                ? "Firestore denied a calling operation. Check the console for the exact stage."
+                : (error.message || "Unable to start the call.")
+        );
         await cleanupCall();
     }
 }
@@ -2393,6 +2427,17 @@ function listenToOutgoingCall(callId) {
             toast("Call ended.");
             await cleanupCall();
         }
+    }, error => {
+        console.error("Outgoing call listener failed:", {
+            code: error.code || "unknown",
+            message: error.message,
+            callId
+        });
+        toast(
+            error.code === "permission-denied"
+                ? "You no longer have permission to read this call."
+                : "The call connection was interrupted."
+        );
     });
 }
 
@@ -2402,6 +2447,12 @@ function listenToOutgoingCall(callId) {
 ========================================================= */
 
 function listenForIncomingCalls() {
+    if (!state.user) return;
+
+    // Avoid stacking duplicate subscriptions if initialization runs again.
+    state.incomingCallUnsubscribe?.();
+    state.incomingCallUnsubscribe = null;
+
     const q = query(
         collection(db, "calls"),
         where("calleeId", "==", state.user.uid),
@@ -2409,39 +2460,76 @@ function listenForIncomingCalls() {
         limit(5)
     );
 
-    state.incomingCallUnsubscribe = onSnapshot(q, async snapshot => {
-        for (const change of snapshot.docChanges()) {
-            if (change.type !== "added") continue;
+    state.incomingCallUnsubscribe = onSnapshot(
+        q,
+        async snapshot => {
+            for (const change of snapshot.docChanges()) {
+                if (change.type !== "added") continue;
 
-            const call = {
-                id: change.doc.id,
-                ...change.doc.data()
-            };
+                const call = {
+                    id: change.doc.id,
+                    ...change.doc.data()
+                };
 
-            if (state.activeCallId || state.pendingIncomingCall) continue;
+                if (state.activeCallId || state.pendingIncomingCall) continue;
 
-            await showIncomingCall(call);
+                try {
+                    await showIncomingCall(call);
+                } catch (error) {
+                    console.error("Display incoming call failed:", {
+                        code: error.code || "unknown",
+                        message: error.message,
+                        callId: call.id
+                    });
+
+                    // The call remains answerable even if caller profile lookup fails.
+                    state.pendingIncomingCall = call;
+                    setText("incomingCallerName", "IQRANIX member");
+                    setText(
+                        "incomingCallType",
+                        call.type === "video" ? "Video call" : "Voice call"
+                    );
+                    show("incomingCallOverlay");
+                }
+            }
+        },
+        error => {
+            console.error("Incoming calls Firestore listener failed:", {
+                code: error.code || "unknown",
+                message: error.message,
+                uid: state.user?.uid
+            });
+            toast(
+                error.code === "permission-denied"
+                    ? "Incoming calls are blocked by Firestore permissions."
+                    : "Unable to check for incoming calls."
+            );
         }
-    }, error => {
-        console.error("Incoming call listener:", error);
-    });
+    );
 }
 
 async function showIncomingCall(call) {
     state.pendingIncomingCall = call;
 
-    const callerSnapshot = await getDoc(
-        doc(db, "users", call.callerId)
-    );
+    let name = "IQRANIX member";
 
-    const caller = callerSnapshot.exists()
-        ? callerSnapshot.data()
-        : {};
+    try {
+        const callerSnapshot = await getDoc(
+            doc(db, "users", call.callerId)
+        );
 
-    const name = getContactName(caller);
+        if (callerSnapshot.exists()) {
+            name = getContactName(callerSnapshot.data());
+        }
+    } catch (error) {
+        console.warn("Could not load incoming caller profile:", {
+            code: error.code || "unknown",
+            message: error.message,
+            callerId: call.callerId
+        });
+    }
 
     setText("incomingCallerName", name);
-
     setText(
         "incomingCallType",
         call.type === "video" ? "Video call" : "Voice call"
@@ -2449,6 +2537,7 @@ async function showIncomingCall(call) {
 
     show("incomingCallOverlay");
 }
+
 /* =========================================================
    CALLING: ACCEPT INCOMING CALL
 ========================================================= */
@@ -2587,9 +2676,20 @@ function listenToIncomingActiveCall(callId) {
         const call = snapshot.data();
 
         if (call.status === "ended" || call.status === "rejected") {
-            toast("Call ended.");
+            toast(call.status === "rejected" ? "The call was declined." : "Call ended.");
             await cleanupCall();
         }
+    }, error => {
+        console.error("Active incoming call listener failed:", {
+            code: error.code || "unknown",
+            message: error.message,
+            callId
+        });
+        toast(
+            error.code === "permission-denied"
+                ? "You no longer have permission to read this call."
+                : "The call connection was interrupted."
+        );
     });
 }
 
@@ -2644,7 +2744,19 @@ function listenForCandidates(callId, collectionName) {
             }
         });
     }, error => {
-        console.error("Candidate listener:", error);
+        console.error("ICE candidate listener failed:", {
+            code: error.code || "unknown",
+            message: error.message,
+            callId,
+            collectionName,
+            uid: state.user?.uid,
+            role: state.activeCallRole
+        });
+        toast(
+            error.code === "permission-denied"
+                ? "Call media permissions were denied. Check the call participant and ICE path."
+                : "Unable to receive call connection candidates."
+        );
     });
 
     state.candidateUnsubscribes.push(unsubscribe);
@@ -3079,6 +3191,7 @@ function bindEvents() {
         state.conversationUnsubscribe?.();
         state.messageUnsubscribe?.();
         state.incomingCallUnsubscribe?.();
+        state.callUnsubscribe?.();
 
         state.candidateUnsubscribes.forEach(unsubscribe => unsubscribe());
 
