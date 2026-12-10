@@ -33,8 +33,19 @@ import {
 
 /* =========================================================
    IQRANIX LIVEKIT CALLING
-   One-to-one + Group Audio/Video
+   Private + Group Audio/Video
    Maximum group participants: 10
+
+   AUDIO IMPROVEMENTS:
+   - Browser acoustic echo cancellation requested.
+   - Krisp used for noise suppression when supported.
+   - No duplicate Krisp attachment.
+   - Processor supplied during microphone capture.
+   - Remote audio maps keyed by track SID.
+   - Participant-based audio cleanup.
+   - Exact track detachment.
+   - LiveKit autoplay recovery.
+   - Microphone diagnostics.
 ========================================================= */
 
 const LIVEKIT_WORKER_URL =
@@ -75,15 +86,20 @@ const callState = {
     cameraEnabled: true,
     speakerEnabled: true,
 
-    // Remote audio elements and their owning tracks.
+    // Remote audio maps are keyed by track SID.
     audioElements: new Map(),
     audioTracks: new Map(),
 
     participantTiles: new Map(),
 
-    // Krisp processor state.
+    // Krisp lifecycle.
     krispProcessor: null,
     krispTrack: null,
+    krispActivationPromise: null,
+    krispEnabled: false,
+
+    // Prevent repeated AEC warnings.
+    echoWarningShown: false,
 
     cleaningUp: false,
     initialized: false
@@ -187,14 +203,13 @@ function getActiveConversationContact() {
 
 
 /* =========================================================
-   MICROPHONE AUDIO DIAGNOSTICS
+   MICROPHONE DIAGNOSTICS
 
-   Reads the actual microphone MediaStreamTrack settings.
+   Reads actual browser-reported microphone settings.
 
-   IMPORTANT:
-   These settings show what the browser reports.
-   They do not independently prove the effectiveness
-   of acoustic echo cancellation.
+   echoCancellation === true means the browser reports
+   that AEC is enabled. It does not prove that the device
+   is eliminating all acoustic echo.
 ========================================================= */
 
 function logMicrophoneDiagnostics(track = null) {
@@ -271,6 +286,27 @@ function logMicrophoneDiagnostics(track = null) {
 
         console.groupEnd();
 
+        if (
+            settings.echoCancellation === false &&
+            !callState.echoWarningShown
+        ) {
+            callState.echoWarningShown = true;
+
+            console.warn(
+                "[IQRANIX AUDIO] The browser reports that acoustic echo cancellation is disabled."
+            );
+
+            notify(
+                "Your device is not reporting active echo cancellation. Lower speaker volume if you hear echo."
+            );
+        }
+
+        if (settings.echoCancellation === true) {
+            console.log(
+                "[IQRANIX AUDIO] Browser reports echo cancellation enabled."
+            );
+        }
+
     } catch (error) {
         console.warn(
             "[IQRANIX AUDIO] Diagnostics failed:",
@@ -281,12 +317,136 @@ function logMicrophoneDiagnostics(track = null) {
 
 
 /* =========================================================
-   REMOTE AUDIO CLEANUP HELPERS
+   KRISP PROCESSOR HELPERS
 ========================================================= */
 
-function removeRemoteAudio(uid) {
-    const audio = callState.audioElements.get(uid);
-    const track = callState.audioTracks.get(uid);
+async function setKrispEnabled(processor, enabled) {
+    if (!processor) return;
+
+    // Standard LiveKit Krisp processor API.
+    if (typeof processor.setEnabled === "function") {
+        await processor.setEnabled(enabled);
+        return;
+    }
+
+    // Compatibility with bundles exposing NC methods.
+    if (enabled && typeof processor.enableNC === "function") {
+        await processor.enableNC();
+        return;
+    }
+
+    if (!enabled && typeof processor.disableNC === "function") {
+        await processor.disableNC();
+        return;
+    }
+
+    throw new Error(
+        "The installed Krisp processor does not expose a supported enable method."
+    );
+}
+
+
+async function enableKrispForTrack(track) {
+    const processor = callState.krispProcessor;
+
+    if (!processor || !(track instanceof LocalAudioTrack)) {
+        return;
+    }
+
+    if (
+        callState.krispTrack === track &&
+        callState.krispEnabled
+    ) {
+        return;
+    }
+
+    // Prevent the publication event and post-enable check
+    // from trying to activate the processor simultaneously.
+    if (callState.krispActivationPromise) {
+        return callState.krispActivationPromise;
+    }
+
+    callState.krispTrack = track;
+
+    const activation = (async () => {
+        try {
+            // The processor was already supplied to
+            // audioCaptureDefaults. Do NOT call setProcessor()
+            // again here.
+            await setKrispEnabled(processor, true);
+
+            callState.krispEnabled = true;
+
+            console.log(
+                "[IQRANIX AUDIO] Krisp noise suppression enabled."
+            );
+
+            logMicrophoneDiagnostics(track);
+
+        } catch (error) {
+            callState.krispEnabled = false;
+            callState.krispTrack = null;
+
+            console.error(
+                "[IQRANIX AUDIO] Krisp activation failed:",
+                error
+            );
+
+            // Attempt to restore browser noise suppression
+            // if the Krisp processor cannot be activated.
+            const mediaTrack = track.mediaStreamTrack;
+
+            if (
+                mediaTrack &&
+                typeof mediaTrack.applyConstraints === "function"
+            ) {
+                try {
+                    await mediaTrack.applyConstraints({
+                        noiseSuppression: true
+                    });
+
+                    console.log(
+                        "[IQRANIX AUDIO] Browser noise suppression fallback requested."
+                    );
+
+                } catch (fallbackError) {
+                    console.warn(
+                        "[IQRANIX AUDIO] Browser noise suppression fallback failed:",
+                        fallbackError
+                    );
+                }
+            }
+
+            logMicrophoneDiagnostics(track);
+
+        }
+    })();
+
+    callState.krispActivationPromise = activation;
+
+    try {
+        await activation;
+    } finally {
+        if (callState.krispActivationPromise === activation) {
+            callState.krispActivationPromise = null;
+        }
+    }
+}
+
+
+/* =========================================================
+   REMOTE AUDIO CLEANUP
+
+   audioElements and audioTracks are keyed by track SID.
+
+   Each audio element also stores its participant UID,
+   allowing all audio from a disconnected participant
+   to be removed safely.
+========================================================= */
+
+function removeRemoteAudioBySid(trackSid) {
+    const audio = callState.audioElements.get(trackSid);
+    const track = callState.audioTracks.get(trackSid);
 
     if (audio) {
         try {
@@ -294,20 +454,66 @@ function removeRemoteAudio(uid) {
                 track.detach(audio);
             }
         } catch (error) {
-            console.warn("Audio detach:", error);
+            console.warn(
+                "[IQRANIX AUDIO] Track detach:",
+                error
+            );
         }
 
         audio.pause();
+
         audio.srcObject = null;
         audio.remove();
     }
 
-    callState.audioElements.delete(uid);
-    callState.audioTracks.delete(uid);
+    callState.audioElements.delete(trackSid);
+    callState.audioTracks.delete(trackSid);
 }
 
+
+function removeRemoteAudio(uid) {
+    // Remove every audio track belonging to this participant.
+    // This handles microphone and additional audio tracks.
+    for (const [trackSid, audio] of callState.audioElements) {
+        if (audio.dataset.uid === uid) {
+            removeRemoteAudioBySid(trackSid);
+        }
+    }
+}
+
+
+function removeRemoteAudioTrack(track) {
+    if (!track) return;
+
+    const trackSid = track.sid;
+
+    if (trackSid && callState.audioElements.has(trackSid)) {
+        const storedTrack = callState.audioTracks.get(trackSid);
+
+        if (storedTrack === track) {
+            removeRemoteAudioBySid(trackSid);
+            return;
+        }
+    }
+
+    // Clean up only elements attached to this exact track.
+    try {
+        track.detach().forEach(element => {
+            element.pause?.();
+            element.srcObject = null;
+            element.remove();
+        });
+    } catch (error) {
+        console.warn(
+            "[IQRANIX AUDIO] Detached-track cleanup:",
+            error
+        );
+    }
+}
+
+
 function removeRemoteVideo(track, tile) {
-    if (!tile) return;
+    if (!tile || !track) return;
 
     const videos = tile.querySelectorAll("video");
 
@@ -617,6 +823,12 @@ async function joinCall(callId, call, role) {
     callState.muted = false;
     callState.cameraEnabled = true;
     callState.speakerEnabled = true;
+    callState.echoWarningShown = false;
+
+    callState.krispTrack = null;
+    callState.krispEnabled = false;
+    callState.krispActivationPromise = null;
+    callState.krispProcessor = null;
 
     show("callOverlay");
     hide("incomingCallOverlay");
@@ -643,26 +855,59 @@ async function joinCall(callId, call, role) {
 
     const credentials = await requestLiveKitToken(callId);
 
+    // Decide whether Krisp is available before creating
+    // the microphone capture configuration.
+    let useKrisp = false;
+    let krispProcessor = null;
+
+    try {
+        useKrisp = isKrispNoiseFilterSupported();
+
+        if (useKrisp) {
+            krispProcessor = KrispNoiseFilter();
+        }
+
+    } catch (error) {
+        console.warn(
+            "[IQRANIX AUDIO] Krisp initialization unavailable:",
+            error
+        );
+
+        useKrisp = false;
+        krispProcessor = null;
+    }
+
+    callState.krispProcessor = krispProcessor;
+
+    // Browser AEC stays enabled.
+    // Krisp handles noise suppression when supported.
+    // Without Krisp, browser noise suppression is enabled.
+    const audioCaptureDefaults = {
+        echoCancellation: true,
+        noiseSuppression: !useKrisp,
+        autoGainControl: true,
+
+        ...(krispProcessor
+            ? { processor: krispProcessor }
+            : {})
+    };
+
     const room = new Room({
         adaptiveStream: true,
         dynacast: true,
 
-        // Browser microphone processing.
-        // Krisp provides additional noise cancellation.
-        // These are requested constraints, not a guarantee
-        // that the device applies every processing feature.
-        audioCaptureDefaults: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-        }
+        // Keep remote audio on standard HTML media elements.
+        webAudioMix: false,
+
+        audioCaptureDefaults
     });
 
     callState.room = room;
 
     bindRoomEvents(room);
 
-    // Apply Krisp to the local microphone track.
+    // The processor was supplied before microphone capture.
+    // This event only enables it; it does not attach it again.
     room.on(
         RoomEvent.LocalTrackPublished,
         async publication => {
@@ -673,40 +918,9 @@ async function joinCall(callId, call, role) {
                 return;
             }
 
-            if (!isKrispNoiseFilterSupported()) {
-                console.warn(
-                    "Krisp is not supported on this browser."
-                );
-
-                logMicrophoneDiagnostics(publication.track);
-                return;
-            }
-
-            if (callState.krispTrack === publication.track) {
-                return;
-            }
-
-            try {
-                const processor = KrispNoiseFilter();
-
-                await publication.track.setProcessor(processor);
-
-                callState.krispTrack = publication.track;
-                callState.krispProcessor = processor;
-
-                await processor.setEnabled(true);
-
-                console.log(
-                    "IQRANIX Krisp noise cancellation enabled."
-                );
-
-                // Check microphone settings after Krisp activation.
-                logMicrophoneDiagnostics(publication.track);
-
-            } catch (error) {
-                console.error("Krisp activation failed:", error);
-
-                // Still inspect microphone settings if Krisp fails.
+            if (callState.krispProcessor) {
+                await enableKrispForTrack(publication.track);
+            } else {
                 logMicrophoneDiagnostics(publication.track);
             }
         }
@@ -723,7 +937,23 @@ async function joinCall(callId, call, role) {
 
     await room.localParticipant.setMicrophoneEnabled(true);
 
-    // Inspect the actual microphone track after it is enabled.
+    // Wait for Krisp activation if the publication event
+    // has already started it.
+    const microphonePublication =
+        room.localParticipant.getTrackPublication(
+            Track.Source.Microphone
+        );
+
+    const microphoneTrack =
+        microphonePublication?.track;
+
+    if (
+        microphoneTrack instanceof LocalAudioTrack &&
+        callState.krispProcessor
+    ) {
+        await enableKrispForTrack(microphoneTrack);
+    }
+
     logMicrophoneDiagnostics();
 
     renderLocalParticipant();
@@ -829,6 +1059,7 @@ function bindRoomEvents(room) {
 
     room.on(RoomEvent.MediaDevicesError, error => {
         console.error("Media device error:", error);
+
         notify(
             "Please check your microphone or camera permissions."
         );
@@ -872,8 +1103,26 @@ function createParticipantTile(uid, name, isLocal = false) {
 function removeParticipantTile(uid) {
     const tile = callState.participantTiles.get(uid);
 
+    // Remove all audio tracks belonging to this participant.
+    removeRemoteAudio(uid);
+
     if (tile) {
         tile.querySelectorAll("video").forEach(video => {
+            const trackSid = video.dataset.trackSid;
+
+            const participant =
+                callState.room?.remoteParticipants.get(uid);
+
+            if (participant && trackSid) {
+                participant.trackPublications.forEach(publication => {
+                    if (publication.track?.sid === trackSid) {
+                        try {
+                            publication.track.detach(video);
+                        } catch {}
+                    }
+                });
+            }
+
             video.pause?.();
             video.srcObject = null;
             video.remove();
@@ -882,8 +1131,6 @@ function removeParticipantTile(uid) {
         tile.remove();
         callState.participantTiles.delete(uid);
     }
-
-    removeRemoteAudio(uid);
 }
 
 
@@ -911,7 +1158,13 @@ function renderLocalParticipant() {
     if (!publication?.videoTrack) return;
 
     // Prevent duplicate local video elements.
-    if (tile.querySelector(".local-call-video")) return;
+    if (
+        tile.querySelector(
+            `[data-track-sid="${publication.videoTrack.sid}"]`
+        )
+    ) {
+        return;
+    }
 
     const video = document.createElement("video");
 
@@ -943,7 +1196,6 @@ function attachRemoteTrack(track, participant) {
     if (track.kind === Track.Kind.Video) {
         if (!tile) return;
 
-        // Do not attach the same video track twice.
         const existingVideo = tile.querySelector(
             `[data-track-sid="${track.sid}"]`
         );
@@ -964,21 +1216,34 @@ function attachRemoteTrack(track, participant) {
 
     if (track.kind !== Track.Kind.Audio) return;
 
-    const existingAudio = callState.audioElements.get(uid);
-    const existingTrack = callState.audioTracks.get(uid);
+    const trackSid =
+        track.sid ||
+        track.mediaStreamTrack?.id;
 
-    // The same audio track is already attached.
+    if (!trackSid) {
+        console.warn(
+            "[IQRANIX AUDIO] Remote audio track has no usable SID."
+        );
+        return;
+    }
+
+    // Check the exact track SID, not participant UID.
+    const existingAudio =
+        callState.audioElements.get(trackSid);
+
+    const existingTrack =
+        callState.audioTracks.get(trackSid);
+
     if (
         existingAudio &&
-        existingTrack === track &&
-        existingAudio.dataset.trackSid === track.sid
+        existingTrack === track
     ) {
         return;
     }
 
-    // Remove the previous participant audio track safely.
+    // Clean up a stale element using this SID.
     if (existingAudio) {
-        removeRemoteAudio(uid);
+        removeRemoteAudioBySid(trackSid);
     }
 
     const container = $("callRemoteAudioContainer");
@@ -990,25 +1255,25 @@ function attachRemoteTrack(track, participant) {
         return;
     }
 
+    // LiveKit creates and attaches the media element.
+    // Do not create a second element for this track.
     const audio = track.attach();
 
     audio.autoplay = true;
     audio.playsInline = true;
     audio.volume = callState.speakerEnabled ? 1 : 0;
-    audio.dataset.trackSid = track.sid;
+
+    audio.dataset.trackSid = trackSid;
+    audio.dataset.uid = uid;
 
     container.appendChild(audio);
 
-    callState.audioElements.set(uid, audio);
-    callState.audioTracks.set(uid, track);
+    callState.audioElements.set(trackSid, audio);
+    callState.audioTracks.set(trackSid, track);
 
-    // Explicitly request playback after attachment.
-    audio.play().catch(error => {
-        console.warn(
-            "Remote audio playback requires user interaction:",
-            error
-        );
-    });
+    // LiveKit manages autoplay attempts.
+    // If the browser blocks playback, the room event
+    // and room.startAudio() handle the recovery.
 }
 
 
@@ -1017,29 +1282,14 @@ function attachRemoteTrack(track, participant) {
 ========================================================= */
 
 function detachRemoteTrack(track, participant) {
-    const uid = participant.identity;
-
     if (track.kind === Track.Kind.Audio) {
-        const currentTrack = callState.audioTracks.get(uid);
-
-        // Do not remove a newer track when an older track
-        // reports that it has been unsubscribed.
-        if (currentTrack === track) {
-            removeRemoteAudio(uid);
-        } else {
-            // Remove only elements belonging to this old track.
-            track.detach().forEach(element => {
-                element.pause?.();
-                element.srcObject = null;
-                element.remove();
-            });
-        }
-
+        removeRemoteAudioTrack(track);
         return;
     }
 
     if (track.kind === Track.Kind.Video) {
-        const tile = callState.participantTiles.get(uid);
+        const tile =
+            callState.participantTiles.get(participant.identity);
 
         if (tile) {
             removeRemoteVideo(track, tile);
@@ -1598,6 +1848,22 @@ async function toggleCallMute() {
             callState.muted
         );
 
+        if (!nextMuted) {
+            const publication =
+                room.localParticipant.getTrackPublication(
+                    Track.Source.Microphone
+                );
+
+            if (
+                publication?.track instanceof LocalAudioTrack &&
+                callState.krispProcessor
+            ) {
+                await enableKrispForTrack(publication.track);
+            }
+
+            logMicrophoneDiagnostics();
+        }
+
     } catch (error) {
         console.error(error);
         notify("Unable to change microphone settings.");
@@ -1657,9 +1923,19 @@ async function toggleCallSpeaker() {
 
     if (callState.room && nextEnabled) {
         try {
+            // Must be called as part of the user's button tap
+            // to recover from browser autoplay restrictions.
             await callState.room.startAudio();
+
         } catch (error) {
-            console.warn("Audio playback:", error);
+            console.warn(
+                "[IQRANIX AUDIO] Playback recovery:",
+                error
+            );
+
+            notify(
+                "Call audio could not start. Tap the speaker button again."
+            );
         }
     }
 
@@ -1771,40 +2047,58 @@ async function cleanupCall() {
     const room = callState.room;
     callState.room = null;
 
-    // Stop Krisp processing before disconnecting.
+    // Stop the Krisp processor before disconnecting.
     if (callState.krispTrack) {
         try {
             await callState.krispTrack.stopProcessor();
+
         } catch (error) {
-            console.warn("Krisp cleanup:", error);
+            console.warn(
+                "[IQRANIX AUDIO] Krisp cleanup:",
+                error
+            );
+        }
+    } else if (callState.krispProcessor) {
+        try {
+            if (
+                typeof callState.krispProcessor.stop === "function"
+            ) {
+                await callState.krispProcessor.stop();
+            } else if (
+                typeof callState.krispProcessor.disableNC === "function"
+            ) {
+                await callState.krispProcessor.disableNC();
+            }
+        } catch (error) {
+            console.warn(
+                "[IQRANIX AUDIO] Processor cleanup:",
+                error
+            );
         }
     }
 
     callState.krispTrack = null;
     callState.krispProcessor = null;
+    callState.krispActivationPromise = null;
+    callState.krispEnabled = false;
 
     if (room) {
         try {
             await room.disconnect();
         } catch (error) {
-            console.warn("LiveKit disconnect:", error);
+            console.warn(
+                "LiveKit disconnect:",
+                error
+            );
         }
     }
 
-    // Remove remote audio elements and track references.
-    callState.audioElements.forEach((audio, uid) => {
-        const track = callState.audioTracks.get(uid);
-
-        try {
-            if (track) {
-                track.detach(audio);
-            }
-        } catch {}
-
-        audio.pause();
-        audio.srcObject = null;
-        audio.remove();
-    });
+    // Remove all remote audio tracks by their track SID.
+    for (const trackSid of [
+        ...callState.audioElements.keys()
+    ]) {
+        removeRemoteAudioBySid(trackSid);
+    }
 
     callState.audioElements.clear();
     callState.audioTracks.clear();
@@ -1856,6 +2150,7 @@ async function cleanupCall() {
     callState.muted = false;
     callState.cameraEnabled = true;
     callState.speakerEnabled = true;
+    callState.echoWarningShown = false;
 
     callState.cleaningUp = false;
 }
@@ -1863,6 +2158,7 @@ async function cleanupCall() {
 
 /* =========================================================
    BUTTON EVENT HANDLING
+
    Capture phase prevents old WebRTC handlers from firing.
 ========================================================= */
 
