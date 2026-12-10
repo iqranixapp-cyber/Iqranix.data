@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#07172F">
+    <meta name="description"
+        content="Connect, communicate and grow together in IQRANIX groups.">
+
+    <title>Groups | IQRANIX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="group.css">
+</head>
+
+<body>
+
+    <main class="groups-app">
+
+        <!-- =====================================
+             GROUPS LIST VIEW
+        ====================================== -->
+
+        <section class="groups-view" id="groupsView">
+
+            <div class="groups-search-row">
+
+                <div class="groups-search-box">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m16 16 4 4"></path>
+                    </svg>
+
+                    <input
+                        type="search"
+                        id="groupSearchInput"
+                        placeholder="Search groups"
+                        autocomplete="off"
+                        aria-label="Search groups">
+
+                    <button
+                        type="button"
+                        id="clearGroupSearch"
+                        class="clear-search-btn"
+                        aria-label="Clear search"
+                        hidden>
+                        &times;
+                    </button>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="createGroupBtn"
+                    class="create-group-btn"
+                    aria-label="Create group"
+                    title="Create group">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"></path>
+                    </svg>
+
+                </button>
+
+            </div>
+
+
+            <div class="groups-list" id="groupsList">
+
+                <!-- Groups will be loaded here by group.js -->
+
+                <div class="groups-loading" id="groupsLoading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading your groups...</p>
+                </div>
+
+            </div>
+
+
+            <div class="groups-empty-state" id="groupsEmptyState" hidden>
+
+                <div class="empty-groups-icon">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M20 8v6M17 11h6"></path>
+                    </svg>
+
+                </div>
+
+                <h2 id="groupsEmptyTitle">No groups yet</h2>
+
+                <p id="groupsEmptyDescription">
+                    Create a group and bring people together.
+                </p>
+
+                <button type="button" id="emptyCreateGroupBtn">
+                    Create a group
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             GROUP CONVERSATION VIEW
+        ====================================== -->
+
+        <section class="group-chat-view" id="groupChatView" hidden>
+
+            <div class="group-chat-header">
+
+                <button
+                    type="button"
+                    id="backToGroupsBtn"
+                    class="icon-btn"
+                    aria-label="Back to groups">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"></path>
+                        <path d="M9 12h12"></path>
+                    </svg>
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="groupDetailsBtn"
+                    class="group-chat-identity">
+
+                    <img
+                        id="conversationGroupImage"
+                        src="group-default.jpg"
+                        alt="Group photo">
+
+                    <span class="group-chat-title">
+
+                        <strong id="conversationGroupName">
+                            Group name
+                        </strong>
+
+                        <small id="conversationMemberCount">
+                            Members
+                        </small>
+
+                    </span>
+
+                </button>
+
+
+                <div class="group-call-actions">
+
+                    <button
+                        type="button"
+                        id="groupAudioCallBtn"
+                        class="group-call-btn"
+                        aria-label="Start group audio call"
+                        title="Audio call">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2
+                            19.79 19.79 0 0 1-8.63-3.07
+                            19.5 19.5 0 0 1-6-6
+                            19.79 19.79 0 0 1-3.07-8.67
+                            A2 2 0 0 1 4.11 2h3
+                            a2 2 0 0 1 2 1.72
+                            c.12.96.36 1.9.7 2.8
+                            a2 2 0 0 1-.45 2.11L8.09 9.91
+                            a16 16 0 0 0 6 6l1.27-1.27
+                            a2 2 0 0 1 2.11-.45
+                            c.9.34 1.84.58 2.8.7
+                            A2 2 0 0 1 22 16.92z"></path>
+                        </svg>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        id="groupVideoCallBtn"
+                        class="group-call-btn"
+                        aria-label="Start group video call"
+                        title="Video call">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="6" width="13" height="12"
+                                rx="2"></rect>
+                            <path d="m16 10 5-3v10l-5-3"></path>
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Group messages -->
+
+            <div class="group-messages" id="groupMessages">
+
+                <div class="group-messages-loading" id="groupMessagesLoading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading conversation...</p>
+                </div>
+
+                <!-- Messages will be rendered here -->
+
+            </div>
+
+
+            <!-- Message composer -->
+
+            <div class="group-composer">
+
+                <button
+                    type="button"
+                    id="groupAttachmentBtn"
+                    class="composer-icon-btn"
+                    aria-label="Attach media">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m21.44 11.05-9.19 9.19
+                        a6 6 0 0 1-8.49-8.49l9.19-9.19
+                        a4 4 0 0 1 5.66 5.66l-9.2 9.19
+                        a2 2 0 0 1-2.82-2.83l8.49-8.48"></path>
+                    </svg>
+
+                </button>
+
+
+                <input
+                    type="file"
+                    id="groupAttachmentInput"
+                    accept="image/*,video/*"
+                    hidden>
+
+
+                <div class="group-message-input-wrap">
+
+                    <textarea
+                        id="groupMessageInput"
+                        placeholder="Message..."
+                        rows="1"
+                        maxlength="5000"
+                        aria-label="Write a group message"></textarea>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="groupVoiceBtn"
+                    class="composer-icon-btn"
+                    aria-label="Record voice message">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="2" width="6" height="13"
+                            rx="3"></rect>
+                        <path d="M5 10v2a7 7 0 0 0 14 0v-2
+                        M12 19v3M8 22h8"></path>
+                    </svg>
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="sendGroupMessageBtn"
+                    class="send-group-message-btn"
+                    aria-label="Send message">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m22 2-7 20-4-9-9-4Z"></path>
+                        <path d="M22 2 11 13"></path>
+                    </svg>
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             CREATE GROUP DIALOG
+        ====================================== -->
+
+        <div
+            class="group-modal-overlay"
+            id="createGroupModal"
+            hidden>
+
+            <section
+                class="group-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="createGroupTitle">
+
+                <div class="group-modal-header">
+
+                    <button
+                        type="button"
+                        id="closeCreateGroupBtn"
+                        class="icon-btn"
+                        aria-label="Close">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m18 6-12 12M6 6l12 12"></path>
+                        </svg>
+
+                    </button>
+
+                    <h2 id="createGroupTitle">Create group</h2>
+
+                    <span class="modal-header-spacer"></span>
+
+                </div>
+
+
+                <div class="create-group-content">
+
+                    <!-- Group photo -->
+
+                    <div class="group-photo-picker">
+
+                        <button
+                            type="button"
+                            id="groupPhotoPickerBtn"
+                            aria-label="Choose group photo">
+
+                            <img
+                                id="groupPhotoPreview"
+                                src="group-default.jpg"
+                                alt="Group photo preview">
+
+                            <span class="photo-camera-icon">
+
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3
+                                    a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4
+                                    a2 2 0 0 1 2 2z"></path>
+                                    <circle cx="12" cy="13" r="4"></circle>
+                                </svg>
+
+                            </span>
+
+                        </button>
+
+                        <input
+                            type="file"
+                            id="groupPhotoInput"
+                            accept="image/*"
+                            hidden>
+
+                        <p>Choose group photo</p>
+
+                    </div>
+
+
+                    <!-- Group name -->
+
+                    <div class="group-form-field">
+
+                        <label for="newGroupName">
+                            Group name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="newGroupName"
+                            maxlength="60"
+                            placeholder="Enter group name"
+                            autocomplete="off">
+
+                    </div>
+
+
+                    <!-- Search usernames -->
+
+                    <div class="group-form-field">
+
+                        <label for="groupMemberSearch">
+                            Add members
+                        </label>
+
+                        <div class="member-search-box">
+
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <path d="m16 16 4 4"></path>
+                            </svg>
+
+                            <input
+                                type="search"
+                                id="groupMemberSearch"
+                                placeholder="Search by username"
+                                autocomplete="off">
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Selected members -->
+
+                    <div
+                        class="selected-members-section"
+                        id="selectedMembersSection"
+                        hidden>
+
+                        <h3>
+                            Selected members
+                            <span id="selectedMembersCount">0</span>
+                        </h3>
+
+                        <div
+                            class="selected-members-list"
+                            id="selectedMembersList">
+                        </div>
+
+                    </div>
+
+
+                    <!-- Username search results -->
+
+                    <div
+                        class="member-search-results"
+                        id="memberSearchResults">
+
+                        <p class="member-search-hint">
+                            Search for people by their IQRANIX username.
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        id="confirmCreateGroupBtn"
+                        class="confirm-create-group-btn"
+                        disabled>
+
+                        Create group
+
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- =====================================
+             GROUP INFORMATION / ADMINISTRATION
+        ====================================== -->
+
+        <div
+            class="group-modal-overlay"
+            id="groupDetailsModal"
+            hidden>
+
+            <section
+                class="group-modal group-details-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="groupDetailsTitle">
+
+                <div class="group-modal-header">
+
+                    <button
+                        type="button"
+                        id="closeGroupDetailsBtn"
+                        class="icon-btn"
+                        aria-label="Close">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m18 6-12 12M6 6l12 12"></path>
+                        </svg>
+
+                    </button>
+
+                    <h2 id="groupDetailsTitle">Group information</h2>
+
+                    <span class="modal-header-spacer"></span>
+
+                </div>
+
+
+                <div class="group-details-content">
+
+                    <img
+                        id="detailsGroupImage"
+                        src="group-default.jpg"
+                        alt="Group photo"
+                        class="details-group-image">
+
+                    <h3 id="detailsGroupName">Group name</h3>
+
+                    <p id="detailsGroupMemberCount">Members</p>
+
+
+                    <div class="group-admin-actions" id="groupAdminActions" hidden>
+
+                        <button type="button" id="editGroupNameBtn">
+                            Edit group name
+                        </button>
+
+                        <button type="button" id="editGroupPhotoBtn">
+                            Change group photo
+                        </button>
+
+                        <button type="button" id="addGroupMembersBtn">
+                            Add members
+                        </button>
+
+                    </div>
+
+
+                    <div class="group-members-section">
+
+                        <h3>Members</h3>
+
+                        <div id="groupMembersList">
+                            <!-- Group members will be rendered here -->
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- =====================================
+             GROUP CALL OVERLAY
+             LiveKit call interface will be connected
+             through group.js.
+        ====================================== -->
+
+        <section
+            class="group-call-view"
+            id="groupCallView"
+            hidden>
+
+            <div class="group-call-header">
+
+                <button
+                    type="button"
+                    id="leaveGroupCallBtn"
+                    class="icon-btn"
+                    aria-label="Leave call">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+
+                </button>
+
+                <div>
+                    <h2 id="groupCallName">Group call</h2>
+                    <p id="groupCallStatus">Connecting...</p>
+                </div>
+
+            </div>
+
+
+            <div
+                class="group-call-participants"
+                id="groupCallParticipants">
+
+                <!-- LiveKit participant tiles will appear here -->
+
+            </div>
+
+
+            <div class="group-call-controls">
+
+                <button
+                    type="button"
+                    id="groupCallMuteBtn"
+                    aria-label="Mute microphone">
+
+                    <span class="control-icon">🎙</span>
+                    <small>Mute</small>
+
+                </button>
+
+                <button
+                    type="button"
+                    id="groupCallSpeakerBtn"
+                    aria-label="Toggle speaker">
+
+                    <span class="control-icon">🔊</span>
+                    <small>Speaker</small>
+
+                </button>
+
+                <button
+                    type="button"
+                    id="groupCallCameraBtn"
+                    aria-label="Toggle camera">
+
+                    <span class="control-icon">📷</span>
+                    <small>Camera</small>
+
+                </button>
+
+                <button
+                    type="button"
+                    id="groupCallEndBtn"
+                    class="end-group-call-btn"
+                    aria-label="End call">
+
+                    <span class="control-icon">☎</span>
+                    <small>Leave</small>
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script type="module" src="group.js"></script>
+
+</body>
+</html>
