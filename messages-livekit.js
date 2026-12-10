@@ -19,12 +19,15 @@ import {
 import {
     Room,
     RoomEvent,
-    Track
+    Track,
+    LocalAudioTrack
 } from "https://cdn.jsdelivr.net/npm/livekit-client@2.25.0/+esm";
+
 import {
     KrispNoiseFilter,
     isKrispNoiseFilterSupported
 } from "./iqranix-krisp.bundle.js";
+
 /* =========================================================
    IQRANIX LIVEKIT CALLING
    One-to-one + Group Audio/Video
@@ -70,6 +73,10 @@ const callState = {
 
     audioElements: new Map(),
     participantTiles: new Map(),
+
+    // Krisp processor state
+    krispProcessor: null,
+    krispTrack: null,
 
     cleaningUp: false,
     initialized: false
@@ -425,7 +432,7 @@ async function startGroupCall({
             }
         }
 
-        notify(error.message || "Unable to start group call.");
+        notify(error.message || "Unable to start the call.");
         await cleanupCall();
         return null;
     } finally {
@@ -477,64 +484,64 @@ async function joinCall(callId, call, role) {
     const credentials = await requestLiveKitToken(callId);
 
     const room = new Room({
-    adaptiveStream: true,
-    dynacast: true,
-    audioCaptureDefaults: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true
-    }
-});
+        adaptiveStream: true,
+        dynacast: true,
+        audioCaptureDefaults: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+        }
+    });
 
     callState.room = room;
 
     bindRoomEvents(room);
-    
-room.on(RoomEvent.LocalTrackPublished, async (publication) => {
-    if (publication.source !== Track.Source.Microphone) {
-        return;
-    }
 
-    if (!isKrispNoiseFilterSupported()) {
-        console.warn("Krisp is not supported on this browser.");
-        return;
-    }
+    // Apply Krisp to the locally published microphone track.
+    room.on(RoomEvent.LocalTrackPublished, async (publication) => {
+        if (
+            publication.source !== Track.Source.Microphone ||
+            !(publication.track instanceof LocalAudioTrack)
+        ) {
+            return;
+        }
 
-    try {
-        const krispProcessor = KrispNoiseFilter();
+        if (!isKrispNoiseFilterSupported()) {
+            console.warn("Krisp is not supported on this browser.");
+            return;
+        }
 
-        await publication.track.setProcessor(krispProcessor);
-        await krispProcessor.setEnabled(true);
+        if (callState.krispTrack === publication.track) {
+            return;
+        }
 
-        callState.krispProcessor = krispProcessor;
+        try {
+            const processor = KrispNoiseFilter();
 
-        console.log("IQRANIX Krisp noise cancellation enabled.");
-    } catch (error) {
-        console.error("Krisp activation failed:", error);
-    }
-});
+            await publication.track.setProcessor(processor);
+
+            callState.krispTrack = publication.track;
+            callState.krispProcessor = processor;
+
+            await processor.setEnabled(true);
+
+            console.log("IQRANIX Krisp noise cancellation enabled.");
+
+        } catch (error) {
+            console.error("Krisp activation failed:", error);
+        }
+    });
 
     await room.connect(
         credentials.url,
         credentials.token
     );
 
-        if (call.type === "video") {
+    if (call.type === "video") {
         await room.localParticipant.setCameraEnabled(true);
-
-        await room.localParticipant.setMicrophoneEnabled(true, {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-        });
-
-    } else {
-        await room.localParticipant.setMicrophoneEnabled(true, {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-        });
     }
+
+    await room.localParticipant.setMicrophoneEnabled(true);
 
     renderLocalParticipant();
 
@@ -1426,6 +1433,18 @@ async function cleanupCall() {
 
     const room = callState.room;
     callState.room = null;
+
+    // Stop Krisp before disconnecting the room.
+    if (callState.krispTrack) {
+        try {
+            await callState.krispTrack.stopProcessor();
+        } catch (error) {
+            console.warn("Krisp cleanup:", error);
+        }
+    }
+
+    callState.krispTrack = null;
+    callState.krispProcessor = null;
 
     if (room) {
         try {
