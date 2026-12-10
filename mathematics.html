@@ -1,0 +1,2208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta name="theme-color" content="#061329">
+<meta name="description" content="Discover the extraordinary history of mathematics in Muslim civilisation, from algebra to astronomy and the scholars who transformed mathematics.">
+
+<title>Islamic Mathematics | IQRANIX</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+/* =====================================
+   IQRANIX MATHEMATICS
+   PREMIUM DESIGN SYSTEM
+===================================== */
+
+:root {
+    --navy: #061329;
+    --navy-light: #0b1d38;
+    --navy-card: #102440;
+    --gold: #d6b568;
+    --gold-light: #f0d99b;
+    --gold-dark: #94733c;
+    --cream: #eee8d9;
+    --muted: #aab5c5;
+    --border: rgba(214,181,104,0.2);
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+button {
+    font-family: inherit;
+}
+
+a {
+    color: inherit;
+}
+
+/* =====================================
+   BACK BUTTON
+===================================== */
+
+.top-back {
+    padding: 18px 20px 8px;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--gold-light);
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+    border-radius: 30px;
+    padding: 10px 17px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    transition: 0.3s;
+}
+
+.back-button:hover {
+    background: rgba(214,181,104,0.12);
+    border-color: var(--gold);
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.header {
+    height: 70px;
+    padding: 0 21px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+}
+
+.brand-symbol {
+    color: var(--gold);
+    font-size: 32px;
+    font-family: 'Amiri', serif;
+}
+
+.brand-name h2 {
+    font-size: 17px;
+    letter-spacing: 3px;
+    color: var(--gold-light);
+    font-weight: 600;
+}
+
+.brand-name span {
+    display: block;
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: 2px;
+    margin-top: -2px;
+}
+
+.header-label {
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+}
+
+/* =====================================
+   HERO
+===================================== */
+
+.hero {
+    position: relative;
+    min-height: 470px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 65px 25px 75px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at center, rgba(36,65,96,0.45), transparent 65%),
+        linear-gradient(180deg, #081a33, #061329);
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.13;
+    background-image:
+        repeating-linear-gradient(45deg, transparent 0 38px, rgba(214,181,104,0.3) 39px 40px),
+        repeating-linear-gradient(-45deg, transparent 0 38px, rgba(214,181,104,0.3) 39px 40px);
+    mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.hero::after {
+    content: "✧";
+    position: absolute;
+    font-size: 280px;
+    color: rgba(214,181,104,0.045);
+    font-family: serif;
+    right: -50px;
+    bottom: -120px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.hero-symbol {
+    width: 82px;
+    height: 82px;
+    border: 1px solid rgba(214,181,104,0.55);
+    border-radius: 50%;
+    margin: 0 auto 27px;
+    display: grid;
+    place-items: center;
+    color: var(--gold-light);
+    font-size: 34px;
+    box-shadow: 0 0 35px rgba(214,181,104,0.09);
+}
+
+.hero-eyebrow {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 4px;
+    font-weight: 500;
+}
+
+.hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 10vw, 76px);
+    font-weight: 500;
+    line-height: 1.05;
+    margin: 15px 0;
+    color: var(--cream);
+}
+
+.hero h1 span {
+    display: block;
+    color: var(--gold-light);
+    font-style: italic;
+}
+
+.hero-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    margin: 20px auto;
+    color: var(--gold);
+}
+
+.hero-divider span {
+    width: 48px;
+    height: 1px;
+    background: var(--gold-dark);
+}
+
+.hero p {
+    max-width: 390px;
+    margin: auto;
+    font-size: 12px;
+    line-height: 2;
+    color: var(--muted);
+}
+
+.hero-tag {
+    display: inline-block;
+    margin-top: 27px;
+    padding: 9px 17px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    color: var(--gold-light);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+/* =====================================
+   CONTENT WRAPPER
+===================================== */
+
+.container {
+    width: min(100% - 38px, 1050px);
+    margin: auto;
+}
+
+.section {
+    padding: 66px 0 15px;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.section-heading .eyebrow {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.section-heading h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(34px, 7vw, 47px);
+    font-weight: 500;
+    color: var(--cream);
+    margin: 8px 0;
+}
+
+.section-heading p {
+    max-width: 560px;
+    margin: auto;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 2;
+}
+
+.heading-ornament {
+    color: var(--gold);
+    font-size: 15px;
+    margin-top: 10px;
+}
+
+/* =====================================
+   INTRODUCTION
+===================================== */
+
+.intro-card {
+    position: relative;
+    padding: 30px 24px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: linear-gradient(135deg, #102641, #09182d);
+    overflow: hidden;
+}
+
+.intro-card::after {
+    content: "∑";
+    position: absolute;
+    right: 15px;
+    bottom: -35px;
+    font-family: serif;
+    font-size: 150px;
+    color: rgba(214,181,104,0.06);
+}
+
+.intro-card h3 {
+    position: relative;
+    z-index: 1;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 27px;
+    color: var(--gold-light);
+    margin-bottom: 14px;
+}
+
+.intro-card p {
+    position: relative;
+    z-index: 1;
+    color: #c1cad5;
+    font-size: 11px;
+    line-height: 2.15;
+    margin-bottom: 12px;
+}
+
+/* =====================================
+   QUICK FACTS
+===================================== */
+
+.facts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.fact-card {
+    padding: 19px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+    text-align: center;
+}
+
+.fact-card i {
+    font-size: 20px;
+    color: var(--gold);
+    margin-bottom: 11px;
+}
+
+.fact-card h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+}
+
+.fact-card p {
+    font-size: 9px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-top: 5px;
+}
+
+/* =====================================
+   FIELD CARDS
+===================================== */
+
+.fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+}
+
+.field-card {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px 17px;
+    background: linear-gradient(145deg, #10243e, #09182d);
+    transition: 0.3s;
+}
+
+.field-card:active {
+    transform: scale(0.97);
+}
+
+.field-card .field-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: var(--gold-light);
+    background: rgba(214,181,104,0.1);
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+.field-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.field-card p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+/* =====================================
+   ALGEBRA FEATURE
+===================================== */
+
+.algebra-feature {
+    border: 1px solid rgba(214,181,104,0.32);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #0c203a;
+}
+
+.algebra-top {
+    padding: 27px 23px;
+    text-align: center;
+    background:
+        radial-gradient(circle, rgba(214,181,104,0.12), transparent 70%),
+        #102641;
+}
+
+.algebra-top .formula {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(35px, 8vw, 52px);
+    color: var(--gold-light);
+    letter-spacing: 3px;
+    margin: 15px 0;
+}
+
+.algebra-top span {
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 2px;
+}
+
+.algebra-body {
+    padding: 24px;
+}
+
+.algebra-body h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+}
+
+.algebra-body p {
+    color: #bdc7d4;
+    font-size: 11px;
+    line-height: 2;
+}
+
+/* =====================================
+   SCHOLAR CARDS
+===================================== */
+
+.scholar-list {
+    display: grid;
+    gap: 13px;
+}
+
+.scholar-card {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: linear-gradient(135deg, #10243e, #09182d);
+    overflow: hidden;
+}
+
+.scholar-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: inherit;
+    padding: 19px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.scholar-number {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+}
+
+.scholar-name {
+    flex: 1;
+}
+
+.scholar-name h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 21px;
+}
+
+.scholar-name span {
+    color: var(--muted);
+    font-size: 9px;
+    display: block;
+    margin-top: 3px;
+}
+
+.scholar-toggle > i {
+    color: var(--gold);
+    font-size: 12px;
+    transition: 0.3s;
+}
+
+.scholar-card.open .scholar-toggle > i {
+    transform: rotate(180deg);
+}
+
+.scholar-details {
+    display: none;
+    padding: 0 20px 21px 76px;
+}
+
+.scholar-card.open .scholar-details {
+    display: block;
+    animation: reveal 0.3s ease;
+}
+
+.scholar-details p {
+    color: #bdc7d4;
+    font-size: 10px;
+    line-height: 2;
+    margin-bottom: 11px;
+}
+
+.scholar-details strong {
+    color: var(--gold-light);
+}
+
+/* =====================================
+   DISCOVERIES
+===================================== */
+
+.discovery-list {
+    display: grid;
+    gap: 13px;
+}
+
+.discovery-card {
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+}
+
+.discovery-card h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.discovery-card p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 2;
+}
+
+.discovery-card .discovery-label {
+    display: inline-block;
+    color: var(--gold);
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+/* =====================================
+   LEARNING CENTRES
+===================================== */
+
+.centre-card {
+    padding: 22px;
+    border-left: 2px solid var(--gold-dark);
+    background: linear-gradient(90deg, rgba(214,181,104,0.08), transparent);
+    margin-bottom: 15px;
+}
+
+.centre-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.centre-card span {
+    font-size: 9px;
+    color: var(--gold);
+}
+
+.centre-card p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 2;
+    margin-top: 10px;
+}
+
+/* =====================================
+   TIMELINE
+===================================== */
+
+.timeline {
+    position: relative;
+    margin-left: 11px;
+    padding-left: 25px;
+    border-left: 1px solid rgba(214,181,104,0.4);
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 30px;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -31px;
+    top: 5px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 12px rgba(214,181,104,0.3);
+}
+
+.timeline-item span {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.timeline-item h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    margin: 5px 0;
+}
+
+.timeline-item p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+/* =====================================
+   INTERACTIVE KNOWLEDGE
+===================================== */
+
+.knowledge-box {
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: linear-gradient(145deg, #10243e, #08172b);
+    padding: 25px 20px;
+    text-align: center;
+}
+
+.knowledge-box > i {
+    color: var(--gold);
+    font-size: 28px;
+    margin-bottom: 13px;
+}
+
+.knowledge-box h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.knowledge-box p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+.quiz-question {
+    color: var(--cream);
+    font-size: 12px;
+    margin: 22px 0 15px;
+    line-height: 1.8;
+}
+
+.quiz-options {
+    display: grid;
+    gap: 9px;
+}
+
+.quiz-option {
+    width: 100%;
+    padding: 13px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--cream);
+    font-size: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.quiz-option:disabled {
+    cursor: default;
+    opacity: 0.85;
+}
+
+.quiz-option.correct {
+    border-color: #75b98c;
+    background: rgba(65,150,100,0.15);
+}
+
+.quiz-option.wrong {
+    border-color: #c87878;
+    background: rgba(180,70,70,0.12);
+}
+
+.quiz-feedback {
+    min-height: 25px;
+    margin-top: 13px;
+    font-size: 10px;
+    color: var(--gold-light);
+    line-height: 1.7;
+}
+
+.quiz-next {
+    display: none;
+    margin: 13px auto 0;
+    border: 1px solid var(--gold-dark);
+    color: var(--gold-light);
+    background: transparent;
+    border-radius: 30px;
+    padding: 10px 20px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+/* =====================================
+   REFERENCES
+===================================== */
+
+.references {
+    padding: 25px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+}
+
+.references h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: var(--gold-light);
+    margin-bottom: 13px;
+}
+
+.references ul {
+    padding-left: 18px;
+}
+
+.references li {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 2;
+    margin-bottom: 7px;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.footer {
+    margin-top: 65px;
+    padding: 42px 20px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    background: #040e20;
+}
+
+.footer-symbol {
+    color: var(--gold);
+    font-size: 32px;
+    font-family: 'Amiri', serif;
+}
+
+.footer h2 {
+    color: var(--gold-light);
+    letter-spacing: 4px;
+    font-size: 17px;
+    margin-top: 7px;
+}
+
+.footer p {
+    color: var(--muted);
+    font-size: 9px;
+    margin-top: 8px;
+    line-height: 1.8;
+}
+
+.footer small {
+    display: block;
+    color: var(--gold-dark);
+    margin-top: 20px;
+    font-size: 8px;
+    letter-spacing: 2px;
+}
+
+/* =====================================
+   ANIMATIONS
+===================================== */
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* =====================================
+   DESKTOP
+===================================== */
+
+@media (min-width: 700px) {
+
+    .hero {
+        min-height: 550px;
+    }
+
+    .facts-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .fields-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .scholar-list {
+        grid-template-columns: repeat(2, 1fr);
+        align-items: start;
+    }
+
+    .discovery-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section {
+        padding-top: 85px;
+    }
+
+    .top-back {
+        max-width: 1050px;
+        margin: auto;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .container {
+        width: calc(100% - 28px);
+    }
+
+    .fields-grid {
+        gap: 9px;
+    }
+
+    .field-card {
+        padding: 17px 12px;
+    }
+
+    .scholar-details {
+        padding-left: 20px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- BACK -->
+
+<div class="top-back">
+    <a href="civilisations.html" class="back-button">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Civilisations
+    </a>
+</div>
+
+
+<!-- HEADER -->
+
+<header class="header">
+
+    <a href="index.html" class="brand">
+        <div class="brand-symbol">☾</div>
+
+        <div class="brand-name">
+            <h2>IQRANIX</h2>
+            <span>ISLAMIC KNOWLEDGE</span>
+        </div>
+    </a>
+
+    <div class="header-label">
+        THE SCIENCES
+    </div>
+
+</header>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div class="hero-symbol">
+            <i class="fa-solid fa-calculator"></i>
+        </div>
+
+        <span class="hero-eyebrow">
+            THE LANGUAGE OF NUMBERS
+        </span>
+
+        <h1>
+            Islamic
+            <span>Mathematics</span>
+        </h1>
+
+        <div class="hero-divider">
+            <span></span>
+            ✧
+            <span></span>
+        </div>
+
+        <p>
+            Discover the scholars, ideas and mathematical
+            achievements that transformed the history of
+            human knowledge.
+        </p>
+
+        <div class="hero-tag">
+            KNOWLEDGE • DISCOVERY • LEGACY
+        </div>
+
+    </div>
+
+</section>
+
+
+<main class="container">
+
+
+<!-- INTRODUCTION -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">A HISTORICAL JOURNEY</span>
+        <h2>The World of Numbers</h2>
+        <p>
+            A civilisation of thinkers, mathematicians
+            and seekers of knowledge.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="intro-card">
+
+        <h3>A Mathematical Revolution</h3>
+
+        <p>
+            Between the eighth and fifteenth centuries,
+            scholars working in Muslim-ruled lands and
+            intellectual centres made important advances
+            in mathematics. They studied earlier Greek,
+            Indian, Persian and Babylonian traditions,
+            translated and developed existing works,
+            and produced new methods that influenced
+            mathematics far beyond their own societies.
+        </p>
+
+        <p>
+            Their work helped develop algebra, arithmetic,
+            geometry, trigonometry and mathematical
+            astronomy. These achievements became part
+            of the foundations on which later generations
+            of mathematicians continued to build.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- FACTS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">AT A GLANCE</span>
+        <h2>A Legacy of Learning</h2>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="facts-grid">
+
+        <div class="fact-card">
+            <i class="fa-solid fa-square-root-variable"></i>
+            <h3>Algebra</h3>
+            <p>A field greatly developed by medieval Muslim scholars.</p>
+        </div>
+
+        <div class="fact-card">
+            <i class="fa-solid fa-calculator"></i>
+            <h3>Arithmetic</h3>
+            <p>Important advances in calculation and numeral systems.</p>
+        </div>
+
+        <div class="fact-card">
+            <i class="fa-solid fa-shapes"></i>
+            <h3>Geometry</h3>
+            <p>Studies of shapes, measurements and mathematical proofs.</p>
+        </div>
+
+        <div class="fact-card">
+            <i class="fa-solid fa-compass"></i>
+            <h3>Trigonometry</h3>
+            <p>Methods useful in astronomy, surveying and navigation.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FIELDS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">FIELDS OF KNOWLEDGE</span>
+        <h2>Branches of Mathematics</h2>
+        <p>
+            Explore the areas in which mathematicians
+            made important contributions.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="fields-grid">
+
+        <div class="field-card">
+            <div class="field-icon">
+                <i class="fa-solid fa-square-root-variable"></i>
+            </div>
+            <h3>Algebra</h3>
+            <p>
+                The study of equations, unknown quantities
+                and relationships between numbers.
+            </p>
+        </div>
+
+        <div class="field-card">
+            <div class="field-icon">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+            <h3>Geometry</h3>
+            <p>
+                The mathematical study of shapes,
+                distances, angles and space.
+            </p>
+        </div>
+
+        <div class="field-card">
+            <div class="field-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h3>Trigonometry</h3>
+            <p>
+                The relationships between angles and
+                sides of triangles.
+            </p>
+        </div>
+
+        <div class="field-card">
+            <div class="field-icon">
+                <i class="fa-solid fa-hashtag"></i>
+            </div>
+            <h3>Arithmetic</h3>
+            <p>
+                Calculation involving numbers,
+                fractions and numerical operations.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ALGEBRA -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">A LANDMARK CONTRIBUTION</span>
+        <h2>The Rise of Algebra</h2>
+        <p>
+            One of the most influential developments
+            in the history of mathematics.
+        </p>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="algebra-feature">
+
+        <div class="algebra-top">
+
+            <span>THE ART OF SOLVING EQUATIONS</span>
+
+            <div class="formula">
+                x² + 5x + 6 = 0
+            </div>
+
+            <span>MATHEMATICAL REASONING</span>
+
+        </div>
+
+        <div class="algebra-body">
+
+            <h3>Al-Khwarizmi and Algebra</h3>
+
+            <p>
+                Muhammad ibn Musa al-Khwarizmi was a
+                ninth-century mathematician associated
+                with Baghdad's scholarly world. His
+                influential work on systematic methods
+                for solving equations helped establish
+                algebra as a distinct mathematical subject.
+            </p>
+
+            <p>
+                The word <strong>algebra</strong> comes
+                from the Arabic word <em>al-jabr</em>,
+                found in the title of his famous treatise
+                on the calculation of equations.
+            </p>
+
+            <p>
+                His approach presented methods for
+                solving linear and quadratic equations.
+                The book was later translated into Latin
+                and helped introduce these methods to
+                European scholars.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SCHOLARS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">THE MINDS BEHIND THE LEGACY</span>
+        <h2>Great Muslim Mathematicians</h2>
+        <p>
+            Meet some of the influential scholars
+            who helped advance mathematical knowledge.
+            Select a scholar to learn more.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="scholar-list">
+
+
+        <!-- AL KHWARIZMI -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">01</div>
+
+                <div class="scholar-name">
+                    <h3>Al-Khwarizmi</h3>
+                    <span>c. 780–850 CE • Algebra</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Muhammad ibn Musa al-Khwarizmi was
+                    a mathematician and scholar associated
+                    with the intellectual environment of
+                    Abbasid Baghdad.
+                </p>
+
+                <p>
+                    His treatise on algebra presented
+                    systematic methods for solving
+                    equations. His writings also helped
+                    transmit Indian numerical methods
+                    into the wider mathematical world.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His name
+                    gave rise to the word algorithm
+                    through its Latinised form,
+                    Algoritmi.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- AL-KINDI -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">02</div>
+
+                <div class="scholar-name">
+                    <h3>Al-Kindi</h3>
+                    <span>c. 801–873 CE • Mathematics and Philosophy</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Abu Yusuf Yaqub ibn Ishaq al-Kindi
+                    was a philosopher and scholar who
+                    worked across mathematics, logic,
+                    music theory and the natural sciences.
+                </p>
+
+                <p>
+                    He explored mathematical relationships
+                    and their application to other fields
+                    of knowledge. He also contributed
+                    to the development of cryptanalysis,
+                    including methods for analysing
+                    coded writing.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> He is remembered
+                    as one of the major intellectual figures
+                    of the early Abbasid period.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- THABIT -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">03</div>
+
+                <div class="scholar-name">
+                    <h3>Thabit ibn Qurra</h3>
+                    <span>c. 826–901 CE • Geometry</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Thabit ibn Qurra was a mathematician,
+                    astronomer and translator who worked
+                    in Baghdad's scholarly environment.
+                </p>
+
+                <p>
+                    He made important contributions
+                    to geometry and number theory.
+                    He also translated and commented
+                    on works from Greek mathematical
+                    traditions.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His mathematical
+                    writings helped preserve, explain
+                    and extend earlier knowledge.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- ABU KAMIL -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">04</div>
+
+                <div class="scholar-name">
+                    <h3>Abu Kamil</h3>
+                    <span>c. 850–930 CE • Algebra</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Abu Kamil Shuja ibn Aslam was an
+                    important mathematician who expanded
+                    the algebraic methods associated
+                    with the earlier work of Al-Khwarizmi.
+                </p>
+
+                <p>
+                    His writings explored more complex
+                    equations and calculations involving
+                    irrational and quadratic quantities.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His algebraic
+                    work influenced later mathematicians,
+                    including scholars working in Europe.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- AL-BIRUNI -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">05</div>
+
+                <div class="scholar-name">
+                    <h3>Al-Biruni</h3>
+                    <span>973–c. 1050 CE • Mathematics and Astronomy</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Abu Rayhan al-Biruni was a scholar
+                    whose work covered mathematics,
+                    astronomy, geography, chronology
+                    and the study of different cultures.
+                </p>
+
+                <p>
+                    He applied geometry and trigonometry
+                    to geographical measurement and
+                    developed sophisticated methods
+                    for calculating the Earth's dimensions.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His work
+                    demonstrated how mathematical
+                    reasoning could be applied to
+                    the study of the physical world.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- NASIR AL-DIN -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">06</div>
+
+                <div class="scholar-name">
+                    <h3>Nasir al-Din al-Tusi</h3>
+                    <span>1201–1274 CE • Trigonometry</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Nasir al-Din al-Tusi was a Persian
+                    polymath who made significant
+                    contributions to mathematics
+                    and astronomy.
+                </p>
+
+                <p>
+                    His writings helped establish
+                    trigonometry as a subject that
+                    could be studied independently
+                    of astronomy.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His work
+                    became an important part of the
+                    history of mathematical astronomy
+                    and spherical trigonometry.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- OMAR KHAYYAM -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">07</div>
+
+                <div class="scholar-name">
+                    <h3>Omar Khayyam</h3>
+                    <span>1048–1131 CE • Algebra</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Omar Khayyam was a mathematician,
+                    astronomer and poet. His mathematical
+                    studies included the classification
+                    and geometric solution of cubic equations.
+                </p>
+
+                <p>
+                    He also contributed to discussions
+                    about the foundations of geometry
+                    and the treatment of parallel lines.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His work
+                    on cubic equations was a major
+                    achievement in medieval algebra.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- AL-SAMAW'AL -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">08</div>
+
+                <div class="scholar-name">
+                    <h3>Al-Samaw'al</h3>
+                    <span>c. 1130–1174 CE • Algebra</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Al-Samaw'al was a mathematician
+                    known for his work on algebra
+                    and numerical methods.
+                </p>
+
+                <p>
+                    He developed techniques for
+                    operating with polynomial
+                    expressions and explored
+                    the relationship between
+                    arithmetic and algebra.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His
+                    mathematical writings contributed
+                    to the continuing development
+                    of algebraic methods.
+                </p>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- MATHEMATICAL ACHIEVEMENTS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">BEYOND THE EQUATIONS</span>
+        <h2>Important Contributions</h2>
+        <p>
+            Mathematical ideas that travelled across
+            continents and influenced later generations.
+        </p>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="discovery-list">
+
+        <div class="discovery-card">
+            <span class="discovery-label">ALGEBRA</span>
+            <h3>Systematic Equation Solving</h3>
+            <p>
+                Mathematicians developed organised
+                procedures for solving linear and
+                quadratic equations, making algebra
+                a more systematic discipline.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">ARITHMETIC</span>
+            <h3>Hindu-Arabic Numerals</h3>
+            <p>
+                Scholars in the Islamic world studied
+                and transmitted the Hindu numeral system,
+                including place value and zero.
+                These numerals later spread widely
+                into Europe.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">TRIGONOMETRY</span>
+            <h3>Advanced Trigonometric Methods</h3>
+            <p>
+                Scholars developed and refined
+                trigonometric relationships and tables
+                useful in astronomy, geography
+                and navigation.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">GEOMETRY</span>
+            <h3>Geometric Investigations</h3>
+            <p>
+                Mathematicians examined classical
+                geometric problems, developed
+                new proofs and investigated
+                geometrical relationships.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">NUMBER THEORY</span>
+            <h3>Properties of Numbers</h3>
+            <p>
+                Scholars studied number patterns,
+                numerical relationships, perfect
+                numbers and mathematical properties.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">PRACTICAL MATHEMATICS</span>
+            <h3>Measurement and Inheritance</h3>
+            <p>
+                Mathematical techniques were applied
+                to trade, land measurement, architecture,
+                inheritance calculations and daily life.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CENTRES OF LEARNING -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">CENTRES OF KNOWLEDGE</span>
+        <h2>Where Mathematics Flourished</h2>
+        <p>
+            Explore some of the intellectual centres
+            associated with mathematical scholarship.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="centre-card">
+
+        <h3>Baghdad</h3>
+        <span>ABBASID ERA • PRESENT-DAY IRAQ</span>
+
+        <p>
+            Baghdad became a major centre of learning
+            under the Abbasids. Scholars translated,
+            studied and expanded mathematical works.
+            The House of Wisdom is closely associated
+            with this wider scholarly culture.
+        </p>
+
+    </div>
+
+    <div class="centre-card">
+
+        <h3>Samarkand</h3>
+        <span>15TH CENTURY • PRESENT-DAY UZBEKISTAN</span>
+
+        <p>
+            Under Ulugh Beg, Samarkand became famous
+            for its astronomical and mathematical
+            scholarship. Its observatory supported
+            precise astronomical observations
+            and mathematical tables.
+        </p>
+
+    </div>
+
+    <div class="centre-card">
+
+        <h3>Maragha</h3>
+        <span>13TH CENTURY • PRESENT-DAY IRAN</span>
+
+        <p>
+            The Maragha observatory became an important
+            centre for astronomy and mathematical
+            research under Nasir al-Din al-Tusi
+            and other scholars.
+        </p>
+
+    </div>
+
+    <div class="centre-card">
+
+        <h3>Cairo</h3>
+        <span>MEDIEVAL PERIOD • PRESENT-DAY EGYPT</span>
+
+        <p>
+            Cairo supported scholarly activity through
+            educational institutions, libraries and
+            intellectual networks. Mathematical
+            knowledge formed part of a wider culture
+            of scientific and religious learning.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- TIMELINE -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">THROUGH THE CENTURIES</span>
+        <h2>Mathematical Timeline</h2>
+        <p>
+            Follow important developments in
+            the history of mathematics.
+        </p>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="timeline">
+
+        <div class="timeline-item">
+            <span>8TH CENTURY</span>
+            <h3>Translation and Scholarship</h3>
+            <p>
+                Baghdad developed into an important
+                intellectual centre where scholars
+                studied and translated mathematical
+                works from earlier traditions.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>9TH CENTURY</span>
+            <h3>Al-Khwarizmi's Algebra</h3>
+            <p>
+                Al-Khwarizmi produced an influential
+                treatise on algebra and systematic
+                methods for solving equations.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>10TH CENTURY</span>
+            <h3>Expansion of Mathematical Studies</h3>
+            <p>
+                Scholars such as Thabit ibn Qurra
+                and Abu Kamil advanced geometry,
+                algebra and mathematical research.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>11TH CENTURY</span>
+            <h3>New Mathematical Investigations</h3>
+            <p>
+                Al-Biruni and Omar Khayyam made
+                important contributions to
+                measurement, geometry and algebra.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>12TH CENTURY</span>
+            <h3>Algebraic Development</h3>
+            <p>
+                Mathematicians such as Al-Samaw'al
+                developed further methods in
+                algebra and numerical calculation.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>13TH CENTURY</span>
+            <h3>Advances in Trigonometry</h3>
+            <p>
+                Nasir al-Din al-Tusi helped establish
+                trigonometry as an independent
+                mathematical subject.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>15TH CENTURY</span>
+            <h3>Samarkand's Mathematical Astronomy</h3>
+            <p>
+                Ulugh Beg and scholars at Samarkand
+                produced important astronomical
+                observations and mathematical tables.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- KNOWLEDGE QUIZ -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">TEST YOUR KNOWLEDGE</span>
+        <h2>The Mathematics Challenge</h2>
+        <p>
+            How much have you discovered?
+            Answer these questions and test yourself.
+        </p>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="knowledge-box">
+
+        <i class="fa-solid fa-brain"></i>
+
+        <h3>Knowledge Challenge</h3>
+
+        <p>
+            Explore what you have learned
+            about the history of mathematics.
+        </p>
+
+        <div class="quiz-question" id="quizQuestion">
+            Which scholar is particularly associated
+            with the development of algebra?
+        </div>
+
+        <div class="quiz-options" id="quizOptions">
+
+            <button class="quiz-option" data-answer="wrong">
+                Al-Biruni
+            </button>
+
+            <button class="quiz-option" data-answer="correct">
+                Al-Khwarizmi
+            </button>
+
+            <button class="quiz-option" data-answer="wrong">
+                Ibn Battuta
+            </button>
+
+            <button class="quiz-option" data-answer="wrong">
+                Al-Idrisi
+            </button>
+
+        </div>
+
+        <div class="quiz-feedback" id="quizFeedback"></div>
+
+        <button class="quiz-next" id="quizNext">
+            Next Question <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- REFERENCES -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">CONTINUE YOUR RESEARCH</span>
+        <h2>Further Reading</h2>
+        <p>
+            Explore reliable historical and scholarly
+            resources to learn more.
+        </p>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="references">
+
+        <h3>Suggested Sources</h3>
+
+        <ul>
+            <li>
+                Encyclopaedia Britannica – History of Mathematics
+            </li>
+
+            <li>
+                MacTutor History of Mathematics Archive,
+                University of St Andrews
+            </li>
+
+            <li>
+                The Metropolitan Museum of Art –
+                Islamic Art and Science
+            </li>
+
+            <li>
+                Oxford Islamic Studies and historical scholarship
+            </li>
+
+            <li>
+                George Saliba – Islamic Science and the Making
+                of the European Renaissance
+            </li>
+        </ul>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="footer-symbol">☾</div>
+
+    <h2>IQRANIX</h2>
+
+    <p>
+        Preserving knowledge.<br>
+        Exploring the legacy of Muslim civilisation.
+    </p>
+
+    <small>ISLAMIC KNOWLEDGE • SCIENCE • HISTORY</small>
+
+</footer>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+/* =====================================
+   SCHOLAR EXPANSION
+===================================== */
+
+document.querySelectorAll(".scholar-toggle").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const card = button.closest(".scholar-card");
+        const isOpen = card.classList.contains("open");
+
+        document.querySelectorAll(".scholar-card").forEach(item => {
+            item.classList.remove("open");
+            item.querySelector(".scholar-toggle").setAttribute("aria-expanded", "false");
+        });
+
+        if (!isOpen) {
+            card.classList.add("open");
+            button.setAttribute("aria-expanded", "true");
+        }
+
+    });
+
+});
+
+
+/* =====================================
+   SCROLL REVEAL
+===================================== */
+
+const revealObserver = new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            revealObserver.unobserve(entry.target);
+        }
+
+    });
+
+}, {
+    threshold: 0.08
+});
+
+document.querySelectorAll(".fade-in").forEach(section => {
+    revealObserver.observe(section);
+});
+
+
+/* =====================================
+   KNOWLEDGE QUIZ
+===================================== */
+
+const quizQuestions = [
+
+    {
+        question: "Which scholar is particularly associated with the development of algebra?",
+        options: ["Al-Biruni", "Al-Khwarizmi", "Ibn Battuta", "Al-Idrisi"],
+        answer: 1,
+        explanation: "Al-Khwarizmi wrote an influential treatise on algebra and systematic equation solving."
+    },
+
+    {
+        question: "Which Arabic word gave us the word algebra?",
+        options: ["Al-Jabr", "Al-Qalam", "Al-Kitab", "Al-Hikmah"],
+        answer: 0,
+        explanation: "The word algebra comes from al-jabr, a term in the title of Al-Khwarizmi's famous work."
+    },
+
+    {
+        question: "Which scholar made important contributions to trigonometry?",
+        options: ["Nasir al-Din al-Tusi", "Ibn Battuta", "Al-Jahiz", "Ibn Khaldun"],
+        answer: 0,
+        explanation: "Al-Tusi's work helped establish trigonometry as an independent mathematical subject."
+    },
+
+    {
+        question: "Which city became a major centre of Abbasid scholarship?",
+        options: ["Baghdad", "Lisbon", "London", "Paris"],
+        answer: 0,
+        explanation: "Baghdad became one of the most important intellectual centres of the Abbasid period."
+    },
+
+    {
+        question: "Which mathematician is famous for his work on cubic equations?",
+        options: ["Omar Khayyam", "Al-Kindi", "Al-Idrisi", "Ibn Sina"],
+        answer: 0,
+        explanation: "Omar Khayyam classified and geometrically solved various types of cubic equations."
+    },
+
+    {
+        question: "What is geometry primarily concerned with?",
+        options: ["Plants", "Shapes and space", "Medicine", "Languages"],
+        answer: 1,
+        explanation: "Geometry studies shapes, sizes, distances, angles and spatial relationships."
+    }
+
+];
+
+let currentQuestion = 0;
+let quizScore = 0;
+let questionAnswered = false;
+
+const quizQuestion = document.getElementById("quizQuestion");
+const quizOptions = document.getElementById("quizOptions");
+const quizFeedback = document.getElementById("quizFeedback");
+const quizNext = document.getElementById("quizNext");
+
+
+function loadQuestion() {
+
+    const q = quizQuestions[currentQuestion];
+
+    questionAnswered = false;
+
+    quizQuestion.textContent =
+        "Question " + (currentQuestion + 1) +
+        " of " + quizQuestions.length + ": " + q.question;
+
+    quizOptions.innerHTML = "";
+
+    quizFeedback.textContent = "";
+    quizNext.style.display = "none";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "quiz-option";
+        button.textContent = option;
+
+        button.addEventListener("click", () => {
+
+            if (questionAnswered) return;
+
+            questionAnswered = true;
+
+            const correct = index === q.answer;
+
+            if (correct) {
+                quizScore++;
+                button.classList.add("correct");
+                quizFeedback.textContent = "Correct! " + q.explanation;
+            } else {
+                button.classList.add("wrong");
+
+                const correctButton = quizOptions.children[q.answer];
+                correctButton.classList.add("correct");
+
+                quizFeedback.textContent = "Not quite. " + q.explanation;
+            }
+
+            Array.from(quizOptions.children).forEach(option => {
+                option.disabled = true;
+            });
+
+            quizNext.style.display = "inline-block";
+
+            if (currentQuestion === quizQuestions.length - 1) {
+                quizNext.innerHTML = "See My Results <i class='fa-solid fa-award'></i>";
+            }
+
+        });
+
+        quizOptions.appendChild(button);
+
+    });
+
+}
+
+
+quizNext.addEventListener("click", () => {
+
+    if (currentQuestion < quizQuestions.length - 1) {
+
+        currentQuestion++;
+        loadQuestion();
+
+    } else {
+
+        quizQuestion.textContent = "Your Challenge Results";
+
+        quizOptions.innerHTML = "";
+
+        const percentage = Math.round(
+            (quizScore / quizQuestions.length) * 100
+        );
+
+        quizFeedback.textContent =
+            "You scored " + quizScore + " out of " +
+            quizQuestions.length + " (" + percentage +
+            "%). " +
+            (percentage >= 80
+                ? "Excellent knowledge!"
+                : percentage >= 50
+                    ? "Well done! Keep exploring."
+                    : "Keep learning and try again!");
+
+        quizNext.innerHTML =
+            "Try Again <i class='fa-solid fa-rotate-right'></i>";
+
+        quizNext.onclick = () => {
+
+            currentQuestion = 0;
+            quizScore = 0;
+            quizNext.onclick = null;
+            loadQuestion();
+
+        };
+
+    }
+
+});
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>

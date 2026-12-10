@@ -1,0 +1,690 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta name="theme-color" content="#06152f">
+<meta name="description" content="Explore the great Islamic civilisations, their history, achievements, scholars and discoveries.">
+
+<title>Islamic Civilisations | IQRANIX</title>
+
+<!-- FONTS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- ICONS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- CSS -->
+<link rel="stylesheet" href="civilisations.css">
+
+<style>
+/* TOP BACK BUTTON */
+
+.civilisations-back-row {
+    padding: 15px 20px 5px;
+    display: flex;
+    align-items: center;
+}
+
+.civilisations-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 17px;
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 30px;
+    background: rgba(8,25,52,0.9);
+    color: #e2c477;
+    text-decoration: none;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    transition: all 0.3s ease;
+}
+
+.civilisations-back-button i {
+    font-size: 12px;
+}
+
+.civilisations-back-button:active {
+    background: rgba(212,175,55,0.15);
+    transform: scale(0.96);
+}
+
+.civilisations-back-button:hover {
+    border-color: #d4af37;
+    background: rgba(212,175,55,0.12);
+}
+
+/* ACHIEVEMENT CARDS */
+
+.feature-card {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.feature-card:active {
+    transform: scale(0.97);
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="civilisations-app" id="civilisationsApp">
+
+<!-- BACK BUTTON -->
+
+<div class="civilisations-back-row">
+
+    <a href="discover.html" class="civilisations-back-button">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to Discover</span>
+    </a>
+
+</div>
+
+
+<!-- HEADER -->
+
+<header class="civilisations-header">
+
+    <a href="index.html" class="civilisations-brand">
+
+        <div class="brand-moon">☾</div>
+
+        <div class="brand-details">
+            <h2>IQRANIX</h2>
+            <span>ISLAMIC KNOWLEDGE</span>
+        </div>
+
+    </a>
+
+    <div class="header-actions">
+
+        <button type="button" class="header-icon"
+                id="openCivilisationSearch"
+                aria-label="Search">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+        </button>
+
+        <button type="button" class="header-icon"
+                id="civilisationInfoBtn"
+                aria-label="Information">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+        </button>
+
+    </div>
+
+</header>
+
+
+<!-- SEARCH PANEL -->
+
+<div class="civilisation-search-panel"
+     id="civilisationSearchPanel"
+     hidden>
+
+    <div class="search-input-wrapper">
+
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input
+            type="search"
+            id="civilisationSearch"
+            placeholder="Search civilisations..."
+            autocomplete="off"
+            aria-label="Search civilisations"
+        >
+
+        <button type="button"
+                id="closeCivilisationSearch"
+                aria-label="Close search">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- HERO -->
+
+<section class="civilisations-hero">
+
+    <div class="hero-background">
+
+        <img
+            src="civilisations-hero.jpg"
+            alt="Panoramic historical Islamic architecture"
+            class="hero-image"
+        >
+
+    </div>
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+
+        <div class="hero-decoration">
+            <span></span>
+            <i class="fa-solid fa-star-and-crescent"></i>
+            <span></span>
+        </div>
+
+        <span class="hero-eyebrow">
+            EXPLORE THE LEGACY
+        </span>
+
+        <h1>
+            Islamic
+            <span>Civilisations</span>
+        </h1>
+
+        <div class="hero-divider">
+            <span>✧</span>
+        </div>
+
+        <p>
+            A legacy of knowledge, faith and progress.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- CATEGORY SHORTCUTS -->
+
+<section class="civilisation-categories">
+
+    <a href="#majorCivilisations" class="category-tile"
+       data-category-target="majorCivilisations">
+
+        <i class="fa-solid fa-mosque"></i>
+        <span>Major<br>Civilisations</span>
+
+    </a>
+
+    <a href="#achievements" class="category-tile"
+       data-category-target="achievements">
+
+        <i class="fa-solid fa-book-open"></i>
+        <span>Achievements</span>
+
+    </a>
+
+    <a href="#famousScholars" class="category-tile"
+       data-category-target="famousScholars">
+
+        <i class="fa-solid fa-user-graduate"></i>
+        <span>Famous<br>Scholars</span>
+
+    </a>
+
+    <a href="#discoveries" class="category-tile"
+       data-category-target="discoveries">
+
+        <i class="fa-solid fa-globe"></i>
+        <span>Discoveries</span>
+
+    </a>
+
+    <a href="#architecture" class="category-tile"
+       data-category-target="architecture">
+
+        <i class="fa-solid fa-landmark"></i>
+        <span>Architecture</span>
+
+    </a>
+
+    <a href="#timeline" class="category-tile"
+       data-category-target="timeline">
+
+        <i class="fa-regular fa-clock"></i>
+        <span>Timeline</span>
+
+    </a>
+
+</section>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="civilisations-main">
+
+    <!-- MAJOR CIVILISATIONS -->
+
+    <section class="major-civilisations" id="majorCivilisations">
+
+        <div class="section-heading">
+
+            <span class="heading-line"></span>
+            <h2>Explore the Great Islamic Civilisations</h2>
+            <span class="heading-line"></span>
+
+        </div>
+
+
+        <!-- RASHIDUN -->
+
+        <article class="civilisation-card"
+                 data-civilisation="rashidun"
+                 data-search="rashidun rashidun caliphate medina abu bakr umar uthman ali">
+
+            <div class="civilisation-image">
+
+                <img src="rashidun.jpg"
+                     alt="Historic architecture representing the Rashidun period"
+                     loading="lazy">
+
+            </div>
+
+            <div class="civilisation-information">
+
+                <h3>The Rashidun Caliphate</h3>
+                <span class="civilisation-dates">632–661 CE</span>
+
+                <p>
+                    A formative period of Muslim leadership,
+                    unity and expansion.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="learn-more-btn"
+                    data-civilisation="rashidun">
+
+                <span>Learn More</span>
+                <i class="fa-solid fa-chevron-right"></i>
+
+            </button>
+
+        </article>
+
+
+        <!-- UMAYYAD -->
+
+        <article class="civilisation-card"
+                 data-civilisation="umayyad"
+                 data-search="umayyad umayyad caliphate damascus">
+
+            <div class="civilisation-image">
+
+                <img src="umayyad.jpg"
+                     alt="Umayyad architectural heritage"
+                     loading="lazy">
+
+            </div>
+
+            <div class="civilisation-information">
+
+                <h3>The Umayyad Caliphate</h3>
+                <span class="civilisation-dates">661–750 CE</span>
+
+                <p>
+                    A far-reaching caliphate known for
+                    architecture, administration and culture.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="learn-more-btn"
+                    data-civilisation="umayyad">
+
+                <span>Learn More</span>
+                <i class="fa-solid fa-chevron-right"></i>
+
+            </button>
+
+        </article>
+
+
+        <!-- ABBASID -->
+
+        <article class="civilisation-card"
+                 data-civilisation="abbasid"
+                 data-search="abbasid abbasid caliphate baghdad house of wisdom">
+
+            <div class="civilisation-image">
+
+                <img src="abbasid.jpg"
+                     alt="Abbasid era scholarly and architectural heritage"
+                     loading="lazy">
+
+            </div>
+
+            <div class="civilisation-information">
+
+                <h3>The Abbasid Caliphate</h3>
+                <span class="civilisation-dates">750–1258 CE</span>
+
+                <p>
+                    A remarkable period of learning,
+                    translation and scholarship.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="learn-more-btn"
+                    data-civilisation="abbasid">
+
+                <span>Learn More</span>
+                <i class="fa-solid fa-chevron-right"></i>
+
+            </button>
+
+        </article>
+
+
+        <!-- ISLAMIC GOLDEN AGE -->
+
+        <article class="civilisation-card"
+                 data-civilisation="golden-age"
+                 data-search="islamic golden age science medicine mathematics astronomy">
+
+            <div class="civilisation-image">
+
+                <img src="golden-age.jpg"
+                     alt="Historic Islamic scientific instruments and manuscripts"
+                     loading="lazy">
+
+            </div>
+
+            <div class="civilisation-information">
+
+                <h3>Islamic Golden Age</h3>
+                <span class="civilisation-dates">c. 8th–14th Century</span>
+
+                <p>
+                    Extraordinary contributions to science,
+                    medicine, mathematics and astronomy.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="learn-more-btn"
+                    data-civilisation="golden-age">
+
+                <span>Learn More</span>
+                <i class="fa-solid fa-chevron-right"></i>
+
+            </button>
+
+        </article>
+
+
+        <!-- OTTOMAN -->
+
+        <article class="civilisation-card"
+                 data-civilisation="ottoman"
+                 data-search="ottoman ottoman empire istanbul turkey">
+
+            <div class="civilisation-image">
+
+                <img src="ottoman.jpg"
+                     alt="Ottoman imperial mosque architecture"
+                     loading="lazy">
+
+            </div>
+
+            <div class="civilisation-information">
+
+                <h3>The Ottoman Empire</h3>
+                <span class="civilisation-dates">c. 1299–1922 CE</span>
+
+                <p>
+                    A major empire whose influence shaped
+                    architecture, culture and governance.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="learn-more-btn"
+                    data-civilisation="ottoman">
+
+                <span>Learn More</span>
+                <i class="fa-solid fa-chevron-right"></i>
+
+            </button>
+
+        </article>
+
+
+        <div class="no-civilisations-found"
+             id="noCivilisationsFound"
+             hidden>
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <p>No matching civilisation found.</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ACHIEVEMENTS -->
+
+    <section class="civilisation-extra-section" id="achievements">
+
+        <div class="section-heading">
+            <span class="heading-line"></span>
+            <h2>Great Achievements</h2>
+            <span class="heading-line"></span>
+        </div>
+
+        <p class="section-description">
+            Explore the contributions that shaped knowledge
+            and influenced societies across the world.
+        </p>
+
+        <div class="feature-grid">
+
+            <a href="education.html" class="feature-card">
+                <i class="fa-solid fa-book-open"></i>
+                <h3>Education</h3>
+                <p>Libraries, schools and centres of learning.</p>
+            </a>
+
+            <a href="medicine.html" class="feature-card">
+                <i class="fa-solid fa-stethoscope"></i>
+                <h3>Medicine</h3>
+                <p>Medical knowledge, hospitals and research.</p>
+            </a>
+
+            <a href="mathematics.html" class="feature-card">
+                <i class="fa-solid fa-calculator"></i>
+                <h3>Mathematics</h3>
+                <p>Algebra, calculation and mathematical study.</p>
+            </a>
+
+            <a href="astronomy.html" class="feature-card">
+                <i class="fa-solid fa-compass"></i>
+                <h3>Astronomy</h3>
+                <p>Observatories, celestial studies and instruments.</p>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- FAMOUS SCHOLARS -->
+
+    <section class="civilisation-extra-section" id="famousScholars">
+
+        <div class="section-heading">
+            <span class="heading-line"></span>
+            <h2>Famous Muslim Scholars</h2>
+            <span class="heading-line"></span>
+        </div>
+
+        <p class="section-description">
+            Meet influential scholars whose works contributed
+            to different fields of knowledge.
+        </p>
+
+        <div class="scholar-placeholder">
+
+            <i class="fa-solid fa-graduation-cap"></i>
+
+            <h3>Scholars of Islamic History</h3>
+
+            <p>
+                Discover their lives, works and lasting contributions.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- DISCOVERIES -->
+
+    <section class="civilisation-extra-section" id="discoveries">
+
+        <div class="section-heading">
+            <span class="heading-line"></span>
+            <h2>Discoveries &amp; Innovations</h2>
+            <span class="heading-line"></span>
+        </div>
+
+        <p class="section-description">
+            Discover historical inventions, scientific methods
+            and ideas developed across Muslim societies.
+        </p>
+
+    </section>
+
+
+    <!-- ARCHITECTURE -->
+
+    <section class="civilisation-extra-section" id="architecture">
+
+        <div class="section-heading">
+            <span class="heading-line"></span>
+            <h2>Islamic Architecture</h2>
+            <span class="heading-line"></span>
+        </div>
+
+        <p class="section-description">
+            Explore mosques, palaces, madrasas, gardens
+            and remarkable architectural traditions.
+        </p>
+
+    </section>
+
+
+    <!-- TIMELINE -->
+
+    <section class="civilisation-extra-section" id="timeline">
+
+        <div class="section-heading">
+            <span class="heading-line"></span>
+            <h2>Historical Timeline</h2>
+            <span class="heading-line"></span>
+        </div>
+
+        <p class="section-description">
+            Follow important periods and events throughout
+            the history of Muslim civilisations.
+        </p>
+
+        <div class="timeline-placeholder">
+
+            <i class="fa-solid fa-clock-rotate-left"></i>
+
+            <h3>A Journey Through History</h3>
+
+            <p>
+                Explore the rise, development and legacy
+                of Muslim societies.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- QUOTATION BANNER -->
+
+<section class="civilisations-quote">
+
+    <img src="civilisations-footer.jpg"
+         alt=""
+         loading="lazy">
+
+    <div class="quote-overlay"></div>
+
+    <blockquote>
+        "Islamic civilisation left a lasting legacy
+        of knowledge, culture and compassion."
+    </blockquote>
+
+</section>
+
+
+<!-- INFORMATION MODAL -->
+
+<div class="civilisation-modal"
+     id="civilisationInfoModal"
+     hidden>
+
+    <div class="modal-content">
+
+        <button type="button"
+                class="modal-close"
+                id="closeCivilisationInfo"
+                aria-label="Close">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+        <div class="modal-icon">
+            <i class="fa-solid fa-moon"></i>
+        </div>
+
+        <h2>Islamic Civilisations</h2>
+
+        <p>
+            Explore the history, achievements, architecture
+            and scholarship of Muslim societies throughout
+            different periods of history.
+        </p>
+
+        <span>POWERED BY IQRANIX</span>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="civilisations.js"></script>
+
+</body>
+</html>

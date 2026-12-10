@@ -1,0 +1,1934 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#06152f">
+<meta name="description" content="Discover the history of education in Islamic civilisation, its libraries, universities, scholars and centres of learning.">
+
+<title>Education | IQRANIX</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root {
+    --navy: #06152f;
+    --navy-light: #0b2345;
+    --navy-card: #102b4d;
+    --gold: #d5ad62;
+    --gold-light: #f1d99d;
+    --cream: #f4eddf;
+    --muted: #aab7c9;
+    --line: rgba(213,173,98,0.22);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+}
+
+.page-shell {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 22px 70px;
+}
+
+/* TOP BAR */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 23px 0;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gold-light);
+    border: 1px solid var(--line);
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    transition: .3s;
+}
+
+.back-button:hover {
+    background: rgba(213,173,98,.12);
+    transform: translateX(-3px);
+}
+
+.brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    letter-spacing: 4px;
+    color: var(--gold-light);
+    font-weight: 700;
+}
+
+.brand span {
+    display: block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: -3px;
+}
+
+/* HERO */
+
+.hero {
+    position: relative;
+    min-height: 390px;
+    border: 1px solid var(--line);
+    border-radius: 25px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    background:
+        radial-gradient(circle at 85% 30%, rgba(213,173,98,.18), transparent 30%),
+        linear-gradient(115deg, #07172f 5%, #102b4d 60%, #081a34);
+    padding: 55px 45px;
+}
+
+.hero::before {
+    content: "۞";
+    position: absolute;
+    right: 5%;
+    top: 0;
+    font-family: 'Amiri', serif;
+    font-size: 270px;
+    color: rgba(213,173,98,.07);
+    line-height: 1;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: 8%;
+    bottom: -145px;
+    border: 1px solid rgba(213,173,98,.25);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 18px rgba(213,173,98,.025),
+                0 0 0 36px rgba(213,173,98,.025);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.eyebrow {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(55px, 9vw, 88px);
+    font-weight: 500;
+    line-height: .95;
+    color: var(--gold-light);
+    margin-bottom: 22px;
+}
+
+.hero p {
+    color: #c4cedb;
+    font-size: 13px;
+    line-height: 2;
+    max-width: 530px;
+}
+
+.hero-symbol {
+    margin-top: 28px;
+    color: var(--gold);
+    font-family: 'Amiri', serif;
+    font-size: 27px;
+}
+
+/* QUICK NAVIGATION */
+
+.quick-nav {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 22px 0;
+    scrollbar-width: none;
+}
+
+.quick-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.quick-nav a {
+    flex-shrink: 0;
+    padding: 10px 17px;
+    border: 1px solid var(--line);
+    border-radius: 25px;
+    color: var(--muted);
+    font-size: 10px;
+    transition: .3s;
+}
+
+.quick-nav a:hover {
+    color: var(--gold-light);
+    border-color: var(--gold);
+    background: rgba(213,173,98,.08);
+}
+
+/* GENERAL SECTIONS */
+
+.section {
+    margin-top: 65px;
+}
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-heading small {
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 9px;
+}
+
+.section-heading h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 39px;
+    font-weight: 500;
+    color: var(--gold-light);
+    margin-top: 5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.9;
+    margin-top: 8px;
+    max-width: 680px;
+}
+
+/* INTRODUCTION */
+
+.intro-card {
+    background: linear-gradient(135deg, #102b4d, #0a1e39);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.intro-card::after {
+    content: "۞";
+    position: absolute;
+    right: 20px;
+    top: 5px;
+    color: rgba(213,173,98,.10);
+    font-size: 110px;
+}
+
+.intro-card p {
+    position: relative;
+    z-index: 1;
+    color: #c5cfdb;
+    font-size: 12px;
+    line-height: 2.1;
+    margin-bottom: 14px;
+}
+
+.intro-card p:last-child {
+    margin-bottom: 0;
+}
+
+.highlight {
+    color: var(--gold-light);
+    font-weight: 600;
+}
+
+/* KNOWLEDGE CARDS */
+
+.fact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.fact-card {
+    background: var(--navy-light);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 23px 19px;
+    transition: .3s;
+}
+
+.fact-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+}
+
+.fact-card i {
+    color: var(--gold);
+    font-size: 23px;
+    margin-bottom: 17px;
+}
+
+.fact-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 23px;
+    margin-bottom: 9px;
+}
+
+.fact-card p {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.9;
+}
+
+/* CENTRES OF LEARNING */
+
+.centre-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.centre {
+    background: linear-gradient(120deg, #102b4d, #0a1d37);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 24px;
+    transition: .3s;
+}
+
+.centre:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+}
+
+.centre-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.centre-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    color: var(--gold);
+    font-size: 19px;
+}
+
+.centre-date {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.centre h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.centre p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+/* SCHOLARS */
+
+.scholar-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.scholar {
+    background: linear-gradient(120deg, #102b4d, #0a1d37);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 22px;
+    display: flex;
+    gap: 17px;
+    align-items: flex-start;
+}
+
+.scholar-number {
+    min-width: 39px;
+    height: 39px;
+    border: 1px solid rgba(213,173,98,.45);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+}
+
+.scholar h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 24px;
+    margin-bottom: 3px;
+}
+
+.scholar .dates {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-bottom: 9px;
+}
+
+.scholar p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+/* SUBJECTS */
+
+.subject-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+}
+
+.subject {
+    padding: 21px;
+    border-radius: 15px;
+    background: rgba(16,43,77,.7);
+    border: 1px solid var(--line);
+}
+
+.subject h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.subject p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+.subject i {
+    color: var(--gold);
+    margin-right: 8px;
+}
+
+/* LEARNING METHODS */
+
+.method-list {
+    display: grid;
+    gap: 13px;
+}
+
+.method {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px;
+    background: var(--navy-light);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+}
+
+.method-icon {
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--gold);
+    background: rgba(213,173,98,.08);
+    border: 1px solid var(--line);
+}
+
+.method h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    color: var(--gold-light);
+    margin-bottom: 5px;
+}
+
+.method p {
+    font-size: 10px;
+    line-height: 1.9;
+    color: var(--muted);
+}
+
+/* TIMELINE */
+
+.timeline {
+    position: relative;
+    margin-left: 10px;
+    padding-left: 30px;
+    border-left: 1px solid rgba(213,173,98,.45);
+}
+
+.timeline-item {
+    position: relative;
+    padding: 0 0 30px;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -36px;
+    top: 5px;
+    width: 11px;
+    height: 11px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(213,173,98,.4);
+}
+
+.timeline-item .year {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+}
+
+.timeline-item h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: var(--gold-light);
+    margin-bottom: 5px;
+}
+
+.timeline-item p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.9;
+    max-width: 650px;
+}
+
+/* DID YOU KNOW */
+
+.knowledge-panel {
+    border: 1px solid var(--line);
+    border-radius: 19px;
+    overflow: hidden;
+    background: var(--navy-light);
+}
+
+.knowledge-item {
+    border-bottom: 1px solid var(--line);
+}
+
+.knowledge-item:last-child {
+    border-bottom: none;
+}
+
+.knowledge-question {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--gold-light);
+    text-align: left;
+    padding: 19px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.knowledge-question i {
+    color: var(--gold);
+    transition: .3s;
+}
+
+.knowledge-answer {
+    display: none;
+    padding: 0 20px 20px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 2;
+}
+
+.knowledge-item.active .knowledge-answer {
+    display: block;
+}
+
+.knowledge-item.active .knowledge-question i {
+    transform: rotate(180deg);
+}
+
+/* QUIZ */
+
+.quiz-box {
+    padding: 27px;
+    background: linear-gradient(135deg, #102b4d, #081a33);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+}
+
+.quiz-progress {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 17px;
+}
+
+.quiz-question {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 27px;
+    margin-bottom: 20px;
+}
+
+.quiz-options {
+    display: grid;
+    gap: 10px;
+}
+
+.quiz-option {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255,255,255,.025);
+    color: #c5cfdb;
+    text-align: left;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.quiz-option:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: rgba(213,173,98,.08);
+}
+
+.quiz-option.correct {
+    border-color: #62b58a;
+    background: rgba(98,181,138,.12);
+    color: #a9e3c1;
+}
+
+.quiz-option.wrong {
+    border-color: #d77878;
+    background: rgba(215,120,120,.1);
+    color: #f0aaaa;
+}
+
+.quiz-feedback {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+    margin-top: 15px;
+    min-height: 20px;
+}
+
+.quiz-next {
+    display: none;
+    margin-top: 18px;
+    padding: 12px 21px;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.quiz-result {
+    display: none;
+    text-align: center;
+    padding: 20px 5px;
+}
+
+.quiz-result i {
+    font-size: 35px;
+    color: var(--gold);
+    margin-bottom: 15px;
+}
+
+.quiz-result h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 32px;
+}
+
+.quiz-result p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 10px 0 20px;
+}
+
+/* CLOSING */
+
+.quote-banner {
+    text-align: center;
+    padding: 45px 25px;
+    margin-top: 65px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: radial-gradient(ellipse at center, rgba(213,173,98,.08), transparent 70%);
+}
+
+.quote-banner .ornament {
+    color: var(--gold);
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.quote-banner h2 {
+    font-family: 'Amiri', serif;
+    font-size: 29px;
+    color: var(--gold-light);
+    font-weight: 400;
+    margin-bottom: 10px;
+}
+
+.quote-banner p {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+footer {
+    text-align: center;
+    padding: 35px 10px 0;
+}
+
+footer .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 25px;
+    letter-spacing: 5px;
+    color: var(--gold-light);
+}
+
+footer p {
+    color: #78899f;
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-top: 8px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+    .page-shell {
+        padding: 0 15px 50px;
+    }
+
+    .hero {
+        min-height: 340px;
+        padding: 35px 25px;
+    }
+
+    .hero h1 {
+        font-size: 61px;
+    }
+
+    .hero::before {
+        font-size: 190px;
+        right: -15px;
+        top: 15px;
+    }
+
+    .fact-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .centre-list,
+    .scholar-list,
+    .subject-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        margin-top: 50px;
+    }
+
+    .section-heading h2 {
+        font-size: 34px;
+    }
+}
+
+@media (max-width: 390px) {
+    .fact-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .brand {
+        font-size: 19px;
+    }
+
+    .back-button {
+        padding: 9px 12px;
+    }
+
+    .hero h1 {
+        font-size: 53px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-shell">
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+        <a href="civilisations.html" class="back-button">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
+        </a>
+
+        <div class="brand">
+            IQRANIX
+            <span>ISLAMIC KNOWLEDGE</span>
+        </div>
+    </header>
+
+    <!-- HERO -->
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="eyebrow">The Golden Age of Knowledge</div>
+
+            <h1>Education</h1>
+
+            <p>
+                Discover how the pursuit of knowledge transformed
+                Islamic civilisation. Explore magnificent libraries,
+                centres of learning, pioneering scholars and an
+                intellectual tradition that connected continents.
+            </p>
+
+            <div class="hero-symbol">العلم والمعرفة</div>
+        </div>
+    </section>
+
+    <!-- QUICK NAVIGATION -->
+
+    <nav class="quick-nav">
+        <a href="#overview">Overview</a>
+        <a href="#achievements">Achievements</a>
+        <a href="#centres">Learning Centres</a>
+        <a href="#scholars">Scholars</a>
+        <a href="#subjects">Subjects</a>
+        <a href="#methods">Teaching</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#knowledge">Did You Know?</a>
+        <a href="#quiz">Quiz</a>
+    </nav>
+
+    <!-- OVERVIEW -->
+
+    <section class="section" id="overview">
+
+        <div class="section-heading">
+            <small>01 / The foundation of knowledge</small>
+            <h2>A Civilisation of Learning</h2>
+            <p>
+                Understanding the importance of education across
+                the Islamic world.
+            </p>
+        </div>
+
+        <div class="intro-card">
+
+            <p>
+                Education held an important place in Islamic civilisation.
+                From the early centuries of Islam, the study of the Qur'an,
+                Arabic language, religious sciences and other fields of
+                knowledge became central to intellectual life.
+            </p>
+
+            <p>
+                As Muslim-ruled societies expanded, scholars encountered
+                knowledge from many cultures. Greek philosophical and
+                scientific writings, Persian literature and Indian
+                mathematical works were translated, studied and discussed.
+                These exchanges helped create a rich intellectual environment.
+            </p>
+
+            <p>
+                Cities such as <span class="highlight">Baghdad, Cairo,
+                Córdoba, Damascus and Bukhara</span> became important
+                centres of scholarship. Libraries, mosques, madrasas,
+                private study circles and hospitals all contributed
+                to the spread of learning.
+            </p>
+
+            <p>
+                Education was not limited to one subject or one community.
+                Scholars explored theology, law, mathematics, medicine,
+                astronomy, philosophy, geography, literature and many
+                other disciplines.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+
+    <section class="section" id="achievements">
+
+        <div class="section-heading">
+            <small>02 / Intellectual achievements</small>
+            <h2>How Learning Transformed Society</h2>
+            <p>
+                The institutions, practices and developments that
+                helped knowledge flourish.
+            </p>
+        </div>
+
+        <div class="fact-grid">
+
+            <article class="fact-card">
+                <i class="fa-solid fa-book-open"></i>
+                <h3>Libraries</h3>
+                <p>
+                    Major libraries collected manuscripts, encouraged
+                    research and provided access to works from
+                    different intellectual traditions.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-mosque"></i>
+                <h3>Madrasas</h3>
+                <p>
+                    Educational institutions developed to provide
+                    organised instruction, particularly in religious
+                    sciences and, in some places, other disciplines.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-language"></i>
+                <h3>Translation</h3>
+                <p>
+                    Scholars translated important works into Arabic
+                    and other languages, making knowledge accessible
+                    to new generations of students.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-scroll"></i>
+                <h3>Manuscripts</h3>
+                <p>
+                    Books and manuscripts preserved discoveries,
+                    scholarly debates, literature and accumulated
+                    knowledge.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <h3>Teaching</h3>
+                <p>
+                    Teachers guided students through reading,
+                    memorisation, discussion, explanation and
+                    the study of authoritative texts.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-globe"></i>
+                <h3>Knowledge Exchange</h3>
+                <p>
+                    Travelling scholars and students connected
+                    distant cities, carrying books, ideas and
+                    scholarly traditions across regions.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- CENTRES OF LEARNING -->
+
+    <section class="section" id="centres">
+
+        <div class="section-heading">
+            <small>03 / Great institutions</small>
+            <h2>Centres of Knowledge</h2>
+            <p>
+                Explore some of the renowned places associated
+                with education and scholarship.
+            </p>
+        </div>
+
+        <div class="centre-list">
+
+            <article class="centre">
+                <div class="centre-top">
+                    <div class="centre-icon">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <span class="centre-date">BAGHDAD · 8TH CENTURY</span>
+                </div>
+
+                <h3>Bayt al-Hikmah</h3>
+
+                <p>
+                    The House of Wisdom is associated with the
+                    intellectual life of Abbasid Baghdad. It is
+                    remembered for its connection to scholarly
+                    activity and the wider translation movement.
+                    The exact organisation and functions of the
+                    institution changed over time and remain
+                    subjects of historical discussion.
+                </p>
+            </article>
+
+            <article class="centre">
+                <div class="centre-top">
+                    <div class="centre-icon">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <span class="centre-date">FEZ · FOUNDED 859 CE</span>
+                </div>
+
+                <h3>Al-Qarawiyyin</h3>
+
+                <p>
+                    Founded in Fez, Morocco, by Fatima al-Fihri,
+                    Al-Qarawiyyin developed into a major centre
+                    of Islamic learning. It became renowned for
+                    religious scholarship and later a wider
+                    range of academic subjects.
+                </p>
+            </article>
+
+            <article class="centre">
+                <div class="centre-top">
+                    <div class="centre-icon">
+                        <i class="fa-solid fa-landmark"></i>
+                    </div>
+                    <span class="centre-date">CAIRO · FOUNDED 970 CE</span>
+                </div>
+
+                <h3>Al-Azhar</h3>
+
+                <p>
+                    Established in Cairo during the Fatimid period,
+                    Al-Azhar became one of the most influential
+                    centres of Islamic scholarship. Its educational
+                    tradition expanded over many centuries.
+                </p>
+            </article>
+
+            <article class="centre">
+                <div class="centre-top">
+                    <div class="centre-icon">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                    <span class="centre-date">CÓRDOBA · 10TH CENTURY</span>
+                </div>
+
+                <h3>Córdoba's Libraries</h3>
+
+                <p>
+                    Córdoba in Al-Andalus became a major centre
+                    of learning, with libraries, book production,
+                    scholars and intellectual activity. Its
+                    collections and scholarly culture helped
+                    make the city famous.
+                </p>
+            </article>
+
+            <article class="centre">
+                <div class="centre-top">
+                    <div class="centre-icon">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                    <span class="centre-date">BAGHDAD · 11TH CENTURY</span>
+                </div>
+
+                <h3>Al-Mustansiriyya</h3>
+
+                <p>
+                    Founded in Baghdad by the Abbasid caliph
+                    Al-Mustansir in 1233 CE, this famous madrasa
+                    taught several Islamic legal schools and
+                    became an important educational institution.
+                </p>
+            </article>
+
+            <article class="centre">
+                <div class="centre-top">
+                    <div class="centre-icon">
+                        <i class="fa-solid fa-mosque"></i>
+                    </div>
+                    <span class="centre-date">DAMASCUS · 12TH CENTURY</span>
+                </div>
+
+                <h3>Madrasas of Damascus</h3>
+
+                <p>
+                    Damascus developed a network of madrasas
+                    and scholarly institutions. These supported
+                    the teaching of Islamic law, theology,
+                    language and other subjects.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- SCHOLARS -->
+
+    <section class="section" id="scholars">
+
+        <div class="section-heading">
+            <small>04 / The great minds</small>
+            <h2>Scholars Who Shaped Knowledge</h2>
+            <p>
+                Meet influential thinkers whose work contributed
+                to the intellectual history of Islamic civilisation.
+            </p>
+        </div>
+
+        <div class="scholar-list">
+
+            <article class="scholar">
+                <div class="scholar-number">01</div>
+                <div>
+                    <h3>Al-Khwarizmi</h3>
+                    <div class="dates">c. 780 – 850 CE</div>
+                    <p>
+                        A mathematician and astronomer associated
+                        with Abbasid Baghdad. His writings on
+                        algebra and calculation became influential
+                        in the development of mathematics.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">02</div>
+                <div>
+                    <h3>Ibn Sina</h3>
+                    <div class="dates">c. 980 – 1037 CE</div>
+                    <p>
+                        A Persian philosopher and physician whose
+                        works covered medicine, philosophy, logic
+                        and natural sciences. His Canon of Medicine
+                        became a major medical reference.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">03</div>
+                <div>
+                    <h3>Al-Biruni</h3>
+                    <div class="dates">973 – c. 1050 CE</div>
+                    <p>
+                        A remarkable scholar who studied astronomy,
+                        mathematics, geography and cultures. He
+                        became known for careful observation
+                        and comparative study.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">04</div>
+                <div>
+                    <h3>Ibn al-Haytham</h3>
+                    <div class="dates">c. 965 – 1040 CE</div>
+                    <p>
+                        A pioneering scholar of optics and
+                        mathematics. His Book of Optics explored
+                        vision and light through mathematical
+                        reasoning and experimental investigation.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">05</div>
+                <div>
+                    <h3>Al-Ghazali</h3>
+                    <div class="dates">1058 – 1111 CE</div>
+                    <p>
+                        A theologian, jurist and philosopher
+                        whose writings had a profound influence
+                        on Islamic thought, education and
+                        spiritual scholarship.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">06</div>
+                <div>
+                    <h3>Ibn Rushd</h3>
+                    <div class="dates">1126 – 1198 CE</div>
+                    <p>
+                        An Andalusian philosopher, jurist and
+                        physician known for his influential
+                        commentaries on Aristotle and writings
+                        on philosophy, law and medicine.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">07</div>
+                <div>
+                    <h3>Fatima al-Fihri</h3>
+                    <div class="dates">9TH CENTURY CE</div>
+                    <p>
+                        Remembered as the founder of Al-Qarawiyyin
+                        in Fez, she is an important figure in
+                        the history of educational institutions
+                        in the Islamic world.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">08</div>
+                <div>
+                    <h3>Ibn Khaldun</h3>
+                    <div class="dates">1332 – 1406 CE</div>
+                    <p>
+                        A historian and social thinker whose
+                        Muqaddimah examined society, history,
+                        civilisation and the methods used
+                        to study the past.
+                    </p>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- SUBJECTS -->
+
+    <section class="section" id="subjects">
+
+        <div class="section-heading">
+            <small>05 / Fields of study</small>
+            <h2>What Did Students Study?</h2>
+            <p>
+                Education covered religious disciplines as well
+                as mathematics, sciences, language and philosophy.
+            </p>
+        </div>
+
+        <div class="subject-grid">
+
+            <article class="subject">
+                <h3><i class="fa-solid fa-book-quran"></i> Qur'anic Studies</h3>
+                <p>
+                    The study of the Qur'an, its recitation,
+                    interpretation, meanings and sciences.
+                </p>
+            </article>
+
+            <article class="subject">
+                <h3><i class="fa-solid fa-scale-balanced"></i> Islamic Law</h3>
+                <p>
+                    The study of fiqh, legal principles,
+                    jurisprudence and the methods of deriving rulings.
+                </p>
+            </article>
+
+            <article class="subject">
+                <h3><i class="fa-solid fa-calculator"></i> Mathematics</h3>
+                <p>
+                    Arithmetic, algebra, geometry, calculation
+                    and mathematical problem-solving.
+                </p>
+            </article>
+
+            <article class="subject">
+                <h3><i class="fa-solid fa-star"></i> Astronomy</h3>
+                <p>
+                    The study of celestial bodies, calendars,
+                    timekeeping and mathematical astronomy.
+                </p>
+            </article>
+
+            <article class="subject">
+                <h3><i class="fa-solid fa-stethoscope"></i> Medicine</h3>
+                <p>
+                    The study of human health, diseases,
+                    medicines, anatomy and medical treatment.
+                </p>
+            </article>
+
+            <article class="subject">
+                <h3><i class="fa-solid fa-language"></i> Languages</h3>
+                <p>
+                    Arabic grammar, literature, poetry,
+                    calligraphy and the study of other languages.
+                </p>
+            </article>
+
+            <article class="subject">
+                <h3><i class="fa-solid fa-brain"></i> Philosophy and Logic</h3>
+                <p>
+                    Reasoning, argument, ethics, metaphysics
+                    and the study of philosophical traditions.
+                </p>
+            </article>
+
+            <article class="subject">
+                <h3><i class="fa-solid fa-earth-africa"></i> Geography</h3>
+                <p>
+                    Maps, travel, descriptions of regions,
+                    geographical measurement and world knowledge.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- TEACHING METHODS -->
+
+    <section class="section" id="methods">
+
+        <div class="section-heading">
+            <small>06 / The learning experience</small>
+            <h2>How Knowledge Was Taught</h2>
+            <p>
+                Learning involved personal instruction,
+                memorisation, discussion, reading and travel.
+            </p>
+        </div>
+
+        <div class="method-list">
+
+            <article class="method">
+                <div class="method-icon">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <div>
+                    <h3>Learning from Teachers</h3>
+                    <p>
+                        Students studied under recognised scholars.
+                        Teachers explained texts, corrected mistakes
+                        and guided students through complex subjects.
+                    </p>
+                </div>
+            </article>
+
+            <article class="method">
+                <div class="method-icon">
+                    <i class="fa-solid fa-comments"></i>
+                </div>
+                <div>
+                    <h3>Discussion and Debate</h3>
+                    <p>
+                        Scholarly discussions encouraged students
+                        to examine arguments, ask questions,
+                        compare interpretations and develop reasoning.
+                    </p>
+                </div>
+            </article>
+
+            <article class="method">
+                <div class="method-icon">
+                    <i class="fa-solid fa-book"></i>
+                </div>
+                <div>
+                    <h3>Reading and Memorisation</h3>
+                    <p>
+                        Students read important texts, memorised
+                        material and worked to understand the
+                        knowledge preserved in manuscripts.
+                    </p>
+                </div>
+            </article>
+
+            <article class="method">
+                <div class="method-icon">
+                    <i class="fa-solid fa-pen-nib"></i>
+                </div>
+                <div>
+                    <h3>Writing and Copying Manuscripts</h3>
+                    <p>
+                        Copying books helped preserve texts and
+                        spread knowledge. Students and scholars
+                        also wrote commentaries, notes and original works.
+                    </p>
+                </div>
+            </article>
+
+            <article class="method">
+                <div class="method-icon">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+                <div>
+                    <h3>Travelling for Knowledge</h3>
+                    <p>
+                        Scholars travelled between cities and regions
+                        to study with respected teachers, collect
+                        books and exchange ideas.
+                    </p>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- TIMELINE -->
+
+    <section class="section" id="timeline">
+
+        <div class="section-heading">
+            <small>07 / Through the centuries</small>
+            <h2>The Evolution of Education</h2>
+            <p>
+                Follow the development of major educational
+                traditions and institutions.
+            </p>
+        </div>
+
+        <div class="timeline">
+
+            <div class="timeline-item">
+                <div class="year">7TH CENTURY</div>
+                <h3>Early Islamic Learning</h3>
+                <p>
+                    Mosques and study circles became important
+                    places for teaching the Qur'an, religious
+                    knowledge, language and other subjects.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">8TH CENTURY</div>
+                <h3>The Abbasid Intellectual Movement</h3>
+                <p>
+                    Baghdad developed into a major centre of
+                    scholarship. Translation and the study
+                    of earlier scientific and philosophical
+                    works expanded.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">9TH CENTURY</div>
+                <h3>Al-Qarawiyyin Founded</h3>
+                <p>
+                    Fatima al-Fihri established the institution
+                    that became Al-Qarawiyyin in Fez, Morocco,
+                    in 859 CE.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">10TH CENTURY</div>
+                <h3>Al-Azhar Established</h3>
+                <p>
+                    Al-Azhar was established in Cairo in 970 CE,
+                    becoming an influential centre of Islamic
+                    scholarship and education.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">11TH CENTURY</div>
+                <h3>Expansion of Madrasas</h3>
+                <p>
+                    Organised madrasa education expanded in
+                    several regions. The Nizamiyya institutions
+                    became especially influential in the
+                    Seljuk period.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">12TH – 13TH CENTURIES</div>
+                <h3>Growth of Scholarly Institutions</h3>
+                <p>
+                    Madrasas, libraries and scholarly networks
+                    continued to grow in cities such as Baghdad,
+                    Damascus and Cairo.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">14TH – 15TH CENTURIES</div>
+                <h3>Continuing Scholarly Traditions</h3>
+                <p>
+                    Educational institutions and scholarly
+                    networks continued across the Islamic world,
+                    including North Africa, Egypt, Central Asia
+                    and the Ottoman territories.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- DID YOU KNOW -->
+
+    <section class="section" id="knowledge">
+
+        <div class="section-heading">
+            <small>08 / Explore further</small>
+            <h2>Did You Know?</h2>
+            <p>
+                Discover some fascinating details about
+                education in Islamic civilisation.
+            </p>
+        </div>
+
+        <div class="knowledge-panel">
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    Who founded Al-Qarawiyyin?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    Fatima al-Fihri founded Al-Qarawiyyin in Fez,
+                    Morocco, in 859 CE. It became a renowned
+                    centre of Islamic learning.
+                </div>
+            </div>
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    What was the purpose of Bayt al-Hikmah?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    Bayt al-Hikmah is associated with the
+                    intellectual culture of Abbasid Baghdad.
+                    It is remembered in connection with the
+                    preservation, translation and study of
+                    scholarly works.
+                </div>
+            </div>
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    Were all subjects religious?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    No. Students and scholars also studied
+                    mathematics, medicine, astronomy, geography,
+                    philosophy, language, literature and other
+                    fields of knowledge.
+                </div>
+            </div>
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    What is an ijazah?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    An ijazah was an authorisation or certificate
+                    granted by a qualified teacher, allowing a
+                    student to transmit or teach a particular
+                    text or body of knowledge. Its form varied
+                    according to discipline and historical period.
+                </div>
+            </div>
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    Why did scholars travel between cities?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    Travelling allowed scholars to study with
+                    different teachers, attend lectures, collect
+                    manuscripts, visit libraries and exchange
+                    ideas with other intellectual communities.
+                </div>
+            </div>
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    What made manuscripts so valuable?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    Manuscripts preserved knowledge before
+                    printing became widespread. They carried
+                    scientific discoveries, religious texts,
+                    literature and scholarly discussions
+                    from one generation to another.
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- QUIZ -->
+
+    <section class="section" id="quiz">
+
+        <div class="section-heading">
+            <small>09 / Test your knowledge</small>
+            <h2>The Education Challenge</h2>
+            <p>
+                Put your knowledge of Islamic educational
+                history to the test.
+            </p>
+        </div>
+
+        <div class="quiz-box">
+
+            <div id="quizContent">
+
+                <div class="quiz-progress" id="quizProgress">
+                    QUESTION 01 / 06
+                </div>
+
+                <div class="quiz-question" id="quizQuestion">
+                    Who founded Al-Qarawiyyin?
+                </div>
+
+                <div class="quiz-options" id="quizOptions"></div>
+
+                <div class="quiz-feedback" id="quizFeedback"></div>
+
+                <button class="quiz-next" id="quizNext" onclick="nextQuestion()">
+                    Next Question <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </div>
+
+            <div class="quiz-result" id="quizResult">
+                <i class="fa-solid fa-award"></i>
+                <h3>Challenge Completed!</h3>
+                <p id="quizScore"></p>
+
+                <button class="quiz-next" style="display:inline-block" onclick="restartQuiz()">
+                    Try Again <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CLOSING -->
+
+    <section class="quote-banner">
+        <div class="ornament">✧ ۞ ✧</div>
+
+        <h2>اقرأ باسم ربك الذي خلق</h2>
+
+        <p>
+            "Read in the name of your Lord who created."
+        </p>
+
+        <p style="margin-top:12px;">
+            SURAH AL-ALAQ · 96:1
+        </p>
+    </section>
+
+    <footer>
+        <div class="footer-brand">IQRANIX</div>
+        <p>ISLAMIC KNOWLEDGE · HISTORY · DISCOVERY</p>
+        <p>© IQRANIX. LEARN FROM THE LEGACY.</p>
+    </footer>
+
+</div>
+
+<script>
+
+/* EXPANDABLE KNOWLEDGE SECTIONS */
+
+document.querySelectorAll(".knowledge-question").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const item = button.parentElement;
+        item.classList.toggle("active");
+
+    });
+
+});
+
+
+/* EDUCATION KNOWLEDGE QUIZ */
+
+const questions = [
+
+    {
+        question: "Who founded Al-Qarawiyyin in Fez?",
+        options: [
+            "Fatima al-Fihri",
+            "Aisha bint Abi Bakr",
+            "Al-Khwarizmi",
+            "Al-Ghazali"
+        ],
+        answer: 0,
+        explanation: "Fatima al-Fihri founded Al-Qarawiyyin in Fez in 859 CE."
+    },
+
+    {
+        question: "In which city was Bayt al-Hikmah associated with the Abbasid intellectual movement?",
+        options: [
+            "Cairo",
+            "Baghdad",
+            "Cordoba",
+            "Damascus"
+        ],
+        answer: 1,
+        explanation: "Bayt al-Hikmah is associated with Abbasid Baghdad, a major centre of learning."
+    },
+
+    {
+        question: "Which institution was established in Cairo in 970 CE?",
+        options: [
+            "Al-Qarawiyyin",
+            "Nizamiyya",
+            "Al-Azhar",
+            "Al-Mustansiriyya"
+        ],
+        answer: 2,
+        explanation: "Al-Azhar was established in Cairo in 970 CE."
+    },
+
+    {
+        question: "What was an ijazah?",
+        options: [
+            "A type of library",
+            "A scholarly authorisation",
+            "An astronomical instrument",
+            "A medical treatment"
+        ],
+        answer: 1,
+        explanation: "An ijazah was an authorisation from a qualified teacher to transmit or teach particular knowledge."
+    },
+
+    {
+        question: "Which scholar wrote the Muqaddimah?",
+        options: [
+            "Ibn Khaldun",
+            "Ibn Sina",
+            "Al-Razi",
+            "Al-Biruni"
+        ],
+        answer: 0,
+        explanation: "Ibn Khaldun wrote the Muqaddimah, a major work on history and society."
+    },
+
+    {
+        question: "Which of these subjects was studied in the medieval Islamic world?",
+        options: [
+            "Mathematics",
+            "Medicine",
+            "Astronomy",
+            "All of the above"
+        ],
+        answer: 3,
+        explanation: "Mathematics, medicine, astronomy and many other subjects formed part of the wider intellectual tradition."
+    }
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+
+function loadQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("quizProgress").textContent =
+        `QUESTION ${String(currentQuestion + 1).padStart(2, "0")} / ${questions.length}`;
+
+    document.getElementById("quizQuestion").textContent = q.question;
+
+    document.getElementById("quizFeedback").textContent = "";
+
+    document.getElementById("quizNext").style.display = "none";
+
+    const optionsContainer = document.getElementById("quizOptions");
+
+    optionsContainer.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "quiz-option";
+        button.textContent = option;
+
+        button.addEventListener("click", () => {
+            selectAnswer(index, button);
+        });
+
+        optionsContainer.appendChild(button);
+
+    });
+
+}
+
+
+function selectAnswer(index, selectedButton) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+
+    const buttons = document.querySelectorAll(".quiz-option");
+
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
+
+    if (index === q.answer) {
+
+        score++;
+
+        selectedButton.classList.add("correct");
+
+        document.getElementById("quizFeedback").textContent =
+            "Correct! " + q.explanation;
+
+    } else {
+
+        selectedButton.classList.add("wrong");
+
+        buttons[q.answer].classList.add("correct");
+
+        document.getElementById("quizFeedback").textContent =
+            "Not quite. " + q.explanation;
+
+    }
+
+    const nextButton = document.getElementById("quizNext");
+
+    nextButton.style.display = "inline-block";
+
+    if (currentQuestion === questions.length - 1) {
+
+        nextButton.innerHTML =
+            'View Results <i class="fa-solid fa-award"></i>';
+
+    } else {
+
+        nextButton.innerHTML =
+            'Next Question <i class="fa-solid fa-arrow-right"></i>';
+
+    }
+
+}
+
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        loadQuestion();
+
+    } else {
+
+        showResults();
+
+    }
+
+}
+
+
+function showResults() {
+
+    document.getElementById("quizContent").style.display = "none";
+
+    document.getElementById("quizResult").style.display = "block";
+
+    document.getElementById("quizScore").textContent =
+        `You scored ${score} out of ${questions.length}. ${
+            score === questions.length
+            ? "Excellent work! You have mastered this challenge."
+            : score >= 4
+            ? "Well done! You have a strong understanding of Islamic educational history."
+            : "Keep exploring the page and try again to improve your score."
+        }`;
+
+}
+
+
+function restartQuiz() {
+
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("quizContent").style.display = "block";
+
+    document.getElementById("quizResult").style.display = "none";
+
+    loadQuestion();
+
+}
+
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>

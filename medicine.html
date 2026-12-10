@@ -1,0 +1,1433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#06152f">
+<meta name="description" content="Explore the history, discoveries and remarkable contributions of medicine in Islamic civilisation.">
+
+<title>Medicine | IQRANIX</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root {
+    --navy: #06152f;
+    --navy-light: #0b2345;
+    --navy-card: #102b4d;
+    --gold: #d5ad62;
+    --gold-light: #f1d99d;
+    --cream: #f4eddf;
+    --muted: #aab7c9;
+    --line: rgba(213,173,98,0.22);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+button {
+    font-family: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.page-shell {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 22px 70px;
+}
+
+/* BACK BUTTON */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 23px 0;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gold-light);
+    border: 1px solid var(--line);
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    transition: .3s;
+}
+
+.back-button:hover {
+    background: rgba(213,173,98,.12);
+    transform: translateX(-3px);
+}
+
+.brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    letter-spacing: 4px;
+    color: var(--gold-light);
+    font-weight: 700;
+}
+
+.brand span {
+    display: block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: -3px;
+}
+
+/* HERO */
+
+.hero {
+    position: relative;
+    min-height: 390px;
+    border: 1px solid var(--line);
+    border-radius: 25px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    background:
+        radial-gradient(circle at 80% 30%, rgba(213,173,98,.18), transparent 30%),
+        linear-gradient(115deg, #07172f 5%, #102b4d 60%, #081a34);
+    padding: 55px 45px;
+}
+
+.hero::before {
+    content: "✦";
+    position: absolute;
+    right: 8%;
+    top: 4%;
+    font-size: 240px;
+    color: rgba(213,173,98,.055);
+    line-height: 1;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: 8%;
+    bottom: -145px;
+    border: 1px solid rgba(213,173,98,.25);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 18px rgba(213,173,98,.025),
+                0 0 0 36px rgba(213,173,98,.025);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.eyebrow {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(55px, 9vw, 88px);
+    font-weight: 500;
+    line-height: .95;
+    color: var(--gold-light);
+    margin-bottom: 22px;
+}
+
+.hero p {
+    color: #c4cedb;
+    font-size: 13px;
+    line-height: 2;
+    max-width: 530px;
+}
+
+.hero-symbol {
+    margin-top: 28px;
+    color: var(--gold);
+    font-family: 'Amiri', serif;
+    font-size: 27px;
+}
+
+/* QUICK NAVIGATION */
+
+.quick-nav {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 22px 0;
+    scrollbar-width: none;
+}
+
+.quick-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.quick-nav a {
+    flex-shrink: 0;
+    padding: 10px 17px;
+    border: 1px solid var(--line);
+    border-radius: 25px;
+    color: var(--muted);
+    font-size: 10px;
+    transition: .3s;
+}
+
+.quick-nav a:hover {
+    color: var(--gold-light);
+    border-color: var(--gold);
+    background: rgba(213,173,98,.08);
+}
+
+/* SECTION */
+
+.section {
+    margin-top: 65px;
+}
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-heading small {
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 9px;
+}
+
+.section-heading h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 39px;
+    font-weight: 500;
+    color: var(--gold-light);
+    margin-top: 5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.9;
+    margin-top: 8px;
+    max-width: 680px;
+}
+
+/* INTRODUCTION */
+
+.intro-card {
+    background: linear-gradient(135deg, #102b4d, #0a1e39);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.intro-card::after {
+    content: "✧";
+    position: absolute;
+    right: 20px;
+    top: 5px;
+    color: rgba(213,173,98,.12);
+    font-size: 100px;
+}
+
+.intro-card p {
+    position: relative;
+    z-index: 1;
+    color: #c5cfdb;
+    font-size: 12px;
+    line-height: 2.1;
+    margin-bottom: 14px;
+}
+
+.intro-card p:last-child {
+    margin-bottom: 0;
+}
+
+.highlight {
+    color: var(--gold-light);
+    font-weight: 600;
+}
+
+/* FACT CARDS */
+
+.fact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.fact-card {
+    background: var(--navy-light);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 23px 19px;
+    transition: .3s;
+}
+
+.fact-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+}
+
+.fact-card i {
+    color: var(--gold);
+    font-size: 23px;
+    margin-bottom: 17px;
+}
+
+.fact-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 23px;
+    margin-bottom: 9px;
+}
+
+.fact-card p {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.9;
+}
+
+/* SCHOLARS */
+
+.scholar-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.scholar {
+    background: linear-gradient(120deg, #102b4d, #0a1d37);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 22px;
+    display: flex;
+    gap: 17px;
+    align-items: flex-start;
+}
+
+.scholar-number {
+    min-width: 39px;
+    height: 39px;
+    border: 1px solid rgba(213,173,98,.45);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+}
+
+.scholar h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 24px;
+    margin-bottom: 3px;
+}
+
+.scholar .dates {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-bottom: 9px;
+}
+
+.scholar p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+/* MEDICAL FIELDS */
+
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+}
+
+.field {
+    padding: 21px;
+    border-radius: 15px;
+    background: rgba(16,43,77,.7);
+    border: 1px solid var(--line);
+}
+
+.field h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.field p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+.field i {
+    color: var(--gold);
+    margin-right: 8px;
+}
+
+/* TIMELINE */
+
+.timeline {
+    position: relative;
+    margin-left: 10px;
+    padding-left: 30px;
+    border-left: 1px solid rgba(213,173,98,.45);
+}
+
+.timeline-item {
+    position: relative;
+    padding: 0 0 30px;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -36px;
+    top: 5px;
+    width: 11px;
+    height: 11px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(213,173,98,.4);
+}
+
+.timeline-item .year {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+}
+
+.timeline-item h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: var(--gold-light);
+    margin-bottom: 5px;
+}
+
+.timeline-item p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.9;
+    max-width: 650px;
+}
+
+/* KNOWLEDGE PANEL */
+
+.knowledge-panel {
+    border: 1px solid var(--line);
+    border-radius: 19px;
+    overflow: hidden;
+    background: var(--navy-light);
+}
+
+.knowledge-item {
+    border-bottom: 1px solid var(--line);
+}
+
+.knowledge-item:last-child {
+    border-bottom: none;
+}
+
+.knowledge-question {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--gold-light);
+    text-align: left;
+    padding: 19px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.knowledge-question i {
+    color: var(--gold);
+    transition: .3s;
+}
+
+.knowledge-answer {
+    display: none;
+    padding: 0 20px 20px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 2;
+}
+
+.knowledge-item.active .knowledge-answer {
+    display: block;
+}
+
+.knowledge-item.active .knowledge-question i {
+    transform: rotate(180deg);
+}
+
+/* QUIZ */
+
+.quiz-box {
+    padding: 27px;
+    background: linear-gradient(135deg, #102b4d, #081a33);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+}
+
+.quiz-progress {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 17px;
+}
+
+.quiz-question {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 27px;
+    margin-bottom: 20px;
+}
+
+.quiz-options {
+    display: grid;
+    gap: 10px;
+}
+
+.quiz-option {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255,255,255,.025);
+    color: #c5cfdb;
+    text-align: left;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.quiz-option:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: rgba(213,173,98,.08);
+}
+
+.quiz-option.correct {
+    border-color: #62b58a;
+    background: rgba(98,181,138,.12);
+    color: #a9e3c1;
+}
+
+.quiz-option.wrong {
+    border-color: #d77878;
+    background: rgba(215,120,120,.1);
+    color: #f0aaaa;
+}
+
+.quiz-feedback {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+    margin-top: 15px;
+    min-height: 20px;
+}
+
+.quiz-next {
+    display: none;
+    margin-top: 18px;
+    padding: 12px 21px;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.quiz-result {
+    display: none;
+    text-align: center;
+    padding: 20px 5px;
+}
+
+.quiz-result i {
+    font-size: 35px;
+    color: var(--gold);
+    margin-bottom: 15px;
+}
+
+.quiz-result h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 32px;
+}
+
+.quiz-result p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 10px 0 20px;
+}
+
+/* QUOTE */
+
+.quote-banner {
+    text-align: center;
+    padding: 45px 25px;
+    margin-top: 65px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: radial-gradient(ellipse at center, rgba(213,173,98,.08), transparent 70%);
+}
+
+.quote-banner .ornament {
+    color: var(--gold);
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.quote-banner h2 {
+    font-family: 'Amiri', serif;
+    font-size: 29px;
+    color: var(--gold-light);
+    font-weight: 400;
+    margin-bottom: 10px;
+}
+
+.quote-banner p {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 35px 10px 0;
+}
+
+footer .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 25px;
+    letter-spacing: 5px;
+    color: var(--gold-light);
+}
+
+footer p {
+    color: #78899f;
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-top: 8px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+    .page-shell {
+        padding: 0 15px 50px;
+    }
+
+    .hero {
+        min-height: 340px;
+        padding: 35px 25px;
+    }
+
+    .hero h1 {
+        font-size: 61px;
+    }
+
+    .hero::before {
+        font-size: 170px;
+        right: -10px;
+        top: 15px;
+    }
+
+    .fact-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .scholar-list,
+    .field-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        margin-top: 50px;
+    }
+
+    .section-heading h2 {
+        font-size: 34px;
+    }
+}
+
+@media (max-width: 390px) {
+    .fact-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .brand {
+        font-size: 19px;
+    }
+
+    .back-button {
+        padding: 9px 12px;
+    }
+
+    .hero h1 {
+        font-size: 53px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-shell">
+
+    <header class="topbar">
+        <a href="civilisations.html" class="back-button">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
+        </a>
+
+        <div class="brand">
+            IQRANIX
+            <span>ISLAMIC KNOWLEDGE</span>
+        </div>
+    </header>
+
+    <!-- HERO -->
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="eyebrow">The Golden Age of Knowledge</div>
+
+            <h1>Medicine</h1>
+
+            <p>
+                Discover the remarkable medical heritage of Islamic civilisation:
+                the physicians, hospitals, surgical techniques and medical writings
+                that helped shape the history of healthcare.
+            </p>
+
+            <div class="hero-symbol">الطب والحكمة</div>
+        </div>
+    </section>
+
+    <!-- QUICK NAVIGATION -->
+
+    <nav class="quick-nav">
+        <a href="#overview">Overview</a>
+        <a href="#achievements">Achievements</a>
+        <a href="#scholars">Scholars</a>
+        <a href="#fields">Medical Fields</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#knowledge">Did You Know?</a>
+        <a href="#quiz">Knowledge Quiz</a>
+    </nav>
+
+    <!-- OVERVIEW -->
+
+    <section class="section" id="overview">
+        <div class="section-heading">
+            <small>01 / Understanding the past</small>
+            <h2>A Legacy of Healing</h2>
+            <p>
+                How medical knowledge developed across the Islamic world.
+            </p>
+        </div>
+
+        <div class="intro-card">
+            <p>
+                Between the eighth and fifteenth centuries, cities across the
+                Islamic world became important centres of medical learning.
+                Physicians, translators, pharmacists and scholars studied
+                earlier medical traditions, tested ideas, recorded observations
+                and developed new approaches to healthcare.
+            </p>
+
+            <p>
+                Medical knowledge was drawn from Greek, Persian, Indian and
+                other traditions. Scholars translated and examined earlier
+                works, while also correcting, expanding and challenging
+                existing medical theories.
+            </p>
+
+            <p>
+                Institutions such as hospitals, libraries and medical schools
+                helped make healthcare and medical education more organised.
+                The works of scholars such as <span class="highlight">Al-Razi,
+                Ibn Sina and Al-Zahrawi</span> became influential far beyond
+                their own regions.
+            </p>
+        </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+
+    <section class="section" id="achievements">
+        <div class="section-heading">
+            <small>02 / Contributions</small>
+            <h2>Remarkable Achievements</h2>
+            <p>
+                Important developments that contributed to the advancement
+                of medicine.
+            </p>
+        </div>
+
+        <div class="fact-grid">
+
+            <article class="fact-card">
+                <i class="fa-solid fa-hospital"></i>
+                <h3>Hospitals</h3>
+                <p>
+                    Large cities developed hospitals known as bimaristans.
+                    Many provided treatment, organised medical teaching
+                    and cared for patients from different backgrounds.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-scalpel"></i>
+                <h3>Surgery</h3>
+                <p>
+                    Al-Zahrawi documented surgical procedures and
+                    instruments in a major medical encyclopaedia that
+                    influenced later surgical practice.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-capsules"></i>
+                <h3>Pharmacy</h3>
+                <p>
+                    Pharmacists and medical writers recorded medicinal
+                    substances, preparations, remedies and methods
+                    of preparing medicines.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-microscope"></i>
+                <h3>Clinical Observation</h3>
+                <p>
+                    Physicians used patient observation, descriptions
+                    of symptoms and clinical experience to improve
+                    medical understanding.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-book-medical"></i>
+                <h3>Medical Encyclopaedias</h3>
+                <p>
+                    Extensive medical works collected knowledge
+                    about diseases, anatomy, medicines, treatments
+                    and medical practice.
+                </p>
+            </article>
+
+            <article class="fact-card">
+                <i class="fa-solid fa-eye"></i>
+                <h3>Eye Medicine</h3>
+                <p>
+                    Specialists developed detailed knowledge of
+                    eye conditions and treatments, including
+                    surgical approaches to cataracts.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- SCHOLARS -->
+
+    <section class="section" id="scholars">
+        <div class="section-heading">
+            <small>03 / Great minds</small>
+            <h2>Physicians Who Changed History</h2>
+            <p>
+                Meet some of the influential scholars whose medical
+                writings and research travelled across continents.
+            </p>
+        </div>
+
+        <div class="scholar-list">
+
+            <article class="scholar">
+                <div class="scholar-number">01</div>
+                <div>
+                    <h3>Al-Razi</h3>
+                    <div class="dates">865 – 925 CE</div>
+                    <p>
+                        Also known in Latin as Rhazes, Al-Razi was a
+                        Persian physician and scholar. He wrote extensively
+                        about medicine and clinical practice. His work
+                        distinguished smallpox from measles through
+                        detailed descriptions of their symptoms.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">02</div>
+                <div>
+                    <h3>Ibn Sina</h3>
+                    <div class="dates">c. 980 – 1037 CE</div>
+                    <p>
+                        Known in Latin as Avicenna, Ibn Sina was a
+                        Persian polymath. His famous work, <i>The Canon
+                        of Medicine</i>, organised medical knowledge
+                        into a comprehensive reference that influenced
+                        medical education for centuries.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">03</div>
+                <div>
+                    <h3>Al-Zahrawi</h3>
+                    <div class="dates">c. 936 – 1013 CE</div>
+                    <p>
+                        An Andalusian physician and surgeon, Al-Zahrawi
+                        produced <i>Al-Tasrif</i>, a major medical
+                        encyclopaedia. Its surgical section described
+                        instruments and procedures and became influential
+                        in the history of surgery.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">04</div>
+                <div>
+                    <h3>Ibn al-Nafis</h3>
+                    <div class="dates">1213 – 1288 CE</div>
+                    <p>
+                        A physician from Damascus who worked in Cairo,
+                        Ibn al-Nafis gave a detailed description of
+                        pulmonary circulation, explaining the passage
+                        of blood between the heart and lungs.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">05</div>
+                <div>
+                    <h3>Al-Majusi</h3>
+                    <div class="dates">10th century CE</div>
+                    <p>
+                        Also known as Haly Abbas, this Persian physician
+                        wrote <i>The Complete Book of the Medical Art</i>.
+                        It discussed medical theory, anatomy, diagnosis
+                        and treatment.
+                    </p>
+                </div>
+            </article>
+
+            <article class="scholar">
+                <div class="scholar-number">06</div>
+                <div>
+                    <h3>Ibn Zuhr</h3>
+                    <div class="dates">c. 1094 – 1162 CE</div>
+                    <p>
+                        Known in Latin as Avenzoar, this Andalusian
+                        physician emphasised careful clinical observation
+                        and wrote detailed accounts of diseases and
+                        medical treatments.
+                    </p>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- MEDICAL FIELDS -->
+
+    <section class="section" id="fields">
+        <div class="section-heading">
+            <small>04 / Areas of study</small>
+            <h2>Branches of Medical Knowledge</h2>
+            <p>
+                Medical scholars explored a wide range of disciplines.
+                These areas show the breadth of their work.
+            </p>
+        </div>
+
+        <div class="field-grid">
+
+            <article class="field">
+                <h3><i class="fa-solid fa-heart-pulse"></i> Anatomy</h3>
+                <p>
+                    The study of the structure of the human body.
+                    Medical writings discussed organs, bodily systems
+                    and their functions.
+                </p>
+            </article>
+
+            <article class="field">
+                <h3><i class="fa-solid fa-pills"></i> Pharmacology</h3>
+                <p>
+                    The study of medicinal substances, their preparation,
+                    properties and uses in the treatment of illness.
+                </p>
+            </article>
+
+            <article class="field">
+                <h3><i class="fa-solid fa-eye"></i> Ophthalmology</h3>
+                <p>
+                    The study and treatment of eye diseases. Specialised
+                    medical writings explored vision and eye surgery.
+                </p>
+            </article>
+
+            <article class="field">
+                <h3><i class="fa-solid fa-user-doctor"></i> Surgery</h3>
+                <p>
+                    The treatment of certain conditions through
+                    surgical procedures, instruments and practical
+                    medical techniques.
+                </p>
+            </article>
+
+            <article class="field">
+                <h3><i class="fa-solid fa-brain"></i> Neurology</h3>
+                <p>
+                    Medical understanding of the brain, nerves,
+                    sensation and conditions affecting the nervous system.
+                </p>
+            </article>
+
+            <article class="field">
+                <h3><i class="fa-solid fa-virus"></i> Infectious Diseases</h3>
+                <p>
+                    Physicians described contagious illnesses,
+                    symptoms and approaches to understanding
+                    and managing disease.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- TIMELINE -->
+
+    <section class="section" id="timeline">
+        <div class="section-heading">
+            <small>05 / Through the centuries</small>
+            <h2>A Journey Through Time</h2>
+            <p>
+                Important moments in the development of medicine
+                across the Islamic world.
+            </p>
+        </div>
+
+        <div class="timeline">
+
+            <div class="timeline-item">
+                <div class="year">8TH – 9TH CENTURIES</div>
+                <h3>Translation and Learning</h3>
+                <p>
+                    Medical works from Greek, Persian and Indian
+                    traditions were translated and studied in major
+                    intellectual centres, including Baghdad.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">9TH – 10TH CENTURIES</div>
+                <h3>Growth of Medical Institutions</h3>
+                <p>
+                    Hospitals and medical learning developed in
+                    important cities. Physicians increasingly
+                    documented their clinical experiences.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">10TH CENTURY</div>
+                <h3>Al-Razi's Medical Writings</h3>
+                <p>
+                    Al-Razi produced influential medical works,
+                    including writings on diseases, diagnosis
+                    and clinical observation.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">11TH CENTURY</div>
+                <h3>The Canon of Medicine</h3>
+                <p>
+                    Ibn Sina completed a major medical encyclopaedia
+                    that became one of the most influential medical
+                    references in both the Islamic world and Europe.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">12TH CENTURY</div>
+                <h3>Advances in Surgery</h3>
+                <p>
+                    Al-Zahrawi's surgical writings continued to
+                    circulate and influence medical scholarship.
+                    Ibn Zuhr also contributed important clinical
+                    observations.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">13TH CENTURY</div>
+                <h3>Understanding Blood Circulation</h3>
+                <p>
+                    Ibn al-Nafis described pulmonary circulation,
+                    making a significant contribution to the
+                    history of human anatomy and physiology.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- DID YOU KNOW -->
+
+    <section class="section" id="knowledge">
+        <div class="section-heading">
+            <small>06 / Explore further</small>
+            <h2>Did You Know?</h2>
+            <p>
+                Explore some fascinating facts about historical
+                medical knowledge and institutions.
+            </p>
+        </div>
+
+        <div class="knowledge-panel">
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    What was a Bimaristan?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    A bimaristan was a hospital in the medieval
+                    Islamic world. Many provided medical treatment,
+                    and some also served as centres for teaching
+                    and medical training.
+                </div>
+            </div>
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    What made Al-Zahrawi's work important?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    His encyclopaedia, Al-Tasrif, included a detailed
+                    surgical section with illustrations and descriptions
+                    of instruments. It became an important reference
+                    for later surgeons.
+                </div>
+            </div>
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    Why was Ibn Sina's Canon important?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    The Canon of Medicine organised a vast body of
+                    medical knowledge into a structured reference.
+                    It was translated into Latin and studied in
+                    European medical schools for centuries.
+                </div>
+            </div>
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    Did scholars only preserve earlier knowledge?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    No. They also criticised, tested, refined and
+                    extended earlier medical ideas. Their original
+                    observations and writings became part of the
+                    wider history of medicine.
+                </div>
+            </div>
+
+            <div class="knowledge-item">
+                <button class="knowledge-question">
+                    What was the importance of medical libraries?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="knowledge-answer">
+                    Libraries helped preserve medical texts, support
+                    translation and make knowledge available to
+                    scholars and physicians. They played an important
+                    role in the exchange of ideas.
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- QUIZ -->
+
+    <section class="section" id="quiz">
+        <div class="section-heading">
+            <small>07 / Test your knowledge</small>
+            <h2>The Medicine Challenge</h2>
+            <p>
+                How much have you learned? Answer these questions
+                and test your understanding.
+            </p>
+        </div>
+
+        <div class="quiz-box">
+
+            <div id="quizContent">
+                <div class="quiz-progress" id="quizProgress">
+                    QUESTION 01 / 06
+                </div>
+
+                <div class="quiz-question" id="quizQuestion">
+                    Which physician wrote The Canon of Medicine?
+                </div>
+
+                <div class="quiz-options" id="quizOptions"></div>
+
+                <div class="quiz-feedback" id="quizFeedback"></div>
+
+                <button class="quiz-next" id="quizNext" onclick="nextQuestion()">
+                    Next Question <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="quiz-result" id="quizResult">
+                <i class="fa-solid fa-award"></i>
+                <h3>Challenge Completed!</h3>
+                <p id="quizScore"></p>
+                <button class="quiz-next" style="display:inline-block" onclick="restartQuiz()">
+                    Try Again <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CLOSING -->
+
+    <section class="quote-banner">
+        <div class="ornament">✧ ✦ ✧</div>
+        <h2>Knowledge is a trust, and its pursuit is a noble journey.</h2>
+        <p>DISCOVER THE LEGACY. UNDERSTAND THE KNOWLEDGE. INSPIRE THE FUTURE.</p>
+    </section>
+
+    <footer>
+        <div class="footer-brand">IQRANIX</div>
+        <p>ISLAMIC KNOWLEDGE · HISTORY · DISCOVERY</p>
+        <p>© IQRANIX. LEARN FROM THE LEGACY.</p>
+    </footer>
+
+</div>
+
+<script>
+/* EXPANDABLE KNOWLEDGE SECTIONS */
+
+document.querySelectorAll(".knowledge-question").forEach(button => {
+    button.addEventListener("click", () => {
+        const item = button.parentElement;
+        item.classList.toggle("active");
+    });
+});
+
+
+/* MEDICINE KNOWLEDGE QUIZ */
+
+const questions = [
+    {
+        question: "Which physician wrote The Canon of Medicine?",
+        options: ["Al-Razi", "Ibn Sina", "Al-Zahrawi", "Ibn al-Nafis"],
+        answer: 1,
+        explanation: "Ibn Sina wrote The Canon of Medicine, a highly influential medical encyclopaedia."
+    },
+    {
+        question: "Who is especially famous for his contributions to surgical writing?",
+        options: ["Al-Zahrawi", "Al-Biruni", "Al-Khwarizmi", "Ibn Battuta"],
+        answer: 0,
+        explanation: "Al-Zahrawi documented surgical techniques and instruments in Al-Tasrif."
+    },
+    {
+        question: "What was a bimaristan?",
+        options: ["A library", "An observatory", "A hospital", "A marketplace"],
+        answer: 2,
+        explanation: "Bimaristans were hospitals found in many cities of the medieval Islamic world."
+    },
+    {
+        question: "Who described pulmonary circulation?",
+        options: ["Ibn Sina", "Ibn al-Nafis", "Al-Razi", "Al-Majusi"],
+        answer: 1,
+        explanation: "Ibn al-Nafis provided a detailed description of the passage of blood between the heart and lungs."
+    },
+    {
+        question: "Which physician distinguished smallpox from measles in his writings?",
+        options: ["Al-Razi", "Ibn Zuhr", "Al-Zahrawi", "Ibn al-Nafis"],
+        answer: 0,
+        explanation: "Al-Razi described the differences between smallpox and measles through their symptoms."
+    },
+    {
+        question: "Which of these was an important feature of medical learning?",
+        options: [
+            "Avoiding written records",
+            "Rejecting all earlier knowledge",
+            "Observation and medical documentation",
+            "Studying only astronomy"
+        ],
+        answer: 2,
+        explanation: "Medical scholars used observation, written records, study and clinical experience to develop knowledge."
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion() {
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("quizProgress").textContent =
+        `QUESTION ${String(currentQuestion + 1).padStart(2, "0")} / ${questions.length}`;
+
+    document.getElementById("quizQuestion").textContent = q.question;
+    document.getElementById("quizFeedback").textContent = "";
+    document.getElementById("quizNext").style.display = "none";
+
+    const optionsContainer = document.getElementById("quizOptions");
+    optionsContainer.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "quiz-option";
+        button.textContent = option;
+
+        button.addEventListener("click", () => selectAnswer(index, button));
+
+        optionsContainer.appendChild(button);
+    });
+}
+
+function selectAnswer(index, selectedButton) {
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll(".quiz-option");
+
+    buttons.forEach(button => button.disabled = true);
+
+    if (index === q.answer) {
+        score++;
+        selectedButton.classList.add("correct");
+        document.getElementById("quizFeedback").textContent =
+            "Correct! " + q.explanation;
+    } else {
+        selectedButton.classList.add("wrong");
+        buttons[q.answer].classList.add("correct");
+
+        document.getElementById("quizFeedback").textContent =
+            "Not quite. " + q.explanation;
+    }
+
+    const nextButton = document.getElementById("quizNext");
+
+    nextButton.style.display = "inline-block";
+
+    if (currentQuestion === questions.length - 1) {
+        nextButton.innerHTML = 'View Results <i class="fa-solid fa-award"></i>';
+    } else {
+        nextButton.innerHTML = 'Next Question <i class="fa-solid fa-arrow-right"></i>';
+    }
+}
+
+function nextQuestion() {
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    document.getElementById("quizContent").style.display = "none";
+    document.getElementById("quizResult").style.display = "block";
+
+    document.getElementById("quizScore").textContent =
+        `You scored ${score} out of ${questions.length}. ${
+            score === questions.length
+            ? "Excellent work! You have mastered this challenge."
+            : score >= 4
+            ? "Well done! You have a strong understanding of the subject."
+            : "Keep exploring the page and try again to improve your score."
+        }`;
+}
+
+function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("quizContent").style.display = "block";
+    document.getElementById("quizResult").style.display = "none";
+
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>

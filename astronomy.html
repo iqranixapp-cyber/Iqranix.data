@@ -1,0 +1,2636 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta name="theme-color" content="#061329">
+<meta name="description" content="Explore the history of Islamic astronomy, Muslim astronomers, observatories, celestial discoveries and astronomical instruments.">
+
+<title>Islamic Astronomy | IQRANIX</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+/* =====================================
+   IQRANIX ASTRONOMY
+===================================== */
+
+:root {
+    --navy: #061329;
+    --navy-light: #0b1d38;
+    --navy-card: #102440;
+    --gold: #d6b568;
+    --gold-light: #f0d99b;
+    --gold-dark: #94733c;
+    --cream: #eee8d9;
+    --muted: #aab5c5;
+    --border: rgba(214,181,104,0.2);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+button {
+    font-family: inherit;
+}
+
+a {
+    color: inherit;
+}
+
+/* BACK BUTTON */
+
+.top-back {
+    padding: 18px 20px 8px;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--gold-light);
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+    border-radius: 30px;
+    padding: 10px 17px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    transition: 0.3s;
+}
+
+.back-button:hover {
+    background: rgba(214,181,104,0.12);
+    border-color: var(--gold);
+}
+
+/* HEADER */
+
+.header {
+    height: 70px;
+    padding: 0 21px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+}
+
+.brand-symbol {
+    color: var(--gold);
+    font-size: 32px;
+    font-family: 'Amiri', serif;
+}
+
+.brand-name h2 {
+    font-size: 17px;
+    letter-spacing: 3px;
+    color: var(--gold-light);
+    font-weight: 600;
+}
+
+.brand-name span {
+    display: block;
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: 2px;
+    margin-top: -2px;
+}
+
+.header-label {
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+}
+
+/* HERO */
+
+.hero {
+    position: relative;
+    min-height: 490px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 65px 24px 75px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 42%, rgba(40,74,115,0.5), transparent 65%),
+        linear-gradient(180deg, #081a35, #061329);
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.2;
+    background-image:
+        radial-gradient(1px 1px at 20% 25%, #f0d99b 100%, transparent),
+        radial-gradient(2px 2px at 75% 15%, #f0d99b 100%, transparent),
+        radial-gradient(1px 1px at 60% 65%, #f0d99b 100%, transparent),
+        radial-gradient(2px 2px at 35% 80%, #f0d99b 100%, transparent),
+        radial-gradient(1px 1px at 90% 55%, #f0d99b 100%, transparent),
+        radial-gradient(1px 1px at 10% 70%, #f0d99b 100%, transparent),
+        radial-gradient(2px 2px at 48% 10%, #f0d99b 100%, transparent);
+    background-size: 250px 230px;
+}
+
+.hero::after {
+    content: "☾";
+    position: absolute;
+    right: -35px;
+    bottom: -120px;
+    font-family: serif;
+    font-size: 320px;
+    color: rgba(214,181,104,0.045);
+    transform: rotate(-15deg);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.hero-symbol {
+    width: 90px;
+    height: 90px;
+    border: 1px solid rgba(214,181,104,0.55);
+    border-radius: 50%;
+    margin: 0 auto 27px;
+    display: grid;
+    place-items: center;
+    color: var(--gold-light);
+    font-size: 35px;
+    box-shadow: 0 0 45px rgba(214,181,104,0.12);
+    background: rgba(214,181,104,0.04);
+}
+
+.hero-eyebrow {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 4px;
+    font-weight: 500;
+}
+
+.hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(49px, 10vw, 78px);
+    font-weight: 500;
+    line-height: 1.05;
+    margin: 15px 0;
+    color: var(--cream);
+}
+
+.hero h1 span {
+    display: block;
+    color: var(--gold-light);
+    font-style: italic;
+}
+
+.hero-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    margin: 20px auto;
+    color: var(--gold);
+}
+
+.hero-divider span {
+    width: 48px;
+    height: 1px;
+    background: var(--gold-dark);
+}
+
+.hero p {
+    max-width: 400px;
+    margin: auto;
+    font-size: 12px;
+    line-height: 2;
+    color: var(--muted);
+}
+
+.hero-tag {
+    display: inline-block;
+    margin-top: 27px;
+    padding: 9px 17px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    color: var(--gold-light);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+/* CONTAINER */
+
+.container {
+    width: min(100% - 38px, 1050px);
+    margin: auto;
+}
+
+.section {
+    padding: 66px 0 15px;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.section-heading .eyebrow {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.section-heading h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(34px, 7vw, 47px);
+    font-weight: 500;
+    color: var(--cream);
+    margin: 8px 0;
+}
+
+.section-heading p {
+    max-width: 560px;
+    margin: auto;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 2;
+}
+
+.heading-ornament {
+    color: var(--gold);
+    font-size: 15px;
+    margin-top: 10px;
+}
+
+/* INTRODUCTION */
+
+.intro-card {
+    position: relative;
+    padding: 30px 24px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: linear-gradient(135deg, #102641, #09182d);
+    overflow: hidden;
+}
+
+.intro-card::after {
+    content: "✧";
+    position: absolute;
+    right: 12px;
+    bottom: -55px;
+    font-size: 175px;
+    color: rgba(214,181,104,0.055);
+}
+
+.intro-card h3 {
+    position: relative;
+    z-index: 1;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    color: var(--gold-light);
+    margin-bottom: 14px;
+}
+
+.intro-card p {
+    position: relative;
+    z-index: 1;
+    color: #c1cad5;
+    font-size: 11px;
+    line-height: 2.15;
+    margin-bottom: 12px;
+}
+
+/* FACTS */
+
+.facts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.fact-card {
+    padding: 19px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+    text-align: center;
+}
+
+.fact-card i {
+    font-size: 20px;
+    color: var(--gold);
+    margin-bottom: 11px;
+}
+
+.fact-card h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+}
+
+.fact-card p {
+    font-size: 9px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-top: 5px;
+}
+
+/* ASTRONOMY FIELDS */
+
+.fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+}
+
+.field-card {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px 17px;
+    background: linear-gradient(145deg, #10243e, #09182d);
+}
+
+.field-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: var(--gold-light);
+    background: rgba(214,181,104,0.1);
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+.field-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.field-card p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+/* CELESTIAL FEATURE */
+
+.celestial-feature {
+    border: 1px solid rgba(214,181,104,0.32);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #0c203a;
+}
+
+.celestial-top {
+    padding: 35px 20px;
+    text-align: center;
+    background:
+        radial-gradient(circle, rgba(214,181,104,0.14), transparent 70%),
+        #102641;
+}
+
+.celestial-top i {
+    color: var(--gold-light);
+    font-size: 50px;
+    margin: 14px 0 20px;
+}
+
+.celestial-top span {
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 2px;
+}
+
+.celestial-top h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 29px;
+}
+
+.celestial-body {
+    padding: 24px;
+}
+
+.celestial-body p {
+    color: #bdc7d4;
+    font-size: 11px;
+    line-height: 2;
+    margin-bottom: 13px;
+}
+
+/* INSTRUMENTS */
+
+.instrument-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 13px;
+}
+
+.instrument-card {
+    display: flex;
+    gap: 17px;
+    padding: 21px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: linear-gradient(135deg, #10243e, #09182d);
+}
+
+.instrument-icon {
+    flex-shrink: 0;
+    width: 49px;
+    height: 49px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(214,181,104,0.1);
+    color: var(--gold-light);
+    font-size: 21px;
+}
+
+.instrument-card h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    margin-bottom: 6px;
+}
+
+.instrument-card p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+/* SCHOLARS */
+
+.scholar-list {
+    display: grid;
+    gap: 13px;
+}
+
+.scholar-card {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: linear-gradient(135deg, #10243e, #09182d);
+    overflow: hidden;
+}
+
+.scholar-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: inherit;
+    padding: 19px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.scholar-number {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+}
+
+.scholar-name {
+    flex: 1;
+}
+
+.scholar-name h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 21px;
+}
+
+.scholar-name span {
+    color: var(--muted);
+    font-size: 9px;
+    display: block;
+    margin-top: 3px;
+}
+
+.scholar-toggle > i {
+    color: var(--gold);
+    font-size: 12px;
+    transition: 0.3s;
+}
+
+.scholar-card.open .scholar-toggle > i {
+    transform: rotate(180deg);
+}
+
+.scholar-details {
+    display: none;
+    padding: 0 20px 21px 76px;
+}
+
+.scholar-card.open .scholar-details {
+    display: block;
+    animation: reveal 0.3s ease;
+}
+
+.scholar-details p {
+    color: #bdc7d4;
+    font-size: 10px;
+    line-height: 2;
+    margin-bottom: 11px;
+}
+
+.scholar-details strong {
+    color: var(--gold-light);
+}
+
+/* DISCOVERIES */
+
+.discovery-list {
+    display: grid;
+    gap: 13px;
+}
+
+.discovery-card {
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+}
+
+.discovery-card h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.discovery-card p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 2;
+}
+
+.discovery-label {
+    display: inline-block;
+    color: var(--gold);
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+/* ISLAMIC APPLICATIONS */
+
+.application-card {
+    padding: 24px;
+    margin-bottom: 13px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: linear-gradient(135deg, #10243e, #09182d);
+}
+
+.application-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: var(--gold-light);
+    margin-bottom: 9px;
+}
+
+.application-card p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 2;
+}
+
+.application-card i {
+    color: var(--gold);
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+/* CENTRES */
+
+.centre-card {
+    padding: 22px;
+    border-left: 2px solid var(--gold-dark);
+    background: linear-gradient(90deg, rgba(214,181,104,0.08), transparent);
+    margin-bottom: 15px;
+}
+
+.centre-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-light);
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.centre-card span {
+    font-size: 9px;
+    color: var(--gold);
+}
+
+.centre-card p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 2;
+    margin-top: 10px;
+}
+
+/* TIMELINE */
+
+.timeline {
+    position: relative;
+    margin-left: 11px;
+    padding-left: 25px;
+    border-left: 1px solid rgba(214,181,104,0.4);
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 30px;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -31px;
+    top: 5px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 12px rgba(214,181,104,0.3);
+}
+
+.timeline-item span {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.timeline-item h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    margin: 5px 0;
+}
+
+.timeline-item p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+/* KNOWLEDGE QUIZ */
+
+.knowledge-box {
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: linear-gradient(145deg, #10243e, #08172b);
+    padding: 25px 20px;
+    text-align: center;
+}
+
+.knowledge-box > i {
+    color: var(--gold);
+    font-size: 28px;
+    margin-bottom: 13px;
+}
+
+.knowledge-box h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.knowledge-box p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+.quiz-question {
+    color: var(--cream);
+    font-size: 12px;
+    margin: 22px 0 15px;
+    line-height: 1.8;
+}
+
+.quiz-options {
+    display: grid;
+    gap: 9px;
+}
+
+.quiz-option {
+    width: 100%;
+    padding: 13px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--cream);
+    font-size: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.quiz-option:disabled {
+    cursor: default;
+    opacity: 0.85;
+}
+
+.quiz-option.correct {
+    border-color: #75b98c;
+    background: rgba(65,150,100,0.15);
+}
+
+.quiz-option.wrong {
+    border-color: #c87878;
+    background: rgba(180,70,70,0.12);
+}
+
+.quiz-feedback {
+    min-height: 25px;
+    margin-top: 13px;
+    font-size: 10px;
+    color: var(--gold-light);
+    line-height: 1.7;
+}
+
+.quiz-next {
+    display: none;
+    margin: 13px auto 0;
+    border: 1px solid var(--gold-dark);
+    color: var(--gold-light);
+    background: transparent;
+    border-radius: 30px;
+    padding: 10px 20px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+/* REFERENCES */
+
+.references {
+    padding: 25px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+}
+
+.references h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: var(--gold-light);
+    margin-bottom: 13px;
+}
+
+.references ul {
+    padding-left: 18px;
+}
+
+.references li {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 2;
+    margin-bottom: 7px;
+}
+
+/* FOOTER */
+
+.footer {
+    margin-top: 65px;
+    padding: 42px 20px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    background: #040e20;
+}
+
+.footer-symbol {
+    color: var(--gold);
+    font-size: 32px;
+    font-family: 'Amiri', serif;
+}
+
+.footer h2 {
+    color: var(--gold-light);
+    letter-spacing: 4px;
+    font-size: 17px;
+    margin-top: 7px;
+}
+
+.footer p {
+    color: var(--muted);
+    font-size: 9px;
+    margin-top: 8px;
+    line-height: 1.8;
+}
+
+.footer small {
+    display: block;
+    color: var(--gold-dark);
+    margin-top: 20px;
+    font-size: 8px;
+    letter-spacing: 2px;
+}
+
+/* ANIMATIONS */
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* DESKTOP */
+
+@media (min-width: 700px) {
+
+    .hero {
+        min-height: 560px;
+    }
+
+    .facts-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .fields-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .instrument-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .scholar-list {
+        grid-template-columns: repeat(2, 1fr);
+        align-items: start;
+    }
+
+    .discovery-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section {
+        padding-top: 85px;
+    }
+
+    .top-back {
+        max-width: 1050px;
+        margin: auto;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .container {
+        width: calc(100% - 28px);
+    }
+
+    .fields-grid {
+        gap: 9px;
+    }
+
+    .field-card {
+        padding: 17px 12px;
+    }
+
+    .scholar-details {
+        padding-left: 20px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- BACK BUTTON -->
+
+<div class="top-back">
+    <a href="civilisations.html" class="back-button">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Civilisations
+    </a>
+</div>
+
+
+<!-- HEADER -->
+
+<header class="header">
+
+    <a href="index.html" class="brand">
+
+        <div class="brand-symbol">☾</div>
+
+        <div class="brand-name">
+            <h2>IQRANIX</h2>
+            <span>ISLAMIC KNOWLEDGE</span>
+        </div>
+
+    </a>
+
+    <div class="header-label">
+        THE SCIENCES
+    </div>
+
+</header>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div class="hero-symbol">
+            <i class="fa-solid fa-star"></i>
+        </div>
+
+        <span class="hero-eyebrow">
+            EXPLORING THE HEAVENS
+        </span>
+
+        <h1>
+            Islamic
+            <span>Astronomy</span>
+        </h1>
+
+        <div class="hero-divider">
+            <span></span>
+            ✧
+            <span></span>
+        </div>
+
+        <p>
+            Discover the scholars who studied the stars,
+            mapped the heavens and advanced humanity's
+            understanding of the universe.
+        </p>
+
+        <div class="hero-tag">
+            THE HEAVENS • DISCOVERY • KNOWLEDGE
+        </div>
+
+    </div>
+
+</section>
+
+
+<main class="container">
+
+
+<!-- INTRODUCTION -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">A JOURNEY THROUGH THE COSMOS</span>
+        <h2>Looking Towards the Heavens</h2>
+        <p>
+            Explore the remarkable history of astronomy
+            in Muslim societies.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="intro-card">
+
+        <h3>Understanding the Universe</h3>
+
+        <p>
+            Astronomy became one of the most developed
+            sciences in many medieval Muslim societies.
+            Scholars studied the movement of the Sun,
+            Moon, planets and stars, developed astronomical
+            tables, improved observational instruments
+            and built observatories.
+        </p>
+
+        <p>
+            They inherited knowledge from Greek, Indian,
+            Persian and other traditions, critically
+            examined earlier models and produced new
+            observations and mathematical techniques.
+            Their work influenced astronomy across
+            the wider world.
+        </p>
+
+        <p>
+            Astronomy also had practical importance.
+            It supported the development of calendars,
+            timekeeping, navigation, geographical
+            measurement and methods for determining
+            the direction of the Qibla.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- FACTS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">AT A GLANCE</span>
+        <h2>A Celestial Legacy</h2>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="facts-grid">
+
+        <div class="fact-card">
+            <i class="fa-solid fa-telescope"></i>
+            <h3>Observatories</h3>
+            <p>Dedicated centres for systematic astronomical observation.</p>
+        </div>
+
+        <div class="fact-card">
+            <i class="fa-solid fa-star"></i>
+            <h3>Star Catalogues</h3>
+            <p>Records describing stars and their positions.</p>
+        </div>
+
+        <div class="fact-card">
+            <i class="fa-solid fa-compass"></i>
+            <h3>Navigation</h3>
+            <p>Celestial methods supporting travel and geographical study.</p>
+        </div>
+
+        <div class="fact-card">
+            <i class="fa-solid fa-moon"></i>
+            <h3>Lunar Studies</h3>
+            <p>Observations of the Moon and its changing phases.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FIELDS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">THE SCIENCE OF THE HEAVENS</span>
+        <h2>Branches of Astronomy</h2>
+        <p>
+            Discover the different areas explored
+            by historical Muslim astronomers.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="fields-grid">
+
+        <div class="field-card">
+            <div class="field-icon">
+                <i class="fa-solid fa-sun"></i>
+            </div>
+            <h3>Solar Studies</h3>
+            <p>
+                Observation of the Sun's apparent movement,
+                position and relationship with time.
+            </p>
+        </div>
+
+        <div class="field-card">
+            <div class="field-icon">
+                <i class="fa-solid fa-moon"></i>
+            </div>
+            <h3>Lunar Astronomy</h3>
+            <p>
+                Study of lunar phases, cycles
+                and the motion of the Moon.
+            </p>
+        </div>
+
+        <div class="field-card">
+            <div class="field-icon">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <h3>Stellar Astronomy</h3>
+            <p>
+                Observation, identification and
+                classification of stars.
+            </p>
+        </div>
+
+        <div class="field-card">
+            <div class="field-icon">
+                <i class="fa-solid fa-earth-africa"></i>
+            </div>
+            <h3>Planetary Studies</h3>
+            <p>
+                Mathematical models of planetary
+                movement and celestial cycles.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CELESTIAL MOVEMENTS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">OBSERVATION AND MATHEMATICS</span>
+        <h2>Understanding Celestial Motion</h2>
+        <p>
+            How scholars studied the apparent
+            movements of heavenly bodies.
+        </p>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="celestial-feature">
+
+        <div class="celestial-top">
+
+            <span>THE STUDY OF CELESTIAL CYCLES</span>
+
+            <i class="fa-solid fa-earth-americas"></i>
+
+            <h3>The Earth and the Heavens</h3>
+
+        </div>
+
+        <div class="celestial-body">
+
+            <p>
+                Medieval astronomers developed mathematical
+                models to describe the apparent movements
+                of the Sun, Moon and planets. Much of their
+                work took place within geocentric frameworks
+                inherited from earlier astronomy, particularly
+                the tradition associated with Ptolemy.
+            </p>
+
+            <p>
+                They refined observations, calculated
+                planetary positions and examined problems
+                in existing astronomical models.
+            </p>
+
+            <p>
+                Over time, their observations and mathematical
+                methods became part of the wider history
+                of astronomy and helped later scholars
+                develop new approaches to understanding
+                the cosmos.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- INSTRUMENTS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">TOOLS OF DISCOVERY</span>
+        <h2>Instruments of Astronomy</h2>
+        <p>
+            Explore the instruments used to observe,
+            measure and understand the heavens.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="instrument-grid">
+
+        <div class="instrument-card">
+
+            <div class="instrument-icon">
+                <i class="fa-solid fa-compass-drafting"></i>
+            </div>
+
+            <div>
+                <h3>The Astrolabe</h3>
+                <p>
+                    A sophisticated astronomical instrument
+                    used to measure the altitude of celestial
+                    objects and solve problems involving
+                    time, latitude and the heavens.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="instrument-card">
+
+            <div class="instrument-icon">
+                <i class="fa-solid fa-ruler-combined"></i>
+            </div>
+
+            <div>
+                <h3>The Quadrant</h3>
+                <p>
+                    An angular measuring instrument used
+                    in astronomical observation to determine
+                    the altitude of celestial objects.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="instrument-card">
+
+            <div class="instrument-icon">
+                <i class="fa-solid fa-circle-dot"></i>
+            </div>
+
+            <div>
+                <h3>Armillary Sphere</h3>
+                <p>
+                    A model made of rings representing
+                    important celestial circles and
+                    relationships used in astronomy.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="instrument-card">
+
+            <div class="instrument-icon">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+
+            <div>
+                <h3>Sun Dials</h3>
+                <p>
+                    Instruments that use the Sun's apparent
+                    movement and shadows to indicate
+                    local solar time.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="instrument-card">
+
+            <div class="instrument-icon">
+                <i class="fa-solid fa-table"></i>
+            </div>
+
+            <div>
+                <h3>Zij Tables</h3>
+                <p>
+                    Astronomical handbooks containing
+                    numerical tables for calculating
+                    celestial positions and other
+                    astronomical quantities.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="instrument-card">
+
+            <div class="instrument-icon">
+                <i class="fa-solid fa-location-crosshairs"></i>
+            </div>
+
+            <div>
+                <h3>Celestial Globes</h3>
+                <p>
+                    Spherical models of the heavens
+                    showing stars and constellations
+                    on an artificial celestial sphere.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FAMOUS ASTRONOMERS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">THE MINDS BEHIND THE STARS</span>
+        <h2>Great Muslim Astronomers</h2>
+        <p>
+            Discover the scholars whose observations,
+            calculations and writings shaped astronomy.
+            Select a name to explore their story.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="scholar-list">
+
+
+        <!-- AL-BATTANI -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">01</div>
+
+                <div class="scholar-name">
+                    <h3>Al-Battani</h3>
+                    <span>c. 858–929 CE • Astronomy</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Abu Abdallah Muhammad ibn Jabir
+                    al-Battani was a major astronomer
+                    and mathematician who worked
+                    in the region of Harran and Raqqa.
+                </p>
+
+                <p>
+                    He made precise astronomical
+                    observations and improved
+                    calculations involving the
+                    solar year, seasons and
+                    celestial movements.
+                </p>
+
+                <p>
+                    His work also contributed
+                    to the development of trigonometry
+                    and the use of mathematical
+                    methods in astronomy.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His
+                    astronomical writings were
+                    translated into Latin and
+                    influenced later European
+                    astronomers.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- AL-SUFI -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">02</div>
+
+                <div class="scholar-name">
+                    <h3>Abd al-Rahman al-Sufi</h3>
+                    <span>903–986 CE • Stellar Astronomy</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Abd al-Rahman al-Sufi was a
+                    Persian astronomer known for
+                    his important work on stars
+                    and constellations.
+                </p>
+
+                <p>
+                    His famous work, the
+                    <em>Book of Fixed Stars</em>,
+                    described constellations and
+                    provided detailed information
+                    about individual stars.
+                </p>
+
+                <p>
+                    He also recorded observations
+                    of a celestial object in
+                    Andromeda, now recognised
+                    as the Andromeda Galaxy.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His
+                    star descriptions and illustrations
+                    became influential in the history
+                    of stellar astronomy.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- AL-BIRUNI -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">03</div>
+
+                <div class="scholar-name">
+                    <h3>Al-Biruni</h3>
+                    <span>973–c. 1050 CE • Astronomy and Geography</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Abu Rayhan al-Biruni was a
+                    remarkable scholar whose
+                    interests included astronomy,
+                    mathematics, geography,
+                    physics and history.
+                </p>
+
+                <p>
+                    He used mathematical reasoning
+                    and careful observation to
+                    investigate the Earth and
+                    celestial phenomena.
+                </p>
+
+                <p>
+                    He developed a method for
+                    estimating the Earth's radius
+                    using observations from an
+                    elevated location and geometric
+                    calculations.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His work
+                    demonstrated the power of combining
+                    observation, mathematics and
+                    scientific reasoning.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- IBN YUNUS -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">04</div>
+
+                <div class="scholar-name">
+                    <h3>Ibn Yunus</h3>
+                    <span>c. 950–1009 CE • Astronomical Tables</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Abu al-Hasan Ali ibn Abd al-Rahman
+                    ibn Yunus was an Egyptian astronomer
+                    associated with Fatimid Cairo.
+                </p>
+
+                <p>
+                    He produced the important
+                    Hakimite Tables, a major
+                    astronomical compilation
+                    based on observations
+                    and earlier calculations.
+                </p>
+
+                <p>
+                    His work included detailed
+                    calculations related to
+                    celestial positions and
+                    astronomical events.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His tables
+                    became a significant contribution
+                    to medieval observational astronomy.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- AL-ZARQALI -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">05</div>
+
+                <div class="scholar-name">
+                    <h3>Al-Zarqali</h3>
+                    <span>1029–1087 CE • Astronomical Instruments</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Abu Ishaq Ibrahim ibn Yahya
+                    al-Zarqali, known in Latin
+                    as Arzachel, was an Andalusian
+                    astronomer and instrument maker.
+                </p>
+
+                <p>
+                    He contributed to the development
+                    and improvement of astronomical
+                    instruments, including the
+                    universal astrolabe.
+                </p>
+
+                <p>
+                    He also contributed to the
+                    Toledan Tables, an important
+                    astronomical compilation.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His
+                    instruments and astronomical
+                    writings influenced astronomy
+                    in both the Islamic world
+                    and medieval Europe.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- AL-TUSI -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">06</div>
+
+                <div class="scholar-name">
+                    <h3>Nasir al-Din al-Tusi</h3>
+                    <span>1201–1274 CE • Mathematical Astronomy</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Nasir al-Din al-Tusi was a
+                    Persian mathematician, astronomer
+                    and philosopher.
+                </p>
+
+                <p>
+                    He directed the Maragha
+                    observatory, which became
+                    an important centre of
+                    astronomical research.
+                </p>
+
+                <p>
+                    His mathematical work included
+                    the famous Tusi couple, a
+                    geometrical device for producing
+                    linear motion from circular motion.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His
+                    astronomical models and
+                    mathematical methods became
+                    important parts of the history
+                    of astronomy.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- ULUGH BEG -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">07</div>
+
+                <div class="scholar-name">
+                    <h3>Ulugh Beg</h3>
+                    <span>1394–1449 CE • Astronomy and Mathematics</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Ulugh Beg was a Timurid ruler,
+                    mathematician and astronomer
+                    who established a major
+                    scientific centre in Samarkand.
+                </p>
+
+                <p>
+                    He supported the construction
+                    of the Samarkand observatory,
+                    where scholars made careful
+                    observations of the heavens.
+                </p>
+
+                <p>
+                    His astronomical tables,
+                    known as the Zij-i Sultani,
+                    included a detailed star
+                    catalogue and planetary data.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His
+                    observatory and astronomical
+                    tables became celebrated
+                    achievements in the history
+                    of medieval astronomy.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- AL-FARGHANI -->
+
+        <article class="scholar-card">
+
+            <button class="scholar-toggle" type="button"
+                    aria-expanded="false">
+
+                <div class="scholar-number">08</div>
+
+                <div class="scholar-name">
+                    <h3>Al-Farghani</h3>
+                    <span>9th Century • Astronomy</span>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="scholar-details">
+
+                <p>
+                    Ahmad ibn Muhammad al-Farghani
+                    was a prominent astronomer
+                    associated with the Abbasid era.
+                </p>
+
+                <p>
+                    He wrote an influential
+                    introduction to astronomy
+                    that explained the structure
+                    and dimensions of the
+                    Ptolemaic universe.
+                </p>
+
+                <p>
+                    His writings were translated
+                    into Latin and became known
+                    to scholars in medieval Europe.
+                </p>
+
+                <p>
+                    <strong>Legacy:</strong> His
+                    accessible explanations helped
+                    transmit astronomical knowledge
+                    to later generations.
+                </p>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- DISCOVERIES -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">SCIENTIFIC CONTRIBUTIONS</span>
+        <h2>Discoveries and Innovations</h2>
+        <p>
+            Important developments that advanced
+            astronomical knowledge.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="discovery-list">
+
+        <div class="discovery-card">
+            <span class="discovery-label">STELLAR ASTRONOMY</span>
+            <h3>Detailed Star Catalogues</h3>
+            <p>
+                Astronomers compiled detailed descriptions
+                of stars, their positions and brightness.
+                Al-Sufi's Book of Fixed Stars is a
+                particularly important example.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">OBSERVATION</span>
+            <h3>Improved Astronomical Measurements</h3>
+            <p>
+                Scholars refined observational techniques,
+                improved instruments and developed
+                more precise measurements of celestial
+                positions.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">MATHEMATICS</span>
+            <h3>Mathematical Planetary Models</h3>
+            <p>
+                Astronomers investigated mathematical
+                models of planetary motion and proposed
+                alternatives to elements of earlier
+                astronomical systems.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">INSTRUMENT DESIGN</span>
+            <h3>Advanced Astrolabes</h3>
+            <p>
+                Instrument makers improved the design
+                and versatility of astrolabes, making
+                them useful for a wider range
+                of astronomical calculations.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">GEOGRAPHY</span>
+            <h3>Earth Measurement</h3>
+            <p>
+                Scholars applied geometry and astronomy
+                to geographical measurement, including
+                calculations of the Earth's size
+                and geographical coordinates.
+            </p>
+        </div>
+
+        <div class="discovery-card">
+            <span class="discovery-label">CALENDAR SCIENCE</span>
+            <h3>Calendars and Timekeeping</h3>
+            <p>
+                Astronomical observations and calculations
+                helped improve calendars, predict
+                celestial cycles and understand
+                seasonal changes.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ISLAMIC APPLICATIONS -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">FAITH AND SCIENTIFIC KNOWLEDGE</span>
+        <h2>Astronomy in Muslim Life</h2>
+        <p>
+            Astronomy had practical importance
+            in religious, geographical and daily life.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="application-card">
+
+        <i class="fa-solid fa-kaaba"></i>
+
+        <h3>Determining the Qibla</h3>
+
+        <p>
+            Mathematical astronomy and geography
+            helped scholars calculate the direction
+            of Makkah from distant locations.
+            Spherical geometry and trigonometry
+            became important tools in these calculations.
+        </p>
+
+    </div>
+
+
+    <div class="application-card">
+
+        <i class="fa-solid fa-clock"></i>
+
+        <h3>Prayer Times</h3>
+
+        <p>
+            The positions of the Sun and the changing
+            length of daylight are central to calculating
+            prayer times. Astronomical methods helped
+            scholars develop tables and instruments
+            for determining these times.
+        </p>
+
+    </div>
+
+
+    <div class="application-card">
+
+        <i class="fa-solid fa-moon"></i>
+
+        <h3>The Islamic Lunar Calendar</h3>
+
+        <p>
+            The Islamic calendar is based on lunar months.
+            Astronomy provides mathematical methods
+            for predicting the Moon's position and
+            the possibility of sighting the crescent.
+            Actual religious month commencement
+            also follows the relevant moon-sighting
+            practice and scholarly guidance.
+        </p>
+
+    </div>
+
+
+    <div class="application-card">
+
+        <i class="fa-solid fa-compass"></i>
+
+        <h3>Navigation and Travel</h3>
+
+        <p>
+            Celestial observations and instruments
+            helped travellers and navigators estimate
+            directions and geographical positions.
+            Knowledge of the stars was especially
+            useful during long journeys.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- CENTRES OF LEARNING -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">OBSERVATORIES AND SCHOLARSHIP</span>
+        <h2>Great Centres of Astronomy</h2>
+        <p>
+            Discover the places where astronomical
+            observations and research flourished.
+        </p>
+        <div class="heading-ornament">✧ ───── ✧</div>
+    </div>
+
+    <div class="centre-card">
+
+        <h3>Baghdad</h3>
+        <span>ABBASID ERA • PRESENT-DAY IRAQ</span>
+
+        <p>
+            Baghdad became an important centre
+            for astronomy and mathematics.
+            Scholars translated earlier astronomical
+            texts, conducted observations and
+            developed astronomical tables.
+        </p>
+
+    </div>
+
+    <div class="centre-card">
+
+        <h3>Maragha Observatory</h3>
+        <span>13TH CENTURY • PRESENT-DAY IRAN</span>
+
+        <p>
+            Established under the patronage
+            of the Mongol ruler Hulagu Khan
+            and directed by Nasir al-Din al-Tusi,
+            Maragha became a major centre
+            of astronomical research.
+        </p>
+
+    </div>
+
+    <div class="centre-card">
+
+        <h3>Samarkand Observatory</h3>
+        <span>15TH CENTURY • PRESENT-DAY UZBEKISTAN</span>
+
+        <p>
+            Founded under Ulugh Beg, the
+            Samarkand observatory became
+            famous for its large astronomical
+            instruments, careful observations
+            and influential star catalogue.
+        </p>
+
+    </div>
+
+    <div class="centre-card">
+
+        <h3>Cairo</h3>
+        <span>MEDIEVAL PERIOD • PRESENT-DAY EGYPT</span>
+
+        <p>
+            Cairo supported astronomical research
+            through scholarly institutions and
+            the work of astronomers such as
+            Ibn Yunus, whose Hakimite Tables
+            became an important contribution.
+        </p>
+
+    </div>
+
+    <div class="centre-card">
+
+        <h3>Toledo</h3>
+        <span>MEDIEVAL AL-ANDALUS • PRESENT-DAY SPAIN</span>
+
+        <p>
+            Toledo became an important centre
+            for astronomical study and the
+            transmission of scientific texts.
+            The Toledan Tables were among
+            its notable contributions.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- TIMELINE -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">THROUGH THE CENTURIES</span>
+        <h2>Astronomical Timeline</h2>
+        <p>
+            Follow the development of astronomy
+            across different periods.
+        </p>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="timeline">
+
+        <div class="timeline-item">
+            <span>8TH CENTURY</span>
+            <h3>Translation and Early Research</h3>
+            <p>
+                Scholars in the Abbasid world
+                translated and studied Greek,
+                Persian and Indian astronomical
+                traditions.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>9TH CENTURY</span>
+            <h3>Al-Farghani and Al-Khwarizmi</h3>
+            <p>
+                Important astronomical works
+                and mathematical tables were
+                produced during this period.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>10TH CENTURY</span>
+            <h3>Al-Battani and Al-Sufi</h3>
+            <p>
+                Precise observations, improved
+                astronomical calculations and
+                detailed star descriptions
+                enriched astronomy.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>11TH CENTURY</span>
+            <h3>Al-Biruni and Al-Zarqali</h3>
+            <p>
+                Advances in geographical measurement,
+                astronomical instruments and
+                observational techniques.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>12TH CENTURY</span>
+            <h3>Scientific Transmission</h3>
+            <p>
+                Astronomical texts and tables
+                from Arabic scholarly traditions
+                were translated and studied
+                in Latin Europe.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>13TH CENTURY</span>
+            <h3>The Maragha Observatory</h3>
+            <p>
+                Nasir al-Din al-Tusi and other
+                scholars developed important
+                mathematical approaches to
+                planetary astronomy.
+            </p>
+        </div>
+
+        <div class="timeline-item">
+            <span>15TH CENTURY</span>
+            <h3>Ulugh Beg's Samarkand Observatory</h3>
+            <p>
+                A major astronomical centre
+                produced highly regarded
+                observations and star catalogues.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- KNOWLEDGE QUIZ -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">TEST YOUR KNOWLEDGE</span>
+        <h2>The Astronomy Challenge</h2>
+        <p>
+            How much have you discovered
+            about Muslim astronomy?
+        </p>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="knowledge-box">
+
+        <i class="fa-solid fa-brain"></i>
+
+        <h3>Knowledge Challenge</h3>
+
+        <p>
+            Answer these questions and test
+            what you have learned.
+        </p>
+
+        <div class="quiz-question" id="quizQuestion">
+            Which astronomer is associated
+            with the famous Book of Fixed Stars?
+        </div>
+
+        <div class="quiz-options" id="quizOptions">
+
+            <button class="quiz-option" data-answer="wrong">
+                Al-Battani
+            </button>
+
+            <button class="quiz-option" data-answer="correct">
+                Abd al-Rahman al-Sufi
+            </button>
+
+            <button class="quiz-option" data-answer="wrong">
+                Ibn Khaldun
+            </button>
+
+            <button class="quiz-option" data-answer="wrong">
+                Al-Kindi
+            </button>
+
+        </div>
+
+        <div class="quiz-feedback" id="quizFeedback"></div>
+
+        <button class="quiz-next" id="quizNext">
+            Next Question <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- REFERENCES -->
+
+<section class="section fade-in">
+
+    <div class="section-heading">
+        <span class="eyebrow">CONTINUE YOUR RESEARCH</span>
+        <h2>Further Reading</h2>
+        <p>
+            Explore historical and scholarly
+            resources on the history of astronomy.
+        </p>
+        <div class="heading-ornament">✧</div>
+    </div>
+
+    <div class="references">
+
+        <h3>Suggested Sources</h3>
+
+        <ul>
+            <li>
+                Encyclopaedia Britannica – History of Astronomy
+            </li>
+
+            <li>
+                MacTutor History of Mathematics Archive,
+                University of St Andrews
+            </li>
+
+            <li>
+                The Metropolitan Museum of Art –
+                Islamic Scientific Instruments
+            </li>
+
+            <li>
+                History of Science Museum, University of Oxford
+            </li>
+
+            <li>
+                George Saliba – Islamic Science and the Making
+                of the European Renaissance
+            </li>
+
+            <li>
+                Owen Gingerich – Studies in the History
+                of Astronomy
+            </li>
+        </ul>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="footer-symbol">☾</div>
+
+    <h2>IQRANIX</h2>
+
+    <p>
+        Preserving knowledge.<br>
+        Exploring the legacy of Muslim civilisation.
+    </p>
+
+    <small>ISLAMIC KNOWLEDGE • SCIENCE • HISTORY</small>
+
+</footer>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+/* =====================================
+   SCHOLAR EXPANSION
+===================================== */
+
+document.querySelectorAll(".scholar-toggle").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const card = button.closest(".scholar-card");
+        const isOpen = card.classList.contains("open");
+
+        document.querySelectorAll(".scholar-card").forEach(item => {
+
+            item.classList.remove("open");
+
+            item.querySelector(".scholar-toggle")
+                .setAttribute("aria-expanded", "false");
+
+        });
+
+        if (!isOpen) {
+
+            card.classList.add("open");
+
+            button.setAttribute("aria-expanded", "true");
+
+        }
+
+    });
+
+});
+
+
+/* =====================================
+   SCROLL REVEAL
+===================================== */
+
+const revealObserver = new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+
+            entry.target.classList.add("visible");
+
+            revealObserver.unobserve(entry.target);
+
+        }
+
+    });
+
+}, {
+    threshold: 0.08
+});
+
+document.querySelectorAll(".fade-in").forEach(section => {
+
+    revealObserver.observe(section);
+
+});
+
+
+/* =====================================
+   ASTRONOMY KNOWLEDGE QUIZ
+===================================== */
+
+const quizQuestions = [
+
+    {
+        question: "Which astronomer wrote the famous Book of Fixed Stars?",
+        options: [
+            "Al-Battani",
+            "Abd al-Rahman al-Sufi",
+            "Ibn Khaldun",
+            "Al-Kindi"
+        ],
+        answer: 1,
+        explanation: "Al-Sufi wrote the Book of Fixed Stars, describing constellations and individual stars."
+    },
+
+    {
+        question: "Which instrument was used to measure the altitude of celestial objects?",
+        options: [
+            "Astrolabe",
+            "Compass only",
+            "Microscope",
+            "Thermometer"
+        ],
+        answer: 0,
+        explanation: "The astrolabe was used for measuring celestial altitudes and solving astronomical problems."
+    },
+
+    {
+        question: "Who directed the famous Maragha observatory?",
+        options: [
+            "Ulugh Beg",
+            "Al-Farghani",
+            "Nasir al-Din al-Tusi",
+            "Ibn Yunus"
+        ],
+        answer: 2,
+        explanation: "Nasir al-Din al-Tusi directed the Maragha observatory, a major centre of astronomical research."
+    },
+
+    {
+        question: "Which city was home to Ulugh Beg's famous observatory?",
+        options: [
+            "Cairo",
+            "Samarkand",
+            "Cordoba",
+            "Damascus"
+        ],
+        answer: 1,
+        explanation: "Ulugh Beg established a major observatory in Samarkand."
+    },
+
+    {
+        question: "What is a zij?",
+        options: [
+            "A medical instrument",
+            "An astronomical handbook of tables",
+            "A type of telescope",
+            "A building material"
+        ],
+        answer: 1,
+        explanation: "A zij is an astronomical handbook containing numerical tables and calculations."
+    },
+
+    {
+        question: "Which field uses mathematical methods to calculate the direction of the Qibla?",
+        options: [
+            "Botany",
+            "Spherical geometry and trigonometry",
+            "Chemistry",
+            "Medicine"
+        ],
+        answer: 1,
+        explanation: "Spherical geometry and trigonometry help calculate the direction of Makkah from different locations."
+    },
+
+    {
+        question: "Which scholar produced the Hakimite Tables?",
+        options: [
+            "Ibn Yunus",
+            "Al-Sufi",
+            "Al-Khwarizmi",
+            "Omar Khayyam"
+        ],
+        answer: 0,
+        explanation: "Ibn Yunus produced the Hakimite Tables, an important astronomical compilation."
+    }
+
+];
+
+let currentQuestion = 0;
+let quizScore = 0;
+let questionAnswered = false;
+
+const quizQuestion = document.getElementById("quizQuestion");
+const quizOptions = document.getElementById("quizOptions");
+const quizFeedback = document.getElementById("quizFeedback");
+const quizNext = document.getElementById("quizNext");
+
+
+function loadQuestion() {
+
+    const q = quizQuestions[currentQuestion];
+
+    questionAnswered = false;
+
+    quizQuestion.textContent =
+        "Question " + (currentQuestion + 1) +
+        " of " + quizQuestions.length + ": " + q.question;
+
+    quizOptions.innerHTML = "";
+
+    quizFeedback.textContent = "";
+
+    quizNext.style.display = "none";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "quiz-option";
+
+        button.textContent = option;
+
+        button.addEventListener("click", () => {
+
+            if (questionAnswered) return;
+
+            questionAnswered = true;
+
+            const correct = index === q.answer;
+
+            if (correct) {
+
+                quizScore++;
+
+                button.classList.add("correct");
+
+                quizFeedback.textContent =
+                    "Correct! " + q.explanation;
+
+            } else {
+
+                button.classList.add("wrong");
+
+                const correctButton =
+                    quizOptions.children[q.answer];
+
+                correctButton.classList.add("correct");
+
+                quizFeedback.textContent =
+                    "Not quite. " + q.explanation;
+
+            }
+
+            Array.from(quizOptions.children).forEach(option => {
+
+                option.disabled = true;
+
+            });
+
+            quizNext.style.display = "inline-block";
+
+            if (currentQuestion === quizQuestions.length - 1) {
+
+                quizNext.innerHTML =
+                    "See My Results <i class='fa-solid fa-award'></i>";
+
+            }
+
+        });
+
+        quizOptions.appendChild(button);
+
+    });
+
+}
+
+
+function showQuizResults() {
+
+    quizQuestion.textContent = "Your Astronomy Challenge Results";
+
+    quizOptions.innerHTML = "";
+
+    const percentage = Math.round(
+        (quizScore / quizQuestions.length) * 100
+    );
+
+    quizFeedback.textContent =
+        "You scored " + quizScore + " out of " +
+        quizQuestions.length + " (" + percentage +
+        "%). " +
+        (percentage >= 80
+            ? "Excellent astronomical knowledge!"
+            : percentage >= 50
+                ? "Well done! Keep exploring the heavens."
+                : "Keep learning. There is much more to discover!");
+
+    quizNext.innerHTML =
+        "Try Again <i class='fa-solid fa-rotate-right'></i>";
+
+    quizNext.style.display = "inline-block";
+
+    quizNext.onclick = () => {
+
+        currentQuestion = 0;
+        quizScore = 0;
+
+        quizNext.onclick = null;
+
+        loadQuestion();
+
+    };
+
+}
+
+
+quizNext.addEventListener("click", () => {
+
+    if (currentQuestion < quizQuestions.length - 1) {
+
+        currentQuestion++;
+
+        loadQuestion();
+
+    } else {
+
+        showQuizResults();
+
+    }
+
+});
+
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
