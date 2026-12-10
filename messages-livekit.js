@@ -489,6 +489,30 @@ async function joinCall(callId, call, role) {
     callState.room = room;
 
     bindRoomEvents(room);
+    
+room.on(RoomEvent.LocalTrackPublished, async (publication) => {
+    if (publication.source !== Track.Source.Microphone) {
+        return;
+    }
+
+    if (!isKrispNoiseFilterSupported()) {
+        console.warn("Krisp is not supported on this browser.");
+        return;
+    }
+
+    try {
+        const krispProcessor = KrispNoiseFilter();
+
+        await publication.track.setProcessor(krispProcessor);
+        await krispProcessor.setEnabled(true);
+
+        callState.krispProcessor = krispProcessor;
+
+        console.log("IQRANIX Krisp noise cancellation enabled.");
+    } catch (error) {
+        console.error("Krisp activation failed:", error);
+    }
+});
 
     await room.connect(
         credentials.url,
