@@ -477,9 +477,14 @@ async function joinCall(callId, call, role) {
     const credentials = await requestLiveKitToken(callId);
 
     const room = new Room({
-        adaptiveStream: true,
-        dynacast: true
-    });
+    adaptiveStream: true,
+    dynacast: true,
+    audioCaptureDefaults: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+    }
+});
 
     callState.room = room;
 
