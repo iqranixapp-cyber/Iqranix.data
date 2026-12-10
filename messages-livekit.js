@@ -487,10 +487,21 @@ async function joinCall(callId, call, role) {
         credentials.token
     );
 
-    if (call.type === "video") {
-        await room.localParticipant.enableCameraAndMicrophone();
+        if (call.type === "video") {
+        await room.localParticipant.setCameraEnabled(true);
+
+        await room.localParticipant.setMicrophoneEnabled(true, {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+        });
+
     } else {
-        await room.localParticipant.setMicrophoneEnabled(true);
+        await room.localParticipant.setMicrophoneEnabled(true, {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+        });
     }
 
     renderLocalParticipant();
