@@ -9,7 +9,7 @@
    - Fast profile picture preloading
    - Follow / Unfollow
    - Duplicate-follow protection
-   - Live followers and following statistics
+   - Relationship-based statistics
    - Posts and Reels
    - Private profile handling
    - Share and report
@@ -156,9 +156,9 @@ let followRequestRunning = false;
 
 let profilePictureLoader = null;
 
-let memberFollowersTotal = 0;
+let memberFollowersTotal = null;
 
-let memberFollowingTotal = 0;
+let memberFollowingTotal = null;
 
 
 /* =========================================================
@@ -191,13 +191,6 @@ function formatCount(value) {
     }
 
     return number.toLocaleString();
-
-}
-
-
-function getArray(value) {
-
-    return Array.isArray(value) ? value : [];
 
 }
 
@@ -249,7 +242,12 @@ function setButtonLoading(button, loading) {
 
     if (loading) {
 
-        button.dataset.originalHTML = button.innerHTML;
+        if (!button.dataset.originalHTML) {
+
+            button.dataset.originalHTML =
+                button.innerHTML;
+
+        }
 
         button.innerHTML =
             '<i class="fa-solid fa-circle-notch fa-spin"></i>' +
@@ -280,17 +278,21 @@ function showPageStatus(message, type = "loading") {
 
     elements.retryButton?.classList.add("hidden");
 
-    if (type === "loading") {
+    if (elements.statusIcon) {
 
-        elements.statusIcon.className =
-            "fa-solid fa-circle-notch fa-spin";
+        if (type === "loading") {
 
-    } else {
+            elements.statusIcon.className =
+                "fa-solid fa-circle-notch fa-spin";
 
-        elements.statusIcon.className =
-            "fa-solid fa-circle-exclamation";
+        } else {
 
-        elements.retryButton?.classList.remove("hidden");
+            elements.statusIcon.className =
+                "fa-solid fa-circle-exclamation";
+
+            elements.retryButton?.classList.remove("hidden");
+
+        }
 
     }
 
@@ -477,6 +479,8 @@ function getMemberUsername(data) {
 
 /* =========================================================
    8. FOLLOW RELATIONSHIP REFERENCES
+
+   This path must match Firestore rules exactly.
 ========================================================= */
 
 function getFollowingRef(followerUid, targetUid) {
@@ -500,6 +504,8 @@ function getFollowingRef(followerUid, targetUid) {
 
 /* =========================================================
    9. LOAD FOLLOW STATUS
+
+   The relationship document is the source of truth.
 ========================================================= */
 
 async function loadFollowStatus() {
@@ -527,6 +533,15 @@ async function loadFollowStatus() {
 
 /* =========================================================
    10. LOAD MEMBER STATISTICS
+
+   The two counts are loaded independently.
+
+   IMPORTANT:
+   A failed statistics query must never undo a follow.
+
+   The followers count uses a collection-group query.
+   That query requires suitable Firestore collection-group
+   read permissions.
 ========================================================= */
 
 async function loadMemberStatistics() {
@@ -557,13 +572,7 @@ async function loadMemberStatistics() {
 
     );
 
-    const [
-
-        followersSnapshot,
-
-        followingSnapshot
-
-    ] = await Promise.all([
+    const results = await Promise.allSettled([
 
         getCountFromServer(memberFollowersQuery),
 
@@ -571,11 +580,43 @@ async function loadMemberStatistics() {
 
     ]);
 
-    memberFollowersTotal =
-        followersSnapshot.data().count;
 
-    memberFollowingTotal =
-        followingSnapshot.data().count;
+    // Followers count.
+
+    if (results[0].status === "fulfilled") {
+
+        memberFollowersTotal =
+            results[0].value.data().count;
+
+    } else {
+
+        console.error(
+            "Followers count query failed:",
+            results[0].reason
+        );
+
+        memberFollowersTotal = null;
+
+    }
+
+
+    // Following count.
+
+    if (results[1].status === "fulfilled") {
+
+        memberFollowingTotal =
+            results[1].value.data().count;
+
+    } else {
+
+        console.error(
+            "Following count query failed:",
+            results[1].reason
+        );
+
+        memberFollowingTotal = null;
+
+    }
 
     updateMemberStatistics();
 
@@ -594,7 +635,11 @@ function updateMemberStatistics() {
 
         elements.followersCount,
 
-        formatCount(memberFollowersTotal)
+        memberFollowersTotal === null
+
+            ? "—"
+
+            : formatCount(memberFollowersTotal)
 
     );
 
@@ -602,7 +647,11 @@ function updateMemberStatistics() {
 
         elements.followingCount,
 
-        formatCount(memberFollowingTotal)
+        memberFollowingTotal === null
+
+            ? "—"
+
+            : formatCount(memberFollowingTotal)
 
     );
 
@@ -640,6 +689,11 @@ function updateFollowButton() {
             "Followed"
         );
 
+        elements.followButton.setAttribute(
+            "aria-pressed",
+            "true"
+        );
+
     } else {
 
         elements.followButton.classList.remove("following");
@@ -653,6 +707,11 @@ function updateFollowButton() {
         elements.followButton.setAttribute(
             "aria-label",
             "Follow"
+        );
+
+        elements.followButton.setAttribute(
+            "aria-pressed",
+            "false"
         );
 
     }
@@ -774,7 +833,8 @@ async function loadMemberProfile() {
 
     }
 
-    // Load actual relationship-based statistics.
+
+    // Load statistics without blocking profile display.
 
     try {
 
@@ -786,10 +846,6 @@ async function loadMemberProfile() {
             "Member statistics error:",
             error
         );
-
-        setText(elements.followersCount, "—");
-
-        setText(elements.followingCount, "—");
 
     }
 
@@ -1286,7 +1342,7 @@ async function loadMemberContent() {
 
    No user arrays or user counters are modified.
 
-   Transactions prevent duplicate follows.
+   The relationship document is the source of truth.
 ========================================================= */
 
 async function toggleFollow() {
@@ -1302,6 +1358,8 @@ async function toggleFollow() {
     const wasFollowing = memberIsFollowing;
 
     const nextFollowingState = !wasFollowing;
+
+    let relationshipUpdated = false;
 
     setButtonLoading(elements.followButton, true);
 
@@ -1337,6 +1395,7 @@ async function toggleFollow() {
 
         );
 
+
         const transactionResult = await runTransaction(
 
             db,
@@ -1346,11 +1405,12 @@ async function toggleFollow() {
                 const relationshipSnapshot =
                     await transaction.get(relationshipRef);
 
+
                 // FOLLOW
 
                 if (nextFollowingState) {
 
-                    // Already followed: do not create a duplicate.
+                    // Prevent duplicate follow creation.
 
                     if (relationshipSnapshot.exists()) {
 
@@ -1403,6 +1463,7 @@ async function toggleFollow() {
 
                 }
 
+
                 // UNFOLLOW
 
                 if (!relationshipSnapshot.exists()) {
@@ -1420,45 +1481,54 @@ async function toggleFollow() {
         );
 
 
-        // Update local state only after the transaction succeeds.
+        // The transaction completed successfully.
+        // Update the button using the confirmed result.
 
-        if (
+        memberIsFollowing =
+
             transactionResult === "followed" ||
-            transactionResult === "already-followed"
-        ) {
 
-            memberIsFollowing = true;
+            transactionResult === "already-followed";
 
-        } else {
-
-            memberIsFollowing = false;
-
-        }
+        relationshipUpdated = true;
 
         updateFollowButton();
 
 
-        // Refresh real counts from Firestore.
+        // Show the relationship result immediately.
 
-        await loadMemberStatistics();
+        showActionMessage(
+
+            memberIsFollowing
+
+                ? "You are now following this member."
+
+                : "You unfollowed this member."
+
+        );
 
 
-        if (memberIsFollowing) {
+        // Refresh counts separately.
+        // A count-query error cannot reverse the relationship.
 
-            showActionMessage(
-                "You are now following this member."
-            );
+        try {
 
-        } else {
+            await loadMemberStatistics();
 
-            showActionMessage(
-                "You unfollowed this member."
+        } catch (statisticsError) {
+
+            console.error(
+
+                "Follow saved, but statistics could not refresh:",
+
+                statisticsError
+
             );
 
         }
 
 
-        // Private profile access changes with follow status.
+        // Handle private profile access.
 
         if (memberIsPrivate) {
 
@@ -1477,23 +1547,35 @@ async function toggleFollow() {
     } catch (error) {
 
         console.error(
+
             "Follow operation failed:",
+
             error
+
         );
 
-        // Restore the state shown before the request.
 
-        memberIsFollowing = wasFollowing;
+        // Only restore the previous state if the
+        // relationship transaction itself failed.
+
+        if (!relationshipUpdated) {
+
+            memberIsFollowing = wasFollowing;
+
+        }
 
         updateFollowButton();
+
 
         showActionMessage(
 
             error.code === "permission-denied"
 
-                ? "Your account does not have permission to complete this action."
+                ? "Firestore denied the follow request. Please check your follow permissions."
 
-                : "Unable to update your follow status. Please try again."
+                : error.message ||
+
+                  "Unable to update your follow status. Please try again."
 
         );
 
@@ -1712,8 +1794,11 @@ async function retryProfile() {
     } catch (error) {
 
         console.error(
+
             "Member profile loading failed:",
+
             error
+
         );
 
         showPageStatus(
@@ -1722,7 +1807,9 @@ async function retryProfile() {
 
                 ? "You do not have permission to view this profile."
 
-                : error.message || "Unable to load this member profile.",
+                : error.message ||
+
+                  "Unable to load this member profile.",
 
             "error"
 
