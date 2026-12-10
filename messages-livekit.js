@@ -187,6 +187,100 @@ function getActiveConversationContact() {
 
 
 /* =========================================================
+   MICROPHONE AUDIO DIAGNOSTICS
+
+   Reads the actual microphone MediaStreamTrack settings.
+
+   IMPORTANT:
+   These settings show what the browser reports.
+   They do not independently prove the effectiveness
+   of acoustic echo cancellation.
+========================================================= */
+
+function logMicrophoneDiagnostics(track = null) {
+    try {
+        const publication =
+            callState.room?.localParticipant
+                ?.getTrackPublication(Track.Source.Microphone);
+
+        const liveKitTrack =
+            track || publication?.track;
+
+        const mediaTrack =
+            liveKitTrack?.mediaStreamTrack;
+
+        if (!mediaTrack) {
+            console.warn(
+                "[IQRANIX AUDIO] Microphone track unavailable."
+            );
+            return;
+        }
+
+        const settings =
+            typeof mediaTrack.getSettings === "function"
+                ? mediaTrack.getSettings()
+                : {};
+
+        const constraints =
+            typeof mediaTrack.getConstraints === "function"
+                ? mediaTrack.getConstraints()
+                : {};
+
+        console.group(
+            "[IQRANIX AUDIO] Microphone diagnostics"
+        );
+
+        console.table({
+            readyState:
+                mediaTrack.readyState ?? "Not reported",
+
+            enabled:
+                mediaTrack.enabled ?? "Not reported",
+
+            muted:
+                mediaTrack.muted ?? "Not reported",
+
+            echoCancellation:
+                settings.echoCancellation ?? "Not reported",
+
+            noiseSuppression:
+                settings.noiseSuppression ?? "Not reported",
+
+            autoGainControl:
+                settings.autoGainControl ?? "Not reported",
+
+            sampleRate:
+                settings.sampleRate ?? "Not reported",
+
+            channelCount:
+                settings.channelCount ?? "Not reported",
+
+            deviceId:
+                settings.deviceId ? "Available" : "Not reported"
+        });
+
+        console.log(
+            "Actual microphone settings:",
+            settings
+        );
+
+        console.log(
+            "Microphone constraints:",
+            constraints
+        );
+
+        console.groupEnd();
+
+    } catch (error) {
+        console.warn(
+            "[IQRANIX AUDIO] Diagnostics failed:",
+            error
+        );
+    }
+}
+
+
+/* =========================================================
    REMOTE AUDIO CLEANUP HELPERS
 ========================================================= */
 
@@ -554,8 +648,9 @@ async function joinCall(callId, call, role) {
         dynacast: true,
 
         // Browser microphone processing.
-        // Krisp is additional noise cancellation;
-        // it does not replace echo cancellation.
+        // Krisp provides additional noise cancellation.
+        // These are requested constraints, not a guarantee
+        // that the device applies every processing feature.
         audioCaptureDefaults: {
             echoCancellation: true,
             noiseSuppression: true,
@@ -582,6 +677,8 @@ async function joinCall(callId, call, role) {
                 console.warn(
                     "Krisp is not supported on this browser."
                 );
+
+                logMicrophoneDiagnostics(publication.track);
                 return;
             }
 
@@ -603,8 +700,14 @@ async function joinCall(callId, call, role) {
                     "IQRANIX Krisp noise cancellation enabled."
                 );
 
+                // Check microphone settings after Krisp activation.
+                logMicrophoneDiagnostics(publication.track);
+
             } catch (error) {
                 console.error("Krisp activation failed:", error);
+
+                // Still inspect microphone settings if Krisp fails.
+                logMicrophoneDiagnostics(publication.track);
             }
         }
     );
@@ -619,6 +722,9 @@ async function joinCall(callId, call, role) {
     }
 
     await room.localParticipant.setMicrophoneEnabled(true);
+
+    // Inspect the actual microphone track after it is enabled.
+    logMicrophoneDiagnostics();
 
     renderLocalParticipant();
 
@@ -915,7 +1021,6 @@ function detachRemoteTrack(track, participant) {
 
     if (track.kind === Track.Kind.Audio) {
         const currentTrack = callState.audioTracks.get(uid);
-        const currentAudio = callState.audioElements.get(uid);
 
         // Do not remove a newer track when an older track
         // reports that it has been unsubscribed.
