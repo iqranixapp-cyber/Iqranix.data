@@ -1687,14 +1687,20 @@ function renderSelectedMembers() {
    CREATE GROUP
 ============================================================ */
 
+
 async function createGroup() {
     if (groupState.creating) return;
 
-    const name = $("newGroupName")?.value.trim();
+    const name = $("newGroupName")?.value.trim() || "";
 
     if (!name) {
         notify("Enter a group name.");
         $("newGroupName")?.focus();
+        return;
+    }
+
+    if (!groupState.user) {
+        notify("Please sign in again.");
         return;
     }
 
@@ -1717,18 +1723,20 @@ async function createGroup() {
     updateCreateGroupButtonState();
 
     const button = $("confirmCreateGroupBtn");
+    const originalText = button?.textContent || "Create group";
 
-    if (button) button.disabled = true;
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Creating group...";
+    }
 
-    let groupId = null;
+    const groupRef = doc(collection(db, GROUPS_COLLECTION));
+    const groupId = groupRef.id;
+
+    let groupSaved = false;
 
     try {
-        const groupRef = doc(
-            collection(db, GROUPS_COLLECTION)
-        );
-
-        groupId = groupRef.id;
-
+        // STEP 1: Save the actual group document.
         await setDoc(groupRef, {
             name,
             photoKey: "",
@@ -1746,62 +1754,107 @@ async function createGroup() {
             lastSenderId: groupState.user.uid
         });
 
+        groupSaved = true;
+
+        // STEP 2: Upload the optional group photo.
         const photoFile = $("groupPhotoInput")?.files?.[0];
 
         if (photoFile) {
-            const uploaded = await uploadGroupFile(
-                photoFile,
-                groupId
-            );
+            try {
+                const uploaded = await uploadGroupFile(
+                    photoFile,
+                    groupId
+                );
 
-            await updateDoc(groupRef, {
-                photoKey: uploaded.key,
-                updatedAt: serverTimestamp()
-            });
+                await updateDoc(groupRef, {
+                    photoKey: uploaded.key,
+                    updatedAt: serverTimestamp()
+                });
+
+            } catch (photoError) {
+                console.error(
+                    "Group saved, but photo upload failed:",
+                    photoError
+                );
+
+                notify(
+                    "Group created, but its photo could not be uploaded."
+                );
+            }
         }
 
-        await setDoc(
-            doc(
-                db,
-                GROUPS_COLLECTION,
-                groupId,
-                "messages",
-                "group_created"
-            ),
-            {
-                senderId: groupState.user.uid,
-                senderName: getName(groupState.profile),
-                type: "system",
-                text: `${getName(groupState.profile)} created the group.`,
-                createdAt: serverTimestamp()
-            }
-        );
+        // STEP 3: Write the system message separately.
+        try {
+            await setDoc(
+                doc(
+                    db,
+                    GROUPS_COLLECTION,
+                    groupId,
+                    "messages",
+                    "group_created"
+                ),
+                {
+                    senderId: groupState.user.uid,
+                    senderName: getName(groupState.profile),
+                    type: "system",
+                    text: `${getName(groupState.profile)} created the group.`,
+                    createdAt: serverTimestamp()
+                }
+            );
+
+        } catch (messageError) {
+            console.error(
+                "Group saved, but system message failed:",
+                messageError
+            );
+
+            notify(
+                "Group created. The welcome message could not be saved."
+            );
+        }
 
         closeCreateGroupModal();
 
-        notify("Group created successfully.");
+        if (!photoFile) {
+            notify("Group created successfully.");
+        }
 
         await openGroupConversation(groupId);
 
     } catch (error) {
-        console.error("Create group:", error);
+        console.error("Create group error:", error);
 
-        notify(
-            error.message || "Unable to create the group."
-        );
+        if (groupSaved) {
+            notify(
+                "The group was saved, but another operation failed."
+            );
 
-        if (groupId) {
-            console.warn(
-                "A group document may already exist:",
-                groupId
+            closeCreateGroupModal();
+            await openGroupConversation(groupId);
+
+        } else {
+            const code = error.code
+                ? ` (${error.code})`
+                : "";
+
+            notify(
+                `Group could not be created${code}: ${error.message || "Unknown error"}`
             );
         }
 
     } finally {
         groupState.creating = false;
+
+        if (button) {
+            button.textContent = originalText;
+        }
+
         updateCreateGroupButtonState();
     }
 }
+
+        
+
 
 
 /* ============================================================
