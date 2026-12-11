@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -75,8 +76,6 @@
 
 
             <div class="groups-list" id="groupsList">
-
-                <!-- Groups will be loaded here by group.js -->
 
                 <div class="groups-loading" id="groupsLoading">
                     <div class="loading-spinner"></div>
@@ -291,7 +290,58 @@
 
             </div>
 
+            <!-- Attachment preview -->
+
+            <div
+                class="group-attachment-preview"
+                id="groupAttachmentPreview"
+                hidden>
+
+                <div id="groupAttachmentPreviewContent"></div>
+
+                <button
+                    type="button"
+                    id="removeGroupAttachmentBtn"
+                    aria-label="Remove attachment">
+                    &times;
+                </button>
+
+            </div>
+
         </section>
+
+
+        <!-- =====================================
+             MESSAGE ACTION MENU
+             Populated by group.js after long press.
+        ====================================== -->
+
+        <div
+            class="group-message-action-overlay"
+            id="groupMessageActionOverlay"
+            hidden>
+
+            <div
+                class="group-message-action-menu"
+                id="groupMessageActionMenu"
+                role="menu"
+                aria-label="Message actions">
+
+                <button
+                    type="button"
+                    id="recallGroupMessageBtn"
+                    class="message-action-danger"
+                    role="menuitem"
+                    hidden>
+
+                    <span class="message-action-icon">↶</span>
+                    <span>Recall for everyone</span>
+
+                </button>
+
+            </div>
+
+        </div>
 
 
         <!-- =====================================
@@ -384,6 +434,24 @@
                             maxlength="60"
                             placeholder="Enter group name"
                             autocomplete="off">
+
+                    </div>
+
+
+                    <!-- Group description -->
+
+                    <div class="group-form-field">
+
+                        <label for="newGroupDescription">
+                            Group description
+                            <span class="optional-label">Optional</span>
+                        </label>
+
+                        <textarea
+                            id="newGroupDescription"
+                            maxlength="300"
+                            rows="3"
+                            placeholder="What is this group about?"></textarea>
 
                     </div>
 
@@ -513,10 +581,29 @@
                     <p id="detailsGroupMemberCount">Members</p>
 
 
+                    <!-- Group description display -->
+
+                    <div class="group-description-panel">
+
+                        <h4>About this group</h4>
+
+                        <p id="detailsGroupDescription">
+                            No group description has been added yet.
+                        </p>
+
+                    </div>
+
+
+                    <!-- Admin controls -->
+
                     <div class="group-admin-actions" id="groupAdminActions" hidden>
 
                         <button type="button" id="editGroupNameBtn">
                             Edit group name
+                        </button>
+
+                        <button type="button" id="editGroupDescriptionBtn">
+                            Edit group description
                         </button>
 
                         <button type="button" id="editGroupPhotoBtn">
@@ -525,6 +612,15 @@
 
                         <button type="button" id="addGroupMembersBtn">
                             Add members
+                        </button>
+
+                        <button
+                            type="button"
+                            id="deleteAllGroupMessagesBtn"
+                            class="delete-all-group-messages-btn">
+
+                            Delete all messages
+
                         </button>
 
                     </div>
@@ -543,6 +639,131 @@
                 </div>
 
             </section>
+
+        </div>
+
+
+        <!-- =====================================
+             CUSTOM CONFIRMATION DIALOG
+        ====================================== -->
+
+        <div
+            class="group-modal-overlay group-confirm-overlay"
+            id="groupConfirmModal"
+            hidden>
+
+            <section
+                class="group-confirm-dialog"
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="groupConfirmTitle"
+                aria-describedby="groupConfirmMessage">
+
+                <div class="group-confirm-icon" id="groupConfirmIcon">
+                    !
+                </div>
+
+                <h2 id="groupConfirmTitle">Are you sure?</h2>
+
+                <p id="groupConfirmMessage">
+                    Please confirm this action.
+                </p>
+
+                <div class="group-confirm-actions">
+
+                    <button
+                        type="button"
+                        id="groupConfirmCancelBtn">
+                        Cancel
+                    </button>
+
+                    <button
+                        type="button"
+                        id="groupConfirmAcceptBtn">
+                        Confirm
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- =====================================
+             CUSTOM PROMPT DIALOG
+        ====================================== -->
+
+        <div
+            class="group-modal-overlay"
+            id="groupPromptModal"
+            hidden>
+
+            <section
+                class="group-confirm-dialog group-prompt-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="groupPromptTitle">
+
+                <h2 id="groupPromptTitle">Edit group</h2>
+
+                <p id="groupPromptMessage">
+                    Enter the new value below.
+                </p>
+
+                <input
+                    type="text"
+                    id="groupPromptInput"
+                    maxlength="300"
+                    autocomplete="off">
+
+                <div class="group-confirm-actions">
+
+                    <button
+                        type="button"
+                        id="groupPromptCancelBtn">
+                        Cancel
+                    </button>
+
+                    <button
+                        type="button"
+                        id="groupPromptConfirmBtn">
+                        Save changes
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- =====================================
+             CUSTOM TOAST NOTIFICATIONS
+        ====================================== -->
+
+        <div
+            class="group-toast"
+            id="groupToast"
+            role="status"
+            aria-live="polite"
+            hidden>
+
+            <div class="group-toast-icon" id="groupToastIcon">
+                ✓
+            </div>
+
+            <div class="group-toast-content">
+
+                <strong id="groupToastTitle">
+                    Notification
+                </strong>
+
+                <p id="groupToastMessage">
+                    Your action has been completed.
+                </p>
+
+            </div>
 
         </div>
 
