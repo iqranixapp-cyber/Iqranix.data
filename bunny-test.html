@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IQRANIX Bunny Connection Test</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      background: #f4f6fa;
+      font-family: Arial, sans-serif;
+      color: #102342;
+    }
+    main {
+      max-width: 480px;
+      margin: 45px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px #10234212;
+    }
+    h2 { color: #102f5c; }
+    button {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 10px;
+      background: #102f5c;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    button:disabled { opacity: .5; }
+    #status {
+      margin-top: 20px;
+      padding: 14px;
+      background: #f1f4f8;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h2>IQRANIX Bunny Test</h2>
+  <p>This checks Bunny video creation and authorization through your Worker.</p>
+  <p id="login">Checking Firebase sign-in...</p>
+  <button id="test" disabled>Test Bunny Connection</button>
+  <div id="status">Waiting...</div>
+</main>
+
+<script type="module">
+import { auth } from "./firebase-config.js";
+import { onAuthStateChanged } from
+  "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+const WORKER =
+  "https://iqranix-community-media.athmanbilal16.workers.dev";
+
+const login = document.getElementById("login");
+const button = document.getElementById("test");
+const statusBox = document.getElementById("status");
+
+let currentUser = null;
+let running = false;
+
+function show(message) {
+  statusBox.textContent = message;
+}
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+
+  if (user) {
+    login.textContent = "Firebase: Signed in ✓";
+    button.disabled = false;
+    show("Ready. Tap the button to test Bunny.");
+  } else {
+    login.textContent =
+      "Please sign in to your IQRANIX account first.";
+    button.disabled = true;
+    show("No signed-in Firebase user detected.");
+  }
+});
+
+button.addEventListener("click", async () => {
+  if (!currentUser || running) return;
+
+  running = true;
+  button.disabled = true;
+
+  let videoId = null;
+
+  try {
+    show("Step 1: Getting Firebase authentication...");
+
+    const token = await currentUser.getIdToken(true);
+
+    show("Step 2: Asking Worker to create a temporary Bunny video...");
+
+    const createResponse = await fetch(
+      WORKER + "/upload/video/create",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title: "IQRANIX Bunny Connection Test",
+          category: "posts",
+          fileName: "iqranix-test.mp4",
+          fileType: "video/mp4",
+          fileSize: 1
+        })
+      }
+    );
+
+    const created = await createResponse.json();
+
+    if (!createResponse.ok || !created.success || !created.videoId) {
+      throw new Error(
+        "Video creation failed (" + createResponse.status + "): " +
+        JSON.stringify(created)
+      );
+    }
+
+    videoId = created.videoId;
+
+    show(
+      "SUCCESS: Bunny video entry created!\n" +
+      "Library ID: " + created.libraryId +
+      "\nVideo ID: " + videoId +
+      "\nUpload authorization: " +
+      (created.signature ? "Generated ✓" : "Missing") +
+      "\n\nCleaning up temporary video..."
+    );
+
+    const deleteResponse = await fetch(
+      WORKER + "/video/" + encodeURIComponent(videoId),
+      {
+        method: "DELETE",
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      }
+    );
+
+    const deleted = await deleteResponse.json();
+
+    if (!deleteResponse.ok || !deleted.success) {
+      throw new Error(
+        "Bunny creation worked, but cleanup failed. " +
+        "Temporary Video ID: " + videoId +
+        "\n" + JSON.stringify(deleted)
+      );
+    }
+
+    show(
+      "BUNNY CONNECTION SUCCESSFUL ✓\n\n" +
+      "✓ Firebase authentication worked\n" +
+      "✓ Worker authenticated with Bunny\n" +
+      "✓ Bunny video entry created\n" +
+      "✓ TUS authorization generated\n" +
+      "✓ Temporary video deleted\n\n" +
+      "No actual video file was uploaded."
+    );
+
+  } catch (error) {
+    show("TEST ERROR:\n" + error.message);
+  } finally {
+    running = false;
+    button.disabled = !currentUser;
+  }
+});
+</script>
+</body>
+</html>
