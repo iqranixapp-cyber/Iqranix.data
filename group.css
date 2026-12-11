@@ -2528,10 +2528,17 @@ textarea:focus-visible {
 }
 
 /* =========================================================
-   LIVEKIT GROUP CALL INTERFACE
-   Matches the LiveKit markup in group.html.
-   The shared messages-livekit.js module is not modified.
+   PREMIUM LIVEKIT GROUP CALL UI
+   Champagne-gold line icons, midnight sapphire surfaces.
 ========================================================= */
+
+.group-call-view {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    overflow: hidden;
+    background: #06152b;
+}
 
 .iqranix-livekit-overlay {
     position: absolute;
@@ -2541,451 +2548,231 @@ textarea:focus-visible {
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
-    padding:
-        calc(14px + var(--safe-top))
-        16px
-        calc(16px + var(--safe-bottom));
-    color: var(--white);
+    padding: calc(15px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+    color: #f8f7f3;
     background:
-        radial-gradient(circle at 50% 28%, rgba(35, 67, 103, .9), transparent 48%),
-        linear-gradient(160deg, #102743 0%, #07172F 62%, #050F20 100%);
+        radial-gradient(ellipse at 50% 35%, rgba(32, 62, 99, .78), transparent 54%),
+        radial-gradient(ellipse at 50% 100%, rgba(185, 151, 84, .10), transparent 42%),
+        linear-gradient(155deg, #102743 0%, #07172f 55%, #040d1b 100%);
 }
 
 .livekit-call-header {
+    position: relative;
+    z-index: 4;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
     min-height: 48px;
 }
 
-.livekit-call-heading {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.livekit-brand-mark {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border: 1px solid rgba(233, 213, 167, .38);
+    border-radius: 14px;
+    color: #e9d5a7;
+    background: linear-gradient(145deg, rgba(233,213,167,.15), rgba(255,255,255,.035));
 }
 
-.livekit-call-heading span {
-    color: var(--gold-light);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-}
+.livekit-brand-mark svg { width: 22px; height: 22px; }
+.livekit-call-heading { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.livekit-call-heading span { color: #e9d5a7; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.livekit-call-heading strong { color: #f3f5f8; font-size: 12px; font-weight: 600; }
 
-.livekit-call-heading strong {
-    color: #EAF0F7;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.livekit-icon-button,
-.livekit-panel-heading button {
-    width: 39px;
-    height: 39px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.livekit-icon-button {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
     flex: 0 0 auto;
     border: 1px solid rgba(255,255,255,.13);
     border-radius: 50%;
-    color: var(--white);
-    background: rgba(255,255,255,.09);
-    font-size: 23px;
+    color: #e9d5a7;
+    background: rgba(255,255,255,.07);
 }
+.livekit-icon-button svg { width: 20px; height: 20px; }
 
-.livekit-call-info {
+.livekit-call-main {
+    position: relative;
+    flex: 1;
+    min-height: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 13px;
-    padding: 18px 8px 14px;
-    text-align: left;
+    padding: 22px 0 16px;
+    text-align: center;
 }
+
+.livekit-call-orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(68vw, 270px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -58%);
+    border: 1px solid rgba(233,213,167,.12);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.livekit-call-orbit::before,
+.livekit-call-orbit::after {
+    content: "";
+    position: absolute;
+    inset: 13%;
+    border: 1px solid rgba(233,213,167,.10);
+    border-radius: 50%;
+}
+.livekit-call-orbit::after { inset: 26%; border-color: rgba(233,213,167,.08); }
+.livekit-call-orbit span { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #d8b978; box-shadow: 0 0 14px rgba(216,185,120,.7); }
+.livekit-call-orbit span:nth-child(1) { top: 14%; left: 22%; }
+.livekit-call-orbit span:nth-child(2) { right: 13%; top: 48%; }
+.livekit-call-orbit span:nth-child(3) { bottom: 13%; left: 38%; }
 
 .livekit-call-avatar {
-    width: 58px;
-    height: 58px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    border: 1px solid rgba(233,213,167,.55);
+    position: relative;
+    z-index: 1;
+    width: 112px;
+    height: 112px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 23px;
+    border: 1px solid rgba(233,213,167,.75);
     border-radius: 50%;
-    color: var(--navy);
-    background: linear-gradient(145deg, #F1DDAF, #B99754);
-    box-shadow: 0 8px 24px rgba(0,0,0,.2);
-    font-size: 17px;
+    color: #10223b;
+    background: linear-gradient(145deg, #f0dfb8 0%, #c5a66a 100%);
+    box-shadow: 0 0 0 9px rgba(216,185,120,.07), 0 18px 55px rgba(0,0,0,.28);
+    font-size: 30px;
     font-weight: 800;
 }
 
-.livekit-call-info > div:last-child {
-    min-width: 0;
-}
+.livekit-call-main h2 { position: relative; z-index: 1; max-width: 90%; color: #fff; font-size: clamp(21px, 6vw, 28px); font-weight: 700; letter-spacing: -.04em; }
+.livekit-call-status { position: relative; z-index: 1; margin-top: 9px; color: #c5d0df; font-size: 13px; }
+.livekit-call-duration { position: relative; z-index: 1; margin-top: 13px; color: #e9d5a7; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .12em; }
 
-.livekit-call-info strong {
-    display: block;
-    color: var(--white);
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.livekit-call-info p {
-    margin-top: 4px;
-    color: #B8C6D6;
-    font-size: 12px;
-}
-
-.livekit-call-info small {
-    display: inline-block;
-    margin-top: 5px;
-    color: var(--gold-light);
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
-}
-
-#callParticipantsGrid.group-call-participants {
-    flex: 1;
-    min-height: 100px;
+.livekit-participant-grid {
+    position: relative;
+    z-index: 2;
     width: 100%;
+    max-width: 680px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: center;
-    align-items: stretch;
-    gap: 12px;
-    padding: 12px 0 18px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    gap: 9px;
+    margin-top: 24px;
 }
-
-.livekit-participant-tile {
-    position: relative;
-    min-height: 132px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 11px;
-    padding: 14px 9px;
-    overflow: hidden;
-    border: 1px solid rgba(233,213,167,.2);
-    border-radius: 20px;
-    background: linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.045));
-    box-shadow: 0 8px 24px rgba(0,0,0,.12);
-}
-
-.participant-avatar {
-    width: 66px;
-    height: 66px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid rgba(233,213,167,.65);
-    border-radius: 50%;
-    color: var(--navy);
-    background: linear-gradient(145deg, #F1DDAF, #B99754);
-    font-size: 19px;
-    font-weight: 800;
-}
-
-.participant-name {
-    max-width: 100%;
-    color: #F5F7FA;
-    font-size: 12px;
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.livekit-participant-tile video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    background: #020812;
-}
-
-.livekit-video-stage {
-    position: relative;
-    display: none;
-    width: 100%;
-    min-height: 120px;
-    max-height: 34vh;
-    overflow: hidden;
-    border-radius: 18px;
-    background: #020812;
-}
-
-.livekit-video-stage video {
-    width: 100%;
-    height: 100%;
-    max-height: 34vh;
-    object-fit: cover;
-    border-radius: 18px;
-}
-
-#localVideo {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    width: 92px;
-    height: 124px;
-    border: 1px solid rgba(233,213,167,.65);
-    border-radius: 12px;
-    background: #15243A;
-    object-fit: cover;
-}
-
-#callRemoteAudioContainer {
-    display: none;
-}
-
-.livekit-call-controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 7px;
-    width: 100%;
-    min-height: 91px;
-    margin-top: auto;
-    padding: 12px 5px calc(10px + var(--safe-bottom));
-    border: 1px solid rgba(255,255,255,.08);
-    border-radius: 22px;
-    background: rgba(255,255,255,.075);
-    backdrop-filter: blur(14px);
-}
-
-.livekit-call-controls button {
-    min-width: 52px;
-    min-height: 62px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 5px 3px;
-    border-radius: 15px;
-    color: var(--white);
-    background: transparent;
-    transition: background .18s ease, transform .18s ease;
-}
-
-.livekit-call-controls button > span {
-    width: 43px;
-    height: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    color: var(--white);
-    background: rgba(255,255,255,.13);
-    font-size: 18px;
-}
-
-.livekit-call-controls button small {
-    color: #D4DDE7;
-    font-size: 9px;
-    font-weight: 600;
-}
-
-.livekit-call-controls button.active > span {
-    color: var(--navy);
-    background: var(--gold-light);
-}
-
-.livekit-call-controls button:active {
-    transform: scale(.94);
-}
-
-.livekit-call-controls button.livekit-end-call > span {
-    color: var(--white);
-    background: #D94747;
-    transform: rotate(135deg);
-}
-
-.livekit-participant-panel {
-    position: absolute;
-    z-index: 5;
-    top: calc(70px + var(--safe-top));
-    right: 12px;
-    bottom: calc(112px + var(--safe-bottom));
-    width: min(310px, calc(100% - 24px));
-    padding: 15px;
-    overflow-y: auto;
-    border: 1px solid rgba(233,213,167,.28);
-    border-radius: 20px;
-    color: var(--white);
-    background: #102440;
-    box-shadow: 0 18px 45px rgba(0,0,0,.38);
-}
-
-.livekit-panel-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-}
-
-.livekit-panel-heading strong {
-    color: var(--gold-light);
-    font-size: 14px;
-}
-
-.livekit-panel-heading button {
-    width: 32px;
-    height: 32px;
-    font-size: 21px;
-}
-
-.call-participant-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 2px;
-    border-bottom: 1px solid rgba(255,255,255,.09);
-}
-
-.call-participant-row > div {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+.livekit-participant-grid:empty { display: none; }
+.livekit-participant-grid .call-participant-tile,
+.livekit-participant-grid > div {
     min-width: 0;
+    min-height: 70px;
+    border: 1px solid rgba(233,213,167,.18);
+    border-radius: 16px;
+    color: #f4f5f7;
+    background: rgba(255,255,255,.07);
 }
 
-.call-participant-row strong {
-    color: var(--white);
-    font-size: 12px;
-    overflow-wrap: anywhere;
+.livekit-video-stage { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.livekit-video-stage video { display: none; }
+#callRemoteAudioContainer { display: none !important; }
+
+.livekit-bottom-panel {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 15px 12px 12px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 25px;
+    background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.035));
+    box-shadow: 0 15px 45px rgba(0,0,0,.20);
+    backdrop-filter: blur(18px);
 }
 
-.call-participant-row small {
-    color: #AEBBCD;
-    font-size: 10px;
+.livekit-control-row { display: flex; align-items: flex-start; justify-content: space-around; gap: 5px; }
+.livekit-control {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    color: #dce4ee;
+    background: transparent;
 }
+.livekit-control-icon {
+    width: clamp(47px, 13vw, 56px);
+    height: clamp(47px, 13vw, 56px);
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(233,213,167,.22);
+    border-radius: 19px;
+    color: #e9d5a7;
+    background: rgba(255,255,255,.075);
+    transition: transform .18s ease, background .18s ease;
+}
+.livekit-control:active .livekit-control-icon { transform: scale(.94); background: rgba(216,185,120,.18); }
+.livekit-control-icon svg { width: 23px; height: 23px; stroke-width: 1.7; }
+.livekit-control small { color: #c4cedb; font-size: 10px; font-weight: 600; }
+.livekit-end-control .livekit-control-icon { color: #fff; border-color: rgba(228,83,83,.45); background: linear-gradient(145deg, #e65b5b, #b92f3b); box-shadow: 0 8px 20px rgba(185,47,59,.25); }
+.livekit-end-control .livekit-control-icon svg { transform: rotate(135deg); stroke: #fff; }
+.livekit-security-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 13px; color: rgba(221,229,238,.62); font-size: 9px; letter-spacing: .04em; }
+.livekit-security-note svg { width: 12px; height: 12px; color: #d8b978; }
 
-.remove-participant-button {
-    padding: 7px 10px;
-    border-radius: 9px;
-    color: #FFDADA;
-    background: rgba(217,71,71,.2);
-    font-size: 10px;
-    font-weight: 700;
+.livekit-participant-sheet {
+    position: absolute;
+    z-index: 10;
+    left: 12px;
+    right: 12px;
+    bottom: calc(18px + var(--safe-bottom));
+    max-height: 55%;
+    overflow: auto;
+    padding: 17px;
+    border: 1px solid rgba(233,213,167,.25);
+    border-radius: 22px;
+    color: #fff;
+    background: #102440;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4);
 }
+.livekit-panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.livekit-panel-heading strong { color: #e9d5a7; font-size: 14px; }
+.livekit-panel-heading button { width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; color: #fff; background: rgba(255,255,255,.08); font-size: 22px; }
 
 .livekit-incoming-overlay {
     position: fixed;
     inset: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 22px;
-    background: rgba(2,9,20,.78);
-    backdrop-filter: blur(9px);
+    z-index: 1400;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(ellipse at 50% 30%, rgba(32,62,99,.88), transparent 58%), linear-gradient(155deg, #102743, #061329 72%);
 }
-
-.livekit-incoming-card {
-    width: min(360px, 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 28px 22px 23px;
-    border: 1px solid rgba(233,213,167,.3);
-    border-radius: 25px;
-    color: var(--white);
-    background: linear-gradient(155deg, #173452, #07172F 72%);
-    box-shadow: 0 22px 60px rgba(0,0,0,.4);
-    text-align: center;
-}
-
-.livekit-incoming-card h2 {
-    margin-top: 17px;
-    font-size: 19px;
-}
-
-.livekit-incoming-card p {
-    margin-top: 7px;
-    color: #B8C6D6;
-    font-size: 13px;
-}
-
-.livekit-incoming-actions {
-    width: 100%;
-    display: flex;
-    gap: 12px;
-    margin-top: 25px;
-}
-
-.livekit-incoming-actions button {
-    flex: 1;
-    min-height: 45px;
-    border-radius: 13px;
-    color: var(--white);
-    background: #1B9A69;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.livekit-incoming-actions button:last-child {
-    background: #D94747;
-}
-
-.livekit-toast-container {
-    position: fixed;
-    z-index: 150;
-    top: calc(14px + var(--safe-top));
-    left: 50%;
-    width: min(390px, calc(100% - 28px));
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    transform: translateX(-50%);
-    pointer-events: none;
-}
-
-.livekit-toast-container .toast {
-    padding: 12px 15px;
-    border: 1px solid rgba(233,213,167,.25);
-    border-radius: 13px;
-    color: var(--white);
-    background: #102440;
-    box-shadow: 0 9px 28px rgba(0,0,0,.24);
-    font-size: 12px;
-}
-
-@media (max-width: 380px) {
-    .iqranix-livekit-overlay {
-        padding-left: 11px;
-        padding-right: 11px;
-    }
-
-    .livekit-call-controls {
-        gap: 2px;
-        padding-left: 2px;
-        padding-right: 2px;
-    }
-
-    .livekit-call-controls button {
-        min-width: 45px;
-    }
-
-    .livekit-call-controls button > span {
-        width: 39px;
-        height: 39px;
-    }
-}
+.incoming-call-card { width: min(100%, 390px); display: flex; flex-direction: column; align-items: center; padding: 38px 24px 30px; border: 1px solid rgba(233,213,167,.22); border-radius: 30px; background: rgba(255,255,255,.055); box-shadow: 0 24px 80px rgba(0,0,0,.28); backdrop-filter: blur(20px); }
+.incoming-call-emblem { width: 94px; height: 94px; display: grid; place-items: center; margin-bottom: 25px; border: 1px solid rgba(233,213,167,.6); border-radius: 50%; color: #10223b; background: linear-gradient(145deg, #f0dfb8, #bd9c5d); box-shadow: 0 0 0 10px rgba(216,185,120,.07), 0 12px 35px rgba(0,0,0,.2); }
+.incoming-call-emblem svg { width: 40px; height: 40px; stroke-width: 1.6; }
+.incoming-eyebrow { color: #e9d5a7; font-size: 9px; font-weight: 800; letter-spacing: .18em; }
+.incoming-call-card h2 { margin-top: 12px; color: #fff; font-size: 25px; font-weight: 700; text-align: center; }
+.incoming-call-card p { margin-top: 7px; color: #bdc9d8; font-size: 13px; }
+.incoming-call-actions { width: 100%; display: flex; justify-content: center; gap: 66px; margin-top: 39px; }
+.incoming-call-actions button { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,.22); }
+.incoming-call-actions svg { width: 27px; height: 27px; stroke: #fff; transform: rotate(135deg); }
+.incoming-decline { background: linear-gradient(145deg, #e45b60, #b82f3d); }
+.incoming-accept { background: linear-gradient(145deg, #2bbd8d, #12805e); }
+.incoming-action-labels { width: 190px; display: flex; justify-content: space-between; margin-top: 10px; color: #c7d1df; font-size: 10px; }
+.livekit-toast-container { position: fixed; z-index: 1600; top: calc(12px + var(--safe-top)); left: 12px; right: 12px; pointer-events: none; }
 
 @media (min-width: 700px) {
-    .iqranix-livekit-overlay {
-        padding-left: 28px;
-        padding-right: 28px;
-    }
-
-    #callParticipantsGrid.group-call-participants {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+    .iqranix-livekit-overlay { max-width: 850px; left: 50%; transform: translateX(-50%); border-left: 1px solid rgba(255,255,255,.08); border-right: 1px solid rgba(255,255,255,.08); }
+    .livekit-call-main { padding-top: 30px; }
+}
+@media (max-height: 650px) {
+    .livekit-call-avatar { width: 78px; height: 78px; margin-bottom: 13px; font-size: 23px; }
+    .livekit-call-orbit { width: 205px; }
+    .livekit-call-main { padding: 8px 0; }
+    .livekit-bottom-panel { padding-top: 10px; }
+    .livekit-control-icon { width: 45px; height: 45px; }
+    .incoming-call-card { padding-top: 25px; padding-bottom: 22px; }
 }
