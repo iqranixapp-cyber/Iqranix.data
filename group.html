@@ -769,93 +769,100 @@
 
 
         <!-- =====================================
-             GROUP CALL OVERLAY
-             LiveKit call interface will be connected
-             through group.js.
+             GROUP CALL VIEW
+             LiveKit markup uses the exact IDs expected by
+             the existing messages-livekit.js module.
         ====================================== -->
 
-        <section
-            class="group-call-view"
-            id="groupCallView"
-            hidden>
+        <section class="group-call-view" id="groupCallView" hidden>
 
             <div class="group-call-header">
-
-                <button
-                    type="button"
-                    id="leaveGroupCallBtn"
-                    class="icon-btn"
-                    aria-label="Leave call">
-
+                <button type="button" id="leaveGroupCallBtn"
+                    class="icon-btn" aria-label="Leave call">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="m15 18-6-6 6-6"></path>
                     </svg>
-
                 </button>
-
                 <div>
                     <h2 id="groupCallName">Group call</h2>
                     <p id="groupCallStatus">Connecting...</p>
                 </div>
-
             </div>
 
+            <section id="callOverlay" class="iqranix-livekit-overlay" hidden>
+                <header class="livekit-call-header">
+                    <div class="livekit-call-heading">
+                        <span id="callTypeLabel">Group audio call</span>
+                        <strong id="callParticipantCount">1 participant</strong>
+                    </div>
+                    <button type="button" id="minimizeCallButton"
+                        class="livekit-icon-button" aria-label="Minimize call">−</button>
+                </header>
 
-            <div
-                class="group-call-participants"
-                id="groupCallParticipants">
+                <div class="livekit-call-info">
+                    <div id="callAvatar" class="livekit-call-avatar">IQ</div>
+                    <div>
+                        <strong id="callParticipantName">Group call</strong>
+                        <p id="callStatus">Connecting securely...</p>
+                        <small id="callDuration">00:00</small>
+                    </div>
+                </div>
 
-                <!-- LiveKit participant tiles will appear here -->
+                <div id="callParticipantsGrid" class="group-call-participants"></div>
+                <div id="callRemoteAudioContainer" hidden></div>
 
-            </div>
+                <div class="livekit-video-stage">
+                    <video id="remoteVideo" autoplay playsinline></video>
+                    <video id="localVideo" autoplay muted playsinline></video>
+                </div>
 
+                <div class="livekit-call-controls">
+                    <button type="button" id="muteCallButton" aria-label="Mute microphone">
+                        <span>🎙</span><small>Mute</small>
+                    </button>
+                    <button type="button" id="speakerCallButton" aria-label="Toggle speaker">
+                        <span>🔊</span><small>Speaker</small>
+                    </button>
+                    <button type="button" id="cameraCallButton" aria-label="Toggle camera">
+                        <span>📷</span><small>Camera</small>
+                    </button>
+                    <button type="button" id="showCallParticipantsButton" aria-label="Show participants">
+                        <span>👥</span><small>People</small>
+                    </button>
+                    <button type="button" id="endCallButton" class="livekit-end-call"
+                        aria-label="End call">
+                        <span>☎</span><small>Leave</small>
+                    </button>
+                </div>
 
-            <div class="group-call-controls">
-
-                <button
-                    type="button"
-                    id="groupCallMuteBtn"
-                    aria-label="Mute microphone">
-
-                    <span class="control-icon">🎙</span>
-                    <small>Mute</small>
-
-                </button>
-
-                <button
-                    type="button"
-                    id="groupCallSpeakerBtn"
-                    aria-label="Toggle speaker">
-
-                    <span class="control-icon">🔊</span>
-                    <small>Speaker</small>
-
-                </button>
-
-                <button
-                    type="button"
-                    id="groupCallCameraBtn"
-                    aria-label="Toggle camera">
-
-                    <span class="control-icon">📷</span>
-                    <small>Camera</small>
-
-                </button>
-
-                <button
-                    type="button"
-                    id="groupCallEndBtn"
-                    class="end-group-call-btn"
-                    aria-label="End call">
-
-                    <span class="control-icon">☎</span>
-                    <small>Leave</small>
-
-                </button>
-
-            </div>
-
+                <aside id="callParticipantManagement" class="livekit-participant-panel" hidden>
+                    <div class="livekit-panel-heading">
+                        <strong>Participants</strong>
+                        <button type="button" id="closeCallParticipants"
+                            aria-label="Close participants">×</button>
+                    </div>
+                    <div id="callParticipantList"></div>
+                </aside>
+            </section>
         </section>
+
+        <!-- Incoming-call elements are required by the shared LiveKit module. -->
+        <section id="incomingCallOverlay" class="livekit-incoming-overlay" hidden>
+            <div class="livekit-incoming-card">
+                <div class="livekit-call-avatar">IQ</div>
+                <h2 id="incomingCallerName">Incoming call</h2>
+                <p id="incomingCallType">Audio call</p>
+                <div class="livekit-incoming-actions">
+                    <button type="button" id="acceptCallButton">Accept</button>
+                    <button type="button" id="declineCallButton">Decline</button>
+                </div>
+            </div>
+        </section>
+
+        <audio id="iqranixIncomingRingtone" loop preload="none"></audio>
+        <audio id="iqranixOutgoingRingback" loop preload="none"></audio>
+        <div id="toastContainer" class="livekit-toast-container"
+            aria-live="polite" aria-atomic="true"></div>
 
     </main>
 
