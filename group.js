@@ -1,37 +1,31 @@
-/* ============================================================
-   IQRANIX GROUPS
-   COMPLETE UPDATED JAVASCRIPT
 
+/* ============================================================
+   IQRANIX GROUPS — COMPLETE JAVASCRIPT
    Firebase SDK: 12.17.1
    Media: Cloudflare R2
 
-   Features:
-   - Real-time group list
+   FEATURES
+   - Real-time group list and messages
    - Group search
-   - Create groups
-   - Group photos through R2
-   - Search and select members
-   - Real-time group messages
-   - Image/video messages through R2
-   - Group details
-   - Admin controls
-   - Add/remove group members
+   - Create groups and upload group photos
+   - Search, select and add members
+   - Group details and admin controls
    - Edit group name and photo
-   - Group call entry points
+   - Remove group members
+   - Image/video messages through R2
+   - Long-press message action menu
+   - Recall your own messages for everyone
+   - Admin-only delete-all-messages action
+   - In-app confirmation dialogs
+   - Group audio/video call entry points
 
-   FIXES:
-   - Create button enables/disables correctly
-   - Full-screen create modal remains CSS-controlled
-   - Avatar rendering works with IMG and DIV elements
-   - Group photo previews work with IMG and DIV elements
-   - Member search handles fast typing correctly
-   - Existing members are excluded in add-members mode
-   - Media loading checks the active conversation
-
-   Firestore:
+   FIRESTORE
    groups/{groupId}
    groups/{groupId}/messages/{messageId}
 
+   IMPORTANT
+   Firestore rules must independently enforce message
+   ownership and group-admin permissions.
 ============================================================ */
 
 
@@ -53,6 +47,8 @@ import {
     addDoc,
     setDoc,
     updateDoc,
+    deleteDoc,
+    writeBatch,
     query,
     where,
     orderBy,
@@ -79,6 +75,8 @@ const MAX_GROUP_CALL_PARTICIPANTS = 10;
 
 const MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024;
 const MAX_GROUP_PHOTO_SIZE = 8 * 1024 * 1024;
+
+const LONG_PRESS_DURATION = 550;
 
 
 /* ============================================================
@@ -121,7 +119,11 @@ const groupState = {
     memberSearchRequestId: 0,
 
     mediaCache: new Map(),
-    mediaLoaders: new Map()
+    mediaLoaders: new Map(),
+
+    messageActionMenu: null,
+    messageLongPressTimer: null,
+    longPressTriggered: false
 };
 
 
@@ -131,26 +133,17 @@ const groupState = {
 
 function show(id) {
     const element = $(id);
-
-    if (element) {
-        element.hidden = false;
-    }
+    if (element) element.hidden = false;
 }
 
 function hide(id) {
     const element = $(id);
-
-    if (element) {
-        element.hidden = true;
-    }
+    if (element) element.hidden = true;
 }
 
 function setText(id, value) {
     const element = $(id);
-
-    if (element) {
-        element.textContent = value ?? "";
-    }
+    if (element) element.textContent = value ?? "";
 }
 
 function escapeHTML(value = "") {
@@ -260,18 +253,204 @@ function getGroupMessages(groupId) {
     );
 }
 
+function getMessageDocument(groupId, messageId) {
+    return doc(
+        db,
+        GROUPS_COLLECTION,
+        groupId,
+        "messages",
+        messageId
+    );
+}
+
 function getUserDocument(uid) {
     return doc(db, USERS_COLLECTION, uid);
 }
 
 
 /* ============================================================
+   IN-APP CONFIRMATION DIALOG
+============================================================ */
+
+function closeActionDialog() {
+    document.getElementById("iqranixActionDialog")?.remove();
+}
+
+function showActionDialog({
+    title = "Confirm action",
+    message = "",
+    confirmText = "Continue",
+    cancelText = "Cancel",
+    danger = false,
+    inputValue = null
+} = {}) {
+    closeActionDialog();
+
+    return new Promise(resolve => {
+        const overlay = document.createElement("div");
+
+        overlay.id = "iqranixActionDialog";
+        overlay.className = "group-action-dialog";
+
+        overlay.style.cssText = `
+            position:fixed;
+            inset:0;
+            z-index:100000;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:22px;
+            background:rgba(3,12,27,.68);
+            backdrop-filter:blur(7px);
+        `;
+
+        const panel = document.createElement("div");
+
+        panel.className = "group-action-dialog-panel";
+
+        panel.style.cssText = `
+            width:100%;
+            max-width:390px;
+            padding:24px;
+            border-radius:22px;
+            background:#fff;
+            color:#172338;
+            box-shadow:0 20px 70px rgba(0,0,0,.25);
+        `;
+
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+
+        heading.style.cssText = `
+            margin:0 0 10px;
+            font-size:19px;
+            font-weight:700;
+            color:#102344;
+        `;
+
+        const description = document.createElement("p");
+        description.textContent = message;
+
+        description.style.cssText = `
+            margin:0 0 18px;
+            color:#667085;
+            font-size:14px;
+            line-height:1.6;
+        `;
+
+        panel.append(heading, description);
+
+        let input = null;
+
+        if (inputValue !== null) {
+            input = document.createElement("input");
+
+            input.type = "text";
+            input.value = inputValue;
+            input.maxLength = 60;
+
+            input.style.cssText = `
+                width:100%;
+                box-sizing:border-box;
+                padding:13px;
+                border:1px solid #dce2ea;
+                border-radius:12px;
+                outline:none;
+                font:inherit;
+                margin-bottom:18px;
+            `;
+
+            panel.appendChild(input);
+        }
+
+        const actions = document.createElement("div");
+
+        actions.style.cssText = `
+            display:flex;
+            gap:10px;
+            justify-content:flex-end;
+        `;
+
+        const cancel = document.createElement("button");
+
+        cancel.type = "button";
+        cancel.textContent = cancelText;
+
+        cancel.style.cssText = `
+            border:1px solid #e1e5eb;
+            background:#fff;
+            color:#344054;
+            padding:11px 16px;
+            border-radius:11px;
+            font-weight:600;
+        `;
+
+        const confirm = document.createElement("button");
+
+        confirm.type = "button";
+        confirm.textContent = confirmText;
+
+        confirm.style.cssText = `
+            border:0;
+            background:${danger ? "#c93645" : "#102c50"};
+            color:#fff;
+            padding:11px 17px;
+            border-radius:11px;
+            font-weight:700;
+        `;
+
+        actions.append(cancel, confirm);
+        panel.appendChild(actions);
+        overlay.appendChild(panel);
+        document.body.appendChild(overlay);
+
+        let completed = false;
+
+        function finish(result) {
+            if (completed) return;
+
+            completed = true;
+            overlay.remove();
+            resolve(result);
+        }
+
+        cancel.addEventListener("click", () => finish(null));
+
+        confirm.addEventListener("click", () => {
+            if (input) {
+                finish(input.value.trim());
+            } else {
+                finish(true);
+            }
+        });
+
+        overlay.addEventListener("click", event => {
+            if (event.target === overlay) finish(null);
+        });
+
+        overlay.addEventListener("keydown", event => {
+            if (event.key === "Escape") finish(null);
+
+            if (
+                event.key === "Enter" &&
+                event.target === input
+            ) {
+                finish(input.value.trim());
+            }
+        });
+
+        if (input) {
+            input.focus();
+            input.select();
+        } else {
+            confirm.focus();
+        }
+    });
+}
+
+
+/* ============================================================
    AVATAR HELPER
-
-   Supports both:
-   - IMG elements
-   - DIV / SPAN / other container elements
-
 ============================================================ */
 
 function makeInitialsImage(name = "") {
@@ -290,7 +469,7 @@ function makeInitialsImage(name = "") {
                   y="63"
                   text-anchor="middle"
                   dominant-baseline="middle"
-                  font-family="Arial, sans-serif"
+                  font-family="Arial,sans-serif"
                   font-size="38"
                   font-weight="600"
                   fill="#E5C98A">${initials}</text>
@@ -303,8 +482,6 @@ function makeInitialsImage(name = "") {
 
 function setAvatarContent(element, name = "", imageUrl = "") {
     if (!element) return;
-
-    const initials = getInitials(name);
 
     if (element.tagName === "IMG") {
         element.src = imageUrl || makeInitialsImage(name);
@@ -325,36 +502,25 @@ function setAvatarContent(element, name = "", imageUrl = "") {
         return;
     }
 
-    const initialsElement = document.createElement("span");
+    const initials = document.createElement("span");
 
-    initialsElement.className = "avatar-initials";
-    initialsElement.textContent = initials;
+    initials.className = "avatar-initials";
+    initials.textContent = getInitials(name);
 
-    element.appendChild(initialsElement);
+    element.appendChild(initials);
 }
 
 
 /* ============================================================
    CREATE BUTTON STATE
-
-   Normal create:
-   - Group name required
-   - At least one selected member required
-
-   Add-members mode:
-   - At least one selected member required
-
 ============================================================ */
 
 function updateCreateGroupButtonState() {
     const button = $("confirmCreateGroupBtn");
-
     if (!button) return;
 
     const name = $("newGroupName")?.value.trim() || "";
-
-    const selectedCount =
-        groupState.selectedMembers.size;
+    const selectedCount = groupState.selectedMembers.size;
 
     const canSubmit = groupState.addingMembersMode
         ? selectedCount > 0
@@ -390,7 +556,7 @@ async function loadCurrentProfile() {
 
 
 /* ============================================================
-   CLOUDFLARE R2 AUTHENTICATION
+   CLOUDFLARE R2
 ============================================================ */
 
 async function getR2Headers() {
@@ -405,18 +571,12 @@ async function getR2Headers() {
     };
 }
 
-
-/* ============================================================
-   UPLOAD TO CLOUDFLARE R2
-============================================================ */
-
 async function uploadGroupFile(file, groupId) {
     if (!file || !groupId) {
         throw new Error("Missing file or group ID.");
     }
 
     const headers = await getR2Headers();
-
     const formData = new FormData();
 
     formData.append("file", file);
@@ -459,11 +619,6 @@ async function uploadGroupFile(file, groupId) {
     };
 }
 
-
-/* ============================================================
-   DOWNLOAD FROM CLOUDFLARE R2
-============================================================ */
-
 async function downloadGroupMedia(groupId, mediaKey) {
     if (!groupId || !mediaKey) {
         throw new Error("Media information is incomplete.");
@@ -482,9 +637,7 @@ async function downloadGroupMedia(groupId, mediaKey) {
     const loadingPromise = (async () => {
         const headers = await getR2Headers();
 
-        const url = new URL(
-            `${R2_WORKER_URL}/download`
-        );
+        const url = new URL(`${R2_WORKER_URL}/download`);
 
         url.searchParams.set("conversationId", groupId);
         url.searchParams.set("key", mediaKey);
@@ -495,13 +648,10 @@ async function downloadGroupMedia(groupId, mediaKey) {
         });
 
         if (!response.ok) {
-            throw new Error(
-                "Unable to download media from R2."
-            );
+            throw new Error("Unable to download media from R2.");
         }
 
         const blob = await response.blob();
-
         const objectURL = URL.createObjectURL(blob);
 
         groupState.mediaCache.set(cacheKey, objectURL);
@@ -517,11 +667,6 @@ async function downloadGroupMedia(groupId, mediaKey) {
         groupState.mediaLoaders.delete(cacheKey);
     }
 }
-
-
-/* ============================================================
-   MEDIA CACHE CLEANUP
-============================================================ */
 
 function clearGroupMediaCache() {
     groupState.mediaCache.forEach(url => {
@@ -539,8 +684,6 @@ function clearGroupMediaCache() {
 
 async function loadGroupPhoto(group, element) {
     if (!element || !group) return;
-
-    const groupId = group.id;
 
     if (!group.photoKey) {
         setAvatarContent(element, group.name);
@@ -624,35 +767,24 @@ function listenToGroups() {
                 }
 
                 groupState.activeGroup = updated;
-
                 updateConversationHeader();
             }
         },
 
         error => {
-            console.error(
-                "Firestore group listener error:",
-                error
-            );
+            console.error("Group listener:", error);
 
             hide("groupsLoading");
 
-            setText(
-                "groupsEmptyTitle",
-                "Unable to load groups"
-            );
+            setText("groupsEmptyTitle", "Unable to load groups");
 
             setText(
                 "groupsEmptyDescription",
-                error.message ||
-                "Check your connection and Firestore rules."
+                error.message || "Check your connection and Firestore rules."
             );
 
             show("groupsEmptyState");
-
-            notify(
-                "Could not load groups. Check the console for details."
-            );
+            notify("Could not load groups.");
         }
     );
 }
@@ -664,20 +796,15 @@ function listenToGroups() {
 
 function renderGroups() {
     const container = $("groupsList");
-
     if (!container) return;
 
     container.innerHTML = "";
 
-    const search = groupState.groupSearch
-        .trim()
-        .toLowerCase();
+    const search = groupState.groupSearch.trim().toLowerCase();
 
-    const filtered = groupState.groups.filter(group => {
-        return String(group.name || "")
-            .toLowerCase()
-            .includes(search);
-    });
+    const filtered = groupState.groups.filter(group =>
+        String(group.name || "").toLowerCase().includes(search)
+    );
 
     if (!filtered.length) {
         show("groupsEmptyState");
@@ -718,17 +845,18 @@ function renderGroups() {
                 </div>
 
                 <div class="group-list-bottom">
-                    <span>${escapeHTML(group.lastMessage || `${memberCount} members`)}</span>
+                    <span>${escapeHTML(
+                        group.lastMessage || `${memberCount} members`
+                    )}</span>
                     <small>${memberCount} members</small>
                 </div>
             </div>
         `;
 
-        const avatar = card.querySelector(
-            ".group-list-avatar"
+        loadGroupPhoto(
+            group,
+            card.querySelector(".group-list-avatar")
         );
-
-        loadGroupPhoto(group, avatar);
 
         card.addEventListener("click", () => {
             openGroupConversation(group.id);
@@ -745,7 +873,6 @@ function renderGroups() {
 
 function bindGroupSearch() {
     const input = $("groupSearchInput");
-
     if (!input) return;
 
     input.addEventListener("input", () => {
@@ -758,24 +885,20 @@ function bindGroupSearch() {
         }
     });
 
-    $("clearGroupSearch")?.addEventListener(
-        "click",
-        () => {
-            input.value = "";
-            groupState.groupSearch = "";
+    $("clearGroupSearch")?.addEventListener("click", () => {
+        input.value = "";
+        groupState.groupSearch = "";
 
-            hide("clearGroupSearch");
+        hide("clearGroupSearch");
+        renderGroups();
 
-            renderGroups();
-
-            input.focus();
-        }
-    );
+        input.focus();
+    });
 }
 
 
 /* ============================================================
-   OPEN GROUP CONVERSATION
+   OPEN / CLOSE CONVERSATION
 ============================================================ */
 
 async function openGroupConversation(groupId) {
@@ -794,12 +917,12 @@ async function openGroupConversation(groupId) {
             ...snapshot.data()
         };
 
-        if (!getGroupMemberIds(group).includes(
-            groupState.user.uid
-        )) {
+        if (!getGroupMemberIds(group).includes(groupState.user.uid)) {
             notify("You are not a member of this group.");
             return;
         }
+
+        closeMessageActionMenu();
 
         groupState.activeGroup = group;
         groupState.currentMessageCount = 0;
@@ -808,20 +931,13 @@ async function openGroupConversation(groupId) {
         hide("groupsView");
 
         updateConversationHeader();
-
         listenToGroupMessages(groupId);
 
     } catch (error) {
         console.error("Open group:", error);
-
         notify("Unable to open this group.");
     }
 }
-
-
-/* ============================================================
-   CLOSE GROUP CONVERSATION
-============================================================ */
 
 function closeGroupConversation() {
     groupState.messageUnsubscribe?.();
@@ -829,6 +945,8 @@ function closeGroupConversation() {
     groupState.messageUnsubscribe = null;
     groupState.activeGroup = null;
     groupState.currentMessageCount = 0;
+
+    closeMessageActionMenu();
 
     hide("groupChatView");
     show("groupsView");
@@ -841,7 +959,6 @@ function closeGroupConversation() {
 
 function updateConversationHeader() {
     const group = groupState.activeGroup;
-
     if (!group) return;
 
     setText(
@@ -856,16 +973,12 @@ function updateConversationHeader() {
         `${count} ${count === 1 ? "member" : "members"}`
     );
 
-    const avatar = $("conversationGroupImage");
-
-    if (avatar) {
-        loadGroupPhoto(group, avatar);
-    }
+    loadGroupPhoto(group, $("conversationGroupImage"));
 }
 
 
 /* ============================================================
-   GROUP MESSAGE LISTENER
+   MESSAGE LISTENER
 ============================================================ */
 
 function listenToGroupMessages(groupId) {
@@ -883,9 +996,7 @@ function listenToGroupMessages(groupId) {
         messagesQuery,
 
         snapshot => {
-            if (groupState.activeGroup?.id !== groupId) {
-                return;
-            }
+            if (groupState.activeGroup?.id !== groupId) return;
 
             hide("groupMessagesLoading");
 
@@ -898,13 +1009,9 @@ function listenToGroupMessages(groupId) {
         },
 
         error => {
-            console.error(
-                "Group messages listener:",
-                error
-            );
+            console.error("Group messages listener:", error);
 
             hide("groupMessagesLoading");
-
             notify("Unable to load group messages.");
         }
     );
@@ -912,12 +1019,15 @@ function listenToGroupMessages(groupId) {
 
 
 /* ============================================================
-   RENDER GROUP MESSAGES
+   MESSAGE RENDERING
 ============================================================ */
+
+function isMessageRecalled(message) {
+    return message.deletedForEveryone === true;
+}
 
 function renderGroupMessages(messages) {
     const container = $("groupMessages");
-
     if (!container) return;
 
     const wasAtBottom =
@@ -930,6 +1040,8 @@ function renderGroupMessages(messages) {
     messages.forEach(message => {
         const ownMessage =
             message.senderId === groupState.user.uid;
+
+        const recalled = isMessageRecalled(message);
 
         const wrapper = document.createElement("div");
 
@@ -947,7 +1059,13 @@ function renderGroupMessages(messages) {
 
         let content = "";
 
-        if (
+        if (recalled) {
+            content = `
+                <p class="group-message-recalled">
+                    This message was deleted.
+                </p>
+            `;
+        } else if (
             (message.type === "image" ||
              message.type === "video") &&
             message.mediaKey
@@ -979,8 +1097,15 @@ function renderGroupMessages(messages) {
 
         container.appendChild(wrapper);
 
-        if (message.mediaKey) {
+        if (!recalled && message.mediaKey) {
             loadMessageMedia(message, wrapper);
+        }
+
+        if (
+            message.type !== "system" &&
+            !recalled
+        ) {
+            bindLongPress(wrapper, message);
         }
     });
 
@@ -1026,33 +1151,37 @@ async function loadMessageMedia(message, wrapper) {
         }
 
         if (message.type === "image") {
-            placeholder.outerHTML = `
-                <a
-                    href="${escapeHTML(mediaURL)}"
-                    target="_blank"
-                    rel="noopener"
-                    class="group-message-media"
-                >
-                    <img
-                        src="${escapeHTML(mediaURL)}"
-                        alt="Group image"
-                        loading="lazy"
-                    >
-                </a>
-            `;
+            const link = document.createElement("a");
+
+            link.href = mediaURL;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.className = "group-message-media";
+
+            const image = document.createElement("img");
+
+            image.src = mediaURL;
+            image.alt = "Group image";
+            image.loading = "lazy";
+
+            link.appendChild(image);
+            placeholder.replaceWith(link);
         }
 
         if (message.type === "video") {
-            placeholder.outerHTML = `
-                <video
-                    class="group-message-video"
-                    controls
-                    preload="metadata"
-                    playsinline
-                >
-                    <source src="${escapeHTML(mediaURL)}">
-                </video>
-            `;
+            const video = document.createElement("video");
+
+            video.className = "group-message-video";
+            video.controls = true;
+            video.preload = "metadata";
+            video.playsInline = true;
+
+            const source = document.createElement("source");
+
+            source.src = mediaURL;
+            video.appendChild(source);
+
+            placeholder.replaceWith(video);
         }
 
     } catch (error) {
@@ -1081,7 +1210,6 @@ async function sendGroupMessage() {
     if (!group || !input) return;
 
     const text = input.value.trim();
-
     if (!text) return;
 
     if (!isGroupMember(group)) {
@@ -1095,36 +1223,29 @@ async function sendGroupMessage() {
     try {
         const profile = groupState.profile || {};
 
-        await addDoc(
-            getGroupMessages(group.id),
-            {
-                senderId: groupState.user.uid,
-                senderName: getName(profile),
-                senderUsername: getUsername(profile),
-                senderPhoto: getPhoto(profile),
+        await addDoc(getGroupMessages(group.id), {
+            senderId: groupState.user.uid,
+            senderName: getName(profile),
+            senderUsername: getUsername(profile),
+            senderPhoto: getPhoto(profile),
 
-                type: "text",
-                text,
+            type: "text",
+            text,
 
-                createdAt: serverTimestamp()
-            }
-        );
+            createdAt: serverTimestamp()
+        });
 
-        await updateDoc(
-            getGroupDocument(group.id),
-            {
-                lastMessage: text.slice(0, 120),
-                lastMessageAt: serverTimestamp(),
-                lastSenderId: groupState.user.uid,
-                updatedAt: serverTimestamp()
-            }
-        );
+        await updateDoc(getGroupDocument(group.id), {
+            lastMessage: text.slice(0, 120),
+            lastMessageAt: serverTimestamp(),
+            lastSenderId: groupState.user.uid,
+            updatedAt: serverTimestamp()
+        });
 
         input.value = "";
 
     } catch (error) {
         console.error("Send group message:", error);
-
         notify("Message could not be sent.");
 
     } finally {
@@ -1136,7 +1257,7 @@ async function sendGroupMessage() {
 
 
 /* ============================================================
-   SEND IMAGE / VIDEO MESSAGE
+   SEND IMAGE / VIDEO
 ============================================================ */
 
 async function sendGroupAttachment(file) {
@@ -1165,10 +1286,7 @@ async function sendGroupAttachment(file) {
     try {
         notify("Uploading to Cloudflare R2...");
 
-        const uploaded = await uploadGroupFile(
-            file,
-            group.id
-        );
+        const uploaded = await uploadGroupFile(file, group.id);
 
         const type = file.type.startsWith("video/")
             ? "video"
@@ -1176,38 +1294,29 @@ async function sendGroupAttachment(file) {
 
         const profile = groupState.profile || {};
 
-        await addDoc(
-            getGroupMessages(group.id),
-            {
-                senderId: groupState.user.uid,
-                senderName: getName(profile),
-                senderUsername: getUsername(profile),
-                senderPhoto: getPhoto(profile),
+        await addDoc(getGroupMessages(group.id), {
+            senderId: groupState.user.uid,
+            senderName: getName(profile),
+            senderUsername: getUsername(profile),
+            senderPhoto: getPhoto(profile),
 
-                type,
-                text: "",
+            type,
+            text: "",
 
-                mediaKey: uploaded.key,
-                fileName: uploaded.fileName,
-                fileSize: uploaded.fileSize,
-                mimeType: uploaded.mimeType,
+            mediaKey: uploaded.key,
+            fileName: uploaded.fileName,
+            fileSize: uploaded.fileSize,
+            mimeType: uploaded.mimeType,
 
-                createdAt: serverTimestamp()
-            }
-        );
+            createdAt: serverTimestamp()
+        });
 
-        await updateDoc(
-            getGroupDocument(group.id),
-            {
-                lastMessage: type === "image"
-                    ? "Photo"
-                    : "Video",
-
-                lastMessageAt: serverTimestamp(),
-                lastSenderId: groupState.user.uid,
-                updatedAt: serverTimestamp()
-            }
-        );
+        await updateDoc(getGroupDocument(group.id), {
+            lastMessage: type === "image" ? "Photo" : "Video",
+            lastMessageAt: serverTimestamp(),
+            lastSenderId: groupState.user.uid,
+            updatedAt: serverTimestamp()
+        });
 
         notify("Attachment sent.");
 
@@ -1264,10 +1373,360 @@ function bindMessageControls() {
 
     $("groupVoiceBtn")?.addEventListener(
         "click",
-        () => {
-            notify("Voice messages are not enabled on this group page yet.");
-        }
+        () => notify(
+            "Voice messages are not enabled on this group page yet."
+        )
     );
+}
+
+
+/* ============================================================
+   MESSAGE ACTION MENU
+============================================================ */
+
+function closeMessageActionMenu() {
+    groupState.messageActionMenu?.remove();
+    groupState.messageActionMenu = null;
+}
+
+function showMessageActionMenu(message, ownMessage) {
+    closeMessageActionMenu();
+
+    const group = groupState.activeGroup;
+    if (!group) return;
+
+    const menu = document.createElement("div");
+
+    menu.className = "group-message-action-sheet";
+
+    menu.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:99990;
+        display:flex;
+        align-items:flex-end;
+        justify-content:center;
+        background:rgba(4,12,27,.55);
+        padding:18px;
+    `;
+
+    const panel = document.createElement("div");
+
+    panel.style.cssText = `
+        width:100%;
+        max-width:440px;
+        padding:18px;
+        border-radius:22px;
+        background:#fff;
+        box-shadow:0 15px 50px rgba(0,0,0,.25);
+    `;
+
+    const heading = document.createElement("div");
+
+    heading.textContent = "Message options";
+
+    heading.style.cssText = `
+        font-size:16px;
+        font-weight:700;
+        color:#102344;
+        padding:3px 4px 14px;
+    `;
+
+    panel.appendChild(heading);
+
+    if (ownMessage) {
+        const recallButton = document.createElement("button");
+
+        recallButton.type = "button";
+        recallButton.textContent = "Recall message for everyone";
+
+        recallButton.style.cssText = `
+            display:block;
+            width:100%;
+            padding:15px;
+            border:0;
+            border-radius:12px;
+            background:#fff4f1;
+            color:#bd3942;
+            text-align:left;
+            font-weight:700;
+            margin-bottom:9px;
+        `;
+
+        recallButton.addEventListener("click", async () => {
+            closeMessageActionMenu();
+            await recallOwnMessage(message);
+        });
+
+        panel.appendChild(recallButton);
+    }
+
+    const cancelButton = document.createElement("button");
+
+    cancelButton.type = "button";
+    cancelButton.textContent = "Cancel";
+
+    cancelButton.style.cssText = `
+        display:block;
+        width:100%;
+        padding:14px;
+        border:1px solid #e4e8ee;
+        border-radius:12px;
+        background:#fff;
+        color:#344054;
+        font-weight:600;
+    `;
+
+    cancelButton.addEventListener(
+        "click",
+        closeMessageActionMenu
+    );
+
+    panel.appendChild(cancelButton);
+
+    menu.appendChild(panel);
+
+    menu.addEventListener("click", event => {
+        if (event.target === menu) {
+            closeMessageActionMenu();
+        }
+    });
+
+    document.body.appendChild(menu);
+
+    groupState.messageActionMenu = menu;
+}
+
+
+/* ============================================================
+   LONG PRESS MESSAGE
+============================================================ */
+
+function bindLongPress(element, message) {
+    const ownMessage =
+        message.senderId === groupState.user.uid;
+
+    const start = event => {
+        if (
+            event.pointerType === "mouse" &&
+            event.button !== 0
+        ) {
+            return;
+        }
+
+        clearTimeout(groupState.messageLongPressTimer);
+
+        groupState.longPressTriggered = false;
+
+        groupState.messageLongPressTimer = setTimeout(() => {
+            groupState.longPressTriggered = true;
+
+            if (navigator.vibrate) {
+                navigator.vibrate(25);
+            }
+
+            showMessageActionMenu(message, ownMessage);
+
+        }, LONG_PRESS_DURATION);
+    };
+
+    const cancel = () => {
+        clearTimeout(groupState.messageLongPressTimer);
+    };
+
+    element.addEventListener("pointerdown", start);
+    element.addEventListener("pointerup", cancel);
+    element.addEventListener("pointerleave", cancel);
+    element.addEventListener("pointercancel", cancel);
+
+    element.addEventListener("contextmenu", event => {
+        event.preventDefault();
+
+        clearTimeout(groupState.messageLongPressTimer);
+
+        showMessageActionMenu(message, ownMessage);
+    });
+
+    element.addEventListener("click", event => {
+        if (groupState.longPressTriggered) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            groupState.longPressTriggered = false;
+        }
+    }, true);
+}
+
+
+/* ============================================================
+   RECALL OWN MESSAGE FOR EVERYONE
+============================================================ */
+
+async function recallOwnMessage(message) {
+    const group = groupState.activeGroup;
+
+    if (!group || !message?.id) return;
+
+    if (message.senderId !== groupState.user.uid) {
+        notify("You can only recall your own messages.");
+        return;
+    }
+
+    if (isMessageRecalled(message)) {
+        notify("This message has already been recalled.");
+        return;
+    }
+
+    const confirmed = await showActionDialog({
+        title: "Recall this message?",
+        message: "The message content will be replaced with a deleted-message notice for everyone in this group.",
+        confirmText: "Recall message",
+        danger: true
+    });
+
+    if (!confirmed) return;
+
+    try {
+        await updateDoc(
+            getMessageDocument(group.id, message.id),
+            {
+                deletedForEveryone: true,
+                deletedAt: serverTimestamp(),
+                deletedBy: groupState.user.uid,
+
+                text: "",
+                mediaKey: "",
+                fileName: "",
+                fileSize: 0,
+                mimeType: ""
+            }
+        );
+
+        await refreshGroupLastMessage(group.id);
+
+        notify("Message recalled for everyone.");
+
+    } catch (error) {
+        console.error("Recall message:", error);
+
+        notify(
+            error.message ||
+            "Unable to recall this message. Check Firestore rules."
+        );
+    }
+}
+
+
+/* ============================================================
+   REFRESH GROUP LAST MESSAGE
+============================================================ */
+
+async function refreshGroupLastMessage(groupId) {
+    try {
+        const latestQuery = query(
+            getGroupMessages(groupId),
+            orderBy("createdAt", "desc"),
+            limit(150)
+        );
+
+        const snapshot = await getDocs(latestQuery);
+
+        const latest = snapshot.docs
+            .map(item => ({
+                id: item.id,
+                ...item.data()
+            }))
+            .find(item => !isMessageRecalled(item));
+
+        let lastMessage = "No messages yet";
+        let lastSenderId = "";
+
+        if (latest) {
+            lastSenderId = latest.senderId || "";
+
+            if (latest.type === "image") {
+                lastMessage = "Photo";
+            } else if (latest.type === "video") {
+                lastMessage = "Video";
+            } else {
+                lastMessage = latest.text || "Message";
+            }
+        }
+
+        await updateDoc(getGroupDocument(groupId), {
+            lastMessage: lastMessage.slice(0, 120),
+            lastSenderId,
+            lastMessageAt: latest?.createdAt || serverTimestamp(),
+            updatedAt: serverTimestamp()
+        });
+
+    } catch (error) {
+        console.warn("Refresh group last message:", error);
+    }
+}
+
+
+/* ============================================================
+   ADMIN: DELETE ALL GROUP MESSAGES
+============================================================ */
+
+async function deleteAllGroupMessages() {
+    const group = groupState.activeGroup;
+
+    if (!group || !isGroupAdmin(group)) {
+        notify("Only the group admin can delete all messages.");
+        return;
+    }
+
+    const confirmed = await showActionDialog({
+        title: "Delete all group messages?",
+        message: "This permanently deletes all message documents in this group for every member. This action cannot be undone.",
+        confirmText: "Delete all messages",
+        danger: true
+    });
+
+    if (!confirmed) return;
+
+    try {
+        notify("Deleting group messages...");
+
+        const snapshot = await getDocs(
+            getGroupMessages(group.id)
+        );
+
+        const docs = snapshot.docs;
+
+        // Firestore batches support up to 500 operations.
+        // Use smaller batches to leave room for future changes.
+        for (let index = 0; index < docs.length; index += 400) {
+            const batch = writeBatch(db);
+
+            docs.slice(index, index + 400).forEach(item => {
+                batch.delete(item.ref);
+            });
+
+            await batch.commit();
+        }
+
+        await updateDoc(getGroupDocument(group.id), {
+            lastMessage: "No messages yet",
+            lastSenderId: "",
+            lastMessageAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+        });
+
+        groupState.currentMessageCount = 0;
+
+        notify("All group messages have been deleted.");
+
+    } catch (error) {
+        console.error("Delete all group messages:", error);
+
+        notify(
+            error.message ||
+            "Unable to delete all messages. Check Firestore rules."
+        );
+    }
 }
 
 
@@ -1277,11 +1736,11 @@ function bindMessageControls() {
 
 function resetCreateGroupModal() {
     groupState.selectedMembers.clear();
-
     groupState.memberSearchRequestId++;
 
     if ($("newGroupName")) {
         $("newGroupName").value = "";
+        $("newGroupName").readOnly = false;
     }
 
     if ($("groupMemberSearch")) {
@@ -1309,13 +1768,15 @@ function openCreateGroupModal() {
 
     resetCreateGroupModal();
 
+    if ($("createGroupTitle")) {
+        $("createGroupTitle").textContent = "Create a group";
+    }
+
     if ($("confirmCreateGroupBtn")) {
-        $("confirmCreateGroupBtn").textContent =
-            "Create group";
+        $("confirmCreateGroupBtn").textContent = "Create group";
     }
 
     updateCreateGroupButtonState();
-
     show("createGroupModal");
 }
 
@@ -1327,9 +1788,16 @@ function closeCreateGroupModal() {
 
     groupState.memberSearchRequestId++;
 
+    if ($("newGroupName")) {
+        $("newGroupName").readOnly = false;
+    }
+
+    if ($("createGroupTitle")) {
+        $("createGroupTitle").textContent = "Create a group";
+    }
+
     if ($("confirmCreateGroupBtn")) {
-        $("confirmCreateGroupBtn").textContent =
-            "Create group";
+        $("confirmCreateGroupBtn").textContent = "Create group";
     }
 
     renderSelectedMembers();
@@ -1351,19 +1819,16 @@ function bindGroupPhotoPicker() {
         "change",
         event => {
             const file = event.target.files?.[0];
-
             if (!file) return;
 
             if (!file.type.startsWith("image/")) {
                 notify("Choose an image for the group photo.");
-
                 event.target.value = "";
                 return;
             }
 
             if (file.size > MAX_GROUP_PHOTO_SIZE) {
                 notify("Group photos must be smaller than 8 MB.");
-
                 event.target.value = "";
                 return;
             }
@@ -1394,10 +1859,6 @@ function bindGroupPhotoPicker() {
 
 /* ============================================================
    SEARCH USERS
-
-   Each search gets a unique request ID.
-   Older requests cannot overwrite newer results.
-
 ============================================================ */
 
 async function searchUsers(searchTerm) {
@@ -1405,8 +1866,7 @@ async function searchUsers(searchTerm) {
         .trim()
         .toLowerCase();
 
-    const requestId =
-        ++groupState.memberSearchRequestId;
+    const requestId = ++groupState.memberSearchRequestId;
 
     if (!term) {
         groupState.loadingMembers = false;
@@ -1424,10 +1884,7 @@ async function searchUsers(searchTerm) {
             )
         );
 
-        // Ignore results from an older search.
-        if (
-            requestId !== groupState.memberSearchRequestId
-        ) {
+        if (requestId !== groupState.memberSearchRequestId) {
             return;
         }
 
@@ -1436,15 +1893,12 @@ async function searchUsers(searchTerm) {
             ...item.data()
         }));
 
-        const existingMemberIds =
-            groupState.addingMembersMode
-                ? getGroupMemberIds(groupState.activeGroup)
-                : [];
+        const existingMemberIds = groupState.addingMembersMode
+            ? getGroupMemberIds(groupState.activeGroup)
+            : [];
 
         const results = users.filter(user => {
-            if (user.uid === groupState.user.uid) {
-                return false;
-            }
+            if (user.uid === groupState.user.uid) return false;
 
             if (groupState.selectedMembers.has(user.uid)) {
                 return false;
@@ -1464,29 +1918,22 @@ async function searchUsers(searchTerm) {
                 name.includes(term);
         });
 
-        if (
-            requestId !== groupState.memberSearchRequestId
-        ) {
+        if (requestId !== groupState.memberSearchRequestId) {
             return;
         }
 
         renderMemberSearchResults(results);
 
     } catch (error) {
-        if (
-            requestId !== groupState.memberSearchRequestId
-        ) {
+        if (requestId !== groupState.memberSearchRequestId) {
             return;
         }
 
         console.error("Search users:", error);
-
         notify("Unable to search members.");
 
     } finally {
-        if (
-            requestId === groupState.memberSearchRequestId
-        ) {
+        if (requestId === groupState.memberSearchRequestId) {
             groupState.loadingMembers = false;
         }
     }
@@ -1519,7 +1966,6 @@ function bindMemberSearch() {
 
 function renderMemberSearchResults(users) {
     const container = $("memberSearchResults");
-
     if (!container) return;
 
     container.innerHTML = "";
@@ -1573,11 +2019,8 @@ function renderMemberSearchResults(users) {
 function addSelectedMember(user) {
     if (!user?.uid) return;
 
-    if (groupState.selectedMembers.has(user.uid)) {
-        return;
-    }
+    if (groupState.selectedMembers.has(user.uid)) return;
 
-    // Prevent selecting people who are already in the group.
     if (
         groupState.addingMembersMode &&
         getGroupMemberIds(groupState.activeGroup).includes(user.uid)
@@ -1586,14 +2029,12 @@ function addSelectedMember(user) {
         return;
     }
 
-    const currentGroupCount =
-        groupState.addingMembersMode
-            ? getGroupMemberIds(groupState.activeGroup).length
-            : 1;
+    const currentGroupCount = groupState.addingMembersMode
+        ? getGroupMemberIds(groupState.activeGroup).length
+        : 1;
 
     if (
-        currentGroupCount +
-        groupState.selectedMembers.size >=
+        currentGroupCount + groupState.selectedMembers.size >=
         MAX_GROUP_MEMBERS
     ) {
         notify("The group has reached its member limit.");
@@ -1634,7 +2075,6 @@ function removeSelectedMember(uid) {
 
 function renderSelectedMembers() {
     const container = $("selectedMembersList");
-
     if (!container) return;
 
     container.innerHTML = "";
@@ -1643,10 +2083,7 @@ function renderSelectedMembers() {
         ...groupState.selectedMembers.values()
     ];
 
-    setText(
-        "selectedMembersCount",
-        String(members.length)
-    );
+    setText("selectedMembersCount", String(members.length));
 
     const section = $("selectedMembersSection");
 
@@ -1665,10 +2102,7 @@ function renderSelectedMembers() {
         item.innerHTML = `
             <span>${escapeHTML(getName(user))}</span>
 
-            <button
-                type="button"
-                aria-label="Remove selected member"
-            >
+            <button type="button" aria-label="Remove selected member">
                 ×
             </button>
         `;
@@ -1686,7 +2120,6 @@ function renderSelectedMembers() {
 /* ============================================================
    CREATE GROUP
 ============================================================ */
-
 
 async function createGroup() {
     if (groupState.creating) return;
@@ -1736,7 +2169,6 @@ async function createGroup() {
     let groupSaved = false;
 
     try {
-        // STEP 1: Save the actual group document.
         await setDoc(groupRef, {
             name,
             photoKey: "",
@@ -1756,7 +2188,6 @@ async function createGroup() {
 
         groupSaved = true;
 
-        // STEP 2: Upload the optional group photo.
         const photoFile = $("groupPhotoInput")?.files?.[0];
 
         if (photoFile) {
@@ -1772,10 +2203,7 @@ async function createGroup() {
                 });
 
             } catch (photoError) {
-                console.error(
-                    "Group saved, but photo upload failed:",
-                    photoError
-                );
+                console.error("Group photo upload:", photoError);
 
                 notify(
                     "Group created, but its photo could not be uploaded."
@@ -1783,7 +2211,6 @@ async function createGroup() {
             }
         }
 
-        // STEP 3: Write the system message separately.
         try {
             await setDoc(
                 doc(
@@ -1803,10 +2230,7 @@ async function createGroup() {
             );
 
         } catch (messageError) {
-            console.error(
-                "Group saved, but system message failed:",
-                messageError
-            );
+            console.error("Welcome message:", messageError);
 
             notify(
                 "Group created. The welcome message could not be saved."
@@ -1822,23 +2246,17 @@ async function createGroup() {
         await openGroupConversation(groupId);
 
     } catch (error) {
-        console.error("Create group error:", error);
+        console.error("Create group:", error);
 
         if (groupSaved) {
-            notify(
-                "The group was saved, but another operation failed."
-            );
+            notify("The group was saved, but another operation failed.");
 
             closeCreateGroupModal();
             await openGroupConversation(groupId);
 
         } else {
-            const code = error.code
-                ? ` (${error.code})`
-                : "";
-
             notify(
-                `Group could not be created${code}: ${error.message || "Unknown error"}`
+                `Group could not be created: ${error.message || "Unknown error"}`
             );
         }
 
@@ -1853,9 +2271,6 @@ async function createGroup() {
     }
 }
 
-        
-
-
 
 /* ============================================================
    GROUP DETAILS
@@ -1865,7 +2280,6 @@ function openGroupDetails() {
     if (!groupState.activeGroup) return;
 
     renderGroupDetails();
-
     show("groupDetailsModal");
 }
 
@@ -1873,39 +2287,72 @@ function closeGroupDetails() {
     hide("groupDetailsModal");
 }
 
-
-/* ============================================================
-   RENDER GROUP DETAILS
-============================================================ */
-
 async function renderGroupDetails() {
     const group = groupState.activeGroup;
-
     if (!group) return;
 
-    setText(
-        "detailsGroupName",
-        group.name || "Group"
-    );
+    setText("detailsGroupName", group.name || "Group");
 
     setText(
         "detailsGroupMemberCount",
         `${getGroupMemberIds(group).length} members`
     );
 
-    const image = $("detailsGroupImage");
-
-    if (image) {
-        loadGroupPhoto(group, image);
-    }
+    loadGroupPhoto(group, $("detailsGroupImage"));
 
     const adminActions = $("groupAdminActions");
 
     if (adminActions) {
         adminActions.hidden = !isGroupAdmin(group);
+
+        if (isGroupAdmin(group)) {
+            addDeleteAllMessagesButton(adminActions);
+        } else {
+            adminActions.querySelector(
+                ".delete-all-group-messages-btn"
+            )?.remove();
+        }
     }
 
     await renderGroupMembers();
+}
+
+
+/* ============================================================
+   ADD ADMIN DELETE-ALL BUTTON
+============================================================ */
+
+function addDeleteAllMessagesButton(container) {
+    if (
+        container.querySelector(
+            ".delete-all-group-messages-btn"
+        )
+    ) {
+        return;
+    }
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "delete-all-group-messages-btn";
+    button.textContent = "Delete all group messages";
+
+    button.style.cssText = `
+        display:block;
+        width:100%;
+        margin-top:12px;
+        padding:13px;
+        border:1px solid #f0c9cc;
+        border-radius:12px;
+        background:#fff5f5;
+        color:#bd3942;
+        font-weight:700;
+        text-align:left;
+    `;
+
+    button.addEventListener("click", deleteAllGroupMessages);
+
+    container.appendChild(button);
 }
 
 
@@ -1922,15 +2369,12 @@ async function renderGroupMembers() {
     container.innerHTML = "";
 
     const admin = isGroupAdmin(group);
-
     const memberIds = getGroupMemberIds(group);
 
     const profiles = await Promise.all(
         memberIds.map(async uid => {
             try {
-                const snapshot = await getDoc(
-                    getUserDocument(uid)
-                );
+                const snapshot = await getDoc(getUserDocument(uid));
 
                 return {
                     uid,
@@ -1979,17 +2423,17 @@ async function renderGroupMembers() {
                 </strong>
 
                 <small>
-                    ${escapeHTML(getUsername(profile) ? "@" + getUsername(profile) : "")}
+                    ${escapeHTML(
+                        getUsername(profile)
+                            ? "@" + getUsername(profile)
+                            : ""
+                    )}
                     ${isMemberAdmin ? " · Admin" : ""}
                 </small>
             </div>
         `;
 
-        if (
-            admin &&
-            !isCurrentUser &&
-            !isMemberAdmin
-        ) {
+        if (admin && !isCurrentUser && !isMemberAdmin) {
             const removeButton = document.createElement("button");
 
             removeButton.type = "button";
@@ -2025,43 +2469,38 @@ async function removeGroupMember(uid, name) {
         return;
     }
 
-    if (
-        Array.isArray(group.adminIds) &&
-        group.adminIds.includes(uid)
-    ) {
+    if (group.adminIds?.includes(uid)) {
         notify("Another admin cannot be removed here.");
         return;
     }
 
-    if (!confirm(`Remove ${name} from this group?`)) {
-        return;
-    }
+    const confirmed = await showActionDialog({
+        title: "Remove group member?",
+        message: `Remove ${name} from this group?`,
+        confirmText: "Remove member",
+        danger: true
+    });
+
+    if (!confirmed) return;
 
     try {
-        await updateDoc(
-            getGroupDocument(group.id),
-            {
-                memberIds: arrayRemove(uid),
-                updatedAt: serverTimestamp()
-            }
-        );
+        await updateDoc(getGroupDocument(group.id), {
+            memberIds: arrayRemove(uid),
+            updatedAt: serverTimestamp()
+        });
 
-        await addDoc(
-            getGroupMessages(group.id),
-            {
-                senderId: groupState.user.uid,
-                senderName: getName(groupState.profile),
-                type: "system",
-                text: `${name} was removed from the group.`,
-                createdAt: serverTimestamp()
-            }
-        );
+        await addDoc(getGroupMessages(group.id), {
+            senderId: groupState.user.uid,
+            senderName: getName(groupState.profile),
+            type: "system",
+            text: `${name} was removed from the group.`,
+            createdAt: serverTimestamp()
+        });
 
         notify("Member removed from this group.");
 
     } catch (error) {
         console.error("Remove group member:", error);
-
         notify("Unable to remove this member.");
     }
 }
@@ -2080,8 +2519,7 @@ function addMembersToExistingGroup() {
     }
 
     if (
-        getGroupMemberIds(group).length >=
-        MAX_GROUP_MEMBERS
+        getGroupMemberIds(group).length >= MAX_GROUP_MEMBERS
     ) {
         notify("This group has reached its member limit.");
         return;
@@ -2091,15 +2529,13 @@ function addMembersToExistingGroup() {
 
     resetCreateGroupModal();
 
-    // resetCreateGroupModal clears selected members,
-    // but does not change addingMembersMode.
-
     if ($("newGroupName")) {
         $("newGroupName").value = group.name || "";
+        $("newGroupName").readOnly = true;
     }
 
-    if ($("newGroupName")) {
-        $("newGroupName").readOnly = true;
+    if ($("createGroupTitle")) {
+        $("createGroupTitle").textContent = "Add group members";
     }
 
     if ($("confirmCreateGroupBtn")) {
@@ -2108,7 +2544,6 @@ function addMembersToExistingGroup() {
     }
 
     updateCreateGroupButtonState();
-
     show("createGroupModal");
 }
 
@@ -2159,24 +2594,18 @@ async function saveAddedMembers() {
     updateCreateGroupButtonState();
 
     try {
-        await updateDoc(
-            getGroupDocument(group.id),
-            {
-                memberIds: arrayUnion(...newIds),
-                updatedAt: serverTimestamp()
-            }
-        );
+        await updateDoc(getGroupDocument(group.id), {
+            memberIds: arrayUnion(...newIds),
+            updatedAt: serverTimestamp()
+        });
 
-        await addDoc(
-            getGroupMessages(group.id),
-            {
-                senderId: groupState.user.uid,
-                senderName: getName(groupState.profile),
-                type: "system",
-                text: `${newIds.length} member(s) were added to the group.`,
-                createdAt: serverTimestamp()
-            }
-        );
+        await addDoc(getGroupMessages(group.id), {
+            senderId: groupState.user.uid,
+            senderName: getName(groupState.profile),
+            type: "system",
+            text: `${newIds.length} member(s) were added to the group.`,
+            createdAt: serverTimestamp()
+        });
 
         closeCreateGroupModal();
 
@@ -2184,7 +2613,6 @@ async function saveAddedMembers() {
 
     } catch (error) {
         console.error("Add group members:", error);
-
         notify("Unable to add members.");
 
     } finally {
@@ -2206,34 +2634,35 @@ async function editGroupName() {
         return;
     }
 
-    const newName = prompt(
-        "Enter the new group name:",
-        group.name || ""
-    );
+    const newName = await showActionDialog({
+        title: "Edit group name",
+        message: "Enter the new name for this group.",
+        confirmText: "Save name",
+        inputValue: group.name || ""
+    });
 
     if (newName === null) return;
 
-    const name = newName.trim();
-
-    if (!name) {
+    if (!newName) {
         notify("Group name cannot be empty.");
         return;
     }
 
+    if (newName.length > 60) {
+        notify("Group names must be 60 characters or fewer.");
+        return;
+    }
+
     try {
-        await updateDoc(
-            getGroupDocument(group.id),
-            {
-                name,
-                updatedAt: serverTimestamp()
-            }
-        );
+        await updateDoc(getGroupDocument(group.id), {
+            name: newName,
+            updatedAt: serverTimestamp()
+        });
 
         notify("Group name updated.");
 
     } catch (error) {
         console.error("Edit group name:", error);
-
         notify("Unable to update the group name.");
     }
 }
@@ -2264,18 +2693,12 @@ async function editGroupPhoto(file) {
     try {
         notify("Uploading group photo...");
 
-        const uploaded = await uploadGroupFile(
-            file,
-            group.id
-        );
+        const uploaded = await uploadGroupFile(file, group.id);
 
-        await updateDoc(
-            getGroupDocument(group.id),
-            {
-                photoKey: uploaded.key,
-                updatedAt: serverTimestamp()
-            }
-        );
+        await updateDoc(getGroupDocument(group.id), {
+            photoKey: uploaded.key,
+            updatedAt: serverTimestamp()
+        });
 
         notify("Group photo updated.");
 
@@ -2325,9 +2748,7 @@ function bindGroupDetailsControls() {
             picker.addEventListener("change", () => {
                 const file = picker.files?.[0];
 
-                if (file) {
-                    editGroupPhoto(file);
-                }
+                if (file) editGroupPhoto(file);
             });
 
             picker.click();
@@ -2409,9 +2830,7 @@ async function startGroupCall(type) {
         return;
     }
 
-    if (!["audio", "video"].includes(type)) {
-        return;
-    }
+    if (!["audio", "video"].includes(type)) return;
 
     const legacyCallUIExists =
         $("callOverlay") &&
@@ -2550,6 +2969,29 @@ function bindModalBackdrops() {
 
 
 /* ============================================================
+   ESCAPE KEY
+============================================================ */
+
+function bindEscapeKey() {
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+
+        closeMessageActionMenu();
+
+        if ($("groupDetailsModal") &&
+            !$("groupDetailsModal").hidden) {
+            closeGroupDetails();
+        }
+
+        if ($("createGroupModal") &&
+            !$("createGroupModal").hidden) {
+            closeCreateGroupModal();
+        }
+    });
+}
+
+
+/* ============================================================
    BIND ALL EVENTS
 ============================================================ */
 
@@ -2572,6 +3014,7 @@ function bindAllEvents() {
     bindGroupCallScreenControls();
 
     bindModalBackdrops();
+    bindEscapeKey();
 }
 
 
@@ -2595,7 +3038,6 @@ function stopAllListeners() {
 async function initializeGroups(user) {
     groupState.user = user;
 
-    // Bind buttons immediately.
     bindAllEvents();
 
     show("groupsLoading");
@@ -2613,22 +3055,15 @@ async function initializeGroups(user) {
         );
 
     } catch (error) {
-        console.error(
-            "Group initialization error:",
-            error
-        );
+        console.error("Group initialization:", error);
 
         hide("groupsLoading");
 
-        setText(
-            "groupsEmptyTitle",
-            "Something went wrong"
-        );
+        setText("groupsEmptyTitle", "Something went wrong");
 
         setText(
             "groupsEmptyDescription",
-            error.message ||
-            "Unable to initialize groups."
+            error.message || "Unable to initialize groups."
         );
 
         show("groupsEmptyState");
@@ -2646,6 +3081,7 @@ onAuthStateChanged(auth, async user => {
     if (!user) {
         stopAllListeners();
         clearGroupMediaCache();
+        closeMessageActionMenu();
 
         groupState.user = null;
         groupState.profile = null;
@@ -2669,6 +3105,8 @@ onAuthStateChanged(auth, async user => {
         return;
     }
 
+    stopAllListeners();
+
     groupState.initialized = false;
 
     await initializeGroups(user);
@@ -2683,6 +3121,9 @@ window.addEventListener("beforeunload", () => {
     stopAllListeners();
 
     clearGroupMediaCache();
+    closeMessageActionMenu();
+
+    clearTimeout(groupState.messageLongPressTimer);
 
     if (groupState.searchTimer) {
         clearTimeout(groupState.searchTimer);
