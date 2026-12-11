@@ -28,7 +28,10 @@
         #usernameModal[hidden],
         #createModal[hidden],
         #editProfileModal[hidden],
-        #storyModal[hidden] {
+        #storyModal[hidden],
+        #storyFields[hidden],
+        #postFields[hidden],
+        #groupFields[hidden] {
             display: none !important;
         }
     </style>
@@ -55,7 +58,13 @@
         <!-- TOP HEADER -->
         <header class="topbar">
 
-            <button class="header-icon" id="mobileCreateBtn" aria-label="Create">
+            <!-- Opens gallery for a new post -->
+            <button
+                class="header-icon"
+                id="mobileCreateBtn"
+                type="button"
+                aria-label="Create a post"
+                title="Create post">
                 <i class="fa-solid fa-plus"></i>
             </button>
 
@@ -63,7 +72,11 @@
                 IQRANIX
             </a>
 
-            <button class="header-icon" id="notificationBtn" aria-label="Notifications">
+            <button
+                class="header-icon"
+                id="notificationBtn"
+                type="button"
+                aria-label="Notifications">
                 <i class="fa-regular fa-heart"></i>
             </button>
 
@@ -88,7 +101,7 @@
                     <div class="feed-heading">
                         <h3>Community</h3>
 
-                        <select id="feedFilter">
+                        <select id="feedFilter" aria-label="Filter community posts">
                             <option value="latest">Latest</option>
                             <option value="popular">Popular</option>
                             <option value="following">Following</option>
@@ -109,7 +122,12 @@
                 <!-- PROFILE TOP HEADER -->
                 <div class="profile-topbar">
 
-                    <button id="profileCreateBtn" aria-label="Create">
+                    <!-- Opens gallery for a new post -->
+                    <button
+                        id="profileCreateBtn"
+                        type="button"
+                        aria-label="Create a post"
+                        title="Create post">
                         <i class="fa-solid fa-plus"></i>
                     </button>
 
@@ -118,7 +136,10 @@
                         <i class="fa-solid fa-chevron-down"></i>
                     </h2>
 
-                    <button id="profileMenuBtn" aria-label="Profile menu">
+                    <button
+                        id="profileMenuBtn"
+                        type="button"
+                        aria-label="Profile menu">
                         <i class="fa-solid fa-bars"></i>
                     </button>
 
@@ -161,15 +182,18 @@
 
                     <div class="profile-buttons">
 
-                        <button id="editProfileBtn">
+                        <button id="editProfileBtn" type="button">
                             Edit Profile
                         </button>
 
-                        <button id="shareProfileBtn">
+                        <button id="shareProfileBtn" type="button">
                             Share Profile
                         </button>
 
-                        <button id="profileAddPeopleBtn" aria-label="Discover people">
+                        <button
+                            id="profileAddPeopleBtn"
+                            type="button"
+                            aria-label="Discover people">
                             <i class="fa-solid fa-user-plus"></i>
                         </button>
 
@@ -195,11 +219,20 @@
 
                     <div id="profileHighlights" class="highlights-container">
 
-                        <button class="highlight-add" id="createHighlightBtn">
+                        <!-- Opens gallery for a new story -->
+                        <button
+                            class="highlight-add"
+                            id="createHighlightBtn"
+                            type="button"
+                            aria-label="Add a story highlight"
+                            title="Add story">
+
                             <span>
                                 <i class="fa-solid fa-plus"></i>
                             </span>
+
                             <small>New</small>
+
                         </button>
 
                     </div>
@@ -209,15 +242,25 @@
                 <!-- PROFILE CONTENT TABS -->
                 <div class="profile-tabs">
 
-                    <button class="active" data-profile-tab="posts" aria-label="Posts">
+                    <button
+                        class="active"
+                        data-profile-tab="posts"
+                        type="button"
+                        aria-label="Posts">
                         <i class="fa-solid fa-table-cells"></i>
                     </button>
 
-                    <button data-profile-tab="reels" aria-label="Reels">
+                    <button
+                        data-profile-tab="reels"
+                        type="button"
+                        aria-label="Reels">
                         <i class="fa-solid fa-clapperboard"></i>
                     </button>
 
-                    <button data-profile-tab="tagged" aria-label="Tagged">
+                    <button
+                        data-profile-tab="tagged"
+                        type="button"
+                        aria-label="Tagged">
                         <i class="fa-regular fa-user"></i>
                     </button>
 
@@ -237,12 +280,27 @@
 
     </div>
 
+    <!-- =====================================================
+         COMMUNITY MEDIA PICKERS
+         Post picker and story picker are kept separate.
+    ====================================================== -->
+
+    <!-- POST GALLERY PICKER -->
+    <input
+        type="file"
+        id="postFileInput"
+        accept="image/*,video/*"
+        hidden
+        aria-label="Choose media for a post"
+    >
+
     <!-- STORY GALLERY PICKER -->
     <input
         type="file"
         id="storyFileInput"
         accept="image/*,video/*"
         hidden
+        aria-label="Choose media for a story"
     >
 
     <!-- USERNAME MODAL -->
@@ -261,6 +319,7 @@
                     placeholder="Choose a username"
                     minlength="3"
                     maxlength="20"
+                    autocomplete="username"
                     required
                 >
 
@@ -285,7 +344,10 @@
 
                 <h2 id="createModalTitle">Create Post</h2>
 
-                <button data-close="createModal" aria-label="Close">
+                <button
+                    type="button"
+                    data-close="createModal"
+                    aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
 
@@ -293,11 +355,16 @@
 
             <div class="create-type-selector">
 
-                <button class="active" data-create-type="post">
+                <button
+                    class="active"
+                    type="button"
+                    data-create-type="post">
                     Post
                 </button>
 
-                <button data-create-type="group">
+                <button
+                    type="button"
+                    data-create-type="group">
                     Group
                 </button>
 
@@ -305,18 +372,23 @@
 
             <form id="createForm">
 
+                <!-- POST FIELDS -->
                 <div id="postFields">
+
                     <textarea
                         id="postText"
                         placeholder="What's on your mind?"
-                        rows="5"
-                    ></textarea>
+                        rows="5">
+                    </textarea>
+
                 </div>
 
+                <!-- STORY FIELDS -->
                 <div id="storyFields" hidden>
                     <p>Choose a photo or video from your gallery to share a story.</p>
                 </div>
 
+                <!-- GROUP FIELDS -->
                 <div id="groupFields" hidden>
 
                     <input
@@ -327,8 +399,8 @@
 
                     <textarea
                         id="groupDescription"
-                        placeholder="Describe your group..."
-                    ></textarea>
+                        placeholder="Describe your group...">
+                    </textarea>
 
                     <select id="groupCategory">
                         <option value="General">General</option>
@@ -361,7 +433,10 @@
 
                 <h2>Edit Profile</h2>
 
-                <button data-close="editProfileModal" aria-label="Close">
+                <button
+                    type="button"
+                    data-close="editProfileModal"
+                    aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
 
@@ -370,6 +445,7 @@
             <form id="editProfileForm">
 
                 <label for="editName">Display Name</label>
+
                 <input
                     id="editName"
                     type="text"
@@ -377,6 +453,7 @@
                 >
 
                 <label for="editAvatar">Profile Picture URL</label>
+
                 <input
                     id="editAvatar"
                     type="url"
@@ -384,11 +461,12 @@
                 >
 
                 <label for="editBio">Bio</label>
+
                 <textarea
                     id="editBio"
                     rows="4"
-                    placeholder="Your bio"
-                ></textarea>
+                    placeholder="Your bio">
+                </textarea>
 
                 <p id="editProfileError" class="error-message"></p>
 
@@ -407,7 +485,11 @@
 
         <div class="story-viewer">
 
-            <button data-close="storyModal" class="story-close">
+            <button
+                type="button"
+                data-close="storyModal"
+                class="story-close"
+                aria-label="Close story">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -418,7 +500,7 @@
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="toast"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- COMMUNITY FUNCTIONALITY -->
     <script type="module" src="community.js"></script>
