@@ -4,27 +4,31 @@
    Firebase JS SDK 12.17.1
 
    MEDIA STORAGE:
-   Cloudflare R2 through IQRANIX Community Media Worker.
+   Cloudflare R2 through IQRANIX Community Media Worker
 
-   POSTS:
-   R2 upload + Firestore metadata + real-time home feed.
-
-   STORIES:
-   R2 upload + Firestore metadata + 24-hour expiry.
-   Rolling story upload limit enforced by the Worker.
+   Worker:
+   https://iqranix-community-media.athmanbilal16.workers.dev
 
    SHARED NAVIGATION:
-   community-nav.html
+   community-nav.html is mounted through communityNavMount.
    community-nav.css
    community-nav.js
 
    Community Account: account.html
    Main Spiritual Profile: profile.html
 
-   Firebase Storage is no longer used here.
+   Features:
+   - Direct phone gallery selection for posts
+   - Direct phone gallery selection for stories
+   - Cloudflare R2 uploads
+   - Immediate Firestore feed updates
+   - Story expiry after 24 hours
+   - Post image/video display
+   - Post and story media cleanup
+   - First-entry loader preserved
 ============================================================ */
 
-import { auth, db } from "./firebase-config.js";
+import { app, auth, db } from "./firebase-config.js";
 
 import {
     onAuthStateChanged
@@ -52,27 +56,14 @@ import {
 
 
 /* ============================================================
-   CLOUDFLARE MEDIA WORKER
+   CLOUDFLARE COMMUNITY MEDIA WORKER
 ============================================================ */
 
 const COMMUNITY_MEDIA_WORKER =
     "https://iqranix-community-media.athmanbilal16.workers.dev";
 
-
-/* ============================================================
-   MEDIA LIMITS
-
-   Images: 15 MB
-   Videos: 50 MB
-
-   The current Worker configuration has a 50 MB video
-   limit. Increase the Worker limit before increasing this.
-============================================================ */
-
 const MAX_IMAGE_SIZE = 15 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
-
-const STORY_DURATION = 24 * 60 * 60 * 1000;
 
 
 /* ============================================================
@@ -84,7 +75,8 @@ const $ = id => document.getElementById(id);
 function addEvent(id, event, callback) {
     const element = $(id);
 
-    if (element) {
+    if (element && !element.dataset.eventInitialized) {
+        element.dataset.eventInitialized = "true";
         element.addEventListener(event, callback);
     }
 }
@@ -122,10 +114,7 @@ function getAvatar(profile) {
 function showToast(message) {
     const toast = $("toast");
 
-    if (!toast) {
-        console.log("[IQRANIX Community]", message);
-        return;
-    }
+    if (!toast) return;
 
     toast.textContent = message;
     toast.classList.add("show");
@@ -187,6 +176,29 @@ function getDateValue(value) {
 
 
 /* ============================================================
+   MEDIA INPUTS
+   The post input is created dynamically for now.
+   We will also add it to community.html in the next step.
+============================================================ */
+
+let postFileInput = $("postFileInput");
+let storyFileInput = $("storyFileInput");
+
+function createPostInputIfMissing() {
+    if (postFileInput) return;
+
+    postFileInput = document.createElement("input");
+
+    postFileInput.type = "file";
+    postFileInput.id = "postFileInput";
+    postFileInput.accept = "image/*,video/*";
+    postFileInput.hidden = true;
+
+    document.body.appendChild(postFileInput);
+}
+
+
+/* ============================================================
    APPLICATION STATE
 ============================================================ */
 
@@ -209,16 +221,14 @@ let users = [];
 let listeners = [];
 
 let currentCreateType = "post";
-let pendingPostFile = null;
-
 let initialized = false;
 
-let postFileInput = null;
-let storyFileInput = null;
+let uploadingPost = false;
+let uploadingStory = false;
 
 
 /* ============================================================
-   COMMUNITY ENTRY LOADER
+   COMMUNITY FIRST-ENTRY LOADER
 ============================================================ */
 
 const COMMUNITY_ENTRY_KEY = "iqranix_community_entered";
@@ -486,7 +496,7 @@ function initializeCommunity() {
 
     updateProfileUI();
 
-    setupMediaInputs();
+    createPostInputIfMissing();
 
     if (!initialized) {
 
@@ -498,113 +508,13 @@ function initializeCommunity() {
         setupProfileEditor();
         setupProfileActions();
         setupProfileTabs();
+        setupStoryGallery();
+        setupPostGallery();
         setupLogout();
 
     }
 
     startListeners();
-
-}
-
-
-/* ============================================================
-   CREATE PHONE GALLERY INPUTS
-
-   These are created automatically if they are not yet
-   present in the HTML. We will add the final HTML elements
-   and styling in the next steps.
-============================================================ */
-
-function createHiddenFileInput(id, accept) {
-
-    let input = $(id);
-
-    if (!input) {
-
-        input = document.createElement("input");
-
-        input.type = "file";
-        input.id = id;
-        input.accept = accept;
-        input.hidden = true;
-
-        document.body.appendChild(input);
-
-    }
-
-    input.type = "file";
-    input.accept = accept;
-    input.hidden = true;
-
-    return input;
-
-}
-
-
-function setupMediaInputs() {
-
-    postFileInput = createHiddenFileInput(
-        "postFileInput",
-        "image/*,video/*"
-    );
-
-    storyFileInput = createHiddenFileInput(
-        "storyFileInput",
-        "image/*,video/*"
-    );
-
-    if (!postFileInput.dataset.initialized) {
-
-        postFileInput.dataset.initialized = "true";
-
-        postFileInput.addEventListener("change", async event => {
-
-            const file = event.target.files?.[0];
-
-            if (!file) return;
-
-            /*
-               Reset immediately so the same file can be
-               selected again later.
-            */
-
-            postFileInput.value = "";
-
-            pendingPostFile = file;
-
-            if ($("createModal") && $("createForm")) {
-
-                openCreateModal("post");
-
-                showToast("Media selected. Add a caption and publish.");
-
-            } else {
-
-                await uploadPost(file, "");
-
-            }
-
-        });
-
-    }
-
-    if (!storyFileInput.dataset.initialized) {
-
-        storyFileInput.dataset.initialized = "true";
-
-        storyFileInput.addEventListener("change", async event => {
-
-            const file = event.target.files?.[0];
-
-            if (!file) return;
-
-            storyFileInput.value = "";
-
-            await uploadStory(file);
-
-        });
-
-    }
 
 }
 
@@ -679,7 +589,7 @@ function updateProfileStats() {
 
 
 /* ============================================================
-   SHARED NAVIGATION
+   SHARED NAVIGATION INTEGRATION
 ============================================================ */
 
 function setupNavigation() {
@@ -751,36 +661,50 @@ function showPage(page) {
 
 
 /* ============================================================
-   PLUS BUTTONS
-
-   Home plus = Post gallery
-   Profile plus = Post gallery
-   Your Story plus = Story gallery
+   CREATE BUTTONS
 ============================================================ */
 
 function setupCreateButtons() {
 
-    addEvent("mobileCreateBtn", "click", event => {
-
-        event.preventDefault();
-
+    // Home header plus = create a post.
+    addEvent("mobileCreateBtn", "click", () => {
         openPostGallery();
-
     });
 
-    addEvent("profileCreateBtn", "click", event => {
-
-        event.preventDefault();
-
+    // Profile plus = create a post.
+    addEvent("profileCreateBtn", "click", () => {
         openPostGallery();
-
     });
 
-    addEvent("createHighlightBtn", "click", event => {
-
-        event.preventDefault();
-
+    // Profile highlight plus = create a story.
+    addEvent("createHighlightBtn", "click", () => {
         openStoryGallery();
+    });
+
+}
+
+
+/* ============================================================
+   POST GALLERY
+============================================================ */
+
+function setupPostGallery() {
+
+    createPostInputIfMissing();
+
+    if (!postFileInput || postFileInput.dataset.initialized) return;
+
+    postFileInput.dataset.initialized = "true";
+
+    postFileInput.addEventListener("change", async event => {
+
+        const file = event.target.files?.[0];
+
+        if (!file) return;
+
+        postFileInput.value = "";
+
+        await uploadPost(file);
 
     });
 
@@ -790,25 +714,50 @@ function setupCreateButtons() {
 function openPostGallery() {
 
     if (!currentUser) {
-        showToast("Please sign in first.");
+        showToast("Please log in first.");
         return;
     }
 
-    if (!postFileInput) setupMediaInputs();
+    createPostInputIfMissing();
 
     postFileInput.click();
 
 }
 
 
+/* ============================================================
+   STORY GALLERY
+============================================================ */
+
+function setupStoryGallery() {
+
+    storyFileInput = $("storyFileInput");
+
+    if (!storyFileInput || storyFileInput.dataset.initialized) return;
+
+    storyFileInput.dataset.initialized = "true";
+
+    storyFileInput.addEventListener("change", async event => {
+
+        const file = event.target.files?.[0];
+
+        if (!file) return;
+
+        storyFileInput.value = "";
+
+        await uploadStory(file);
+
+    });
+
+}
+
+
 function openStoryGallery() {
 
-    if (!currentUser) {
-        showToast("Please sign in first.");
+    if (!currentUser || !storyFileInput) {
+        showToast("Unable to open your gallery.");
         return;
     }
-
-    if (!storyFileInput) setupMediaInputs();
 
     storyFileInput.click();
 
@@ -816,7 +765,251 @@ function openStoryGallery() {
 
 
 /* ============================================================
-   MODALS
+   MEDIA VALIDATION
+============================================================ */
+
+function validateMediaFile(file) {
+
+    if (!file) {
+        throw new Error("Please choose a file.");
+    }
+
+    const allowedImage = file.type.startsWith("image/");
+    const allowedVideo = file.type.startsWith("video/");
+
+    if (!allowedImage && !allowedVideo) {
+        throw new Error("Choose an image or video.");
+    }
+
+    if (allowedImage && file.size > MAX_IMAGE_SIZE) {
+        throw new Error("Images must be 15 MB or smaller.");
+    }
+
+    if (allowedVideo && file.size > MAX_VIDEO_SIZE) {
+        throw new Error("Videos must be 50 MB or smaller.");
+    }
+
+    return allowedVideo ? "video" : "image";
+
+}
+
+
+/* ============================================================
+   CLOUDFLARE WORKER AUTHENTICATION
+============================================================ */
+
+async function getWorkerAuthHeaders() {
+
+    if (!currentUser) {
+        throw new Error("Please sign in to continue.");
+    }
+
+    const token = await currentUser.getIdToken(true);
+
+    return {
+        Authorization: `Bearer ${token}`
+    };
+
+}
+
+
+/* ============================================================
+   UPLOAD MEDIA TO CLOUDFLARE R2
+============================================================ */
+
+async function uploadMediaToWorker(file, type) {
+
+    const headers = await getWorkerAuthHeaders();
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    const response = await fetch(
+        `${COMMUNITY_MEDIA_WORKER}/upload/${type}`,
+        {
+            method: "POST",
+            headers,
+            body: formData
+        }
+    );
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch {
+        throw new Error("The media server returned an invalid response.");
+    }
+
+    if (!response.ok || !result.success) {
+
+        throw new Error(
+            result.error ||
+            result.message ||
+            `Upload failed (${response.status}).`
+        );
+
+    }
+
+    if (!result.key || !result.mediaUrl) {
+        throw new Error("The media server did not return the media URL.");
+    }
+
+    return result;
+
+}
+
+
+/* ============================================================
+   DELETE MEDIA FROM CLOUDFLARE R2
+============================================================ */
+
+async function deleteWorkerMedia(key) {
+
+    if (!key || !currentUser) return false;
+
+    const headers = await getWorkerAuthHeaders();
+
+    const encodedKey = key
+        .split("/")
+        .map(segment => encodeURIComponent(segment))
+        .join("/");
+
+    const response = await fetch(
+        `${COMMUNITY_MEDIA_WORKER}/media/${encodedKey}`,
+        {
+            method: "DELETE",
+            headers
+        }
+    );
+
+    let result = {};
+
+    try {
+        result = await response.json();
+    } catch {
+        // Some successful delete responses may not contain JSON.
+    }
+
+    if (!response.ok || result.success === false) {
+        throw new Error(
+            result.error ||
+            result.message ||
+            "Unable to delete media from storage."
+        );
+    }
+
+    return true;
+
+}
+
+
+/* ============================================================
+   UPLOAD AND PUBLISH POST
+============================================================ */
+
+async function uploadPost(file) {
+
+    if (uploadingPost) return;
+
+    if (!currentProfile || !currentUser) {
+        showToast("Your profile is still loading.");
+        return;
+    }
+
+    let mediaType;
+    let uploadedMedia = null;
+
+    try {
+
+        mediaType = validateMediaFile(file);
+
+    } catch (error) {
+
+        showToast(error.message);
+        return;
+
+    }
+
+    uploadingPost = true;
+
+    showToast("Uploading your post...");
+
+    try {
+
+        uploadedMedia = await uploadMediaToWorker(file, "post");
+
+        const postData = {
+
+            uid: currentUser.uid,
+
+            authorName: getDisplayName(currentProfile),
+
+            username: currentProfile.username,
+
+            avatar: getAvatar(currentProfile),
+
+            text: "",
+
+            mediaUrl: uploadedMedia.mediaUrl,
+
+            mediaKey: uploadedMedia.key,
+
+            mediaType,
+
+            fileName: uploadedMedia.fileName || file.name,
+
+            fileSize: uploadedMedia.fileSize || file.size,
+
+            likes: [],
+
+            likeCount: 0,
+
+            commentCount: 0,
+
+            createdAt: serverTimestamp()
+
+        };
+
+        await addDoc(collection(db, "posts"), postData);
+
+        showToast("Your post has been shared!");
+
+        /*
+           Firestore onSnapshot updates the feed automatically.
+           No page refresh or manual reload is required.
+        */
+
+    } catch (error) {
+
+        console.error("Post upload error:", error);
+
+        if (uploadedMedia?.key) {
+
+            try {
+                await deleteWorkerMedia(uploadedMedia.key);
+            } catch (cleanupError) {
+                console.error("Post media cleanup failed:", cleanupError);
+            }
+
+        }
+
+        showToast(
+            error.message || "Unable to upload your post."
+        );
+
+    } finally {
+
+        uploadingPost = false;
+
+    }
+
+}
+
+
+/* ============================================================
+   CREATE MODAL
 ============================================================ */
 
 function setupModals() {
@@ -874,24 +1067,7 @@ function openCreateModal(type) {
 
     const form = $("createForm");
 
-    if (form) {
-
-        form.reset();
-
-        /*
-           Do not lose the selected gallery file when
-           opening the caption form.
-        */
-
-        if (pendingPostFile) {
-            const postText = $("postText");
-
-            if (postText) {
-                postText.value = "";
-            }
-        }
-
-    }
+    if (form) form.reset();
 
     setText("createError", "");
 
@@ -940,160 +1116,7 @@ function setCreateType(type) {
 
 
 /* ============================================================
-   FIREBASE ID TOKEN
-============================================================ */
-
-async function getCommunityAuthToken() {
-
-    if (!currentUser) {
-        throw new Error("Please sign in to IQRANIX Community.");
-    }
-
-    return await currentUser.getIdToken();
-
-}
-
-
-/* ============================================================
-   UPLOAD MEDIA TO CLOUDFLARE R2
-
-   Endpoint:
-   POST /upload/post
-   POST /upload/story
-
-   FormData field:
-   file
-
-   Authentication:
-   Firebase ID token
-============================================================ */
-
-async function uploadMediaToWorker(file, type) {
-
-    const token = await getCommunityAuthToken();
-
-    const formData = new FormData();
-
-    formData.append("file", file);
-
-    const response = await fetch(
-        `${COMMUNITY_MEDIA_WORKER}/upload/${type}`,
-        {
-            method: "POST",
-
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
-
-            body: formData
-        }
-    );
-
-    let data;
-
-    try {
-        data = await response.json();
-    } catch (error) {
-        throw new Error("The media server returned an invalid response.");
-    }
-
-    if (!response.ok || data.success !== true) {
-
-        throw new Error(
-            data.error ||
-            data.message ||
-            `Media upload failed (${response.status}).`
-        );
-
-    }
-
-    if (!data.key || !data.mediaUrl) {
-        throw new Error("The media server did not return a media URL.");
-    }
-
-    return data;
-
-}
-
-
-/* ============================================================
-   DELETE MEDIA FROM CLOUDFLARE R2
-============================================================ */
-
-async function deleteR2Media(key) {
-
-    if (!key || !currentUser) return false;
-
-    const token = await getCommunityAuthToken();
-
-    const response = await fetch(
-        `${COMMUNITY_MEDIA_WORKER}/media/${encodeURI(key)}`,
-        {
-            method: "DELETE",
-
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        }
-    );
-
-    let data = {};
-
-    try {
-        data = await response.json();
-    } catch (error) {
-        // A non-JSON response is handled below.
-    }
-
-    if (!response.ok || data.success === false) {
-
-        throw new Error(
-            data.error ||
-            data.message ||
-            `Media deletion failed (${response.status}).`
-        );
-
-    }
-
-    return true;
-
-}
-
-
-/* ============================================================
-   VALIDATE MEDIA
-============================================================ */
-
-function validateMediaFile(file) {
-
-    if (!file) {
-        throw new Error("Please select an image or video.");
-    }
-
-    const isImage = file.type.startsWith("image/");
-    const isVideo = file.type.startsWith("video/");
-
-    if (!isImage && !isVideo) {
-        throw new Error("Choose a valid image or video.");
-    }
-
-    if (isImage && file.size > MAX_IMAGE_SIZE) {
-        throw new Error("Images must be 15 MB or smaller.");
-    }
-
-    if (isVideo && file.size > MAX_VIDEO_SIZE) {
-        throw new Error("Videos must be 50 MB or smaller.");
-    }
-
-    return {
-        mediaType: isVideo ? "video" : "image"
-    };
-
-}
-
-
-/* ============================================================
-   PUBLISH POSTS AND GROUPS
+   PUBLISH TEXT POSTS AND GROUPS
 ============================================================ */
 
 async function publishContent(event) {
@@ -1114,27 +1137,41 @@ async function publishContent(event) {
 
         if (currentCreateType === "post") {
 
-            const text = $("postText")?.value.trim() || "";
+            const text = $("postText")?.value.trim();
 
-            if (!text && !pendingPostFile) {
+            if (!text) {
                 throw new Error(
-                    "Write something or select an image or video."
+                    "Write something first, or use the plus button to add a photo or video."
                 );
             }
 
-            if (pendingPostFile) {
+            await addDoc(collection(db, "posts"), {
 
-                const file = pendingPostFile;
+                uid: currentUser.uid,
 
-                pendingPostFile = null;
+                authorName: getDisplayName(currentProfile),
 
-                await uploadPost(file, text);
+                username: currentProfile.username,
 
-            } else {
+                avatar: getAvatar(currentProfile),
 
-                await createTextPost(text);
+                text,
 
-            }
+                mediaUrl: "",
+
+                mediaKey: "",
+
+                mediaType: "",
+
+                likes: [],
+
+                likeCount: 0,
+
+                commentCount: 0,
+
+                createdAt: serverTimestamp()
+
+            });
 
             showToast("Your post has been published!");
 
@@ -1195,14 +1232,12 @@ async function publishContent(event) {
 
     } catch (err) {
 
-        console.error("Publishing error:", err);
+        console.error(err);
 
         if (error) {
             error.textContent =
                 err.message || "Unable to publish. Please try again.";
         }
-
-        showToast(err.message || "Unable to publish.");
 
     } finally {
 
@@ -1219,238 +1254,47 @@ async function publishContent(event) {
 
 
 /* ============================================================
-   CREATE TEXT-ONLY POST
-============================================================ */
-
-async function createTextPost(text) {
-
-    const postData = {
-
-        uid: currentUser.uid,
-
-        authorName: getDisplayName(currentProfile),
-
-        username: currentProfile.username,
-
-        avatar: getAvatar(currentProfile),
-
-        text,
-
-        mediaUrl: "",
-
-        mediaKey: "",
-
-        mediaType: "",
-
-        fileName: "",
-
-        fileSize: 0,
-
-        likes: [],
-
-        likeCount: 0,
-
-        commentCount: 0,
-
-        createdAt: serverTimestamp()
-
-    };
-
-    const postRef = await addDoc(
-        collection(db, "posts"),
-        postData
-    );
-
-    addOptimisticPost(postRef.id, {
-        ...postData,
-        createdAt: new Date()
-    });
-
-}
-
-
-/* ============================================================
-   UPLOAD AND PUBLISH POST
-
-   1. Upload selected file to R2.
-   2. Save returned URL and metadata in Firestore.
-   3. Immediately add the new post to the local feed.
-   4. Real-time Firestore listener then takes over.
-============================================================ */
-
-async function uploadPost(file, text = "") {
-
-    let uploadedMedia = null;
-
-    try {
-
-        const validation = validateMediaFile(file);
-
-        showToast("Uploading your post...");
-
-        uploadedMedia = await uploadMediaToWorker(
-            file,
-            "post"
-        );
-
-        const postData = {
-
-            uid: currentUser.uid,
-
-            authorName: getDisplayName(currentProfile),
-
-            username: currentProfile.username,
-
-            avatar: getAvatar(currentProfile),
-
-            text: text || "",
-
-            mediaUrl: uploadedMedia.mediaUrl,
-
-            mediaKey: uploadedMedia.key,
-
-            mediaType:
-                uploadedMedia.mediaType || validation.mediaType,
-
-            fileName:
-                uploadedMedia.fileName || file.name,
-
-            fileSize:
-                uploadedMedia.fileSize || file.size,
-
-            likes: [],
-
-            likeCount: 0,
-
-            commentCount: 0,
-
-            createdAt: serverTimestamp()
-
-        };
-
-        const postRef = await addDoc(
-            collection(db, "posts"),
-            postData
-        );
-
-        /*
-           Optimistic rendering:
-           the post appears immediately after Firestore
-           confirms the new document, without waiting for
-           the next page refresh.
-        */
-
-        addOptimisticPost(postRef.id, {
-            ...postData,
-            createdAt: new Date()
-        });
-
-        showToast("Your post is now live!");
-
-        return postRef.id;
-
-    } catch (error) {
-
-        console.error("Post upload error:", error);
-
-        /*
-           If R2 upload succeeded but Firestore failed,
-           remove the unused media object.
-        */
-
-        if (uploadedMedia?.key) {
-
-            try {
-
-                await deleteR2Media(uploadedMedia.key);
-
-            } catch (cleanupError) {
-
-                console.error(
-                    "Post media cleanup failed:",
-                    cleanupError
-                );
-
-            }
-
-        }
-
-        throw error;
-
-    }
-
-}
-
-
-/* ============================================================
-   IMMEDIATE LOCAL FEED UPDATE
-============================================================ */
-
-function addOptimisticPost(id, postData) {
-
-    const existingIndex = posts.findIndex(
-        post => post.id === id
-    );
-
-    const newPost = {
-        id,
-        ...postData
-    };
-
-    if (existingIndex !== -1) {
-
-        posts[existingIndex] = newPost;
-
-    } else {
-
-        posts.unshift(newPost);
-
-    }
-
-    renderFeed();
-    renderProfilePosts();
-    updateProfileStats();
-
-}
-
-
-/* ============================================================
-   STORY GALLERY
-============================================================ */
-
-function openStoryPicker() {
-    openStoryGallery();
-}
-
-
-/* ============================================================
-   STORY UPLOAD TO CLOUDFLARE R2
+   UPLOAD STORY TO CLOUDFLARE R2
 ============================================================ */
 
 async function uploadStory(file) {
 
+    if (uploadingStory) return;
+
+    if (!currentProfile || !currentUser) {
+        showToast("Your profile is still loading.");
+        return;
+    }
+
+    let mediaType;
     let uploadedMedia = null;
 
     try {
 
-        const validation = validateMediaFile(file);
+        mediaType = validateMediaFile(file);
 
-        if (!currentProfile) {
-            throw new Error("Your profile is still loading.");
-        }
+    } catch (error) {
 
-        showToast("Uploading your story...");
+        showToast(error.message);
+        return;
 
-        uploadedMedia = await uploadMediaToWorker(
-            file,
-            "story"
-        );
+    }
+
+    uploadingStory = true;
+
+    showToast("Uploading your story...");
+
+    try {
+
+        uploadedMedia = await uploadMediaToWorker(file, "story");
+
+        const storyRef = doc(collection(db, "stories"));
 
         const expiresAt = new Date(
-            Date.now() + STORY_DURATION
+            Date.now() + 24 * 60 * 60 * 1000
         );
 
-        const storyData = {
+        await setDoc(storyRef, {
 
             uid: currentUser.uid,
 
@@ -1464,45 +1308,19 @@ async function uploadStory(file) {
 
             mediaKey: uploadedMedia.key,
 
-            mediaType:
-                uploadedMedia.mediaType || validation.mediaType,
+            mediaType,
 
-            fileName:
-                uploadedMedia.fileName || file.name,
+            fileName: uploadedMedia.fileName || file.name,
 
-            fileSize:
-                uploadedMedia.fileSize || file.size,
+            fileSize: uploadedMedia.fileSize || file.size,
 
             createdAt: serverTimestamp(),
 
             expiresAt
 
-        };
-
-        const storyRef = await addDoc(
-            collection(db, "stories"),
-            storyData
-        );
-
-        /*
-           Optimistic story update.
-           The story appears in the row immediately.
-        */
-
-        stories = [
-            {
-                id: storyRef.id,
-                ...storyData,
-                createdAt: new Date()
-            },
-            ...stories
-        ];
-
-        renderStories();
+        });
 
         showToast("Your story has been shared!");
-
-        return storyRef.id;
 
     } catch (error) {
 
@@ -1511,16 +1329,9 @@ async function uploadStory(file) {
         if (uploadedMedia?.key) {
 
             try {
-
-                await deleteR2Media(uploadedMedia.key);
-
+                await deleteWorkerMedia(uploadedMedia.key);
             } catch (cleanupError) {
-
-                console.error(
-                    "Story media cleanup failed:",
-                    cleanupError
-                );
-
+                console.error("Story media cleanup failed:", cleanupError);
             }
 
         }
@@ -1529,7 +1340,9 @@ async function uploadStory(file) {
             error.message || "Unable to upload your story."
         );
 
-        return null;
+    } finally {
+
+        uploadingStory = false;
 
     }
 
@@ -1705,8 +1518,9 @@ function renderPost(post) {
             <div class="post-header">
 
                 <img
-                    src="${escapeHTML(post.avatar || "")}"
+                    src="${escapeHTML(post.avatar || getAvatar({}))}"
                     alt="Profile"
+                    loading="lazy"
                 >
 
                 <div class="post-user-info">
@@ -1862,7 +1676,7 @@ async function toggleLike(postId) {
 
 
 /* ============================================================
-   DELETE POST AND ITS R2 MEDIA
+   DELETE POST AND ITS MEDIA
 ============================================================ */
 
 async function deletePost(postId) {
@@ -1894,28 +1708,23 @@ async function deletePost(postId) {
 
             try {
 
-                await deleteR2Media(postData.mediaKey);
-
-                showToast("Post and media deleted.");
+                await deleteWorkerMedia(postData.mediaKey);
 
             } catch (mediaError) {
 
-                console.error(
-                    "R2 media deletion error:",
-                    mediaError
-                );
+                console.error("Post media deletion error:", mediaError);
 
                 showToast(
                     "Post deleted, but its media could not be removed."
                 );
 
+                return;
+
             }
 
-        } else {
-
-            showToast("Post deleted.");
-
         }
+
+        showToast("Post deleted.");
 
     } catch (error) {
 
@@ -1939,7 +1748,7 @@ async function sharePost(postId) {
     if (!post) return;
 
     const text =
-        `${post.authorName || "IQRANIX Member"} on IQRANIX:\n\n${post.text || ""}`;
+        `${post.authorName || "IQRANIX Member"} on IQRANIX:\n\n${post.text || "Shared a photo or video."}`;
 
     try {
 
@@ -1948,7 +1757,7 @@ async function sharePost(postId) {
             await navigator.share({
                 title: "IQRANIX Community",
                 text,
-                url: post.mediaUrl || undefined
+                url: post.mediaUrl || window.location.href
             });
 
         } else if (navigator.clipboard) {
@@ -2007,12 +1816,9 @@ function listenToStories() {
                 }))
                 .filter(story => {
 
-                    const expiry = getDateValue(story.expiresAt);
+                    if (!story.expiresAt) return true;
 
-                    /*
-                       Do not display stories with no expiry
-                       or stories that have expired.
-                    */
+                    const expiry = getDateValue(story.expiresAt);
 
                     return expiry && expiry.getTime() > now;
 
@@ -2092,8 +1898,9 @@ function renderStories() {
                 <div class="story-avatar">
 
                     <img
-                        src="${escapeHTML(story.avatar || "")}"
+                        src="${escapeHTML(story.avatar || getAvatar({}))}"
                         alt=""
+                        loading="lazy"
                     >
 
                 </div>
@@ -2196,12 +2003,14 @@ function showStory(story) {
 
     }
 
+    const ownStory = story.uid === currentUser.uid;
+
     container.innerHTML = `
 
         <div class="story-author">
 
             <img
-                src="${escapeHTML(story.avatar || "")}"
+                src="${escapeHTML(story.avatar || getAvatar({}))}"
                 alt=""
                 style="
                     width:45px;
@@ -2221,13 +2030,67 @@ function showStory(story) {
 
             </div>
 
+            ${ownStory ? `
+                <button
+                    type="button"
+                    data-delete-story="${escapeHTML(story.id)}"
+                    aria-label="Delete story"
+                >
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            ` : ""}
+
         </div>
 
         ${mediaHTML}
 
     `;
 
+    const deleteButton = container.querySelector("[data-delete-story]");
+
+    if (deleteButton) {
+        deleteButton.addEventListener("click", () => {
+            deleteStory(story);
+        });
+    }
+
     openModal(storyModal);
+
+}
+
+
+/* ============================================================
+   DELETE OWN STORY
+============================================================ */
+
+async function deleteStory(story) {
+
+    if (story.uid !== currentUser.uid) {
+        showToast("You can only delete your own story.");
+        return;
+    }
+
+    if (!confirm("Delete this story?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "stories", story.id));
+
+        if (story.mediaKey) {
+            await deleteWorkerMedia(story.mediaKey);
+        }
+
+        closeModal(storyModal);
+
+        showToast("Story deleted.");
+
+    } catch (error) {
+
+        console.error("Story deletion error:", error);
+
+        showToast("Unable to completely delete this story.");
+
+    }
 
 }
 
@@ -2302,6 +2165,7 @@ function renderDiscoverPeople(userList) {
                 <img
                     src="${escapeHTML(getAvatar(user))}"
                     alt=""
+                    loading="lazy"
                 >
 
                 <h4>
@@ -2339,8 +2203,6 @@ function listenToOwnProfile() {
             };
 
             updateProfileUI();
-
-            renderStories();
 
         },
 
