@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101d35">
+  <title>IQRANIX Media Test</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: #f5f6f9;
+      color: #101d35;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 30px auto;
+      padding: 24px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px #101d3510;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    p {
+      color: #647084;
+      line-height: 1.6;
+    }
+
+    .status {
+      padding: 13px;
+      background: #f1f4f8;
+      border-radius: 10px;
+      margin: 18px 0;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      margin: 15px 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      border: 0;
+      border-radius: 10px;
+      background: #101d35;
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    button:disabled {
+      opacity: .5;
+    }
+
+    #deleteButton {
+      background: #a43d3d;
+      display: none;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #f1f4f8;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    img, video {
+      width: 100%;
+      margin-top: 16px;
+      border-radius: 12px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>IQRANIX Media Test</h2>
+
+  <p>
+    This temporary page tests Firebase authentication
+    and uploads media to the IQRANIX Community R2 Worker.
+  </p>
+
+  <div class="status" id="status">
+    Checking your Firebase session...
+  </div>
+
+  <input
+    type="file"
+    id="fileInput"
+    accept="image/*,video/*"
+  >
+
+  <button id="uploadButton" disabled>
+    Upload Test Media
+  </button>
+
+  <button id="deleteButton">
+    Delete Test Upload
+  </button>
+
+  <pre id="result">Waiting for test...</pre>
+
+  <img id="imagePreview" alt="Uploaded test image">
+
+  <video id="videoPreview" controls></video>
+</div>
+
+<script type="module">
+  import { auth } from "./firebase-config.js";
+
+  import {
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+  const WORKER =
+    "https://iqranix-community-media.athmanbilal16.workers.dev";
+
+  const statusBox = document.getElementById("status");
+  const fileInput = document.getElementById("fileInput");
+  const uploadButton = document.getElementById("uploadButton");
+  const deleteButton = document.getElementById("deleteButton");
+  const resultBox = document.getElementById("result");
+  const imagePreview = document.getElementById("imagePreview");
+  const videoPreview = document.getElementById("videoPreview");
+
+  let currentUser = null;
+  let uploadedKey = null;
+
+  onAuthStateChanged(auth, user => {
+    currentUser = user;
+
+    if (user) {
+      statusBox.textContent =
+        "Signed in: " + (user.email || user.uid);
+
+      uploadButton.disabled = false;
+    } else {
+      statusBox.textContent =
+        "Not signed in. Sign in to IQRANIX Community first.";
+
+      uploadButton.disabled = true;
+    }
+  });
+
+  uploadButton.addEventListener("click", async () => {
+    const file = fileInput.files[0];
+
+    if (!currentUser) {
+      resultBox.textContent = "Please sign in first.";
+      return;
+    }
+
+    if (!file) {
+      resultBox.textContent = "Please select an image or video.";
+      return;
+    }
+
+    uploadButton.disabled = true;
+    resultBox.textContent = "Uploading test media...";
+
+    imagePreview.style.display = "none";
+    videoPreview.style.display = "none";
+
+    try {
+      const token = await currentUser.getIdToken();
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(WORKER + "/upload/post", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token
+        },
+        body: formData
+      });
+
+      const data = await response.json();
+
+      resultBox.textContent =
+        JSON.stringify(data, null, 2);
+
+      if (!response.ok || data.success === false) {
+        throw new Error(
+          data.error || data.message || "Upload failed."
+        );
+      }
+
+      uploadedKey = data.key;
+
+      if (!uploadedKey) {
+        throw new Error(
+          "Upload response did not contain a media key. Check the Worker response."
+        );
+      }
+
+      const mediaUrl = data.mediaUrl;
+
+      if (mediaUrl && file.type.startsWith("image/")) {
+        imagePreview.src = mediaUrl;
+        imagePreview.style.display = "block";
+      }
+
+      if (mediaUrl && file.type.startsWith("video/")) {
+        videoPreview.src = mediaUrl;
+        videoPreview.style.display = "block";
+      }
+
+      deleteButton.style.display = "block";
+
+      resultBox.textContent +=
+        "\n\nUPLOAD TEST PASSED. Keep the page open to test deletion.";
+
+    } catch (error) {
+      resultBox.textContent =
+        "UPLOAD TEST FAILED:\n" + error.message;
+    } finally {
+      uploadButton.disabled = false;
+    }
+  });
+
+  deleteButton.addEventListener("click", async () => {
+    if (!currentUser || !uploadedKey) return;
+
+    deleteButton.disabled = true;
+    resultBox.textContent = "Deleting test upload...";
+
+    try {
+      const token = await currentUser.getIdToken();
+
+      const response = await fetch(
+        WORKER + "/media/" + encodeURI(uploadedKey),
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: "Bearer " + token
+          }
+        }
+      );
+
+      const data = await response.json();
+
+      resultBox.textContent =
+        JSON.stringify(data, null, 2);
+
+      if (!response.ok || data.success === false) {
+        throw new Error(
+          data.error || data.message || "Deletion failed."
+        );
+      }
+
+      uploadedKey = null;
+
+      imagePreview.style.display = "none";
+      videoPreview.style.display = "none";
+      deleteButton.style.display = "none";
+
+      resultBox.textContent += "\n\nDELETE TEST PASSED.";
+
+    } catch (error) {
+      resultBox.textContent =
+        "DELETE TEST FAILED:\n" + error.message;
+    } finally {
+      deleteButton.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>
