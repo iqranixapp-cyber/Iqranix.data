@@ -23,9 +23,6 @@
 
 import { auth, db } from "./firebase-config.js";
 
-/* Reuse the existing LiveKit calling module; do not modify it. */
-import "./messages-livekit.js";
-
 import {
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
@@ -582,12 +579,13 @@ function renderGroups() {
 
         const preview = document.createElement("span");
         preview.className = "group-list-preview";
+        preview.textContent = group.lastMessage || group.description || "Start a conversation with your group";
 
-        preview.textContent =
-            group.lastMessage ||
-            `${(group.memberIds || []).length} members`;
+        const memberCount = document.createElement("span");
+        memberCount.className = "group-list-member-count";
+        memberCount.textContent = `${(group.memberIds || []).length} members`;
 
-        bottom.appendChild(preview);
+        bottom.append(preview, memberCount);
 
         content.append(top, bottom);
         card.append(avatar, content);
@@ -654,6 +652,7 @@ async function openGroupConversation(groupId) {
 
     groupState.currentGroup = group;
     groupState.currentGroupId = groupId;
+    if (!groupState.activeCall) callReturnGroupId = groupId;
 
     if (groupState.messageUnsubscribe) {
         groupState.messageUnsubscribe();
@@ -2160,8 +2159,70 @@ function showMessageActions(message) {
 
 
 /* ============================================================
-   GROUP CALLS
+   GROUP CALLS — LiveKit integration
+   messages-livekit.js remains the owner of media tracks,
+   participant rendering, mute/camera/speaker and call cleanup.
 ============================================================ */
+
+let callViewObserver = null;
+let callWasLaunchedFromThisGroup = false;
+let callReturnGroupId = null;
+
+function setCallScreenVisible(visible) {
+    const callView = $("groupCallView");
+    const chatView = $("groupChatView");
+
+    if (visible) {
+        show(callView);
+        hide(chatView);
+        groupState.activeCall = true;
+        return;
+    }
+
+    hide(callView);
+    groupState.activeCall = false;
+
+    // Restore the exact conversation the user called from.
+    if (callReturnGroupId && groupState.currentGroupId === callReturnGroupId) {
+        show(chatView);
+        hide($("groupsView"));
+    } else if (groupState.currentGroupId) {
+        show(chatView);
+        hide($("groupsView"));
+    } else {
+        hide(chatView);
+        show($("groupsView"));
+    }
+
+    callWasLaunchedFromThisGroup = false;
+    callReturnGroupId = null;
+}
+
+function installLiveKitViewObserver() {
+    const callOverlay = $("callOverlay");
+    const incomingOverlay = $("incomingCallOverlay");
+    if (!callOverlay || !incomingOverlay || callViewObserver) return;
+
+    const sync = () => {
+        const callVisible = !callOverlay.hidden;
+        const incomingVisible = !incomingOverlay.hidden;
+
+        if (callVisible) {
+            // A recipient may accept while the group chat was still open.
+            setCallScreenVisible(true);
+        } else if (!incomingVisible && groupState.activeCall) {
+            // LiveKit hides callOverlay as part of its normal cleanup.
+            setCallScreenVisible(false);
+        }
+    };
+
+    callViewObserver = new MutationObserver(sync);
+    callViewObserver.observe(callOverlay, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+    callViewObserver.observe(incomingOverlay, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+
+    // Also handle a call UI that was already opened before this observer ran.
+    sync();
+}
 
 async function startGroupCall(type) {
     const group = groupState.currentGroup;
@@ -2176,119 +2237,76 @@ async function startGroupCall(type) {
         return;
     }
 
-    if (groupState.activeCall) {
-        notify("A group call is already active.");
+    const callService = window.IQRANIXCalls;
+    if (!callService || typeof callService.startGroupCall !== "function") {
+        notify("The group calling service is not available. Refresh and try again.");
         return;
     }
 
-    const callService = window.IQRANIXCalls;
-
-    if (!callService ||
-        typeof callService.startGroupCall !== "function") {
-        notify("The group calling service is not available.");
+    if (callService.getActiveCallId?.() || groupState.activeCall) {
+        notify("You already have a call in progress.");
         return;
     }
 
     const participantIds = (group.memberIds || [])
         .filter(uid => uid !== groupState.user.uid);
 
-    if (
-        participantIds.length + 1 >
-        MAX_GROUP_CALL_PARTICIPANTS
-    ) {
+    if (participantIds.length + 1 > MAX_GROUP_CALL_PARTICIPANTS) {
         notify("Group calls support a maximum of 10 participants.");
         return;
     }
 
-    const callView = $("groupCallView");
-
-    if (!callView) {
-        notify("The group call screen is missing from the HTML.");
+    if (!$("callOverlay")) {
+        notify("The LiveKit call interface is missing from this page.");
         return;
     }
 
-    setText($("groupCallName"), group.name || "Group call");
-
-    setText($("groupCallStatus"), "Connecting…");
-
-    const participants = $("groupCallParticipants");
-
-    if (participants) {
-        participants.replaceChildren();
-
-        const current = document.createElement("div");
-
-        current.className = "group-call-participant";
-        current.textContent = "You";
-
-        participants.appendChild(current);
-    }
-
-    hide($("groupChatView"));
-    show(callView);
-
-    groupState.activeCall = true;
+    callWasLaunchedFromThisGroup = true;
+    callReturnGroupId = group.id;
+    setText($("callParticipantName"), group.name || "Group call");
+    setText($("callTypeLabel"), type === "video" ? "GROUP VIDEO CALL" : "GROUP AUDIO CALL");
 
     try {
-        await callService.startGroupCall({
+        const callId = await callService.startGroupCall({
             participantIds,
             type,
             groupId: group.id
         });
 
-        setText($("groupCallStatus"), "Call started");
-
-    } catch (error) {
-        console.error("Group call error:", error);
-
-        groupState.activeCall = false;
-
-        hide(callView);
-        show($("groupChatView"));
-
-        notify(
-            error?.message ||
-            "Unable to start the group call."
-        );
-    }
-}
-
-
-/* ============================================================
-   END GROUP CALL
-============================================================ */
-
-async function endGroupCall() {
-    try {
-        const callService = window.IQRANIXCalls;
-
-        if (callService &&
-            typeof callService.endCall === "function") {
-            await callService.endCall();
+        // This API returns null on an internal failure rather than throwing.
+        if (!callId) {
+            groupState.activeCall = false;
+            setCallScreenVisible(false);
+            return;
         }
 
+        groupState.activeCall = true;
+        setCallScreenVisible(true);
     } catch (error) {
-        console.error("End group call error:", error);
-
-    } finally {
+        console.error("Group call error:", error);
         groupState.activeCall = false;
-
-        hide($("groupCallView"));
-        show($("groupChatView"));
-
-        setText($("groupCallStatus"), "");
+        setCallScreenVisible(false);
+        notify(error?.message || "Unable to start the group call.");
     }
 }
 
-
-/* ============================================================
-   GROUP CALL CONTROL PLACEHOLDERS
-============================================================ */
-
-function groupCallControlNotice() {
-    notify("This control needs to be connected to the calling service.");
+async function endGroupCall() {
+    const callService = window.IQRANIXCalls;
+    try {
+        if (callService && typeof callService.endCall === "function") {
+            await callService.endCall();
+        }
+    } catch (error) {
+        console.error("End group call error:", error);
+        notify("The call could not be closed cleanly. Returning to chat.");
+    } finally {
+        setCallScreenVisible(false);
+    }
 }
 
+function groupCallControlNotice() {
+    notify("Use the call controls displayed in the LiveKit call panel.");
+}
 
 /* ============================================================
    SEARCH GROUP LIST
@@ -2496,40 +2514,15 @@ function bindChatEvents() {
 ============================================================ */
 
 function bindCallEvents() {
-    $("groupAudioCallBtn")?.addEventListener(
-        "click",
-        () => startGroupCall("audio")
-    );
+    $("groupAudioCallBtn")?.addEventListener("click", () => startGroupCall("audio"));
+    $("groupVideoCallBtn")?.addEventListener("click", () => startGroupCall("video"));
 
-    $("groupVideoCallBtn")?.addEventListener(
-        "click",
-        () => startGroupCall("video")
-    );
+    // messages-livekit.js already binds its own end/mute/camera/speaker buttons.
+    // Do not attach duplicate handlers to those controls here.
+    $("leaveGroupCallBtn")?.addEventListener("click", endGroupCall);
+    $("groupCallEndBtn")?.addEventListener("click", endGroupCall);
 
-    $("leaveGroupCallBtn")?.addEventListener(
-        "click",
-        endGroupCall
-    );
-
-    $("groupCallEndBtn")?.addEventListener(
-        "click",
-        endGroupCall
-    );
-
-    $("groupCallMuteBtn")?.addEventListener(
-        "click",
-        groupCallControlNotice
-    );
-
-    $("groupCallSpeakerBtn")?.addEventListener(
-        "click",
-        groupCallControlNotice
-    );
-
-    $("groupCallCameraBtn")?.addEventListener(
-        "click",
-        groupCallControlNotice
-    );
+    installLiveKitViewObserver();
 }
 
 
