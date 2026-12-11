@@ -32,6 +32,17 @@
 
         <section class="groups-view" id="groupsView">
 
+            <header class="groups-page-heading">
+                <div class="groups-heading-copy">
+                    <span class="groups-eyebrow">YOUR COMMUNITY</span>
+                    <h1>Groups</h1>
+                    <p>Meaningful conversations. Stronger connections.</p>
+                </div>
+                <div class="groups-heading-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6M17 11h6"/></svg>
+                </div>
+            </header>
+
             <div class="groups-search-row">
 
                 <div class="groups-search-box">
@@ -768,11 +779,10 @@
         </div>
 
 
-        <!-- =====================================
-             PREMIUM LIVEKIT GROUP CALL EXPERIENCE
-             Uses the existing messages-livekit.js IDs.
-        ====================================== -->
-
+        <!-- =====================================================
+             IQRANIX LIVEKIT GROUP CALL EXPERIENCE
+             Keep these IDs aligned with messages-livekit.js.
+        ====================================================== -->
         <section class="group-call-view" id="groupCallView" hidden>
             <section id="callOverlay" class="iqranix-livekit-overlay" hidden aria-label="Group call">
                 <header class="livekit-call-header">
@@ -783,23 +793,37 @@
                         <span id="callTypeLabel">IQRANIX GROUP CALL</span>
                         <strong id="callParticipantCount">1 participant</strong>
                     </div>
-                    <button type="button" id="minimizeCallButton" class="livekit-icon-button" aria-label="Keep call running" title="The call will continue in the background of this page">
+                    <div class="livekit-header-meta">
+                        <span class="livekit-live-dot"></span>
+                        <span id="callDuration">00:00</span>
+                    </div>
+                    <button type="button" id="minimizeCallButton" class="livekit-icon-button" aria-label="Minimize call">
                         <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </button>
                 </header>
 
                 <div class="livekit-call-main">
-                    <div class="livekit-call-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-                    <div id="callAvatar" class="livekit-call-avatar">IQ</div>
-                    <h2 id="callParticipantName">Group call</h2>
-                    <p id="callStatus" class="livekit-call-status">Connecting securely...</p>
-                    <div class="livekit-call-duration" id="callDuration">00:00</div>
-                    <div id="callParticipantsGrid" class="livekit-participant-grid"></div>
-                    <div id="callRemoteAudioContainer" hidden></div>
-                    <div class="livekit-video-stage">
-                        <video id="remoteVideo" autoplay playsinline></video>
-                        <video id="localVideo" autoplay muted playsinline></video>
+                    <div class="livekit-call-stage-heading">
+                        <div>
+                            <h2 id="callParticipantName">Group call</h2>
+                            <p id="callStatus" class="livekit-call-status">Connecting securely...</p>
+                        </div>
+                        <div id="callAvatar" class="livekit-call-avatar" aria-hidden="true">IQ</div>
                     </div>
+
+                    <div id="callParticipantsGrid" class="livekit-participant-grid" aria-label="Call participants"></div>
+
+                    <div class="livekit-video-stage" id="livekitVideoStage">
+                        <div class="livekit-video-tile livekit-remote-tile">
+                            <video id="remoteVideo" autoplay playsinline></video>
+                            <span class="livekit-video-label">Other participants</span>
+                        </div>
+                        <div class="livekit-video-tile livekit-local-tile">
+                            <video id="localVideo" autoplay muted playsinline></video>
+                            <span class="livekit-video-label">You</span>
+                        </div>
+                    </div>
+                    <div id="callRemoteAudioContainer" hidden></div>
                 </div>
 
                 <div class="livekit-bottom-panel">
@@ -820,17 +844,17 @@
                             <span class="livekit-control-icon"><svg viewBox="0 0 24 24"><path d="M3.5 15.5c4.8-4.4 12.2-4.4 17 0l-2.3 3.2a1.5 1.5 0 0 1-1.8.5l-2.1-.9a1.5 1.5 0 0 1-.9-1.4v-1.1a11 11 0 0 0-2.8 0v1.1a1.5 1.5 0 0 1-.9 1.4l-2.1.9a1.5 1.5 0 0 1-1.8-.5L3.5 15.5Z"/></svg></span><small>Leave</small>
                         </button>
                     </div>
-                    <p class="livekit-security-note"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Secure group connection</p>
+                    <p class="livekit-security-note"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Secure group connection · Noise and echo controls where supported</p>
                 </div>
 
                 <section id="callParticipantManagement" class="livekit-participant-sheet" hidden>
                     <div class="livekit-panel-heading"><strong>Participants</strong><button type="button" id="closeCallParticipants" aria-label="Close participants">×</button></div>
                     <div id="callParticipantList"></div>
+                    <div id="callParticipantManagementList"></div>
                 </section>
             </section>
         </section>
 
-        <!-- Incoming invitation must remain outside the hidden call view. -->
         <section id="incomingCallOverlay" class="livekit-incoming-overlay" hidden aria-label="Incoming group call" role="dialog" aria-modal="true">
             <div class="incoming-call-card">
                 <div class="incoming-call-emblem"><svg viewBox="0 0 24 24"><path d="M4 14.5c4.5-4.2 11.5-4.2 16 0l-2.2 3.1a1.5 1.5 0 0 1-1.8.5l-2-.9a1.5 1.5 0 0 1-.9-1.4v-1a10 10 0 0 0-2.2 0v1a1.5 1.5 0 0 1-.9 1.4l-2 .9a1.5 1.5 0 0 1-1.8-.5L4 14.5Z"/></svg></div>
