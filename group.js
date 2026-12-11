@@ -23,6 +23,9 @@
 
 import { auth, db } from "./firebase-config.js";
 
+/* Reuse the existing LiveKit calling module; do not modify it. */
+import "./messages-livekit.js";
+
 import {
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
