@@ -2526,3 +2526,466 @@ textarea:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* =========================================================
+   LIVEKIT GROUP CALL INTERFACE
+   Matches the LiveKit markup in group.html.
+   The shared messages-livekit.js module is not modified.
+========================================================= */
+
+.iqranix-livekit-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding:
+        calc(14px + var(--safe-top))
+        16px
+        calc(16px + var(--safe-bottom));
+    color: var(--white);
+    background:
+        radial-gradient(circle at 50% 28%, rgba(35, 67, 103, .9), transparent 48%),
+        linear-gradient(160deg, #102743 0%, #07172F 62%, #050F20 100%);
+}
+
+.livekit-call-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+}
+
+.livekit-call-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.livekit-call-heading span {
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.livekit-call-heading strong {
+    color: #EAF0F7;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.livekit-icon-button,
+.livekit-panel-heading button {
+    width: 39px;
+    height: 39px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+    color: var(--white);
+    background: rgba(255,255,255,.09);
+    font-size: 23px;
+}
+
+.livekit-call-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    padding: 18px 8px 14px;
+    text-align: left;
+}
+
+.livekit-call-avatar {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border: 1px solid rgba(233,213,167,.55);
+    border-radius: 50%;
+    color: var(--navy);
+    background: linear-gradient(145deg, #F1DDAF, #B99754);
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.livekit-call-info > div:last-child {
+    min-width: 0;
+}
+
+.livekit-call-info strong {
+    display: block;
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.livekit-call-info p {
+    margin-top: 4px;
+    color: #B8C6D6;
+    font-size: 12px;
+}
+
+.livekit-call-info small {
+    display: inline-block;
+    margin-top: 5px;
+    color: var(--gold-light);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+#callParticipantsGrid.group-call-participants {
+    flex: 1;
+    min-height: 100px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px 0 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.livekit-participant-tile {
+    position: relative;
+    min-height: 132px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    padding: 14px 9px;
+    overflow: hidden;
+    border: 1px solid rgba(233,213,167,.2);
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.045));
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+
+.participant-avatar {
+    width: 66px;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(233,213,167,.65);
+    border-radius: 50%;
+    color: var(--navy);
+    background: linear-gradient(145deg, #F1DDAF, #B99754);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.participant-name {
+    max-width: 100%;
+    color: #F5F7FA;
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.livekit-participant-tile video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #020812;
+}
+
+.livekit-video-stage {
+    position: relative;
+    display: none;
+    width: 100%;
+    min-height: 120px;
+    max-height: 34vh;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #020812;
+}
+
+.livekit-video-stage video {
+    width: 100%;
+    height: 100%;
+    max-height: 34vh;
+    object-fit: cover;
+    border-radius: 18px;
+}
+
+#localVideo {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 92px;
+    height: 124px;
+    border: 1px solid rgba(233,213,167,.65);
+    border-radius: 12px;
+    background: #15243A;
+    object-fit: cover;
+}
+
+#callRemoteAudioContainer {
+    display: none;
+}
+
+.livekit-call-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 7px;
+    width: 100%;
+    min-height: 91px;
+    margin-top: auto;
+    padding: 12px 5px calc(10px + var(--safe-bottom));
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 22px;
+    background: rgba(255,255,255,.075);
+    backdrop-filter: blur(14px);
+}
+
+.livekit-call-controls button {
+    min-width: 52px;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 5px 3px;
+    border-radius: 15px;
+    color: var(--white);
+    background: transparent;
+    transition: background .18s ease, transform .18s ease;
+}
+
+.livekit-call-controls button > span {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--white);
+    background: rgba(255,255,255,.13);
+    font-size: 18px;
+}
+
+.livekit-call-controls button small {
+    color: #D4DDE7;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.livekit-call-controls button.active > span {
+    color: var(--navy);
+    background: var(--gold-light);
+}
+
+.livekit-call-controls button:active {
+    transform: scale(.94);
+}
+
+.livekit-call-controls button.livekit-end-call > span {
+    color: var(--white);
+    background: #D94747;
+    transform: rotate(135deg);
+}
+
+.livekit-participant-panel {
+    position: absolute;
+    z-index: 5;
+    top: calc(70px + var(--safe-top));
+    right: 12px;
+    bottom: calc(112px + var(--safe-bottom));
+    width: min(310px, calc(100% - 24px));
+    padding: 15px;
+    overflow-y: auto;
+    border: 1px solid rgba(233,213,167,.28);
+    border-radius: 20px;
+    color: var(--white);
+    background: #102440;
+    box-shadow: 0 18px 45px rgba(0,0,0,.38);
+}
+
+.livekit-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.livekit-panel-heading strong {
+    color: var(--gold-light);
+    font-size: 14px;
+}
+
+.livekit-panel-heading button {
+    width: 32px;
+    height: 32px;
+    font-size: 21px;
+}
+
+.call-participant-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 2px;
+    border-bottom: 1px solid rgba(255,255,255,.09);
+}
+
+.call-participant-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.call-participant-row strong {
+    color: var(--white);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.call-participant-row small {
+    color: #AEBBCD;
+    font-size: 10px;
+}
+
+.remove-participant-button {
+    padding: 7px 10px;
+    border-radius: 9px;
+    color: #FFDADA;
+    background: rgba(217,71,71,.2);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.livekit-incoming-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background: rgba(2,9,20,.78);
+    backdrop-filter: blur(9px);
+}
+
+.livekit-incoming-card {
+    width: min(360px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 22px 23px;
+    border: 1px solid rgba(233,213,167,.3);
+    border-radius: 25px;
+    color: var(--white);
+    background: linear-gradient(155deg, #173452, #07172F 72%);
+    box-shadow: 0 22px 60px rgba(0,0,0,.4);
+    text-align: center;
+}
+
+.livekit-incoming-card h2 {
+    margin-top: 17px;
+    font-size: 19px;
+}
+
+.livekit-incoming-card p {
+    margin-top: 7px;
+    color: #B8C6D6;
+    font-size: 13px;
+}
+
+.livekit-incoming-actions {
+    width: 100%;
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.livekit-incoming-actions button {
+    flex: 1;
+    min-height: 45px;
+    border-radius: 13px;
+    color: var(--white);
+    background: #1B9A69;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.livekit-incoming-actions button:last-child {
+    background: #D94747;
+}
+
+.livekit-toast-container {
+    position: fixed;
+    z-index: 150;
+    top: calc(14px + var(--safe-top));
+    left: 50%;
+    width: min(390px, calc(100% - 28px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.livekit-toast-container .toast {
+    padding: 12px 15px;
+    border: 1px solid rgba(233,213,167,.25);
+    border-radius: 13px;
+    color: var(--white);
+    background: #102440;
+    box-shadow: 0 9px 28px rgba(0,0,0,.24);
+    font-size: 12px;
+}
+
+@media (max-width: 380px) {
+    .iqranix-livekit-overlay {
+        padding-left: 11px;
+        padding-right: 11px;
+    }
+
+    .livekit-call-controls {
+        gap: 2px;
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .livekit-call-controls button {
+        min-width: 45px;
+    }
+
+    .livekit-call-controls button > span {
+        width: 39px;
+        height: 39px;
+    }
+}
+
+@media (min-width: 700px) {
+    .iqranix-livekit-overlay {
+        padding-left: 28px;
+        padding-right: 28px;
+    }
+
+    #callParticipantsGrid.group-call-participants {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
