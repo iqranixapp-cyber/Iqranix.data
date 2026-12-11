@@ -4,28 +4,39 @@
    Firebase JS SDK 12.17.1
 
    MEDIA STORAGE:
-   Cloudflare R2 through IQRANIX Community Media Worker
+   - Images: Cloudflare R2
+   - Videos: Bunny Stream using TUS
 
    Worker:
    https://iqranix-community-media.athmanbilal16.workers.dev
 
+   Bunny Stream Library:
+   839780
+
    SHARED NAVIGATION:
-   community-nav.html is mounted through communityNavMount.
+   community-nav.html
    community-nav.css
    community-nav.js
 
    Community Account: account.html
    Main Spiritual Profile: profile.html
 
-   Features:
+   FEATURES:
    - Direct phone gallery selection for posts
    - Direct phone gallery selection for stories
-   - Cloudflare R2 uploads
+   - Cloudflare R2 image uploads
+   - Bunny Stream video uploads
+   - TUS direct video transfer
+   - Bunny embedded video playback
    - Immediate Firestore feed updates
    - Story expiry after 24 hours
-   - Post image/video display
    - Post and story media cleanup
    - First-entry loader preserved
+============================================================ */
+
+
+/* ============================================================
+   FIREBASE IMPORTS
 ============================================================ */
 
 import { app, auth, db } from "./firebase-config.js";
@@ -56,14 +67,32 @@ import {
 
 
 /* ============================================================
-   CLOUDFLARE COMMUNITY MEDIA WORKER
+   BUNNY TUS CLIENT
+============================================================ */
+
+import * as tus from
+    "https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/+esm";
+
+
+/* ============================================================
+   MEDIA CONFIGURATION
 ============================================================ */
 
 const COMMUNITY_MEDIA_WORKER =
     "https://iqranix-community-media.athmanbilal16.workers.dev";
 
+const BUNNY_LIBRARY_ID = "839780";
+
+const BUNNY_PLAYER_BASE =
+    "https://player.mediadelivery.net/embed";
+
+const BUNNY_TUS_ENDPOINT =
+    "https://video.bunnycdn.com/tusupload";
+
 const MAX_IMAGE_SIZE = 15 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
+
+const STORY_DURATION = 24 * 60 * 60 * 1000;
 
 
 /* ============================================================
@@ -72,24 +101,35 @@ const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 
 const $ = id => document.getElementById(id);
 
+
 function addEvent(id, event, callback) {
+
     const element = $(id);
 
     if (element && !element.dataset.eventInitialized) {
+
         element.dataset.eventInitialized = "true";
+
         element.addEventListener(event, callback);
+
     }
+
 }
 
+
 function setText(id, value) {
+
     const element = $(id);
 
     if (element) {
         element.textContent = value;
     }
+
 }
 
+
 function escapeHTML(value = "") {
+
     return String(value).replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -97,44 +137,65 @@ function escapeHTML(value = "") {
         '"': "&quot;",
         "'": "&#039;"
     })[char]);
+
 }
 
+
 function getDisplayName(profile) {
+
     return profile?.displayName ||
         profile?.name ||
         "IQRANIX Member";
+
 }
 
+
 function getAvatar(profile) {
+
     return profile?.avatar ||
         profile?.photoURL ||
         "https://ui-avatars.com/api/?name=IQRANIX&background=102B59&color=ffffff";
+
 }
 
+
 function showToast(message) {
+
     const toast = $("toast");
 
     if (!toast) return;
 
     toast.textContent = message;
+
     toast.classList.add("show");
 
     clearTimeout(showToast.timer);
 
     showToast.timer = setTimeout(() => {
+
         toast.classList.remove("show");
+
     }, 2800);
+
 }
+
 
 function openModal(modal) {
+
     if (modal) modal.hidden = false;
+
 }
+
 
 function closeModal(modal) {
+
     if (modal) modal.hidden = true;
+
 }
 
+
 function getTimeAgo(timestamp) {
+
     if (!timestamp) return "Just now";
 
     const date = timestamp.toDate
@@ -162,9 +223,12 @@ function getTimeAgo(timestamp) {
     if (days < 7) return `${days}d ago`;
 
     return date.toLocaleDateString();
+
 }
 
+
 function getDateValue(value) {
+
     if (!value) return null;
 
     if (value.toDate) return value.toDate();
@@ -172,29 +236,35 @@ function getDateValue(value) {
     const date = new Date(value);
 
     return Number.isNaN(date.getTime()) ? null : date;
+
 }
 
 
 /* ============================================================
    MEDIA INPUTS
-   The post input is created dynamically for now.
-   We will also add it to community.html in the next step.
 ============================================================ */
 
 let postFileInput = $("postFileInput");
+
 let storyFileInput = $("storyFileInput");
 
+
 function createPostInputIfMissing() {
+
     if (postFileInput) return;
 
     postFileInput = document.createElement("input");
 
     postFileInput.type = "file";
+
     postFileInput.id = "postFileInput";
+
     postFileInput.accept = "image/*,video/*";
+
     postFileInput.hidden = true;
 
     document.body.appendChild(postFileInput);
+
 }
 
 
@@ -203,27 +273,38 @@ function createPostInputIfMissing() {
 ============================================================ */
 
 const loader = $("communityAccessLoader");
+
 const authRequired = $("authRequired");
+
 const communityApp = $("communityApp");
 
 const usernameModal = $("usernameModal");
+
 const createModal = $("createModal");
+
 const editProfileModal = $("editProfileModal");
+
 const storyModal = $("storyModal");
 
+
 let currentUser = null;
+
 let currentProfile = null;
 
 let posts = [];
+
 let stories = [];
+
 let users = [];
 
 let listeners = [];
 
 let currentCreateType = "post";
+
 let initialized = false;
 
 let uploadingPost = false;
+
 let uploadingStory = false;
 
 
@@ -233,21 +314,44 @@ let uploadingStory = false;
 
 const COMMUNITY_ENTRY_KEY = "iqranix_community_entered";
 
+
 function hasEnteredCommunity() {
+
     try {
-        return sessionStorage.getItem(COMMUNITY_ENTRY_KEY) === "true";
+
+        return sessionStorage.getItem(
+            COMMUNITY_ENTRY_KEY
+        ) === "true";
+
     } catch (error) {
+
         console.warn("Session storage unavailable:", error);
+
         return false;
+
     }
+
 }
 
+
 function markCommunityEntered() {
+
     try {
-        sessionStorage.setItem(COMMUNITY_ENTRY_KEY, "true");
+
+        sessionStorage.setItem(
+            COMMUNITY_ENTRY_KEY,
+            "true"
+        );
+
     } catch (error) {
-        console.warn("Could not save Community entry state:", error);
+
+        console.warn(
+            "Could not save Community entry state:",
+            error
+        );
+
     }
+
 }
 
 
@@ -256,15 +360,26 @@ function markCommunityEntered() {
 ============================================================ */
 
 function stopListeners() {
+
     listeners.forEach(unsubscribe => {
+
         try {
+
             unsubscribe();
+
         } catch (error) {
-            console.error("Listener cleanup error:", error);
+
+            console.error(
+                "Listener cleanup error:",
+                error
+            );
+
         }
+
     });
 
     listeners = [];
+
 }
 
 
@@ -277,10 +392,13 @@ onAuthStateChanged(auth, async user => {
     stopListeners();
 
     currentUser = user;
+
     currentProfile = null;
 
     posts = [];
+
     stories = [];
+
     users = [];
 
     initialized = false;
@@ -288,10 +406,13 @@ onAuthStateChanged(auth, async user => {
     if (!user) {
 
         if (loader) loader.hidden = true;
+
         if (communityApp) communityApp.hidden = true;
+
         if (authRequired) authRequired.hidden = false;
 
         return;
+
     }
 
     if (authRequired) authRequired.hidden = true;
@@ -309,17 +430,21 @@ onAuthStateChanged(auth, async user => {
         if (!currentProfile.username) {
 
             if (communityApp) communityApp.hidden = true;
+
             if (loader) loader.hidden = true;
 
             setupUsernameForm();
+
             openModal(usernameModal);
 
             return;
+
         }
 
         closeModal(usernameModal);
 
         if (communityApp) communityApp.hidden = false;
+
         if (loader) loader.hidden = true;
 
         initializeCommunity();
@@ -344,6 +469,7 @@ onAuthStateChanged(auth, async user => {
 async function loadUserProfile() {
 
     const userRef = doc(db, "users", currentUser.uid);
+
     const snapshot = await getDoc(userRef);
 
     if (snapshot.exists()) {
@@ -358,7 +484,8 @@ async function loadUserProfile() {
 
             name: currentUser.displayName || "IQRANIX Member",
 
-            displayName: currentUser.displayName || "IQRANIX Member",
+            displayName:
+                currentUser.displayName || "IQRANIX Member",
 
             username: "",
 
@@ -380,7 +507,11 @@ async function loadUserProfile() {
 
         };
 
-        await setDoc(userRef, currentProfile, { merge: true });
+        await setDoc(
+            userRef,
+            currentProfile,
+            { merge: true }
+        );
 
     }
 
@@ -411,6 +542,7 @@ function setupUsernameForm() {
             .replace(/^@/, "");
 
         const error = $("usernameError");
+
         const button = $("saveUsernameBtn");
 
         if (!username || !error || !button) return;
@@ -427,6 +559,7 @@ function setupUsernameForm() {
         }
 
         button.disabled = true;
+
         button.textContent = "Checking...";
 
         try {
@@ -461,7 +594,9 @@ function setupUsernameForm() {
 
             closeModal(usernameModal);
 
-            if (communityApp) communityApp.hidden = false;
+            if (communityApp) {
+                communityApp.hidden = false;
+            }
 
             initializeCommunity();
 
@@ -477,6 +612,7 @@ function setupUsernameForm() {
         } finally {
 
             button.disabled = false;
+
             button.textContent = "Continue";
 
         }
@@ -503,13 +639,21 @@ function initializeCommunity() {
         initialized = true;
 
         setupNavigation();
+
         setupCreateButtons();
+
         setupModals();
+
         setupProfileEditor();
+
         setupProfileActions();
+
         setupProfileTabs();
+
         setupStoryGallery();
+
         setupPostGallery();
+
         setupLogout();
 
     }
@@ -528,7 +672,9 @@ function updateProfileUI() {
     if (!currentProfile) return;
 
     const name = getDisplayName(currentProfile);
+
     const username = currentProfile.username || "username";
+
     const avatar = getAvatar(currentProfile);
 
     setText("profileName", name);
@@ -536,8 +682,10 @@ function updateProfileUI() {
     const usernameHeading = $("profileUsernameHeading");
 
     if (usernameHeading) {
+
         usernameHeading.innerHTML =
             `${escapeHTML(username)} <i class="fa-solid fa-chevron-down"></i>`;
+
     }
 
     setText(
@@ -548,17 +696,25 @@ function updateProfileUI() {
     const profileAvatar = $("profileAvatar");
 
     if (profileAvatar) {
+
         profileAvatar.src = avatar;
+
         profileAvatar.alt = "Profile picture";
+
     }
 
     const bottomAvatar = $("bottomNavAvatar");
+
     const bottomAvatarFallback = $("bottomNavAvatarFallback");
 
     if (bottomAvatar) {
+
         bottomAvatar.src = avatar;
+
         bottomAvatar.alt = "My Account";
+
         bottomAvatar.hidden = false;
+
     }
 
     if (bottomAvatarFallback) {
@@ -579,17 +735,20 @@ function updateProfileStats() {
     );
 
     const followers = currentProfile.followers || [];
+
     const following = currentProfile.following || [];
 
     setText("profilePostCount", myPosts.length);
+
     setText("profileFollowerCount", followers.length);
+
     setText("profileFollowingCount", following.length);
 
 }
 
 
 /* ============================================================
-   SHARED NAVIGATION INTEGRATION
+   SHARED NAVIGATION
 ============================================================ */
 
 function setupNavigation() {
@@ -597,15 +756,23 @@ function setupNavigation() {
     const navigationMount = $("communityNavMount");
 
     if (!navigationMount) {
-        console.error("IQRANIX navigation mount is missing.");
+
+        console.error(
+            "IQRANIX navigation mount is missing."
+        );
+
         return;
+
     }
 
     const homeButton = navigationMount.querySelector(
         '[data-page="home"]'
     );
 
-    if (!homeButton || homeButton.dataset.communityHomeInitialized) {
+    if (
+        !homeButton ||
+        homeButton.dataset.communityHomeInitialized
+    ) {
         return;
     }
 
@@ -627,7 +794,9 @@ function showPage(page) {
     if (page !== "home") return;
 
     document.querySelectorAll(".page").forEach(section => {
+
         section.classList.remove("active");
+
     });
 
     const homePage = $("homePage");
@@ -666,19 +835,22 @@ function showPage(page) {
 
 function setupCreateButtons() {
 
-    // Home header plus = create a post.
     addEvent("mobileCreateBtn", "click", () => {
+
         openPostGallery();
+
     });
 
-    // Profile plus = create a post.
     addEvent("profileCreateBtn", "click", () => {
+
         openPostGallery();
+
     });
 
-    // Profile highlight plus = create a story.
     addEvent("createHighlightBtn", "click", () => {
+
         openStoryGallery();
+
     });
 
 }
@@ -692,7 +864,12 @@ function setupPostGallery() {
 
     createPostInputIfMissing();
 
-    if (!postFileInput || postFileInput.dataset.initialized) return;
+    if (
+        !postFileInput ||
+        postFileInput.dataset.initialized
+    ) {
+        return;
+    }
 
     postFileInput.dataset.initialized = "true";
 
@@ -714,8 +891,11 @@ function setupPostGallery() {
 function openPostGallery() {
 
     if (!currentUser) {
+
         showToast("Please log in first.");
+
         return;
+
     }
 
     createPostInputIfMissing();
@@ -733,7 +913,12 @@ function setupStoryGallery() {
 
     storyFileInput = $("storyFileInput");
 
-    if (!storyFileInput || storyFileInput.dataset.initialized) return;
+    if (
+        !storyFileInput ||
+        storyFileInput.dataset.initialized
+    ) {
+        return;
+    }
 
     storyFileInput.dataset.initialized = "true";
 
@@ -755,8 +940,11 @@ function setupStoryGallery() {
 function openStoryGallery() {
 
     if (!currentUser || !storyFileInput) {
+
         showToast("Unable to open your gallery.");
+
         return;
+
     }
 
     storyFileInput.click();
@@ -771,22 +959,35 @@ function openStoryGallery() {
 function validateMediaFile(file) {
 
     if (!file) {
+
         throw new Error("Please choose a file.");
+
     }
 
     const allowedImage = file.type.startsWith("image/");
+
     const allowedVideo = file.type.startsWith("video/");
 
     if (!allowedImage && !allowedVideo) {
+
         throw new Error("Choose an image or video.");
+
     }
 
     if (allowedImage && file.size > MAX_IMAGE_SIZE) {
-        throw new Error("Images must be 15 MB or smaller.");
+
+        throw new Error(
+            "Images must be 15 MB or smaller."
+        );
+
     }
 
     if (allowedVideo && file.size > MAX_VIDEO_SIZE) {
-        throw new Error("Videos must be 50 MB or smaller.");
+
+        throw new Error(
+            "Videos must be 50 MB or smaller."
+        );
+
     }
 
     return allowedVideo ? "video" : "image";
@@ -795,13 +996,17 @@ function validateMediaFile(file) {
 
 
 /* ============================================================
-   CLOUDFLARE WORKER AUTHENTICATION
+   WORKER AUTHENTICATION
 ============================================================ */
 
 async function getWorkerAuthHeaders() {
 
     if (!currentUser) {
-        throw new Error("Please sign in to continue.");
+
+        throw new Error(
+            "Please sign in to continue."
+        );
+
     }
 
     const token = await currentUser.getIdToken(true);
@@ -814,10 +1019,45 @@ async function getWorkerAuthHeaders() {
 
 
 /* ============================================================
-   UPLOAD MEDIA TO CLOUDFLARE R2
+   WORKER JSON RESPONSE HELPER
 ============================================================ */
 
-async function uploadMediaToWorker(file, type) {
+async function readWorkerResponse(response) {
+
+    let result = {};
+
+    try {
+
+        result = await response.json();
+
+    } catch {
+
+        throw new Error(
+            "The media server returned an invalid response."
+        );
+
+    }
+
+    if (!response.ok || result.success === false) {
+
+        throw new Error(
+            result.error ||
+            result.message ||
+            `Media server error (${response.status}).`
+        );
+
+    }
+
+    return result;
+
+}
+
+
+/* ============================================================
+   CLOUDFLARE R2 IMAGE UPLOAD
+============================================================ */
+
+async function uploadImageToR2(file, type) {
 
     const headers = await getWorkerAuthHeaders();
 
@@ -834,35 +1074,40 @@ async function uploadMediaToWorker(file, type) {
         }
     );
 
-    let result;
+    const result = await readWorkerResponse(response);
 
-    try {
-        result = await response.json();
-    } catch {
-        throw new Error("The media server returned an invalid response.");
-    }
+    const mediaUrl =
+        result.mediaUrl ||
+        result.url ||
+        result.publicUrl;
 
-    if (!response.ok || !result.success) {
+    if (!result.key || !mediaUrl) {
 
         throw new Error(
-            result.error ||
-            result.message ||
-            `Upload failed (${response.status}).`
+            "The media server did not return the image URL or storage key."
         );
 
     }
 
-    if (!result.key || !result.mediaUrl) {
-        throw new Error("The media server did not return the media URL.");
-    }
+    return {
 
-    return result;
+        storage: "r2",
+
+        key: result.key,
+
+        mediaUrl,
+
+        fileName: result.fileName || file.name,
+
+        fileSize: result.fileSize || file.size
+
+    };
 
 }
 
 
 /* ============================================================
-   DELETE MEDIA FROM CLOUDFLARE R2
+   DELETE CLOUDFLARE R2 MEDIA
 ============================================================ */
 
 async function deleteWorkerMedia(key) {
@@ -884,23 +1129,460 @@ async function deleteWorkerMedia(key) {
         }
     );
 
-    let result = {};
-
-    try {
-        result = await response.json();
-    } catch {
-        // Some successful delete responses may not contain JSON.
-    }
-
-    if (!response.ok || result.success === false) {
-        throw new Error(
-            result.error ||
-            result.message ||
-            "Unable to delete media from storage."
-        );
-    }
+    await readWorkerResponse(response);
 
     return true;
+
+}
+
+
+/* ============================================================
+   BUNNY PLAYER URL
+============================================================ */
+
+function getBunnyPlayerUrl(videoId, libraryId = BUNNY_LIBRARY_ID) {
+
+    if (!videoId) return "";
+
+    return `${BUNNY_PLAYER_BASE}/${encodeURIComponent(libraryId)}/${encodeURIComponent(videoId)}`;
+
+}
+
+
+/* ============================================================
+   BUNNY VIDEO DELETION
+============================================================ */
+
+async function deleteWorkerVideo(videoId) {
+
+    if (!videoId || !currentUser) return false;
+
+    const headers = await getWorkerAuthHeaders();
+
+    const response = await fetch(
+        `${COMMUNITY_MEDIA_WORKER}/video/${encodeURIComponent(videoId)}`,
+        {
+            method: "DELETE",
+            headers
+        }
+    );
+
+    await readWorkerResponse(response);
+
+    return true;
+
+}
+
+
+/* ============================================================
+   CREATE BUNNY VIDEO ENTRY
+============================================================ */
+
+async function createBunnyVideo(file, category) {
+
+    const headers = await getWorkerAuthHeaders();
+
+    headers["Content-Type"] = "application/json";
+
+    const response = await fetch(
+        `${COMMUNITY_MEDIA_WORKER}/upload/video/create`,
+        {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+
+                title: file.name,
+
+                fileName: file.name,
+
+                fileSize: file.size,
+
+                contentType: file.type,
+
+                category
+
+            })
+        }
+    );
+
+    const result = await readWorkerResponse(response);
+
+    /*
+       Accept the Worker response fields used by the
+       IQRANIX Bunny connection test and common aliases.
+    */
+
+    const videoId =
+        result.videoId ||
+        result.video?.guid ||
+        result.guid;
+
+    const libraryId =
+        String(
+            result.libraryId ||
+            result.video?.libraryId ||
+            BUNNY_LIBRARY_ID
+        );
+
+    const authorizationSignature =
+        result.authorizationSignature ||
+        result.signature ||
+        result.AuthorizationSignature;
+
+    const authorizationExpire =
+        result.authorizationExpire ||
+        result.authorizationExpires ||
+        result.expiration ||
+        result.AuthorizationExpire;
+
+    const uploadUrl =
+        result.uploadUrl ||
+        result.tusUploadUrl ||
+        BUNNY_TUS_ENDPOINT;
+
+    if (
+        !videoId ||
+        !authorizationSignature ||
+        !authorizationExpire
+    ) {
+
+        throw new Error(
+            "The Worker did not return the Bunny upload credentials. Check the video/create response."
+        );
+
+    }
+
+    return {
+
+        videoId,
+
+        libraryId,
+
+        authorizationSignature,
+
+        authorizationExpire,
+
+        uploadUrl
+
+    };
+
+}
+
+
+/* ============================================================
+   COMPLETE BUNNY VIDEO UPLOAD
+============================================================ */
+
+async function completeBunnyVideo(videoId) {
+
+    const headers = await getWorkerAuthHeaders();
+
+    headers["Content-Type"] = "application/json";
+
+    const response = await fetch(
+        `${COMMUNITY_MEDIA_WORKER}/upload/video/complete`,
+        {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+                videoId
+            })
+        }
+    );
+
+    return await readWorkerResponse(response);
+
+}
+
+
+/* ============================================================
+   DIRECT BUNNY TUS UPLOAD
+============================================================ */
+
+function uploadFileToBunny(file, credentials) {
+
+    return new Promise((resolve, reject) => {
+
+        let lastProgressNotice = 0;
+
+        const upload = new tus.Upload(file, {
+
+            endpoint: credentials.uploadUrl || BUNNY_TUS_ENDPOINT,
+
+            retryDelays: [
+                0,
+                1000,
+                3000,
+                5000,
+                10000
+            ],
+
+            chunkSize: 5 * 1024 * 1024,
+
+            headers: {
+
+                AuthorizationSignature:
+                    credentials.authorizationSignature,
+
+                AuthorizationExpire:
+                    String(credentials.authorizationExpire),
+
+                LibraryId:
+                    credentials.libraryId,
+
+                VideoId:
+                    credentials.videoId
+
+            },
+
+            metadata: {
+
+                filetype: file.type || "application/octet-stream",
+
+                title: file.name || "IQRANIX Community Video"
+
+            },
+
+            onError(error) {
+
+                console.error(
+                    "Bunny TUS upload error:",
+                    error
+                );
+
+                reject(
+                    new Error(
+                        error.message ||
+                        "The video upload failed."
+                    )
+                );
+
+            },
+
+            onProgress(bytesUploaded, bytesTotal) {
+
+                const percentage = Math.floor(
+                    (bytesUploaded / bytesTotal) * 100
+                );
+
+                /*
+                   Avoid displaying a toast for every tiny
+                   progress update.
+                */
+
+                if (
+                    percentage === 100 ||
+                    percentage - lastProgressNotice >= 20
+                ) {
+
+                    lastProgressNotice = percentage;
+
+                    console.log(
+                        `Bunny video upload: ${percentage}%`
+                    );
+
+                }
+
+            },
+
+            onSuccess() {
+
+                resolve(true);
+
+            }
+
+        });
+
+        upload.start();
+
+    });
+
+}
+
+
+/* ============================================================
+   COMPLETE BUNNY UPLOAD AND BUILD MEDIA RECORD
+============================================================ */
+
+async function uploadVideoToBunny(file, category) {
+
+    let credentials = null;
+
+    let transferCompleted = false;
+
+    try {
+
+        showToast("Preparing video upload...");
+
+        credentials = await createBunnyVideo(
+            file,
+            category
+        );
+
+        showToast("Uploading video to Bunny Stream...");
+
+        await uploadFileToBunny(
+            file,
+            credentials
+        );
+
+        transferCompleted = true;
+
+        showToast("Processing video...");
+
+        const completion = await completeBunnyVideo(
+            credentials.videoId
+        );
+
+        /*
+           Bunny playback uses its embedded player.
+           We construct the player URL from the confirmed
+           library ID and video ID, so it does not depend
+           on a direct MP4 URL being returned by the Worker.
+        */
+
+        const mediaUrl =
+            completion.embedUrl ||
+            completion.playerUrl ||
+            completion.videoUrl ||
+            getBunnyPlayerUrl(
+                credentials.videoId,
+                credentials.libraryId
+            );
+
+        return {
+
+            storage: "bunny",
+
+            videoId: credentials.videoId,
+
+            libraryId: credentials.libraryId,
+
+            mediaUrl,
+
+            thumbnailUrl:
+                completion.thumbnailUrl ||
+                completion.thumbnail ||
+                "",
+
+            fileName: file.name,
+
+            fileSize: file.size,
+
+            processingStatus:
+                completion.status ||
+                completion.video?.status ||
+                "processing"
+
+        };
+
+    } catch (error) {
+
+        /*
+           If creation succeeded but upload or completion
+           failed, try to remove the unused Bunny entry.
+        */
+
+        if (credentials?.videoId) {
+
+            try {
+
+                await deleteWorkerVideo(
+                    credentials.videoId
+                );
+
+            } catch (cleanupError) {
+
+                console.error(
+                    "Bunny cleanup after failed upload:",
+                    cleanupError
+                );
+
+            }
+
+        }
+
+        if (transferCompleted) {
+
+            console.error(
+                "Video transfer finished, but completion failed."
+            );
+
+        }
+
+        throw error;
+
+    }
+
+}
+
+
+/* ============================================================
+   UNIVERSAL COMMUNITY MEDIA UPLOAD
+============================================================ */
+
+async function uploadCommunityMedia(file, category) {
+
+    const mediaType = validateMediaFile(file);
+
+    if (mediaType === "video") {
+
+        return await uploadVideoToBunny(
+            file,
+            category
+        );
+
+    }
+
+    /*
+       Worker image routes use:
+       /upload/post
+       /upload/story
+    */
+
+    return await uploadImageToR2(
+        file,
+        category
+    );
+
+}
+
+
+/* ============================================================
+   DELETE COMMUNITY MEDIA
+============================================================ */
+
+async function deleteCommunityMedia(mediaData) {
+
+    if (!mediaData) return false;
+
+    /*
+       Bunny video records use videoId.
+       Older R2 records use mediaKey.
+    */
+
+    if (
+        mediaData.videoId ||
+        mediaData.storage === "bunny"
+    ) {
+
+        if (!mediaData.videoId) return false;
+
+        return await deleteWorkerVideo(
+            mediaData.videoId
+        );
+
+    }
+
+    if (mediaData.mediaKey) {
+
+        return await deleteWorkerMedia(
+            mediaData.mediaKey
+        );
+
+    }
+
+    return false;
 
 }
 
@@ -914,31 +1596,37 @@ async function uploadPost(file) {
     if (uploadingPost) return;
 
     if (!currentProfile || !currentUser) {
-        showToast("Your profile is still loading.");
-        return;
-    }
 
-    let mediaType;
-    let uploadedMedia = null;
+        showToast("Your profile is still loading.");
+
+        return;
+
+    }
 
     try {
 
-        mediaType = validateMediaFile(file);
+        validateMediaFile(file);
 
     } catch (error) {
 
         showToast(error.message);
+
         return;
 
     }
 
     uploadingPost = true;
 
+    let uploadedMedia = null;
+
     showToast("Uploading your post...");
 
     try {
 
-        uploadedMedia = await uploadMediaToWorker(file, "post");
+        uploadedMedia = await uploadCommunityMedia(
+            file,
+            "post"
+        );
 
         const postData = {
 
@@ -954,9 +1642,19 @@ async function uploadPost(file) {
 
             mediaUrl: uploadedMedia.mediaUrl,
 
-            mediaKey: uploadedMedia.key,
+            mediaKey: uploadedMedia.key || "",
 
-            mediaType,
+            mediaType: file.type.startsWith("video/")
+                ? "video"
+                : "image",
+
+            mediaStorage: uploadedMedia.storage,
+
+            videoId: uploadedMedia.videoId || "",
+
+            libraryId: uploadedMedia.libraryId || "",
+
+            thumbnailUrl: uploadedMedia.thumbnailUrl || "",
 
             fileName: uploadedMedia.fileName || file.name,
 
@@ -972,31 +1670,45 @@ async function uploadPost(file) {
 
         };
 
-        await addDoc(collection(db, "posts"), postData);
+        await addDoc(
+            collection(db, "posts"),
+            postData
+        );
 
         showToast("Your post has been shared!");
-
-        /*
-           Firestore onSnapshot updates the feed automatically.
-           No page refresh or manual reload is required.
-        */
 
     } catch (error) {
 
         console.error("Post upload error:", error);
 
-        if (uploadedMedia?.key) {
+        if (uploadedMedia) {
 
             try {
-                await deleteWorkerMedia(uploadedMedia.key);
+
+                await deleteCommunityMedia({
+
+                    videoId: uploadedMedia.videoId,
+
+                    mediaKey: uploadedMedia.key,
+
+                    storage: uploadedMedia.storage
+
+                });
+
             } catch (cleanupError) {
-                console.error("Post media cleanup failed:", cleanupError);
+
+                console.error(
+                    "Post media cleanup failed:",
+                    cleanupError
+                );
+
             }
 
         }
 
         showToast(
-            error.message || "Unable to upload your post."
+            error.message ||
+            "Unable to upload your post."
         );
 
     } finally {
@@ -1014,17 +1726,22 @@ async function uploadPost(file) {
 
 function setupModals() {
 
-    document.querySelectorAll("[data-close]").forEach(button => {
+    document.querySelectorAll("[data-close]")
+        .forEach(button => {
 
-        if (button.dataset.closeInitialized) return;
+            if (button.dataset.closeInitialized) return;
 
-        button.dataset.closeInitialized = "true";
+            button.dataset.closeInitialized = "true";
 
-        button.addEventListener("click", () => {
-            closeModal($(button.dataset.close));
+            button.addEventListener("click", () => {
+
+                closeModal(
+                    $(button.dataset.close)
+                );
+
+            });
+
         });
-
-    });
 
     [
         createModal,
@@ -1032,33 +1749,49 @@ function setupModals() {
         storyModal
     ].forEach(modal => {
 
-        if (!modal || modal.dataset.backgroundInitialized) return;
+        if (
+            !modal ||
+            modal.dataset.backgroundInitialized
+        ) {
+            return;
+        }
 
         modal.dataset.backgroundInitialized = "true";
 
         modal.addEventListener("click", event => {
 
             if (event.target === modal) {
+
                 closeModal(modal);
+
             }
 
         });
 
     });
 
-    document.querySelectorAll("[data-create-type]").forEach(button => {
+    document.querySelectorAll("[data-create-type]")
+        .forEach(button => {
 
-        if (button.dataset.createInitialized) return;
+            if (button.dataset.createInitialized) return;
 
-        button.dataset.createInitialized = "true";
+            button.dataset.createInitialized = "true";
 
-        button.addEventListener("click", () => {
-            setCreateType(button.dataset.createType);
+            button.addEventListener("click", () => {
+
+                setCreateType(
+                    button.dataset.createType
+                );
+
+            });
+
         });
 
-    });
-
-    addEvent("createForm", "submit", publishContent);
+    addEvent(
+        "createForm",
+        "submit",
+        publishContent
+    );
 
 }
 
@@ -1082,34 +1815,54 @@ function setCreateType(type) {
 
     currentCreateType = type;
 
-    document.querySelectorAll("[data-create-type]").forEach(button => {
+    document.querySelectorAll("[data-create-type]")
+        .forEach(button => {
 
-        button.classList.toggle(
-            "active",
-            button.dataset.createType === type
-        );
+            button.classList.toggle(
+                "active",
+                button.dataset.createType === type
+            );
 
-    });
+        });
 
     const postFields = $("postFields");
+
     const storyFields = $("storyFields");
+
     const groupFields = $("groupFields");
 
-    if (postFields) postFields.hidden = type !== "post";
-    if (storyFields) storyFields.hidden = type !== "story";
-    if (groupFields) groupFields.hidden = type !== "group";
+    if (postFields) {
+        postFields.hidden = type !== "post";
+    }
+
+    if (storyFields) {
+        storyFields.hidden = type !== "story";
+    }
+
+    if (groupFields) {
+        groupFields.hidden = type !== "group";
+    }
 
     const titles = {
+
         post: "Create Post",
+
         story: "Create Story",
+
         group: "Create Group"
+
     };
 
-    setText("createModalTitle", titles[type] || "Create");
+    setText(
+        "createModalTitle",
+        titles[type] || "Create"
+    );
 
     setText(
         "publishBtn",
-        type === "group" ? "Create Group" : "Publish"
+        type === "group"
+            ? "Create Group"
+            : "Publish"
     );
 
 }
@@ -1124,6 +1877,7 @@ async function publishContent(event) {
     event.preventDefault();
 
     const error = $("createError");
+
     const button = $("publishBtn");
 
     if (!button) return;
@@ -1131,6 +1885,7 @@ async function publishContent(event) {
     if (error) error.textContent = "";
 
     button.disabled = true;
+
     button.textContent = "Publishing...";
 
     try {
@@ -1140,38 +1895,52 @@ async function publishContent(event) {
             const text = $("postText")?.value.trim();
 
             if (!text) {
+
                 throw new Error(
                     "Write something first, or use the plus button to add a photo or video."
                 );
+
             }
 
-            await addDoc(collection(db, "posts"), {
+            await addDoc(
+                collection(db, "posts"),
+                {
 
-                uid: currentUser.uid,
+                    uid: currentUser.uid,
 
-                authorName: getDisplayName(currentProfile),
+                    authorName:
+                        getDisplayName(currentProfile),
 
-                username: currentProfile.username,
+                    username: currentProfile.username,
 
-                avatar: getAvatar(currentProfile),
+                    avatar: getAvatar(currentProfile),
 
-                text,
+                    text,
 
-                mediaUrl: "",
+                    mediaUrl: "",
 
-                mediaKey: "",
+                    mediaKey: "",
 
-                mediaType: "",
+                    mediaType: "",
 
-                likes: [],
+                    mediaStorage: "",
 
-                likeCount: 0,
+                    videoId: "",
 
-                commentCount: 0,
+                    libraryId: "",
 
-                createdAt: serverTimestamp()
+                    thumbnailUrl: "",
 
-            });
+                    likes: [],
+
+                    likeCount: 0,
+
+                    commentCount: 0,
+
+                    createdAt: serverTimestamp()
+
+                }
+            );
 
             showToast("Your post has been published!");
 
@@ -1187,28 +1956,36 @@ async function publishContent(event) {
             const category = $("groupCategory")?.value;
 
             if (!name || !description) {
-                throw new Error("Complete all group details.");
+
+                throw new Error(
+                    "Complete all group details."
+                );
+
             }
 
-            await addDoc(collection(db, "groups"), {
+            await addDoc(
+                collection(db, "groups"),
+                {
 
-                name,
+                    name,
 
-                description,
+                    description,
 
-                category,
+                    category,
 
-                creatorId: currentUser.uid,
+                    creatorId: currentUser.uid,
 
-                creatorName: getDisplayName(currentProfile),
+                    creatorName:
+                        getDisplayName(currentProfile),
 
-                members: [currentUser.uid],
+                    members: [currentUser.uid],
 
-                memberCount: 1,
+                    memberCount: 1,
 
-                createdAt: serverTimestamp()
+                    createdAt: serverTimestamp()
 
-            });
+                }
+            );
 
             showToast("Your group has been created!");
 
@@ -1235,8 +2012,11 @@ async function publishContent(event) {
         console.error(err);
 
         if (error) {
+
             error.textContent =
-                err.message || "Unable to publish. Please try again.";
+                err.message ||
+                "Unable to publish. Please try again.";
+
         }
 
     } finally {
@@ -1254,7 +2034,7 @@ async function publishContent(event) {
 
 
 /* ============================================================
-   UPLOAD STORY TO CLOUDFLARE R2
+   UPLOAD AND PUBLISH STORY
 ============================================================ */
 
 async function uploadStory(file) {
@@ -1262,36 +2042,44 @@ async function uploadStory(file) {
     if (uploadingStory) return;
 
     if (!currentProfile || !currentUser) {
-        showToast("Your profile is still loading.");
-        return;
-    }
 
-    let mediaType;
-    let uploadedMedia = null;
+        showToast("Your profile is still loading.");
+
+        return;
+
+    }
 
     try {
 
-        mediaType = validateMediaFile(file);
+        validateMediaFile(file);
 
     } catch (error) {
 
         showToast(error.message);
+
         return;
 
     }
 
     uploadingStory = true;
 
+    let uploadedMedia = null;
+
     showToast("Uploading your story...");
 
     try {
 
-        uploadedMedia = await uploadMediaToWorker(file, "story");
+        uploadedMedia = await uploadCommunityMedia(
+            file,
+            "story"
+        );
 
-        const storyRef = doc(collection(db, "stories"));
+        const storyRef = doc(
+            collection(db, "stories")
+        );
 
         const expiresAt = new Date(
-            Date.now() + 24 * 60 * 60 * 1000
+            Date.now() + STORY_DURATION
         );
 
         await setDoc(storyRef, {
@@ -1306,9 +2094,19 @@ async function uploadStory(file) {
 
             mediaUrl: uploadedMedia.mediaUrl,
 
-            mediaKey: uploadedMedia.key,
+            mediaKey: uploadedMedia.key || "",
 
-            mediaType,
+            mediaType: file.type.startsWith("video/")
+                ? "video"
+                : "image",
+
+            mediaStorage: uploadedMedia.storage,
+
+            videoId: uploadedMedia.videoId || "",
+
+            libraryId: uploadedMedia.libraryId || "",
+
+            thumbnailUrl: uploadedMedia.thumbnailUrl || "",
 
             fileName: uploadedMedia.fileName || file.name,
 
@@ -1326,18 +2124,34 @@ async function uploadStory(file) {
 
         console.error("Story upload error:", error);
 
-        if (uploadedMedia?.key) {
+        if (uploadedMedia) {
 
             try {
-                await deleteWorkerMedia(uploadedMedia.key);
+
+                await deleteCommunityMedia({
+
+                    videoId: uploadedMedia.videoId,
+
+                    mediaKey: uploadedMedia.key,
+
+                    storage: uploadedMedia.storage
+
+                });
+
             } catch (cleanupError) {
-                console.error("Story media cleanup failed:", cleanupError);
+
+                console.error(
+                    "Story media cleanup failed:",
+                    cleanupError
+                );
+
             }
 
         }
 
         showToast(
-            error.message || "Unable to upload your story."
+            error.message ||
+            "Unable to upload your story."
         );
 
     } finally {
@@ -1358,8 +2172,11 @@ function startListeners() {
     stopListeners();
 
     listenToPosts();
+
     listenToStories();
+
     listenToUsers();
+
     listenToOwnProfile();
 
 }
@@ -1383,28 +2200,38 @@ function listenToPosts() {
         snapshot => {
 
             posts = snapshot.docs.map(item => ({
+
                 id: item.id,
+
                 ...item.data()
+
             }));
 
             renderFeed();
+
             renderProfilePosts();
+
             updateProfileStats();
 
         },
 
         error => {
 
-            console.error("Posts listener:", error);
+            console.error(
+                "Posts listener:",
+                error
+            );
 
             const container = $("feedContainer");
 
             if (container) {
+
                 container.innerHTML = `
                     <div class="empty-state">
                         Unable to load posts. Please try again.
                     </div>
                 `;
+
             }
 
         }
@@ -1427,7 +2254,8 @@ function renderFeed() {
 
     let displayed = [...posts];
 
-    const filter = $("feedFilter")?.value || "latest";
+    const filter =
+        $("feedFilter")?.value || "latest";
 
     if (filter === "popular") {
 
@@ -1439,11 +2267,15 @@ function renderFeed() {
 
     if (filter === "following") {
 
-        const following = currentProfile?.following || [];
+        const following =
+            currentProfile?.following || [];
 
         displayed = displayed.filter(post =>
+
             following.includes(post.uid) ||
+
             post.uid === currentUser.uid
+
         );
 
     }
@@ -1471,30 +2303,94 @@ function renderFeed() {
 
 
 /* ============================================================
+   BUNNY VIDEO PLAYER HTML
+============================================================ */
+
+function renderBunnyPlayer(mediaData, className = "community-video-player") {
+
+    const videoId = mediaData.videoId;
+
+    const libraryId =
+        mediaData.libraryId || BUNNY_LIBRARY_ID;
+
+    if (!videoId) {
+
+        /*
+           Older records may have a Bunny player URL
+           saved in mediaUrl without a videoId.
+        */
+
+        const oldUrl = mediaData.mediaUrl || "";
+
+        if (
+            oldUrl.startsWith("https://player.mediadelivery.net/")
+        ) {
+
+            return `
+                <iframe
+                    class="${escapeHTML(className)}"
+                    src="${escapeHTML(oldUrl)}"
+                    loading="lazy"
+                    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                    allowfullscreen
+                    title="IQRANIX community video"
+                ></iframe>
+            `;
+
+        }
+
+        return "";
+
+    }
+
+    const playerUrl = getBunnyPlayerUrl(
+        videoId,
+        libraryId
+    );
+
+    return `
+        <iframe
+            class="${escapeHTML(className)}"
+            src="${escapeHTML(playerUrl)}"
+            loading="lazy"
+            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+            allowfullscreen
+            title="IQRANIX community video"
+        ></iframe>
+    `;
+
+}
+
+
+/* ============================================================
    POST CARD
 ============================================================ */
 
 function renderPost(post) {
 
-    const liked = (post.likes || []).includes(currentUser.uid);
-    const ownPost = post.uid === currentUser.uid;
+    const liked =
+        (post.likes || []).includes(currentUser.uid);
+
+    const ownPost =
+        post.uid === currentUser.uid;
 
     let mediaHTML = "";
 
-    if (post.mediaUrl && post.mediaType === "video") {
+    if (
+        post.mediaUrl &&
+        post.mediaType === "video"
+    ) {
 
         mediaHTML = `
-            <div class="post-media">
-                <video
-                    src="${escapeHTML(post.mediaUrl)}"
-                    controls
-                    playsinline
-                    preload="metadata"
-                ></video>
+            <div class="post-media post-video-media">
+                ${renderBunnyPlayer(post)}
             </div>
         `;
 
-    } else if (post.mediaUrl && post.mediaType === "image") {
+    } else if (
+        post.mediaUrl &&
+        post.mediaType === "image"
+    ) {
 
         mediaHTML = `
             <div class="post-media">
@@ -1599,40 +2495,53 @@ function renderPost(post) {
 
 function attachPostActions(container) {
 
-    container.querySelectorAll(".post-card").forEach(card => {
+    container.querySelectorAll(".post-card")
+        .forEach(card => {
 
-        if (card.dataset.initialized) return;
+            if (card.dataset.initialized) return;
 
-        card.dataset.initialized = "true";
+            card.dataset.initialized = "true";
 
-        card.addEventListener("click", async event => {
+            card.addEventListener("click", async event => {
 
-            const button = event.target.closest("[data-action]");
+                const button =
+                    event.target.closest("[data-action]");
 
-            if (!button) return;
+                if (!button) return;
 
-            const action = button.dataset.action;
-            const postId = card.dataset.postId;
+                const action = button.dataset.action;
 
-            if (action === "like") {
-                await toggleLike(postId);
-            }
+                const postId = card.dataset.postId;
 
-            if (action === "delete") {
-                await deletePost(postId);
-            }
+                if (action === "like") {
 
-            if (action === "share") {
-                await sharePost(postId);
-            }
+                    await toggleLike(postId);
 
-            if (action === "comment") {
-                showToast("Comments will be implemented separately.");
-            }
+                }
+
+                if (action === "delete") {
+
+                    await deletePost(postId);
+
+                }
+
+                if (action === "share") {
+
+                    await sharePost(postId);
+
+                }
+
+                if (action === "comment") {
+
+                    showToast(
+                        "Comments will be implemented separately."
+                    );
+
+                }
+
+            });
 
         });
-
-    });
 
 }
 
@@ -1643,11 +2552,14 @@ function attachPostActions(container) {
 
 async function toggleLike(postId) {
 
-    const post = posts.find(item => item.id === postId);
+    const post = posts.find(
+        item => item.id === postId
+    );
 
     if (!post || !currentUser) return;
 
-    const liked = (post.likes || []).includes(currentUser.uid);
+    const liked =
+        (post.likes || []).includes(currentUser.uid);
 
     try {
 
@@ -1659,7 +2571,9 @@ async function toggleLike(postId) {
                     ? arrayRemove(currentUser.uid)
                     : arrayUnion(currentUser.uid),
 
-                likeCount: increment(liked ? -1 : 1)
+                likeCount: increment(
+                    liked ? -1 : 1
+                )
 
             }
         );
@@ -1681,38 +2595,75 @@ async function toggleLike(postId) {
 
 async function deletePost(postId) {
 
-    const confirmed = confirm("Delete this post?");
+    const confirmed = confirm(
+        "Delete this post?"
+    );
 
     if (!confirmed) return;
 
     try {
 
         const postRef = doc(db, "posts", postId);
+
         const snapshot = await getDoc(postRef);
 
         if (!snapshot.exists()) {
+
             showToast("This post no longer exists.");
+
             return;
+
         }
 
         const postData = snapshot.data();
 
         if (postData.uid !== currentUser.uid) {
-            showToast("You can only delete your own posts.");
+
+            showToast(
+                "You can only delete your own posts."
+            );
+
             return;
+
         }
 
         await deleteDoc(postRef);
 
-        if (postData.mediaKey) {
+        if (
+            postData.videoId ||
+            postData.mediaKey ||
+            postData.mediaStorage
+        ) {
 
             try {
 
-                await deleteWorkerMedia(postData.mediaKey);
+                await deleteCommunityMedia({
+
+                    videoId: postData.videoId,
+
+                    libraryId: postData.libraryId,
+
+                    mediaKey: postData.mediaKey,
+
+                    mediaStorage: postData.mediaStorage,
+
+                    storage:
+                        postData.mediaStorage === "bunny"
+                            ? "bunny"
+                            : postData.mediaStorage === "r2"
+                                ? "r2"
+                                : postData.videoId
+                                    ? "bunny"
+                                    : "r2"
+
+                });
 
             } catch (mediaError) {
 
-                console.error("Post media deletion error:", mediaError);
+                console.error(
+                    "Post media deletion error:",
+                    mediaError
+                );
 
                 showToast(
                     "Post deleted, but its media could not be removed."
@@ -1743,7 +2694,9 @@ async function deletePost(postId) {
 
 async function sharePost(postId) {
 
-    const post = posts.find(item => item.id === postId);
+    const post = posts.find(
+        item => item.id === postId
+    );
 
     if (!post) return;
 
@@ -1755,9 +2708,13 @@ async function sharePost(postId) {
         if (navigator.share) {
 
             await navigator.share({
+
                 title: "IQRANIX Community",
+
                 text,
-                url: post.mediaUrl || window.location.href
+
+                url: window.location.href
+
             });
 
         } else if (navigator.clipboard) {
@@ -1775,7 +2732,9 @@ async function sharePost(postId) {
     } catch (error) {
 
         if (error.name !== "AbortError") {
+
             console.error(error);
+
         }
 
     }
@@ -1787,7 +2746,11 @@ async function sharePost(postId) {
    FEED FILTER
 ============================================================ */
 
-addEvent("feedFilter", "change", renderFeed);
+addEvent(
+    "feedFilter",
+    "change",
+    renderFeed
+);
 
 
 /* ============================================================
@@ -1811,16 +2774,24 @@ function listenToStories() {
 
             stories = snapshot.docs
                 .map(item => ({
+
                     id: item.id,
+
                     ...item.data()
+
                 }))
                 .filter(story => {
 
                     if (!story.expiresAt) return true;
 
-                    const expiry = getDateValue(story.expiresAt);
+                    const expiry = getDateValue(
+                        story.expiresAt
+                    );
 
-                    return expiry && expiry.getTime() > now;
+                    return (
+                        expiry &&
+                        expiry.getTime() > now
+                    );
 
                 });
 
@@ -1829,7 +2800,12 @@ function listenToStories() {
         },
 
         error => {
-            console.error("Stories listener:", error);
+
+            console.error(
+                "Stories listener:",
+                error
+            );
+
         }
     );
 
@@ -1860,7 +2836,12 @@ function renderStories() {
             story.uid !== currentUser.uid &&
             !otherStories.has(story.uid)
         ) {
-            otherStories.set(story.uid, story);
+
+            otherStories.set(
+                story.uid,
+                story
+            );
+
         }
 
     });
@@ -1919,16 +2900,21 @@ function renderStories() {
 
     `;
 
-    const myStoryButton = container.querySelector("[data-my-story]");
+    const myStoryButton =
+        container.querySelector("[data-my-story]");
 
     if (myStoryButton) {
 
         myStoryButton.addEventListener("click", () => {
 
             if (latestMyStory) {
+
                 showStory(latestMyStory);
+
             } else {
+
                 openStoryGallery();
+
             }
 
         });
@@ -1965,17 +2951,21 @@ function showStory(story) {
 
     let mediaHTML = "";
 
-    if (story.mediaUrl && story.mediaType === "video") {
+    if (
+        story.mediaUrl &&
+        story.mediaType === "video"
+    ) {
 
         mediaHTML = `
 
-            <video
-                src="${escapeHTML(story.mediaUrl)}"
-                controls
-                autoplay
-                playsinline
-                class="story-media"
-            ></video>
+            <div class="story-video-container">
+
+                ${renderBunnyPlayer(
+                    story,
+                    "story-media story-video-player"
+                )}
+
+            </div>
 
         `;
 
@@ -2003,7 +2993,8 @@ function showStory(story) {
 
     }
 
-    const ownStory = story.uid === currentUser.uid;
+    const ownStory =
+        story.uid === currentUser.uid;
 
     container.innerHTML = `
 
@@ -2031,6 +3022,7 @@ function showStory(story) {
             </div>
 
             ${ownStory ? `
+
                 <button
                     type="button"
                     data-delete-story="${escapeHTML(story.id)}"
@@ -2038,6 +3030,7 @@ function showStory(story) {
                 >
                     <i class="fa-solid fa-trash"></i>
                 </button>
+
             ` : ""}
 
         </div>
@@ -2046,12 +3039,17 @@ function showStory(story) {
 
     `;
 
-    const deleteButton = container.querySelector("[data-delete-story]");
+    const deleteButton =
+        container.querySelector("[data-delete-story]");
 
     if (deleteButton) {
+
         deleteButton.addEventListener("click", () => {
+
             deleteStory(story);
+
         });
+
     }
 
     openModal(storyModal);
@@ -2066,18 +3064,48 @@ function showStory(story) {
 async function deleteStory(story) {
 
     if (story.uid !== currentUser.uid) {
-        showToast("You can only delete your own story.");
+
+        showToast(
+            "You can only delete your own story."
+        );
+
         return;
+
     }
 
     if (!confirm("Delete this story?")) return;
 
     try {
 
-        await deleteDoc(doc(db, "stories", story.id));
+        await deleteDoc(
+            doc(db, "stories", story.id)
+        );
 
-        if (story.mediaKey) {
-            await deleteWorkerMedia(story.mediaKey);
+        if (
+            story.videoId ||
+            story.mediaKey ||
+            story.mediaStorage
+        ) {
+
+            await deleteCommunityMedia({
+
+                videoId: story.videoId,
+
+                libraryId: story.libraryId,
+
+                mediaKey: story.mediaKey,
+
+                storage:
+                    story.mediaStorage === "bunny"
+                        ? "bunny"
+                        : story.mediaStorage === "r2"
+                            ? "r2"
+                            : story.videoId
+                                ? "bunny"
+                                : "r2"
+
+            });
+
         }
 
         closeModal(storyModal);
@@ -2086,9 +3114,14 @@ async function deleteStory(story) {
 
     } catch (error) {
 
-        console.error("Story deletion error:", error);
+        console.error(
+            "Story deletion error:",
+            error
+        );
 
-        showToast("Unable to completely delete this story.");
+        showToast(
+            "Story deleted or media cleanup could not be completed."
+        );
 
     }
 
@@ -2112,8 +3145,11 @@ function listenToUsers() {
         snapshot => {
 
             users = snapshot.docs.map(item => ({
+
                 uid: item.id,
+
                 ...item.data()
+
             }));
 
             renderDiscoverPeople(users);
@@ -2121,7 +3157,12 @@ function listenToUsers() {
         },
 
         error => {
-            console.error("Users listener:", error);
+
+            console.error(
+                "Users listener:",
+                error
+            );
+
         }
     );
 
@@ -2140,8 +3181,8 @@ function renderDiscoverPeople(userList) {
 
     if (!container || !currentUser) return;
 
-    const suggestions = userList.filter(user =>
-        user.uid !== currentUser.uid
+    const suggestions = userList.filter(
+        user => user.uid !== currentUser.uid
     );
 
     if (!suggestions.length) {
@@ -2198,8 +3239,11 @@ function listenToOwnProfile() {
             if (!snapshot.exists()) return;
 
             currentProfile = {
+
                 ...snapshot.data(),
+
                 uid: currentUser.uid
+
             };
 
             updateProfileUI();
@@ -2207,7 +3251,12 @@ function listenToOwnProfile() {
         },
 
         error => {
-            console.error("Profile listener:", error);
+
+            console.error(
+                "Profile listener:",
+                error
+            );
+
         }
     );
 
@@ -2227,19 +3276,30 @@ function setupProfileEditor() {
         if (!currentProfile) return;
 
         const nameInput = $("editName");
+
         const avatarInput = $("editAvatar");
+
         const bioInput = $("editBio");
 
         if (nameInput) {
-            nameInput.value = getDisplayName(currentProfile);
+
+            nameInput.value =
+                getDisplayName(currentProfile);
+
         }
 
         if (avatarInput) {
-            avatarInput.value = currentProfile.avatar || "";
+
+            avatarInput.value =
+                currentProfile.avatar || "";
+
         }
 
         if (bioInput) {
-            bioInput.value = currentProfile.bio || "";
+
+            bioInput.value =
+                currentProfile.bio || "";
+
         }
 
         setText("editProfileError", "");
@@ -2248,7 +3308,11 @@ function setupProfileEditor() {
 
     });
 
-    addEvent("editProfileForm", "submit", saveProfile);
+    addEvent(
+        "editProfileForm",
+        "submit",
+        saveProfile
+    );
 
 }
 
@@ -2258,7 +3322,9 @@ async function saveProfile(event) {
     event.preventDefault();
 
     const name = $("editName")?.value.trim();
+
     const avatar = $("editAvatar")?.value.trim();
+
     const bio = $("editBio")?.value.trim();
 
     const error = $("editProfileError");
@@ -2267,7 +3333,9 @@ async function saveProfile(event) {
 
     if (!name) {
 
-        if (error) error.textContent = "Please enter your name.";
+        if (error) {
+            error.textContent = "Please enter your name.";
+        }
 
         return;
 
@@ -2275,7 +3343,9 @@ async function saveProfile(event) {
 
     if (avatar && !/^https?:\/\/\S+$/i.test(avatar)) {
 
-        if (error) error.textContent = "Enter a valid image URL.";
+        if (error) {
+            error.textContent = "Enter a valid image URL.";
+        }
 
         return;
 
@@ -2286,16 +3356,24 @@ async function saveProfile(event) {
         await updateDoc(
             doc(db, "users", currentUser.uid),
             {
+
                 name,
+
                 displayName: name,
+
                 avatar,
+
                 bio
+
             }
         );
 
         currentProfile.name = name;
+
         currentProfile.displayName = name;
+
         currentProfile.avatar = avatar;
+
         currentProfile.bio = bio;
 
         updateProfileUI();
@@ -2309,7 +3387,10 @@ async function saveProfile(event) {
         console.error(err);
 
         if (error) {
-            error.textContent = "Unable to update your profile.";
+
+            error.textContent =
+                "Unable to update your profile.";
+
         }
 
     }
@@ -2347,7 +3428,9 @@ function setupProfileActions() {
 
             } else if (navigator.clipboard) {
 
-                await navigator.clipboard.writeText(profileLink);
+                await navigator.clipboard.writeText(
+                    profileLink
+                );
 
                 showToast("Profile link copied.");
 
@@ -2360,7 +3443,9 @@ function setupProfileActions() {
         } catch (error) {
 
             if (error.name !== "AbortError") {
+
                 console.error(error);
+
             }
 
         }
@@ -2371,7 +3456,9 @@ function setupProfileActions() {
     addEvent("profileAddPeopleBtn", "click", () => {
 
         $("exploreResults")?.scrollIntoView({
+
             behavior: "smooth"
+
         });
 
     });
@@ -2379,14 +3466,18 @@ function setupProfileActions() {
 
     addEvent("profileMenuBtn", "click", () => {
 
-        showToast("Profile settings will be added separately.");
+        showToast(
+            "Profile settings will be added separately."
+        );
 
     });
 
 
     addEvent("notificationBtn", "click", () => {
 
-        showToast("Notifications will be implemented separately.");
+        showToast(
+            "Notifications will be implemented separately."
+        );
 
     });
 
@@ -2430,7 +3521,9 @@ function setupProfileTabs() {
 
                 } else {
 
-                    showToast("Tagged posts will be added later.");
+                    showToast(
+                        "Tagged posts will be added later."
+                    );
 
                 }
 
@@ -2483,8 +3576,10 @@ function renderProfilePosts() {
 
 function setupLogout() {
 
-    // Logout remains handled separately.
-    // Firebase authentication configuration is unchanged.
+    /*
+       Logout remains handled separately.
+       Firebase authentication configuration is unchanged.
+    */
 
 }
 
@@ -2494,7 +3589,9 @@ function setupLogout() {
 ============================================================ */
 
 window.addEventListener("beforeunload", () => {
+
     stopListeners();
+
 });
 
 
