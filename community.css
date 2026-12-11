@@ -1638,3 +1638,56 @@ a {
     }
 
 }
+
+/* =====================================================
+   STORY AVATAR — CIRCULAR FIX
+===================================================== */
+
+.stories-container .story-item,
+.stories-container .story-card,
+.stories-container .story-user {
+    flex: 0 0 76px;
+    width: 76px;
+    min-width: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.stories-container .story-item img,
+.stories-container .story-card img,
+.stories-container .story-user img {
+    width: 68px !important;
+    height: 68px !important;
+    min-width: 68px;
+    aspect-ratio: 1 / 1;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    display: block;
+    overflow: hidden;
+}
+
+.stories-container .story-item > div:first-child,
+.stories-container .story-card > div:first-child,
+.stories-container .story-user > div:first-child {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.stories-container .story-item small,
+.stories-container .story-card small,
+.stories-container .story-user small {
+    display: block;
+    width: 76px;
+    margin-top: 7px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+}
