@@ -1691,3 +1691,89 @@ a {
     text-overflow: ellipsis;
     font-size: 10px;
 }
+
+/* ============================================================
+   IQRANIX COMMUNITY — FULL SCREEN VIDEO EXPERIENCE
+============================================================ */
+
+/* Feed video: fill available width */
+.post-media video,
+.post-media-wrapper video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 75vh;
+    object-fit: contain;
+    background: #000;
+    cursor: pointer;
+}
+
+/* Full-screen video when browser enters fullscreen */
+.post-media video:fullscreen,
+.post-media-wrapper video:fullscreen,
+video:fullscreen {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    object-fit: contain !important;
+    background: #000 !important;
+}
+
+/* Android Chrome fullscreen */
+.post-media video:-webkit-full-screen,
+.post-media-wrapper video:-webkit-full-screen,
+video:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    object-fit: contain !important;
+    background: #000 !important;
+}
+
+/* Fullscreen video container */
+.post-media:has(video:fullscreen),
+.post-media-wrapper:has(video:fullscreen) {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99999 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    background: #000 !important;
+}
+
+/* Prevent page scrolling during fullscreen */
+body:has(video:fullscreen) {
+    overflow: hidden !important;
+}
+
+/* Story videos */
+#storyViewerContent video {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+/* Mobile video presentation */
+@media (max-width: 600px) {
+    .post-media video,
+    .post-media-wrapper video {
+        max-height: 78vh;
+        min-height: 220px;
+        background: #000;
+    }
+}
+
+/* Desktop video presentation */
+@media (min-width: 900px) {
+    .post-media video,
+    .post-media-wrapper video {
+        max-height: 680px;
+    }
+}
