@@ -2066,117 +2066,350 @@ body:has(video:fullscreen) {
 
 }
 
+
 /* ============================================================
-   39. IQRANIX — FULL-SCREEN COMMUNITY POST VIDEOS
-   No fixed aspect ratio.
-   Stories and separate Reels page remain untouched.
+   39. IQRANIX — INSTAGRAM-INSPIRED COMMUNITY FEED
 ============================================================ */
 
-/* Feed video area */
+/* APP BACKGROUND */
 
-.post-media,
-.post-media-wrapper {
+html,
+body,
+#communityApp {
+    background: #fff;
+}
+
+#communityApp {
+    padding-bottom: 80px;
+}
+
+#communityApp main {
     width: 100%;
-    max-width: 100%;
-    background: #000;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+/* TOP HEADER */
+
+.topbar {
+    height: 68px;
+    max-width: 680px;
+    padding: 0 20px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    box-shadow: none;
+}
+
+.brand {
+    font-size: 22px;
+    font-weight: 850;
+    letter-spacing: 3px;
+    color: #07172F;
+}
+
+.header-icon {
+    width: 40px;
+    height: 40px;
+    color: #07172F;
+    font-size: 25px;
+}
+
+/* STORIES ROW */
+
+.stories-section {
+    display: block;
+    width: 100%;
+    padding: 14px 0 13px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+}
+
+.stories-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 0 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.stories-container::-webkit-scrollbar {
+    display: none;
+}
+
+.stories-container .story-item,
+.stories-container .story-card,
+.stories-container .story-user {
+    flex: 0 0 76px;
+    width: 76px;
+    min-width: 76px;
+}
+
+.stories-container .story-avatar,
+.stories-container .story-ring,
+.stories-container .story-image-wrapper,
+.stories-container .story-item > div:first-child,
+.stories-container .story-card > div:first-child,
+.stories-container .story-user > div:first-child {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    padding: 3px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto 6px;
+}
+
+.stories-container img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.stories-container small {
+    display: block;
+    width: 76px;
+    color: #333;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* FEED */
+
+.feed-section {
+    width: 100%;
+    padding: 0;
+    background: #fff;
+}
+
+.feed-heading {
+    display: none;
+}
+
+#feedContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0;
+}
+
+/* POST CARD */
+
+.post-card,
+.feed-post,
+.community-post {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    border: 0;
+    border-bottom: 9px solid #F4F5F7;
+    border-radius: 0;
+    box-shadow: none;
     overflow: hidden;
 }
 
-/* Native uploaded videos */
+/* POST HEADER */
+
+.post-header {
+    min-height: 68px;
+    padding: 10px 15px;
+    gap: 11px;
+    background: #fff;
+}
+
+.post-avatar,
+.post-user-avatar,
+.post-header img {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    border-radius: 50%;
+}
+
+.post-user-info h4,
+.post-author-info h4,
+.post-header h4 {
+    color: #111827;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.post-user-info p,
+.post-author-info p,
+.post-header small {
+    color: #9299A3;
+    font-size: 12px;
+}
+
+/* POST TEXT */
+
+.post-content,
+.post-text {
+    padding: 0 15px 12px;
+    color: #202124;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* POST MEDIA */
+
+.post-media,
+.post-media-wrapper,
+.post-image-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+}
+
+/* Images */
+
+.post-media img,
+.post-image-wrapper img,
+.post-media-wrapper img {
+    display: block;
+    width: 100%;
+    max-height: 78vh;
+    object-fit: cover;
+    background: #000;
+}
+
+/* Native videos */
 
 .post-media video,
 .post-media-wrapper video {
     display: block;
     width: 100%;
-    height: 100dvh;
-    min-height: 100dvh;
-    max-height: none;
-    max-width: 100%;
-    aspect-ratio: auto;
+    height: auto;
+    min-height: 0;
+    max-height: 78vh;
+    aspect-ratio: 4 / 5;
     object-fit: contain;
     background: #000;
 }
 
-/* Bunny video player */
+/* BUNNY VIDEO PLAYER */
 
 .post-media .community-video-shell,
 .post-media-wrapper .community-video-shell {
     position: relative;
     display: block;
-
     width: 100%;
     max-width: 100%;
-
-    height: 100dvh;
-    min-height: 100dvh;
-    max-height: none;
-
-    aspect-ratio: auto;
-
+    height: auto;
+    min-height: 0;
+    max-height: 78vh;
+    aspect-ratio: 4 / 5;
     margin: 0;
     padding: 0;
-
     overflow: hidden;
     background: #000;
     isolation: isolate;
 }
 
-/* Bunny iframe fills the entire video area */
-
 .post-media .community-video-shell iframe,
 .post-media-wrapper .community-video-shell iframe {
     position: absolute;
     inset: 0;
-
     display: block;
-
     width: 100%;
     height: 100%;
-
-    min-height: 100%;
+    min-height: 0;
     max-width: none;
     max-height: none;
-
     border: 0;
     background: #000;
 }
 
-/* Fullscreen button */
+/* POST ACTIONS */
 
-.post-media .community-video-fullscreen-btn,
-.post-media-wrapper .community-video-fullscreen-btn {
-    z-index: 20;
+.post-actions {
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    min-height: 54px;
+    padding: 9px 16px;
+    background: #fff;
 }
 
-/* Mobile */
-
-@media (max-width: 600px) {
-
-    .post-media video,
-    .post-media-wrapper video,
-    .post-media .community-video-shell,
-    .post-media-wrapper .community-video-shell {
-        width: 100%;
-        height: 100dvh;
-        min-height: 100dvh;
-        max-height: none;
-        aspect-ratio: auto;
-    }
-
+.post-actions button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: #687386;
+    font-size: 14px;
 }
 
-/* Desktop */
+.post-actions button i {
+    font-size: 25px;
+}
 
-@media (min-width: 900px) {
+.post-actions button.liked,
+.post-actions button.liked i {
+    color: #E34C65;
+}
 
-    .post-media video,
-    .post-media-wrapper video,
-    .post-media .community-video-shell,
-    .post-media-wrapper .community-video-shell {
-        height: 100dvh;
-        min-height: 100dvh;
-        max-height: none;
-        aspect-ratio: auto;
+/* CAPTION AND COMMENTS */
+
+.post-caption {
+    padding: 0 15px 12px;
+    color: #202124;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.post-likes,
+.post-like-count {
+    padding: 0 15px 7px;
+    color: #202124;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.post-comments {
+    padding: 0 15px 12px;
+    color: #8A929E;
+    font-size: 12px;
+}
+
+/* TABLET AND DESKTOP */
+
+@media (min-width: 600px) {
+    #feedContainer {
+        padding: 0;
+        gap: 12px;
     }
 
+    .post-card,
+    .feed-post,
+    .community-post {
+        border: 0;
+        border-bottom: 9px solid #F4F5F7;
+        border-radius: 0;
+    }
+
+    .post-media .community-video-shell,
+    .post-media-wrapper .community-video-shell {
+        max-height: 780px;
+    }
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 380px) {
+    .stories-container {
+        gap: 10px;
+        padding-left: 10px;
+    }
+
+    .post-actions {
+        gap: 15px;
+    }
 }
