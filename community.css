@@ -2065,3 +2065,118 @@ body:has(video:fullscreen) {
     }
 
 }
+
+/* ============================================================
+   39. IQRANIX — FULL-SCREEN COMMUNITY POST VIDEOS
+   No fixed aspect ratio.
+   Stories and separate Reels page remain untouched.
+============================================================ */
+
+/* Feed video area */
+
+.post-media,
+.post-media-wrapper {
+    width: 100%;
+    max-width: 100%;
+    background: #000;
+    overflow: hidden;
+}
+
+/* Native uploaded videos */
+
+.post-media video,
+.post-media-wrapper video {
+    display: block;
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: none;
+    max-width: 100%;
+    aspect-ratio: auto;
+    object-fit: contain;
+    background: #000;
+}
+
+/* Bunny video player */
+
+.post-media .community-video-shell,
+.post-media-wrapper .community-video-shell {
+    position: relative;
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: none;
+
+    aspect-ratio: auto;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+    background: #000;
+    isolation: isolate;
+}
+
+/* Bunny iframe fills the entire video area */
+
+.post-media .community-video-shell iframe,
+.post-media-wrapper .community-video-shell iframe {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    min-height: 100%;
+    max-width: none;
+    max-height: none;
+
+    border: 0;
+    background: #000;
+}
+
+/* Fullscreen button */
+
+.post-media .community-video-fullscreen-btn,
+.post-media-wrapper .community-video-fullscreen-btn {
+    z-index: 20;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .post-media video,
+    .post-media-wrapper video,
+    .post-media .community-video-shell,
+    .post-media-wrapper .community-video-shell {
+        width: 100%;
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: none;
+        aspect-ratio: auto;
+    }
+
+}
+
+/* Desktop */
+
+@media (min-width: 900px) {
+
+    .post-media video,
+    .post-media-wrapper video,
+    .post-media .community-video-shell,
+    .post-media-wrapper .community-video-shell {
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: none;
+        aspect-ratio: auto;
+    }
+
+}
