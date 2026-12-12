@@ -10,8 +10,7 @@
    Worker:
    https://iqranix-community-media.athmanbilal16.workers.dev
 
-   Bunny Stream Library:
-   839780
+   Bunny Stream Library: 839780
 
    SHARED NAVIGATION:
    community-nav.html
@@ -20,18 +19,6 @@
 
    Community Account: account.html
    Main Spiritual Profile: profile.html
-
-   FEATURES:
-   - Direct phone gallery selection for posts
-   - Direct phone gallery selection for stories
-   - Cloudflare R2 image uploads
-   - Bunny Stream video uploads
-   - TUS direct video transfer
-   - Bunny embedded video playback
-   - Immediate Firestore feed updates
-   - Story expiry after 24 hours
-   - Post and story media cleanup
-   - First-entry loader preserved
 ============================================================ */
 
 
@@ -249,21 +236,39 @@ let postFileInput = $("postFileInput");
 let storyFileInput = $("storyFileInput");
 
 
+function createMediaInput(id) {
+
+    let input = $(id);
+
+    if (input) return input;
+
+    input = document.createElement("input");
+
+    input.type = "file";
+
+    input.id = id;
+
+    input.accept = "image/*,video/*";
+
+    input.hidden = true;
+
+    document.body.appendChild(input);
+
+    return input;
+
+}
+
+
 function createPostInputIfMissing() {
 
-    if (postFileInput) return;
+    postFileInput = createMediaInput("postFileInput");
 
-    postFileInput = document.createElement("input");
+}
 
-    postFileInput.type = "file";
 
-    postFileInput.id = "postFileInput";
+function createStoryInputIfMissing() {
 
-    postFileInput.accept = "image/*,video/*";
-
-    postFileInput.hidden = true;
-
-    document.body.appendChild(postFileInput);
+    storyFileInput = createMediaInput("storyFileInput");
 
 }
 
@@ -634,6 +639,8 @@ function initializeCommunity() {
 
     createPostInputIfMissing();
 
+    createStoryInputIfMissing();
+
     if (!initialized) {
 
         initialized = true;
@@ -814,7 +821,7 @@ function showPage(page) {
 
                 button.classList.toggle(
                     "active",
-                    button.dataset.page === "home"
+                    button.dataset.page === page
                 );
 
             });
@@ -835,23 +842,11 @@ function showPage(page) {
 
 function setupCreateButtons() {
 
-    addEvent("mobileCreateBtn", "click", () => {
+    addEvent("mobileCreateBtn", "click", openPostGallery);
 
-        openPostGallery();
+    addEvent("profileCreateBtn", "click", openPostGallery);
 
-    });
-
-    addEvent("profileCreateBtn", "click", () => {
-
-        openPostGallery();
-
-    });
-
-    addEvent("createHighlightBtn", "click", () => {
-
-        openStoryGallery();
-
-    });
+    addEvent("createHighlightBtn", "click", openStoryGallery);
 
 }
 
@@ -869,6 +864,7 @@ function setupPostGallery() {
         postFileInput.dataset.initialized
     ) {
         return;
+
     }
 
     postFileInput.dataset.initialized = "true";
@@ -911,13 +907,14 @@ function openPostGallery() {
 
 function setupStoryGallery() {
 
-    storyFileInput = $("storyFileInput");
+    createStoryInputIfMissing();
 
     if (
         !storyFileInput ||
         storyFileInput.dataset.initialized
     ) {
         return;
+
     }
 
     storyFileInput.dataset.initialized = "true";
@@ -939,12 +936,18 @@ function setupStoryGallery() {
 
 function openStoryGallery() {
 
-    if (!currentUser || !storyFileInput) {
+    if (!currentUser) {
 
-        showToast("Unable to open your gallery.");
+        showToast("Please log in first.");
 
         return;
 
+    }
+
+    createStoryInputIfMissing();
+
+    if (!storyFileInput.dataset.initialized) {
+        setupStoryGallery();
     }
 
     storyFileInput.click();
@@ -1019,22 +1022,34 @@ async function getWorkerAuthHeaders() {
 
 
 /* ============================================================
-   WORKER JSON RESPONSE HELPER
+   WORKER RESPONSE HELPER
 ============================================================ */
 
 async function readWorkerResponse(response) {
 
+    const responseText = await response.text();
+
     let result = {};
 
-    try {
+    if (responseText) {
 
-        result = await response.json();
+        try {
 
-    } catch {
+            result = JSON.parse(responseText);
 
-        throw new Error(
-            "The media server returned an invalid response."
-        );
+        } catch {
+
+            console.error(
+                "Invalid Worker response:",
+                response.status,
+                responseText
+            );
+
+            throw new Error(
+                `Media server returned an invalid response (${response.status}).`
+            );
+
+        }
 
     }
 
@@ -1140,7 +1155,10 @@ async function deleteWorkerMedia(key) {
    BUNNY PLAYER URL
 ============================================================ */
 
-function getBunnyPlayerUrl(videoId, libraryId = BUNNY_LIBRARY_ID) {
+function getBunnyPlayerUrl(
+    videoId,
+    libraryId = BUNNY_LIBRARY_ID
+) {
 
     if (!videoId) return "";
 
@@ -1207,22 +1225,16 @@ async function createBunnyVideo(file, category) {
 
     const result = await readWorkerResponse(response);
 
-    /*
-       Accept the Worker response fields used by the
-       IQRANIX Bunny connection test and common aliases.
-    */
-
     const videoId =
         result.videoId ||
         result.video?.guid ||
         result.guid;
 
-    const libraryId =
-        String(
-            result.libraryId ||
-            result.video?.libraryId ||
-            BUNNY_LIBRARY_ID
-        );
+    const libraryId = String(
+        result.libraryId ||
+        result.video?.libraryId ||
+        BUNNY_LIBRARY_ID
+    );
 
     const authorizationSignature =
         result.authorizationSignature ||
@@ -1246,8 +1258,26 @@ async function createBunnyVideo(file, category) {
         !authorizationExpire
     ) {
 
+        console.error(
+            "Incomplete Bunny credentials:",
+            result
+        );
+
         throw new Error(
-            "The Worker did not return the Bunny upload credentials. Check the video/create response."
+            "The Worker did not return all Bunny upload credentials."
+        );
+
+    }
+
+    const expiry = Number(authorizationExpire);
+
+    if (
+        !Number.isFinite(expiry) ||
+        expiry <= Math.floor(Date.now() / 1000)
+    ) {
+
+        throw new Error(
+            "Bunny upload authorization has expired. Please try again."
         );
 
     }
@@ -1260,7 +1290,7 @@ async function createBunnyVideo(file, category) {
 
         authorizationSignature,
 
-        authorizationExpire,
+        authorizationExpire: expiry,
 
         uploadUrl
 
@@ -1303,18 +1333,23 @@ function uploadFileToBunny(file, credentials) {
 
     return new Promise((resolve, reject) => {
 
-        let lastProgressNotice = 0;
+        let lastProgressNotice = -1;
+
+        let settled = false;
 
         const upload = new tus.Upload(file, {
 
-            endpoint: credentials.uploadUrl || BUNNY_TUS_ENDPOINT,
+            endpoint:
+                credentials.uploadUrl || BUNNY_TUS_ENDPOINT,
 
             retryDelays: [
                 0,
-                1000,
                 3000,
                 5000,
-                10000
+                10000,
+                20000,
+                30000,
+                60000
             ],
 
             chunkSize: 5 * 1024 * 1024,
@@ -1328,7 +1363,7 @@ function uploadFileToBunny(file, credentials) {
                     String(credentials.authorizationExpire),
 
                 LibraryId:
-                    credentials.libraryId,
+                    String(credentials.libraryId),
 
                 VideoId:
                     credentials.videoId
@@ -1337,23 +1372,66 @@ function uploadFileToBunny(file, credentials) {
 
             metadata: {
 
-                filetype: file.type || "application/octet-stream",
+                filetype:
+                    file.type || "application/octet-stream",
 
-                title: file.name || "IQRANIX Community Video"
+                title:
+                    file.name || "IQRANIX Community Video"
 
             },
 
             onError(error) {
 
+                if (settled) return;
+
+                settled = true;
+
                 console.error(
-                    "Bunny TUS upload error:",
-                    error
+                    "BUNNY TUS UPLOAD FAILED",
+                    {
+                        message: error?.message,
+                        originalError: error?.originalError,
+                        originalRequest: error?.originalRequest,
+                        originalResponse: error?.originalResponse,
+                        videoId: credentials.videoId,
+                        libraryId: credentials.libraryId,
+                        fileName: file.name,
+                        fileSize: file.size
+                    }
                 );
+
+                let message =
+                    error?.message ||
+                    "The video upload failed.";
+
+                const response = error?.originalResponse;
+
+                if (response) {
+
+                    const status = response.getStatus?.();
+
+                    const body = response.getBody?.();
+
+                    if (status) {
+
+                        message += ` Bunny response: ${status}.`;
+
+                    }
+
+                    if (body) {
+
+                        console.error(
+                            "Bunny response body:",
+                            body
+                        );
+
+                    }
+
+                }
 
                 reject(
                     new Error(
-                        error.message ||
-                        "The video upload failed."
+                        `${message} Your Bunny upload record has been preserved for diagnosis.`
                     )
                 );
 
@@ -1365,33 +1443,66 @@ function uploadFileToBunny(file, credentials) {
                     (bytesUploaded / bytesTotal) * 100
                 );
 
-                /*
-                   Avoid displaying a toast for every tiny
-                   progress update.
-                */
-
                 if (
                     percentage === 100 ||
-                    percentage - lastProgressNotice >= 20
+                    percentage - lastProgressNotice >= 10
                 ) {
 
                     lastProgressNotice = percentage;
 
                     console.log(
-                        `Bunny video upload: ${percentage}%`
+                        `IQRANIX video upload: ${percentage}%`
                     );
 
                 }
 
             },
 
+            onChunkComplete(
+                chunkSize,
+                bytesAccepted,
+                bytesTotal
+            ) {
+
+                console.log(
+                    "Bunny chunk accepted:",
+                    {
+                        chunkSize,
+                        bytesAccepted,
+                        bytesTotal
+                    }
+                );
+
+            },
+
             onSuccess() {
+
+                if (settled) return;
+
+                settled = true;
+
+                console.log(
+                    "Bunny TUS upload completed:",
+                    credentials.videoId
+                );
 
                 resolve(true);
 
             }
 
         });
+
+        console.log(
+            "Starting Bunny TUS upload:",
+            {
+                endpoint: credentials.uploadUrl || BUNNY_TUS_ENDPOINT,
+                videoId: credentials.videoId,
+                libraryId: credentials.libraryId,
+                fileName: file.name,
+                fileSize: file.size,
+                fileType: file.type
+            }
+        );
 
         upload.start();
 
@@ -1428,18 +1539,11 @@ async function uploadVideoToBunny(file, category) {
 
         transferCompleted = true;
 
-        showToast("Processing video...");
+        showToast("Video uploaded. Processing...");
 
         const completion = await completeBunnyVideo(
             credentials.videoId
         );
-
-        /*
-           Bunny playback uses its embedded player.
-           We construct the player URL from the confirmed
-           library ID and video ID, so it does not depend
-           on a direct MP4 URL being returned by the Worker.
-        */
 
         const mediaUrl =
             completion.embedUrl ||
@@ -1479,33 +1583,24 @@ async function uploadVideoToBunny(file, category) {
     } catch (error) {
 
         /*
-           If creation succeeded but upload or completion
-           failed, try to remove the unused Bunny entry.
+           Do not automatically delete the Bunny video here.
+
+           If TUS fails, the video record is preserved so
+           the failed upload can be investigated.
+
+           If TUS succeeds but the completion request fails,
+           the uploaded video is also preserved.
         */
 
         if (credentials?.videoId) {
 
-            try {
-
-                await deleteWorkerVideo(
-                    credentials.videoId
-                );
-
-            } catch (cleanupError) {
-
-                console.error(
-                    "Bunny cleanup after failed upload:",
-                    cleanupError
-                );
-
-            }
-
-        }
-
-        if (transferCompleted) {
-
             console.error(
-                "Video transfer finished, but completion failed."
+                "Bunny upload record preserved:",
+                {
+                    videoId: credentials.videoId,
+                    libraryId: credentials.libraryId,
+                    transferCompleted
+                }
             );
 
         }
@@ -1534,12 +1629,6 @@ async function uploadCommunityMedia(file, category) {
 
     }
 
-    /*
-       Worker image routes use:
-       /upload/post
-       /upload/story
-    */
-
     return await uploadImageToR2(
         file,
         category
@@ -1556,29 +1645,31 @@ async function deleteCommunityMedia(mediaData) {
 
     if (!mediaData) return false;
 
-    /*
-       Bunny video records use videoId.
-       Older R2 records use mediaKey.
-    */
+    const videoId = mediaData.videoId || "";
 
-    if (
-        mediaData.videoId ||
-        mediaData.storage === "bunny"
-    ) {
+    const storage =
+        mediaData.storage ||
+        mediaData.mediaStorage ||
+        "";
 
-        if (!mediaData.videoId) return false;
+    const mediaKey =
+        mediaData.mediaKey ||
+        mediaData.key ||
+        "";
 
-        return await deleteWorkerVideo(
-            mediaData.videoId
-        );
+    if (videoId || storage === "bunny") {
+
+        if (!videoId) return false;
+
+        return await deleteWorkerVideo(videoId);
 
     }
 
-    if (mediaData.mediaKey) {
+    if (mediaKey || storage === "r2") {
 
-        return await deleteWorkerMedia(
-            mediaData.mediaKey
-        );
+        if (!mediaKey) return false;
+
+        return await deleteWorkerMedia(mediaKey);
 
     }
 
@@ -1680,6 +1771,11 @@ async function uploadPost(file) {
     } catch (error) {
 
         console.error("Post upload error:", error);
+
+        /*
+           Cleanup only if the media upload returned
+           successfully but Firestore publishing failed.
+        */
 
         if (uploadedMedia) {
 
@@ -1880,7 +1976,7 @@ async function publishContent(event) {
 
     const button = $("publishBtn");
 
-    if (!button) return;
+    if (!button || !currentUser || !currentProfile) return;
 
     if (error) error.textContent = "";
 
@@ -2306,7 +2402,10 @@ function renderFeed() {
    BUNNY VIDEO PLAYER HTML
 ============================================================ */
 
-function renderBunnyPlayer(mediaData, className = "community-video-player") {
+function renderBunnyPlayer(
+    mediaData,
+    className = "community-video-player"
+) {
 
     const videoId = mediaData.videoId;
 
@@ -2315,15 +2414,12 @@ function renderBunnyPlayer(mediaData, className = "community-video-player") {
 
     if (!videoId) {
 
-        /*
-           Older records may have a Bunny player URL
-           saved in mediaUrl without a videoId.
-        */
-
         const oldUrl = mediaData.mediaUrl || "";
 
         if (
-            oldUrl.startsWith("https://player.mediadelivery.net/")
+            oldUrl.startsWith(
+                "https://player.mediadelivery.net/"
+            )
         ) {
 
             return `
@@ -2645,16 +2741,7 @@ async function deletePost(postId) {
 
                     mediaKey: postData.mediaKey,
 
-                    mediaStorage: postData.mediaStorage,
-
-                    storage:
-                        postData.mediaStorage === "bunny"
-                            ? "bunny"
-                            : postData.mediaStorage === "r2"
-                                ? "r2"
-                                : postData.videoId
-                                    ? "bunny"
-                                    : "r2"
+                    mediaStorage: postData.mediaStorage
 
                 });
 
@@ -3095,14 +3182,7 @@ async function deleteStory(story) {
 
                 mediaKey: story.mediaKey,
 
-                storage:
-                    story.mediaStorage === "bunny"
-                        ? "bunny"
-                        : story.mediaStorage === "r2"
-                            ? "r2"
-                            : story.videoId
-                                ? "bunny"
-                                : "r2"
+                mediaStorage: story.mediaStorage
 
             });
 
@@ -3120,7 +3200,7 @@ async function deleteStory(story) {
         );
 
         showToast(
-            "Story deleted or media cleanup could not be completed."
+            "Story deleted, but media cleanup could not be completed."
         );
 
     }
