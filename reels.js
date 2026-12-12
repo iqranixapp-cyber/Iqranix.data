@@ -69,10 +69,10 @@ import {
 const API_BASE =
     "https://iqranix-reels-api.athmanbilal16.workers.dev";
 
-const BUNNY_LIBRARY_ID = "728760";
+const BUNNY_LIBRARY_ID = "839780";
 
 const BUNNY_CDN_HOSTNAME =
-    "vz-6b8c98ef-d07c-cdn.net";
+    "vz-3f008782-3df.b-cdn.net";
 
 const MAX_REELS = 50;
 
