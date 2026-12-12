@@ -1077,24 +1077,32 @@ return true;
 
 }
 
+
 /* ============================================================
 22. BUNNY PLAYER URL
 ============================================================ */
 
 function getBunnyPlayerUrl(
-videoId,
-libraryId = BUNNY_LIBRARY_ID
+    videoId,
+    libraryId = BUNNY_LIBRARY_ID
 ) {
+    if (!videoId) return "";
 
-if (!videoId) return "";  
+    const params = new URLSearchParams({
+        autoplay: "true",
+        loop: "true",
+        muted: "true",
+        preload: "true",
+        responsive: "true"
+    });
 
-return (  
-    `${BUNNY_PLAYER_BASE}/` +  
-    `${encodeURIComponent(libraryId)}/` +  
-    `${encodeURIComponent(videoId)}`  
-);
-
+    return (
+        `${BUNNY_PLAYER_BASE}/` +
+        `${encodeURIComponent(libraryId)}/` +
+        `${encodeURIComponent(videoId)}?${params.toString()}`
+    );
 }
+
 
 /* ============================================================
 23. DELETE BUNNY VIDEO
