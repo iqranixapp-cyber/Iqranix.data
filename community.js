@@ -906,23 +906,42 @@ function validateMediaFile(file) {
         throw new Error("Please choose a file.");
     }
 
-    const allowedImage = file.type.startsWith("image/");
+    const allowedImages = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif"
+    ];
 
-    const allowedVideo = file.type.startsWith("video/");
+    const allowedVideos = [
+        "video/mp4",
+        "video/webm",
+        "video/quicktime"
+    ];
 
-    if (!allowedImage && !allowedVideo) {
-        throw new Error("Choose an image or video.");
+    if (allowedImages.includes(file.type)) {
+
+        if (file.size <= 0 || file.size > MAX_IMAGE_SIZE) {
+            throw new Error("Images must be 15 MB or smaller.");
+        }
+
+        return "image";
+
     }
 
-    if (allowedImage && file.size > MAX_IMAGE_SIZE) {
-        throw new Error("Images must be 15 MB or smaller.");
+    if (allowedVideos.includes(file.type)) {
+
+        if (file.size <= 0 || file.size > MAX_VIDEO_SIZE) {
+            throw new Error("Videos must be 50 MB or smaller.");
+        }
+
+        return "video";
+
     }
 
-    if (allowedVideo && file.size > MAX_VIDEO_SIZE) {
-        throw new Error("Videos must be 50 MB or smaller.");
-    }
-
-    return allowedVideo ? "video" : "image";
+    throw new Error(
+        "Unsupported file format. Use JPG, PNG, WEBP, GIF, MP4, WEBM or MOV."
+    );
 
 }
 
@@ -1131,6 +1150,38 @@ async function deleteWorkerVideo(videoId) {
 
 async function createBunnyVideo(file, category) {
 
+    if (!file) {
+        throw new Error("Please choose a video.");
+    }
+
+    /*
+       The Worker expects:
+       posts
+       stories
+
+       The rest of the community JS uses:
+       post
+       story
+
+       Convert the category before sending it.
+    */
+
+    let workerCategory;
+
+    if (category === "post" || category === "posts") {
+
+        workerCategory = "posts";
+
+    } else if (category === "story" || category === "stories") {
+
+        workerCategory = "stories";
+
+    } else {
+
+        throw new Error("Invalid video upload category.");
+
+    }
+
     const headers = await getWorkerAuthHeaders();
 
     headers["Content-Type"] = "application/json";
@@ -1150,13 +1201,19 @@ async function createBunnyVideo(file, category) {
 
                 contentType: file.type,
 
-                category
+                category: workerCategory
 
             })
         }
     );
 
     const result = await readWorkerResponse(response);
+
+    /*
+       These names match the Cloudflare Worker response.
+       The aliases also allow compatibility with older
+       response formats.
+    */
 
     const videoId =
         result.videoId ||
@@ -1170,17 +1227,19 @@ async function createBunnyVideo(file, category) {
     );
 
     const authorizationSignature =
-        result.authorizationSignature ||
         result.signature ||
+        result.authorizationSignature ||
         result.AuthorizationSignature;
 
     const authorizationExpire =
+        result.expirationTime ||
         result.authorizationExpire ||
         result.authorizationExpires ||
         result.expiration ||
         result.AuthorizationExpire;
 
     const uploadUrl =
+        result.tusEndpoint ||
         result.uploadUrl ||
         result.tusUploadUrl ||
         BUNNY_TUS_ENDPOINT;
@@ -1225,7 +1284,9 @@ async function createBunnyVideo(file, category) {
 
         authorizationExpire: expiry,
 
-        uploadUrl
+        uploadUrl,
+
+        category: workerCategory
 
     };
 
