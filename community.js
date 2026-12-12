@@ -2439,8 +2439,9 @@ attachPostActions(container);
 
 }
 
+
 /* ============================================================
-37. BUNNY PLAYER HTML
+37. BUNNY PLAYER HTML — FULL-WIDTH PORTRAIT FEED
 ============================================================ */
 
 function renderBunnyPlayer(
@@ -2452,7 +2453,14 @@ function renderBunnyPlayer(
     const libraryId =
         mediaData.libraryId || BUNNY_LIBRARY_ID;
 
-    if (!videoId) {
+    let playerUrl = "";
+
+    if (videoId) {
+        playerUrl = getBunnyPlayerUrl(
+            videoId,
+            libraryId
+        );
+    } else {
         const oldUrl = mediaData.mediaUrl || "";
 
         if (
@@ -2460,27 +2468,11 @@ function renderBunnyPlayer(
                 "https://player.mediadelivery.net/"
             )
         ) {
-            return `
-                <div class="community-video-shell">
-                    <iframe
-                        class="${escapeHTML(className)}"
-                        src="${escapeHTML(oldUrl)}"
-                        loading="lazy"
-                        allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen"
-                        allowfullscreen
-                        title="IQRANIX community video">
-                    </iframe>
-                </div>
-            `;
+            playerUrl = oldUrl;
         }
-
-        return "";
     }
 
-    const playerUrl = getBunnyPlayerUrl(
-        videoId,
-        libraryId
-    );
+    if (!playerUrl) return "";
 
     return `
         <div class="community-video-shell">
@@ -2495,6 +2487,9 @@ function renderBunnyPlayer(
         </div>
     `;
 }
+
+    
+
 
 
 
