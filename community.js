@@ -1293,8 +1293,10 @@ async function createBunnyVideo(file, category) {
 }
 
 
+
+
 /* ============================================================
-   25. DIRECT BUNNY TUS UPLOAD
+   25. DIRECT BUNNY TUS UPLOAD — DIAGNOSTIC VERSION
 ============================================================ */
 
 function uploadFileToBunny(file, credentials) {
@@ -1305,10 +1307,35 @@ function uploadFileToBunny(file, credentials) {
 
         let lastProgressNotice = -1;
 
+        const endpoint =
+            credentials.uploadUrl || BUNNY_TUS_ENDPOINT;
+
+        function finishWithError(error) {
+
+            if (settled) return;
+
+            settled = true;
+
+            console.error("BUNNY TUS UPLOAD FAILED", {
+                message: error?.message,
+                videoId: credentials.videoId,
+                libraryId: credentials.libraryId,
+                fileName: file.name,
+                fileSize: file.size,
+                fileType: file.type,
+                status: error?.originalResponse?.getStatus?.(),
+                responseBody: error?.originalResponse?.getBody?.()
+            });
+
+            reject(new Error(
+                error?.message || "Bunny video transfer failed."
+            ));
+
+        }
+
         const upload = new tus.Upload(file, {
 
-            endpoint:
-                credentials.uploadUrl || BUNNY_TUS_ENDPOINT,
+            endpoint,
 
             retryDelays: [
                 0,
@@ -1320,7 +1347,8 @@ function uploadFileToBunny(file, credentials) {
                 60000
             ],
 
-            chunkSize: 5 * 1024 * 1024,
+            // Do not force a custom chunk size.
+            // Let tus-js-client use its default.
 
             headers: {
 
@@ -1348,48 +1376,74 @@ function uploadFileToBunny(file, credentials) {
 
             },
 
-            onError(error) {
+            // Log every request before it is sent.
+            onBeforeRequest(request) {
 
-                if (settled) return;
+                console.log("BUNNY REQUEST STARTING:", {
+                    method: request.getMethod(),
+                    url: request.getURL()
+                });
 
-                settled = true;
+                const xhr = request.getUnderlyingObject();
 
-                console.error(
-                    "BUNNY TUS UPLOAD FAILED",
-                    {
-                        message: error?.message,
-                        originalError: error?.originalError,
-                        originalRequest: error?.originalRequest,
-                        originalResponse: error?.originalResponse,
-                        videoId: credentials.videoId,
-                        libraryId: credentials.libraryId,
-                        fileName: file.name,
-                        fileSize: file.size
-                    }
-                );
+                if (xhr && "timeout" in xhr) {
 
-                let message =
-                    error?.message || "The video upload failed.";
-
-                const response = error?.originalResponse;
-
-                if (response) {
-
-                    const status = response.getStatus?.();
-
-                    const body = response.getBody?.();
-
-                    if (status) {
-                        message += ` Bunny response: ${status}.`;
-                    }
-
-                    if (body) {
-                        console.error("Bunny response body:", body);
-                    }
+                    // Ten minutes per HTTP request.
+                    xhr.timeout = 600000;
 
                 }
 
-                reject(new Error(message));
+            },
+
+            // Show the actual HTTP response from Bunny.
+            onAfterResponse(request, response) {
+
+                console.log("BUNNY RESPONSE RECEIVED:", {
+                    method: request.getMethod(),
+                    status: response.getStatus(),
+                    body: response.getBody()
+                });
+
+            },
+
+            onUploadUrlAvailable() {
+
+                console.log(
+                    "BUNNY TUS SESSION CREATED:",
+                    credentials.videoId
+                );
+
+            },
+
+            // Do not repeatedly retry permanent authentication
+            // or request errors.
+            onShouldRetry(error, retryAttempt) {
+
+                const status =
+                    error?.originalResponse?.getStatus?.() || 0;
+
+                console.error("BUNNY RETRY:", {
+                    retryAttempt,
+                    status,
+                    message: error?.message
+                });
+
+                if (
+                    status >= 400 &&
+                    status < 500 &&
+                    status !== 409 &&
+                    status !== 423
+                ) {
+                    return false;
+                }
+
+                return true;
+
+            },
+
+            onError(error) {
+
+                finishWithError(error);
 
             },
 
@@ -1424,7 +1478,7 @@ function uploadFileToBunny(file, credentials) {
                 bytesTotal
             ) {
 
-                console.log("Bunny chunk accepted:", {
+                console.log("BUNNY ACCEPTED DATA:", {
                     chunkSize,
                     bytesAccepted,
                     bytesTotal
@@ -1439,7 +1493,7 @@ function uploadFileToBunny(file, credentials) {
                 settled = true;
 
                 console.log(
-                    "Bunny TUS upload completed:",
+                    "BUNNY TUS UPLOAD COMPLETED:",
                     credentials.videoId
                 );
 
@@ -1449,8 +1503,8 @@ function uploadFileToBunny(file, credentials) {
 
         });
 
-        console.log("Starting Bunny TUS upload:", {
-            endpoint: credentials.uploadUrl || BUNNY_TUS_ENDPOINT,
+        console.log("STARTING BUNNY VIDEO TRANSFER:", {
+            endpoint,
             videoId: credentials.videoId,
             libraryId: credentials.libraryId,
             fileName: file.name,
@@ -1458,12 +1512,23 @@ function uploadFileToBunny(file, credentials) {
             fileType: file.type
         });
 
-        upload.start();
+        try {
+
+            upload.start();
+
+        } catch (error) {
+
+            finishWithError(error);
+
+        }
 
     });
 
 }
 
+
+                
+                    
 
 /* ============================================================
    26. VERIFY BUNNY UPLOAD THROUGH WORKER
