@@ -1272,7 +1272,7 @@ return {
    25. BUNNY TUS UPLOAD — 5 MB CHUNKS + DIAGNOSTICS
 ============================================================ */
 
-const BUNNY_CHUNK_SIZE = 5 * 1024 * 1024;
+const BUNNY_CHUNK_SIZE = 1 * 1024 * 1024;
 
 const BUNNY_RETRY_DELAYS = [
     0,
