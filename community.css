@@ -2256,75 +2256,26 @@ body,
 }
 
 
-/* BUNNY VIDEO PLAYER — PORTRAIT DISPLAY */
+   
+/* BUNNY VIDEO PLAYER — FULL-WIDTH PORTRAIT */
 
 .post-media .community-video-shell,
 .post-media-wrapper .community-video-shell {
     position: relative;
     display: block;
 
-    /* Keep the player in portrait proportions */
-    width: min(100%, 43.875dvh);
-    aspect-ratio: 9 / 16;
-
-    height: auto;
-    max-height: 78dvh;
-    min-height: 0;
-
-    margin: 0 auto;
-    padding: 0;
-
-    overflow: hidden;
-    background: #000;
-    isolation: isolate;
-}
-
-.post-media .community-video-shell iframe,
-.post-media-wrapper .community-video-shell iframe {
-    position: absolute;
-    inset: 0;
-
-    display: block;
-    width: 100%;
-    height: 100%;
-
-    min-height: 0;
-    max-width: none;
-    max-height: none;
-
-    border: 0;
-    background: #000;
-}
-
-
-/* Native videos */
-
-.post-media video,
-.post-media-wrapper video {
-    display: block;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    max-height: 78vh;
-    aspect-ratio: 4 / 5;
-    object-fit: contain;
-    background: #000;
-}
-
-/* BUNNY VIDEO PLAYER */
-
-.post-media .community-video-shell,
-.post-media-wrapper .community-video-shell {
-    position: relative;
-    display: block;
     width: 100%;
     max-width: 100%;
+
     height: auto;
+    aspect-ratio: 9 / 16;
+
     min-height: 0;
-    max-height: 78vh;
-    aspect-ratio: 4 / 5;
+    max-height: none;
+
     margin: 0;
     padding: 0;
+
     overflow: hidden;
     background: #000;
     isolation: isolate;
@@ -2334,99 +2285,16 @@ body,
 .post-media-wrapper .community-video-shell iframe {
     position: absolute;
     inset: 0;
+
     display: block;
     width: 100%;
     height: 100%;
+
     min-height: 0;
     max-width: none;
     max-height: none;
+
     border: 0;
     background: #000;
 }
-
-/* POST ACTIONS */
-
-.post-actions {
-    display: flex;
-    align-items: center;
-    gap: 19px;
-    min-height: 54px;
-    padding: 9px 16px;
-    background: #fff;
-}
-
-.post-actions button {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: transparent;
-    color: #687386;
-    font-size: 14px;
-}
-
-.post-actions button i {
-    font-size: 25px;
-}
-
-.post-actions button.liked,
-.post-actions button.liked i {
-    color: #E34C65;
-}
-
-/* CAPTION AND COMMENTS */
-
-.post-caption {
-    padding: 0 15px 12px;
-    color: #202124;
-    font-size: 13px;
-    line-height: 1.55;
-}
-
-.post-likes,
-.post-like-count {
-    padding: 0 15px 7px;
-    color: #202124;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.post-comments {
-    padding: 0 15px 12px;
-    color: #8A929E;
-    font-size: 12px;
-}
-
-/* TABLET AND DESKTOP */
-
-@media (min-width: 600px) {
-    #feedContainer {
-        padding: 0;
-        gap: 12px;
-    }
-
-    .post-card,
-    .feed-post,
-    .community-post {
-        border: 0;
-        border-bottom: 9px solid #F4F5F7;
-        border-radius: 0;
-    }
-
-    .post-media .community-video-shell,
-    .post-media-wrapper .community-video-shell {
-        max-height: 780px;
-    }
-}
-
-/* SMALL PHONES */
-
-@media (max-width: 380px) {
-    .stories-container {
-        gap: 10px;
-        padding-left: 10px;
-    }
-
-    .post-actions {
-        gap: 15px;
-    }
-}
+ 
