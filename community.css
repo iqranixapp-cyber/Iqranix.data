@@ -311,8 +311,6 @@ a {
     display: none;
 }
 
-/* Story cards created by JavaScript */
-
 .story-item,
 .story-card,
 .story-user {
@@ -367,8 +365,6 @@ a {
 .story-user:active {
     transform: scale(0.95);
 }
-
-/* Current user's add story button */
 
 .story-add,
 .add-story,
@@ -1639,6 +1635,7 @@ a {
 
 }
 
+
 /* =====================================================
    STORY AVATAR — CIRCULAR FIX
 ===================================================== */
@@ -1692,11 +1689,13 @@ a {
     font-size: 10px;
 }
 
+
 /* ============================================================
-   IQRANIX COMMUNITY — FULL SCREEN VIDEO EXPERIENCE
+   31. VIDEO PLAYER — FEED AND BUNNY STREAM
 ============================================================ */
 
-/* Feed video: fill available width */
+/* Native video elements */
+
 .post-media video,
 .post-media-wrapper video {
     display: block;
@@ -1706,10 +1705,261 @@ a {
     max-height: 75vh;
     object-fit: contain;
     background: #000;
-    cursor: pointer;
 }
 
-/* Full-screen video when browser enters fullscreen */
+
+/* Bunny iframe player wrapper */
+
+.community-video-shell {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000;
+    isolation: isolate;
+}
+
+/* Bunny iframe */
+
+.community-video-shell iframe {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-width: none;
+    border: 0;
+    background: #000;
+}
+
+/* Keep feed player inside the post media area */
+
+.post-media .community-video-shell,
+.post-media-wrapper .community-video-shell {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Fullscreen control */
+
+.community-video-fullscreen-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 20;
+
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 13px;
+
+    background: rgba(7, 23, 47, 0.82);
+    color: #fff;
+
+    font-size: 17px;
+    cursor: pointer;
+
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.community-video-fullscreen-btn:active {
+    transform: scale(0.92);
+    background: var(--sapphire);
+}
+
+.community-video-fullscreen-btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+
+/* ============================================================
+   32. BUNNY PLAYER — NATIVE FULLSCREEN
+============================================================ */
+
+.community-video-shell:fullscreen,
+.community-video-shell:-webkit-full-screen {
+    position: fixed !important;
+    inset: 0 !important;
+
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+
+    max-width: none !important;
+    max-height: none !important;
+
+    aspect-ratio: auto !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+
+    background: #000 !important;
+    z-index: 2147483000 !important;
+}
+
+/* Expand the embedded Bunny player */
+
+.community-video-shell:fullscreen iframe,
+.community-video-shell:-webkit-full-screen iframe {
+    position: absolute !important;
+    inset: 0 !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    min-height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+
+    border: 0 !important;
+}
+
+/* Move the fullscreen control to the top-right */
+
+.community-video-shell:fullscreen .community-video-fullscreen-btn,
+.community-video-shell:-webkit-full-screen .community-video-fullscreen-btn {
+    position: absolute !important;
+
+    top: max(16px, env(safe-area-inset-top)) !important;
+    right: max(16px, env(safe-area-inset-right)) !important;
+    bottom: auto !important;
+
+    z-index: 2147483001 !important;
+
+    width: 46px;
+    height: 46px;
+
+    border-radius: 50%;
+    background: rgba(7, 23, 47, 0.78);
+    color: white;
+}
+
+
+/* ============================================================
+   33. BUNNY PLAYER — FALLBACK FULLSCREEN
+============================================================ */
+
+/*
+   JavaScript can apply this class when the browser does not
+   support requestFullscreen() or rejects the request.
+*/
+
+.community-video-shell.iqranix-video-fallback-fullscreen {
+    position: fixed !important;
+
+    inset: 0 !important;
+
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+
+    max-width: none !important;
+    max-height: none !important;
+
+    aspect-ratio: auto !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+
+    overflow: hidden !important;
+    background: #000 !important;
+
+    z-index: 2147483000 !important;
+}
+
+.community-video-shell.iqranix-video-fallback-fullscreen iframe {
+    position: absolute !important;
+    inset: 0 !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    min-height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+
+    border: 0 !important;
+}
+
+.community-video-shell.iqranix-video-fallback-fullscreen
+.community-video-fullscreen-btn {
+    position: absolute !important;
+
+    top: max(16px, env(safe-area-inset-top)) !important;
+    right: max(16px, env(safe-area-inset-right)) !important;
+    bottom: auto !important;
+
+    z-index: 2147483001 !important;
+
+    width: 46px;
+    height: 46px;
+
+    border-radius: 50%;
+    background: rgba(7, 23, 47, 0.82);
+    color: white;
+}
+
+
+/* ============================================================
+   34. STORY BUNNY PLAYER
+============================================================ */
+
+#storyViewerContent .community-video-shell {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    max-width: 100%;
+
+    aspect-ratio: auto;
+
+    background: #000;
+}
+
+#storyViewerContent .community-video-shell iframe {
+    width: 100%;
+    height: 100%;
+}
+
+/* Story video fullscreen */
+
+#storyViewerContent video {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+
+/* ============================================================
+   35. NATIVE VIDEO FULLSCREEN
+============================================================ */
+
 .post-media video:fullscreen,
 .post-media-wrapper video:fullscreen,
 video:fullscreen {
@@ -1721,7 +1971,6 @@ video:fullscreen {
     background: #000 !important;
 }
 
-/* Android Chrome fullscreen */
 .post-media video:-webkit-full-screen,
 .post-media-wrapper video:-webkit-full-screen,
 video:-webkit-full-screen {
@@ -1733,7 +1982,6 @@ video:-webkit-full-screen {
     background: #000 !important;
 }
 
-/* Fullscreen video container */
 .post-media:has(video:fullscreen),
 .post-media-wrapper:has(video:fullscreen) {
     position: fixed !important;
@@ -1745,35 +1993,75 @@ video:-webkit-full-screen {
     background: #000 !important;
 }
 
-/* Prevent page scrolling during fullscreen */
 body:has(video:fullscreen) {
     overflow: hidden !important;
 }
 
-/* Story videos */
-#storyViewerContent video {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    background: #000;
-}
 
-/* Mobile video presentation */
+/* ============================================================
+   36. MOBILE VIDEO PRESENTATION
+============================================================ */
+
 @media (max-width: 600px) {
+
     .post-media video,
     .post-media-wrapper video {
         max-height: 78vh;
         min-height: 220px;
         background: #000;
     }
+
+    .community-video-fullscreen-btn {
+        right: 10px;
+        bottom: 10px;
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+        border-radius: 12px;
+    }
+
+    .community-video-shell {
+        aspect-ratio: 16 / 9;
+    }
+
+    #storyViewerContent .community-video-shell {
+        aspect-ratio: auto;
+    }
+
 }
 
-/* Desktop video presentation */
+
+/* ============================================================
+   37. DESKTOP VIDEO PRESENTATION
+============================================================ */
+
 @media (min-width: 900px) {
+
     .post-media video,
     .post-media-wrapper video {
         max-height: 680px;
     }
+
+    .community-video-fullscreen-btn {
+        opacity: 0.9;
+    }
+
+    .community-video-shell:hover
+    .community-video-fullscreen-btn {
+        opacity: 1;
+    }
+
+}
+
+
+/* ============================================================
+   38. REDUCED MOTION — VIDEO CONTROLS
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .community-video-fullscreen-btn {
+        transition: none !important;
+    }
+
 }
