@@ -1294,64 +1294,74 @@ async function createBunnyVideo(file, category) {
 
 
 
+/* 25. BUNNY TUS UPLOAD — ON-SCREEN DIAGNOSTICS */
 
-/* ============================================================
-   25. DIRECT BUNNY TUS UPLOAD — DIAGNOSTIC VERSION
-============================================================ */
+function updateBunnyDiagnostic(message) {
+    let panel = document.getElementById("iqranix-bunny-diagnostic");
+
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "iqranix-bunny-diagnostic";
+
+        Object.assign(panel.style, {
+            position: "fixed",
+            left: "12px",
+            right: "12px",
+            bottom: "85px",
+            zIndex: "999999",
+            background: "#07172F",
+            color: "#FFFFFF",
+            padding: "14px",
+            borderRadius: "12px",
+            fontSize: "13px",
+            lineHeight: "1.5",
+            boxShadow: "0 4px 20px rgba(0,0,0,.3)",
+            overflowWrap: "anywhere"
+        });
+
+        document.body.appendChild(panel);
+    }
+
+    panel.textContent = "IQRANIX UPLOAD DIAGNOSTICS\n" + message;
+}
 
 function uploadFileToBunny(file, credentials) {
-
     return new Promise((resolve, reject) => {
-
         let settled = false;
-
         let lastProgressNotice = -1;
 
         const endpoint =
             credentials.uploadUrl || BUNNY_TUS_ENDPOINT;
 
-        function finishWithError(error) {
+        updateBunnyDiagnostic(
+            "Preparing video transfer...\n" +
+            "File: " + file.name + "\n" +
+            "Size: " + (file.size / 1048576).toFixed(2) + " MB"
+        );
 
+        function fail(error) {
             if (settled) return;
-
             settled = true;
 
-            console.error("BUNNY TUS UPLOAD FAILED", {
-                message: error?.message,
-                videoId: credentials.videoId,
-                libraryId: credentials.libraryId,
-                fileName: file.name,
-                fileSize: file.size,
-                fileType: file.type,
-                status: error?.originalResponse?.getStatus?.(),
-                responseBody: error?.originalResponse?.getBody?.()
-            });
+            const status =
+                error?.originalResponse?.getStatus?.() || "No HTTP response";
 
-            reject(new Error(
-                error?.message || "Bunny video transfer failed."
-            ));
+            updateBunnyDiagnostic(
+                "UPLOAD FAILED\n" +
+                "Error: " + (error?.message || "Unknown error") + "\n" +
+                "HTTP status: " + status
+            );
 
+            console.error("BUNNY UPLOAD ERROR:", error);
+            reject(error);
         }
 
         const upload = new tus.Upload(file, {
-
             endpoint,
 
-            retryDelays: [
-                0,
-                3000,
-                5000,
-                10000,
-                20000,
-                30000,
-                60000
-            ],
-
-            // Do not force a custom chunk size.
-            // Let tus-js-client use its default.
+            retryDelays: [0, 3000, 5000, 10000, 20000, 30000, 60000],
 
             headers: {
-
                 AuthorizationSignature:
                     credentials.authorizationSignature,
 
@@ -1363,70 +1373,56 @@ function uploadFileToBunny(file, credentials) {
 
                 VideoId:
                     credentials.videoId
-
             },
 
             metadata: {
-
-                filetype:
-                    file.type || "application/octet-stream",
-
-                title:
-                    file.name || "IQRANIX Community Video"
-
+                filetype: file.type || "application/octet-stream",
+                title: file.name || "IQRANIX Community Video"
             },
 
-            // Log every request before it is sent.
             onBeforeRequest(request) {
+                const method = request.getMethod();
 
-                console.log("BUNNY REQUEST STARTING:", {
-                    method: request.getMethod(),
-                    url: request.getURL()
-                });
+                updateBunnyDiagnostic(
+                    method === "POST"
+                        ? "Connecting to Bunny...\nCreating upload session."
+                        : method === "PATCH"
+                        ? "Sending video data to Bunny..."
+                        : "Checking upload session...\nRequest: " + method
+                );
 
                 const xhr = request.getUnderlyingObject();
 
                 if (xhr && "timeout" in xhr) {
-
-                    // Ten minutes per HTTP request.
                     xhr.timeout = 600000;
-
                 }
-
             },
 
-            // Show the actual HTTP response from Bunny.
             onAfterResponse(request, response) {
-
-                console.log("BUNNY RESPONSE RECEIVED:", {
-                    method: request.getMethod(),
-                    status: response.getStatus(),
-                    body: response.getBody()
-                });
-
+                updateBunnyDiagnostic(
+                    "Bunny responded.\n" +
+                    "Request: " + request.getMethod() + "\n" +
+                    "HTTP status: " + response.getStatus()
+                );
             },
 
             onUploadUrlAvailable() {
-
-                console.log(
-                    "BUNNY TUS SESSION CREATED:",
-                    credentials.videoId
+                updateBunnyDiagnostic(
+                    "Upload session created successfully.\n" +
+                    "Now transferring video data..."
                 );
-
             },
 
-            // Do not repeatedly retry permanent authentication
-            // or request errors.
             onShouldRetry(error, retryAttempt) {
-
                 const status =
                     error?.originalResponse?.getStatus?.() || 0;
 
-                console.error("BUNNY RETRY:", {
-                    retryAttempt,
-                    status,
-                    message: error?.message
-                });
+                updateBunnyDiagnostic(
+                    "Bunny upload request needs retry.\n" +
+                    "Attempt: " + (retryAttempt + 1) + "\n" +
+                    "HTTP status: " + (status || "No response") + "\n" +
+                    "Message: " + (error?.message || "Network issue")
+                );
 
                 if (
                     status >= 400 &&
@@ -1438,94 +1434,76 @@ function uploadFileToBunny(file, credentials) {
                 }
 
                 return true;
-
-            },
-
-            onError(error) {
-
-                finishWithError(error);
-
             },
 
             onProgress(bytesUploaded, bytesTotal) {
-
                 const percentage = Math.floor(
                     (bytesUploaded / bytesTotal) * 100
+                );
+
+                const uploadedMB =
+                    (bytesUploaded / 1048576).toFixed(2);
+
+                const totalMB =
+                    (bytesTotal / 1048576).toFixed(2);
+
+                updateBunnyDiagnostic(
+                    "Transferring video data...\n" +
+                    percentage + "% complete\n" +
+                    uploadedMB + " MB of " + totalMB + " MB sent."
                 );
 
                 if (
                     percentage === 100 ||
                     percentage - lastProgressNotice >= 10
                 ) {
-
                     lastProgressNotice = percentage;
-
-                    console.log(
-                        `IQRANIX Bunny upload: ${percentage}%`
-                    );
-
-                    showToast(
-                        `Uploading video: ${percentage}%`
-                    );
-
+                    showToast("Uploading video: " + percentage + "%");
                 }
-
             },
 
-            onChunkComplete(
-                chunkSize,
-                bytesAccepted,
-                bytesTotal
-            ) {
+            onChunkComplete(chunkSize, bytesAccepted, bytesTotal) {
+                updateBunnyDiagnostic(
+                    "Bunny accepted video data.\n" +
+                    "Accepted: " +
+                    (bytesAccepted / 1048576).toFixed(2) +
+                    " MB\nTotal: " +
+                    (bytesTotal / 1048576).toFixed(2) + " MB"
+                );
+            },
 
-                console.log("BUNNY ACCEPTED DATA:", {
-                    chunkSize,
-                    bytesAccepted,
-                    bytesTotal
-                });
-
+            onError(error) {
+                fail(error);
             },
 
             onSuccess() {
-
                 if (settled) return;
-
                 settled = true;
 
-                console.log(
-                    "BUNNY TUS UPLOAD COMPLETED:",
-                    credentials.videoId
+                updateBunnyDiagnostic(
+                    "VIDEO TRANSFER COMPLETED.\n" +
+                    "Waiting for IQRANIX to finish publishing..."
                 );
 
                 resolve(true);
-
             }
-
-        });
-
-        console.log("STARTING BUNNY VIDEO TRANSFER:", {
-            endpoint,
-            videoId: credentials.videoId,
-            libraryId: credentials.libraryId,
-            fileName: file.name,
-            fileSize: file.size,
-            fileType: file.type
         });
 
         try {
-
             upload.start();
-
         } catch (error) {
-
-            finishWithError(error);
-
+            fail(error);
         }
-
     });
-
 }
 
+
+
+                
+
+            
+
+            
 
                 
                     
