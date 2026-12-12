@@ -2255,30 +2255,47 @@ body,
     line-height: 1.5;
 }
 
-/* POST MEDIA */
 
-.post-media,
-.post-media-wrapper,
-.post-image-wrapper {
+/* BUNNY VIDEO PLAYER — PORTRAIT DISPLAY */
+
+.post-media .community-video-shell,
+.post-media-wrapper .community-video-shell {
     position: relative;
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
+    display: block;
+
+    /* Keep the player in portrait proportions */
+    width: min(100%, 43.875dvh);
+    aspect-ratio: 9 / 16;
+
+    height: auto;
+    max-height: 78dvh;
+    min-height: 0;
+
+    margin: 0 auto;
+    padding: 0;
+
     overflow: hidden;
     background: #000;
+    isolation: isolate;
 }
 
-/* Images */
+.post-media .community-video-shell iframe,
+.post-media-wrapper .community-video-shell iframe {
+    position: absolute;
+    inset: 0;
 
-.post-media img,
-.post-image-wrapper img,
-.post-media-wrapper img {
     display: block;
     width: 100%;
-    max-height: 78vh;
-    object-fit: cover;
+    height: 100%;
+
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+
+    border: 0;
     background: #000;
 }
+
 
 /* Native videos */
 
