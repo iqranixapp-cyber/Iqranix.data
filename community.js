@@ -1268,11 +1268,16 @@ return {
 
 }
 
+
+
 /* ============================================================
-   25. BUNNY TUS UPLOAD — 5 MB CHUNKS + DIAGNOSTICS
+25. BUNNY TUS UPLOAD — 1 MB CHUNKS + DIAGNOSTICS
 ============================================================ */
 
 const BUNNY_CHUNK_SIZE = 1 * 1024 * 1024;
+
+const BUNNY_CHUNK_SIZE_MB =
+    (BUNNY_CHUNK_SIZE / 1048576).toFixed(0);
 
 const BUNNY_RETRY_DELAYS = [
     0,
@@ -1333,11 +1338,12 @@ function uploadFileToBunny(file, credentials) {
         const endpoint =
             credentials.uploadUrl || BUNNY_TUS_ENDPOINT;
 
+
         updateBunnyDiagnostic(
             "Preparing video transfer...\n" +
             "File: " + file.name + "\n" +
             "Size: " + (file.size / 1048576).toFixed(2) + " MB\n" +
-            "Chunk size: 5 MB\n" +
+            "Chunk size: " + BUNNY_CHUNK_SIZE_MB + " MB\n" +
             "Upload method: TUS"
         );
 
@@ -1361,6 +1367,7 @@ function uploadFileToBunny(file, credentials) {
                 "Error: " +
                 (error?.message || "Unknown error") + "\n" +
                 "HTTP status: " + status + "\n" +
+                "Chunk size: " + BUNNY_CHUNK_SIZE_MB + " MB\n" +
                 "Response: " + responseText
             );
 
@@ -1378,10 +1385,9 @@ function uploadFileToBunny(file, credentials) {
 
             endpoint,
 
-            // Send video in separate chunks of up to 5 MB.
+            // Actual TUS chunk size: 1 MB.
             chunkSize: BUNNY_CHUNK_SIZE,
 
-            // Retry failed chunks using the requested schedule.
             retryDelays: BUNNY_RETRY_DELAYS,
 
             headers: {
@@ -1420,12 +1426,15 @@ function uploadFileToBunny(file, credentials) {
                     method === "POST"
 
                         ? "Connecting to Bunny...\n" +
-                          "Creating upload session."
+                          "Creating upload session.\n" +
+                          "Chunk size: " +
+                          BUNNY_CHUNK_SIZE_MB + " MB"
 
                         : method === "PATCH"
 
                         ? "Sending a video chunk to Bunny...\n" +
-                          "Maximum chunk size: 5 MB."
+                          "Chunk size: " +
+                          BUNNY_CHUNK_SIZE_MB + " MB"
 
                         : "Checking upload session...\n" +
                           "Request: " + method
@@ -1435,9 +1444,7 @@ function uploadFileToBunny(file, credentials) {
                 const xhr = request.getUnderlyingObject();
 
                 if (xhr && "timeout" in xhr) {
-
                     xhr.timeout = 600000;
-
                 }
 
             },
@@ -1448,7 +1455,9 @@ function uploadFileToBunny(file, credentials) {
                 updateBunnyDiagnostic(
                     "Bunny responded.\n" +
                     "Request: " + request.getMethod() + "\n" +
-                    "HTTP status: " + response.getStatus()
+                    "HTTP status: " + response.getStatus() + "\n" +
+                    "Chunk size: " +
+                    BUNNY_CHUNK_SIZE_MB + " MB"
                 );
 
             },
@@ -1458,7 +1467,9 @@ function uploadFileToBunny(file, credentials) {
 
                 updateBunnyDiagnostic(
                     "Upload session created successfully.\n" +
-                    "Starting 5 MB chunk transfer..."
+                    "Starting " +
+                    BUNNY_CHUNK_SIZE_MB +
+                    " MB chunk transfer..."
                 );
 
             },
@@ -1474,21 +1485,22 @@ function uploadFileToBunny(file, credentials) {
                     "Attempt: " + (retryAttempt + 1) + "\n" +
                     "HTTP status: " +
                     (status || "No response") + "\n" +
-                    "Chunk size: 5 MB\n" +
+                    "Chunk size: " +
+                    BUNNY_CHUNK_SIZE_MB + " MB\n" +
                     "Message: " +
                     (error?.message || "Network issue")
                 );
 
-                // Do not repeatedly retry ordinary client errors.
+                // Stop retrying ordinary client errors.
+                // Continue retrying network failures and
+                // temporary server responses.
                 if (
                     status >= 400 &&
                     status < 500 &&
                     status !== 409 &&
                     status !== 423
                 ) {
-
                     return false;
-
                 }
 
                 return true;
@@ -1509,7 +1521,9 @@ function uploadFileToBunny(file, credentials) {
                     (bytesTotal / 1048576).toFixed(2);
 
                 updateBunnyDiagnostic(
-                    "Transferring video in 5 MB chunks...\n" +
+                    "Transferring video in " +
+                    BUNNY_CHUNK_SIZE_MB +
+                    " MB chunks...\n" +
                     percentage + "% complete\n" +
                     uploadedMB + " MB of " +
                     totalMB + " MB sent."
@@ -1568,7 +1582,7 @@ function uploadFileToBunny(file, credentials) {
 
                 updateBunnyDiagnostic(
                     "VIDEO TRANSFER COMPLETED.\n" +
-                    "All chunks were accepted by Bunny.\n" +
+                    "All 1 MB chunks were accepted by Bunny.\n" +
                     "Waiting for IQRANIX to finish publishing..."
                 );
 
@@ -1593,6 +1607,11 @@ function uploadFileToBunny(file, credentials) {
 
 }
 
+
+
+
+
+             
 /* ============================================================
 26. VERIFY BUNNY UPLOAD THROUGH WORKER
 ============================================================ */
