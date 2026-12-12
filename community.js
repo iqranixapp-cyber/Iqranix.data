@@ -2444,59 +2444,62 @@ attachPostActions(container);
 ============================================================ */
 
 function renderBunnyPlayer(
-mediaData,
-className = "community-video-player"
+    mediaData,
+    className = "community-video-player"
 ) {
+    const videoId = mediaData.videoId;
 
-const videoId = mediaData.videoId;  
+    const libraryId =
+        mediaData.libraryId || BUNNY_LIBRARY_ID;
 
-const libraryId =  
-    mediaData.libraryId || BUNNY_LIBRARY_ID;  
+    if (!videoId) {
+        const oldUrl = mediaData.mediaUrl || "";
 
-if (!videoId) {  
+        if (
+            oldUrl.startsWith(
+                "https://player.mediadelivery.net/"
+            )
+        ) {
+            return `
+                <div class="community-video-shell">
+                    <iframe
+                        class="${escapeHTML(className)}"
+                        src="${escapeHTML(oldUrl)}"
+                        loading="lazy"
+                        allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen"
+                        allowfullscreen
+                        title="IQRANIX community video">
+                    </iframe>
+                </div>
+            `;
+        }
 
-    const oldUrl = mediaData.mediaUrl || "";  
+        return "";
+    }
 
-    if (  
-        oldUrl.startsWith(  
-            "https://player.mediadelivery.net/"  
-        )  
-    ) {  
+    const playerUrl = getBunnyPlayerUrl(
+        videoId,
+        libraryId
+    );
 
-        return `  
-            <iframe  
-                class="${escapeHTML(className)}"  
-                src="${escapeHTML(oldUrl)}"  
-                loading="lazy"  
-                allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"  
-                allowfullscreen  
-                title="IQRANIX community video">  
-            </iframe>  
-        `;  
-
-    }  
-
-    return "";  
-
-}  
-
-const playerUrl = getBunnyPlayerUrl(  
-    videoId,  
-    libraryId  
-);  
-
-return `  
-    <iframe  
-        class="${escapeHTML(className)}"  
-        src="${escapeHTML(playerUrl)}"  
-        loading="lazy"  
-        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"  
-        allowfullscreen  
-        title="IQRANIX community video">  
-    </iframe>  
-`;
-
+    return `
+        <div class="community-video-shell">
+            <iframe
+                class="${escapeHTML(className)}"
+                src="${escapeHTML(playerUrl)}"
+                loading="lazy"
+                allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen"
+                allowfullscreen
+                title="IQRANIX community video">
+            </iframe>
+        </div>
+    `;
 }
+
+
+
+
+
 
 /* ============================================================
 38. POST CARD
