@@ -3,41 +3,21 @@
    Complete Reels JavaScript
    Firebase JS SDK 12.17.1
 
-   BUNNY STREAM:
-   Library: 839780
-   CDN: vz-3f008782-3df.b-cdn.net
+   Bunny Library: 839780
+   Bunny CDN: vz-3f008782-3df.b-cdn.net
+   Worker: https://iqranix-reels-api.athmanbilal16.workers.dev
 
-   CLOUDFLARE WORKER:
-   https://iqranix-reels-api.athmanbilal16.workers.dev
+   Upload limits:
+   - 50 MB maximum
+   - 180 seconds maximum
 
-   FEATURES:
-   - Latest 50 Reels, shuffled on each visit
-   - Bunny MP4 playback with iframe fallback
-   - Lazy loading and automatic playback
-   - Like, save and follow interfaces
-   - Custom share panel
-   - Share to existing conversations
-   - WhatsApp, copy link and download
-   - Actual video upload through Cloudflare Worker
-   - Firebase-authenticated uploads
-   - Custom IQRANIX upload caption dialog
-   - IQRANIX More Options menu
-   - Dedicated Reel reporting page navigation
-   - Owner-only Reel removal
-   - 50 MB maximum upload
-   - 180-second maximum duration
-
-   REPORT PAGE:
-   reel-report.html?reel=REEL_ID
-
-   UPLOAD FLOW:
-   Browser -> Cloudflare Worker -> Bunny Stream
-   Browser -> Firestore Reel metadata
+   IMPORTANT:
+   Like, Save and Follow remain interface-only toggles.
+   They are not presented as Firestore-persisted actions.
 ============================================================ */
 
-
 /* ============================================================
-   01. FIREBASE IMPORTS
+   1. FIREBASE IMPORTS
 ============================================================ */
 
 import { auth, db } from "./firebase-config.js";
@@ -61,18 +41,15 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
-
 /* ============================================================
-   02. CONFIGURATION
+   2. CONFIGURATION
 ============================================================ */
 
 const API_BASE =
     "https://iqranix-reels-api.athmanbilal16.workers.dev";
 
 const BUNNY_LIBRARY_ID = "839780";
-
-const BUNNY_CDN_HOSTNAME =
-    "vz-3f008782-3df.b-cdn.net";
+const BUNNY_CDN_HOSTNAME = "vz-3f008782-3df.b-cdn.net";
 
 const MAX_REELS = 50;
 const PRELOAD_AHEAD = 2;
@@ -82,17 +59,16 @@ const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 const MAX_VIDEO_DURATION = 180;
 const MAX_CAPTION_LENGTH = 1000;
 
+const VIDEO_METADATA_TIMEOUT = 15000;
+
 const REEL_COLLECTION = "reels";
 const USER_COLLECTION = "users";
-
-const SHUFFLE_STORAGE_KEY =
-    "iqranix_reels_previous_first";
+const SHUFFLE_STORAGE_KEY = "iqranix_reels_previous_first";
 
 const REPORT_PAGE = "reel-report.html";
 
-
 /* ============================================================
-   03. DOM REFERENCES
+   3. DOM REFERENCES
 ============================================================ */
 
 const feed = document.getElementById("reelsFeed");
@@ -105,9 +81,8 @@ const notificationsBtn =
 
 const backBtn = document.getElementById("backBtn");
 
-
 /* ============================================================
-   04. APPLICATION STATE
+   4. APPLICATION STATE
 ============================================================ */
 
 let currentUser = null;
@@ -131,19 +106,200 @@ let selectedUploadFile = null;
 let activeMoreMenu = null;
 let activeMoreReel = null;
 
+/* Prevent duplicate taps while a Reel is being removed. */
+const removingReels = new Set();
+
 const videoElements = new Map();
 const reelElements = new Map();
 const loadedVideoIds = new Set();
 
+/* ============================================================
+   5. CUSTOM IQRANIX SVG ICON SYSTEM
+============================================================ */
+
+const ICON_PATHS = {
+    heart: `
+        <path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.3 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+    `,
+    comment: `
+        <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>
+    `,
+    share: `
+        <path d="M22 2 11 13"/>
+        <path d="m22 2-7 20-4-9-9-4 20-7Z"/>
+    `,
+    bookmark: `
+        <path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4V4.8Z"/>
+    `,
+    more: `
+        <circle cx="5" cy="12" r="1"/>
+        <circle cx="12" cy="12" r="1"/>
+        <circle cx="19" cy="12" r="1"/>
+    `,
+    volume: `
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        <path d="M19 5a10 10 0 0 1 0 14"/>
+    `,
+    mute: `
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+        <path d="m16 9 5 6"/>
+        <path d="m21 9-5 6"/>
+    `,
+    copy: `
+        <rect x="8" y="8" width="13" height="13" rx="2"/>
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+    `,
+    flag: `
+        <path d="M4 22V5"/>
+        <path d="M4 5c5-4 9 4 16 0v11c-7 4-11-4-16 0"/>
+    `,
+    trash: `
+        <path d="M3 6h18"/>
+        <path d="M8 6V4h8v2"/>
+        <path d="m19 6-1 14H6L5 6"/>
+        <path d="M10 11v5M14 11v5"/>
+    `,
+    download: `
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <path d="m7 10 5 5 5-5"/>
+        <path d="M12 15V3"/>
+    `,
+    close: `
+        <path d="m18 6-12 12M6 6l12 12"/>
+    `,
+    search: `
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m20 20-4-4"/>
+    `,
+    send: `
+        <path d="m22 2-7 20-4-9-9-4 20-7Z"/>
+        <path d="M22 2 11 13"/>
+    `,
+    film: `
+        <rect x="3" y="3" width="18" height="18" rx="3"/>
+        <path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/>
+    `,
+    info: `
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 11v5M12 8h.01"/>
+    `,
+    arrow: `
+        <path d="M5 12h14M13 6l6 6-6 6"/>
+    `,
+    play: `
+        <path d="m8 5 12 7-12 7V5Z"/>
+    `,
+    check: `
+        <path d="m5 12 4 4L19 6"/>
+    `,
+    lock: `
+        <rect x="4" y="10" width="16" height="11" rx="2"/>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    `,
+    sparkle: `
+        <path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/>
+        <path d="m19 14 1 2.5 2 1-2 1L19 21l-1-2.5-2-1 2-1 1-2.5Z"/>
+    `
+};
+
+function icon(name, className = "") {
+    const paths = ICON_PATHS[name] || ICON_PATHS.info;
+
+    return `
+        <svg
+            class="iqranix-icon ${escapeHTML(className)}"
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false">
+            ${paths}
+        </svg>
+    `;
+}
+
+function injectIconStyles() {
+    if (document.getElementById("iqranixSignatureIconStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "iqranixSignatureIconStyles";
+
+    style.textContent = `
+        .iqranix-icon {
+            display: block;
+            width: 23px;
+            height: 23px;
+            flex: 0 0 auto;
+            color: #E8CC91;
+            overflow: visible;
+        }
+
+        .reel-action .iqranix-icon {
+            width: 25px;
+            height: 25px;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,.35));
+        }
+
+        .reel-action.liked .iqranix-icon {
+            color: #F2C5C5;
+            fill: rgba(242,197,197,.22);
+        }
+
+        .reel-action.saved .iqranix-icon {
+            color: #F7E8C4;
+            fill: rgba(232,204,145,.2);
+        }
+
+        .sound-hint .iqranix-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        #iqranixMoreMenu .iqranix-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        #iqranixSharePanel .iqranix-icon {
+            width: 19px;
+            height: 19px;
+        }
+
+        #iqranixUploadDialog .iqranix-icon {
+            width: 19px;
+            height: 19px;
+        }
+
+        .iqranix-icon-spin {
+            animation: iqranixIconSpin 1s linear infinite;
+        }
+
+        @keyframes iqranixIconSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .iqranix-icon-spin {
+                animation: none;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+}
 
 /* ============================================================
-   05. GENERAL HELPERS
+   6. GENERAL HELPERS
 ============================================================ */
 
 function escapeHTML(value = "") {
-
     return String(value).replace(/[&<>"']/g, character => {
-
         const entities = {
             "&": "&amp;",
             "<": "&lt;",
@@ -153,115 +309,72 @@ function escapeHTML(value = "") {
         };
 
         return entities[character];
-
     });
-
 }
-
 
 function getReelId(reel) {
     return reel?.id || reel?.reelId || "";
 }
 
-
 function getCreatorName(reel) {
-
-    return (
-        reel.displayName ||
-        reel.username ||
-        "IQRANIX Member"
-    );
-
+    return reel?.displayName || reel?.username || "IQRANIX Member";
 }
-
 
 function getCreatorPhoto(reel) {
-
-    return (
-        reel.photoURL ||
-        reel.profilePhoto ||
-        ""
-    );
-
+    return reel?.photoURL || reel?.profilePhoto || "";
 }
-
 
 function getVideoId(reel) {
     return reel?.videoId || "";
 }
 
-
 function getVideoURL(reel) {
-
-    if (reel.videoUrl) return reel.videoUrl;
+    if (reel?.videoUrl) return reel.videoUrl;
 
     const videoId = getVideoId(reel);
-
     if (!videoId) return "";
 
-    const hostname =
-        reel.cdnHostname || BUNNY_CDN_HOSTNAME;
+    const hostname = reel.cdnHostname || BUNNY_CDN_HOSTNAME;
 
     return `https://${hostname}/${videoId}/play_720p.mp4`;
-
 }
 
-
 function getBunnyEmbedURL(videoId, reel = {}) {
-
-    const libraryId =
-        reel.libraryId || BUNNY_LIBRARY_ID;
+    const libraryId = reel.libraryId || BUNNY_LIBRARY_ID;
 
     return (
         `https://iframe.mediadelivery.net/embed/` +
         `${libraryId}/${videoId}` +
         `?autoplay=true&loop=true&muted=true&preload=true`
     );
-
 }
-
 
 function getReelShareURL(reel) {
-
     const url = new URL(window.location.href);
-
     url.searchParams.set("reel", getReelId(reel));
-
     return url.toString();
-
 }
-
 
 function getSafeNumber(value) {
-
     const number = Number(value || 0);
-
     return Number.isFinite(number) ? number : 0;
-
 }
 
-
 function formatCount(value) {
-
     const number = getSafeNumber(value);
 
     if (number >= 1000000) {
-        return (number / 1000000)
-            .toFixed(1).replace(/\.0$/, "") + "M";
+        return (number / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
     }
 
     if (number >= 1000) {
-        return (number / 1000)
-            .toFixed(1).replace(/\.0$/, "") + "K";
+        return (number / 1000).toFixed(1).replace(/\.0$/, "") + "K";
     }
 
     return String(number);
-
 }
 
-
 function createAvatar(name = "Member") {
-
     const initial = escapeHTML(
         String(name).trim().charAt(0).toUpperCase() || "M"
     );
@@ -287,16 +400,13 @@ function createAvatar(name = "Member") {
     `;
 
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-
 }
 
-
 /* ============================================================
-   06. LOAD CURRENT USER PROFILE
+   7. LOAD CURRENT USER PROFILE
 ============================================================ */
 
 async function getCurrentUserProfile(user) {
-
     const fallbackName =
         user.displayName ||
         user.email?.split("@")[0] ||
@@ -307,7 +417,7 @@ async function getCurrentUserProfile(user) {
 
     const fallbackPhoto = user.photoURL || "";
 
-    const profile = {
+    const fallbackProfile = {
         uid: user.uid,
         displayName: fallbackName,
         username: fallbackUsername,
@@ -315,16 +425,10 @@ async function getCurrentUserProfile(user) {
     };
 
     try {
-
-        const profileRef = doc(
-            db,
-            USER_COLLECTION,
-            user.uid
-        );
-
+        const profileRef = doc(db, USER_COLLECTION, user.uid);
         const profileSnapshot = await getDoc(profileRef);
 
-        if (!profileSnapshot.exists()) return profile;
+        if (!profileSnapshot.exists()) return fallbackProfile;
 
         const data = profileSnapshot.data();
 
@@ -336,8 +440,7 @@ async function getCurrentUserProfile(user) {
 
         return {
             uid: user.uid,
-            displayName:
-                data.displayName || data.name || fallbackName,
+            displayName: data.displayName || data.name || fallbackName,
             username: username || fallbackUsername,
             photoURL:
                 data.photoURL ||
@@ -345,37 +448,24 @@ async function getCurrentUserProfile(user) {
                 data.photoUrl ||
                 fallbackPhoto
         };
-
     } catch (error) {
-
-        console.warn(
-            "Unable to retrieve user profile:",
-            error
-        );
-
-        return profile;
-
+        console.warn("Unable to retrieve user profile:", error);
+        return fallbackProfile;
     }
-
 }
 
-
 /* ============================================================
-   07. TOAST NOTIFICATIONS
+   8. TOAST NOTIFICATIONS
 ============================================================ */
 
 function showToast(message) {
-
     let toast = document.getElementById("reelsToast");
 
     if (!toast) {
-
         toast = document.createElement("div");
         toast.id = "reelsToast";
         toast.className = "reels-toast";
-
         document.body.appendChild(toast);
-
     }
 
     toast.textContent = message;
@@ -386,66 +476,50 @@ function showToast(message) {
     toastTimeout = setTimeout(() => {
         toast.classList.remove("show");
     }, 2600);
-
 }
 
-
 /* ============================================================
-   08. PAGE STATES
+   9. PAGE STATES
 ============================================================ */
 
-function showPageState(title, message, icon = "fa-circle-info") {
-
+function showPageState(title, message, iconName = "info") {
     if (!feed) return;
 
     feed.innerHTML = `
         <div class="state">
             <div class="state-icon">
-                <i class="fa-solid ${icon}"></i>
+                ${icon(iconName)}
             </div>
             <h2>${escapeHTML(title)}</h2>
             <p>${escapeHTML(message)}</p>
         </div>
     `;
-
 }
 
-
 function showLoadingState() {
-
     showPageState(
         "Discover",
         "Loading your Reels experience...",
-        "fa-circle-notch"
+        "sparkle"
     );
-
 }
 
-
 /* ============================================================
-   09. FEED SHUFFLING
+   10. FEED SHUFFLING
 ============================================================ */
 
 function shuffleArray(items) {
-
     const shuffled = [...items];
 
     for (let i = shuffled.length - 1; i > 0; i--) {
-
         const j = Math.floor(Math.random() * (i + 1));
-
-        [shuffled[i], shuffled[j]] =
-            [shuffled[j], shuffled[i]];
-
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
     return shuffled;
-
 }
 
-
 function shuffleForNewVisit(items) {
-
     const shuffled = shuffleArray(items);
 
     if (shuffled.length < 2) return shuffled;
@@ -453,8 +527,7 @@ function shuffleForNewVisit(items) {
     let previousFirst = null;
 
     try {
-        previousFirst =
-            localStorage.getItem(SHUFFLE_STORAGE_KEY);
+        previousFirst = localStorage.getItem(SHUFFLE_STORAGE_KEY);
     } catch (error) {
         console.warn("Shuffle storage unavailable:", error);
     }
@@ -462,39 +535,30 @@ function shuffleForNewVisit(items) {
     const newFirst = getReelId(shuffled[0]);
 
     if (newFirst && previousFirst === newFirst) {
-
         const swapIndex =
-            1 + Math.floor(
-                Math.random() * (shuffled.length - 1)
-            );
+            1 + Math.floor(Math.random() * (shuffled.length - 1));
 
         [shuffled[0], shuffled[swapIndex]] =
             [shuffled[swapIndex], shuffled[0]];
-
     }
 
     try {
-
         localStorage.setItem(
             SHUFFLE_STORAGE_KEY,
             getReelId(shuffled[0])
         );
-
     } catch (error) {
         console.warn("Unable to save previous Reel:", error);
     }
 
     return shuffled;
-
 }
 
-
 /* ============================================================
-   10. FIRESTORE REELS
+   11. FIRESTORE REELS
 ============================================================ */
 
 async function loadReels() {
-
     if (!feed) {
         console.error("Reels feed element not found.");
         return;
@@ -504,7 +568,6 @@ async function loadReels() {
     showLoadingState();
 
     try {
-
         const reelsQuery = query(
             collection(db, REEL_COLLECTION),
             orderBy("createdAt", "desc"),
@@ -512,36 +575,30 @@ async function loadReels() {
         );
 
         const snapshot = await getDocs(reelsQuery);
-
         const results = [];
 
         snapshot.forEach(documentSnapshot => {
-
             const data = documentSnapshot.data();
 
             if (!data) return;
-
             if (!data.videoId && !data.videoUrl) return;
 
             results.push({
                 ...data,
                 id: documentSnapshot.id
             });
-
         });
 
         if (!results.length) {
-
             reelsData = [];
 
             showPageState(
                 "Your Reels Space",
                 "There are no Reels to discover yet. Check back soon.",
-                "fa-film"
+                "film"
             );
 
             return;
-
         }
 
         reelsData = shuffleForNewVisit(results);
@@ -552,26 +609,21 @@ async function loadReels() {
         openRequestedReel();
 
     } catch (error) {
-
         console.error("IQRANIX Reels loading error:", error);
 
         showPageState(
             "Unable to load Reels",
             "Please check your connection and try again.",
-            "fa-triangle-exclamation"
+            "info"
         );
-
     }
-
 }
 
-
 /* ============================================================
-   11. REEL CARD CREATION
+   12. REEL CARD CREATION
 ============================================================ */
 
 function createReelCard(reel, index) {
-
     const reelId = getReelId(reel);
     const creatorName = getCreatorName(reel);
     const creatorPhoto = getCreatorPhoto(reel);
@@ -582,8 +634,7 @@ function createReelCard(reel, index) {
     const likes = getSafeNumber(reel.likes);
     const comments = getSafeNumber(reel.commentsCount);
 
-    const avatar =
-        creatorPhoto || createAvatar(creatorName);
+    const avatar = creatorPhoto || createAvatar(creatorName);
 
     const card = document.createElement("article");
 
@@ -594,7 +645,6 @@ function createReelCard(reel, index) {
     card.dataset.videoId = videoId;
 
     card.innerHTML = `
-
         <video
             class="reel-video"
             playsinline
@@ -617,9 +667,7 @@ function createReelCard(reel, index) {
         <div class="video-shade"></div>
 
         <div class="reel-info">
-
             <div class="reel-user">
-
                 <img
                     class="reel-avatar"
                     src="${escapeHTML(avatar)}"
@@ -639,39 +687,39 @@ function createReelCard(reel, index) {
                     data-action="follow">
                     Follow
                 </button>
-
             </div>
 
             ${
                 caption
-                ? `
-                    <div class="reel-caption">
-                        ${escapeHTML(caption)}
-                    </div>
-                `
-                : ""
+                    ? `
+                        <div class="reel-caption">
+                            ${escapeHTML(caption)}
+                        </div>
+                    `
+                    : ""
             }
-
         </div>
 
         <div class="reel-actions">
-
             <div class="action-group">
                 <button class="reel-action"
-                    type="button" aria-label="Like Reel"
+                    type="button"
+                    aria-label="Like Reel"
                     data-action="like">
-                    <i class="fa-regular fa-heart"></i>
+                    ${icon("heart")}
                 </button>
-                <span class="action-count">
+                <span class="action-count"
+                    data-base-count="${likes}">
                     ${formatCount(likes)}
                 </span>
             </div>
 
             <div class="action-group">
                 <button class="reel-action"
-                    type="button" aria-label="Comments"
+                    type="button"
+                    aria-label="Comments"
                     data-action="comment">
-                    <i class="fa-regular fa-comment"></i>
+                    ${icon("comment")}
                 </button>
                 <span class="action-count">
                     ${formatCount(comments)}
@@ -680,57 +728,58 @@ function createReelCard(reel, index) {
 
             <div class="action-group">
                 <button class="reel-action"
-                    type="button" aria-label="Share Reel"
+                    type="button"
+                    aria-label="Share Reel"
                     data-action="share">
-                    <i class="fa-solid fa-paper-plane"></i>
+                    ${icon("share")}
                 </button>
                 <span class="action-count">Share</span>
             </div>
 
             <div class="action-group">
                 <button class="reel-action"
-                    type="button" aria-label="Save Reel"
+                    type="button"
+                    aria-label="Save Reel"
                     data-action="save">
-                    <i class="fa-regular fa-bookmark"></i>
+                    ${icon("bookmark")}
                 </button>
                 <span class="action-count">Save</span>
             </div>
 
             <div class="action-group">
                 <button class="reel-action"
-                    type="button" aria-label="More options"
+                    type="button"
+                    aria-label="More options"
                     data-action="more">
-                    <i class="fa-solid fa-ellipsis"></i>
+                    ${icon("more")}
                 </button>
             </div>
-
         </div>
 
         <div class="sound-hint">
-            <i class="fa-solid fa-volume-high"></i>
+            ${icon("mute")}
         </div>
     `;
 
     reelElements.set(reelId, card);
 
     const video = card.querySelector(".reel-video");
-
     videoElements.set(reelId, video);
 
     return card;
-
 }
 
-
 /* ============================================================
-   12. RENDER REELS
+   13. RENDER REELS
 ============================================================ */
 
 function renderReels(items) {
-
     if (!feed) return;
 
     closeMoreMenu();
+
+    if (activeVideoObserver) activeVideoObserver.disconnect();
+    if (preloadObserver) preloadObserver.disconnect();
 
     feed.innerHTML = "";
 
@@ -748,16 +797,13 @@ function renderReels(items) {
 
     feed.scrollTop = 0;
     activeReelId = null;
-
 }
 
-
 /* ============================================================
-   13. LAZY VIDEO LOADING
+   14. LAZY VIDEO LOADING
 ============================================================ */
 
 function loadVideo(card) {
-
     if (!card) return;
 
     const reelId = card.dataset.reelId;
@@ -765,27 +811,21 @@ function loadVideo(card) {
     if (!reelId || loadedVideoIds.has(reelId)) return;
 
     const video = card.querySelector(".reel-video");
-
-    if (!video) return;
-
     const source = card.dataset.videoUrl;
 
-    if (!source) return;
+    if (!video || !source) return;
 
     loadedVideoIds.add(reelId);
-
-    video.src = source;
-    video.load();
 
     video.addEventListener("error", () => {
         activateBunnyFallback(card);
     }, { once: true });
 
+    video.src = source;
+    video.load();
 }
 
-
 function activateBunnyFallback(card) {
-
     if (!card) return;
 
     const iframe = card.querySelector(".bunny-player");
@@ -793,7 +833,6 @@ function activateBunnyFallback(card) {
     const videoId = card.dataset.videoId;
 
     if (!iframe || !videoId) return;
-
     if (iframe.dataset.loaded === "true") return;
 
     const reel = reelsData.find(item =>
@@ -808,12 +847,9 @@ function activateBunnyFallback(card) {
         video.pause();
         video.style.visibility = "hidden";
     }
-
 }
 
-
 function preloadNearbyVideos() {
-
     if (!feed || !reelElements.size) return;
 
     const cards = [...feed.querySelectorAll(".reel-card")];
@@ -825,30 +861,23 @@ function preloadNearbyVideos() {
     for (let i = 1; i <= PRELOAD_AHEAD; i++) {
         if (cards[i]) loadVideo(cards[i]);
     }
-
 }
 
-
 /* ============================================================
-   14. VIDEO PRELOAD OBSERVER
+   15. VIDEO PRELOAD OBSERVER
 ============================================================ */
 
 function setupPreloadObserver() {
+    if (!feed) return;
 
-    if (preloadObserver) {
-        preloadObserver.disconnect();
-    }
+    if (preloadObserver) preloadObserver.disconnect();
 
     preloadObserver = new IntersectionObserver(entries => {
-
         entries.forEach(entry => {
-
-            if (!entry.isIntersecting) return;
-
-            loadVideo(entry.target);
-
+            if (entry.isIntersecting) {
+                loadVideo(entry.target);
+            }
         });
-
     }, {
         root: feed,
         rootMargin: "120% 0px 120% 0px",
@@ -858,24 +887,19 @@ function setupPreloadObserver() {
     feed.querySelectorAll(".reel-card").forEach(card => {
         preloadObserver.observe(card);
     });
-
 }
 
-
 /* ============================================================
-   15. ACTIVE VIDEO PLAYBACK
+   16. ACTIVE VIDEO PLAYBACK
 ============================================================ */
 
 function setupVideoObserver() {
+    if (!feed) return;
 
-    if (activeVideoObserver) {
-        activeVideoObserver.disconnect();
-    }
+    if (activeVideoObserver) activeVideoObserver.disconnect();
 
     activeVideoObserver = new IntersectionObserver(entries => {
-
         entries.forEach(entry => {
-
             const card = entry.target;
             const video = card.querySelector(".reel-video");
             const iframe = card.querySelector(".bunny-player");
@@ -884,29 +908,21 @@ function setupVideoObserver() {
                 entry.isIntersecting &&
                 entry.intersectionRatio >= 0.65
             ) {
-
                 activateReel(card);
-
             } else {
-
                 if (video) video.pause();
 
                 if (
                     iframe &&
                     iframe.classList.contains("bunny-fallback")
                 ) {
-
                     iframe.contentWindow?.postMessage(
                         JSON.stringify({ event: "pause" }),
                         "*"
                     );
-
                 }
-
             }
-
         });
-
     }, {
         root: feed,
         threshold: [0, 0.35, 0.65, 0.85, 1]
@@ -915,18 +931,14 @@ function setupVideoObserver() {
     feed.querySelectorAll(".reel-card").forEach(card => {
         activeVideoObserver.observe(card);
     });
-
 }
-
 
 function setupObservers() {
     setupPreloadObserver();
     setupVideoObserver();
 }
 
-
 function activateReel(card) {
-
     if (!card) return;
 
     const reelId = card.dataset.reelId;
@@ -964,14 +976,12 @@ function activateReel(card) {
     }
 
     preloadAdjacentCards(card);
-
 }
 
-
 function preloadAdjacentCards(card) {
+    if (!feed) return;
 
     const index = Number(card.dataset.reelIndex);
-
     const cards = [...feed.querySelectorAll(".reel-card")];
 
     for (
@@ -981,20 +991,16 @@ function preloadAdjacentCards(card) {
     ) {
         loadVideo(cards[i]);
     }
-
 }
 
-
 /* ============================================================
-   16. SOUND CONTROL
+   17. SOUND CONTROL
 ============================================================ */
 
 function toggleReelSound(card) {
-
     if (!card) return;
 
     const video = card.querySelector(".reel-video");
-
     if (!video) return;
 
     video.muted = !video.muted;
@@ -1002,37 +1008,25 @@ function toggleReelSound(card) {
     const hint = card.querySelector(".sound-hint");
 
     if (hint) {
-
-        const icon = hint.querySelector("i");
-
-        if (icon) {
-            icon.className = video.muted
-                ? "fa-solid fa-volume-xmark"
-                : "fa-solid fa-volume-high";
-        }
+        hint.innerHTML = video.muted
+            ? icon("mute")
+            : icon("volume");
 
         hint.classList.remove("show");
         void hint.offsetWidth;
         hint.classList.add("show");
-
     }
-
 }
 
-
 /* ============================================================
-   17. REEL CARD CLICK HANDLING
+   18. REEL CARD CLICK HANDLING
 ============================================================ */
 
 if (feed) {
-
     feed.addEventListener("click", event => {
-
-        const actionButton =
-            event.target.closest("[data-action]");
+        const actionButton = event.target.closest("[data-action]");
 
         if (actionButton) {
-
             event.preventDefault();
             event.stopPropagation();
 
@@ -1043,24 +1037,19 @@ if (feed) {
             );
 
             return;
-
         }
 
         const card = event.target.closest(".reel-card");
 
         if (card) toggleReelSound(card);
-
     });
-
 }
 
-
 /* ============================================================
-   18. REEL ACTION ROUTER
+   19. REEL ACTION ROUTER
 ============================================================ */
 
 function handleReelAction(action, card, button) {
-
     if (!card) return;
 
     const reel = reelsData.find(item =>
@@ -1070,7 +1059,6 @@ function handleReelAction(action, card, button) {
     if (!reel) return;
 
     switch (action) {
-
         case "like":
             toggleLike(button);
             break;
@@ -1094,31 +1082,23 @@ function handleReelAction(action, card, button) {
         case "follow":
             toggleFollow(button);
             break;
-
     }
-
 }
 
-
 /* ============================================================
-   19. LIKE INTERFACE
+   20. LIKE INTERFACE
 ============================================================ */
 
 function toggleLike(button) {
-
-    const icon = button.querySelector("i");
-
     const count = button
         .closest(".action-group")
         ?.querySelector(".action-count");
 
-    if (!icon || !count) return;
+    if (!count) return;
 
     const liked = button.classList.toggle("liked");
 
-    icon.className = liked
-        ? "fa-solid fa-heart"
-        : "fa-regular fa-heart";
+    button.innerHTML = icon("heart");
 
     const currentCount = Number(
         count.dataset.baseCount || count.textContent || 0
@@ -1138,25 +1118,16 @@ function toggleLike(button) {
         "aria-label",
         liked ? "Unlike Reel" : "Like Reel"
     );
-
 }
 
-
 /* ============================================================
-   20. SAVE INTERFACE
+   21. SAVE INTERFACE
 ============================================================ */
 
 function toggleSave(button) {
-
-    const icon = button.querySelector("i");
-
-    if (!icon) return;
-
     const saved = button.classList.toggle("saved");
 
-    icon.className = saved
-        ? "fa-solid fa-bookmark"
-        : "fa-regular fa-bookmark";
+    button.innerHTML = icon("bookmark");
 
     button.setAttribute(
         "aria-label",
@@ -1168,16 +1139,13 @@ function toggleSave(button) {
             ? "Added to My Collection."
             : "Removed from My Collection."
     );
-
 }
 
-
 /* ============================================================
-   21. FOLLOW INTERFACE
+   22. FOLLOW INTERFACE
 ============================================================ */
 
 function toggleFollow(button) {
-
     const following = button.classList.toggle("following");
 
     button.textContent = following ? "Following" : "Follow";
@@ -1187,24 +1155,19 @@ function toggleFollow(button) {
             ? "You are now following this member."
             : "You unfollowed this member."
     );
-
 }
 
-
 /* ============================================================
-   22. IQRANIX MORE OPTIONS — STYLES
+   23. MORE OPTIONS MENU STYLES
 ============================================================ */
 
 function injectMoreMenuStyles() {
-
     if (document.getElementById("iqranixMoreMenuStyles")) return;
 
     const style = document.createElement("style");
-
     style.id = "iqranixMoreMenuStyles";
 
     style.textContent = `
-
         #iqranixMoreMenu {
             position: fixed;
             z-index: 10050;
@@ -1271,13 +1234,8 @@ function injectMoreMenuStyles() {
             background: rgba(232,204,145,.11);
         }
 
-        #iqranixMoreMenu .more-menu-item i {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 19px;
+        #iqranixMoreMenu .more-menu-item .iqranix-icon {
             color: #E8CC91;
-            font-size: 14px;
         }
 
         #iqranixMoreMenu .more-menu-divider {
@@ -1286,37 +1244,27 @@ function injectMoreMenuStyles() {
             background: rgba(232,204,145,.17);
         }
 
-        #iqranixMoreMenu .more-menu-item.report-item i {
-            color: #E8CC91;
-        }
-
         #iqranixMoreMenu .more-menu-item.remove-item {
             color: #F0A6A6;
         }
 
-        #iqranixMoreMenu .more-menu-item.remove-item i {
+        #iqranixMoreMenu .more-menu-item.remove-item .iqranix-icon {
             color: #F0A6A6;
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #iqranixMoreMenu {
-                transition: none;
-            }
+            #iqranixMoreMenu { transition: none; }
         }
-
     `;
 
     document.head.appendChild(style);
-
 }
 
-
 /* ============================================================
-   23. CREATE IQRANIX MORE OPTIONS MENU
+   24. CREATE MORE OPTIONS MENU
 ============================================================ */
 
 function createMoreMenu() {
-
     let menu = document.getElementById("iqranixMoreMenu");
 
     if (menu) return menu;
@@ -1326,7 +1274,6 @@ function createMoreMenu() {
     menu = document.createElement("div");
 
     menu.id = "iqranixMoreMenu";
-
     menu.setAttribute("role", "menu");
     menu.setAttribute("aria-label", "IQRANIX Reel options");
 
@@ -1339,7 +1286,7 @@ function createMoreMenu() {
             class="more-menu-item"
             data-more-action="share"
             role="menuitem">
-            <i class="fa-solid fa-paper-plane"></i>
+            ${icon("send")}
             <span>Share with the Ummah</span>
         </button>
 
@@ -1347,7 +1294,7 @@ function createMoreMenu() {
             class="more-menu-item"
             data-more-action="copy"
             role="menuitem">
-            <i class="fa-regular fa-copy"></i>
+            ${icon("copy")}
             <span>Copy Reel Link</span>
         </button>
 
@@ -1355,7 +1302,7 @@ function createMoreMenu() {
             class="more-menu-item"
             data-more-action="save"
             role="menuitem">
-            <i class="fa-regular fa-bookmark"></i>
+            ${icon("bookmark")}
             <span>Save to My Collection</span>
         </button>
 
@@ -1363,7 +1310,7 @@ function createMoreMenu() {
             class="more-menu-item"
             data-more-action="download"
             role="menuitem">
-            <i class="fa-solid fa-download"></i>
+            ${icon("download")}
             <span>Download Reel</span>
         </button>
 
@@ -1373,7 +1320,7 @@ function createMoreMenu() {
             class="more-menu-item report-item"
             data-more-action="report"
             role="menuitem">
-            <i class="fa-solid fa-flag"></i>
+            ${icon("flag")}
             <span>Report to IQRANIX</span>
         </button>
     `;
@@ -1381,9 +1328,7 @@ function createMoreMenu() {
     document.body.appendChild(menu);
 
     menu.addEventListener("click", event => {
-
-        const actionButton =
-            event.target.closest("[data-more-action]");
+        const actionButton = event.target.closest("[data-more-action]");
 
         if (!actionButton || !activeMoreReel) return;
 
@@ -1394,24 +1339,19 @@ function createMoreMenu() {
             actionButton.dataset.moreAction,
             activeMoreReel
         );
-
     });
 
     return menu;
-
 }
 
-
 /* ============================================================
-   24. POSITION MORE OPTIONS MENU
+   25. POSITION MORE OPTIONS MENU
 ============================================================ */
 
 function positionMoreMenu(menu, button) {
-
     if (!menu || !button) return;
 
     const buttonRect = button.getBoundingClientRect();
-
     const menuWidth = Math.min(265, window.innerWidth - 28);
 
     menu.style.width = `${menuWidth}px`;
@@ -1424,9 +1364,7 @@ function positionMoreMenu(menu, button) {
     let left = buttonRect.right - menuWidth;
     let top = buttonRect.bottom + 8;
 
-    if (left < margin) {
-        left = margin;
-    }
+    if (left < margin) left = margin;
 
     if (left + menuWidth > window.innerWidth - margin) {
         left = window.innerWidth - menuWidth - margin;
@@ -1436,22 +1374,17 @@ function positionMoreMenu(menu, button) {
         top = buttonRect.top - menuHeight - 8;
     }
 
-    if (top < margin) {
-        top = margin;
-    }
+    if (top < margin) top = margin;
 
     menu.style.left = `${left}px`;
     menu.style.top = `${top}px`;
-
 }
 
-
 /* ============================================================
-   25. OPEN AND CLOSE MORE OPTIONS MENU
+   26. OPEN AND CLOSE MORE OPTIONS MENU
 ============================================================ */
 
 function openMoreMenu(reel, button) {
-
     if (!reel || !button) return;
 
     if (
@@ -1470,91 +1403,75 @@ function openMoreMenu(reel, button) {
     const menu = createMoreMenu();
 
     const ownerUid = reel.uid || reel.userId || "";
+    const isOwner = Boolean(
+        currentUser && ownerUid === currentUser.uid
+    );
 
-    const isOwner =
-        Boolean(currentUser && ownerUid === currentUser.uid);
+    const divider = menu.querySelector(".more-menu-divider");
 
-    const reportButton =
+    let reportButton =
         menu.querySelector('[data-more-action="report"]');
 
     let removeButton =
         menu.querySelector('[data-more-action="remove"]');
 
     if (isOwner) {
-
         reportButton?.remove();
 
         if (!removeButton) {
-
-            const divider = menu.querySelector(".more-menu-divider");
-
             removeButton = document.createElement("button");
 
             removeButton.type = "button";
-            removeButton.className =
-                "more-menu-item remove-item";
-
+            removeButton.className = "more-menu-item remove-item";
             removeButton.dataset.moreAction = "remove";
             removeButton.setAttribute("role", "menuitem");
 
             removeButton.innerHTML = `
-                <i class="fa-solid fa-trash-can"></i>
+                ${icon("trash")}
                 <span>Remove My Reel</span>
             `;
-
-            menu.appendChild(removeButton);
-
-            if (divider) {
-                menu.insertBefore(removeButton, divider.nextSibling);
-            }
-
         }
 
+        if (divider) {
+            divider.insertAdjacentElement("afterend", removeButton);
+        } else {
+            menu.appendChild(removeButton);
+        }
     } else {
-
         removeButton?.remove();
 
         if (!reportButton) {
+            reportButton = document.createElement("button");
 
-            const divider = menu.querySelector(".more-menu-divider");
+            reportButton.type = "button";
+            reportButton.className = "more-menu-item report-item";
+            reportButton.dataset.moreAction = "report";
+            reportButton.setAttribute("role", "menuitem");
 
-            const newReportButton = document.createElement("button");
-
-            newReportButton.type = "button";
-            newReportButton.className =
-                "more-menu-item report-item";
-
-            newReportButton.dataset.moreAction = "report";
-            newReportButton.setAttribute("role", "menuitem");
-
-            newReportButton.innerHTML = `
-                <i class="fa-solid fa-flag"></i>
+            reportButton.innerHTML = `
+                ${icon("flag")}
                 <span>Report to IQRANIX</span>
             `;
-
-            if (divider) {
-                menu.appendChild(newReportButton);
-            }
-
         }
 
+        if (divider) {
+            divider.insertAdjacentElement("afterend", reportButton);
+        } else {
+            menu.appendChild(reportButton);
+        }
     }
 
     activeMoreMenu = menu;
 
     menu.classList.add("show");
-
     positionMoreMenu(menu, button);
-
-    requestAnimationFrame(() => {
-        menu.classList.add("show");
-    });
-
 }
 
+/* ============================================================
+   27. CLOSE MORE OPTIONS MENU
+============================================================ */
 
 function closeMoreMenu() {
-
     const menu = document.getElementById("iqranixMoreMenu");
 
     if (menu) {
@@ -1563,22 +1480,18 @@ function closeMoreMenu() {
 
     activeMoreMenu = null;
     activeMoreReel = null;
-
 }
 
-
 /* ============================================================
-   26. MORE OPTIONS ACTIONS
+   28. MORE OPTIONS ACTIONS
 ============================================================ */
 
 async function handleMoreMenuAction(action, reel) {
-
     if (!reel) return;
 
     closeMoreMenu();
 
     switch (action) {
-
         case "share":
             openSharePanel(reel);
             break;
@@ -1588,18 +1501,11 @@ async function handleMoreMenuAction(action, reel) {
             break;
 
         case "save": {
-
             const card = reelElements.get(getReelId(reel));
+            const saveButton = card?.querySelector('[data-action="save"]');
 
-            const saveButton =
-                card?.querySelector('[data-action="save"]');
-
-            if (saveButton) {
-                toggleSave(saveButton);
-            }
-
+            if (saveButton) toggleSave(saveButton);
             break;
-
         }
 
         case "download":
@@ -1613,50 +1519,33 @@ async function handleMoreMenuAction(action, reel) {
         case "remove":
             await removeOwnReel(reel);
             break;
-
     }
-
 }
 
-
 /* ============================================================
-   27. COPY REEL LINK
+   29. COPY REEL LINK
 ============================================================ */
 
 async function copyReelLink(reel) {
-
     const link = getReelShareURL(reel);
 
     try {
-
         if (navigator.clipboard?.writeText) {
-
             await navigator.clipboard.writeText(link);
-
+            showToast("Reel link copied.");
         } else {
-
             fallbackCopy(link);
-            return;
-
         }
-
-        showToast("Reel link copied.");
-
     } catch (error) {
-
         fallbackCopy(link);
-
     }
-
 }
 
-
 /* ============================================================
-   28. REPORT TO IQRANIX
+   30. REPORT TO IQRANIX
 ============================================================ */
 
 function openReelReportPage(reel) {
-
     const reelId = getReelId(reel);
 
     if (!reelId) {
@@ -1664,36 +1553,25 @@ function openReelReportPage(reel) {
         return;
     }
 
-    const reportURL = new URL(
-        REPORT_PAGE,
-        window.location.href
-    );
+    const reportURL = new URL(REPORT_PAGE, window.location.href);
 
     reportURL.searchParams.set("reel", reelId);
-
-    reportURL.searchParams.set(
-        "return",
-        window.location.href
-    );
+    reportURL.searchParams.set("return", window.location.href);
 
     window.location.href = reportURL.toString();
-
 }
 
-
 /* ============================================================
-   29. REMOVE MY REEL
+   31. REMOVE MY REEL
 ============================================================ */
 
 async function removeOwnReel(reel) {
-
     if (!currentUser) {
         showToast("Please sign in to manage your Reel.");
         return;
     }
 
     const reelId = getReelId(reel);
-
     const ownerUid = reel.uid || reel.userId || "";
 
     if (!reelId || ownerUid !== currentUser.uid) {
@@ -1701,24 +1579,22 @@ async function removeOwnReel(reel) {
         return;
     }
 
+    if (removingReels.has(reelId)) return;
+
     const confirmed = window.confirm(
-        "Remove this Reel from IQRANIX? " +
-        "Its Firestore record will be deleted."
+        "Remove this Reel from IQRANIX? Its Firestore record will be deleted."
     );
 
     if (!confirmed) return;
 
-    try {
+    removingReels.add(reelId);
 
-        await deleteDoc(
-            doc(db, REEL_COLLECTION, reelId)
-        );
+    try {
+        await deleteDoc(doc(db, REEL_COLLECTION, reelId));
 
         const card = reelElements.get(reelId);
 
-        if (card) {
-            card.remove();
-        }
+        if (card) card.remove();
 
         reelsData = reelsData.filter(item =>
             getReelId(item) !== reelId
@@ -1735,34 +1611,28 @@ async function removeOwnReel(reel) {
         showToast("Your Reel has been removed from IQRANIX.");
 
         if (!reelsData.length) {
-
             showPageState(
                 "Your Reels Space",
                 "There are no Reels to discover yet.",
-                "fa-film"
+                "film"
             );
-
         }
-
     } catch (error) {
-
         console.error("Unable to remove Reel:", error);
 
         showToast(
             "Unable to remove this Reel. Please try again."
         );
-
+    } finally {
+        removingReels.delete(reelId);
     }
-
 }
 
-
 /* ============================================================
-   30. MORE MENU OUTSIDE CLICK / CLOSE EVENTS
+   32. MORE MENU OUTSIDE CLICK / CLOSE EVENTS
 ============================================================ */
 
 document.addEventListener("click", event => {
-
     if (!activeMoreMenu) return;
 
     if (
@@ -1773,63 +1643,51 @@ document.addEventListener("click", event => {
     }
 
     closeMoreMenu();
-
 });
 
-
 document.addEventListener("keydown", event => {
-
     if (event.key === "Escape") {
         closeMoreMenu();
     }
-
 });
-
 
 window.addEventListener("resize", closeMoreMenu);
 
-
 if (feed) {
-
     feed.addEventListener("scroll", () => {
         if (activeMoreMenu) closeMoreMenu();
     }, { passive: true });
-
 }
 
-
 /* ============================================================
-   31. SHARE PANEL CREATION
+   33. SHARE PANEL CREATION
 ============================================================ */
 
 function createSharePanel() {
-
     let panel = document.getElementById("iqranixSharePanel");
 
     if (panel) return panel;
 
     panel = document.createElement("div");
-
     panel.id = "iqranixSharePanel";
     panel.className = "share-sheet";
 
     panel.innerHTML = `
-
         <div class="share-sheet-content">
-
             <div class="share-panel-handle"></div>
 
             <div class="share-panel-header">
                 <h3>Share with the Ummah</h3>
+
                 <button type="button"
                     class="share-close-btn"
                     aria-label="Close share panel">
-                    <i class="fa-solid fa-xmark"></i>
+                    ${icon("close")}
                 </button>
             </div>
 
             <div class="share-contact-search">
-                <i class="fa-solid fa-magnifying-glass"></i>
+                ${icon("search")}
                 <input type="search"
                     id="shareContactSearch"
                     placeholder="Search conversations..."
@@ -1849,12 +1707,11 @@ function createSharePanel() {
             <div class="share-divider"></div>
 
             <div class="share-external-actions">
-
                 <button type="button"
                     class="share-external-btn"
                     data-share-action="whatsapp">
                     <span class="share-external-icon whatsapp">
-                        <i class="fa-brands fa-whatsapp"></i>
+                        <span class="share-whatsapp-mark">W</span>
                     </span>
                     <span>WhatsApp</span>
                 </button>
@@ -1863,7 +1720,7 @@ function createSharePanel() {
                     class="share-external-btn"
                     data-share-action="copy">
                     <span class="share-external-icon">
-                        <i class="fa-regular fa-copy"></i>
+                        ${icon("copy")}
                     </span>
                     <span>Copy link</span>
                 </button>
@@ -1872,20 +1729,17 @@ function createSharePanel() {
                     class="share-external-btn"
                     data-share-action="download">
                     <span class="share-external-icon">
-                        <i class="fa-solid fa-download"></i>
+                        ${icon("download")}
                     </span>
                     <span>Download</span>
                 </button>
-
             </div>
-
         </div>
     `;
 
     document.body.appendChild(panel);
 
     panel.addEventListener("click", event => {
-
         if (
             event.target === panel ||
             event.target.closest(".share-close-btn")
@@ -1911,7 +1765,6 @@ function createSharePanel() {
                 contactButton.dataset.conversationId
             );
         }
-
     });
 
     panel.querySelector("#shareContactSearch")
@@ -1920,27 +1773,20 @@ function createSharePanel() {
         });
 
     return panel;
-
 }
 
-
 /* ============================================================
-   32. SHARE PANEL STYLES
+   34. SHARE PANEL STYLES
 ============================================================ */
 
 function injectShareStyles() {
-
     if (document.getElementById("iqranixShareStyles")) return;
 
     const style = document.createElement("style");
-
     style.id = "iqranixShareStyles";
 
     style.textContent = `
-
-        #iqranixSharePanel {
-            z-index: 9999;
-        }
+        #iqranixSharePanel { z-index: 9999; }
 
         #iqranixSharePanel .share-sheet-content {
             padding: 20px;
@@ -1974,8 +1820,10 @@ function injectShareStyles() {
         }
 
         #iqranixSharePanel .share-close-btn {
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
             border: 1px solid rgba(232,204,145,.35);
             border-radius: 50%;
             background: rgba(255,255,255,.06);
@@ -2071,7 +1919,6 @@ function injectShareStyles() {
         #iqranixSharePanel .share-contact-send {
             margin-left: auto;
             color: #E8CC91;
-            font-size: 16px;
         }
 
         #iqranixSharePanel .share-loading,
@@ -2119,26 +1966,22 @@ function injectShareStyles() {
             border-radius: 50%;
             background: rgba(255,255,255,.06);
             color: #E8CC91;
+        }
+
+        #iqranixSharePanel .share-whatsapp-mark {
             font-size: 18px;
+            font-weight: 800;
         }
-
-        #iqranixSharePanel .share-external-icon.whatsapp {
-            color: #E8CC91;
-        }
-
     `;
 
     document.head.appendChild(style);
-
 }
 
-
 /* ============================================================
-   33. OPEN SHARE PANEL
+   35. OPEN SHARE PANEL
 ============================================================ */
 
 async function openSharePanel(reel) {
-
     currentShareReel = reel;
     currentShareLink = getReelShareURL(reel);
 
@@ -2150,27 +1993,21 @@ async function openSharePanel(reel) {
     document.body.style.overflow = "hidden";
 
     await loadShareContacts();
-
 }
 
-
 function closeSharePanel() {
-
     const panel = document.getElementById("iqranixSharePanel");
 
     if (panel) panel.classList.remove("show");
 
     document.body.style.overflow = "";
-
 }
 
-
 /* ============================================================
-   34. LOAD EXISTING CONVERSATIONS
+   36. LOAD EXISTING CONVERSATIONS
 ============================================================ */
 
 async function loadShareContacts() {
-
     const container = document.getElementById("shareContacts");
 
     if (!container || !currentUser) return;
@@ -2182,7 +2019,6 @@ async function loadShareContacts() {
     `;
 
     try {
-
         const conversationsQuery = query(
             collection(db, "conversations"),
             where("participants", "array-contains", currentUser.uid),
@@ -2190,11 +2026,9 @@ async function loadShareContacts() {
         );
 
         const snapshot = await getDocs(conversationsQuery);
-
         const contacts = [];
 
         snapshot.forEach(conversationSnapshot => {
-
             const data = conversationSnapshot.data();
             const participants = data.participants || [];
 
@@ -2217,13 +2051,11 @@ async function loadShareContacts() {
                 username: usernames[index] || "",
                 photo: photos[index] || ""
             });
-
         });
 
         renderShareContacts(contacts);
 
     } catch (error) {
-
         console.error("Unable to load share contacts:", error);
 
         container.innerHTML = `
@@ -2231,24 +2063,19 @@ async function loadShareContacts() {
                 Unable to load your conversations.
             </div>
         `;
-
     }
-
 }
 
-
 /* ============================================================
-   35. RENDER SHARE CONTACTS
+   37. RENDER SHARE CONTACTS
 ============================================================ */
 
 function renderShareContacts(contacts) {
-
     const container = document.getElementById("shareContacts");
 
     if (!container) return;
 
     if (!contacts.length) {
-
         container.innerHTML = `
             <div class="share-empty">
                 No conversations available yet.
@@ -2256,13 +2083,11 @@ function renderShareContacts(contacts) {
         `;
 
         return;
-
     }
 
     container.innerHTML = "";
 
     contacts.forEach(contact => {
-
         const button = document.createElement("button");
 
         button.type = "button";
@@ -2271,11 +2096,9 @@ function renderShareContacts(contacts) {
         button.dataset.contactUid = contact.uid;
         button.dataset.conversationId = contact.conversationId;
 
-        const avatar =
-            contact.photo || createAvatar(contact.name);
+        const avatar = contact.photo || createAvatar(contact.name);
 
         button.innerHTML = `
-
             <img src="${escapeHTML(avatar)}"
                 alt="" loading="lazy" decoding="async">
 
@@ -2294,34 +2117,26 @@ function renderShareContacts(contacts) {
             </span>
 
             <span class="share-contact-send">
-                <i class="fa-solid fa-paper-plane"></i>
+                ${icon("send")}
             </span>
-
         `;
 
         container.appendChild(button);
-
     });
-
 }
 
-
 /* ============================================================
-   36. FILTER SHARE CONTACTS
+   38. FILTER SHARE CONTACTS
 ============================================================ */
 
 function filterShareContacts(searchValue) {
-
-    const search = String(searchValue || "")
-        .trim()
-        .toLowerCase();
+    const search = String(searchValue || "").trim().toLowerCase();
 
     const items = document.querySelectorAll(
         "#shareContacts .share-contact-item"
     );
 
     items.forEach(item => {
-
         const name =
             item.querySelector(".share-contact-name")
                 ?.textContent.toLowerCase() || "";
@@ -2334,20 +2149,15 @@ function filterShareContacts(searchValue) {
             name.includes(search) || username.includes(search)
                 ? "flex"
                 : "none";
-
     });
-
 }
 
-
 /* ============================================================
-   37. SHARE REEL TO EXISTING CONVERSATION
+   39. SHARE REEL TO EXISTING CONVERSATION
 ============================================================ */
 
 async function shareToConversation(uid, conversationId) {
-
     if (!currentUser || !currentShareReel) return;
-
     if (!uid || !conversationId) return;
 
     const reelLink = currentShareLink;
@@ -2359,7 +2169,6 @@ async function shareToConversation(uid, conversationId) {
     const messageText = `${reelCaption}\n\n${reelLink}`;
 
     try {
-
         const messagesRef = collection(
             db,
             "conversations",
@@ -2368,13 +2177,11 @@ async function shareToConversation(uid, conversationId) {
         );
 
         await addDoc(messagesRef, {
-
             senderId: currentUser.uid,
             receiverId: uid,
             text: messageText,
             type: "text",
             createdAt: serverTimestamp()
-
         });
 
         await updateDoc(
@@ -2386,28 +2193,22 @@ async function shareToConversation(uid, conversationId) {
         );
 
         closeSharePanel();
-
         showToast("Reel shared with your community.");
 
     } catch (error) {
-
         console.error("Reel sharing error:", error);
 
         showToast(
             "Unable to share this Reel. Please try again."
         );
-
     }
-
 }
 
-
 /* ============================================================
-   38. EXTERNAL SHARE ACTIONS
+   40. EXTERNAL SHARE ACTIONS
 ============================================================ */
 
 async function handleExternalShare(action) {
-
     if (!currentShareReel) return;
 
     const link = currentShareLink;
@@ -2417,9 +2218,7 @@ async function handleExternalShare(action) {
         "Watch this Reel on IQRANIX.";
 
     switch (action) {
-
         case "whatsapp": {
-
             const whatsappURL =
                 "https://wa.me/?text=" +
                 encodeURIComponent(`${caption}\n${link}`);
@@ -2431,30 +2230,23 @@ async function handleExternalShare(action) {
             );
 
             break;
-
         }
 
-        case "copy": {
+        case "copy":
             await copyReelLink(currentShareReel);
             break;
-        }
 
-        case "download": {
+        case "download":
             downloadReel(currentShareReel);
             break;
-        }
-
     }
-
 }
 
-
 /* ============================================================
-   39. COPY FALLBACK
+   41. COPY FALLBACK
 ============================================================ */
 
 function fallbackCopy(text) {
-
     const textarea = document.createElement("textarea");
 
     textarea.value = text;
@@ -2466,28 +2258,23 @@ function fallbackCopy(text) {
     textarea.select();
 
     try {
+        const copied = document.execCommand("copy");
 
-        document.execCommand("copy");
-
-        showToast("Reel link copied.");
-
+        showToast(
+            copied ? "Reel link copied." : "Unable to copy link."
+        );
     } catch (error) {
-
         showToast("Unable to copy link.");
-
     }
 
     textarea.remove();
-
 }
 
-
 /* ============================================================
-   40. DOWNLOAD REEL
+   42. DOWNLOAD REEL
 ============================================================ */
 
 async function downloadReel(reel) {
-
     const url = getVideoURL(reel);
 
     if (!url) {
@@ -2496,7 +2283,6 @@ async function downloadReel(reel) {
     }
 
     try {
-
         const response = await fetch(url);
 
         if (!response.ok) {
@@ -2504,13 +2290,11 @@ async function downloadReel(reel) {
         }
 
         const blob = await response.blob();
-
         const objectURL = URL.createObjectURL(blob);
 
         const anchor = document.createElement("a");
 
         anchor.href = objectURL;
-
         anchor.download =
             `iqranix-reel-${getReelId(reel) || "video"}.mp4`;
 
@@ -2526,34 +2310,25 @@ async function downloadReel(reel) {
         showToast("Your Reel download has started.");
 
     } catch (error) {
-
         console.error("Reel download error:", error);
 
         showToast(
             "Direct download is unavailable for this video."
         );
-
     }
-
 }
 
-
 /* ============================================================
-   41. UPLOAD DIALOG STYLES
+   43. UPLOAD DIALOG STYLES
 ============================================================ */
 
 function injectUploadDialogStyles() {
-
-    if (document.getElementById("iqranixUploadDialogStyles")) {
-        return;
-    }
+    if (document.getElementById("iqranixUploadDialogStyles")) return;
 
     const style = document.createElement("style");
-
     style.id = "iqranixUploadDialogStyles";
 
     style.textContent = `
-
         #iqranixUploadOverlay {
             position: fixed;
             inset: 0;
@@ -2580,17 +2355,17 @@ function injectUploadDialogStyles() {
             width: min(100%, 430px);
             padding: 26px 22px 22px;
             overflow: hidden;
-            border: 1px solid rgba(232, 204, 145, .48);
+            border: 1px solid rgba(232,204,145,.48);
             border-radius: 25px;
             background:
                 radial-gradient(
                     circle at 100% 0%,
-                    rgba(56, 91, 145, .32),
+                    rgba(56,91,145,.32),
                     transparent 42%
                 ),
-                linear-gradient(150deg, #142F5B, #07172F 75%);
+                linear-gradient(150deg,#142F5B,#07172F 75%);
             box-shadow:
-                0 25px 80px rgba(0, 0, 0, .45),
+                0 25px 80px rgba(0,0,0,.45),
                 inset 0 1px 0 rgba(255,255,255,.08);
             color: #fff;
             transform: translateY(18px) scale(.97);
@@ -2628,7 +2403,6 @@ function injectUploadDialogStyles() {
             border-radius: 11px;
             background: rgba(232,204,145,.09);
             color: #E8CC91;
-            font-size: 15px;
         }
 
         #iqranixUploadDialog .upload-dialog-close {
@@ -2687,7 +2461,6 @@ function injectUploadDialogStyles() {
             border-radius: 12px;
             background: rgba(232,204,145,.12);
             color: #E8CC91;
-            font-size: 17px;
         }
 
         #iqranixUploadDialog .upload-file-details {
@@ -2720,10 +2493,6 @@ function injectUploadDialogStyles() {
             font-weight: 700;
         }
 
-        #iqranixUploadDialog .upload-caption-wrap {
-            position: relative;
-        }
-
         #iqranixUploadDialog textarea {
             display: block;
             width: 100%;
@@ -2740,7 +2509,6 @@ function injectUploadDialogStyles() {
             font: inherit;
             font-size: 13px;
             line-height: 1.6;
-            transition: border-color .2s, box-shadow .2s;
         }
 
         #iqranixUploadDialog textarea:focus {
@@ -2775,8 +2543,8 @@ function injectUploadDialogStyles() {
             line-height: 1.5;
         }
 
-        #iqranixUploadDialog .upload-guideline i {
-            margin-top: 2px;
+        #iqranixUploadDialog .upload-guideline .iqranix-icon {
+            margin-top: 1px;
             color: #E8CC91;
         }
 
@@ -2793,7 +2561,6 @@ function injectUploadDialogStyles() {
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            transition: transform .15s, opacity .15s;
         }
 
         #iqranixUploadDialog .upload-cancel-btn {
@@ -2806,14 +2573,9 @@ function injectUploadDialogStyles() {
         #iqranixUploadDialog .upload-continue-btn {
             flex: 1.4;
             border: 1px solid #F0D9A9;
-            background: linear-gradient(135deg, #F2DDAF, #D5B675);
+            background: linear-gradient(135deg,#F2DDAF,#D5B675);
             color: #102443;
             box-shadow: 0 7px 20px rgba(0,0,0,.18);
-        }
-
-        #iqranixUploadDialog .upload-cancel-btn:active,
-        #iqranixUploadDialog .upload-continue-btn:active {
-            transform: scale(.98);
         }
 
         #iqranixUploadDialog button:disabled {
@@ -2822,9 +2584,7 @@ function injectUploadDialogStyles() {
         }
 
         @media (max-width: 420px) {
-            #iqranixUploadOverlay {
-                padding: 14px;
-            }
+            #iqranixUploadOverlay { padding: 14px; }
 
             #iqranixUploadDialog {
                 padding: 22px 18px 18px;
@@ -2842,20 +2602,16 @@ function injectUploadDialogStyles() {
                 transition: none;
             }
         }
-
     `;
 
     document.head.appendChild(style);
-
 }
 
-
 /* ============================================================
-   42. CREATE CUSTOM UPLOAD DIALOG
+   44. CREATE CUSTOM UPLOAD DIALOG
 ============================================================ */
 
 function createUploadDialog() {
-
     let overlay = document.getElementById("iqranixUploadOverlay");
 
     if (overlay) return overlay;
@@ -2863,21 +2619,18 @@ function createUploadDialog() {
     injectUploadDialogStyles();
 
     overlay = document.createElement("div");
-
     overlay.id = "iqranixUploadOverlay";
 
     overlay.innerHTML = `
-
         <section id="iqranixUploadDialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="iqranixUploadHeading">
 
             <div class="upload-dialog-top">
-
                 <div class="upload-brand">
                     <span class="upload-brand-mark">
-                        <i class="fa-solid fa-film"></i>
+                        ${icon("film")}
                     </span>
                     <span>IQRANIX REELS</span>
                 </div>
@@ -2886,13 +2639,11 @@ function createUploadDialog() {
                     class="upload-dialog-close"
                     data-upload-cancel
                     aria-label="Close upload dialog">
-                    <i class="fa-solid fa-xmark"></i>
+                    ${icon("close")}
                 </button>
-
             </div>
 
-            <h2 class="upload-heading"
-                id="iqranixUploadHeading">
+            <h2 class="upload-heading" id="iqranixUploadHeading">
                 Share your moment.
             </h2>
 
@@ -2902,9 +2653,8 @@ function createUploadDialog() {
             </p>
 
             <div class="upload-file-card">
-
                 <span class="upload-file-icon">
-                    <i class="fa-solid fa-video"></i>
+                    ${icon("film")}
                 </span>
 
                 <span class="upload-file-details">
@@ -2918,7 +2668,6 @@ function createUploadDialog() {
                         Ready to prepare
                     </span>
                 </span>
-
             </div>
 
             <label class="upload-label"
@@ -2926,26 +2675,22 @@ function createUploadDialog() {
                 Caption
             </label>
 
-            <div class="upload-caption-wrap">
+            <textarea
+                id="iqranixUploadCaption"
+                maxlength="${MAX_CAPTION_LENGTH}"
+                placeholder="Write something meaningful..."
+                autocomplete="off"></textarea>
 
-                <textarea
-                    id="iqranixUploadCaption"
-                    maxlength="${MAX_CAPTION_LENGTH}"
-                    placeholder="Write something meaningful..."
-                    autocomplete="off"></textarea>
-
-                <div class="upload-caption-footer">
-                    <span>Make your caption count.</span>
-                    <span>
-                        <b id="iqranixCaptionCount">0</b>
-                        / ${MAX_CAPTION_LENGTH}
-                    </span>
-                </div>
-
+            <div class="upload-caption-footer">
+                <span>Make your caption count.</span>
+                <span>
+                    <b id="iqranixCaptionCount">0</b>
+                    / ${MAX_CAPTION_LENGTH}
+                </span>
             </div>
 
             <div class="upload-guideline">
-                <i class="fa-solid fa-circle-info"></i>
+                ${icon("info")}
                 <span>
                     Videos must be 180 seconds or shorter
                     and no larger than 50 MB.
@@ -2953,7 +2698,6 @@ function createUploadDialog() {
             </div>
 
             <div class="upload-dialog-actions">
-
                 <button type="button"
                     class="upload-cancel-btn"
                     data-upload-cancel>
@@ -2964,13 +2708,10 @@ function createUploadDialog() {
                     class="upload-continue-btn"
                     id="iqranixUploadContinue">
                     Continue Upload
-                    <i class="fa-solid fa-arrow-right"></i>
+                    ${icon("arrow")}
                 </button>
-
             </div>
-
         </section>
-
     `;
 
     document.body.appendChild(overlay);
@@ -2986,14 +2727,12 @@ function createUploadDialog() {
     });
 
     overlay.addEventListener("click", event => {
-
         if (
             event.target === overlay ||
             event.target.closest("[data-upload-cancel]")
         ) {
             closeUploadDialog();
         }
-
     });
 
     overlay.querySelector("#iqranixUploadContinue")
@@ -3002,16 +2741,13 @@ function createUploadDialog() {
     document.addEventListener("keydown", handleUploadDialogKeydown);
 
     return overlay;
-
 }
 
-
 /* ============================================================
-   43. OPEN AND CLOSE UPLOAD DIALOG
+   45. OPEN AND CLOSE UPLOAD DIALOG
 ============================================================ */
 
 function openUploadDialog(file) {
-
     selectedUploadFile = file;
 
     const overlay = createUploadDialog();
@@ -3037,34 +2773,24 @@ function openUploadDialog(file) {
     counter.textContent = "0";
 
     overlay.classList.add("show");
-
     document.body.style.overflow = "hidden";
 
     setTimeout(() => caption.focus(), 180);
-
 }
 
-
 function closeUploadDialog() {
-
     const overlay =
         document.getElementById("iqranixUploadOverlay");
 
-    if (!overlay) return;
-
-    if (reelUploadBusy) return;
+    if (!overlay || reelUploadBusy) return;
 
     overlay.classList.remove("show");
-
     document.body.style.overflow = "";
 
     selectedUploadFile = null;
-
 }
 
-
 function handleUploadDialogKeydown(event) {
-
     const overlay =
         document.getElementById("iqranixUploadOverlay");
 
@@ -3073,16 +2799,13 @@ function handleUploadDialogKeydown(event) {
     if (event.key === "Escape" && !reelUploadBusy) {
         closeUploadDialog();
     }
-
 }
 
-
 /* ============================================================
-   44. CONFIRM CUSTOM UPLOAD DIALOG
+   46. CONFIRM CUSTOM UPLOAD DIALOG
 ============================================================ */
 
 async function confirmUploadDialog() {
-
     if (!selectedUploadFile || reelUploadBusy) return;
 
     const overlay =
@@ -3101,55 +2824,39 @@ async function confirmUploadDialog() {
     const file = selectedUploadFile;
 
     continueButton.disabled = true;
-    continueButton.innerHTML =
-        '<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing...';
+    continueButton.textContent = "Preparing...";
 
-    overlay.querySelectorAll(
-        "[data-upload-cancel]"
-    ).forEach(button => {
+    overlay.querySelectorAll("[data-upload-cancel]").forEach(button => {
         button.disabled = true;
     });
 
     overlay.classList.remove("show");
-
     document.body.style.overflow = "";
-
     selectedUploadFile = null;
 
     try {
-
         await uploadNewReel(file, caption);
-
     } finally {
-
         continueButton.disabled = false;
-
         continueButton.innerHTML =
-            'Continue Upload <i class="fa-solid fa-arrow-right"></i>';
+            `Continue Upload ${icon("arrow")}`;
 
-        overlay.querySelectorAll(
-            "[data-upload-cancel]"
-        ).forEach(button => {
+        overlay.querySelectorAll("[data-upload-cancel]").forEach(button => {
             button.disabled = false;
         });
-
     }
-
 }
 
-
 /* ============================================================
-   45. FILE INPUT
+   47. FILE INPUT
 ============================================================ */
 
 function createReelUploadInput() {
-
     if (reelUploadInput) return reelUploadInput;
 
     reelUploadInput = document.createElement("input");
 
     reelUploadInput.type = "file";
-
     reelUploadInput.accept =
         "video/mp4,video/webm,video/quicktime";
 
@@ -3158,7 +2865,6 @@ function createReelUploadInput() {
     document.body.appendChild(reelUploadInput);
 
     reelUploadInput.addEventListener("change", () => {
-
         const file = reelUploadInput.files?.[0];
 
         reelUploadInput.value = "";
@@ -3192,101 +2898,185 @@ function createReelUploadInput() {
         }
 
         openUploadDialog(file);
-
     });
 
     return reelUploadInput;
-
 }
 
-
 /* ============================================================
-   46. READ VIDEO DURATION
+   48. IMPROVED VIDEO DURATION DETECTION
+   Android / Chrome / WebView / Safari
+
+   The old version depended on one loadedmetadata event.
+   This version listens for multiple metadata events, checks
+   the duration more than once, and uses a timeout.
+
+   It does NOT bypass the 180-second upload limit.
 ============================================================ */
 
 function getVideoDuration(file) {
-
     return new Promise((resolve, reject) => {
-
         const video = document.createElement("video");
 
-        const objectURL = URL.createObjectURL(file);
-
+        let objectURL = null;
         let completed = false;
+        let timeoutId = null;
+        let retryFrame = null;
+        let retryCount = 0;
+
+        const MAX_RETRIES = 30;
 
         function cleanup() {
+            clearTimeout(timeoutId);
 
-            video.onloadedmetadata = null;
-            video.onerror = null;
+            if (retryFrame) {
+                cancelAnimationFrame(retryFrame);
+            }
 
+            video.removeEventListener("loadedmetadata", checkDuration);
+            video.removeEventListener("durationchange", checkDuration);
+            video.removeEventListener("loadeddata", checkDuration);
+            video.removeEventListener("canplay", checkDuration);
+            video.removeEventListener("error", handleVideoError);
+
+            video.pause();
             video.removeAttribute("src");
-            video.load();
 
-            URL.revokeObjectURL(objectURL);
+            try {
+                video.load();
+            } catch (error) {
+                // Some mobile browsers may reject load during cleanup.
+            }
+
+            if (objectURL) {
+                URL.revokeObjectURL(objectURL);
+                objectURL = null;
+            }
 
             video.remove();
-
         }
 
         function finish(callback, value) {
-
             if (completed) return;
 
             completed = true;
-
             cleanup();
-
             callback(value);
-
         }
 
-        video.preload = "metadata";
-
-        video.onloadedmetadata = () => {
+        function checkDuration() {
+            if (completed) return;
 
             const duration = video.duration;
 
-            if (!Number.isFinite(duration)) {
-
-                finish(
-                    reject,
-                    new Error("Unable to read video duration.")
-                );
-
+            /*
+             * A finite, positive duration is required.
+             * Ignore temporary NaN, zero and Infinity values.
+             */
+            if (
+                Number.isFinite(duration) &&
+                duration > 0
+            ) {
+                finish(resolve, duration);
                 return;
-
             }
 
-            finish(resolve, duration);
+            /*
+             * Some mobile browsers report metadata in stages.
+             * Retry briefly rather than rejecting immediately.
+             */
+            if (retryCount < MAX_RETRIES) {
+                retryCount++;
 
-        };
+                if (retryFrame) {
+                    cancelAnimationFrame(retryFrame);
+                }
 
-        video.onerror = () => {
+                retryFrame = requestAnimationFrame(() => {
+                    retryFrame = null;
+                    checkDuration();
+                });
+            }
+        }
+
+        function handleVideoError() {
+            if (completed) return;
+
+            const mediaError = video.error;
+
+            console.warn(
+                "Video metadata read error:",
+                mediaError?.code,
+                mediaError?.message
+            );
 
             finish(
                 reject,
-                new Error("Unable to read this video file.")
+                new Error(
+                    "The browser could not read this video. Try exporting it as MP4 and selecting it again."
+                )
             );
+        }
 
-        };
+        video.preload = "metadata";
+        video.muted = true;
+        video.playsInline = true;
+        video.setAttribute("playsinline", "");
+        video.setAttribute("webkit-playsinline", "");
 
-        video.src = objectURL;
+        video.addEventListener("loadedmetadata", checkDuration);
+        video.addEventListener("durationchange", checkDuration);
+        video.addEventListener("loadeddata", checkDuration);
+        video.addEventListener("canplay", checkDuration);
+        video.addEventListener("error", handleVideoError);
 
+        timeoutId = setTimeout(() => {
+            if (completed) return;
+
+            /*
+             * Final check before timing out. This catches cases
+             * where duration became available without a useful event.
+             */
+            checkDuration();
+
+            if (!completed) {
+                finish(
+                    reject,
+                    new Error(
+                        "Video information took too long to load. Please try another MP4 video."
+                    )
+                );
+            }
+        }, VIDEO_METADATA_TIMEOUT);
+
+        try {
+            objectURL = URL.createObjectURL(file);
+            video.src = objectURL;
+            video.load();
+
+            /*
+             * Check again after load. Some Android browsers update
+             * duration just after the load() call.
+             */
+            setTimeout(checkDuration, 250);
+            setTimeout(checkDuration, 900);
+        } catch (error) {
+            finish(
+                reject,
+                new Error("Unable to open this video file.")
+            );
+        }
     });
-
 }
 
-
 /* ============================================================
-   47. UPLOAD BUTTON STATE
+   49. UPLOAD BUTTON STATE
 ============================================================ */
 
 function setUploadButtonState(isUploading) {
-
     if (!addReelBtn) return;
 
     if (isUploading) {
-
         if (!addReelBtn.dataset.originalContent) {
             addReelBtn.dataset.originalContent =
                 addReelBtn.innerHTML;
@@ -3294,35 +3084,27 @@ function setUploadButtonState(isUploading) {
 
         addReelBtn.disabled = true;
         addReelBtn.textContent = "Uploading...";
-
         addReelBtn.setAttribute("aria-busy", "true");
 
         return;
-
     }
 
     addReelBtn.disabled = false;
-
     addReelBtn.removeAttribute("aria-busy");
 
     if (addReelBtn.dataset.originalContent) {
-
         addReelBtn.innerHTML =
             addReelBtn.dataset.originalContent;
 
         delete addReelBtn.dataset.originalContent;
-
     }
-
 }
 
-
 /* ============================================================
-   48. UPLOAD REEL TO BUNNY THROUGH WORKER
+   50. UPLOAD REEL TO BUNNY THROUGH WORKER
 ============================================================ */
 
 async function uploadNewReel(file, caption = "") {
-
     if (!currentUser) {
         showToast("Please sign in before uploading.");
         return;
@@ -3354,45 +3136,41 @@ async function uploadNewReel(file, caption = "") {
     let duration;
 
     try {
-
         showToast("Checking your video...");
 
         duration = await getVideoDuration(file);
 
     } catch (error) {
-
         console.error("Video duration error:", error);
 
-        showToast("Unable to read video duration.");
+        showToast(
+            error.message || "Unable to read video duration."
+        );
 
         return;
-
     }
 
     if (
         !Number.isFinite(duration) ||
-        duration <= 0 ||
-        duration > MAX_VIDEO_DURATION
+        duration <= 0
     ) {
-
-        showToast(
-            "Your Reel must be 180 seconds or shorter."
-        );
-
+        showToast("Unable to verify this video's duration.");
         return;
+    }
 
+    if (duration > MAX_VIDEO_DURATION) {
+        showToast("Your Reel must be 180 seconds or shorter.");
+        return;
     }
 
     const uploadUser = currentUser;
 
     reelUploadBusy = true;
-
     setUploadButtonState(true);
 
     let bunnyUploadSucceeded = false;
 
     try {
-
         showToast("Preparing your Reel...");
 
         const idToken = await uploadUser.getIdToken();
@@ -3401,45 +3179,32 @@ async function uploadNewReel(file, caption = "") {
             throw new Error("Unable to verify your account.");
         }
 
-        const profile =
-            await getCurrentUserProfile(uploadUser);
+        const profile = await getCurrentUserProfile(uploadUser);
 
         const formData = new FormData();
 
         formData.append("video", file, file.name);
-
-        formData.append(
-            "title",
-            caption || "IQRANIX Reel"
-        );
-
+        formData.append("title", caption || "IQRANIX Reel");
         formData.append("duration", String(duration));
 
         showToast("Uploading your video...");
 
-        const response = await fetch(
-            `${API_BASE}/upload`,
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${idToken}`
-                },
-                body: formData
-            }
-        );
+        const response = await fetch(`${API_BASE}/upload`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${idToken}`
+            },
+            body: formData
+        });
 
         let result;
 
         try {
-
             result = await response.json();
-
         } catch {
-
             throw new Error(
                 "The upload server returned an invalid response."
             );
-
         }
 
         if (
@@ -3447,13 +3212,11 @@ async function uploadNewReel(file, caption = "") {
             !result.success ||
             !result.videoId
         ) {
-
             throw new Error(
                 result.error ||
                 result.message ||
                 `Video upload failed (${response.status}).`
             );
-
         }
 
         bunnyUploadSucceeded = true;
@@ -3462,24 +3225,18 @@ async function uploadNewReel(file, caption = "") {
             !currentUser ||
             currentUser.uid !== uploadUser.uid
         ) {
-
             throw new Error(
                 "Your account session changed during upload. " +
                 "The video reached Bunny, but its Reel record was not saved."
             );
-
         }
 
         const reelDocument = {
-
             uid: uploadUser.uid,
-
             userId: uploadUser.uid,
 
             displayName: profile.displayName,
-
             username: profile.username,
-
             photoURL: profile.photoURL,
 
             caption,
@@ -3501,17 +3258,13 @@ async function uploadNewReel(file, caption = "") {
                 result.cdnHostname || BUNNY_CDN_HOSTNAME,
 
             videoDuration: duration,
-
             videoSize: file.size,
-
             videoStatus: "processing",
 
             likes: 0,
-
             commentsCount: 0,
 
             createdAt: serverTimestamp()
-
         };
 
         showToast("Saving your Reel...");
@@ -3531,41 +3284,29 @@ async function uploadNewReel(file, caption = "") {
         await loadReels();
 
     } catch (error) {
-
         console.error("IQRANIX Reel upload error:", error);
 
         if (bunnyUploadSucceeded) {
-
             showToast(
                 "Video reached Bunny, but its Firestore Reel " +
                 "record could not be saved. Please check Firestore."
             );
-
         } else {
-
             showToast(
                 error.message || "Unable to upload your Reel."
             );
-
         }
-
     } finally {
-
         reelUploadBusy = false;
-
         setUploadButtonState(false);
-
     }
-
 }
 
-
 /* ============================================================
-   49. OPEN REEL UPLOAD
+   51. OPEN REEL UPLOAD
 ============================================================ */
 
 function openReelUpload() {
-
     if (!currentUser) {
         showToast("Please sign in before uploading.");
         return;
@@ -3577,20 +3318,14 @@ function openReelUpload() {
     }
 
     createReelUploadInput().click();
-
 }
 
-
 /* ============================================================
-   50. REQUESTED REEL
+   52. REQUESTED REEL
 ============================================================ */
 
 function openRequestedReel() {
-
-    const params = new URLSearchParams(
-        window.location.search
-    );
-
+    const params = new URLSearchParams(window.location.search);
     const requestedId = params.get("reel");
 
     if (!requestedId) return;
@@ -3605,80 +3340,54 @@ function openRequestedReel() {
     });
 
     loadVideo(card);
-
 }
 
-
 /* ============================================================
-   51. TOP NAVIGATION
+   53. TOP NAVIGATION
 ============================================================ */
 
 function setupTopNavigation() {
-
-    addReelBtn?.addEventListener(
-        "click",
-        openReelUpload
-    );
+    addReelBtn?.addEventListener("click", openReelUpload);
 
     reelsTab?.addEventListener("click", () => {
-
         reelsTab.classList.add("active");
-
         friendsTab?.classList.remove("active");
 
         if (feed) feed.scrollTop = 0;
-
     });
 
     friendsTab?.addEventListener("click", () => {
-
         friendsTab.classList.add("active");
-
         reelsTab?.classList.remove("active");
 
         showToast("Friends Reels are coming soon.");
-
     });
 
     notificationsBtn?.addEventListener("click", () => {
-
         showToast("Reels notifications are coming soon.");
-
     });
 
     backBtn?.addEventListener("click", () => {
-
         if (window.history.length > 1) {
-
             window.history.back();
-
         } else {
-
             window.location.href = "community.html";
-
         }
-
     });
-
 }
 
-
 /* ============================================================
-   52. PAGE VISIBILITY
+   54. PAGE VISIBILITY
 ============================================================ */
 
 document.addEventListener("visibilitychange", () => {
-
     if (document.hidden) {
-
         document.querySelectorAll(".reel-video").forEach(video => {
             video.pause();
         });
 
         closeMoreMenu();
-
         return;
-
     }
 
     if (!feed) return;
@@ -3686,27 +3395,22 @@ document.addEventListener("visibilitychange", () => {
     const activeCard = [
         ...feed.querySelectorAll(".reel-card")
     ].find(card => {
-
         const rect = card.getBoundingClientRect();
 
         return (
             rect.top >= -10 &&
             rect.top < window.innerHeight * 0.5
         );
-
     });
 
     if (activeCard) activateReel(activeCard);
-
 });
 
-
 /* ============================================================
-   53. CLEANUP
+   55. CLEANUP
 ============================================================ */
 
 window.addEventListener("pagehide", () => {
-
     document.querySelectorAll(".reel-video").forEach(video => {
         video.pause();
     });
@@ -3720,29 +3424,24 @@ window.addEventListener("pagehide", () => {
     if (preloadObserver) {
         preloadObserver.disconnect();
     }
-
 });
 
-
 /* ============================================================
-   54. AUTHENTICATION
+   56. AUTHENTICATION
 ============================================================ */
 
 onAuthStateChanged(auth, async user => {
-
     if (!user) {
-
         currentUser = null;
         initialized = false;
 
         showPageState(
             "Join the IQRANIX Community",
             "Sign in to discover and share Reels.",
-            "fa-user-lock"
+            "lock"
         );
 
         return;
-
     }
 
     currentUser = user;
@@ -3752,33 +3451,21 @@ onAuthStateChanged(auth, async user => {
     initialized = true;
 
     await loadReels();
-
 });
 
-
 /* ============================================================
-   55. INITIALISE
+   57. INITIALISE
 ============================================================ */
 
+injectIconStyles();
 setupTopNavigation();
 
 console.log("IQRANIX Reels initialised.");
-
 console.log("Bunny Library:", BUNNY_LIBRARY_ID);
-
 console.log("Bunny CDN:", BUNNY_CDN_HOSTNAME);
-
 console.log("Reels Worker:", API_BASE);
-
-console.log(
-    "Reel upload: Cloudflare Worker + Firestore metadata"
-);
-
-console.log(
-    "Reel reporting page:",
-    REPORT_PAGE
-);
-
+console.log("Reel upload: Cloudflare Worker + Firestore metadata");
+console.log("Reel reporting page:", REPORT_PAGE);
 
 /* ============================================================
    END OF IQRANIX REELS JAVASCRIPT
