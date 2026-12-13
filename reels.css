@@ -1616,3 +1616,388 @@ body.iqranix-reels-page {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* =========================================================
+   IQRANIX — LAMHAAT SIGNATURE ICON SYSTEM
+   Premium Islamic Geometry
+   Royal Sapphire + Champagne Gold
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   01. REFINED TOP BAR
+--------------------------------------------------------- */
+
+.iqranix-reels-page .reels-topbar {
+    grid-template-columns: 42px 46px minmax(0, 1fr);
+    justify-items: start;
+    gap: 12px;
+
+    padding-left: 16px;
+    padding-right: 18px;
+}
+
+.iqranix-reels-page .reels-tabs {
+    justify-self: center;
+    gap: 0;
+}
+
+.iqranix-reels-page .reels-tab {
+    font-family: "Playfair Display", serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.35px;
+    color: var(--reels-gold-light);
+}
+
+.iqranix-reels-page .reels-tab-indicator {
+    height: 2px;
+    width: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--reels-gold-light),
+        transparent
+    );
+    box-shadow: 0 0 10px rgba(232, 204, 145, 0.5);
+}
+
+.iqranix-reels-page .reels-tab.active
+.reels-tab-indicator {
+    width: 32px;
+}
+
+
+/* ---------------------------------------------------------
+   02. SIGNATURE CREATE LAMHAAT BUTTON
+--------------------------------------------------------- */
+
+.iqranix-reels-page .create-lamhaat-btn {
+    position: relative;
+
+    width: 46px;
+    height: 46px;
+
+    border: 1px solid rgba(232, 204, 145, 0.72);
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(24, 61, 112, 0.96),
+            rgba(7, 23, 47, 0.97)
+        );
+
+    color: var(--reels-gold-light);
+
+    box-shadow:
+        0 3px 15px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09),
+        0 0 13px rgba(232, 204, 145, 0.09);
+}
+
+.iqranix-reels-page .create-lamhaat-btn svg {
+    width: 33px;
+    height: 33px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    filter: drop-shadow(
+        0 0 4px rgba(232, 204, 145, 0.24)
+    );
+}
+
+.iqranix-reels-page .create-lamhaat-btn:hover {
+    background:
+        linear-gradient(
+            145deg,
+            #183D70,
+            #102B59
+        );
+
+    border-color: var(--reels-gold-light);
+
+    color: #FFF0CF;
+
+    box-shadow:
+        0 5px 20px rgba(0, 0, 0, 0.4),
+        0 0 17px rgba(232, 204, 145, 0.19);
+}
+
+.iqranix-reels-page .create-lamhaat-btn:active {
+    transform: scale(0.91);
+}
+
+
+/* ---------------------------------------------------------
+   03. CUSTOM ISLAMIC ACTION ICONS
+--------------------------------------------------------- */
+
+.iqranix-reels-page .reel-action {
+    width: 49px;
+    height: 49px;
+
+    border: 1px solid rgba(232, 204, 145, 0.58);
+    border-radius: 17px;
+
+    background:
+        linear-gradient(
+            150deg,
+            rgba(16, 43, 89, 0.91),
+            rgba(4, 13, 29, 0.90)
+        );
+
+    color: var(--reels-gold-light);
+
+    box-shadow:
+        0 5px 16px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09),
+        0 0 12px rgba(232, 204, 145, 0.06);
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    transition:
+        transform 0.22s ease,
+        background 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
+}
+
+
+/* SVG geometry */
+
+.iqranix-reels-page .reel-action svg {
+    display: block;
+
+    width: 29px;
+    height: 29px;
+
+    overflow: visible;
+
+    fill: none;
+    stroke: currentColor;
+
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    vector-effect: non-scaling-stroke;
+
+    filter:
+        drop-shadow(
+            0 0 3px rgba(232, 204, 145, 0.17)
+        );
+}
+
+
+/* Individual SVG paths */
+
+.iqranix-reels-page .reel-action svg path,
+.iqranix-reels-page .reel-action svg circle,
+.iqranix-reels-page .reel-action svg rect,
+.iqranix-reels-page .reel-action svg polygon {
+    vector-effect: non-scaling-stroke;
+}
+
+
+/* Refined hover */
+
+.iqranix-reels-page .reel-action:hover {
+    transform: translateY(-2px);
+
+    border-color: var(--reels-gold-light);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(24, 61, 112, 0.98),
+            rgba(7, 23, 47, 0.98)
+        );
+
+    box-shadow:
+        0 6px 19px rgba(0, 0, 0, 0.38),
+        0 0 17px rgba(232, 204, 145, 0.15);
+}
+
+
+/* Press animation */
+
+.iqranix-reels-page .reel-action:active {
+    transform: scale(0.90);
+}
+
+
+/* Saved icon */
+
+.iqranix-reels-page .reel-action.saved {
+    color: #FFF0C9;
+
+    border-color: var(--reels-gold-light);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(45, 66, 103, 0.98),
+            rgba(16, 43, 89, 0.98)
+        );
+
+    box-shadow:
+        0 0 17px rgba(232, 204, 145, 0.2);
+}
+
+
+/* Liked state */
+
+.iqranix-reels-page .reel-action.liked {
+    border-color: rgba(239, 190, 190, 0.75);
+    background: rgba(55, 22, 34, 0.92);
+    color: #F0C7C7;
+}
+
+
+/* ---------------------------------------------------------
+   04. ACTION LABELS
+--------------------------------------------------------- */
+
+.iqranix-reels-page .action-count {
+    color: rgba(255, 244, 220, 0.96);
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+
+    letter-spacing: 0.15px;
+
+    text-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.95);
+}
+
+
+/* ---------------------------------------------------------
+   05. PREMIUM BACK BUTTON
+--------------------------------------------------------- */
+
+.iqranix-reels-page .reels-back-btn {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 14px;
+
+    border-color: rgba(232, 204, 145, 0.5);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(16, 43, 89, 0.92),
+            rgba(7, 23, 47, 0.94)
+        );
+
+    color: var(--reels-gold-light);
+}
+
+.iqranix-reels-page .reels-back-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+
+/* ---------------------------------------------------------
+   06. MOBILE REFINEMENT
+--------------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+    .iqranix-reels-page .reels-topbar {
+        min-height: 70px;
+
+        grid-template-columns: 36px 42px minmax(0, 1fr);
+
+        gap: 10px;
+
+        padding-left: 12px;
+        padding-right: 13px;
+    }
+
+    .iqranix-reels-page .reels-back-btn {
+        width: 36px;
+        height: 36px;
+
+        border-radius: 12px;
+    }
+
+    .iqranix-reels-page .create-lamhaat-btn {
+        width: 42px;
+        height: 42px;
+
+        border-radius: 14px;
+    }
+
+    .iqranix-reels-page .create-lamhaat-btn svg {
+        width: 31px;
+        height: 31px;
+    }
+
+    .iqranix-reels-page .reels-tab {
+        font-size: 16px;
+    }
+
+    .iqranix-reels-page .reel-action {
+        width: 44px;
+        height: 44px;
+
+        border-radius: 15px;
+    }
+
+    .iqranix-reels-page .reel-action svg {
+        width: 27px;
+        height: 27px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   07. VERY SMALL SCREENS
+--------------------------------------------------------- */
+
+@media (max-width: 360px) {
+
+    .iqranix-reels-page .reels-topbar {
+        grid-template-columns: 33px 38px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .iqranix-reels-page .create-lamhaat-btn {
+        width: 38px;
+        height: 38px;
+    }
+
+    .iqranix-reels-page .create-lamhaat-btn svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .iqranix-reels-page .reel-action {
+        width: 41px;
+        height: 41px;
+    }
+
+    .iqranix-reels-page .reel-action svg {
+        width: 25px;
+        height: 25px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   08. ACCESSIBILITY
+--------------------------------------------------------- */
+
+.iqranix-reels-page .reel-action:focus-visible,
+.iqranix-reels-page .create-lamhaat-btn:focus-visible {
+    outline: 2px solid var(--reels-gold-light);
+    outline-offset: 4px;
+}
