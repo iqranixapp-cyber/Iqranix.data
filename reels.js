@@ -1,4 +1,3 @@
-
 /* ============================================================
    IQRANIX — SIGNATURE REELS EXPERIENCE
    Complete Reels JavaScript
@@ -21,19 +20,19 @@
    - WhatsApp, copy link and download
    - Actual video upload through Cloudflare Worker
    - Firebase-authenticated uploads
-   - Firestore profile information
    - Custom IQRANIX upload caption dialog
+   - IQRANIX More Options menu
+   - Dedicated Reel reporting page navigation
+   - Owner-only Reel removal
    - 50 MB maximum upload
    - 180-second maximum duration
+
+   REPORT PAGE:
+   reel-report.html?reel=REEL_ID
 
    UPLOAD FLOW:
    Browser -> Cloudflare Worker -> Bunny Stream
    Browser -> Firestore Reel metadata
-
-   IMPORTANT:
-   This frontend saves Reel metadata to Firestore.
-   The Worker is expected to upload the video to Bunny
-   and return a successful response containing videoId.
 ============================================================ */
 
 
@@ -58,6 +57,7 @@ import {
     doc,
     addDoc,
     updateDoc,
+    deleteDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
@@ -87,6 +87,8 @@ const USER_COLLECTION = "users";
 
 const SHUFFLE_STORAGE_KEY =
     "iqranix_reels_previous_first";
+
+const REPORT_PAGE = "reel-report.html";
 
 
 /* ============================================================
@@ -126,6 +128,9 @@ let reelUploadBusy = false;
 let initialized = false;
 let selectedUploadFile = null;
 
+let activeMoreMenu = null;
+let activeMoreReel = null;
+
 const videoElements = new Map();
 const reelElements = new Map();
 const loadedVideoIds = new Set();
@@ -155,7 +160,7 @@ function escapeHTML(value = "") {
 
 
 function getReelId(reel) {
-    return reel.id || reel.reelId || "";
+    return reel?.id || reel?.reelId || "";
 }
 
 
@@ -182,7 +187,7 @@ function getCreatorPhoto(reel) {
 
 
 function getVideoId(reel) {
-    return reel.videoId || "";
+    return reel?.videoId || "";
 }
 
 
@@ -495,6 +500,7 @@ async function loadReels() {
         return;
     }
 
+    closeMoreMenu();
     showLoadingState();
 
     try {
@@ -723,6 +729,8 @@ function createReelCard(reel, index) {
 function renderReels(items) {
 
     if (!feed) return;
+
+    closeMoreMenu();
 
     feed.innerHTML = "";
 
@@ -1038,8 +1046,6 @@ if (feed) {
 
         }
 
-        if (event.target.closest(".follow-btn")) return;
-
         const card = event.target.closest(".reel-card");
 
         if (card) toggleReelSound(card);
@@ -1070,7 +1076,7 @@ function handleReelAction(action, card, button) {
             break;
 
         case "comment":
-            showToast("Comments will be available here soon.");
+            showToast("The conversation space for this Reel is coming soon.");
             break;
 
         case "share":
@@ -1082,7 +1088,7 @@ function handleReelAction(action, card, button) {
             break;
 
         case "more":
-            showToast("More Reel options coming soon.");
+            openMoreMenu(reel, button);
             break;
 
         case "follow":
@@ -1154,13 +1160,13 @@ function toggleSave(button) {
 
     button.setAttribute(
         "aria-label",
-        saved ? "Unsave Reel" : "Save Reel"
+        saved ? "Remove from My Collection" : "Save to My Collection"
     );
 
     showToast(
         saved
-            ? "Added to your saved Reels."
-            : "Removed from saved Reels."
+            ? "Added to My Collection."
+            : "Removed from My Collection."
     );
 
 }
@@ -1176,13 +1182,624 @@ function toggleFollow(button) {
 
     button.textContent = following ? "Following" : "Follow";
 
-    showToast(following ? "Following." : "Unfollowed.");
+    showToast(
+        following
+            ? "You are now following this member."
+            : "You unfollowed this member."
+    );
 
 }
 
 
 /* ============================================================
-   22. SHARE PANEL CREATION
+   22. IQRANIX MORE OPTIONS — STYLES
+============================================================ */
+
+function injectMoreMenuStyles() {
+
+    if (document.getElementById("iqranixMoreMenuStyles")) return;
+
+    const style = document.createElement("style");
+
+    style.id = "iqranixMoreMenuStyles";
+
+    style.textContent = `
+
+        #iqranixMoreMenu {
+            position: fixed;
+            z-index: 10050;
+            width: min(265px, calc(100vw - 28px));
+            padding: 9px;
+            border: 1px solid rgba(232,204,145,.36);
+            border-radius: 18px;
+            background:
+                radial-gradient(
+                    circle at 100% 0%,
+                    rgba(57,91,143,.24),
+                    transparent 48%
+                ),
+                linear-gradient(155deg,#142F5B,#07172F);
+            box-shadow: 0 18px 55px rgba(0,0,0,.42);
+            color: #fff;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(7px) scale(.98);
+            transform-origin: top right;
+            transition:
+                opacity .18s ease,
+                transform .18s ease,
+                visibility .18s ease;
+        }
+
+        #iqranixMoreMenu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        #iqranixMoreMenu .more-menu-heading {
+            padding: 9px 11px 11px;
+            color: #E8CC91;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        #iqranixMoreMenu .more-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 45px;
+            padding: 10px 11px;
+            border: 0;
+            border-radius: 11px;
+            background: transparent;
+            color: rgba(255,255,255,.92);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: background .16s ease;
+        }
+
+        #iqranixMoreMenu .more-menu-item:hover,
+        #iqranixMoreMenu .more-menu-item:focus-visible {
+            outline: none;
+            background: rgba(232,204,145,.11);
+        }
+
+        #iqranixMoreMenu .more-menu-item i {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 19px;
+            color: #E8CC91;
+            font-size: 14px;
+        }
+
+        #iqranixMoreMenu .more-menu-divider {
+            height: 1px;
+            margin: 6px 8px;
+            background: rgba(232,204,145,.17);
+        }
+
+        #iqranixMoreMenu .more-menu-item.report-item i {
+            color: #E8CC91;
+        }
+
+        #iqranixMoreMenu .more-menu-item.remove-item {
+            color: #F0A6A6;
+        }
+
+        #iqranixMoreMenu .more-menu-item.remove-item i {
+            color: #F0A6A6;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #iqranixMoreMenu {
+                transition: none;
+            }
+        }
+
+    `;
+
+    document.head.appendChild(style);
+
+}
+
+
+/* ============================================================
+   23. CREATE IQRANIX MORE OPTIONS MENU
+============================================================ */
+
+function createMoreMenu() {
+
+    let menu = document.getElementById("iqranixMoreMenu");
+
+    if (menu) return menu;
+
+    injectMoreMenuStyles();
+
+    menu = document.createElement("div");
+
+    menu.id = "iqranixMoreMenu";
+
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", "IQRANIX Reel options");
+
+    menu.innerHTML = `
+        <div class="more-menu-heading">
+            IQRANIX Reel Options
+        </div>
+
+        <button type="button"
+            class="more-menu-item"
+            data-more-action="share"
+            role="menuitem">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Share with the Ummah</span>
+        </button>
+
+        <button type="button"
+            class="more-menu-item"
+            data-more-action="copy"
+            role="menuitem">
+            <i class="fa-regular fa-copy"></i>
+            <span>Copy Reel Link</span>
+        </button>
+
+        <button type="button"
+            class="more-menu-item"
+            data-more-action="save"
+            role="menuitem">
+            <i class="fa-regular fa-bookmark"></i>
+            <span>Save to My Collection</span>
+        </button>
+
+        <button type="button"
+            class="more-menu-item"
+            data-more-action="download"
+            role="menuitem">
+            <i class="fa-solid fa-download"></i>
+            <span>Download Reel</span>
+        </button>
+
+        <div class="more-menu-divider"></div>
+
+        <button type="button"
+            class="more-menu-item report-item"
+            data-more-action="report"
+            role="menuitem">
+            <i class="fa-solid fa-flag"></i>
+            <span>Report to IQRANIX</span>
+        </button>
+    `;
+
+    document.body.appendChild(menu);
+
+    menu.addEventListener("click", event => {
+
+        const actionButton =
+            event.target.closest("[data-more-action]");
+
+        if (!actionButton || !activeMoreReel) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        handleMoreMenuAction(
+            actionButton.dataset.moreAction,
+            activeMoreReel
+        );
+
+    });
+
+    return menu;
+
+}
+
+
+/* ============================================================
+   24. POSITION MORE OPTIONS MENU
+============================================================ */
+
+function positionMoreMenu(menu, button) {
+
+    if (!menu || !button) return;
+
+    const buttonRect = button.getBoundingClientRect();
+
+    const menuWidth = Math.min(265, window.innerWidth - 28);
+
+    menu.style.width = `${menuWidth}px`;
+    menu.style.left = "0px";
+    menu.style.top = "0px";
+
+    const menuHeight = menu.offsetHeight || 300;
+    const margin = 14;
+
+    let left = buttonRect.right - menuWidth;
+    let top = buttonRect.bottom + 8;
+
+    if (left < margin) {
+        left = margin;
+    }
+
+    if (left + menuWidth > window.innerWidth - margin) {
+        left = window.innerWidth - menuWidth - margin;
+    }
+
+    if (top + menuHeight > window.innerHeight - margin) {
+        top = buttonRect.top - menuHeight - 8;
+    }
+
+    if (top < margin) {
+        top = margin;
+    }
+
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+
+}
+
+
+/* ============================================================
+   25. OPEN AND CLOSE MORE OPTIONS MENU
+============================================================ */
+
+function openMoreMenu(reel, button) {
+
+    if (!reel || !button) return;
+
+    if (
+        activeMoreMenu &&
+        activeMoreReel &&
+        getReelId(activeMoreReel) === getReelId(reel)
+    ) {
+        closeMoreMenu();
+        return;
+    }
+
+    closeMoreMenu();
+
+    activeMoreReel = reel;
+
+    const menu = createMoreMenu();
+
+    const ownerUid = reel.uid || reel.userId || "";
+
+    const isOwner =
+        Boolean(currentUser && ownerUid === currentUser.uid);
+
+    const reportButton =
+        menu.querySelector('[data-more-action="report"]');
+
+    let removeButton =
+        menu.querySelector('[data-more-action="remove"]');
+
+    if (isOwner) {
+
+        reportButton?.remove();
+
+        if (!removeButton) {
+
+            const divider = menu.querySelector(".more-menu-divider");
+
+            removeButton = document.createElement("button");
+
+            removeButton.type = "button";
+            removeButton.className =
+                "more-menu-item remove-item";
+
+            removeButton.dataset.moreAction = "remove";
+            removeButton.setAttribute("role", "menuitem");
+
+            removeButton.innerHTML = `
+                <i class="fa-solid fa-trash-can"></i>
+                <span>Remove My Reel</span>
+            `;
+
+            menu.appendChild(removeButton);
+
+            if (divider) {
+                menu.insertBefore(removeButton, divider.nextSibling);
+            }
+
+        }
+
+    } else {
+
+        removeButton?.remove();
+
+        if (!reportButton) {
+
+            const divider = menu.querySelector(".more-menu-divider");
+
+            const newReportButton = document.createElement("button");
+
+            newReportButton.type = "button";
+            newReportButton.className =
+                "more-menu-item report-item";
+
+            newReportButton.dataset.moreAction = "report";
+            newReportButton.setAttribute("role", "menuitem");
+
+            newReportButton.innerHTML = `
+                <i class="fa-solid fa-flag"></i>
+                <span>Report to IQRANIX</span>
+            `;
+
+            if (divider) {
+                menu.appendChild(newReportButton);
+            }
+
+        }
+
+    }
+
+    activeMoreMenu = menu;
+
+    menu.classList.add("show");
+
+    positionMoreMenu(menu, button);
+
+    requestAnimationFrame(() => {
+        menu.classList.add("show");
+    });
+
+}
+
+
+function closeMoreMenu() {
+
+    const menu = document.getElementById("iqranixMoreMenu");
+
+    if (menu) {
+        menu.classList.remove("show");
+    }
+
+    activeMoreMenu = null;
+    activeMoreReel = null;
+
+}
+
+
+/* ============================================================
+   26. MORE OPTIONS ACTIONS
+============================================================ */
+
+async function handleMoreMenuAction(action, reel) {
+
+    if (!reel) return;
+
+    closeMoreMenu();
+
+    switch (action) {
+
+        case "share":
+            openSharePanel(reel);
+            break;
+
+        case "copy":
+            await copyReelLink(reel);
+            break;
+
+        case "save": {
+
+            const card = reelElements.get(getReelId(reel));
+
+            const saveButton =
+                card?.querySelector('[data-action="save"]');
+
+            if (saveButton) {
+                toggleSave(saveButton);
+            }
+
+            break;
+
+        }
+
+        case "download":
+            downloadReel(reel);
+            break;
+
+        case "report":
+            openReelReportPage(reel);
+            break;
+
+        case "remove":
+            await removeOwnReel(reel);
+            break;
+
+    }
+
+}
+
+
+/* ============================================================
+   27. COPY REEL LINK
+============================================================ */
+
+async function copyReelLink(reel) {
+
+    const link = getReelShareURL(reel);
+
+    try {
+
+        if (navigator.clipboard?.writeText) {
+
+            await navigator.clipboard.writeText(link);
+
+        } else {
+
+            fallbackCopy(link);
+            return;
+
+        }
+
+        showToast("Reel link copied.");
+
+    } catch (error) {
+
+        fallbackCopy(link);
+
+    }
+
+}
+
+
+/* ============================================================
+   28. REPORT TO IQRANIX
+============================================================ */
+
+function openReelReportPage(reel) {
+
+    const reelId = getReelId(reel);
+
+    if (!reelId) {
+        showToast("This Reel could not be identified.");
+        return;
+    }
+
+    const reportURL = new URL(
+        REPORT_PAGE,
+        window.location.href
+    );
+
+    reportURL.searchParams.set("reel", reelId);
+
+    reportURL.searchParams.set(
+        "return",
+        window.location.href
+    );
+
+    window.location.href = reportURL.toString();
+
+}
+
+
+/* ============================================================
+   29. REMOVE MY REEL
+============================================================ */
+
+async function removeOwnReel(reel) {
+
+    if (!currentUser) {
+        showToast("Please sign in to manage your Reel.");
+        return;
+    }
+
+    const reelId = getReelId(reel);
+
+    const ownerUid = reel.uid || reel.userId || "";
+
+    if (!reelId || ownerUid !== currentUser.uid) {
+        showToast("You can only remove your own Reel.");
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Remove this Reel from IQRANIX? " +
+        "Its Firestore record will be deleted."
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        await deleteDoc(
+            doc(db, REEL_COLLECTION, reelId)
+        );
+
+        const card = reelElements.get(reelId);
+
+        if (card) {
+            card.remove();
+        }
+
+        reelsData = reelsData.filter(item =>
+            getReelId(item) !== reelId
+        );
+
+        reelElements.delete(reelId);
+        videoElements.delete(reelId);
+        loadedVideoIds.delete(reelId);
+
+        if (activeReelId === reelId) {
+            activeReelId = null;
+        }
+
+        showToast("Your Reel has been removed from IQRANIX.");
+
+        if (!reelsData.length) {
+
+            showPageState(
+                "Your Reels Space",
+                "There are no Reels to discover yet.",
+                "fa-film"
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Unable to remove Reel:", error);
+
+        showToast(
+            "Unable to remove this Reel. Please try again."
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   30. MORE MENU OUTSIDE CLICK / CLOSE EVENTS
+============================================================ */
+
+document.addEventListener("click", event => {
+
+    if (!activeMoreMenu) return;
+
+    if (
+        event.target.closest("#iqranixMoreMenu") ||
+        event.target.closest('[data-action="more"]')
+    ) {
+        return;
+    }
+
+    closeMoreMenu();
+
+});
+
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closeMoreMenu();
+    }
+
+});
+
+
+window.addEventListener("resize", closeMoreMenu);
+
+
+if (feed) {
+
+    feed.addEventListener("scroll", () => {
+        if (activeMoreMenu) closeMoreMenu();
+    }, { passive: true });
+
+}
+
+
+/* ============================================================
+   31. SHARE PANEL CREATION
 ============================================================ */
 
 function createSharePanel() {
@@ -1203,7 +1820,7 @@ function createSharePanel() {
             <div class="share-panel-handle"></div>
 
             <div class="share-panel-header">
-                <h3>Share this Reel</h3>
+                <h3>Share with the Ummah</h3>
                 <button type="button"
                     class="share-close-btn"
                     aria-label="Close share panel">
@@ -1308,7 +1925,7 @@ function createSharePanel() {
 
 
 /* ============================================================
-   23. SHARE PANEL STYLES
+   32. SHARE PANEL STYLES
 ============================================================ */
 
 function injectShareStyles() {
@@ -1517,7 +2134,7 @@ function injectShareStyles() {
 
 
 /* ============================================================
-   24. OPEN SHARE PANEL
+   33. OPEN SHARE PANEL
 ============================================================ */
 
 async function openSharePanel(reel) {
@@ -1549,7 +2166,7 @@ function closeSharePanel() {
 
 
 /* ============================================================
-   25. LOAD EXISTING CONVERSATIONS
+   34. LOAD EXISTING CONVERSATIONS
 ============================================================ */
 
 async function loadShareContacts() {
@@ -1621,7 +2238,7 @@ async function loadShareContacts() {
 
 
 /* ============================================================
-   26. RENDER SHARE CONTACTS
+   35. RENDER SHARE CONTACTS
 ============================================================ */
 
 function renderShareContacts(contacts) {
@@ -1690,7 +2307,7 @@ function renderShareContacts(contacts) {
 
 
 /* ============================================================
-   27. FILTER SHARE CONTACTS
+   36. FILTER SHARE CONTACTS
 ============================================================ */
 
 function filterShareContacts(searchValue) {
@@ -1724,7 +2341,7 @@ function filterShareContacts(searchValue) {
 
 
 /* ============================================================
-   28. SHARE REEL TO EXISTING CONVERSATION
+   37. SHARE REEL TO EXISTING CONVERSATION
 ============================================================ */
 
 async function shareToConversation(uid, conversationId) {
@@ -1770,7 +2387,7 @@ async function shareToConversation(uid, conversationId) {
 
         closeSharePanel();
 
-        showToast("Reel shared successfully.");
+        showToast("Reel shared with your community.");
 
     } catch (error) {
 
@@ -1786,7 +2403,7 @@ async function shareToConversation(uid, conversationId) {
 
 
 /* ============================================================
-   29. EXTERNAL SHARE ACTIONS
+   38. EXTERNAL SHARE ACTIONS
 ============================================================ */
 
 async function handleExternalShare(action) {
@@ -1818,29 +2435,13 @@ async function handleExternalShare(action) {
         }
 
         case "copy": {
-
-            try {
-
-                await navigator.clipboard.writeText(link);
-
-                showToast("Reel link copied.");
-
-            } catch (error) {
-
-                fallbackCopy(link);
-
-            }
-
+            await copyReelLink(currentShareReel);
             break;
-
         }
 
         case "download": {
-
             downloadReel(currentShareReel);
-
             break;
-
         }
 
     }
@@ -1849,7 +2450,7 @@ async function handleExternalShare(action) {
 
 
 /* ============================================================
-   30. COPY FALLBACK
+   39. COPY FALLBACK
 ============================================================ */
 
 function fallbackCopy(text) {
@@ -1882,7 +2483,7 @@ function fallbackCopy(text) {
 
 
 /* ============================================================
-   31. DOWNLOAD REEL
+   40. DOWNLOAD REEL
 ============================================================ */
 
 async function downloadReel(reel) {
@@ -1922,7 +2523,7 @@ async function downloadReel(reel) {
             URL.revokeObjectURL(objectURL);
         }, 1500);
 
-        showToast("Download started.");
+        showToast("Your Reel download has started.");
 
     } catch (error) {
 
@@ -1938,7 +2539,7 @@ async function downloadReel(reel) {
 
 
 /* ============================================================
-   32. UPLOAD DIALOG STYLES
+   41. UPLOAD DIALOG STYLES
 ============================================================ */
 
 function injectUploadDialogStyles() {
@@ -2250,7 +2851,7 @@ function injectUploadDialogStyles() {
 
 
 /* ============================================================
-   33. CREATE CUSTOM UPLOAD DIALOG
+   42. CREATE CUSTOM UPLOAD DIALOG
 ============================================================ */
 
 function createUploadDialog() {
@@ -2406,7 +3007,7 @@ function createUploadDialog() {
 
 
 /* ============================================================
-   34. OPEN AND CLOSE UPLOAD DIALOG
+   43. OPEN AND CLOSE UPLOAD DIALOG
 ============================================================ */
 
 function openUploadDialog(file) {
@@ -2477,7 +3078,7 @@ function handleUploadDialogKeydown(event) {
 
 
 /* ============================================================
-   35. CONFIRM CUSTOM UPLOAD DIALOG
+   44. CONFIRM CUSTOM UPLOAD DIALOG
 ============================================================ */
 
 async function confirmUploadDialog() {
@@ -2538,7 +3139,7 @@ async function confirmUploadDialog() {
 
 
 /* ============================================================
-   36. FILE INPUT
+   45. FILE INPUT
 ============================================================ */
 
 function createReelUploadInput() {
@@ -2600,7 +3201,7 @@ function createReelUploadInput() {
 
 
 /* ============================================================
-   37. READ VIDEO DURATION
+   46. READ VIDEO DURATION
 ============================================================ */
 
 function getVideoDuration(file) {
@@ -2677,7 +3278,7 @@ function getVideoDuration(file) {
 
 
 /* ============================================================
-   38. UPLOAD BUTTON STATE
+   47. UPLOAD BUTTON STATE
 ============================================================ */
 
 function setUploadButtonState(isUploading) {
@@ -2717,7 +3318,7 @@ function setUploadButtonState(isUploading) {
 
 
 /* ============================================================
-   39. UPLOAD REEL TO BUNNY THROUGH WORKER
+   48. UPLOAD REEL TO BUNNY THROUGH WORKER
 ============================================================ */
 
 async function uploadNewReel(file, caption = "") {
@@ -2794,20 +3395,14 @@ async function uploadNewReel(file, caption = "") {
 
         showToast("Preparing your Reel...");
 
-        /* A. FIREBASE ID TOKEN */
-
         const idToken = await uploadUser.getIdToken();
 
         if (!idToken) {
             throw new Error("Unable to verify your account.");
         }
 
-        /* B. FIRESTORE PROFILE */
-
         const profile =
             await getCurrentUserProfile(uploadUser);
-
-        /* C. WORKER FORM DATA */
 
         const formData = new FormData();
 
@@ -2819,8 +3414,6 @@ async function uploadNewReel(file, caption = "") {
         );
 
         formData.append("duration", String(duration));
-
-        /* D. CLOUDFLARE WORKER */
 
         showToast("Uploading your video...");
 
@@ -2865,8 +3458,6 @@ async function uploadNewReel(file, caption = "") {
 
         bunnyUploadSucceeded = true;
 
-        /* E. CHECK ACCOUNT SESSION */
-
         if (
             !currentUser ||
             currentUser.uid !== uploadUser.uid
@@ -2878,8 +3469,6 @@ async function uploadNewReel(file, caption = "") {
             );
 
         }
-
-        /* F. FIRESTORE DOCUMENT */
 
         const reelDocument = {
 
@@ -2925,8 +3514,6 @@ async function uploadNewReel(file, caption = "") {
 
         };
 
-        /* G. SAVE METADATA */
-
         showToast("Saving your Reel...");
 
         const savedReel = await addDoc(
@@ -2939,9 +3526,7 @@ async function uploadNewReel(file, caption = "") {
             savedReel.id
         );
 
-        /* H. SUCCESS */
-
-        showToast("Your Reel was uploaded successfully!");
+        showToast("Your Reel is now part of IQRANIX.");
 
         await loadReels();
 
@@ -2976,7 +3561,7 @@ async function uploadNewReel(file, caption = "") {
 
 
 /* ============================================================
-   40. OPEN REEL UPLOAD
+   49. OPEN REEL UPLOAD
 ============================================================ */
 
 function openReelUpload() {
@@ -2997,7 +3582,7 @@ function openReelUpload() {
 
 
 /* ============================================================
-   41. REQUESTED REEL
+   50. REQUESTED REEL
 ============================================================ */
 
 function openRequestedReel() {
@@ -3025,7 +3610,7 @@ function openRequestedReel() {
 
 
 /* ============================================================
-   42. TOP NAVIGATION
+   51. TOP NAVIGATION
 ============================================================ */
 
 function setupTopNavigation() {
@@ -3079,7 +3664,7 @@ function setupTopNavigation() {
 
 
 /* ============================================================
-   43. PAGE VISIBILITY
+   52. PAGE VISIBILITY
 ============================================================ */
 
 document.addEventListener("visibilitychange", () => {
@@ -3089,6 +3674,8 @@ document.addEventListener("visibilitychange", () => {
         document.querySelectorAll(".reel-video").forEach(video => {
             video.pause();
         });
+
+        closeMoreMenu();
 
         return;
 
@@ -3115,7 +3702,7 @@ document.addEventListener("visibilitychange", () => {
 
 
 /* ============================================================
-   44. CLEANUP
+   53. CLEANUP
 ============================================================ */
 
 window.addEventListener("pagehide", () => {
@@ -3123,6 +3710,8 @@ window.addEventListener("pagehide", () => {
     document.querySelectorAll(".reel-video").forEach(video => {
         video.pause();
     });
+
+    closeMoreMenu();
 
     if (activeVideoObserver) {
         activeVideoObserver.disconnect();
@@ -3136,7 +3725,7 @@ window.addEventListener("pagehide", () => {
 
 
 /* ============================================================
-   45. AUTHENTICATION
+   54. AUTHENTICATION
 ============================================================ */
 
 onAuthStateChanged(auth, async user => {
@@ -3168,7 +3757,7 @@ onAuthStateChanged(auth, async user => {
 
 
 /* ============================================================
-   46. INITIALISE
+   55. INITIALISE
 ============================================================ */
 
 setupTopNavigation();
@@ -3183,6 +3772,11 @@ console.log("Reels Worker:", API_BASE);
 
 console.log(
     "Reel upload: Cloudflare Worker + Firestore metadata"
+);
+
+console.log(
+    "Reel reporting page:",
+    REPORT_PAGE
 );
 
 
