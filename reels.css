@@ -2001,3 +2001,67 @@ body.iqranix-reels-page {
     outline: 2px solid var(--reels-gold-light);
     outline-offset: 4px;
 }
+/* =========================================================
+   IQRANIX LAMHAAT — HEADER GRID FIX
+   Append this block to the END of reels.css.
+   Gives the wider LAMHAAT create control its own grid column.
+========================================================= */
+
+.iqranix-reels-page .reels-topbar {
+    grid-template-columns: 40px max-content minmax(0, 1fr) !important;
+    justify-items: start;
+    column-gap: 12px;
+}
+
+.iqranix-reels-page .reels-topbar .reels-tabs {
+    grid-column: 3;
+    justify-self: center;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.iqranix-reels-page .reels-topbar .create-lamhaat-btn {
+    grid-column: 2;
+    justify-self: start;
+    width: max-content;
+    max-width: 100%;
+}
+
+@media (max-width: 600px) {
+    .iqranix-reels-page .reels-topbar {
+        grid-template-columns: 36px max-content minmax(0, 1fr) !important;
+        column-gap: 10px;
+        padding-left: 12px;
+        padding-right: 13px;
+    }
+
+    .iqranix-reels-page .reels-topbar .reels-back-btn {
+        grid-column: 1;
+    }
+
+    .iqranix-reels-page .reels-topbar .create-lamhaat-btn {
+        grid-column: 2;
+    }
+
+    .iqranix-reels-page .reels-topbar .reels-tabs {
+        grid-column: 3;
+        justify-self: center;
+    }
+}
+
+@media (max-width: 380px) {
+    .iqranix-reels-page .reels-topbar {
+        grid-template-columns: 33px max-content minmax(0, 1fr) !important;
+        column-gap: 8px;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+}
+
+.iqranix-reels-page .reels-topbar > * {
+    min-width: 0;
+}
+
+.iqranix-reels-page .reels-topbar .reels-tab {
+    white-space: nowrap;
+}
