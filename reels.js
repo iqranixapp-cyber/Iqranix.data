@@ -7,6 +7,9 @@
    Bunny Library: 839780
    Bunny CDN: vz-3f008782-3df.b-cdn.net
    Worker: https://iqranix-reels-api.athmanbilal16.workers.dev
+   Worker contract: POST /upload
+   Authorization: Bearer Firebase ID token
+   FormData fields: video, title, duration
 
    Upload limits:
    - 50 MB maximum
@@ -3823,20 +3826,30 @@ async function uploadNewReel(file, caption = "") {
         mov: "video/quicktime"
     })[extension] || "";
 
+    /*
+     * Android file pickers sometimes report application/octet-stream
+     * or an empty MIME type even when the selected file is a valid
+     * MP4, WebM or MOV. The Worker validates the MIME type, so
+     * normalize it from the filename extension when necessary.
+     */
     if (!allowedTypes.includes(file.type)) {
-        if (!file.type && inferredType) {
-            try {
-                file = new File(
-                    [file],
-                    file.name || `iqranix-video.${extension}`,
-                    { type: inferredType, lastModified: file.lastModified || Date.now() }
-                );
-            } catch (error) {
-                showToast("Choose an MP4, WebM or MOV video.");
-                return;
-            }
-        } else {
+        if (!inferredType) {
             showToast("Choose an MP4, WebM or MOV video.");
+            return;
+        }
+
+        try {
+            file = new File(
+                [file],
+                file.name || `iqranix-video.${extension}`,
+                {
+                    type: inferredType,
+                    lastModified: file.lastModified || Date.now()
+                }
+            );
+        } catch (error) {
+            console.error("Unable to normalize video MIME type:", error);
+            showToast("This video format could not be prepared. Choose MP4, WebM or MOV.");
             return;
         }
     }
@@ -3929,27 +3942,45 @@ async function uploadNewReel(file, caption = "") {
 
         showToast("Uploading your video...");
 
-        const response = await fetch(
-            `${API_BASE}/upload`,
-            {
-                method: "POST",
+        let response;
 
-                headers: {
-                    Authorization: `Bearer ${idToken}`
-                },
+        try {
+            response = await fetch(
+                `${API_BASE}/upload`,
+                {
+                    method: "POST",
+                    mode: "cors",
+                    credentials: "omit",
+                    cache: "no-store",
+                    headers: {
+                        Authorization: `Bearer ${idToken}`
+                    },
+                    /*
+                     * Do not set Content-Type here.
+                     * The browser must add the multipart boundary
+                     * for FormData. The Worker reads request.formData().
+                     */
+                    body: formData
+                }
+            );
+        } catch (networkError) {
+            console.error("Reels Worker network/CORS failure:", networkError);
 
-                body: formData
-            }
-        );
+            throw new Error(
+                "The browser could not receive a response from the Reels upload server. " +
+                "Check your connection or the Worker request logs, then try again."
+            );
+        }
 
         let result;
 
         try {
             result = await response.json();
+        } catch (parseError) {
+            console.error("Invalid Reels Worker response:", parseError);
 
-        } catch {
             throw new Error(
-                "The upload server returned an invalid response."
+                `The upload server returned an unreadable response (${response.status}).`
             );
         }
 
