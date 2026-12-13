@@ -2,7 +2,7 @@
 /* ============================================================
    IQRANIX — SIGNATURE REELS EXPERIENCE
    Complete Reels JavaScript
-  g Firebase JS SDK 12.17.1
+   Firebase JS SDK 12.17.1
 
    Bunny Library: 839780
    Bunny CDN: vz-3f008782-3df.b-cdn.net
