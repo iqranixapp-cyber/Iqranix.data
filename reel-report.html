@@ -1,0 +1,445 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#10264A">
+
+    <meta name="description"
+        content="Submit an official report to IQRANIX Community Safety.">
+
+    <title>Report a Reel | IQRANIX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="reel-report.css">
+</head>
+
+<body>
+
+    <main class="report-page">
+
+        <!-- HEADER -->
+        <header class="report-header">
+
+            <button class="back-button"
+                type="button"
+                onclick="history.back()"
+                aria-label="Go back">
+
+                <span aria-hidden="true">←</span>
+
+            </button>
+
+            <div class="brand">
+                <div class="brand-mark">I</div>
+
+                <div class="brand-text">
+                    <span class="brand-name">IQRANIX</span>
+                    <span class="brand-subtitle">
+                        COMMUNITY SAFETY
+                    </span>
+                </div>
+            </div>
+
+            <div class="official-label">
+                <span class="official-dot"></span>
+                OFFICIAL
+            </div>
+
+        </header>
+
+
+        <!-- DOCUMENT -->
+        <section class="report-document">
+
+            <div class="document-top-line"></div>
+
+            <div class="document-content">
+
+                <!-- INTRODUCTION -->
+                <div class="document-heading">
+
+                    <div class="heading-icon">
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+
+                            <path d="M12 3L20 6V11.5C20 16.5 16.6 20 12 21C7.4 20 4 16.5 4 11.5V6L12 3Z"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linejoin="round"/>
+
+                            <path d="M12 8V13"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"/>
+
+                            <circle cx="12" cy="16" r="1"
+                                fill="currentColor"/>
+                        </svg>
+                    </div>
+
+                    <p class="eyebrow">
+                        COMMUNITY SAFETY & SUPPORT
+                    </p>
+
+                    <h1>Report a Reel</h1>
+
+                    <div class="gold-divider"></div>
+
+                    <p class="intro-text">
+                        Help us maintain a respectful, trustworthy
+                        and welcoming community. Use this official
+                        form to report content that may violate
+                        IQRANIX Community Guidelines.
+                    </p>
+
+                </div>
+
+
+                <!-- PRIVACY NOTICE -->
+                <div class="notice-box">
+
+                    <span class="notice-icon">i</span>
+
+                    <p>
+                        Please provide accurate information.
+                        Reports are reviewed by the IQRANIX team
+                        and handled with appropriate care.
+                    </p>
+
+                </div>
+
+
+                <!-- REPORT FORM -->
+                <form id="reelReportForm" novalidate>
+
+                    <!-- REEL REFERENCE -->
+                    <div class="form-section">
+
+                        <div class="section-heading">
+                            <span class="section-number">01</span>
+
+                            <div>
+                                <h2>Content information</h2>
+                                <p>
+                                    Identify the Reel you are reporting.
+                                </p>
+                            </div>
+                        </div>
+
+                        <label for="reelId">
+                            Reel reference
+                            <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="reelId"
+                            name="reelId"
+                            placeholder="Reel reference"
+                            readonly
+                            required>
+
+                        <small class="field-hint">
+                            This reference helps us locate the reported Reel.
+                        </small>
+
+                    </div>
+
+
+                    <div class="section-divider"></div>
+
+
+                    <!-- REPORT REASON -->
+                    <div class="form-section">
+
+                        <div class="section-heading">
+                            <span class="section-number">02</span>
+
+                            <div>
+                                <h2>Reason for reporting</h2>
+                                <p>
+                                    Select the reason that best describes
+                                    your concern.
+                                </p>
+                            </div>
+                        </div>
+
+                        <label for="reportReason">
+                            Report category
+                            <span class="required">*</span>
+                        </label>
+
+                        <select
+                            id="reportReason"
+                            name="reportReason"
+                            required>
+
+                            <option value="" selected disabled>
+                                Select a reason
+                            </option>
+
+                            <option value="Harassment or bullying">
+                                Harassment or bullying
+                            </option>
+
+                            <option value="Hateful or abusive content">
+                                Hateful or abusive content
+                            </option>
+
+                            <option value="Inappropriate content">
+                                Inappropriate content
+                            </option>
+
+                            <option value="False or misleading information">
+                                False or misleading information
+                            </option>
+
+                            <option value="Spam or deceptive activity">
+                                Spam or deceptive activity
+                            </option>
+
+                            <option value="Copyright or intellectual property">
+                                Copyright or intellectual property
+                            </option>
+
+                            <option value="Scam or impersonation">
+                                Scam or impersonation
+                            </option>
+
+                            <option value="Other community guideline concern">
+                                Other community guideline concern
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="section-divider"></div>
+
+
+                    <!-- DESCRIPTION -->
+                    <div class="form-section">
+
+                        <div class="section-heading">
+                            <span class="section-number">03</span>
+
+                            <div>
+                                <h2>Explain your concern</h2>
+                                <p>
+                                    Give us enough information to
+                                    understand the issue.
+                                </p>
+                            </div>
+                        </div>
+
+                        <label for="reportDescription">
+                            Description
+                            <span class="required">*</span>
+                        </label>
+
+                        <textarea
+                            id="reportDescription"
+                            name="reportDescription"
+                            rows="6"
+                            maxlength="2000"
+                            placeholder="Please explain why you believe this Reel should be reviewed..."
+                            required></textarea>
+
+                        <div class="character-counter">
+                            <span>Maximum 2,000 characters</span>
+                            <span id="characterCount">0 / 2000</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="section-divider"></div>
+
+
+                    <!-- REPLY EMAIL -->
+                    <div class="form-section">
+
+                        <div class="section-heading">
+                            <span class="section-number">04</span>
+
+                            <div>
+                                <h2>Contact information</h2>
+                                <p>
+                                    Let us know where we can reach you.
+                                </p>
+                            </div>
+                        </div>
+
+                        <label for="senderEmail">
+                            Your email address
+                            <span class="optional">(Optional)</span>
+                        </label>
+
+                        <input
+                            type="email"
+                            id="senderEmail"
+                            name="senderEmail"
+                            autocomplete="email"
+                            placeholder="you@example.com">
+
+                        <small class="field-hint">
+                            If you provide an email address, the IQRANIX
+                            team may contact you regarding this report.
+                        </small>
+
+                    </div>
+
+
+                    <div class="section-divider"></div>
+
+
+                    <!-- DECLARATION -->
+                    <div class="declaration-box">
+
+                        <label class="declaration-label">
+
+                            <input
+                                type="checkbox"
+                                id="accuracyDeclaration"
+                                name="accuracyDeclaration"
+                                required>
+
+                            <span class="custom-checkbox"></span>
+
+                            <span class="declaration-text">
+                                I confirm that the information I have
+                                provided is accurate to the best of
+                                my knowledge and that this report is
+                                submitted in good faith.
+                            </span>
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- CLOUDFLARE TURNSTILE -->
+                    <div class="verification-section">
+
+                        <h3>Human verification</h3>
+
+                        <p>
+                            Complete the security check before
+                            submitting your report.
+                        </p>
+
+                        <div class="turnstile-container">
+
+                            <!-- Cloudflare Turnstile widget will be
+                                 configured here in the JavaScript. -->
+
+                            <div
+                                id="turnstileWidget"
+                                class="turnstile-widget">
+                            </div>
+
+                        </div>
+
+                        <small class="security-note">
+                            Protected by Cloudflare Turnstile.
+                        </small>
+
+                    </div>
+
+
+                    <!-- SUBMIT -->
+                    <button
+                        type="submit"
+                        id="submitReportButton"
+                        class="submit-button">
+
+                        <span>Submit Official Report</span>
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true">
+
+                            <path d="M5 12H19M19 12L12 5M19 12L12 19"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"/>
+
+                        </svg>
+
+                    </button>
+
+                    <p class="submission-note">
+                        Your report will be sent securely to
+                        the IQRANIX Community Safety team.
+                    </p>
+
+                    <div
+                        id="reportStatus"
+                        class="report-status"
+                        role="status"
+                        aria-live="polite">
+                    </div>
+
+                </form>
+
+
+                <!-- DOCUMENT FOOTER -->
+                <div class="document-signature">
+
+                    <div class="signature-line"></div>
+
+                    <p class="signature-title">
+                        IQRANIX COMMUNITY SAFETY
+                    </p>
+
+                    <p class="signature-description">
+                        Building a respectful digital space
+                        for the Ummah.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PAGE FOOTER -->
+        <footer class="page-footer">
+
+            <div class="footer-brand">
+                <span class="footer-mark">I</span>
+                <span>IQRANIX</span>
+            </div>
+
+            <p>
+                © 2026 IQRANIX. All rights reserved.
+            </p>
+
+            <span class="footer-caption">
+                YOUR TRUE ISLAMIC COMPANION
+            </span>
+
+        </footer>
+
+    </main>
+
+
+    <script type="module" src="reel-report.js"></script>
+
+</body>
+</html>
