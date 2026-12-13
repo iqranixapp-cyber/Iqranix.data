@@ -3335,6 +3335,99 @@ function createReelUploadInput() {
    - Existing 180-second limit remains enforced later.
 ============================================================ */
 
+/*
+ * Read duration directly from an MP4/MOV container when Android's
+ * video element cannot decode the selected file. This does not decode
+ * or modify the video; it reads the ISO-BMFF movie header (mvhd).
+ */
+async function getIsoBmffDuration(file) {
+    const buffer = await file.arrayBuffer();
+    const view = new DataView(buffer);
+    const total = view.byteLength;
+
+    const readType = (offset) => {
+        if (offset + 4 > total) return "";
+        return String.fromCharCode(
+            view.getUint8(offset),
+            view.getUint8(offset + 1),
+            view.getUint8(offset + 2),
+            view.getUint8(offset + 3)
+        );
+    };
+
+    const readBox = (offset, limit) => {
+        if (offset + 8 > limit) return null;
+
+        let size = view.getUint32(offset);
+        const type = readType(offset + 4);
+        let headerSize = 8;
+
+        if (size === 1) {
+            if (offset + 16 > limit) return null;
+            const largeSize = view.getBigUint64(offset + 8);
+            if (largeSize > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+            size = Number(largeSize);
+            headerSize = 16;
+        } else if (size === 0) {
+            size = limit - offset;
+        }
+
+        if (size < headerSize || offset + size > limit) return null;
+        return { offset, size, type, headerSize, end: offset + size };
+    };
+
+    let moov = null;
+    for (let offset = 0; offset + 8 <= total;) {
+        const box = readBox(offset, total);
+        if (!box) break;
+        if (box.type === "moov") {
+            moov = box;
+            break;
+        }
+        offset = box.end;
+    }
+
+    if (!moov) return null;
+
+    for (let offset = moov.offset + moov.headerSize; offset + 8 <= moov.end;) {
+        const box = readBox(offset, moov.end);
+        if (!box) break;
+
+        if (box.type === "mvhd") {
+            const payload = box.offset + box.headerSize;
+            if (payload + 20 > box.end) return null;
+
+            const version = view.getUint8(payload);
+            let timescale;
+            let duration;
+
+            if (version === 0) {
+                timescale = view.getUint32(payload + 12);
+                duration = view.getUint32(payload + 16);
+            } else if (version === 1) {
+                if (payload + 32 > box.end) return null;
+                timescale = view.getUint32(payload + 20);
+                const largeDuration = view.getBigUint64(payload + 24);
+                if (largeDuration > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+                duration = Number(largeDuration);
+            } else {
+                return null;
+            }
+
+            if (!timescale || !Number.isFinite(duration) || duration <= 0) {
+                return null;
+            }
+
+            const seconds = duration / timescale;
+            return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+        }
+
+        offset = box.end;
+    }
+
+    return null;
+}
+
 function getVideoDuration(file) {
     return new Promise((resolve, reject) => {
         if (!(file instanceof Blob) || file.size <= 0) {
@@ -3473,12 +3566,29 @@ function getVideoDuration(file) {
 
         document.body.appendChild(video);
 
-        timeoutId = setTimeout(() => {
+        timeoutId = setTimeout(async () => {
             inspectDuration();
+            if (completed) return;
+
+            // Android may reject a perfectly valid MP4/MOV in its media
+            // decoder. Try reading the duration from the file container.
+            try {
+                const parsedDuration = await getIsoBmffDuration(file);
+                if (
+                    !completed &&
+                    Number.isFinite(parsedDuration) &&
+                    parsedDuration > 0
+                ) {
+                    finish(resolve, parsedDuration);
+                    return;
+                }
+            } catch (parseError) {
+                console.warn("Direct video duration read failed:", parseError);
+            }
 
             if (!completed) {
                 const message = errorSeen
-                    ? "Your phone could not read this video's information. Try opening the original video in your Gallery and exporting it as a standard MP4, then select the exported copy."
+                    ? "Your phone could not read this video's information. If it is MP4 or MOV, try selecting the original file from Gallery or Files. Other formats may need to be exported as a standard MP4."
                     : "Your phone took too long to read this video's information. Please try again with a standard MP4 video.";
 
                 finish(reject, new Error(message));
