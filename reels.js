@@ -3279,12 +3279,41 @@ function createReelUploadInput() {
             "video/quicktime"
         ];
 
+        const extension = String(file.name || "")
+            .split(".")
+            .pop()
+            .toLowerCase();
+
+        const inferredType = ({
+            mp4: "video/mp4",
+            m4v: "video/mp4",
+            webm: "video/webm",
+            mov: "video/quicktime"
+        })[extension] || "";
+
+        // Some Android document providers leave File.type empty.
+        // Re-wrap only when the extension maps to a Worker-approved type.
+        let uploadFile = file;
+
         if (!allowedTypes.includes(file.type)) {
-            showToast("Choose an MP4, WebM or MOV video.");
-            return;
+            if (!file.type && inferredType) {
+                try {
+                    uploadFile = new File(
+                        [file],
+                        file.name || `iqranix-video.${extension}`,
+                        { type: inferredType, lastModified: file.lastModified || Date.now() }
+                    );
+                } catch (error) {
+                    showToast("Choose an MP4, WebM or MOV video.");
+                    return;
+                }
+            } else {
+                showToast("Choose an MP4, WebM or MOV video.");
+                return;
+            }
         }
 
-        openUploadDialog(file);
+        openUploadDialog(uploadFile);
     });
 
     return reelUploadInput;
@@ -3305,220 +3334,191 @@ function createReelUploadInput() {
 
 function getVideoDuration(file) {
     return new Promise((resolve, reject) => {
+        if (!(file instanceof Blob) || file.size <= 0) {
+            reject(new Error("The selected video file is empty or unavailable."));
+            return;
+        }
+
         const video = document.createElement("video");
 
         let objectURL = null;
         let completed = false;
         let timeoutId = null;
-        let retryFrame = null;
-        let retryTimer = null;
-        let retryCount = 0;
+        let pollId = null;
+        let errorSeen = false;
 
-        const MAX_RETRIES = 30;
+        // Android Chrome and some embedded browsers are more reliable
+        // when the metadata element is attached to the document.
+        video.muted = true;
+        video.defaultMuted = true;
+        video.preload = "auto";
+        video.playsInline = true;
+        video.setAttribute("playsinline", "");
+        video.setAttribute("webkit-playsinline", "");
+        video.setAttribute("aria-hidden", "true");
+        video.tabIndex = -1;
 
-        const requestFrame =
-            window.requestAnimationFrame?.bind(window) ||
-            (callback => setTimeout(callback, 50));
-
-        const cancelFrame =
-            window.cancelAnimationFrame?.bind(window) ||
-            (frameId => clearTimeout(frameId));
-
+        Object.assign(video.style, {
+            position: "fixed",
+            width: "2px",
+            height: "2px",
+            left: "-10000px",
+            top: "0",
+            opacity: "0",
+            pointerEvents: "none"
+        });
 
         function cleanup() {
-            clearTimeout(timeoutId);
-
-            if (retryFrame !== null) {
-                cancelFrame(retryFrame);
-                retryFrame = null;
+            if (timeoutId !== null) {
+                clearTimeout(timeoutId);
+                timeoutId = null;
             }
 
-            if (retryTimer !== null) {
-                clearTimeout(retryTimer);
-                retryTimer = null;
+            if (pollId !== null) {
+                clearInterval(pollId);
+                pollId = null;
             }
 
-            video.removeEventListener(
+            [
                 "loadedmetadata",
-                checkDuration
-            );
-
-            video.removeEventListener(
                 "durationchange",
-                checkDuration
-            );
-
-            video.removeEventListener(
                 "loadeddata",
-                checkDuration
-            );
-
-            video.removeEventListener(
                 "canplay",
-                checkDuration
-            );
-
-            video.removeEventListener(
+                "canplaythrough",
                 "error",
-                handleVideoError
-            );
-
-            video.pause();
-
-            video.removeAttribute("src");
+                "abort",
+                "emptied"
+            ].forEach(type => {
+                video.removeEventListener(type, inspectDuration);
+                video.removeEventListener(type, handleMediaError);
+            });
 
             try {
+                video.pause();
+                video.removeAttribute("src");
+                video.srcObject = null;
                 video.load();
             } catch (error) {
-                // Some mobile browsers may reject load during cleanup.
+                // Cleanup is best-effort across mobile browsers.
             }
 
             if (objectURL) {
-                URL.revokeObjectURL(objectURL);
+                try {
+                    URL.revokeObjectURL(objectURL);
+                } catch (error) {
+                    // Ignore URL cleanup failures.
+                }
                 objectURL = null;
             }
 
             video.remove();
         }
 
-
         function finish(callback, value) {
             if (completed) return;
-
             completed = true;
-
             cleanup();
-
             callback(value);
         }
 
-
-        function checkDuration() {
+        function inspectDuration() {
             if (completed) return;
 
-            const duration = video.duration;
+            const duration = Number(video.duration);
 
             if (
                 Number.isFinite(duration) &&
-                duration > 0
+                duration > 0 &&
+                duration !== Infinity
             ) {
                 finish(resolve, duration);
-                return;
-            }
-
-            if (retryCount < MAX_RETRIES) {
-                retryCount++;
-
-                if (retryFrame !== null) {
-                    cancelFrame(retryFrame);
-                    retryFrame = null;
-                }
-
-                retryFrame = requestFrame(() => {
-                    retryFrame = null;
-
-                    checkDuration();
-                });
             }
         }
 
-
-        function handleVideoError() {
+        function handleMediaError() {
             if (completed) return;
+
+            errorSeen = true;
 
             const mediaError = video.error;
 
             console.warn(
-                "Video metadata read error:",
-                mediaError?.code,
-                mediaError?.message
+                "IQRANIX video metadata error:",
+                mediaError?.code || "unknown",
+                mediaError?.message || "No browser error message"
             );
 
-            finish(
-                reject,
-                new Error(
-                    "The browser could not read this video. Try exporting it as MP4 and selecting it again."
-                )
-            );
+            // Do not reject immediately: some Android providers emit an
+            // early media error while the file URL is still resolving.
+            // The polling/timeout path below gets the final say.
+            inspectDuration();
         }
 
-
-        video.preload = "metadata";
-
-        video.muted = true;
-
-        video.playsInline = true;
-
-        video.setAttribute("playsinline", "");
-
-        video.setAttribute("webkit-playsinline", "");
-
-        video.addEventListener(
+        [
             "loadedmetadata",
-            checkDuration
-        );
-
-        video.addEventListener(
             "durationchange",
-            checkDuration
-        );
-
-        video.addEventListener(
             "loadeddata",
-            checkDuration
-        );
-
-        video.addEventListener(
             "canplay",
-            checkDuration
-        );
+            "canplaythrough"
+        ].forEach(type => {
+            video.addEventListener(type, inspectDuration);
+        });
 
-        video.addEventListener(
-            "error",
-            handleVideoError
-        );
+        ["error", "abort", "emptied"].forEach(type => {
+            video.addEventListener(type, handleMediaError);
+        });
 
+        document.body.appendChild(video);
 
         timeoutId = setTimeout(() => {
-            if (completed) return;
-
-            checkDuration();
+            inspectDuration();
 
             if (!completed) {
-                finish(
-                    reject,
-                    new Error(
-                        "Video information took too long to load. Please try another MP4 video."
-                    )
-                );
-            }
-        }, VIDEO_METADATA_TIMEOUT);
+                const message = errorSeen
+                    ? "Your phone could not read this video's information. Try opening the original video in your Gallery and exporting it as a standard MP4, then select the exported copy."
+                    : "Your phone took too long to read this video's information. Please try again with a standard MP4 video.";
 
+                finish(reject, new Error(message));
+            }
+        }, Math.max(VIDEO_METADATA_TIMEOUT, 30000));
+
+        // Polling supplements media events because some Android file
+        // providers do not reliably dispatch loadedmetadata.
+        pollId = setInterval(inspectDuration, 200);
 
         try {
             objectURL = URL.createObjectURL(file);
-
             video.src = objectURL;
-
             video.load();
 
-            // Extra checks help on Android browsers.
-            retryTimer = setTimeout(() => {
-                retryTimer = null;
-                checkDuration();
-            }, 250);
+            // A second load request can help browsers that initially
+            // report HAVE_NOTHING for a local content-provider URI.
+            setTimeout(() => {
+                if (completed) return;
+                inspectDuration();
 
-            setTimeout(checkDuration, 900);
+                if (
+                    video.readyState === 0 &&
+                    video.networkState !== HTMLMediaElement.NETWORK_NO_SOURCE
+                ) {
+                    try {
+                        video.load();
+                    } catch (error) {
+                        // The main timeout will report a readable error.
+                    }
+                }
+            }, 700);
 
         } catch (error) {
             finish(
                 reject,
-                new Error("Unable to open this video file.")
+                new Error(
+                    "Your phone could not open this video file. Please choose another video."
+                )
             );
         }
     });
 }
-
 
 /* ============================================================
    49. LAMHAAT UPLOAD BUTTON
@@ -3811,9 +3811,34 @@ async function uploadNewReel(file, caption = "") {
         "video/quicktime"
     ];
 
+    const extension = String(file.name || "")
+        .split(".")
+        .pop()
+        .toLowerCase();
+
+    const inferredType = ({
+        mp4: "video/mp4",
+        m4v: "video/mp4",
+        webm: "video/webm",
+        mov: "video/quicktime"
+    })[extension] || "";
+
     if (!allowedTypes.includes(file.type)) {
-        showToast("Choose an MP4, WebM or MOV video.");
-        return;
+        if (!file.type && inferredType) {
+            try {
+                file = new File(
+                    [file],
+                    file.name || `iqranix-video.${extension}`,
+                    { type: inferredType, lastModified: file.lastModified || Date.now() }
+                );
+            } catch (error) {
+                showToast("Choose an MP4, WebM or MOV video.");
+                return;
+            }
+        } else {
+            showToast("Choose an MP4, WebM or MOV video.");
+            return;
+        }
     }
 
     if (file.size > MAX_UPLOAD_BYTES) {
