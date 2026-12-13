@@ -31,7 +31,7 @@ const REPORT_CONFIG = {
     // Cloudflare Turnstile PUBLIC site key.
     // Replace this with your actual Turnstile site key.
     turnstileSiteKey:
-        "YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY",
+        "0x4AAAAAAGtmby9Y1OzXmZah",
 
     // Worker endpoint
     reportEndpoint: "/report",
