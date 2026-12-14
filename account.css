@@ -3,6 +3,7 @@
    IQRANIX ACCOUNT
    Compact premium responsive profile
    Phones • Tablets • Laptops • Desktops
+   UPDATED: Increased account header image container
 ========================================================= */
 
 :root {
@@ -98,16 +99,15 @@ a {
 
 /* =========================================================
    HEADER IMAGE
-   The curve belongs to account-header.png.
-   CSS does not draw another curve.
+   INCREASED HEADER HEIGHT
 ========================================================= */
 
 .account-cover {
     position: relative;
     width: 100%;
-    aspect-ratio: 3 / 1;
-    min-height: 130px;
-    max-height: 340px;
+    aspect-ratio: 2.5 / 1;
+    min-height: 170px;
+    max-height: 420px;
     overflow: visible;
     isolation: isolate;
     z-index: 2;
@@ -224,7 +224,6 @@ a {
 
 /* =========================================================
    PROFILE SECTION
-   Avatar moves closer to the header depression.
 ========================================================= */
 
 .profile-section {
@@ -903,16 +902,24 @@ a {
 .content-panel {
     display: none;
     padding-top: 10px;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
 }
 
 .content-panel.active {
     display: block;
+    overflow: visible;
 }
 
 .content-grid {
     display: grid;
     grid-template-columns: repeat(3,minmax(0,1fr));
     gap: 3px;
+    height: auto;
+    min-height: 160px;
+    overflow: visible;
+    align-content: start;
 }
 
 .content-tile {
@@ -978,6 +985,16 @@ a {
     color: var(--muted);
     font-size: 12px;
     text-align: center;
+}
+
+.empty-content {
+    width: 100%;
+    min-height: 150px;
+    height: auto;
+    box-sizing: border-box;
+    padding: 28px 16px;
+    overflow: visible;
+    position: relative;
 }
 
 .empty-icon {
@@ -1132,8 +1149,9 @@ a {
 @media (max-width: 420px) {
 
     .account-cover {
-        aspect-ratio: 2.7 / 1;
-        min-height: 125px;
+        aspect-ratio: 2.5 / 1;
+        min-height: 155px;
+        max-height: 210px;
     }
 
     .account-main {
@@ -1340,7 +1358,8 @@ a {
 
     .account-cover {
         aspect-ratio: 2.5 / 1;
-        min-height: 115px;
+        min-height: 145px;
+        max-height: 185px;
     }
 
     .avatar-wrap {
@@ -1423,6 +1442,12 @@ a {
         padding-right: 28px;
     }
 
+    .account-cover {
+        aspect-ratio: 2.8 / 1;
+        min-height: 230px;
+        max-height: 320px;
+    }
+
     .profile-main {
         min-height: 112px;
         margin-top: -18px;
@@ -1478,8 +1503,9 @@ a {
 @media (min-width: 900px) {
 
     .account-cover {
-        aspect-ratio: 3.4 / 1;
-        max-height: 340px;
+        aspect-ratio: 3 / 1;
+        min-height: 280px;
+        max-height: 420px;
     }
 
     .account-main {
@@ -1560,8 +1586,9 @@ a {
 @media (min-width: 1200px) {
 
     .account-cover {
-        aspect-ratio: 3.8 / 1;
-        max-height: 360px;
+        aspect-ratio: 3 / 1;
+        min-height: 320px;
+        max-height: 420px;
     }
 
     .account-main {
@@ -1613,7 +1640,10 @@ textarea:focus-visible {
         transition-duration: .01ms !important;
     }
 }
-/* FIX: POSTS AND REELS EMPTY-STATE VISIBILITY */
+
+/* =========================================================
+   POSTS AND REELS EMPTY-STATE VISIBILITY
+========================================================= */
 
 .content-section {
     height: auto;
@@ -1654,7 +1684,10 @@ textarea:focus-visible {
     position: relative;
 }
 
-/* Keep the final content clear of the fixed navigation */
+/* =========================================================
+   FIXED BOTTOM NAVIGATION CLEARANCE
+========================================================= */
+
 .account-main {
     padding-bottom: calc(105px + env(safe-area-inset-bottom));
 }
