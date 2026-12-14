@@ -2066,3 +2066,129 @@ body.iqranix-reels-page {
     white-space: nowrap;
 }
 
+
+/* =========================================================
+   IQRANIX — REELS COMPACT ACTION COLUMN FIX
+   Keeps all action icons grouped together.
+========================================================= */
+
+.iqranix-reels-page .reel-actions {
+    position: absolute;
+
+    top: auto !important;
+
+    right: clamp(6px, 2vw, 13px);
+
+    bottom: calc(
+        var(--reels-nav-clearance) +
+        var(--reels-safe-bottom) +
+        10px
+    );
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: flex-end !important;
+
+    gap: clamp(7px, 1.4dvh, 13px);
+
+    height: auto !important;
+    max-height: none;
+
+    overflow: visible;
+
+    z-index: 9;
+}
+
+/* Individual action groups */
+
+.iqranix-reels-page .reel-actions .action-group {
+    flex: 0 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 3px;
+}
+
+/* Action buttons */
+
+.iqranix-reels-page .reel-actions .reel-action {
+    width: clamp(34px, 11vw, 44px);
+    height: clamp(34px, 11vw, 44px);
+
+    min-width: 0;
+    min-height: 0;
+
+    flex-shrink: 0;
+
+    padding: 0;
+}
+
+/* SVG icons */
+
+.iqranix-reels-page .reel-actions .reel-action svg {
+    width: 65%;
+    height: 65%;
+}
+
+/* Icon font */
+
+.iqranix-reels-page .reel-actions .reel-action i {
+    font-size: clamp(16px, 5vw, 23px);
+}
+
+/* Counts */
+
+.iqranix-reels-page .reel-actions .action-count {
+    font-size: 9px;
+    line-height: 1.1;
+}
+
+/* Small phones */
+
+@media (max-width: 380px) {
+    .iqranix-reels-page .reel-actions {
+        right: 6px;
+        gap: 7px;
+    }
+
+    .iqranix-reels-page .reel-actions .reel-action {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* Short phones */
+
+@media (max-height: 650px) {
+    .iqranix-reels-page .reel-actions {
+        gap: 5px;
+
+        bottom: calc(
+            var(--reels-nav-clearance) +
+            var(--reels-safe-bottom) +
+            6px
+        );
+    }
+
+    .iqranix-reels-page .reel-actions .reel-action {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+/* Very short landscape screens */
+
+@media (max-height: 430px) {
+    .iqranix-reels-page .reel-actions {
+        gap: 3px;
+    }
+
+    .iqranix-reels-page .reel-actions .reel-action {
+        width: 28px;
+        height: 28px;
+    }
+}
