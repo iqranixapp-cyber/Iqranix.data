@@ -1,8 +1,19 @@
 
 /* =========================================================
-   IQRANIX SEARCH
-   Firebase JS SDK 12.17.1
-   ========================================================= */
+   IQRANIX COMMUNITY — PEOPLE SEARCH
+   Complete JavaScript
+   Firebase SDK 12.17.1
+
+   Features:
+   - Username-only search
+   - Case-insensitive search input
+   - Suggested community members
+   - Recent searches
+   - Profile navigation
+   - Profile picture fallbacks
+   - Search loading and error states
+   - No Explore posts or post searching
+========================================================= */
 
 import { auth, db } from "./firebase-config.js";
 
@@ -25,618 +36,845 @@ import {
 
 /* =========================================================
    ELEMENTS
-   ========================================================= */
+========================================================= */
 
-const searchHeader = document.getElementById("searchHeader");
+const $ = (id) => document.getElementById(id);
 
-const searchInput = document.getElementById("searchInput");
-const clearSearch = document.getElementById("clearSearch");
-const backToExplore = document.getElementById("backToExplore");
+const searchInput = $("searchInput");
+const clearSearchButton = $("clearSearch");
+const backButton = $("backToExplore");
 
-const exploreSection = document.getElementById("exploreSection");
-const searchHomeSection = document.getElementById("searchHomeSection");
-const searchResultsSection = document.getElementById("searchResultsSection");
+const searchHomeSection = $("searchHomeSection");
+const searchResultsSection = $("searchResultsSection");
 
-const exploreGrid = document.getElementById("exploreGrid");
-const exploreLoading = document.getElementById("exploreLoading");
-const exploreEmpty = document.getElementById("exploreEmpty");
+const recentSearchesContainer = $("recentSearches");
+const clearRecentButton = $("clearRecentSearches");
 
-const recentSearchesContainer =
-    document.getElementById("recentSearches");
+const suggestedUsersContainer = $("suggestedUsers");
+const suggestedLoading = $("suggestedLoading");
 
-const clearRecentSearches =
-    document.getElementById("clearRecentSearches");
+const peopleResultsContainer = $("peopleResults");
+const noSearchResults = $("noSearchResults");
 
-const suggestedUsers =
-    document.getElementById("suggestedUsers");
-
-const suggestedLoading =
-    document.getElementById("suggestedLoading");
-
-const peopleResults =
-    document.getElementById("peopleResults");
-
-const postResults =
-    document.getElementById("postResults");
-
-const noSearchResults =
-    document.getElementById("noSearchResults");
-
-const navProfileImage =
-    document.getElementById("navProfileImage");
-
-const navProfileFallback =
-    document.getElementById("navProfileFallback");
+const exploreLoading = $("exploreLoading");
+const exploreEmpty = $("exploreEmpty");
 
 
 /* =========================================================
-   VARIABLES
-   ========================================================= */
+   CONFIGURATION
+========================================================= */
+
+const RECENT_SEARCH_KEY = "iqranix_recent_searches";
+
+const MAX_RECENT_SEARCHES = 8;
+const SUGGESTED_USERS_LIMIT = 15;
+const SEARCH_RESULTS_LIMIT = 30;
+
+const SEARCH_DELAY = 350;
+
+
+/* =========================================================
+   STATE
+========================================================= */
 
 let currentUser = null;
-let currentUserData = {};
+let currentUserData = null;
 
-let allExplorePosts = [];
-let allSuggestedUsers = [];
+let searchTimeout = null;
+let activeSearchRequest = 0;
 
-let searchTimer = null;
-let searchRequestNumber = 0;
-
-const RECENT_KEY = "iqranix_recent_searches";
-const MAX_RECENT = 8;
+let isSearching = false;
 
 
 /* =========================================================
-   HELPERS
-   ========================================================= */
+   GENERAL HELPERS
+========================================================= */
 
-function getText(value) {
-    return typeof value === "string" ? value.trim() : "";
+function getUsername(userData = {}) {
+    return String(userData.username || "").trim();
 }
 
 
-function getUserName(user) {
+function getDisplayName(userData = {}) {
     return (
-        getText(user.username) ||
-        getText(user.displayName) ||
-        getText(user.name) ||
-        "IQRANIX User"
+        userData.displayName ||
+        userData.fullName ||
+        userData.name ||
+        userData.username ||
+        "IQRANIX Member"
     );
 }
 
 
-function getDisplayName(user) {
+function getProfileImage(userData = {}) {
     return (
-        getText(user.displayName) ||
-        getText(user.name) ||
-        getText(user.username) ||
-        "IQRANIX User"
-    );
-}
-
-
-function getAvatar(user) {
-    return (
-        getText(user.avatar) ||
-        getText(user.photoURL) ||
-        getText(user.profilePicture) ||
+        userData.profileImage ||
+        userData.profilePicture ||
+        userData.photoURL ||
+        userData.avatar ||
+        userData.image ||
         ""
     );
 }
 
 
-function getPostImage(post) {
-    return (
-        getText(post.imageUrl) ||
-        getText(post.thumbnailUrl) ||
-        getText(post.thumbnail) ||
-        getText(post.coverUrl) ||
-        getText(post.mediaUrl) ||
-        ""
-    );
+function getInitials(name) {
+    const words = String(name || "I")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+    if (!words.length) return "I";
+
+    return words
+        .slice(0, 2)
+        .map(word => word.charAt(0).toUpperCase())
+        .join("");
 }
 
 
-function getPostText(post) {
-    return (
-        getText(post.text) ||
-        getText(post.caption) ||
-        ""
-    );
+function normalizeUsername(value) {
+    return String(value || "")
+        .trim()
+        .replace(/^@/, "")
+        .toLowerCase();
 }
 
 
-function getPostMediaType(post) {
-    return (
-        getText(post.mediaType) ||
-        getText(post.type) ||
-        ""
-    ).toLowerCase();
-}
-
-
-function makeElement(tag, className, text = "") {
-    const element = document.createElement(tag);
-
-    if (className) {
-        element.className = className;
+function showElement(element) {
+    if (element) {
+        element.hidden = false;
     }
+}
 
-    if (text) {
-        element.textContent = text;
+
+function hideElement(element) {
+    if (element) {
+        element.hidden = true;
     }
-
-    return element;
 }
 
 
 /* =========================================================
-   PROFILE PHOTO IN BOTTOM NAVIGATION
-   ========================================================= */
+   EMPTY STATE
+========================================================= */
 
-function showProfileFallback() {
-    navProfileImage.hidden = true;
-    navProfileImage.removeAttribute("src");
+function setEmptyState(title, message) {
+    if (!noSearchResults) return;
 
-    navProfileFallback.hidden = false;
-}
+    const heading = noSearchResults.querySelector("h3");
+    const paragraph = noSearchResults.querySelector("p");
 
-
-function setNavigationProfilePhoto(photoURL) {
-
-    if (!photoURL) {
-        showProfileFallback();
-        return;
+    if (heading) {
+        heading.textContent = title;
     }
 
-    navProfileImage.onload = () => {
-        navProfileImage.hidden = false;
-        navProfileFallback.hidden = true;
-    };
-
-    navProfileImage.onerror = () => {
-        showProfileFallback();
-    };
-
-    navProfileImage.src = photoURL;
-}
-
-
-async function loadCurrentUserProfile(user) {
-
-    try {
-
-        const userRef = doc(db, "users", user.uid);
-        const userSnapshot = await getDoc(userRef);
-
-        if (userSnapshot.exists()) {
-
-            currentUserData = userSnapshot.data();
-
-            const photoURL =
-                getAvatar(currentUserData) ||
-                getText(user.photoURL);
-
-            setNavigationProfilePhoto(photoURL);
-
-        } else {
-
-            currentUserData = {};
-
-            setNavigationProfilePhoto(
-                getText(user.photoURL)
-            );
-
-        }
-
-    } catch (error) {
-
-        console.error("Profile loading error:", error);
-
-        setNavigationProfilePhoto(
-            getText(user.photoURL)
-        );
-
+    if (paragraph) {
+        paragraph.textContent = message;
     }
+
+    showElement(noSearchResults);
 }
 
 
 /* =========================================================
    RECENT SEARCHES
-   ========================================================= */
+========================================================= */
 
 function getRecentSearches() {
-
     try {
+        const stored = localStorage.getItem(RECENT_SEARCH_KEY);
 
-        const saved = localStorage.getItem(RECENT_KEY);
+        if (!stored) return [];
 
-        return saved ? JSON.parse(saved) : [];
+        const parsed = JSON.parse(stored);
+
+        return Array.isArray(parsed)
+            ? parsed.filter(item => typeof item === "string")
+            : [];
 
     } catch (error) {
-
-        console.error("Recent search error:", error);
-
+        console.warn("Unable to read recent searches:", error);
         return [];
-
     }
 }
 
 
-function saveRecentSearch(value) {
+function saveRecentSearches(searches) {
+    try {
+        localStorage.setItem(
+            RECENT_SEARCH_KEY,
+            JSON.stringify(searches)
+        );
+    } catch (error) {
+        console.warn("Unable to save recent searches:", error);
+    }
+}
 
-    const search = getText(value);
 
-    if (!search) return;
+function addRecentSearch(username) {
+    const normalized = normalizeUsername(username);
 
-    let recent = getRecentSearches();
+    if (!normalized) return;
 
-    recent = recent.filter(
-        item => item.toLowerCase() !== search.toLowerCase()
+    let searches = getRecentSearches();
+
+    searches = searches.filter(
+        item => normalizeUsername(item) !== normalized
     );
 
-    recent.unshift(search);
+    searches.unshift(normalized);
 
-    recent = recent.slice(0, MAX_RECENT);
+    searches = searches.slice(0, MAX_RECENT_SEARCHES);
 
-    localStorage.setItem(
-        RECENT_KEY,
-        JSON.stringify(recent)
+    saveRecentSearches(searches);
+
+    renderRecentSearches();
+}
+
+
+function removeRecentSearch(username) {
+    const normalized = normalizeUsername(username);
+
+    const searches = getRecentSearches().filter(
+        item => normalizeUsername(item) !== normalized
     );
 
+    saveRecentSearches(searches);
+
+    renderRecentSearches();
+}
+
+
+function clearAllRecentSearches() {
+    saveRecentSearches([]);
+
+    renderRecentSearches();
 }
 
 
 function renderRecentSearches() {
+    if (!recentSearchesContainer) return;
 
-    recentSearchesContainer.innerHTML = "";
+    recentSearchesContainer.replaceChildren();
 
-    const recent = getRecentSearches();
+    const searches = getRecentSearches();
 
-    if (!recent.length) {
+    if (!searches.length) {
+        const empty = document.createElement("div");
 
-        recentSearchesContainer.appendChild(
-            makeElement(
-                "p",
-                "no-recent",
-                "Your recent searches will appear here."
-            )
-        );
+        empty.className = "recent-empty";
+        empty.textContent = "Your recent searches will appear here.";
+
+        recentSearchesContainer.appendChild(empty);
 
         return;
     }
 
-    recent.forEach(item => {
+    searches.forEach(username => {
 
-        const row = makeElement(
-            "div",
-            "recent-search-item"
+        const item = document.createElement("div");
+        item.className = "recent-search-item";
+
+        const icon = document.createElement("div");
+        icon.className = "recent-search-icon";
+
+        const clockIcon = document.createElement("i");
+        clockIcon.className = "fa-solid fa-clock-rotate-left";
+
+        icon.appendChild(clockIcon);
+
+
+        const info = document.createElement("div");
+        info.className = "recent-search-info";
+
+        const name = document.createElement("span");
+        name.textContent = "@" + username;
+
+        info.appendChild(name);
+
+
+        const removeButton = document.createElement("button");
+
+        removeButton.type = "button";
+        removeButton.setAttribute(
+            "aria-label",
+            "Remove " + username + " from recent searches"
         );
 
-        const icon = makeElement(
-            "div",
-            "recent-search-icon"
-        );
+        const removeIcon = document.createElement("i");
+        removeIcon.className = "fa-solid fa-xmark";
 
-        icon.innerHTML = `
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 7v5l3 2"></path>
-            </svg>
-        `;
+        removeButton.appendChild(removeIcon);
 
-        const text = makeElement(
-            "span",
-            "recent-search-text",
-            item
-        );
 
-        text.addEventListener("click", () => {
-
-            searchInput.value = item;
-
-            performSearch(item);
-
+        info.addEventListener("click", () => {
+            runSearch(username);
         });
 
-        const remove = makeElement(
-            "button",
-            "remove-recent",
-            "×"
-        );
-
-        remove.type = "button";
-        remove.setAttribute("aria-label", "Remove search");
-
-        remove.addEventListener("click", () => {
-
-            const updated = getRecentSearches().filter(
-                value => value !== item
-            );
-
-            localStorage.setItem(
-                RECENT_KEY,
-                JSON.stringify(updated)
-            );
-
-            renderRecentSearches();
-
+        icon.addEventListener("click", () => {
+            runSearch(username);
         });
 
-        row.append(icon, text, remove);
+        removeButton.addEventListener("click", () => {
+            removeRecentSearch(username);
+        });
 
-        recentSearchesContainer.appendChild(row);
+
+        item.appendChild(icon);
+        item.appendChild(info);
+        item.appendChild(removeButton);
+
+        recentSearchesContainer.appendChild(item);
 
     });
-
 }
 
 
 /* =========================================================
-   EXPLORE POSTS
-   ========================================================= */
+   ACCOUNT CARD
+========================================================= */
 
-async function loadExplorePosts() {
+function createPersonCard(userData, uid) {
 
-    exploreLoading.hidden = false;
-    exploreEmpty.hidden = true;
+    const username = getUsername(userData);
+    const displayName = getDisplayName(userData);
+    const imageURL = getProfileImage(userData);
 
-    try {
+    const link = document.createElement("a");
 
-        const postsQuery = query(
-            collection(db, "posts"),
-            orderBy("createdAt", "desc"),
-            limit(60)
-        );
+    link.className = "person-card";
+    link.href = "profile.html?uid=" + encodeURIComponent(uid);
 
-        const snapshot = await getDocs(postsQuery);
+    link.setAttribute(
+        "aria-label",
+        "View " + displayName + "'s profile"
+    );
 
-        allExplorePosts = snapshot.docs.map(document => ({
-            id: document.id,
-            ...document.data()
-        }));
 
-        renderPostGrid(allExplorePosts, exploreGrid);
+    /* AVATAR */
 
-        exploreLoading.hidden = true;
+    const avatar = document.createElement("div");
+    avatar.className = "person-avatar";
 
-        exploreEmpty.hidden = allExplorePosts.length > 0;
+    avatar.textContent = getInitials(displayName);
 
-    } catch (error) {
+    if (imageURL) {
 
-        console.error("Explore loading error:", error);
+        const image = document.createElement("img");
 
-        exploreLoading.hidden = true;
+        image.src = imageURL;
+        image.alt = displayName;
+        image.loading = "lazy";
 
-        exploreEmpty.hidden = false;
+        image.onerror = () => {
+            image.remove();
+        };
 
-        exploreEmpty.querySelector("h3").textContent =
-            "Unable to load posts";
-
-        exploreEmpty.querySelector("p").textContent =
-            "Please check your connection and try again.";
+        avatar.textContent = "";
+        avatar.appendChild(image);
 
     }
 
-}
+
+    /* USER INFORMATION */
+
+    const info = document.createElement("div");
+    info.className = "person-info";
+
+    const name = document.createElement("span");
+    name.className = "person-name";
+    name.textContent = displayName;
+
+    const usernameElement = document.createElement("span");
+    usernameElement.className = "person-username";
+
+    usernameElement.textContent = username
+        ? "@" + username
+        : "IQRANIX Member";
+
+    info.appendChild(name);
+    info.appendChild(usernameElement);
 
 
-/* =========================================================
-   RENDER POSTS
-   ========================================================= */
+    /* ARROW */
 
-function renderPostGrid(posts, container) {
+    const arrow = document.createElement("span");
+    arrow.className = "person-arrow";
 
-    container.innerHTML = "";
+    const arrowIcon = document.createElement("i");
+    arrowIcon.className = "fa-solid fa-chevron-right";
 
-    posts.forEach(post => {
+    arrow.appendChild(arrowIcon);
 
-        const tile = makeElement(
-            "div",
-            "explore-post"
-        );
 
-        const mediaURL = getPostImage(post);
+    link.appendChild(avatar);
+    link.appendChild(info);
+    link.appendChild(arrow);
 
-        const mediaType = getPostMediaType(post);
 
-        if (
-            mediaURL &&
-            (
-                mediaType.includes("video") ||
-                mediaType === "reel"
-            )
-        ) {
-
-            const video = document.createElement("video");
-
-            video.src = mediaURL;
-
-            video.muted = true;
-            video.playsInline = true;
-            video.preload = "metadata";
-
-            video.controls = false;
-
-            tile.appendChild(video);
-
-            const videoIcon = document.createElementNS(
-                "http://www.w3.org/2000/svg",
-                "svg"
-            );
-
-            videoIcon.setAttribute("viewBox", "0 0 24 24");
-            videoIcon.setAttribute("class", "explore-post-video-icon");
-
-            videoIcon.innerHTML = `
-                <path d="M8 5v14l11-7z"></path>
-            `;
-
-            tile.appendChild(videoIcon);
-
-        } else if (mediaURL) {
-
-            const image = document.createElement("img");
-
-            image.src = mediaURL;
-            image.alt = "Community post";
-
-            image.loading = "lazy";
-
-            image.onerror = () => {
-                image.remove();
-            };
-
-            tile.appendChild(image);
-
-        } else {
-
-            const placeholder = makeElement(
-                "div",
-                "text-post-placeholder"
-            );
-
-            const paragraph = makeElement(
-                "p",
-                "",
-                getPostText(post).slice(0, 100) ||
-                "IQRANIX Community"
-            );
-
-            placeholder.appendChild(paragraph);
-
-            tile.appendChild(placeholder);
-
+    link.addEventListener("click", () => {
+        if (username) {
+            addRecentSearch(username);
         }
-
-        container.appendChild(tile);
-
     });
 
-}
-
-
-/* =========================================================
-   SUGGESTED USERS
-   ========================================================= */
-
-async function loadSuggestedUsers() {
-
-    suggestedLoading.hidden = false;
-
-    try {
-
-        const usersQuery = query(
-            collection(db, "users"),
-            limit(30)
-        );
-
-        const snapshot = await getDocs(usersQuery);
-
-        allSuggestedUsers = snapshot.docs
-            .map(document => ({
-                uid: document.id,
-                ...document.data()
-            }))
-            .filter(user => user.uid !== currentUser.uid)
-            .slice(0, 15);
-
-        renderPeople(
-            allSuggestedUsers,
-            suggestedUsers
-        );
-
-        suggestedLoading.hidden = true;
-
-    } catch (error) {
-
-        console.error("Suggested users error:", error);
-
-        suggestedLoading.hidden = true;
-
-    }
-
+    return link;
 }
 
 
 /* =========================================================
    RENDER PEOPLE
-   ========================================================= */
+========================================================= */
 
-function renderPeople(users, container) {
+function renderPeople(container, users) {
 
-    container.innerHTML = "";
+    if (!container) return;
+
+    container.replaceChildren();
 
     users.forEach(user => {
 
-        const row = makeElement(
-            "a",
-            "person-result"
+        if (!user.uid) return;
+
+        const card = createPersonCard(
+            user.data,
+            user.uid
         );
 
-        row.href =
-            "profile.html?uid=" +
-            encodeURIComponent(user.uid);
+        container.appendChild(card);
 
-        const avatar = document.createElement("img");
+    });
+}
 
-        avatar.className = "person-result-avatar";
 
-        avatar.src =
-            getAvatar(user) ||
-            "data:image/svg+xml," +
-            encodeURIComponent(`
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 100 100">
-                    <rect width="100" height="100" fill="#edf3ef"/>
-                    <circle cx="50" cy="37" r="19" fill="#a8b9ae"/>
-                    <path d="M15 100c2-26 16-38 35-38s33 12 35 38"
-                          fill="#a8b9ae"/>
-                </svg>
-            `);
+/* =========================================================
+   LOAD CURRENT USER PROFILE
+========================================================= */
 
-        avatar.alt = "Profile picture";
+async function loadCurrentUserProfile(user) {
 
-        avatar.onerror = () => {
-            avatar.src =
-                "data:image/svg+xml," +
-                encodeURIComponent(`
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                         viewBox="0 0 100 100">
-                        <rect width="100" height="100" fill="#edf3ef"/>
-                        <circle cx="50" cy="37" r="19" fill="#a8b9ae"/>
-                        <path d="M15 100c2-26 16-38 35-38s33 12 35 38"
-                              fill="#a8b9ae"/>
-                    </svg>
-                `);
-        };
+    currentUserData = null;
 
-        const info = makeElement(
-            "div",
-            "person-result-info"
+    if (!user) return;
+
+    try {
+
+        const userRef = doc(db, "users", user.uid);
+
+        const snapshot = await getDoc(userRef);
+
+        if (!snapshot.exists()) return;
+
+        currentUserData = snapshot.data();
+
+        /*
+           Shared navigation profile elements are optional.
+           This page does not depend on them.
+        */
+
+        const navProfileImage = $("navProfileImage");
+        const navProfileFallback = $("navProfileFallback");
+
+        const imageURL = getProfileImage(currentUserData);
+
+        if (navProfileImage && imageURL) {
+
+            navProfileImage.src = imageURL;
+            navProfileImage.hidden = false;
+
+            if (navProfileFallback) {
+                navProfileFallback.hidden = true;
+            }
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Unable to load current user profile:",
+            error
         );
 
-        const name = makeElement(
-            "h3",
-            "",
-            getDisplayName(user)
+    }
+}
+
+
+/* =========================================================
+   LOAD SUGGESTED ACCOUNTS
+========================================================= */
+
+async function loadSuggestedUsers() {
+
+    if (!suggestedUsersContainer) return;
+
+    showElement(suggestedLoading);
+
+    suggestedUsersContainer.replaceChildren();
+
+    try {
+
+        const usersRef = collection(db, "users");
+
+        const usersQuery = query(
+            usersRef,
+            limit(40)
         );
 
-        const username = makeElement(
-            "p",
-            "",
-            "@" + getUserName(user)
-        );
+        const snapshot = await getDocs(usersQuery);
 
-        info.append(name, username);
+        const suggestedUsers = [];
 
-        row.append(avatar, info);
+        snapshot.forEach(documentSnapshot => {
 
-        row.addEventListener("click", () => {
-            saveRecentSearch(getUserName(user));
+            const uid = documentSnapshot.id;
+            const data = documentSnapshot.data();
+
+            const username = getUsername(data);
+
+            // Only show accounts with a username.
+            if (!username) return;
+
+            // Exclude the currently signed-in user.
+            if (currentUser && uid === currentUser.uid) {
+                return;
+            }
+
+            suggestedUsers.push({
+                uid,
+                data
+            });
+
         });
 
-        container.appendChild(row);
+
+        if (!suggestedUsers.length) {
+
+            suggestedUsersContainer.innerHTML = `
+                <div class="recent-empty">
+                    No community accounts are available yet.
+                </div>
+            `;
+
+            return;
+        }
+
+
+        const selectedUsers = suggestedUsers.slice(
+            0,
+            SUGGESTED_USERS_LIMIT
+        );
+
+        renderPeople(
+            suggestedUsersContainer,
+            selectedUsers
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Unable to load suggested accounts:",
+            error
+        );
+
+        suggestedUsersContainer.replaceChildren();
+
+        const message = document.createElement("div");
+
+        message.className = "recent-empty";
+        message.textContent =
+            "Unable to load suggestions. Please try again later.";
+
+        suggestedUsersContainer.appendChild(message);
+
+    } finally {
+
+        hideElement(suggestedLoading);
+
+    }
+
+}
+
+
+/* =========================================================
+   SEARCH DISPLAY
+========================================================= */
+
+function showSearchHome() {
+
+    isSearching = false;
+
+    showElement(searchHomeSection);
+
+    hideElement(searchResultsSection);
+    hideElement(exploreLoading);
+    hideElement(exploreEmpty);
+
+    if (backButton) {
+        backButton.hidden = true;
+    }
+
+    if (searchInput) {
+        searchInput.value = "";
+    }
+
+    updateClearButton();
+
+}
+
+
+function showSearchResults() {
+
+    isSearching = true;
+
+    hideElement(searchHomeSection);
+
+    showElement(searchResultsSection);
+
+    hideElement(exploreLoading);
+    hideElement(exploreEmpty);
+
+    if (backButton) {
+        backButton.hidden = false;
+    }
+
+    updateClearButton();
+
+}
+
+
+/* =========================================================
+   CLEAR BUTTON
+========================================================= */
+
+function updateClearButton() {
+
+    if (!clearSearchButton || !searchInput) return;
+
+    if (searchInput.value.trim()) {
+
+        clearSearchButton.classList.add("visible");
+
+    } else {
+
+        clearSearchButton.classList.remove("visible");
+
+    }
+
+}
+
+
+/* =========================================================
+   SEARCH USERS BY USERNAME
+========================================================= */
+
+async function searchUsers(searchTerm, requestNumber) {
+
+    const normalized = normalizeUsername(searchTerm);
+
+    if (!normalized) return;
+
+    showSearchResults();
+
+    if (peopleResultsContainer) {
+        peopleResultsContainer.replaceChildren();
+    }
+
+    hideElement(noSearchResults);
+
+    showElement(exploreLoading);
+
+    try {
+
+        /*
+           Usernames are stored in lowercase when created
+           by the IQRANIX username system.
+
+           Lowercasing the input allows searches such as:
+           Bilal
+           BILAL
+           bilal
+
+           to match the same stored username.
+        */
+
+        const usersRef = collection(db, "users");
+
+        const usersQuery = query(
+            usersRef,
+            orderBy("username"),
+            startAt(normalized),
+            endAt(normalized + "\uf8ff"),
+            limit(SEARCH_RESULTS_LIMIT)
+        );
+
+        const snapshot = await getDocs(usersQuery);
+
+        // Ignore results from an older search.
+        if (requestNumber !== activeSearchRequest) {
+            return;
+        }
+
+        const matchingUsers = [];
+
+        snapshot.forEach(documentSnapshot => {
+
+            const uid = documentSnapshot.id;
+            const data = documentSnapshot.data();
+
+            const username = getUsername(data);
+
+            if (!username) return;
+
+            if (
+                currentUser &&
+                uid === currentUser.uid
+            ) {
+                return;
+            }
+
+            matchingUsers.push({
+                uid,
+                data
+            });
+
+        });
+
+
+        hideElement(exploreLoading);
+
+        if (!matchingUsers.length) {
+
+            if (peopleResultsContainer) {
+                peopleResultsContainer.replaceChildren();
+            }
+
+            setEmptyState(
+                "No people found",
+                "We couldn't find an account matching that username. Check the spelling or try another username."
+            );
+
+            return;
+        }
+
+
+        hideElement(noSearchResults);
+
+        renderPeople(
+            peopleResultsContainer,
+            matchingUsers
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Username search failed:",
+            error
+        );
+
+        if (requestNumber !== activeSearchRequest) {
+            return;
+        }
+
+        hideElement(exploreLoading);
+
+        if (peopleResultsContainer) {
+            peopleResultsContainer.replaceChildren();
+        }
+
+        setEmptyState(
+            "Search unavailable",
+            "We couldn't complete your search. Please check your connection and try again."
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   RUN SEARCH
+========================================================= */
+
+function runSearch(value) {
+
+    const normalized = normalizeUsername(value);
+
+    clearTimeout(searchTimeout);
+
+    if (!searchInput) return;
+
+    searchInput.value = normalized;
+
+    updateClearButton();
+
+    if (!normalized) {
+
+        activeSearchRequest++;
+
+        showSearchHome();
+
+        return;
+    }
+
+    const requestNumber = ++activeSearchRequest;
+
+    searchTimeout = setTimeout(() => {
+
+        searchUsers(
+            normalized,
+            requestNumber
+        );
+
+    }, SEARCH_DELAY);
+
+}
+
+
+/* =========================================================
+   SEARCH INPUT EVENTS
+========================================================= */
+
+if (searchInput) {
+
+    searchInput.addEventListener("input", event => {
+
+        runSearch(event.target.value);
+
+    });
+
+
+    searchInput.addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            clearTimeout(searchTimeout);
+
+            const value = normalizeUsername(
+                searchInput.value
+            );
+
+            if (!value) return;
+
+            runSearch(value);
+
+            searchInput.blur();
+
+        }
+
+        if (event.key === "Escape") {
+
+            searchInput.value = "";
+
+            activeSearchRequest++;
+
+            showSearchHome();
+
+            searchInput.blur();
+
+        }
 
     });
 
@@ -644,312 +882,114 @@ function renderPeople(users, container) {
 
 
 /* =========================================================
-   SEARCH USERS
-   ========================================================= */
+   CLEAR SEARCH
+========================================================= */
 
-async function searchUsers(searchTerm) {
+if (clearSearchButton) {
 
-    if (!searchTerm) return [];
+    clearSearchButton.addEventListener("click", () => {
 
-    try {
+        clearTimeout(searchTimeout);
 
-        const normalized = searchTerm.toLowerCase();
-
-        const usersQuery = query(
-            collection(db, "users"),
-            orderBy("username"),
-            startAt(normalized),
-            endAt(normalized + "\uf8ff"),
-            limit(30)
-        );
-
-        const snapshot = await getDocs(usersQuery);
-
-        return snapshot.docs
-            .map(document => ({
-                uid: document.id,
-                ...document.data()
-            }))
-            .filter(user => user.uid !== currentUser.uid);
-
-    } catch (error) {
-
-        console.error("User search error:", error);
-
-        return [];
-
-    }
-
-}
-
-
-/* =========================================================
-   SEARCH POSTS
-   ========================================================= */
-
-async function searchPosts(searchTerm) {
-
-    const normalized = searchTerm.toLowerCase();
-
-    try {
-
-        const postsQuery = query(
-            collection(db, "posts"),
-            orderBy("createdAt", "desc"),
-            limit(100)
-        );
-
-        const snapshot = await getDocs(postsQuery);
-
-        return snapshot.docs
-            .map(document => ({
-                id: document.id,
-                ...document.data()
-            }))
-            .filter(post => {
-
-                const text = (
-                    getPostText(post) +
-                    " " +
-                    getText(post.username) +
-                    " " +
-                    getText(post.authorName)
-                ).toLowerCase();
-
-                return text.includes(normalized);
-
-            });
-
-    } catch (error) {
-
-        console.error("Post search error:", error);
-
-        return [];
-
-    }
-
-}
-
-
-/* =========================================================
-   PERFORM SEARCH
-   ========================================================= */
-
-async function performSearch(value) {
-
-    const searchTerm = getText(value);
-
-    const requestNumber = ++searchRequestNumber;
-
-    if (!searchTerm) {
+        activeSearchRequest++;
 
         showSearchHome();
 
-        return;
-
-    }
-
-    searchHeader.classList.add("searching");
-
-    exploreSection.hidden = true;
-    searchHomeSection.hidden = true;
-    searchResultsSection.hidden = false;
-
-    clearSearch.classList.add("visible");
-
-    peopleResults.innerHTML = "";
-    postResults.innerHTML = "";
-
-    noSearchResults.hidden = true;
-
-    peopleResults.appendChild(
-        makeElement(
-            "p",
-            "small-loading",
-            "Searching..."
-        )
-    );
-
-    const [users, posts] = await Promise.all([
-        searchUsers(searchTerm),
-        searchPosts(searchTerm)
-    ]);
-
-    if (requestNumber !== searchRequestNumber) {
-        return;
-    }
-
-    renderPeople(users, peopleResults);
-
-    renderPostGrid(posts, postResults);
-
-    const hasResults =
-        users.length > 0 || posts.length > 0;
-
-    noSearchResults.hidden = hasResults;
-
-    if (!hasResults) {
-
-        peopleResults.innerHTML = "";
-        postResults.innerHTML = "";
-
-    }
-
-}
-
-
-/* =========================================================
-   SEARCH HOME
-   ========================================================= */
-
-function showSearchHome() {
-
-    searchRequestNumber++;
-
-    searchHeader.classList.add("searching");
-
-    exploreSection.hidden = true;
-    searchHomeSection.hidden = false;
-    searchResultsSection.hidden = true;
-
-    clearSearch.classList.remove("visible");
-
-    renderRecentSearches();
-
-}
-
-
-/* =========================================================
-   EXPLORE HOME
-   ========================================================= */
-
-function showExplore() {
-
-    searchRequestNumber++;
-
-    searchHeader.classList.remove("searching");
-
-    exploreSection.hidden = false;
-    searchHomeSection.hidden = true;
-    searchResultsSection.hidden = true;
-
-    searchInput.value = "";
-
-    clearSearch.classList.remove("visible");
-
-}
-
-
-/* =========================================================
-   EVENTS
-   ========================================================= */
-
-searchInput.addEventListener("focus", () => {
-
-    showSearchHome();
-
-});
-
-
-searchInput.addEventListener("input", () => {
-
-    const value = searchInput.value.trim();
-
-    clearSearch.classList.toggle(
-        "visible",
-        value.length > 0
-    );
-
-    if (!value) {
-
-        showSearchHome();
-
-        return;
-
-    }
-
-    clearTimeout(searchTimer);
-
-    searchTimer = setTimeout(() => {
-
-        performSearch(value);
-
-    }, 350);
-
-});
-
-
-searchInput.addEventListener("keydown", event => {
-
-    if (event.key === "Enter") {
-
-        event.preventDefault();
-
-        const value = searchInput.value.trim();
-
-        if (value) {
-
-            saveRecentSearch(value);
-
-            performSearch(value);
-
-            searchInput.blur();
-
+        if (searchInput) {
+            searchInput.focus();
         }
 
-    }
+    });
 
-});
-
-
-clearSearch.addEventListener("click", () => {
-
-    searchInput.value = "";
-
-    showSearchHome();
-
-    searchInput.focus();
-
-});
-
-
-backToExplore.addEventListener("click", () => {
-
-    showExplore();
-
-});
-
-
-clearRecentSearches.addEventListener("click", () => {
-
-    localStorage.removeItem(RECENT_KEY);
-
-    renderRecentSearches();
-
-});
+}
 
 
 /* =========================================================
-   FIREBASE AUTHENTICATION
-   ========================================================= */
+   BACK BUTTON
+========================================================= */
+
+if (backButton) {
+
+    backButton.addEventListener("click", () => {
+
+        clearTimeout(searchTimeout);
+
+        activeSearchRequest++;
+
+        showSearchHome();
+
+    });
+
+}
+
+
+/* =========================================================
+   RECENT SEARCH EVENTS
+========================================================= */
+
+if (clearRecentButton) {
+
+    clearRecentButton.addEventListener(
+        "click",
+        clearAllRecentSearches
+    );
+
+}
+
+
+/* =========================================================
+   AUTHENTICATION
+========================================================= */
 
 onAuthStateChanged(auth, async user => {
 
-    if (!user) {
+    currentUser = user || null;
 
-        window.location.replace("login.html");
+    /*
+       Load profile and suggested users independently.
+       A profile loading problem must not block suggestions.
+    */
 
-        return;
+    const profileTask = loadCurrentUserProfile(user);
 
-    }
+    const suggestionsTask = loadSuggestedUsers();
 
-    currentUser = user;
-
-    await loadCurrentUserProfile(user);
-
-    await Promise.all([
-        loadExplorePosts(),
-        loadSuggestedUsers()
+    await Promise.allSettled([
+        profileTask,
+        suggestionsTask
     ]);
 
 });
+
+
+/* =========================================================
+   INITIALIZE SEARCH PAGE
+========================================================= */
+
+function initializeSearchPage() {
+
+    renderRecentSearches();
+
+    showSearchHome();
+
+    hideElement(exploreLoading);
+    hideElement(exploreEmpty);
+    hideElement(noSearchResults);
+
+    if (suggestedLoading) {
+        hideElement(suggestedLoading);
+    }
+
+    if (backButton) {
+        backButton.hidden = true;
+    }
+
+}
+
+
+initializeSearchPage();
+
+
+/* =========================================================
+   END OF IQRANIX PEOPLE SEARCH
+========================================================= */
