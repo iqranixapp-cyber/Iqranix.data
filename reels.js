@@ -396,7 +396,7 @@ function getBunnyEmbedURL(videoId, reel = {}) {
     return (
         `https://iframe.mediadelivery.net/embed/` +
         `${libraryId}/${videoId}` +
-        `?autoplay=true&loop=true&muted=true&preload=true`
+        `?autoplay=true&loop=true&muted=false&preload=true`
     );
 }
 
@@ -777,7 +777,6 @@ function createReelCard(reel, index) {
             playsinline
             webkit-playsinline
             loop
-            muted
             preload="none"
             poster="${escapeHTML(reel.thumbnail || "")}"
             aria-label="Reel by ${escapeHTML(creatorName)}">
@@ -1121,33 +1120,58 @@ function activateReel(card) {
 
     activeReelId = reelId;
 
+    /*
+     * Stop every Reel that is no longer active before starting
+     * the new one. This includes native videos and Bunny iframe
+     * fallback players, so audio cannot continue underneath.
+     */
+    document.querySelectorAll(".reel-card").forEach(otherCard => {
+        if (otherCard === card) return;
+
+        const otherVideo = otherCard.querySelector(".reel-video");
+        const otherIframe = otherCard.querySelector(".bunny-player");
+
+        if (otherVideo) {
+            otherVideo.pause();
+        }
+
+        if (
+            otherIframe &&
+            otherIframe.classList.contains("bunny-fallback")
+        ) {
+            otherIframe.contentWindow?.postMessage(
+                JSON.stringify({ event: "pause" }),
+                "*"
+            );
+        }
+    });
+
     loadVideo(card);
 
     const video = card.querySelector(".reel-video");
     const iframe = card.querySelector(".bunny-player");
 
-    document.querySelectorAll(".reel-video").forEach(otherVideo => {
-        if (otherVideo !== video) {
-            otherVideo.pause();
-        }
-    });
-
     if (
         iframe &&
         iframe.classList.contains("bunny-fallback")
     ) {
+        iframe.contentWindow?.postMessage(
+            JSON.stringify({ event: "play" }),
+            "*"
+        );
+
+        preloadAdjacentCards(card);
         return;
     }
 
     if (!video) return;
 
-    video.muted = true;
-
+    // Sound is enabled by default; browser autoplay rules still apply.
     const playPromise = video.play();
 
     if (playPromise?.catch) {
         playPromise.catch(error => {
-            console.warn("Reel autoplay was blocked:", error);
+            console.warn("Reel autoplay with sound was blocked:", error);
         });
     }
 
