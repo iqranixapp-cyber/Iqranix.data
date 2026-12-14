@@ -1,193 +1,315 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="Explore and search the IQRANIX Community.">
 
-    <title>Explore | IQRANIX</title>
+    <meta name="description"
+        content="Discover and connect with people in the IQRANIX community.">
 
+    <title>Find Friends | IQRANIX</title>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-    >
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
 
+    <!-- Icons -->
     <link
         rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    >
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <link rel="stylesheet" href="search.css?v=5">
+    <!-- Styles -->
+    <link rel="stylesheet" href="search.css?v=6">
     <link rel="stylesheet" href="community-nav.css?v=1">
 </head>
 
 <body>
 
-<main class="search-page">
+    <main class="search-page">
 
-    <!-- HEADER -->
-    <header class="search-header" id="searchHeader">
+        <!-- =================================
+             SEARCH HEADER
+        ================================== -->
 
-        <div class="search-title-row">
+        <header class="search-header" id="searchHeader">
 
-            <button
-                id="backToExplore"
-                class="back-button"
-                type="button"
-                aria-label="Back to Explore"
-            >
-                <svg viewBox="0 0 24 24">
-                    <path d="m15 18-6-6 6-6"/>
-                </svg>
-            </button>
+            <div class="search-topbar">
 
-            <h1 id="pageTitle">Explore</h1>
+                <div class="search-brand">
+                    <span class="brand-symbol">
+                        <i class="fa-solid fa-users"></i>
+                    </span>
+
+                    <div>
+                        <span class="brand-eyebrow">IQRANIX COMMUNITY</span>
+                        <h1 id="pageTitle">Find People</h1>
+                    </div>
+                </div>
+
+                <button
+                    id="backToExplore"
+                    class="back-button"
+                    type="button"
+                    aria-label="Back">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+
+            </div>
+
+
+            <!-- INTRODUCTION -->
+
+            <div class="search-introduction">
+
+                <div class="introduction-copy">
+                    <h2>
+                        Find your
+                        <span>Ummah.</span>
+                    </h2>
+
+                    <p>
+                        Discover people, make connections
+                        and grow together in faith.
+                    </p>
+                </div>
+
+                <div class="introduction-decoration">
+                    <i class="fa-solid fa-user-group"></i>
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH FIELD -->
+
+            <div class="search-input-wrapper">
+
+                <span class="search-icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search by username..."
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    aria-label="Search community usernames">
+
+                <button
+                    id="clearSearch"
+                    type="button"
+                    aria-label="Clear search">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+            <p class="search-hint">
+                <i class="fa-solid fa-at"></i>
+                Search using a person's username
+            </p>
+
+        </header>
+
+
+        <!-- =================================
+             SEARCH HOME
+        ================================== -->
+
+        <section id="searchHomeSection">
+
+            <!-- RECENT SEARCHES -->
+
+            <div class="section-block recent-block">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-eyebrow">YOUR ACTIVITY</span>
+                        <h2>Recent searches</h2>
+                    </div>
+
+                    <button
+                        id="clearRecentSearches"
+                        class="text-action"
+                        type="button">
+                        Clear all
+                    </button>
+
+                </div>
+
+                <div
+                    id="recentSearches"
+                    class="recent-searches">
+
+                    <!-- Populated by JavaScript -->
+
+                </div>
+
+            </div>
+
+
+            <!-- SUGGESTED ACCOUNTS -->
+
+            <div class="section-block suggested-block">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-eyebrow">MEET THE COMMUNITY</span>
+                        <h2>Suggested accounts</h2>
+                    </div>
+
+                    <span class="section-decoration">
+                        <i class="fa-solid fa-sparkles"></i>
+                    </span>
+
+                </div>
+
+                <p class="section-description">
+                    People you might like to connect with.
+                </p>
+
+                <div
+                    id="suggestedUsers"
+                    class="people-results">
+
+                    <!-- Suggested accounts populated by JavaScript -->
+
+                </div>
+
+                <p
+                    id="suggestedLoading"
+                    class="small-loading"
+                    hidden>
+
+                    <span class="mini-loader"></span>
+                    Finding people for you...
+
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             SEARCH RESULTS
+        ================================== -->
+
+        <section
+            id="searchResultsSection"
+            class="search-results-section"
+            hidden>
+
+            <div class="results-heading">
+
+                <div>
+                    <span class="section-eyebrow">COMMUNITY DIRECTORY</span>
+                    <h2>People</h2>
+                    <p>Accounts matching your search.</p>
+                </div>
+
+                <span class="results-icon">
+                    <i class="fa-solid fa-users"></i>
+                </span>
+
+            </div>
+
+
+            <div
+                id="peopleResults"
+                class="people-results">
+
+                <!-- Search results populated by JavaScript -->
+
+            </div>
+
+
+            <div
+                id="noSearchResults"
+                class="empty-state"
+                hidden>
+
+                <div class="empty-illustration">
+                    <i class="fa-solid fa-user-magnifying-glass"></i>
+                </div>
+
+                <h3>No people found</h3>
+
+                <p>
+                    We couldn't find an account matching that username.
+                    Check the spelling or try another username.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             EXPLORE LOADING
+        ================================== -->
+
+        <div
+            id="exploreLoading"
+            class="loading-state"
+            hidden>
+
+            <span class="loader"></span>
+            <p>Loading community members...</p>
 
         </div>
 
-        <!-- SEARCH INPUT -->
-        <div class="search-input-wrapper">
 
-            <svg class="search-icon" viewBox="0 0 24 24">
-                <circle cx="10.8" cy="10.8" r="7.2"/>
-                <path d="m16.2 16.2 5 5"/>
-            </svg>
+        <!-- =================================
+             GENERAL EMPTY STATE
+        ================================== -->
 
-            <input
-                type="search"
-                id="searchInput"
-                placeholder="Search"
-                autocomplete="off"
-                aria-label="Search people and posts"
-            >
+        <div
+            id="exploreEmpty"
+            class="empty-state"
+            hidden>
 
-            <button
-                id="clearSearch"
-                type="button"
-                aria-label="Clear search"
-            >
-                ×
-            </button>
+            <div class="empty-illustration">
+                <i class="fa-solid fa-users"></i>
+            </div>
 
-        </div>
-
-    </header>
-
-
-    <!-- EXPLORE -->
-    <section id="exploreSection">
-
-        <div class="explore-heading">
-
-            <h2>Discover</h2>
+            <h3>No accounts to show yet</h3>
 
             <p>
-                Find inspiration from the IQRANIX community.
+                New community members will appear here.
             </p>
 
         </div>
 
-        <div id="exploreGrid" class="explore-grid"></div>
-
-        <div id="exploreLoading" class="loading-state">
-
-            <div class="loader"></div>
-
-            <p>Loading posts...</p>
-
-        </div>
-
-        <div id="exploreEmpty" class="empty-state" hidden>
-
-            <div class="empty-icon">✦</div>
-
-            <h3>Nothing to explore yet</h3>
-
-            <p>New community posts will appear here.</p>
-
-        </div>
-
-    </section>
+    </main>
 
 
-    <!-- SEARCH HOME -->
-    <section id="searchHomeSection" hidden>
+    <!-- SHARED COMMUNITY NAVIGATION -->
 
-        <div class="section-heading">
-
-            <h2>Recent</h2>
-
-            <button id="clearRecentSearches" type="button">
-                Clear all
-            </button>
-
-        </div>
-
-        <div id="recentSearches" class="recent-searches"></div>
+    <div id="communityNavMount"></div>
 
 
-        <div class="section-heading suggested-heading">
+    <!-- PAGE JAVASCRIPT -->
 
-            <h2>Suggested accounts</h2>
+    <script type="module" src="search.js?v=5"></script>
 
-        </div>
+    <!-- SHARED NAVIGATION JAVASCRIPT -->
 
-        <div id="suggestedUsers" class="people-results"></div>
-
-        <p id="suggestedLoading" class="small-loading" hidden>
-            Loading suggestions...
-        </p>
-
-    </section>
-
-
-    <!-- SEARCH RESULTS -->
-    <section id="searchResultsSection" hidden>
-
-        <div class="section-heading">
-            <h2>People</h2>
-        </div>
-
-        <div id="peopleResults" class="people-results"></div>
-
-
-        <div class="section-heading">
-            <h2>Posts</h2>
-        </div>
-
-        <div id="postResults" class="explore-grid"></div>
-
-
-        <div id="noSearchResults" class="empty-state" hidden>
-
-            <div class="empty-icon">⌕</div>
-
-            <h3>No results found</h3>
-
-            <p>Try another name or keyword.</p>
-
-        </div>
-
-    </section>
-
-</main>
-
-
-<!-- SHARED NAVIGATION MOUNT -->
-<div id="communityNavMount"></div>
-
-
-<!-- PAGE SCRIPT -->
-<script type="module" src="search.js?v=4"></script>
-
-<!-- SHARED NAVIGATION SCRIPT -->
-<script type="module" src="community-nav.js?v=1"></script>
+    <script type="module" src="community-nav.js?v=1"></script>
 
 </body>
 </html>
