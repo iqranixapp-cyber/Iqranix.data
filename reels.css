@@ -2065,3 +2065,246 @@ body.iqranix-reels-page {
 .iqranix-reels-page .reels-topbar .reels-tab {
     white-space: nowrap;
 }
+
+/* =========================================================
+   IQRANIX — UNIVERSAL REELS RESPONSIVENESS FIX
+   Priority override: place at the VERY END of reels.css.
+   Designed for narrow, short, tall and large phone screens.
+========================================================= */
+
+.iqranix-reels-page {
+    --reels-action-size: clamp(22px, 5.5dvh, 44px);
+    --reels-action-icon: clamp(15px, 3.3dvh, 26px);
+    --reels-action-label: clamp(8px, 1.25dvh, 10px);
+    --reels-action-gap: clamp(1px, 0.5dvh, 6px);
+    --reels-action-column-gap: clamp(2px, 0.8dvh, 9px);
+}
+
+/* Keep the video fitted to the actual visible viewport */
+
+.iqranix-reels-page .reels-page,
+.iqranix-reels-page .reels-feed,
+.iqranix-reels-page .reel-card {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+}
+
+/* Right-side action column */
+
+.iqranix-reels-page .reel-actions {
+    position: absolute;
+
+    top: calc(62px + var(--reels-safe-top));
+
+    right: clamp(5px, 2vw, 13px);
+
+    bottom: calc(
+        var(--reels-nav-clearance) +
+        var(--reels-safe-bottom) +
+        6px
+    );
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--reels-action-column-gap);
+
+    max-height: none;
+    min-height: 0;
+
+    overflow: visible;
+
+    z-index: 9;
+}
+
+/* Each icon and its count */
+
+.iqranix-reels-page .reel-actions .action-group {
+    flex: 0 1 auto;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--reels-action-gap);
+}
+
+/* Responsive action buttons */
+
+.iqranix-reels-page .reel-actions .reel-action {
+    width: var(--reels-action-size);
+    height: var(--reels-action-size);
+
+    min-width: 0;
+    min-height: 0;
+
+    flex: 0 1 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border-radius: clamp(9px, 2vw, 16px);
+
+    font-size: var(--reels-action-icon);
+}
+
+/* Keep SVG icons inside their buttons */
+
+.iqranix-reels-page .reel-actions .reel-action svg {
+    display: block;
+
+    width: var(--reels-action-icon);
+    height: var(--reels-action-icon);
+
+    max-width: 72%;
+    max-height: 72%;
+
+    flex-shrink: 1;
+}
+
+/* Keep icon-font icons correctly sized */
+
+.iqranix-reels-page .reel-actions .reel-action i {
+    font-size: var(--reels-action-icon);
+    line-height: 1;
+}
+
+/* Responsive counts and labels */
+
+.iqranix-reels-page .reel-actions .action-count {
+    font-size: var(--reels-action-label);
+    line-height: 1.1;
+
+    max-width: 52px;
+
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* Creator information stays clear of the action buttons */
+
+.iqranix-reels-page .reel-info {
+    left: clamp(9px, 3vw, 18px);
+
+    right: clamp(65px, 17vw, 85px);
+
+    width: auto;
+
+    bottom: calc(
+        var(--reels-nav-clearance) +
+        var(--reels-safe-bottom) +
+        8px
+    );
+
+    gap: clamp(5px, 1.2dvh, 12px);
+
+    min-width: 0;
+}
+
+/* Narrow phones */
+
+@media (max-width: 380px) {
+    .iqranix-reels-page {
+        --reels-action-size: clamp(22px, 5.2dvh, 38px);
+        --reels-action-icon: clamp(14px, 3.1dvh, 23px);
+        --reels-action-label: 8px;
+        --reels-action-column-gap: clamp(1px, 0.55dvh, 5px);
+    }
+
+    .iqranix-reels-page .reel-actions {
+        right: 5px;
+    }
+
+    .iqranix-reels-page .reel-info {
+        right: 61px;
+    }
+}
+
+/* Short phones */
+
+@media (max-height: 650px) {
+    .iqranix-reels-page {
+        --reels-action-size: clamp(22px, 5dvh, 34px);
+        --reels-action-icon: clamp(14px, 3dvh, 21px);
+        --reels-action-label: 8px;
+        --reels-action-column-gap: 2px;
+    }
+
+    .iqranix-reels-page .reel-actions {
+        top: calc(56px + var(--reels-safe-top));
+    }
+
+    .iqranix-reels-page .reel-info {
+        gap: 5px;
+    }
+
+    .iqranix-reels-page .reel-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .iqranix-reels-page .reel-caption {
+        font-size: 11px;
+        line-height: 1.35;
+
+        -webkit-line-clamp: 2;
+    }
+}
+
+/* Very short screens / landscape phones */
+
+@media (max-height: 430px) {
+    .iqranix-reels-page {
+        --reels-action-size: 24px;
+        --reels-action-icon: 15px;
+        --reels-action-label: 8px;
+        --reels-action-column-gap: 1px;
+    }
+
+    .iqranix-reels-page .reel-actions {
+        top: calc(48px + var(--reels-safe-top));
+    }
+
+    .iqranix-reels-page .reel-info {
+        bottom: calc(
+            var(--reels-nav-clearance) +
+            var(--reels-safe-bottom) +
+            3px
+        );
+    }
+}
+
+/* Extra-wide screens */
+
+@media (min-width: 700px) {
+    .iqranix-reels-page {
+        --reels-action-size: 48px;
+        --reels-action-icon: 27px;
+        --reels-action-label: 10px;
+        --reels-action-column-gap: 10px;
+    }
+
+    .iqranix-reels-page .reel-actions {
+        right: 24px;
+    }
+}
+
+/* Respect devices with display cutouts */
+
+@supports (padding: max(0px)) {
+    .iqranix-reels-page .reel-actions {
+        right: max(5px, env(safe-area-inset-right, 0px));
+    }
+
+    .iqranix-reels-page .reel-info {
+        left: max(9px, env(safe-area-inset-left, 0px));
+    }
+}
