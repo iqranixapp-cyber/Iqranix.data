@@ -66,12 +66,12 @@
 
 html {
     scroll-behavior: smooth;
-    background: var(--background);
+    background: #fff;
 }
 
 body {
     min-height: 100vh;
-    background: var(--background);
+    background: #fff;
     color: var(--text);
     font-family: "Inter", sans-serif;
     font-size: 14px;
@@ -119,8 +119,8 @@ a {
 #communityApp {
     min-height: 100vh;
     width: 100%;
-    background: var(--background);
-    padding-bottom: 90px;
+    background: #fff;
+    padding-bottom: 80px;
 }
 
 #communityApp main {
@@ -233,11 +233,11 @@ a {
 ============================================================ */
 
 .topbar {
-    height: 62px;
+    height: 68px;
     width: 100%;
     max-width: var(--community-width);
     margin: 0 auto;
-    padding: 0 17px;
+    padding: 0 20px;
 
     display: flex;
     align-items: center;
@@ -247,30 +247,31 @@ a {
     top: 0;
     z-index: 100;
 
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
 
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid #eee;
 }
 
 .brand {
     color: var(--navy);
-    font-size: 21px;
-    font-weight: 800;
-    letter-spacing: 2.2px;
+    font-size: 22px;
+    font-weight: 850;
+    letter-spacing: 3px;
+
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
 }
 
 .header-icon {
-    width: 39px;
-    height: 39px;
+    width: 40px;
+    height: 40px;
     border-radius: 13px;
     background: transparent;
     color: var(--navy);
-    font-size: 19px;
+    font-size: 25px;
     display: grid;
     place-items: center;
     transition: var(--transition);
@@ -282,26 +283,69 @@ a {
 }
 
 #notificationBtn {
-    font-size: 20px;
+    font-size: 22px;
 }
 
 
 /* ============================================================
-   6. STORIES
+   6. STORIES SECTION
 ============================================================ */
 
 .stories-section {
+    display: block;
     width: 100%;
-    background: var(--white);
-    border-bottom: 1px solid var(--border);
-    padding: 15px 0 14px;
+    padding: 14px 0 13px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
 }
+
+/* IQRANIX — SHARE AN ATHAR BRANDING */
+
+.stories-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 16px 13px;
+}
+
+.stories-brand-name {
+    font-family: "Playfair Display", serif;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--navy);
+}
+
+.stories-brand-label {
+    position: relative;
+    padding-left: 10px;
+
+    color: #A9874D;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.stories-brand-label::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--gold);
+    transform: translateY(-50%);
+}
+
+/* STORIES ROW */
 
 .stories-container {
     display: flex;
     align-items: flex-start;
-    gap: 15px;
-    padding: 0 16px;
+    gap: 13px;
+    padding: 0 14px;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -311,60 +355,89 @@ a {
     display: none;
 }
 
-.story-item,
-.story-card,
-.story-user {
-    flex: 0 0 auto;
-    width: 67px;
+.stories-container .story-item,
+.stories-container .story-card,
+.stories-container .story-user {
+    flex: 0 0 76px;
+    width: 76px;
+    min-width: 76px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
+
     cursor: pointer;
+    transition: transform var(--transition);
 }
 
-.story-avatar,
-.story-ring,
-.story-image-wrapper {
-    width: 63px;
-    height: 63px;
-    border-radius: 50%;
+.stories-container .story-item:active,
+.stories-container .story-card:active,
+.stories-container .story-user:active {
+    transform: scale(0.95);
+}
+
+/* STORY CIRCLES */
+
+.stories-container .story-avatar,
+.stories-container .story-ring,
+.stories-container .story-image-wrapper,
+.stories-container .story-item > div:first-child,
+.stories-container .story-card > div:first-child,
+.stories-container .story-user > div:first-child {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+
     padding: 3px;
-    margin: 0 auto 7px;
+    margin: 0 auto 6px;
+
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+
     background: linear-gradient(
         135deg,
         var(--gold),
         var(--sapphire),
         #8A6B39
     );
-    overflow: hidden;
 }
 
-.story-avatar img,
-.story-ring img,
-.story-image-wrapper img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
+.stories-container .story-item img,
+.stories-container .story-card img,
+.stories-container .story-user img {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+
+    aspect-ratio: 1 / 1;
+    border-radius: 50% !important;
+
+    object-fit: cover !important;
     border: 2px solid white;
+
+    display: block;
 }
 
-.story-item small,
-.story-card small,
-.story-user small {
+.stories-container .story-item small,
+.stories-container .story-card small,
+.stories-container .story-user small {
     display: block;
-    color: var(--text);
-    font-size: 10px;
-    font-weight: 600;
-    max-width: 70px;
+    width: 76px;
+    margin-top: 5px;
+
+    color: #333;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.story-item:active,
-.story-card:active,
-.story-user:active {
-    transform: scale(0.95);
-}
+/* ADD STORY INDICATOR */
 
 .story-add,
 .add-story,
@@ -377,13 +450,17 @@ a {
     position: absolute;
     right: 0;
     bottom: 18px;
-    width: 20px;
-    height: 20px;
+
+    width: 21px;
+    height: 21px;
+
     display: grid;
     place-items: center;
+
     background: var(--sapphire);
     border: 2px solid white;
     color: white;
+
     border-radius: 50%;
     font-size: 10px;
 }
@@ -395,35 +472,19 @@ a {
 
 .feed-section {
     width: 100%;
-    padding: 20px 0 30px;
+    padding: 0;
+    background: #fff;
 }
 
 .feed-heading {
+    display: none;
+}
+
+#feedContainer {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 17px 15px;
-}
-
-.feed-heading h3 {
-    color: var(--navy);
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: -0.4px;
-}
-
-#feedFilter {
-    min-width: 100px;
-    max-width: 125px;
-    height: 35px;
-    padding: 0 10px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: white;
-    color: var(--navy);
-    font-size: 11px;
-    font-weight: 700;
-    outline: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0;
 }
 
 
@@ -431,20 +492,22 @@ a {
    8. POST CARDS
 ============================================================ */
 
-#feedContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
 .post-card,
 .feed-post,
 .community-post {
     width: 100%;
-    background: var(--white);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    margin: 0;
+    padding: 0;
+
+    background: #fff;
+
+    border: 0;
+    border-bottom: 9px solid #F4F5F7;
+    border-radius: 0;
+
+    box-shadow: none;
     overflow: hidden;
+
     animation: postAppear 0.3s ease;
 }
 
@@ -460,22 +523,29 @@ a {
     }
 }
 
+/* POST HEADER */
+
 .post-header {
-    min-height: 65px;
+    min-height: 68px;
+    padding: 10px 15px;
+
     display: flex;
     align-items: center;
     gap: 11px;
-    padding: 12px 15px;
+
+    background: #fff;
 }
 
 .post-avatar,
 .post-user-avatar,
 .post-header img {
-    width: 41px;
-    height: 41px;
-    min-width: 41px;
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+
     border-radius: 50%;
     object-fit: cover;
+
     background: var(--sapphire-light);
 }
 
@@ -488,17 +558,17 @@ a {
 .post-user-info h4,
 .post-author-info h4,
 .post-header h4 {
-    font-size: 12px;
-    color: var(--navy);
-    font-weight: 800;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 750;
     line-height: 1.4;
 }
 
 .post-user-info p,
 .post-author-info p,
 .post-header small {
-    font-size: 10px;
-    color: var(--muted);
+    color: #9299A3;
+    font-size: 12px;
     margin-top: 2px;
 }
 
@@ -507,35 +577,38 @@ a {
 .post-more {
     width: 34px;
     height: 34px;
+
     border-radius: 50%;
     background: transparent;
     color: var(--text-secondary);
+
     display: grid;
     place-items: center;
+
     font-size: 16px;
 }
 
-.post-menu:active,
-.post-options:active,
-.post-more:active {
-    background: var(--background);
-}
+/* POST TEXT */
 
-.post-content {
-    padding: 0 15px 13px;
-    color: var(--text);
-    font-size: 13px;
-    line-height: 1.65;
-    overflow-wrap: anywhere;
-}
-
+.post-content,
 .post-text {
-    padding: 0 15px 13px;
-    color: var(--text);
-    font-size: 13px;
-    line-height: 1.65;
+    padding: 0 15px 12px;
+
+    color: #202124;
+    font-size: 14px;
+    line-height: 1.5;
+
     overflow-wrap: anywhere;
 }
+
+.post-caption {
+    padding: 12px 15px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* POST MEDIA */
 
 .post-media,
 .post-media-wrapper,
@@ -547,37 +620,27 @@ a {
 }
 
 .post-media img,
-.post-media video,
 .post-image-wrapper img,
-.post-media-wrapper img,
-.post-media-wrapper video {
+.post-media-wrapper img {
+    display: block;
     width: 100%;
     max-height: 620px;
-    object-fit: contain;
+    object-fit: cover;
     background: #F0F2F5;
 }
 
 .post-media video,
 .post-media-wrapper video {
+    display: block;
     width: 100%;
-}
-
-.post-media img,
-.post-image-wrapper img {
-    object-fit: cover;
-}
-
-.post-media video,
-.post-media-wrapper video {
+    max-width: 100%;
+    height: auto;
+    max-height: 75vh;
     object-fit: contain;
+    background: #000;
 }
 
-.post-caption {
-    padding: 12px 15px;
-    font-size: 13px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
+/* POST ACTIONS */
 
 .post-actions {
     display: flex;
@@ -590,8 +653,10 @@ a {
     display: flex;
     align-items: center;
     gap: 6px;
+
     background: transparent;
     color: var(--text-secondary);
+
     font-size: 13px;
     transition: var(--transition);
 }
@@ -725,9 +790,11 @@ a {
 .profile-topbar {
     height: 58px;
     padding: 0 16px;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     background: white;
     border-bottom: 1px solid var(--border);
 }
@@ -735,11 +802,14 @@ a {
 .profile-topbar button {
     width: 38px;
     height: 38px;
+
     display: grid;
     place-items: center;
+
     border-radius: 12px;
     background: transparent;
     color: var(--navy);
+
     font-size: 18px;
 }
 
@@ -751,6 +821,7 @@ a {
     color: var(--navy);
     font-size: 15px;
     font-weight: 800;
+
     display: flex;
     align-items: center;
     gap: 8px;
@@ -778,27 +849,111 @@ a {
     gap: 25px;
 }
 
-.profile-avatar-wrapper {
-    width: 91px;
-    height: 91px;
-    min-width: 91px;
-    padding: 3px;
-    border-radius: 50%;
-    border: 2px solid var(--gold);
-    background: white;
-    overflow: hidden;
+/* AVATAR COLUMN */
+
+.profile-avatar-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
 }
 
+.profile-avatar-area {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    flex: 0 0 92px;
+}
+
+/* PROFILE AVATAR BUTTON */
+
+.profile-avatar-wrapper {
+    position: relative;
+
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    padding: 3px;
+
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+
+    background: white;
+    overflow: hidden;
+
+    cursor: pointer;
+}
+
+.profile-avatar-wrapper img,
 #profileAvatar {
     width: 100%;
     height: 100%;
+
     border-radius: 50%;
     object-fit: cover;
+
     background: var(--sapphire-light);
 }
 
+/* PROFILE STORY PLUS BUTTON */
+
+.profile-story-plus {
+    position: absolute;
+    right: -2px;
+    bottom: 0;
+
+    z-index: 5;
+
+    width: 30px;
+    height: 30px;
+
+    display: grid;
+    place-items: center;
+
+    border: 3px solid #fff;
+    border-radius: 50%;
+
+    background: var(--navy);
+    color: var(--gold);
+
+    font-size: 12px;
+
+    box-shadow: 0 3px 10px rgba(7, 23, 47, 0.2);
+
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.profile-story-plus:active {
+    transform: scale(0.88);
+    background: var(--sapphire);
+}
+
+.profile-story-plus:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+/* PROFILE STORY CAPTION */
+
+.profile-story-caption {
+    margin-top: 7px;
+
+    color: #A9874D;
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.6px;
+    text-align: center;
+}
+
+/* PROFILE STATS */
+
 .profile-stats {
     flex: 1;
+
     display: flex;
     align-items: center;
     justify-content: space-around;
@@ -824,6 +979,8 @@ a {
     font-weight: 500;
 }
 
+/* PROFILE BIO */
+
 .profile-bio {
     padding-top: 17px;
 }
@@ -842,6 +999,8 @@ a {
     overflow-wrap: anywhere;
 }
 
+/* PROFILE BUTTONS */
+
 .profile-buttons {
     display: flex;
     gap: 8px;
@@ -851,13 +1010,18 @@ a {
 .profile-buttons button {
     min-height: 37px;
     flex: 1;
+
     padding: 0 12px;
+
     border: 1px solid var(--border);
     border-radius: 10px;
+
     background: #F7F8FA;
     color: var(--navy);
+
     font-size: 11px;
     font-weight: 700;
+
     transition: var(--transition);
 }
 
@@ -869,9 +1033,11 @@ a {
 #profileAddPeopleBtn {
     flex: 0 0 42px;
     max-width: 42px;
+
     background: var(--navy);
     color: white;
     border-color: var(--navy);
+
     font-size: 14px;
 }
 
@@ -914,10 +1080,14 @@ a {
 .user-suggestion {
     flex: 0 0 145px;
     min-width: 145px;
+
     padding: 15px 10px;
+
     border: 1px solid var(--border);
     border-radius: 15px;
+
     background: white;
+
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -930,8 +1100,10 @@ a {
 .user-suggestion img {
     width: 55px;
     height: 55px;
+
     border-radius: 50%;
     object-fit: cover;
+
     background: var(--sapphire-light);
 }
 
@@ -939,9 +1111,11 @@ a {
 .suggested-user h4,
 .user-suggestion h4 {
     max-width: 120px;
+
     color: var(--navy);
     font-size: 11px;
     font-weight: 800;
+
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -959,9 +1133,12 @@ a {
 .user-suggestion button {
     width: 100%;
     min-height: 30px;
+
     border-radius: 8px;
+
     background: var(--navy);
     color: white;
+
     font-size: 10px;
     font-weight: 700;
 }
@@ -981,7 +1158,9 @@ a {
     display: flex;
     align-items: flex-start;
     gap: 15px;
+
     padding: 0 17px;
+
     overflow-x: auto;
     scrollbar-width: none;
 }
@@ -995,7 +1174,9 @@ a {
 .profile-highlight {
     flex: 0 0 62px;
     width: 62px;
+
     background: transparent;
+
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1007,9 +1188,12 @@ a {
 .profile-highlight img {
     width: 59px;
     height: 59px;
+
     border-radius: 50%;
+
     display: grid;
     place-items: center;
+
     object-fit: cover;
 }
 
@@ -1035,9 +1219,11 @@ a {
 
 .profile-tabs {
     height: 49px;
+
     display: flex;
     align-items: stretch;
     justify-content: space-around;
+
     background: white;
     border-bottom: 1px solid var(--border);
 }
@@ -1045,8 +1231,10 @@ a {
 .profile-tabs button {
     flex: 1;
     position: relative;
+
     background: transparent;
     color: #A0A7B3;
+
     font-size: 18px;
 }
 
@@ -1056,11 +1244,14 @@ a {
 
 .profile-tabs button.active::after {
     content: "";
+
     position: absolute;
     bottom: 0;
     left: 30%;
+
     width: 40%;
     height: 2px;
+
     background: var(--gold);
     border-radius: 5px;
 }
@@ -1104,6 +1295,7 @@ a {
     position: fixed;
     inset: 0;
     z-index: 2000;
+
     padding: 18px;
 
     display: flex;
@@ -1111,6 +1303,7 @@ a {
     justify-content: center;
 
     background: rgba(4, 15, 32, 0.65);
+
     backdrop-filter: blur(7px);
     -webkit-backdrop-filter: blur(7px);
 
@@ -1121,11 +1314,16 @@ a {
     width: 100%;
     max-width: 440px;
     max-height: 90vh;
+
     overflow-y: auto;
+
     padding: 23px 20px;
+
     border-radius: 22px;
+
     background: white;
     box-shadow: var(--shadow-lg);
+
     animation: modalAppear 0.25s ease;
 }
 
@@ -1164,11 +1362,15 @@ a {
 .modal-header button {
     width: 35px;
     height: 35px;
+
     border-radius: 50%;
+
     display: grid;
     place-items: center;
+
     background: var(--background);
     color: var(--navy);
+
     font-size: 16px;
 }
 
@@ -1188,13 +1390,19 @@ a {
 .modal-content select {
     width: 100%;
     min-height: 44px;
+
     padding: 12px 13px;
+
     outline: none;
+
     border: 1px solid var(--border);
     border-radius: 11px;
+
     background: #FAFBFC;
     color: var(--text);
+
     font-size: 13px;
+
     transition: border-color var(--transition);
 }
 
@@ -1219,11 +1427,15 @@ a {
 
 .modal-content form > button[type="submit"] {
     min-height: 46px;
+
     border-radius: 12px;
+
     background: var(--navy);
     color: white;
+
     font-size: 13px;
     font-weight: 800;
+
     transition: var(--transition);
 }
 
@@ -1239,8 +1451,10 @@ a {
 
 .create-type-selector {
     display: flex;
+
     padding: 4px;
     margin-bottom: 17px;
+
     background: #F1F3F6;
     border-radius: 12px;
 }
@@ -1248,9 +1462,12 @@ a {
 .create-type-selector button {
     flex: 1;
     height: 37px;
+
     border-radius: 9px;
+
     background: transparent;
     color: var(--text-secondary);
+
     font-size: 12px;
     font-weight: 700;
 }
@@ -1263,9 +1480,12 @@ a {
 
 #storyFields {
     padding: 18px;
+
     text-align: center;
+
     border: 1px dashed #C9D1DE;
     border-radius: 13px;
+
     background: #FAFBFD;
 }
 
@@ -1315,19 +1535,25 @@ a {
 
 .story-modal {
     padding: 0;
+
     background: rgba(0, 0, 0, 0.94);
+
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
 
 .story-viewer {
     position: relative;
+
     width: 100%;
     max-width: 440px;
+
     height: min(88vh, 780px);
     min-height: 450px;
+
     overflow: hidden;
     border-radius: 16px;
+
     background: #111;
 }
 
@@ -1336,20 +1562,26 @@ a {
     top: 16px;
     right: 15px;
     z-index: 20;
+
     width: 37px;
     height: 37px;
+
     border-radius: 50%;
+
     background: rgba(0, 0, 0, 0.5);
     color: white;
+
     font-size: 17px;
 }
 
 #storyViewerContent {
     width: 100%;
     height: 100%;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     overflow: hidden;
 }
 
@@ -1357,13 +1589,217 @@ a {
 #storyViewerContent video {
     width: 100%;
     height: 100%;
+
     object-fit: contain;
     background: #111;
 }
 
 
 /* ============================================================
-   23. TOAST NOTIFICATION
+   23. COMMENTS MODAL
+============================================================ */
+
+.comments-modal {
+    align-items: flex-end;
+    padding: 0;
+}
+
+.comments-content {
+    width: 100%;
+    max-width: 680px;
+
+    height: min(78vh, 680px);
+    max-height: 90vh;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 20px 17px 16px;
+
+    border-radius: 22px 22px 0 0;
+    overflow: hidden;
+
+    background: #fff;
+}
+
+.comments-content .modal-header {
+    flex: 0 0 auto;
+    margin-bottom: 12px;
+}
+
+.comments-list {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    padding: 8px 2px 18px;
+}
+
+.comment-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.comment-avatar {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+
+    border-radius: 50%;
+    object-fit: cover;
+
+    background: var(--sapphire-light);
+}
+
+.comment-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment-author {
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.comment-text {
+    margin-top: 3px;
+
+    color: #333;
+    font-size: 13px;
+    line-height: 1.55;
+
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.comment-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 5px;
+
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.comment-delete {
+    padding: 2px 0;
+    background: transparent;
+    color: var(--danger);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.comment-form {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 10px 0 0;
+    border-top: 1px solid var(--border);
+}
+
+.comment-form input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+
+    padding: 0 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 24px;
+
+    background: #F7F8FA;
+    color: var(--text);
+
+    font-size: 13px;
+    outline: none;
+}
+
+.comment-form input:focus {
+    border-color: var(--sapphire);
+    background: white;
+}
+
+.comment-form button {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--navy);
+    color: var(--gold);
+
+    font-size: 15px;
+}
+
+.comment-form button:active {
+    transform: scale(0.94);
+}
+
+.comments-content > .error-message {
+    margin-top: 7px;
+}
+
+.comments-empty {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.comments-empty i {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--gold);
+    font-size: 25px;
+}
+
+
+/* ============================================================
+   24. NOTIFICATIONS MODAL
+============================================================ */
+
+.notifications-modal .modal-content {
+    min-height: 220px;
+}
+
+#notificationsList {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.notifications-empty {
+    padding: 35px 12px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.notifications-empty i {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--gold);
+    font-size: 28px;
+}
+
+
+/* ============================================================
+   25. TOAST NOTIFICATION
 ============================================================ */
 
 .toast {
@@ -1389,6 +1825,7 @@ a {
 
     opacity: 0;
     visibility: hidden;
+
     transform: translate(-50%, 12px);
 
     transition: 0.25s ease;
@@ -1405,7 +1842,7 @@ a {
 
 
 /* ============================================================
-   24. MEDIA PICKERS
+   26. MEDIA PICKERS
 ============================================================ */
 
 #postFileInput,
@@ -1415,7 +1852,7 @@ a {
 
 
 /* ============================================================
-   25. SHARED NAVIGATION SPACE
+   27. SHARED NAVIGATION SPACE
 ============================================================ */
 
 #communityNavMount {
@@ -1424,7 +1861,7 @@ a {
 
 
 /* ============================================================
-   26. ACCESSIBILITY & INTERACTION
+   28. ACCESSIBILITY & INTERACTION
 ============================================================ */
 
 button:focus-visible,
@@ -1443,7 +1880,7 @@ a {
 
 
 /* ============================================================
-   27. TABLET
+   29. TABLET
 ============================================================ */
 
 @media (min-width: 600px) {
@@ -1467,8 +1904,9 @@ a {
         padding-right: 22px;
     }
 
-    .feed-section {
-        padding-top: 25px;
+    #feedContainer {
+        padding: 0 12px;
+        gap: 15px;
     }
 
     .post-card,
@@ -1478,19 +1916,18 @@ a {
         border-radius: 15px;
     }
 
-    #feedContainer {
-        padding: 0 12px;
-        gap: 15px;
-    }
-
     .profile-header {
         padding: 25px 22px;
     }
 
-    .profile-avatar-wrapper {
+    .profile-avatar-area {
         width: 105px;
         height: 105px;
-        min-width: 105px;
+    }
+
+    .profile-avatar-wrapper {
+        width: 100%;
+        height: 100%;
     }
 
     .profile-stats strong {
@@ -1501,11 +1938,20 @@ a {
         font-size: 11px;
     }
 
+    .comments-modal {
+        align-items: center;
+        padding: 18px;
+    }
+
+    .comments-content {
+        height: min(75vh, 680px);
+        border-radius: 22px;
+    }
 }
 
 
 /* ============================================================
-   28. DESKTOP
+   30. DESKTOP
 ============================================================ */
 
 @media (min-width: 900px) {
@@ -1553,7 +1999,7 @@ a {
 
 
 /* ============================================================
-   29. SMALL MOBILE DEVICES
+   31. SMALL MOBILE DEVICES
 ============================================================ */
 
 @media (max-width: 380px) {
@@ -1571,17 +2017,30 @@ a {
         padding-left: 12px;
     }
 
-    .story-item,
-    .story-card,
-    .story-user {
-        width: 61px;
+    .stories-container .story-item,
+    .stories-container .story-card,
+    .stories-container .story-user {
+        flex-basis: 68px;
+        width: 68px;
+        min-width: 68px;
     }
 
-    .story-avatar,
-    .story-ring,
-    .story-image-wrapper {
-        width: 57px;
-        height: 57px;
+    .stories-container .story-avatar,
+    .stories-container .story-ring,
+    .stories-container .story-image-wrapper,
+    .stories-container .story-item > div:first-child,
+    .stories-container .story-card > div:first-child,
+    .stories-container .story-user > div:first-child {
+        width: 59px;
+        height: 59px;
+        min-width: 59px;
+    }
+
+    .stories-container .story-item small,
+    .stories-container .story-card small,
+    .stories-container .story-user small {
+        width: 68px;
+        font-size: 10px;
     }
 
     .profile-header {
@@ -1592,10 +2051,15 @@ a {
         gap: 14px;
     }
 
-    .profile-avatar-wrapper {
-        width: 78px;
-        height: 78px;
-        min-width: 78px;
+    .profile-avatar-area {
+        width: 80px;
+        height: 80px;
+    }
+
+    .profile-story-plus {
+        width: 27px;
+        height: 27px;
+        font-size: 11px;
     }
 
     .profile-stats strong {
@@ -1615,11 +2079,23 @@ a {
         padding: 0 7px;
     }
 
+    .stories-brand {
+        padding-left: 13px;
+    }
+
+    .stories-brand-name {
+        font-size: 15px;
+    }
+
+    .stories-brand-label {
+        font-size: 9px;
+    }
+
 }
 
 
 /* ============================================================
-   30. REDUCED MOTION
+   32. REDUCED MOTION
 ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1636,114 +2112,56 @@ a {
 }
 
 
-/* =====================================================
-   STORY AVATAR — CIRCULAR FIX
-===================================================== */
-
-.stories-container .story-item,
-.stories-container .story-card,
-.stories-container .story-user {
-    flex: 0 0 76px;
-    width: 76px;
-    min-width: 76px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
-
-.stories-container .story-item img,
-.stories-container .story-card img,
-.stories-container .story-user img {
-    width: 68px !important;
-    height: 68px !important;
-    min-width: 68px;
-    aspect-ratio: 1 / 1;
-    border-radius: 50% !important;
-    object-fit: cover !important;
-    display: block;
-    overflow: hidden;
-}
-
-.stories-container .story-item > div:first-child,
-.stories-container .story-card > div:first-child,
-.stories-container .story-user > div:first-child {
-    width: 68px;
-    height: 68px;
-    min-width: 68px;
-    border-radius: 50%;
-    overflow: hidden;
-    flex-shrink: 0;
-}
-
-.stories-container .story-item small,
-.stories-container .story-card small,
-.stories-container .story-user small {
-    display: block;
-    width: 76px;
-    margin-top: 7px;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 10px;
-}
-
-
 /* ============================================================
-   31. VIDEO PLAYER — FEED AND BUNNY STREAM
+   33. BUNNY VIDEO PLAYER — PORTRAIT FEED
 ============================================================ */
 
-/* Native video elements */
-
-.post-media video,
-.post-media-wrapper video {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: 75vh;
-    object-fit: contain;
-    background: #000;
-}
-
-
-/* Bunny iframe player wrapper */
-
-.community-video-shell {
+.post-media .community-video-shell,
+.post-media-wrapper .community-video-shell {
     position: relative;
+
     display: block;
+
     width: 100%;
     max-width: 100%;
-    aspect-ratio: 16 / 9;
+
+    height: auto;
+    aspect-ratio: 9 / 16;
+
+    min-height: 0;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+
     overflow: hidden;
     background: #000;
+
     isolation: isolate;
 }
 
-/* Bunny iframe */
-
-.community-video-shell iframe {
+.post-media .community-video-shell iframe,
+.post-media-wrapper .community-video-shell iframe {
     position: absolute;
     inset: 0;
+
     display: block;
+
     width: 100%;
     height: 100%;
+
     min-height: 0;
     max-width: none;
+    max-height: none;
+
     border: 0;
     background: #000;
 }
 
-/* Keep feed player inside the post media area */
 
-.post-media .community-video-shell,
-.post-media-wrapper .community-video-shell {
-    width: 100%;
-    max-width: 100%;
-}
-
-/* Fullscreen control */
+/* ============================================================
+   34. BUNNY PLAYER FULLSCREEN CONTROL
+============================================================ */
 
 .community-video-fullscreen-btn {
     position: absolute;
@@ -1790,7 +2208,7 @@ a {
 
 
 /* ============================================================
-   32. BUNNY PLAYER — NATIVE FULLSCREEN
+   35. BUNNY PLAYER — NATIVE FULLSCREEN
 ============================================================ */
 
 .community-video-shell:fullscreen,
@@ -1818,8 +2236,6 @@ a {
     z-index: 2147483000 !important;
 }
 
-/* Expand the embedded Bunny player */
-
 .community-video-shell:fullscreen iframe,
 .community-video-shell:-webkit-full-screen iframe {
     position: absolute !important;
@@ -1830,12 +2246,9 @@ a {
 
     min-height: 100% !important;
     max-width: none !important;
-    max-height: none !important;
 
     border: 0 !important;
 }
-
-/* Move the fullscreen control to the top-right */
 
 .community-video-shell:fullscreen .community-video-fullscreen-btn,
 .community-video-shell:-webkit-full-screen .community-video-fullscreen-btn {
@@ -1857,17 +2270,11 @@ a {
 
 
 /* ============================================================
-   33. BUNNY PLAYER — FALLBACK FULLSCREEN
+   36. BUNNY PLAYER — FALLBACK FULLSCREEN
 ============================================================ */
-
-/*
-   JavaScript can apply this class when the browser does not
-   support requestFullscreen() or rejects the request.
-*/
 
 .community-video-shell.iqranix-video-fallback-fullscreen {
     position: fixed !important;
-
     inset: 0 !important;
 
     width: 100vw !important;
@@ -1900,7 +2307,6 @@ a {
 
     min-height: 100% !important;
     max-width: none !important;
-    max-height: none !important;
 
     border: 0 !important;
 }
@@ -1925,15 +2331,15 @@ a {
 
 
 /* ============================================================
-   34. STORY BUNNY PLAYER
+   37. STORY BUNNY PLAYER
 ============================================================ */
 
 #storyViewerContent .community-video-shell {
     width: 100%;
     height: 100%;
     min-height: 100%;
-    max-width: 100%;
 
+    max-width: 100%;
     aspect-ratio: auto;
 
     background: #000;
@@ -1944,20 +2350,20 @@ a {
     height: 100%;
 }
 
-/* Story video fullscreen */
-
 #storyViewerContent video {
     width: 100%;
     height: 100%;
+
     max-width: 100%;
     max-height: 100%;
+
     object-fit: contain;
     background: #000;
 }
 
 
 /* ============================================================
-   35. NATIVE VIDEO FULLSCREEN
+   38. NATIVE VIDEO FULLSCREEN
 ============================================================ */
 
 .post-media video:fullscreen,
@@ -1965,8 +2371,10 @@ a {
 video:fullscreen {
     width: 100vw !important;
     height: 100vh !important;
+
     max-width: 100vw !important;
     max-height: 100vh !important;
+
     object-fit: contain !important;
     background: #000 !important;
 }
@@ -1976,8 +2384,10 @@ video:fullscreen {
 video:-webkit-full-screen {
     width: 100vw !important;
     height: 100vh !important;
+
     max-width: 100vw !important;
     max-height: 100vh !important;
+
     object-fit: contain !important;
     background: #000 !important;
 }
@@ -1986,9 +2396,12 @@ video:-webkit-full-screen {
 .post-media-wrapper:has(video:fullscreen) {
     position: fixed !important;
     inset: 0 !important;
+
     z-index: 99999 !important;
+
     width: 100vw !important;
     height: 100vh !important;
+
     max-width: none !important;
     background: #000 !important;
 }
@@ -1999,7 +2412,7 @@ body:has(video:fullscreen) {
 
 
 /* ============================================================
-   36. MOBILE VIDEO PRESENTATION
+   39. MOBILE VIDEO PRESENTATION
 ============================================================ */
 
 @media (max-width: 600px) {
@@ -2014,25 +2427,26 @@ body:has(video:fullscreen) {
     .community-video-fullscreen-btn {
         right: 10px;
         bottom: 10px;
+
         width: 40px;
         height: 40px;
+
         font-size: 16px;
         border-radius: 12px;
     }
 
     .community-video-shell {
-        aspect-ratio: 16 / 9;
+        aspect-ratio: 9 / 16;
     }
 
     #storyViewerContent .community-video-shell {
         aspect-ratio: auto;
     }
-
 }
 
 
 /* ============================================================
-   37. DESKTOP VIDEO PRESENTATION
+   40. DESKTOP VIDEO PRESENTATION
 ============================================================ */
 
 @media (min-width: 900px) {
@@ -2050,12 +2464,11 @@ body:has(video:fullscreen) {
     .community-video-fullscreen-btn {
         opacity: 1;
     }
-
 }
 
 
 /* ============================================================
-   38. REDUCED MOTION — VIDEO CONTROLS
+   41. REDUCED MOTION — VIDEO CONTROLS
 ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -2063,238 +2476,4 @@ body:has(video:fullscreen) {
     .community-video-fullscreen-btn {
         transition: none !important;
     }
-
 }
-
-
-/* ============================================================
-   39. IQRANIX — INSTAGRAM-INSPIRED COMMUNITY FEED
-============================================================ */
-
-/* APP BACKGROUND */
-
-html,
-body,
-#communityApp {
-    background: #fff;
-}
-
-#communityApp {
-    padding-bottom: 80px;
-}
-
-#communityApp main {
-    width: 100%;
-    max-width: 680px;
-    margin: 0 auto;
-}
-
-/* TOP HEADER */
-
-.topbar {
-    height: 68px;
-    max-width: 680px;
-    padding: 0 20px;
-    background: #fff;
-    border-bottom: 1px solid #eee;
-    box-shadow: none;
-}
-
-.brand {
-    font-size: 22px;
-    font-weight: 850;
-    letter-spacing: 3px;
-    color: #07172F;
-}
-
-.header-icon {
-    width: 40px;
-    height: 40px;
-    color: #07172F;
-    font-size: 25px;
-}
-
-/* STORIES ROW */
-
-.stories-section {
-    display: block;
-    width: 100%;
-    padding: 14px 0 13px;
-    background: #fff;
-    border-bottom: 1px solid #eee;
-}
-
-.stories-container {
-    display: flex;
-    align-items: flex-start;
-    gap: 13px;
-    padding: 0 14px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-}
-
-.stories-container::-webkit-scrollbar {
-    display: none;
-}
-
-.stories-container .story-item,
-.stories-container .story-card,
-.stories-container .story-user {
-    flex: 0 0 76px;
-    width: 76px;
-    min-width: 76px;
-}
-
-.stories-container .story-avatar,
-.stories-container .story-ring,
-.stories-container .story-image-wrapper,
-.stories-container .story-item > div:first-child,
-.stories-container .story-card > div:first-child,
-.stories-container .story-user > div:first-child {
-    width: 68px;
-    height: 68px;
-    min-width: 68px;
-    padding: 3px;
-    border-radius: 50%;
-    overflow: hidden;
-    margin: 0 auto 6px;
-}
-
-.stories-container img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.stories-container small {
-    display: block;
-    width: 76px;
-    color: #333;
-    font-size: 11px;
-    font-weight: 500;
-    text-align: center;
-}
-
-/* FEED */
-
-.feed-section {
-    width: 100%;
-    padding: 0;
-    background: #fff;
-}
-
-.feed-heading {
-    display: none;
-}
-
-#feedContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 0;
-}
-
-/* POST CARD */
-
-.post-card,
-.feed-post,
-.community-post {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: #fff;
-    border: 0;
-    border-bottom: 9px solid #F4F5F7;
-    border-radius: 0;
-    box-shadow: none;
-    overflow: hidden;
-}
-
-/* POST HEADER */
-
-.post-header {
-    min-height: 68px;
-    padding: 10px 15px;
-    gap: 11px;
-    background: #fff;
-}
-
-.post-avatar,
-.post-user-avatar,
-.post-header img {
-    width: 43px;
-    height: 43px;
-    min-width: 43px;
-    border-radius: 50%;
-}
-
-.post-user-info h4,
-.post-author-info h4,
-.post-header h4 {
-    color: #111827;
-    font-size: 14px;
-    font-weight: 750;
-}
-
-.post-user-info p,
-.post-author-info p,
-.post-header small {
-    color: #9299A3;
-    font-size: 12px;
-}
-
-/* POST TEXT */
-
-.post-content,
-.post-text {
-    padding: 0 15px 12px;
-    color: #202124;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-
-   
-/* BUNNY VIDEO PLAYER — FULL-WIDTH PORTRAIT */
-
-.post-media .community-video-shell,
-.post-media-wrapper .community-video-shell {
-    position: relative;
-    display: block;
-
-    width: 100%;
-    max-width: 100%;
-
-    height: auto;
-    aspect-ratio: 9 / 16;
-
-    min-height: 0;
-    max-height: none;
-
-    margin: 0;
-    padding: 0;
-
-    overflow: hidden;
-    background: #000;
-    isolation: isolate;
-}
-
-.post-media .community-video-shell iframe,
-.post-media-wrapper .community-video-shell iframe {
-    position: absolute;
-    inset: 0;
-
-    display: block;
-    width: 100%;
-    height: 100%;
-
-    min-height: 0;
-    max-width: none;
-    max-height: none;
-
-    border: 0;
-    background: #000;
-}
- 
