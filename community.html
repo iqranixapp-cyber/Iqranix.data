@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="theme-color" content="#07172F">
-    <meta name="description" content="IQRANIX Community — Connect, share and grow together in islam.">
+    <meta name="description" content="IQRANIX Community — Connect, share and grow together in Islam.">
 
     <title>IQRANIX Community</title>
 
@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
@@ -35,6 +35,87 @@
         #postFields[hidden],
         #groupFields[hidden] {
             display: none !important;
+        }
+
+        /* IQRANIX story branding */
+        .stories-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px 4px;
+            color: #07172F;
+        }
+
+        .stories-brand-name {
+            font-family: "Playfair Display", serif;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .stories-brand-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            color: #A9874D;
+            text-transform: uppercase;
+        }
+
+        /* Profile story avatar and plus */
+        .profile-avatar-area {
+            position: relative;
+            width: 92px;
+            height: 92px;
+            flex: 0 0 92px;
+        }
+
+        .profile-avatar-wrapper {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #D8B978;
+            border-radius: 50%;
+            padding: 3px;
+            overflow: hidden;
+            background: #07172F;
+            cursor: pointer;
+        }
+
+        .profile-avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-story-plus {
+            position: absolute;
+            right: -2px;
+            bottom: 0;
+            width: 29px;
+            height: 29px;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            background: #07172F;
+            color: #E8CC91;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .profile-story-caption {
+            margin-top: 7px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #A9874D;
+        }
+
+        .profile-avatar-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
     </style>
 </head>
@@ -83,7 +164,6 @@
 
         </header>
 
-        <!-- MAIN CONTENT -->
         <main>
 
             <!-- HOME PAGE -->
@@ -91,9 +171,16 @@
 
                 <!-- STORIES -->
                 <section class="stories-section">
+
+                    <div class="stories-brand">
+                        <span class="stories-brand-name">IQRANIX</span>
+                        <span class="stories-brand-label">Share an Athar</span>
+                    </div>
+
                     <div class="stories-container" id="storiesContainer">
                         <!-- Stories loaded from Firebase -->
                     </div>
+
                 </section>
 
                 <!-- COMMUNITY FEED -->
@@ -149,16 +236,36 @@
 
                     <div class="profile-main">
 
-                        <button
-                            class="profile-avatar-wrapper"
-                            id="profileStoryBtn"
-                            type="button"
-                            aria-label="View your story"
-                            title="View your story">
+                        <div class="profile-avatar-column">
 
-                            <img id="profileAvatar" src="" alt="Profile picture">
+                            <div class="profile-avatar-area">
 
-                        </button>
+                                <button
+                                    class="profile-avatar-wrapper"
+                                    id="profileStoryBtn"
+                                    type="button"
+                                    aria-label="View your latest Athar">
+
+                                    <img id="profileAvatar" src="" alt="Profile picture">
+
+                                </button>
+
+                                <button
+                                    class="profile-story-plus"
+                                    id="profileStoryPlusBtn"
+                                    type="button"
+                                    aria-label="Share an Athar"
+                                    title="Share an Athar">
+
+                                    <i class="fa-solid fa-plus"></i>
+
+                                </button>
+
+                            </div>
+
+                            <span class="profile-story-caption">Share an Athar</span>
+
+                        </div>
 
                         <div class="profile-stats">
 
@@ -223,20 +330,20 @@
                 <!-- STORY HIGHLIGHTS -->
                 <section class="highlights-section">
 
-                    <div id="profileHighlights" class="highlights-container">
+                    <div class="highlights-container" id="profileHighlights">
 
                         <button
                             class="highlight-add"
                             id="createHighlightBtn"
                             type="button"
-                            aria-label="Add a story highlight"
-                            title="Add story">
+                            aria-label="Share an Athar"
+                            title="Share an Athar">
 
                             <span>
                                 <i class="fa-solid fa-plus"></i>
                             </span>
 
-                            <small>New</small>
+                            <small>Athar</small>
 
                         </button>
 
@@ -271,7 +378,6 @@
 
                 </div>
 
-                <!-- PROFILE POSTS -->
                 <section id="profilePosts" class="profile-posts">
                     <!-- User posts -->
                 </section>
@@ -300,7 +406,7 @@
         id="storyFileInput"
         accept="image/*,video/*"
         hidden
-        aria-label="Choose media for a story"
+        aria-label="Choose media for an Athar"
     >
 
     <!-- USERNAME MODAL -->
@@ -341,30 +447,20 @@
         <div class="modal-content">
 
             <div class="modal-header">
-
                 <h2 id="createModalTitle">Create Post</h2>
 
-                <button
-                    type="button"
-                    data-close="createModal"
-                    aria-label="Close">
+                <button type="button" data-close="createModal" aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
-
             </div>
 
             <div class="create-type-selector">
 
-                <button
-                    class="active"
-                    type="button"
-                    data-create-type="post">
+                <button class="active" type="button" data-create-type="post">
                     Post
                 </button>
 
-                <button
-                    type="button"
-                    data-create-type="group">
+                <button type="button" data-create-type="group">
                     Group
                 </button>
 
@@ -383,21 +479,14 @@
                 </div>
 
                 <div id="storyFields" hidden>
-                    <p>Choose a photo or video from your gallery to share a story.</p>
+                    <p>Choose a photo or video from your gallery to share an Athar.</p>
                 </div>
 
                 <div id="groupFields" hidden>
 
-                    <input
-                        id="groupName"
-                        type="text"
-                        placeholder="Group name"
-                    >
+                    <input id="groupName" type="text" placeholder="Group name">
 
-                    <textarea
-                        id="groupDescription"
-                        placeholder="Describe your group...">
-                    </textarea>
+                    <textarea id="groupDescription" placeholder="Describe your group..."></textarea>
 
                     <select id="groupCategory">
                         <option value="General">General</option>
@@ -430,10 +519,7 @@
 
                 <h2>Edit Profile</h2>
 
-                <button
-                    type="button"
-                    data-close="editProfileModal"
-                    aria-label="Close">
+                <button type="button" data-close="editProfileModal" aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
 
@@ -442,28 +528,13 @@
             <form id="editProfileForm">
 
                 <label for="editName">Display Name</label>
-
-                <input
-                    id="editName"
-                    type="text"
-                    placeholder="Your name"
-                >
+                <input id="editName" type="text" placeholder="Your name">
 
                 <label for="editAvatar">Profile Picture URL</label>
-
-                <input
-                    id="editAvatar"
-                    type="url"
-                    placeholder="Image URL"
-                >
+                <input id="editAvatar" type="url" placeholder="Image URL">
 
                 <label for="editBio">Bio</label>
-
-                <textarea
-                    id="editBio"
-                    rows="4"
-                    placeholder="Your bio">
-                    </textarea>
+                <textarea id="editBio" rows="4" placeholder="Your bio"></textarea>
 
                 <p id="editProfileError" class="error-message"></p>
 
@@ -505,19 +576,13 @@
 
                 <h2>Comments</h2>
 
-                <button
-                    type="button"
-                    data-close="commentsModal"
-                    aria-label="Close comments">
+                <button type="button" data-close="commentsModal" aria-label="Close comments">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
 
             </div>
 
-            <div
-                id="commentsList"
-                class="comments-list"
-                aria-live="polite">
+            <div id="commentsList" class="comments-list" aria-live="polite">
                 <!-- Comments loaded from Firebase -->
             </div>
 
@@ -553,10 +618,7 @@
 
                 <h2>Notifications</h2>
 
-                <button
-                    type="button"
-                    data-close="notificationsModal"
-                    aria-label="Close notifications">
+                <button type="button" data-close="notificationsModal" aria-label="Close notifications">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
 
