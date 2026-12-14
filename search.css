@@ -1,43 +1,59 @@
 
-/* =====================================================
-   IQRANIX — PREMIUM COMMUNITY SEARCH
-   Refined white + emerald visual system
-   Compatible with existing search.html and search.js
-===================================================== */
+/* =========================================================
+   IQRANIX COMMUNITY — PEOPLE SEARCH
+   Premium White & Emerald Design
+   File: search.css
+========================================================= */
 
 :root {
     --green: #087653;
-    --green-dark: #075c42;
-    --green-soft: #edf6f1;
-    --dark: #171d1a;
-    --text: #303a34;
-    --muted: #929a95;
+    --green-dark: #075b40;
+    --green-light: #e9f5ef;
+    --green-soft: #f3faf6;
+
+    --gold: #c9a65b;
+
+    --text: #17251f;
+    --muted: #87928b;
     --border: #edf0ed;
-    --soft: #f6f8f6;
+
     --white: #ffffff;
-    --shadow: 0 4px 18px rgba(18, 45, 32, 0.045);
+    --background: #ffffff;
+
+    --shadow:
+        0 8px 30px rgba(20, 65, 45, 0.055);
+
+    --radius-large: 25px;
+    --radius-medium: 17px;
+
+    --font: "DM Sans", sans-serif;
+    --display-font: "Playfair Display", serif;
 }
+
+
+/* =========================================================
+   RESET
+========================================================= */
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
-html,
+html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
 body {
     width: 100%;
-    min-height: 100%;
-    background: var(--white);
-    -webkit-text-size-adjust: 100%;
-}
-
-body {
-    font-family: "DM Sans", Arial, sans-serif;
-    color: var(--dark);
-    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: var(--font);
     overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -46,151 +62,309 @@ input {
 }
 
 button {
+    border: none;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
 }
 
-a {
-    color: inherit;
-    text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid rgba(8, 118, 83, 0.2);
+    outline-offset: 3px;
 }
 
 [hidden] {
     display: none !important;
 }
 
-/* =====================================================
+
+/* =========================================================
    MAIN PAGE
-===================================================== */
+========================================================= */
 
 .search-page {
     width: 100%;
-    max-width: 900px;
+    max-width: 760px;
     min-height: 100vh;
     margin: 0 auto;
+
+    padding:
+        max(20px, env(safe-area-inset-top))
+        22px
+        calc(110px + env(safe-area-inset-bottom));
+
+    background: var(--white);
 }
 
-/* =====================================================
+
+/* =========================================================
    HEADER
-===================================================== */
+========================================================= */
 
 .search-header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
     width: 100%;
-    padding: 20px 24px 19px;
-    background: rgba(255, 255, 255, 0.97);
-    border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    position: relative;
 }
 
-.search-title-row {
+
+/* TOP BAR */
+
+.search-topbar {
     display: flex;
     align-items: center;
-    gap: 13px;
-    min-height: 42px;
-    margin-bottom: 19px;
+    justify-content: space-between;
+    gap: 15px;
+
+    min-height: 55px;
+    margin-bottom: 30px;
 }
 
-.search-title-row h1 {
-    color: #18221c;
-    font-size: 28px;
-    line-height: 1.2;
-    font-weight: 700;
-    letter-spacing: -1px;
+.search-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-symbol {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--green);
+    background: var(--green-light);
+
+    border-radius: 15px;
+    font-size: 17px;
+}
+
+.brand-eyebrow {
+    display: block;
+    margin-bottom: 3px;
+
+    color: var(--green);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.search-brand h1 {
+    color: var(--text);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
 }
 
 .back-button {
-    display: none;
+    width: 42px;
+    height: 42px;
+
+    display: flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
+
+    color: var(--text);
+    background: #f6f8f6;
+
     border-radius: 50%;
-    background: var(--white);
-    color: var(--dark);
-    transition: background 0.2s ease;
+    font-size: 15px;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .back-button:active {
-    background: var(--soft);
+    transform: scale(0.93);
+    background: var(--green-light);
+    color: var(--green);
 }
 
-.back-button svg {
-    width: 21px;
-    height: 21px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
 
-.search-header.searching .back-button {
+/* =========================================================
+   INTRODUCTION HERO
+========================================================= */
+
+.search-introduction {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-height: 185px;
+    padding: 27px 25px;
+
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background:
+        linear-gradient(
+            120deg,
+            #edf8f1 0%,
+            #f5faf6 55%,
+            #e6f3eb 100%
+        );
+
+    border: 1px solid #e6f0e9;
+    border-radius: var(--radius-large);
+
+    margin-bottom: 22px;
 }
 
-.search-header.searching .search-title-row h1 {
-    display: none;
+.search-introduction::before {
+    content: "";
+    position: absolute;
+
+    width: 190px;
+    height: 190px;
+
+    right: -65px;
+    top: -95px;
+
+    border: 1px solid rgba(8, 118, 83, 0.09);
+    border-radius: 50%;
+
+    z-index: -1;
 }
 
-/* =====================================================
-   SEARCH BAR
-===================================================== */
+.search-introduction::after {
+    content: "";
+    position: absolute;
+
+    width: 135px;
+    height: 135px;
+
+    right: -35px;
+    bottom: -90px;
+
+    border: 1px solid rgba(8, 118, 83, 0.1);
+    border-radius: 50%;
+
+    z-index: -1;
+}
+
+.introduction-copy {
+    max-width: 330px;
+    position: relative;
+    z-index: 2;
+}
+
+.introduction-copy h2 {
+    color: #163b2b;
+
+    font-family: var(--display-font);
+    font-size: clamp(30px, 7vw, 39px);
+    font-weight: 700;
+
+    line-height: 1.18;
+    letter-spacing: -1px;
+}
+
+.introduction-copy h2 span {
+    color: var(--green);
+    font-style: italic;
+}
+
+.introduction-copy p {
+    max-width: 265px;
+    margin-top: 11px;
+
+    color: #718177;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.8;
+}
+
+.introduction-decoration {
+    width: 85px;
+    height: 85px;
+    min-width: 85px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-right: 5px;
+
+    color: var(--green);
+    background: rgba(255, 255, 255, 0.75);
+
+    border: 1px solid rgba(8, 118, 83, 0.1);
+    border-radius: 28px;
+
+    box-shadow:
+        0 12px 28px rgba(8, 118, 83, 0.07);
+
+    font-size: 31px;
+
+    transform: rotate(-7deg);
+}
+
+
+/* =========================================================
+   SEARCH INPUT
+========================================================= */
 
 .search-input-wrapper {
     width: 100%;
-    height: 54px;
+    min-height: 59px;
+
     display: flex;
     align-items: center;
     gap: 13px;
+
     padding: 0 17px;
-    background: #f5f7f5;
-    border: 1px solid #f0f2f0;
-    border-radius: 15px;
+
+    background: var(--white);
+
+    border: 1.5px solid #e8eee9;
+    border-radius: 18px;
+
+    box-shadow:
+        0 5px 20px rgba(20, 65, 45, 0.045);
+
     transition:
-        background 0.2s ease,
         border-color 0.2s ease,
         box-shadow 0.2s ease;
 }
 
 .search-input-wrapper:focus-within {
-    background: #ffffff;
-    border-color: rgba(8, 118, 83, 0.35);
-    box-shadow: 0 0 0 3px rgba(8, 118, 83, 0.055);
+    border-color: rgba(8, 118, 83, 0.55);
+
+    box-shadow:
+        0 0 0 4px rgba(8, 118, 83, 0.055),
+        0 7px 22px rgba(20, 65, 45, 0.06);
 }
 
 .search-icon {
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
-    fill: none;
-    stroke: #89938c;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    color: var(--green);
+    font-size: 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .search-input-wrapper input {
     width: 100%;
     min-width: 0;
-    height: 100%;
+    height: 56px;
+
     border: none;
     outline: none;
+
+    color: var(--text);
     background: transparent;
-    color: var(--dark);
+
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .search-input-wrapper input::placeholder {
-    color: #9ca49e;
-    font-weight: 400;
+    color: #a3ada6;
+    font-weight: 500;
 }
 
 .search-input-wrapper input::-webkit-search-cancel-button {
@@ -198,337 +372,480 @@ a {
 }
 
 #clearSearch {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+
     display: none;
-    width: 25px;
-    height: 25px;
-    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border: none;
+
+    color: #7e8982;
+    background: #f1f4f1;
+
     border-radius: 50%;
-    background: #e9ede9;
-    color: #68736b;
-    font-size: 19px;
-    line-height: 1;
+    font-size: 13px;
 }
 
 #clearSearch.visible {
     display: flex;
 }
 
-/* =====================================================
-   EXPLORE HEADING
-===================================================== */
-
-.explore-heading {
-    padding: 25px 17px 18px;
-}
-
-.explore-heading h2 {
-    color: #1c2921;
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.45px;
-}
-
-.explore-heading p {
-    margin-top: 6px;
-    color: #929a94;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-/* =====================================================
-   EXPLORE GRID
-===================================================== */
-
-.explore-grid {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3px;
-    align-items: start;
-}
-
-.explore-grid > * {
-    min-width: 0;
-}
-
-.explore-post {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    background: #f0f3f0;
-    isolation: isolate;
-}
-
-.explore-post img,
-.explore-post video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.35s ease;
-}
-
-@media (hover: hover) {
-    .explore-post:hover img,
-    .explore-post:hover video {
-        transform: scale(1.035);
-    }
-}
-
-.explore-post-overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: flex-end;
-    padding: 10px;
-    background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 0.48),
-        rgba(0, 0, 0, 0.04) 55%,
-        transparent
-    );
-    color: #ffffff;
-    pointer-events: none;
-}
-
-.explore-post-overlay span {
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.explore-post-video-icon {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 19px;
-    height: 19px;
-    fill: #ffffff;
-    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.25));
-}
-
-.text-post-placeholder {
-    width: 100%;
-    height: 100%;
+.search-hint {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 13px;
-    background: linear-gradient(145deg, #f0f7f2, #e5f0e8);
-    text-align: center;
-}
+    gap: 7px;
 
-.text-post-placeholder p {
-    color: #285a40;
-    font-size: 11px;
-    line-height: 1.6;
+    margin: 11px 4px 0;
+
+    color: #9aa49d;
+    font-size: 10px;
     font-weight: 600;
-    overflow-wrap: anywhere;
 }
 
-/* =====================================================
-   SECTION HEADINGS
-===================================================== */
+.search-hint i {
+    color: var(--green);
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   SECTION BLOCKS
+========================================================= */
+
+.section-block {
+    width: 100%;
+    margin-top: 36px;
+}
 
 .section-heading {
+    width: 100%;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 22px 17px 14px;
+    gap: 15px;
+
+    margin-bottom: 17px;
 }
 
-.section-heading h2 {
-    color: #202a23;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-}
+.section-eyebrow {
+    display: block;
+    margin-bottom: 6px;
 
-#clearRecentSearches {
-    padding: 5px 0 5px 10px;
-    border: none;
-    background: transparent;
     color: var(--green);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+
+.section-heading h2,
+.results-heading h2 {
+    color: var(--text);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+}
+
+.text-action {
+    padding: 8px 0;
+
+    color: var(--green);
+    background: transparent;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.text-action:active {
+    opacity: 0.6;
+}
+
+.section-description {
+    margin-top: -8px;
+    margin-bottom: 17px;
+
+    color: var(--muted);
     font-size: 12px;
-    font-weight: 600;
+    line-height: 1.6;
 }
 
-#clearRecentSearches:active {
-    opacity: 0.65;
+.section-decoration {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--green);
+    background: var(--green-soft);
+
+    border-radius: 12px;
+    font-size: 14px;
 }
 
-.suggested-heading {
-    margin-top: 13px;
-    border-top: 1px solid var(--border);
-}
 
-/* =====================================================
+/* =========================================================
    RECENT SEARCHES
-===================================================== */
+========================================================= */
 
 .recent-searches {
+    width: 100%;
+
     display: flex;
     flex-direction: column;
-    width: 100%;
+    gap: 2px;
 }
 
 .recent-search-item {
-    min-height: 61px;
+    width: 100%;
+    min-height: 57px;
+
     display: flex;
     align-items: center;
-    gap: 13px;
-    padding: 8px 17px;
-    transition: background 0.2s ease;
-}
+    gap: 12px;
 
-.recent-search-item:active {
-    background: #fafbfa;
+    padding: 8px 4px;
+
+    border-bottom: 1px solid #f0f2f0;
 }
 
 .recent-search-icon {
     width: 37px;
     height: 37px;
-    flex-shrink: 0;
+    min-width: 37px;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background: #f3f6f3;
-    color: #78847b;
+
+    color: #839188;
+    background: #f5f7f5;
+
+    border-radius: 12px;
+    font-size: 13px;
 }
 
-.recent-search-icon svg {
-    width: 17px;
-    height: 17px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-}
-
-.recent-search-text {
+.recent-search-info {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    color: #354038;
+}
+
+.recent-search-info span {
+    display: block;
+
+    color: var(--text);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 700;
+
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.remove-recent {
-    width: 29px;
-    height: 29px;
+.recent-search-item button {
+    width: 32px;
+    height: 32px;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    border: none;
-    border-radius: 50%;
+
+    color: #a1aaa4;
     background: transparent;
-    color: #a0a8a1;
-    font-size: 20px;
-}
 
-.remove-recent:active {
-    background: #f1f3f1;
-}
-
-.no-recent {
-    padding: 13px 17px;
-    color: #929a94;
+    border-radius: 50%;
     font-size: 12px;
 }
 
-/* =====================================================
-   PEOPLE RESULTS
-===================================================== */
+.recent-search-item button:active {
+    color: var(--green);
+    background: var(--green-light);
+}
+
+.recent-empty {
+    padding: 17px 15px;
+
+    color: #a0aaa3;
+    background: #fafbfa;
+
+    border: 1px dashed #e7ece8;
+    border-radius: 14px;
+
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+
+/* =========================================================
+   PEOPLE RESULTS / SUGGESTED USERS
+========================================================= */
 
 .people-results {
     width: 100%;
+
     display: flex;
     flex-direction: column;
-    padding: 0 17px 13px;
+    gap: 3px;
 }
 
-.person-result {
+.person-card {
     width: 100%;
-    min-height: 70px;
+    min-height: 79px;
+
     display: flex;
     align-items: center;
     gap: 13px;
-    padding: 9px 0;
-    border-bottom: 1px solid #f2f4f2;
-    transition: opacity 0.2s ease;
+
+    padding: 11px 10px;
+
+    background: var(--white);
+    border: 1px solid transparent;
+    border-radius: 17px;
+
+    text-decoration: none;
+    color: inherit;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
-.person-result:last-child {
-    border-bottom: none;
+.person-card:active {
+    background: #f5faf6;
+    border-color: #e6f1e9;
+    transform: scale(0.985);
 }
 
-.person-result-avatar {
-    width: 47px;
-    height: 47px;
-    flex-shrink: 0;
+.person-avatar {
+    width: 51px;
+    height: 51px;
+    min-width: 51px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    background: #eaf3ed;
+    color: var(--green);
+
+    border-radius: 50%;
+
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.person-avatar img {
     display: block;
+    width: 100%;
+    height: 100%;
+
     object-fit: cover;
     border-radius: 50%;
-    background: #f0f3f0;
-    border: 1px solid #edf0ed;
 }
 
-.person-result-info {
+.person-info {
     flex: 1;
     min-width: 0;
 }
 
-.person-result-info h3 {
-    overflow: hidden;
-    color: #202a23;
+.person-name {
+    display: block;
+    margin-bottom: 4px;
+
+    color: #1b2922;
+
     font-size: 13px;
-    font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+    font-weight: 800;
 
-.person-result-info p {
-    margin-top: 4px;
     overflow: hidden;
-    color: #929a94;
-    font-size: 11px;
-    font-weight: 400;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* =====================================================
-   LOADING
-===================================================== */
+.person-username {
+    display: block;
 
-.loading-state {
-    width: 100%;
+    color: #929d95;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.person-arrow {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 13px;
-    padding: 46px 15px;
-    color: #929a94;
-    font-size: 12px;
+
+    color: #8caa98;
+    background: #f4f8f5;
+
+    border-radius: 50%;
+    font-size: 11px;
+}
+
+.person-card:active .person-arrow {
+    color: var(--white);
+    background: var(--green);
+}
+
+
+/* =========================================================
+   SEARCH RESULTS HEADING
+========================================================= */
+
+.search-results-section {
+    width: 100%;
+    margin-top: 35px;
+}
+
+.results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 17px;
+}
+
+.results-heading h2 {
+    margin-bottom: 5px;
+}
+
+.results-heading p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.results-icon {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--green);
+    background: var(--green-light);
+
+    border-radius: 15px;
+    font-size: 17px;
+}
+
+
+/* =========================================================
+   EMPTY STATES
+========================================================= */
+
+.empty-state {
+    width: 100%;
+    padding: 42px 25px;
+
+    text-align: center;
+
+    background: #fafcfb;
+    border: 1px solid #edf2ee;
+    border-radius: 22px;
+}
+
+.empty-illustration {
+    width: 69px;
+    height: 69px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 17px;
+
+    color: var(--green);
+    background: var(--green-light);
+
+    border-radius: 23px;
+
+    font-size: 25px;
+}
+
+.empty-state h3 {
+    margin-bottom: 8px;
+
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.empty-state p {
+    max-width: 260px;
+    margin: 0 auto;
+
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+
+/* =========================================================
+   LOADING STATES
+========================================================= */
+
+.loading-state {
+    padding: 30px 15px;
+    text-align: center;
+}
+
+.loader,
+.mini-loader {
+    display: inline-block;
+
+    border: 2.5px solid #e5eee7;
+    border-top-color: var(--green);
+
+    border-radius: 50%;
+
+    animation: searchSpin 0.8s linear infinite;
 }
 
 .loader {
-    width: 25px;
-    height: 25px;
-    border: 2px solid #e9eee9;
-    border-top-color: var(--green);
-    border-radius: 50%;
-    animation: searchSpin 0.8s linear infinite;
+    width: 28px;
+    height: 28px;
+}
+
+.mini-loader {
+    width: 13px;
+    height: 13px;
+    border-width: 2px;
+}
+
+.loading-state p {
+    margin-top: 11px;
+
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.small-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 20px 10px;
+
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
 }
 
 @keyframes searchSpin {
@@ -537,123 +854,93 @@ a {
     }
 }
 
-.small-loading {
-    padding: 13px 17px;
-    color: #929a94;
-    font-size: 11px;
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (min-width: 600px) {
+
+    .search-page {
+        padding-top: 32px;
+        padding-left: 32px;
+        padding-right: 32px;
+    }
+
+    .search-topbar {
+        margin-bottom: 35px;
+    }
+
+    .search-introduction {
+        min-height: 210px;
+        padding: 35px;
+    }
+
+    .introduction-decoration {
+        width: 105px;
+        height: 105px;
+        min-width: 105px;
+
+        font-size: 38px;
+        border-radius: 32px;
+    }
+
+    .section-block {
+        margin-top: 42px;
+    }
+
+    .person-card {
+        min-height: 83px;
+        padding: 12px 14px;
+    }
+
 }
 
-/* =====================================================
-   EMPTY STATES
-===================================================== */
 
-.empty-state {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px 20px;
-    text-align: center;
-}
-
-.empty-icon {
-    width: 59px;
-    height: 59px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 17px;
-    border: 1px solid #dce9df;
-    border-radius: 50%;
-    background: #f5faf6;
-    color: var(--green);
-    font-size: 25px;
-}
-
-.empty-state h3 {
-    color: #253129;
-    font-size: 14px;
-    font-weight: 700;
-}
-
-.empty-state p {
-    margin-top: 7px;
-    color: #969e98;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-/* =====================================================
-   SMALL MOBILE SCREENS
-===================================================== */
+/* =========================================================
+   SMALL MOBILE DEVICES
+========================================================= */
 
 @media (max-width: 380px) {
 
-    .search-header {
-        padding: 17px 17px 16px;
+    .search-page {
+        padding-left: 15px;
+        padding-right: 15px;
     }
 
-    .search-title-row h1 {
-        font-size: 25px;
+    .search-introduction {
+        min-height: 165px;
+        padding: 21px 17px;
     }
 
-    .search-input-wrapper {
-        height: 51px;
+    .introduction-copy h2 {
+        font-size: 29px;
     }
 
-    .explore-heading {
-        padding-left: 14px;
-        padding-right: 14px;
+    .introduction-copy p {
+        max-width: 210px;
+        font-size: 11px;
     }
 
-    .explore-grid {
-        gap: 2px;
+    .introduction-decoration {
+        width: 65px;
+        height: 65px;
+        min-width: 65px;
+
+        font-size: 24px;
+        border-radius: 22px;
     }
 
-    .people-results {
-        padding-left: 14px;
-        padding-right: 14px;
-    }
-
-}
-
-/* =====================================================
-   TABLET AND DESKTOP
-===================================================== */
-
-@media (min-width: 700px) {
-
-    .search-header {
-        padding: 23px 26px 21px;
-    }
-
-    .search-title-row h1 {
-        font-size: 30px;
-    }
-
-    .search-input-wrapper {
-        max-width: 650px;
-        height: 56px;
-    }
-
-    .explore-heading {
-        padding: 28px 19px 20px;
-    }
-
-    .explore-grid {
-        gap: 4px;
-    }
-
-    .explore-post {
-        border-radius: 2px;
+    .section-heading h2 {
+        font-size: 17px;
     }
 
 }
 
-/* =====================================================
-   REDUCED MOTION
-===================================================== */
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
