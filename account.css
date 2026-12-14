@@ -223,25 +223,57 @@ text-align: center;
 color: #D13C3C;
 }
 
-/* =========================================================
-PROFILE SECTION
-========================================================= */
-
-.profile-section {
-position: relative;
-width: 100%;
-padding-top: 5px;
-padding-bottom: 17px;
+/* PROFILE SECTION */
+.profile-main {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 88px;
+    margin-top: 8px;
 }
 
-.profile-main {
-position: relative;
-z-index: 3;
-display: flex;
-align-items: center;
-gap: 12px;
-min-height: 88px;
-margin-top: -49px;
+/* SMALL PHONES */
+@media (max-width: 420px) {
+    .profile-main {
+        min-height: 82px;
+        margin-top: 8px;
+        gap: 9px;
+    }
+}
+
+/* VERY NARROW PHONES */
+@media (max-width: 350px) {
+    .profile-main {
+        min-height: 74px;
+        margin-top: 7px;
+        gap: 7px;
+    }
+}
+
+/* TABLETS */
+@media (min-width: 600px) {
+    .profile-main {
+        min-height: 112px;
+        margin-top: 10px;
+    }
+}
+
+/* LAPTOPS AND DESKTOPS */
+@media (min-width: 900px) {
+    .profile-main {
+        min-height: 125px;
+        margin-top: 12px;
+    }
+}
+
+/* LARGE DESKTOPS */
+@media (min-width: 1200px) {
+    .profile-main {
+        min-height: 135px;
+        margin-top: 12px;
+    }
 }
 
 /* =========================================================
