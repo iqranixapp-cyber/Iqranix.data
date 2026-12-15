@@ -1093,3 +1093,138 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 }
 
+
+/* ============================================================
+   FULL-WIDTH COMMUNITY POSTS
+   Instagram-inspired edge-to-edge feed on mobile.
+   Stories and feed controls remain neatly aligned.
+============================================================ */
+
+.community-main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.nur-section,
+.feed-toolbar {
+  width: min(100% - 32px, 650px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.community-feed,
+.video-feed {
+  width: 100%;
+  gap: 0;
+}
+
+.post-card {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #e9edf2;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff;
+}
+
+.post-header {
+  min-height: 76px;
+  padding: 12px 16px;
+}
+
+.post-caption {
+  padding: 0 16px 13px;
+}
+
+.post-media {
+  width: 100%;
+  max-height: none;
+  overflow: hidden;
+  background: #061b3d;
+}
+
+.post-media > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  background: #061b3d;
+}
+
+.post-video-media {
+  width: 100%;
+  background: #061b3d;
+}
+
+.community-video-shell {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: #061b3d;
+}
+
+.post-actions {
+  height: 58px;
+  padding: 0 18px;
+  gap: 24px;
+  border-top: 0;
+}
+
+.post-action i {
+  font-size: 21px;
+}
+
+.post-action {
+  font-size: 13px;
+}
+
+/* Keep non-feed pages comfortably readable. */
+.profile-page,
+.explore-page {
+  width: min(100% - 32px, 650px);
+  margin: 0 auto;
+}
+
+@media (min-width: 700px) {
+  .community-main {
+    width: 100%;
+  }
+
+  .community-feed,
+  .video-feed {
+    width: min(100%, 760px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .post-card {
+    border-left: 1px solid #edf0f4;
+    border-right: 1px solid #edf0f4;
+  }
+}
+
+@media (max-width: 420px) {
+  .community-main {
+    width: 100%;
+  }
+
+  .nur-section,
+  .feed-toolbar {
+    width: calc(100% - 30px);
+  }
+
+  .post-header {
+    padding: 12px 16px;
+  }
+
+  .post-caption {
+    padding: 0 16px 13px;
+  }
+
+  .post-actions {
+    padding: 0 18px;
+    gap: 22px;
+  }
+}
