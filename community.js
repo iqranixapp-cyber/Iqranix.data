@@ -2336,14 +2336,22 @@ function renderBunnyPlayer(
 
     // Player.js controls playback as the card enters/leaves the viewport.
     // Keep the embed muted until the viewer explicitly enables sound once.
+    const isStoryPlayer = className.includes("story-video-player");
+    const shellStyle = isStoryPlayer
+        ? "position:absolute;inset:0;width:100%;height:100%;"
+        : "position:relative;";
+    const frameStyle = isStoryPlayer
+        ? "display:block;position:absolute;inset:0;width:100%;height:100%;border:0;"
+        : "";
     const controlledUrl = new URL(playerUrl);
     controlledUrl.searchParams.set("autoplay", "false");
     controlledUrl.searchParams.set("muted", "true");
 
     return `
-        <div class="community-video-shell" style="position:relative">
+        <div class="community-video-shell" style="${shellStyle}">
             <iframe
                 class="${escapeHTML(className)}"
+                style="${frameStyle}"
                 src="${escapeHTML(controlledUrl.href)}"
                 loading="${loading === "eager" ? "eager" : "lazy"}"
                 allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen"
@@ -3016,6 +3024,14 @@ function showStory(story) {
 
     if (!container || !currentUser) return;
 
+    // The story viewer content is an empty div inside the modal card. Give it
+    // an explicit full-card containing block so percentage-height video
+    // wrappers and Bunny iframes have a real height on mobile browsers.
+    container.style.position = "absolute";
+    container.style.inset = "0";
+    container.style.width = "100%";
+    container.style.height = "100%";
+
     activeStory = story;
     pauseOtherBunnyVideos(null);
 
@@ -3023,7 +3039,7 @@ function showStory(story) {
 
     if (story.mediaUrl && story.mediaType === "video") {
         mediaHTML = `
-            <div class="story-video-container">
+            <div class="story-video-container" style="position:absolute;inset:0;width:100%;height:100%;">
                 ${renderBunnyPlayer(
                     story,
                     "story-media story-video-player",
