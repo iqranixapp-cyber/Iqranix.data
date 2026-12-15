@@ -7,138 +7,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="theme-color" content="#07172F">
-    <meta name="description" content="IQRANIX Community — Connect, share and grow together in Islam.">
+    <meta name="description" content="IQRANIX Community — A space to connect, share beneficial knowledge and grow together.">
 
     <title>IQRANIX Community</title>
-
-    <link rel="stylesheet" href="community.css">
-    <link rel="stylesheet" href="community-nav.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+    <link rel="stylesheet" href="community-nav.css">
+    <link rel="stylesheet" href="community.css">
+
     <style>
-        #communityAccessLoader[hidden],
-        #communityApp[hidden],
-        #authRequired[hidden],
-        #usernameModal[hidden],
-        #createModal[hidden],
-        #editProfileModal[hidden],
-        #storyModal[hidden],
-        #commentsModal[hidden],
-        #notificationsModal[hidden],
-        #storyFields[hidden],
-        #postFields[hidden],
-        #groupFields[hidden] {
+        [hidden] {
             display: none !important;
-        }
-
-        /* IQRANIX story branding */
-        .stories-brand {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 16px 4px;
-            color: #07172F;
-        }
-
-        .stories-brand-name {
-            font-family: "Playfair Display", serif;
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: 2px;
-        }
-
-        .stories-brand-label {
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 1.5px;
-            color: #A9874D;
-            text-transform: uppercase;
-        }
-
-        /* Profile story avatar and plus */
-        .profile-avatar-area {
-            position: relative;
-            width: 92px;
-            height: 92px;
-            flex: 0 0 92px;
-        }
-
-        .profile-avatar-wrapper {
-            width: 100%;
-            height: 100%;
-            border: 2px solid #D8B978;
-            border-radius: 50%;
-            padding: 3px;
-            overflow: hidden;
-            background: #07172F;
-            cursor: pointer;
-        }
-
-        .profile-avatar-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-        }
-
-        .profile-story-plus {
-            position: absolute;
-            right: -2px;
-            bottom: 0;
-            width: 29px;
-            height: 29px;
-            border: 3px solid #fff;
-            border-radius: 50%;
-            background: #07172F;
-            color: #E8CC91;
-            display: grid;
-            place-items: center;
-            font-size: 12px;
-            cursor: pointer;
-            z-index: 2;
-        }
-
-        .profile-story-caption {
-            margin-top: 7px;
-            text-align: center;
-            font-size: 11px;
-            font-weight: 600;
-            color: #A9874D;
-        }
-
-        .profile-avatar-column {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
         }
     </style>
 </head>
 
 <body>
 
-    <!-- COMMUNITY LOADER -->
+    <!-- =========================================
+         ACCESS LOADER
+    ========================================== -->
+
     <div id="communityAccessLoader" class="loader" hidden>
         <div class="loader-logo">IQ</div>
-        <p>Loading IQRANIX...</p>
+        <p>Preparing your community...</p>
     </div>
 
-    <!-- AUTH REQUIRED -->
-    <section id="authRequired" hidden>
-        <h2>Welcome to IQRANIX</h2>
-        <p>Please log in to access the community.</p>
-        <a href="login.html">Go to Login</a>
+    <!-- =========================================
+         AUTH REQUIRED
+    ========================================== -->
+
+    <section id="authRequired" class="auth-required" hidden>
+
+        <div class="auth-card">
+            <div class="auth-logo">IQ</div>
+
+            <span class="auth-eyebrow">IQRANIX COMMUNITY</span>
+
+            <h2>Welcome to the Ummah.</h2>
+
+            <p>
+                Sign in to connect, share beneficial knowledge
+                and grow with the community.
+            </p>
+
+            <a href="login.html" class="auth-login-btn">
+                Continue to Login
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
     </section>
 
-    <!-- COMMUNITY APP -->
-    <div id="communityApp" hidden>
+    <!-- =========================================
+         COMMUNITY APPLICATION
+    ========================================== -->
 
-        <!-- TOP HEADER -->
+    <div id="communityApp" class="community-app" hidden>
+
+        <!-- TOP NAVIGATION -->
+
         <header class="topbar">
 
             <button
@@ -146,66 +80,170 @@
                 id="mobileCreateBtn"
                 type="button"
                 aria-label="Create a post"
-                title="Create post">
+                title="Create">
+
                 <i class="fa-solid fa-plus"></i>
+
             </button>
 
-            <a href="community.html" class="brand">
-                IQRANIX
+            <a href="community.html" class="brand" aria-label="IQRANIX Community Home">
+
+                <span class="brand-mark">IQ</span>
+
+                <span class="brand-wordmark">IQRANIX</span>
+
             </a>
 
             <button
-                class="header-icon"
+                class="header-icon notification-trigger"
                 id="notificationBtn"
                 type="button"
-                aria-label="Notifications">
-                <i class="fa-regular fa-heart"></i>
+                aria-label="Notifications"
+                title="Notifications">
+
+                <i class="fa-regular fa-bell"></i>
+
+                <span class="notification-indicator"></span>
+
             </button>
 
         </header>
 
-        <main>
+        <main class="community-main">
 
-            <!-- HOME PAGE -->
+            <!-- =================================
+                 HOME PAGE
+            ================================== -->
+
             <section id="homePage" class="page active">
 
-                <!-- STORIES -->
-                <section class="stories-section">
+                <!-- COMMUNITY INTRODUCTION -->
 
-                    <div class="stories-brand">
-                        <span class="stories-brand-name">IQRANIX</span>
-                        <span class="stories-brand-label">Share an Athar</span>
+                <section class="community-intro">
+
+                    <div class="intro-copy">
+
+                        <span class="intro-eyebrow">
+                            <span class="intro-line"></span>
+                            THE IQRANIX UMMAH
+                        </span>
+
+                        <h1>
+                            Together in
+                            <span>beneficial</span>
+                            moments.
+                        </h1>
+
+                        <p>
+                            Connect with people, exchange knowledge
+                            and share what brings benefit.
+                        </p>
+
                     </div>
 
-                    <div class="stories-container" id="storiesContainer">
-                        <!-- Stories loaded from Firebase -->
+                    <div class="intro-decoration" aria-hidden="true">
+                        <span class="intro-decoration-ring"></span>
+                        <span class="intro-decoration-mark">IQ</span>
                     </div>
 
                 </section>
 
-                <!-- COMMUNITY FEED -->
+                <!-- =================================
+                     ATHAR STORIES
+                ================================== -->
+
+                <section class="stories-section">
+
+                    <div class="section-topline">
+
+                        <div class="section-title-group">
+
+                            <span class="section-kicker">MOMENTS OF BENEFIT</span>
+
+                            <h2>Share an Athar</h2>
+
+                        </div>
+
+                        <span class="section-symbol">
+                            <i class="fa-solid fa-sparkles"></i>
+                        </span>
+
+                    </div>
+
+                    <div class="stories-brand">
+
+                        <span class="stories-brand-name">IQRANIX</span>
+
+                        <span class="stories-brand-divider"></span>
+
+                        <span class="stories-brand-label">SHARE AN ATHAR</span>
+
+                    </div>
+
+                    <div
+                        class="stories-container"
+                        id="storiesContainer"
+                        aria-label="Community stories">
+
+                        <!-- Stories are rendered by community.js -->
+
+                    </div>
+
+                </section>
+
+                <!-- =================================
+                     COMMUNITY FEED
+                ================================== -->
+
                 <section class="feed-section">
 
                     <div class="feed-heading">
-                        <h3>Community</h3>
 
-                        <select id="feedFilter" aria-label="Filter community posts">
-                            <option value="latest">Latest</option>
-                            <option value="popular">Popular</option>
-                            <option value="following">Following</option>
-                        </select>
+                        <div class="feed-heading-copy">
+
+                            <span class="section-kicker">FROM THE UMMAH</span>
+
+                            <h2>Community</h2>
+
+                            <p>Discover what others are sharing.</p>
+
+                        </div>
+
+                        <div class="feed-filter-wrap">
+
+                            <i class="fa-solid fa-sliders"></i>
+
+                            <select id="feedFilter" aria-label="Filter community posts">
+
+                                <option value="latest">Latest</option>
+
+                                <option value="popular">Popular</option>
+
+                                <option value="following">Following</option>
+
+                            </select>
+
+                        </div>
+
                     </div>
 
-                    <div id="feedContainer">
-                        <!-- Posts loaded from Firebase -->
+                    <div id="feedContainer" class="feed-container">
+
+                        <!-- Posts are rendered by community.js -->
+
                     </div>
 
                 </section>
 
             </section>
 
-            <!-- PROFILE PAGE -->
+            <!-- =================================
+                 PROFILE PAGE
+            ================================== -->
+
             <section id="profilePage" class="page">
+
+                <!-- PROFILE NAVIGATION -->
 
                 <div class="profile-topbar">
 
@@ -213,131 +251,201 @@
                         id="profileCreateBtn"
                         type="button"
                         aria-label="Create a post"
-                        title="Create post">
+                        title="Create">
+
                         <i class="fa-solid fa-plus"></i>
+
                     </button>
 
-                    <h2 id="profileUsernameHeading">
-                        username
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </h2>
+                    <div class="profile-heading">
+
+                        <span class="profile-heading-label">YOUR SPACE</span>
+
+                        <h2 id="profileUsernameHeading">
+                            username
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </h2>
+
+                    </div>
 
                     <button
                         id="profileMenuBtn"
                         type="button"
                         aria-label="Profile menu">
-                        <i class="fa-solid fa-bars"></i>
+
+                        <i class="fa-solid fa-ellipsis"></i>
+
                     </button>
 
                 </div>
 
-                <!-- PROFILE INFORMATION -->
+                <!-- PROFILE IDENTITY -->
+
                 <section class="profile-header">
 
-                    <div class="profile-main">
+                    <div class="profile-cover">
 
-                        <div class="profile-avatar-column">
+                        <div class="profile-cover-pattern"></div>
 
-                            <div class="profile-avatar-area">
+                        <span class="profile-cover-wordmark">IQRANIX</span>
 
-                                <button
-                                    class="profile-avatar-wrapper"
-                                    id="profileStoryBtn"
-                                    type="button"
-                                    aria-label="View your latest Athar">
-
-                                    <img id="profileAvatar" src="" alt="Profile picture">
-
-                                </button>
-
-                                <button
-                                    class="profile-story-plus"
-                                    id="profileStoryPlusBtn"
-                                    type="button"
-                                    aria-label="Share an Athar"
-                                    title="Share an Athar">
-
-                                    <i class="fa-solid fa-plus"></i>
-
-                                </button>
-
-                            </div>
-
-                            <span class="profile-story-caption">Share an Athar</span>
-
-                        </div>
-
-                        <div class="profile-stats">
-
-                            <div>
-                                <strong id="profilePostCount">0</strong>
-                                <span>Posts</span>
-                            </div>
-
-                            <div>
-                                <strong id="profileFollowerCount">0</strong>
-                                <span>Followers</span>
-                            </div>
-
-                            <div>
-                                <strong id="profileFollowingCount">0</strong>
-                                <span>Following</span>
-                            </div>
-
-                        </div>
+                        <span class="profile-cover-caption">
+                            A COMMUNITY OF BENEFIT
+                        </span>
 
                     </div>
 
-                    <div class="profile-bio">
-                        <h3 id="profileName">Your Name</h3>
-                        <p id="profileBio">Welcome to my IQRANIX profile.</p>
-                    </div>
+                    <div class="profile-information">
 
-                    <div class="profile-buttons">
+                        <div class="profile-main">
 
-                        <button id="editProfileBtn" type="button">
-                            Edit Profile
-                        </button>
+                            <div class="profile-avatar-column">
 
-                        <button id="shareProfileBtn" type="button">
-                            Share Profile
-                        </button>
+                                <div class="profile-avatar-area">
 
-                        <button
-                            id="profileAddPeopleBtn"
-                            type="button"
-                            aria-label="Discover people">
-                            <i class="fa-solid fa-user-plus"></i>
-                        </button>
+                                    <button
+                                        class="profile-avatar-wrapper"
+                                        id="profileStoryBtn"
+                                        type="button"
+                                        aria-label="View your latest Athar">
+
+                                        <img
+                                            id="profileAvatar"
+                                            src=""
+                                            alt="Profile picture">
+
+                                    </button>
+
+                                    <button
+                                        class="profile-story-plus"
+                                        id="profileStoryPlusBtn"
+                                        type="button"
+                                        aria-label="Share an Athar"
+                                        title="Share an Athar">
+
+                                        <i class="fa-solid fa-plus"></i>
+
+                                    </button>
+
+                                </div>
+
+                                <span class="profile-story-caption">
+                                    Share an Athar
+                                </span>
+
+                            </div>
+
+                            <div class="profile-stats">
+
+                                <div class="profile-stat">
+                                    <strong id="profilePostCount">0</strong>
+                                    <span>Posts</span>
+                                </div>
+
+                                <div class="profile-stat">
+                                    <strong id="profileFollowerCount">0</strong>
+                                    <span>Followers</span>
+                                </div>
+
+                                <div class="profile-stat">
+                                    <strong id="profileFollowingCount">0</strong>
+                                    <span>Following</span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="profile-bio">
+
+                            <span class="profile-bio-label">YOUR IDENTITY</span>
+
+                            <h3 id="profileName">Your Name</h3>
+
+                            <p id="profileBio">
+                                Welcome to my IQRANIX profile.
+                            </p>
+
+                        </div>
+
+                        <div class="profile-buttons">
+
+                            <button id="editProfileBtn" type="button">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                                Edit Profile
+                            </button>
+
+                            <button id="shareProfileBtn" type="button">
+                                <i class="fa-solid fa-share-nodes"></i>
+                                Share Profile
+                            </button>
+
+                            <button
+                                id="profileAddPeopleBtn"
+                                type="button"
+                                aria-label="Discover people"
+                                title="Discover people">
+
+                                <i class="fa-solid fa-user-plus"></i>
+
+                            </button>
+
+                        </div>
 
                     </div>
 
                 </section>
 
                 <!-- DISCOVER PEOPLE -->
+
                 <section class="discover-section">
 
                     <div class="section-heading">
-                        <h3>Discover People</h3>
+
+                        <div>
+                            <span class="section-kicker">GROW YOUR CIRCLE</span>
+                            <h3>Discover People</h3>
+                        </div>
+
+                        <span class="discover-heading-icon">
+                            <i class="fa-solid fa-users"></i>
+                        </span>
+
                     </div>
 
-                    <div id="exploreResults" class="discover-container">
-                        <!-- Suggested people -->
+                    <div
+                        id="exploreResults"
+                        class="discover-container">
+
+                        <!-- Suggested people are rendered by community.js -->
+
                     </div>
 
                 </section>
 
-                <!-- STORY HIGHLIGHTS -->
+                <!-- ATHAR HIGHLIGHTS -->
+
                 <section class="highlights-section">
 
-                    <div class="highlights-container" id="profileHighlights">
+                    <div class="section-heading">
+
+                        <div>
+                            <span class="section-kicker">YOUR COLLECTION</span>
+                            <h3>Highlights</h3>
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="highlights-container"
+                        id="profileHighlights">
 
                         <button
                             class="highlight-add"
                             id="createHighlightBtn"
                             type="button"
-                            aria-label="Share an Athar"
-                            title="Share an Athar">
+                            aria-label="Create an Athar highlight"
+                            title="Create highlight">
 
                             <span>
                                 <i class="fa-solid fa-plus"></i>
@@ -351,35 +459,62 @@
 
                 </section>
 
-                <!-- PROFILE CONTENT TABS -->
-                <div class="profile-tabs">
+                <!-- PROFILE CONTENT -->
 
-                    <button
-                        class="active"
-                        data-profile-tab="posts"
-                        type="button"
-                        aria-label="Posts">
-                        <i class="fa-solid fa-table-cells"></i>
-                    </button>
+                <section class="profile-content-section">
 
-                    <button
-                        data-profile-tab="reels"
-                        type="button"
-                        aria-label="Reels">
-                        <i class="fa-solid fa-clapperboard"></i>
-                    </button>
+                    <div class="profile-content-heading">
 
-                    <button
-                        data-profile-tab="tagged"
-                        type="button"
-                        aria-label="Tagged">
-                        <i class="fa-regular fa-user"></i>
-                    </button>
+                        <div>
+                            <span class="section-kicker">YOUR CONTRIBUTIONS</span>
+                            <h3>Your Activity</h3>
+                        </div>
 
-                </div>
+                    </div>
 
-                <section id="profilePosts" class="profile-posts">
-                    <!-- User posts -->
+                    <div class="profile-tabs">
+
+                        <button
+                            class="active"
+                            data-profile-tab="posts"
+                            type="button"
+                            aria-label="Posts"
+                            title="Posts">
+
+                            <i class="fa-solid fa-table-cells"></i>
+
+                        </button>
+
+                        <button
+                            data-profile-tab="reels"
+                            type="button"
+                            aria-label="Reels"
+                            title="Reels">
+
+                            <i class="fa-solid fa-clapperboard"></i>
+
+                        </button>
+
+                        <button
+                            data-profile-tab="tagged"
+                            type="button"
+                            aria-label="Tagged"
+                            title="Tagged">
+
+                            <i class="fa-regular fa-user"></i>
+
+                        </button>
+
+                    </div>
+
+                    <section
+                        id="profilePosts"
+                        class="profile-posts">
+
+                        <!-- Profile posts are rendered by community.js -->
+
+                    </section>
+
                 </section>
 
             </section>
@@ -387,37 +522,51 @@
         </main>
 
         <!-- SHARED COMMUNITY NAVIGATION -->
+
         <div id="communityNavMount"></div>
 
     </div>
 
-    <!-- POST GALLERY PICKER -->
+    <!-- =========================================
+         MEDIA INPUTS
+    ========================================== -->
+
     <input
         type="file"
         id="postFileInput"
         accept="image/*,video/*"
         hidden
-        aria-label="Choose media for a post"
-    >
+        aria-label="Choose media for a post">
 
-    <!-- STORY GALLERY PICKER -->
     <input
         type="file"
         id="storyFileInput"
         accept="image/*,video/*"
         hidden
-        aria-label="Choose media for an Athar"
-    >
+        aria-label="Choose media for an Athar">
 
-    <!-- USERNAME MODAL -->
+    <!-- =========================================
+         USERNAME MODAL
+    ========================================== -->
+
     <div id="usernameModal" class="modal" hidden>
 
         <div class="modal-content">
 
+            <div class="modal-brand-mark">IQ</div>
+
+            <span class="modal-eyebrow">YOUR COMMUNITY IDENTITY</span>
+
             <h2>Choose Your Username</h2>
-            <p>Your unique identity in IQRANIX Community.</p>
+
+            <p>
+                Create a unique identity to begin connecting
+                with the IQRANIX community.
+            </p>
 
             <form id="usernameForm">
+
+                <label for="usernameInput">Username</label>
 
                 <input
                     type="text"
@@ -426,13 +575,13 @@
                     minlength="3"
                     maxlength="20"
                     autocomplete="username"
-                    required
-                >
+                    required>
 
                 <p id="usernameError" class="error-message"></p>
 
                 <button type="submit" id="saveUsernameBtn">
                     Continue
+                    <i class="fa-solid fa-arrow-right"></i>
                 </button>
 
             </form>
@@ -441,27 +590,51 @@
 
     </div>
 
-    <!-- CREATE CONTENT MODAL -->
+    <!-- =========================================
+         CREATE CONTENT MODAL
+    ========================================== -->
+
     <div id="createModal" class="modal" hidden>
 
-        <div class="modal-content">
+        <div class="modal-content create-modal-content">
 
             <div class="modal-header">
-                <h2 id="createModalTitle">Create Post</h2>
 
-                <button type="button" data-close="createModal" aria-label="Close">
+                <div>
+                    <span class="modal-eyebrow">SHARE SOMETHING BENEFICIAL</span>
+                    <h2 id="createModalTitle">Create Post</h2>
+                </div>
+
+                <button
+                    type="button"
+                    data-close="createModal"
+                    aria-label="Close">
+
                     <i class="fa-solid fa-xmark"></i>
+
                 </button>
+
             </div>
 
             <div class="create-type-selector">
 
-                <button class="active" type="button" data-create-type="post">
+                <button
+                    class="active"
+                    type="button"
+                    data-create-type="post">
+
+                    <i class="fa-regular fa-image"></i>
                     Post
+
                 </button>
 
-                <button type="button" data-create-type="group">
+                <button
+                    type="button"
+                    data-create-type="group">
+
+                    <i class="fa-solid fa-users"></i>
                     Group
+
                 </button>
 
             </div>
@@ -470,30 +643,59 @@
 
                 <div id="postFields">
 
+                    <label for="postText">Your message</label>
+
                     <textarea
                         id="postText"
-                        placeholder="What's on your mind?"
-                        rows="5">
-                    </textarea>
+                        placeholder="Share a thought, reminder or something beneficial..."
+                        rows="5"></textarea>
 
                 </div>
 
                 <div id="storyFields" hidden>
-                    <p>Choose a photo or video from your gallery to share an Athar.</p>
+
+                    <div class="story-upload-intro">
+
+                        <span class="story-upload-icon">
+                            <i class="fa-solid fa-camera"></i>
+                        </span>
+
+                        <h3>Share an Athar</h3>
+
+                        <p>
+                            Choose a photo or video from your gallery
+                            to share a moment with the community.
+                        </p>
+
+                    </div>
+
                 </div>
 
                 <div id="groupFields" hidden>
 
-                    <input id="groupName" type="text" placeholder="Group name">
+                    <label for="groupName">Group name</label>
 
-                    <textarea id="groupDescription" placeholder="Describe your group..."></textarea>
+                    <input
+                        id="groupName"
+                        type="text"
+                        placeholder="Give your group a name">
+
+                    <label for="groupDescription">Description</label>
+
+                    <textarea
+                        id="groupDescription"
+                        placeholder="Describe your group..."></textarea>
+
+                    <label for="groupCategory">Category</label>
 
                     <select id="groupCategory">
+
                         <option value="General">General</option>
                         <option value="Quran">Quran</option>
                         <option value="Hadith">Hadith</option>
                         <option value="Knowledge">Islamic Knowledge</option>
                         <option value="Community">Community</option>
+
                     </select>
 
                 </div>
@@ -502,6 +704,7 @@
 
                 <button type="submit" id="publishBtn">
                     Publish
+                    <i class="fa-solid fa-arrow-right"></i>
                 </button>
 
             </form>
@@ -510,17 +713,28 @@
 
     </div>
 
-    <!-- EDIT PROFILE MODAL -->
+    <!-- =========================================
+         EDIT PROFILE MODAL
+    ========================================== -->
+
     <div id="editProfileModal" class="modal" hidden>
 
         <div class="modal-content">
 
             <div class="modal-header">
 
-                <h2>Edit Profile</h2>
+                <div>
+                    <span class="modal-eyebrow">YOUR IQRANIX PROFILE</span>
+                    <h2>Edit Profile</h2>
+                </div>
 
-                <button type="button" data-close="editProfileModal" aria-label="Close">
+                <button
+                    type="button"
+                    data-close="editProfileModal"
+                    aria-label="Close">
+
                     <i class="fa-solid fa-xmark"></i>
+
                 </button>
 
             </div>
@@ -528,18 +742,31 @@
             <form id="editProfileForm">
 
                 <label for="editName">Display Name</label>
-                <input id="editName" type="text" placeholder="Your name">
+
+                <input
+                    id="editName"
+                    type="text"
+                    placeholder="Your name">
 
                 <label for="editAvatar">Profile Picture URL</label>
-                <input id="editAvatar" type="url" placeholder="Image URL">
+
+                <input
+                    id="editAvatar"
+                    type="url"
+                    placeholder="Image URL">
 
                 <label for="editBio">Bio</label>
-                <textarea id="editBio" rows="4" placeholder="Your bio"></textarea>
+
+                <textarea
+                    id="editBio"
+                    rows="4"
+                    placeholder="Tell the community about yourself"></textarea>
 
                 <p id="editProfileError" class="error-message"></p>
 
                 <button type="submit">
                     Save Changes
+                    <i class="fa-solid fa-check"></i>
                 </button>
 
             </form>
@@ -548,7 +775,10 @@
 
     </div>
 
-    <!-- STORY VIEWER -->
+    <!-- =========================================
+         STORY VIEWER
+    ========================================== -->
+
     <div id="storyModal" class="modal story-modal" hidden>
 
         <div class="story-viewer">
@@ -558,7 +788,9 @@
                 data-close="storyModal"
                 class="story-close"
                 aria-label="Close story">
+
                 <i class="fa-solid fa-xmark"></i>
+
             </button>
 
             <div id="storyViewerContent"></div>
@@ -567,23 +799,39 @@
 
     </div>
 
-    <!-- COMMENTS MODAL -->
+    <!-- =========================================
+         COMMENTS MODAL
+    ========================================== -->
+
     <div id="commentsModal" class="modal comments-modal" hidden>
 
         <div class="modal-content comments-content">
 
             <div class="modal-header">
 
-                <h2>Comments</h2>
+                <div>
+                    <span class="modal-eyebrow">COMMUNITY CONVERSATION</span>
+                    <h2>Comments</h2>
+                </div>
 
-                <button type="button" data-close="commentsModal" aria-label="Close comments">
+                <button
+                    type="button"
+                    data-close="commentsModal"
+                    aria-label="Close comments">
+
                     <i class="fa-solid fa-xmark"></i>
+
                 </button>
 
             </div>
 
-            <div id="commentsList" class="comments-list" aria-live="polite">
-                <!-- Comments loaded from Firebase -->
+            <div
+                id="commentsList"
+                class="comments-list"
+                aria-live="polite">
+
+                <!-- Live comments from Firebase -->
+
             </div>
 
             <form id="commentForm" class="comment-form">
@@ -594,11 +842,15 @@
                     placeholder="Write a comment..."
                     maxlength="1000"
                     autocomplete="off"
-                    required
-                >
+                    required>
 
-                <button type="submit" id="sendCommentBtn" aria-label="Send comment">
+                <button
+                    type="submit"
+                    id="sendCommentBtn"
+                    aria-label="Send comment">
+
                     <i class="fa-solid fa-paper-plane"></i>
+
                 </button>
 
             </form>
@@ -609,36 +861,60 @@
 
     </div>
 
-    <!-- NOTIFICATIONS MODAL -->
+    <!-- =========================================
+         NOTIFICATIONS MODAL
+    ========================================== -->
+
     <div id="notificationsModal" class="modal notifications-modal" hidden>
 
         <div class="modal-content">
 
             <div class="modal-header">
 
-                <h2>Notifications</h2>
+                <div>
+                    <span class="modal-eyebrow">STAY CONNECTED</span>
+                    <h2>Notifications</h2>
+                </div>
 
-                <button type="button" data-close="notificationsModal" aria-label="Close notifications">
+                <button
+                    type="button"
+                    data-close="notificationsModal"
+                    aria-label="Close notifications">
+
                     <i class="fa-solid fa-xmark"></i>
+
                 </button>
 
             </div>
 
-            <div id="notificationsList" aria-live="polite">
-                <!-- Notifications loaded from Firebase -->
+            <div
+                id="notificationsList"
+                aria-live="polite">
+
+                <!-- Notifications -->
+
             </div>
 
         </div>
 
     </div>
 
-    <!-- TOAST -->
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <!-- =========================================
+         TOAST
+    ========================================== -->
 
-    <!-- COMMUNITY FUNCTIONALITY -->
+    <div
+        id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite">
+    </div>
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
     <script type="module" src="community.js"></script>
-
-    <!-- SHARED COMMUNITY NAVIGATION -->
     <script type="module" src="community-nav.js"></script>
 
 </body>
