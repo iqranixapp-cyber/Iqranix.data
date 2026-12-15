@@ -177,6 +177,13 @@ function closeModal(modal) {
 
     if (modal.id === "storyModal") {
         stopStoryVideo();
+
+        // Restore the page scroll state after leaving the full-screen viewer.
+        if (document.body.dataset.storyPreviousOverflow !== undefined) {
+            document.body.style.overflow =
+                document.body.dataset.storyPreviousOverflow;
+            delete document.body.dataset.storyPreviousOverflow;
+        }
     }
 
     modal.classList.remove("active");
@@ -3024,13 +3031,41 @@ function showStory(story) {
 
     if (!container || !currentUser) return;
 
-    // The story viewer content is an empty div inside the modal card. Give it
-    // an explicit full-card containing block so percentage-height video
-    // wrappers and Bunny iframes have a real height on mobile browsers.
-    container.style.position = "absolute";
+    // Expand the story modal and its content to the full browser viewport.
+    // 100dvh handles mobile browser viewport changes more reliably than 100vh.
+    if (storyModal) {
+        storyModal.style.position = "fixed";
+        storyModal.style.inset = "0";
+        storyModal.style.width = "100vw";
+        storyModal.style.height = "100dvh";
+        storyModal.style.maxWidth = "none";
+        storyModal.style.maxHeight = "none";
+        storyModal.style.margin = "0";
+        storyModal.style.padding = "0";
+        storyModal.style.borderRadius = "0";
+        storyModal.style.zIndex = "99999";
+        storyModal.style.overflow = "hidden";
+    }
+
+    if (document.body.dataset.storyPreviousOverflow === undefined) {
+        document.body.dataset.storyPreviousOverflow =
+            document.body.style.overflow || "";
+    }
+    document.body.style.overflow = "hidden";
+
+    container.style.position = "fixed";
     container.style.inset = "0";
-    container.style.width = "100%";
-    container.style.height = "100%";
+    container.style.width = "100vw";
+    container.style.height = "100dvh";
+    container.style.minHeight = "100dvh";
+    container.style.maxWidth = "none";
+    container.style.maxHeight = "none";
+    container.style.margin = "0";
+    container.style.padding = "0";
+    container.style.borderRadius = "0";
+    container.style.overflow = "hidden";
+    container.style.background = "#07172f";
+    container.style.zIndex = "100000";
 
     activeStory = story;
     pauseOtherBunnyVideos(null);
@@ -3053,7 +3088,8 @@ function showStory(story) {
             <img
                 src="${escapeHTML(getSafeMediaUrl(story.mediaUrl))}"
                 alt="Story"
-                class="story-media">
+                class="story-media"
+                style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">
         `;
 
     } else {
