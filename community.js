@@ -26,6 +26,8 @@
    - Profile editing and tabs
    - Notifications modal placeholder
    - Shared community navigation
+   - Viewport-based Bunny video autoplay with single active player
+   - One-tap sound enable (browser autoplay policy compliant)
 ============================================================ */
 
 
@@ -284,6 +286,15 @@ let storyFileInput = $("storyFileInput");
 // after a newer authentication state has already arrived.
 let authStateVersion = 0;
 
+// Bunny Player.js instances are managed centrally so only one community
+// video can play at a time. Audible autoplay is enabled after the viewer's
+// first explicit tap, as required by modern mobile browsers.
+let bunnyPlayerScriptPromise = null;
+let bunnyPlayers = new WeakMap();
+let bunnyAudioEnabled = false;
+let activeBunnyFrame = null;
+let bunnyVideoObserver = null;
+
 
 /* ============================================================
    05. COMMUNITY ENTRY LOADER
@@ -344,8 +355,14 @@ function stopStoryVideo() {
         ?.querySelector("iframe");
 
     if (frame) {
+        const player = bunnyPlayers.get(frame);
+        try { player?.pause(); } catch (error) {
+            console.warn("Story video pause:", error);
+        }
         frame.src = "about:blank";
     }
+
+    if (activeBunnyFrame === frame) activeBunnyFrame = null;
 }
 
 
@@ -2035,10 +2052,213 @@ function listenToPosts() {
 
 
 /* ============================================================
-   38. COMMUNITY FEED
+   38. BUNNY AUTOPLAY + SINGLE-AUDIO PLAYBACK
+============================================================ */
+
+function loadBunnyPlayerLibrary() {
+    if (window.playerjs?.Player) return Promise.resolve();
+    if (bunnyPlayerScriptPromise) return bunnyPlayerScriptPromise;
+
+    bunnyPlayerScriptPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js";
+        script.async = true;
+        script.onload = () => window.playerjs?.Player
+            ? resolve()
+            : reject(new Error("Bunny Player.js did not initialize."));
+        script.onerror = () => reject(new Error("Unable to load Bunny Player.js."));
+        document.head.appendChild(script);
+    });
+
+    return bunnyPlayerScriptPromise;
+}
+
+function getBunnyPlayer(frame) {
+    if (!frame) return Promise.reject(new Error("Video frame is missing."));
+
+    const existing = bunnyPlayers.get(frame);
+    if (existing) return existing;
+
+    const pending = loadBunnyPlayerLibrary().then(() => new Promise(resolve => {
+        const player = new window.playerjs.Player(frame);
+        let ready = false;
+
+        player.on("ready", () => {
+            ready = true;
+            resolve(player);
+        });
+
+        // If the embed is already ready by the time Player.js attaches,
+        // the ready event is still emitted by Bunny's Player.js receiver.
+        // Keep a reference immediately so pause requests can be queued.
+        bunnyPlayers.set(frame, player);
+
+        // Defensive recovery for embeds that initialize unusually slowly.
+        setTimeout(() => {
+            if (!ready) console.warn("Bunny video is taking longer than expected to initialize.");
+        }, 12000);
+    }));
+
+    bunnyPlayers.set(frame, pending);
+    return pending;
+}
+
+function pauseBunnyFrame(frame) {
+    if (!frame) return;
+    const playerOrPromise = bunnyPlayers.get(frame);
+    if (playerOrPromise && typeof playerOrPromise.then === "function") {
+        playerOrPromise.then(player => player.pause()).catch(() => {});
+    } else {
+        try { playerOrPromise?.pause(); } catch (error) {
+            console.warn("Video pause:", error);
+        }
+    }
+}
+
+function pauseOtherBunnyVideos(keepFrame = null) {
+    document.querySelectorAll(".community-video-shell iframe").forEach(frame => {
+        if (frame !== keepFrame) pauseBunnyFrame(frame);
+    });
+
+    if (activeBunnyFrame && activeBunnyFrame !== keepFrame) {
+        pauseBunnyFrame(activeBunnyFrame);
+    }
+    activeBunnyFrame = keepFrame;
+}
+
+function addBunnyAudioButton(shell, frame) {
+    if (!shell || shell.querySelector(".bunny-audio-enable")) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "bunny-audio-enable";
+    button.textContent = "Tap to enable video sound";
+    button.setAttribute("aria-label", "Enable sound for community videos");
+    button.style.cssText = [
+        "position:absolute", "z-index:5", "left:12px", "bottom:12px",
+        "border:0", "border-radius:24px", "padding:10px 14px",
+        "background:rgba(7,23,47,.92)", "color:#fff",
+        "font:600 13px/1.2 system-ui,sans-serif", "cursor:pointer"
+    ].join(";");
+
+    button.addEventListener("click", () => {
+        const playerOrPromise = bunnyPlayers.get(frame);
+
+        // Player.js must be ready before the tap can reliably unlock audio.
+        // If it is still initializing, keep the button visible for a second tap.
+        if (!playerOrPromise || typeof playerOrPromise.then === "function") {
+            button.disabled = true;
+            button.textContent = "Preparing video sound…";
+            getBunnyPlayer(frame).then(() => {
+                button.disabled = false;
+                button.textContent = "Tap again to enable sound";
+            }).catch(error => {
+                button.disabled = false;
+                button.textContent = "Tap to enable video sound";
+                console.warn("Bunny sound preparation:", error);
+            });
+            return;
+        }
+
+        // This direct user tap unlocks audible playback for subsequent videos.
+        bunnyAudioEnabled = true;
+        try {
+            playerOrPromise.unmute();
+            playerOrPromise.setVolume?.(1);
+            playerOrPromise.play();
+            document.querySelectorAll(".bunny-audio-enable").forEach(item => {
+                item.hidden = true;
+            });
+        } catch (error) {
+            console.warn("Could not enable video sound:", error);
+            button.textContent = "Tap to enable video sound";
+        }
+    });
+
+    shell.appendChild(button);
+    if (bunnyAudioEnabled) button.hidden = true;
+}
+
+function activateBunnyFrame(frame) {
+    if (!frame || document.visibilityState === "hidden") return;
+
+    pauseOtherBunnyVideos(frame);
+
+    getBunnyPlayer(frame).then(player => {
+        if (activeBunnyFrame !== frame || !frame.isConnected) {
+            player.pause();
+            return;
+        }
+
+        if (bunnyAudioEnabled) {
+            player.unmute();
+            player.setVolume?.(1);
+        } else {
+            player.mute();
+        }
+
+        player.play();
+    }).catch(error => {
+        console.warn("Bunny autoplay:", error);
+    });
+}
+
+function setupBunnyAutoplay(root = document) {
+    const frames = [];
+    if (root.matches?.(".community-video-shell iframe")) frames.push(root);
+    root.querySelectorAll?.(".community-video-shell iframe").forEach(frame => frames.push(frame));
+    if (!frames.length) return;
+
+    loadBunnyPlayerLibrary().catch(error => {
+        console.warn("Bunny player library:", error);
+    });
+
+    if (!("IntersectionObserver" in window)) {
+        frames.forEach(frame => addBunnyAudioButton(frame.closest(".community-video-shell"), frame));
+        return;
+    }
+
+    if (!bunnyVideoObserver) {
+        bunnyVideoObserver = new IntersectionObserver(entries => {
+            // Pick the most visible video in the feed. This avoids two videos
+            // competing when adjacent cards briefly overlap the threshold.
+            const candidates = [...document.querySelectorAll(".community-video-shell iframe")]
+                .map(frame => {
+                    const rect = frame.getBoundingClientRect();
+                    const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+                    const ratio = rect.height ? visibleHeight / rect.height : 0;
+                    return { frame, ratio };
+                })
+                .filter(item => item.ratio >= 0.55);
+
+            candidates.sort((a, b) => b.ratio - a.ratio);
+            const nextFrame = candidates[0]?.frame || null;
+
+            if (nextFrame) activateBunnyFrame(nextFrame);
+            else pauseOtherBunnyVideos(null);
+        }, { threshold: [0, 0.25, 0.55, 0.75, 1] });
+    }
+
+    frames.forEach(frame => {
+        addBunnyAudioButton(frame.closest(".community-video-shell"), frame);
+        bunnyVideoObserver.observe(frame);
+    });
+}
+
+// Pause all videos when the app is backgrounded or the tab is hidden.
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") pauseOtherBunnyVideos(null);
+});
+
+
+/* ============================================================
+   39. COMMUNITY FEED
 ============================================================ */
 
 function renderFeed() {
+    // Stop any previous iframe before replacing feed markup.
+    pauseOtherBunnyVideos(null);
+
     const container = $("communityFeed");
     const videoContainer = $("videoFeed");
     const emptyState = $("emptyFeed");
@@ -2075,6 +2295,9 @@ function renderFeed() {
 
     attachPostActions(container);
     if (videoContainer) attachPostActions(videoContainer);
+
+    setupBunnyAutoplay(container);
+    if (videoContainer) setupBunnyAutoplay(videoContainer);
 }
 
 
@@ -2084,7 +2307,8 @@ function renderFeed() {
 
 function renderBunnyPlayer(
     mediaData,
-    className = "community-video-player"
+    className = "community-video-player",
+    loading = "lazy"
 ) {
     const videoId = mediaData.videoId;
 
@@ -2110,12 +2334,18 @@ function renderBunnyPlayer(
 
     if (!playerUrl) return "";
 
+    // Player.js controls playback as the card enters/leaves the viewport.
+    // Keep the embed muted until the viewer explicitly enables sound once.
+    const controlledUrl = new URL(playerUrl);
+    controlledUrl.searchParams.set("autoplay", "false");
+    controlledUrl.searchParams.set("muted", "true");
+
     return `
-        <div class="community-video-shell">
+        <div class="community-video-shell" style="position:relative">
             <iframe
                 class="${escapeHTML(className)}"
-                src="${escapeHTML(playerUrl)}"
-                loading="lazy"
+                src="${escapeHTML(controlledUrl.href)}"
+                loading="${loading === "eager" ? "eager" : "lazy"}"
                 allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen"
                 allowfullscreen
                 title="IQRANIX community video">
@@ -2787,6 +3017,7 @@ function showStory(story) {
     if (!container || !currentUser) return;
 
     activeStory = story;
+    pauseOtherBunnyVideos(null);
 
     let mediaHTML = "";
 
@@ -2795,7 +3026,8 @@ function showStory(story) {
             <div class="story-video-container">
                 ${renderBunnyPlayer(
                     story,
-                    "story-media story-video-player"
+                    "story-media story-video-player",
+                    "eager"
                 )}
             </div>
         `;
@@ -2901,6 +3133,7 @@ function showStory(story) {
         });
 
     openModal(storyModal);
+    setupBunnyAutoplay(container);
 }
 
 
