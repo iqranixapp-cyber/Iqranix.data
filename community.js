@@ -73,6 +73,9 @@ import * as tus from
 const COMMUNITY_MEDIA_WORKER =
     "https://iqranix-community-media.athmanbilal16.workers.dev";
 
+const COMMUNITY_ACTIONS_WORKER =
+    "https://iqranix-community-actions.athmanbilal16.workers.dev";
+
 const BUNNY_LIBRARY_ID = "839780";
 
 const BUNNY_PLAYER_BASE =
@@ -413,6 +416,20 @@ onAuthStateChanged(auth, async user => {
         await loadUserProfile();
 
         // Ignore an outdated authentication request.
+        if (requestVersion !== authStateVersion) return;
+
+        // Test the new Actions Worker without blocking Community access
+        // if the Worker is temporarily unavailable.
+        try {
+            await testCommunityWorkerAuth();
+        } catch (workerError) {
+            console.error(
+                "Community Actions Worker authentication test:",
+                workerError
+            );
+        }
+
+        // Authentication may have changed while the Worker request ran.
         if (requestVersion !== authStateVersion) return;
 
         if (!currentProfile?.username) {
@@ -959,6 +976,45 @@ async function getWorkerAuthHeaders() {
     return {
         Authorization: `Bearer ${token}`
     };
+}
+
+/*
+   Verify that the separate Community Actions Worker accepts the
+   signed-in Firebase user. This is currently a connection/authentication
+   test only; likes and comments still use the existing Firestore code.
+*/
+async function testCommunityWorkerAuth() {
+    if (!currentUser) {
+        throw new Error("User is not signed in.");
+    }
+
+    const headers = await getWorkerAuthHeaders();
+    headers["Content-Type"] = "application/json";
+
+    const response = await fetch(
+        `${COMMUNITY_ACTIONS_WORKER}/api/auth-check`,
+        {
+            method: "POST",
+            headers,
+            body: JSON.stringify({})
+        }
+    );
+
+    const result = await readWorkerResponse(response);
+
+    if (
+        result.authenticated !== true ||
+        result.uid !== currentUser.uid
+    ) {
+        throw new Error("Community Actions Worker authentication was not confirmed.");
+    }
+
+    console.log(
+        "IQRANIX Community Worker authenticated:",
+        result.uid
+    );
+
+    return result;
 }
 
 
