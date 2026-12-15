@@ -11,21 +11,19 @@
 
    Bunny Library: 839780
 
-   FEATURES:
-   - Authentication and profile
+   PRESERVED ARCHITECTURE:
+   - Firebase authentication and profile
    - Username setup
-   - Share an Athar stories row
+   - Share an Athar stories
    - R2 image uploads
-   - Bunny video uploads
-   - Live community feed
+   - Bunny video uploads using TUS
+   - Live Firestore feed
    - Likes and comments
    - Story viewer and deletion
    - Profile picture story shortcut
-   - Profile plus button
    - Post sharing and deletion
    - Discover people
-   - Profile editing
-   - Profile tabs
+   - Profile editing and tabs
    - Notifications modal placeholder
    - Shared community navigation
 ============================================================ */
@@ -282,6 +280,10 @@ let activeStory = null;
 let postFileInput = $("postFileInput");
 let storyFileInput = $("storyFileInput");
 
+// Prevent an older authentication request from completing
+// after a newer authentication state has already arrived.
+let authStateVersion = 0;
+
 
 /* ============================================================
    05. COMMUNITY ENTRY LOADER
@@ -352,8 +354,11 @@ function stopStoryVideo() {
 ============================================================ */
 
 onAuthStateChanged(auth, async user => {
+    const requestVersion = ++authStateVersion;
+
     stopListeners();
     stopCommentsListener();
+    stopStoryVideo();
 
     currentUser = user;
     currentProfile = null;
@@ -383,7 +388,10 @@ onAuthStateChanged(auth, async user => {
     try {
         await loadUserProfile();
 
-        if (!currentProfile.username) {
+        // Ignore an outdated authentication request.
+        if (requestVersion !== authStateVersion) return;
+
+        if (!currentProfile?.username) {
             if (communityApp) communityApp.hidden = true;
             if (loader) loader.hidden = true;
 
@@ -401,6 +409,8 @@ onAuthStateChanged(auth, async user => {
         initializeCommunity();
 
     } catch (error) {
+        if (requestVersion !== authStateVersion) return;
+
         console.error("Community authentication:", error);
 
         if (loader) loader.hidden = true;
@@ -2598,6 +2608,8 @@ async function deleteComment(postId, commentId) {
 ============================================================ */
 
 async function deletePost(postId) {
+    if (!currentUser) return;
+
     if (!confirm("Delete this post?")) return;
 
     try {
@@ -3005,7 +3017,7 @@ function showStory(story) {
 ============================================================ */
 
 async function deleteStory(story) {
-    if (story.uid !== currentUser.uid) {
+    if (!currentUser || story.uid !== currentUser.uid) {
         showToast("You can only delete your own story.");
 
         return;
