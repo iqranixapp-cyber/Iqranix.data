@@ -1,17 +1,13 @@
 
 /* ============================================================
-   IQRANIX COMMUNITY
-   Premium Community Styling
+   IQRANIX COMMUNITY — PREMIUM EDITION
    File: community.css
 
-   Palette:
-   Midnight Navy  #07172F
-   Royal Sapphire #174A8B
-   Champagne Gold #C9A96E
-   White          #FFFFFF
-   Background     #F7F8FA
+   Design:
+   Midnight Navy • Royal Sapphire • Champagne Gold
+   Elegant white surfaces • Refined spacing • Responsive UI
 
-   Compatible with:
+   Compatible:
    community.html
    community.js
    community-nav.css
@@ -19,42 +15,46 @@
 
 
 /* ============================================================
-   1. ROOT & RESET
+   01. DESIGN SYSTEM
 ============================================================ */
 
 :root {
     --navy: #07172F;
-    --navy-light: #10294B;
+    --navy-2: #0C2140;
+    --navy-3: #132F55;
+
     --sapphire: #174A8B;
     --sapphire-light: #EAF1FA;
 
     --gold: #C9A96E;
-    --gold-light: #F5EFDF;
+    --gold-dark: #A9874D;
+    --gold-light: #F7F1E5;
 
     --white: #FFFFFF;
-    --background: #F7F8FA;
+    --background: #F5F6F9;
     --surface: #FFFFFF;
+    --surface-soft: #FAFBFD;
 
-    --text: #172033;
-    --text-secondary: #697386;
-    --muted: #9AA3B2;
+    --text: #182338;
+    --text-secondary: #778195;
+    --muted: #A2AABB;
 
-    --border: #E9ECF1;
-    --danger: #D94B4B;
+    --border: #E9EDF3;
+    --danger: #D94B5B;
     --success: #16865B;
 
-    --shadow-sm: 0 3px 12px rgba(7, 23, 47, 0.05);
-    --shadow-md: 0 12px 35px rgba(7, 23, 47, 0.10);
-    --shadow-lg: 0 20px 60px rgba(7, 23, 47, 0.18);
+    --shadow-soft: 0 4px 18px rgba(7, 23, 47, .045);
+    --shadow-medium: 0 12px 35px rgba(7, 23, 47, .09);
+    --shadow-deep: 0 22px 65px rgba(7, 23, 47, .17);
 
     --radius-sm: 10px;
-    --radius-md: 16px;
-    --radius-lg: 22px;
+    --radius-md: 15px;
+    --radius-lg: 21px;
     --radius-xl: 28px;
 
-    --community-width: 680px;
+    --community-width: 720px;
 
-    --transition: 0.25s ease;
+    --transition: .25s ease;
 }
 
 * {
@@ -75,7 +75,7 @@ body {
     color: var(--text);
     font-family: "Inter", sans-serif;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.55;
     overflow-x: hidden;
 }
 
@@ -87,12 +87,12 @@ select {
 }
 
 button {
-    border: none;
+    border: 0;
     cursor: pointer;
 }
 
 button:disabled {
-    opacity: 0.55;
+    opacity: .55;
     cursor: not-allowed;
 }
 
@@ -111,40 +111,49 @@ a {
     display: none !important;
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
 
 /* ============================================================
-   2. COMMUNITY APP LAYOUT
+   02. MAIN APP
 ============================================================ */
 
 #communityApp {
-    min-height: 100vh;
     width: 100%;
+    min-height: 100vh;
+    padding-bottom: 85px;
     background: #fff;
-    padding-bottom: 80px;
 }
 
 #communityApp main {
     width: 100%;
     max-width: var(--community-width);
-    margin: 0 auto;
     min-height: 70vh;
+    margin: 0 auto;
 }
 
 .page {
     display: none;
     width: 100%;
     min-height: 70vh;
-    animation: pageAppear 0.25s ease;
 }
 
 .page.active {
     display: block;
+    animation: pageEnter .3s ease;
 }
 
-@keyframes pageAppear {
+@keyframes pageEnter {
     from {
         opacity: 0;
-        transform: translateY(5px);
+        transform: translateY(7px);
     }
 
     to {
@@ -155,54 +164,65 @@ a {
 
 
 /* ============================================================
-   3. LOADER
+   03. LOADING SCREEN
 ============================================================ */
 
 .loader {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: var(--navy);
+
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    gap: 16px;
+    justify-content: center;
+    gap: 17px;
+
+    background:
+        radial-gradient(circle at 50% 40%, #17375F 0%, transparent 43%),
+        var(--navy);
+
     color: white;
 }
 
 .loader-logo {
-    width: 68px;
-    height: 68px;
+    width: 72px;
+    height: 72px;
+
     display: grid;
     place-items: center;
-    border: 1.5px solid var(--gold);
-    border-radius: 20px;
+
+    border: 1px solid rgba(201, 169, 110, .8);
+    border-radius: 22px;
+
     color: var(--gold);
-    font-size: 27px;
+    font-size: 28px;
     font-weight: 800;
     letter-spacing: -2px;
-    box-shadow: 0 0 35px rgba(201, 169, 110, 0.12);
+
+    box-shadow: 0 0 45px rgba(201, 169, 110, .12);
 }
 
 .loader p {
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 13px;
-    letter-spacing: 0.4px;
+    color: rgba(255,255,255,.72);
+    font-size: 12px;
+    letter-spacing: 1.1px;
 }
 
 
 /* ============================================================
-   4. AUTH REQUIRED
+   04. AUTH REQUIRED
 ============================================================ */
 
 #authRequired {
     min-height: 100vh;
     padding: 30px 24px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     text-align: center;
     background: var(--background);
 }
@@ -211,119 +231,129 @@ a {
     color: var(--navy);
     font-size: 25px;
     font-weight: 800;
-    margin-bottom: 10px;
+    margin-bottom: 9px;
 }
 
 #authRequired p {
     color: var(--text-secondary);
-    margin-bottom: 24px;
+    margin-bottom: 23px;
 }
 
 #authRequired a {
-    background: var(--navy);
-    color: white;
     padding: 13px 25px;
     border-radius: 12px;
+
+    background: var(--navy);
+    color: white;
+
     font-weight: 700;
 }
 
 
 /* ============================================================
-   5. TOP HEADER
+   05. TOP HEADER
 ============================================================ */
 
 .topbar {
-    height: 68px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
     width: 100%;
     max-width: var(--community-width);
-    margin: 0 auto;
-    padding: 0 20px;
+    height: 67px;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    margin: 0 auto;
+    padding: 0 19px;
 
-    background: rgba(255, 255, 255, 0.97);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
 
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid rgba(7,23,47,.07);
 }
 
 .brand {
-    color: var(--navy);
-    font-size: 22px;
-    font-weight: 850;
-    letter-spacing: 3px;
-
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
+
+    color: var(--navy);
+    font-family: "Playfair Display", serif;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 3px;
 }
 
 .header-icon {
-    width: 40px;
-    height: 40px;
+    width: 41px;
+    height: 41px;
+
+    display: grid;
+    place-items: center;
+
     border-radius: 13px;
     background: transparent;
     color: var(--navy);
-    font-size: 25px;
-    display: grid;
-    place-items: center;
+
+    font-size: 21px;
     transition: var(--transition);
 }
 
 .header-icon:active {
-    background: var(--sapphire-light);
-    transform: scale(0.92);
+    background: var(--gold-light);
+    transform: scale(.92);
+}
+
+#mobileCreateBtn {
+    font-size: 22px;
 }
 
 #notificationBtn {
-    font-size: 22px;
+    font-size: 21px;
 }
 
 
 /* ============================================================
-   6. STORIES SECTION
+   06. STORIES — SHARE AN ATHAR
 ============================================================ */
 
 .stories-section {
-    display: block;
     width: 100%;
-    padding: 14px 0 13px;
-    background: #fff;
-    border-bottom: 1px solid #eee;
-}
+    padding: 17px 0 16px;
 
-/* IQRANIX — SHARE AN ATHAR BRANDING */
+    background: white;
+    border-bottom: 1px solid var(--border);
+}
 
 .stories-brand {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 0 16px 13px;
+    gap: 10px;
+
+    padding: 0 17px 14px;
 }
 
 .stories-brand-name {
-    font-family: "Playfair Display", serif;
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: 2px;
     color: var(--navy);
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
 }
 
 .stories-brand-label {
     position: relative;
-    padding-left: 10px;
+    padding-left: 11px;
 
-    color: #A9874D;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
+    color: var(--gold-dark);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
     text-transform: uppercase;
 }
 
@@ -332,20 +362,23 @@ a {
     position: absolute;
     left: 0;
     top: 50%;
-    width: 3px;
-    height: 3px;
+
+    width: 4px;
+    height: 4px;
+
     border-radius: 50%;
     background: var(--gold);
+
     transform: translateY(-50%);
 }
-
-/* STORIES ROW */
 
 .stories-container {
     display: flex;
     align-items: flex-start;
-    gap: 13px;
-    padding: 0 14px;
+    gap: 15px;
+
+    padding: 0 15px 3px;
+
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -358,6 +391,8 @@ a {
 .stories-container .story-item,
 .stories-container .story-card,
 .stories-container .story-user {
+    position: relative;
+
     flex: 0 0 76px;
     width: 76px;
     min-width: 76px;
@@ -365,19 +400,18 @@ a {
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
 
+    text-align: center;
     cursor: pointer;
+
     transition: transform var(--transition);
 }
 
 .stories-container .story-item:active,
 .stories-container .story-card:active,
 .stories-container .story-user:active {
-    transform: scale(0.95);
+    transform: scale(.94);
 }
-
-/* STORY CIRCLES */
 
 .stories-container .story-avatar,
 .stories-container .story-ring,
@@ -390,17 +424,17 @@ a {
     min-width: 68px;
 
     padding: 3px;
-    margin: 0 auto 6px;
+    margin: 0 auto 5px;
 
-    border-radius: 50%;
     overflow: hidden;
-    flex-shrink: 0;
+    border-radius: 50%;
 
     background: linear-gradient(
-        135deg,
-        var(--gold),
-        var(--sapphire),
-        #8A6B39
+        145deg,
+        #E5C98F,
+        #A9874D,
+        #174A8B,
+        #07172F
     );
 }
 
@@ -409,35 +443,30 @@ a {
 .stories-container .story-user img {
     width: 100% !important;
     height: 100% !important;
-    min-width: 0 !important;
 
-    aspect-ratio: 1 / 1;
+    border: 2px solid white;
     border-radius: 50% !important;
 
     object-fit: cover !important;
-    border: 2px solid white;
-
-    display: block;
 }
 
 .stories-container .story-item small,
 .stories-container .story-card small,
 .stories-container .story-user small {
-    display: block;
     width: 76px;
     margin-top: 5px;
 
-    color: #333;
-    font-size: 11px;
-    font-weight: 500;
-    text-align: center;
+    color: #475166;
+    font-size: 10px;
+    font-weight: 600;
 
+    text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-/* ADD STORY INDICATOR */
+/* Story creation indicators */
 
 .story-add,
 .add-story,
@@ -448,48 +477,79 @@ a {
 .story-add .add-icon,
 .add-story .add-icon {
     position: absolute;
-    right: 0;
-    bottom: 18px;
+    right: 1px;
+    bottom: 17px;
 
-    width: 21px;
-    height: 21px;
+    width: 22px;
+    height: 22px;
 
     display: grid;
     place-items: center;
 
-    background: var(--sapphire);
     border: 2px solid white;
-    color: white;
-
     border-radius: 50%;
+
+    background: var(--navy);
+    color: var(--gold);
+
     font-size: 10px;
 }
 
 
 /* ============================================================
-   7. FEED SECTION
+   07. FEED HEADING AND FILTER
 ============================================================ */
 
 .feed-section {
     width: 100%;
-    padding: 0;
-    background: #fff;
+    background: white;
 }
 
 .feed-heading {
-    display: none;
+    min-height: 58px;
+    padding: 10px 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: white;
+    border-bottom: 1px solid var(--border);
+}
+
+.feed-heading h3 {
+    color: var(--navy);
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.feed-heading select {
+    min-height: 34px;
+    max-width: 130px;
+    padding: 0 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: var(--surface-soft);
+    color: var(--navy);
+
+    font-size: 11px;
+    font-weight: 700;
+    outline: none;
 }
 
 #feedContainer {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
     padding: 0;
 }
 
 
 /* ============================================================
-   8. POST CARDS
+   08. POST CARDS
 ============================================================ */
 
 .post-card,
@@ -499,22 +559,21 @@ a {
     margin: 0;
     padding: 0;
 
-    background: #fff;
+    overflow: hidden;
 
+    background: white;
     border: 0;
-    border-bottom: 9px solid #F4F5F7;
+    border-bottom: 8px solid var(--background);
     border-radius: 0;
 
     box-shadow: none;
-    overflow: hidden;
-
-    animation: postAppear 0.3s ease;
+    animation: postEnter .3s ease;
 }
 
-@keyframes postAppear {
+@keyframes postEnter {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(7px);
     }
 
     to {
@@ -523,17 +582,18 @@ a {
     }
 }
 
-/* POST HEADER */
+
+/* Post header */
 
 .post-header {
-    min-height: 68px;
-    padding: 10px 15px;
+    min-height: 67px;
+    padding: 11px 16px;
 
     display: flex;
     align-items: center;
     gap: 11px;
 
-    background: #fff;
+    background: white;
 }
 
 .post-avatar,
@@ -558,73 +618,82 @@ a {
 .post-user-info h4,
 .post-author-info h4,
 .post-header h4 {
-    color: #111827;
-    font-size: 14px;
-    font-weight: 750;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 800;
     line-height: 1.4;
 }
 
 .post-user-info p,
 .post-author-info p,
 .post-header small {
-    color: #9299A3;
-    font-size: 12px;
-    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 3px;
 }
 
 .post-menu,
 .post-options,
 .post-more {
-    width: 34px;
-    height: 34px;
+    width: 35px;
+    height: 35px;
+
+    display: grid;
+    place-items: center;
 
     border-radius: 50%;
     background: transparent;
     color: var(--text-secondary);
 
-    display: grid;
-    place-items: center;
-
     font-size: 16px;
 }
 
-/* POST TEXT */
+
+/* Post text */
 
 .post-content,
 .post-text {
-    padding: 0 15px 12px;
+    padding: 0 16px 13px;
 
-    color: #202124;
-    font-size: 14px;
-    line-height: 1.5;
+    color: #283347;
+    font-size: 13px;
+    line-height: 1.7;
 
     overflow-wrap: anywhere;
 }
 
 .post-caption {
-    padding: 12px 15px;
+    padding: 12px 16px;
+
+    color: #283347;
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.7;
+
     overflow-wrap: anywhere;
 }
 
-/* POST MEDIA */
+
+/* Post media */
 
 .post-media,
 .post-media-wrapper,
 .post-image-wrapper {
+    position: relative;
+
     width: 100%;
     overflow: hidden;
+
     background: #F0F2F5;
-    position: relative;
 }
 
 .post-media img,
 .post-image-wrapper img,
 .post-media-wrapper img {
     display: block;
+
     width: 100%;
-    max-height: 620px;
+    max-height: 650px;
+
     object-fit: cover;
     background: #F0F2F5;
 }
@@ -632,21 +701,25 @@ a {
 .post-media video,
 .post-media-wrapper video {
     display: block;
+
     width: 100%;
     max-width: 100%;
     height: auto;
-    max-height: 75vh;
+    max-height: 78vh;
+
     object-fit: contain;
     background: #000;
 }
 
-/* POST ACTIONS */
+
+/* Post actions */
 
 .post-actions {
     display: flex;
     align-items: center;
-    gap: 18px;
-    padding: 12px 15px 8px;
+    gap: 19px;
+
+    padding: 13px 16px 8px;
 }
 
 .post-actions button {
@@ -655,9 +728,11 @@ a {
     gap: 6px;
 
     background: transparent;
-    color: var(--text-secondary);
+    color: #596579;
 
-    font-size: 13px;
+    font-size: 12px;
+    font-weight: 600;
+
     transition: var(--transition);
 }
 
@@ -666,22 +741,19 @@ a {
 }
 
 .post-actions button:active {
-    transform: scale(0.92);
+    transform: scale(.91);
 }
 
 .post-actions .liked,
-.post-actions button.liked {
-    color: #D84C61;
-}
-
-.post-actions .liked i,
-.post-actions button.liked i {
-    color: #D84C61;
+.post-actions button.liked,
+.post-actions .liked i {
+    color: var(--danger);
 }
 
 .post-likes,
 .post-like-count {
-    padding: 0 15px 5px;
+    padding: 0 16px 5px;
+
     color: var(--navy);
     font-size: 11px;
     font-weight: 800;
@@ -689,58 +761,67 @@ a {
 
 .post-time,
 .post-date {
-    padding: 0 15px 14px;
+    padding: 0 16px 14px;
+
     color: var(--muted);
     font-size: 10px;
 }
 
 .post-comments {
-    padding: 0 15px 13px;
+    padding: 0 16px 13px;
+
     color: var(--text-secondary);
     font-size: 11px;
 }
 
 .post-comments button {
-    background: none;
+    background: transparent;
     color: var(--text-secondary);
 }
 
 
 /* ============================================================
-   9. UPLOAD STATES
+   09. UPLOAD STATES
 ============================================================ */
 
 .uploading,
 .post-uploading {
     position: relative;
-    opacity: 0.78;
+    opacity: .78;
 }
 
 .upload-progress,
 .upload-status {
-    padding: 10px 15px;
+    padding: 11px 15px;
+
+    background: var(--sapphire-light);
     color: var(--sapphire);
+
     font-size: 11px;
     font-weight: 700;
-    background: var(--sapphire-light);
 }
 
 .upload-progress::before,
 .upload-status::before {
     content: "";
+
     display: inline-block;
+
     width: 7px;
     height: 7px;
+
     margin-right: 8px;
+
     border-radius: 50%;
     background: var(--gold);
+
     animation: uploadPulse 1s infinite;
 }
 
 @keyframes uploadPulse {
     50% {
-        opacity: 0.3;
-        transform: scale(0.75);
+        opacity: .3;
+        transform: scale(.75);
     }
 }
 
@@ -752,27 +833,31 @@ a {
 .empty-state,
 .no-posts,
 .no-content {
-    padding: 45px 22px;
+    padding: 48px 22px;
+
+    background: white;
     text-align: center;
     color: var(--text-secondary);
-    background: white;
 }
 
 .empty-state i,
 .no-posts i,
 .no-content i {
     display: block;
+    margin-bottom: 14px;
+
     color: var(--gold);
     font-size: 30px;
-    margin-bottom: 13px;
 }
 
 .empty-state h3,
 .no-posts h3,
 .no-content h3 {
+    margin-bottom: 6px;
+
     color: var(--navy);
     font-size: 15px;
-    margin-bottom: 6px;
+    font-weight: 800;
 }
 
 .empty-state p,
@@ -780,6 +865,7 @@ a {
 .no-content p {
     color: var(--text-secondary);
     font-size: 12px;
+    line-height: 1.6;
 }
 
 
@@ -788,8 +874,8 @@ a {
 ============================================================ */
 
 .profile-topbar {
-    height: 58px;
-    padding: 0 16px;
+    height: 60px;
+    padding: 0 17px;
 
     display: flex;
     align-items: center;
@@ -800,8 +886,8 @@ a {
 }
 
 .profile-topbar button {
-    width: 38px;
-    height: 38px;
+    width: 39px;
+    height: 39px;
 
     display: grid;
     place-items: center;
@@ -811,24 +897,25 @@ a {
     color: var(--navy);
 
     font-size: 18px;
+    transition: var(--transition);
 }
 
 .profile-topbar button:active {
-    background: var(--sapphire-light);
+    background: var(--gold-light);
 }
 
 .profile-topbar h2 {
-    color: var(--navy);
-    font-size: 15px;
-    font-weight: 800;
-
     display: flex;
     align-items: center;
     gap: 8px;
+
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 800;
 }
 
 .profile-topbar h2 i {
-    color: var(--gold);
+    color: var(--gold-dark);
     font-size: 10px;
 }
 
@@ -838,8 +925,9 @@ a {
 ============================================================ */
 
 .profile-header {
+    padding: 23px 18px 19px;
+
     background: white;
-    padding: 22px 17px 18px;
     border-bottom: 1px solid var(--border);
 }
 
@@ -849,40 +937,39 @@ a {
     gap: 25px;
 }
 
-/* AVATAR COLUMN */
-
 .profile-avatar-column {
+    flex: 0 0 auto;
+
     display: flex;
     flex-direction: column;
     align-items: center;
-    flex: 0 0 auto;
 }
 
 .profile-avatar-area {
     position: relative;
-    width: 92px;
-    height: 92px;
-    flex: 0 0 92px;
-}
 
-/* PROFILE AVATAR BUTTON */
+    width: 94px;
+    height: 94px;
+    flex: 0 0 94px;
+}
 
 .profile-avatar-wrapper {
     position: relative;
 
     display: block;
+
     width: 100%;
     height: 100%;
-
     min-width: 0;
+
     padding: 3px;
 
-    border-radius: 50%;
-    border: 2px solid var(--gold);
-
-    background: white;
     overflow: hidden;
 
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+
+    background: var(--navy);
     cursor: pointer;
 }
 
@@ -897,13 +984,10 @@ a {
     background: var(--sapphire-light);
 }
 
-/* PROFILE STORY PLUS BUTTON */
-
 .profile-story-plus {
     position: absolute;
     right: -2px;
     bottom: 0;
-
     z-index: 5;
 
     width: 30px;
@@ -912,7 +996,7 @@ a {
     display: grid;
     place-items: center;
 
-    border: 3px solid #fff;
+    border: 3px solid white;
     border-radius: 50%;
 
     background: var(--navy);
@@ -920,36 +1004,28 @@ a {
 
     font-size: 12px;
 
-    box-shadow: 0 3px 10px rgba(7, 23, 47, 0.2);
+    box-shadow: 0 4px 12px rgba(7,23,47,.2);
 
-    cursor: pointer;
     transition: var(--transition);
 }
 
 .profile-story-plus:active {
-    transform: scale(0.88);
+    transform: scale(.88);
     background: var(--sapphire);
 }
 
-.profile-story-plus:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 3px;
-}
-
-/* PROFILE STORY CAPTION */
-
 .profile-story-caption {
-    margin-top: 7px;
+    margin-top: 8px;
 
-    color: #A9874D;
+    color: var(--gold-dark);
     font-size: 10px;
-    font-weight: 700;
-
-    letter-spacing: 0.6px;
+    font-weight: 800;
+    letter-spacing: .5px;
     text-align: center;
 }
 
-/* PROFILE STATS */
+
+/* Profile statistics */
 
 .profile-stats {
     flex: 1;
@@ -969,74 +1045,77 @@ a {
 
 .profile-stats strong {
     color: var(--navy);
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 800;
 }
 
 .profile-stats span {
     color: var(--text-secondary);
     font-size: 10px;
-    font-weight: 500;
+    font-weight: 600;
 }
 
-/* PROFILE BIO */
+
+/* Profile bio */
 
 .profile-bio {
-    padding-top: 17px;
+    padding-top: 18px;
 }
 
 .profile-bio h3 {
+    margin-bottom: 4px;
+
     color: var(--navy);
     font-size: 14px;
     font-weight: 800;
-    margin-bottom: 3px;
 }
 
 .profile-bio p {
     color: var(--text-secondary);
     font-size: 12px;
-    line-height: 1.6;
+    line-height: 1.7;
     overflow-wrap: anywhere;
 }
 
-/* PROFILE BUTTONS */
+
+/* Profile buttons */
 
 .profile-buttons {
     display: flex;
     gap: 8px;
-    margin-top: 16px;
+    margin-top: 17px;
 }
 
 .profile-buttons button {
-    min-height: 37px;
     flex: 1;
+    min-height: 39px;
 
     padding: 0 12px;
 
     border: 1px solid var(--border);
     border-radius: 10px;
 
-    background: #F7F8FA;
+    background: #F8F9FB;
     color: var(--navy);
 
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
 
     transition: var(--transition);
 }
 
 .profile-buttons button:active {
-    background: var(--sapphire-light);
-    transform: scale(0.97);
+    transform: scale(.97);
+    background: var(--gold-light);
 }
 
 #profileAddPeopleBtn {
-    flex: 0 0 42px;
-    max-width: 42px;
+    flex: 0 0 43px;
+    max-width: 43px;
 
-    background: var(--navy);
-    color: white;
     border-color: var(--navy);
+    background: var(--navy);
+    color: var(--gold);
 
     font-size: 14px;
 }
@@ -1047,25 +1126,29 @@ a {
 ============================================================ */
 
 .discover-section {
+    padding: 21px 0;
+
     background: white;
-    padding: 20px 0;
     border-bottom: 1px solid var(--border);
 }
 
 .section-heading {
-    padding: 0 16px 14px;
+    padding: 0 17px 14px;
 }
 
 .section-heading h3 {
     color: var(--navy);
-    font-size: 14px;
-    font-weight: 800;
+    font-family: "Playfair Display", serif;
+    font-size: 17px;
+    font-weight: 700;
 }
 
 .discover-container {
     display: flex;
     gap: 12px;
-    padding: 0 16px 5px;
+
+    padding: 0 17px 5px;
+
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -1078,39 +1161,42 @@ a {
 .discover-card,
 .suggested-user,
 .user-suggestion {
-    flex: 0 0 145px;
-    min-width: 145px;
+    flex: 0 0 148px;
+    min-width: 148px;
 
-    padding: 15px 10px;
-
-    border: 1px solid var(--border);
-    border-radius: 15px;
-
-    background: white;
+    padding: 16px 11px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 8px;
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    background: white;
+    box-shadow: var(--shadow-soft);
+
     text-align: center;
-    gap: 7px;
 }
 
 .discover-card img,
 .suggested-user img,
 .user-suggestion img {
-    width: 55px;
-    height: 55px;
+    width: 57px;
+    height: 57px;
 
+    border: 2px solid var(--gold-light);
     border-radius: 50%;
-    object-fit: cover;
 
+    object-fit: cover;
     background: var(--sapphire-light);
 }
 
 .discover-card h4,
 .suggested-user h4,
 .user-suggestion h4 {
-    max-width: 120px;
+    max-width: 125px;
 
     color: var(--navy);
     font-size: 11px;
@@ -1132,34 +1218,35 @@ a {
 .suggested-user button,
 .user-suggestion button {
     width: 100%;
-    min-height: 30px;
+    min-height: 32px;
 
-    border-radius: 8px;
+    border-radius: 9px;
 
     background: var(--navy);
-    color: white;
+    color: var(--gold);
 
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 
 /* ============================================================
-   14. PROFILE HIGHLIGHTS
+   14. STORY HIGHLIGHTS
 ============================================================ */
 
 .highlights-section {
+    padding: 18px 0;
+
     background: white;
-    padding: 17px 0;
     border-bottom: 1px solid var(--border);
 }
 
 .highlights-container {
     display: flex;
     align-items: flex-start;
-    gap: 15px;
+    gap: 16px;
 
-    padding: 0 17px;
+    padding: 0 18px;
 
     overflow-x: auto;
     scrollbar-width: none;
@@ -1172,28 +1259,27 @@ a {
 .highlight-add,
 .highlight-item,
 .profile-highlight {
-    flex: 0 0 62px;
-    width: 62px;
-
-    background: transparent;
+    flex: 0 0 64px;
+    width: 64px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
+
+    background: transparent;
 }
 
 .highlight-add span,
 .highlight-item img,
 .profile-highlight img {
-    width: 59px;
-    height: 59px;
-
-    border-radius: 50%;
+    width: 60px;
+    height: 60px;
 
     display: grid;
     place-items: center;
 
+    border-radius: 50%;
     object-fit: cover;
 }
 
@@ -1209,16 +1295,16 @@ a {
 .profile-highlight small {
     color: var(--text-secondary);
     font-size: 10px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 
 /* ============================================================
-   15. PROFILE CONTENT TABS
+   15. PROFILE TABS
 ============================================================ */
 
 .profile-tabs {
-    height: 49px;
+    height: 51px;
 
     display: flex;
     align-items: stretch;
@@ -1229,11 +1315,11 @@ a {
 }
 
 .profile-tabs button {
-    flex: 1;
     position: relative;
+    flex: 1;
 
     background: transparent;
-    color: #A0A7B3;
+    color: #A4ACB9;
 
     font-size: 18px;
 }
@@ -1246,14 +1332,14 @@ a {
     content: "";
 
     position: absolute;
-    bottom: 0;
     left: 30%;
+    bottom: 0;
 
     width: 40%;
     height: 2px;
 
-    background: var(--gold);
     border-radius: 5px;
+    background: var(--gold);
 }
 
 
@@ -1265,6 +1351,7 @@ a {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2px;
+
     background: white;
 }
 
@@ -1276,6 +1363,7 @@ a {
 .profile-posts video {
     width: 100%;
     aspect-ratio: 1 / 1;
+
     object-fit: cover;
     background: #E9ECF1;
 }
@@ -1296,41 +1384,42 @@ a {
     inset: 0;
     z-index: 2000;
 
-    padding: 18px;
-
     display: flex;
     align-items: center;
     justify-content: center;
 
-    background: rgba(4, 15, 32, 0.65);
+    padding: 18px;
 
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
+    background: rgba(4,15,32,.68);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 
     overflow-y: auto;
 }
 
 .modal-content {
     width: 100%;
-    max-width: 440px;
+    max-width: 450px;
     max-height: 90vh;
+
+    padding: 24px 21px;
 
     overflow-y: auto;
 
-    padding: 23px 20px;
-
-    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 23px;
 
     background: white;
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-deep);
 
-    animation: modalAppear 0.25s ease;
+    animation: modalEnter .25s ease;
 }
 
-@keyframes modalAppear {
+@keyframes modalEnter {
     from {
         opacity: 0;
-        transform: translateY(15px) scale(0.98);
+        transform: translateY(14px) scale(.98);
     }
 
     to {
@@ -1341,33 +1430,35 @@ a {
 
 .modal-content h2 {
     color: var(--navy);
-    font-size: 19px;
-    font-weight: 800;
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+    font-weight: 700;
 }
 
 .modal-content > p {
-    color: var(--text-secondary);
-    font-size: 12px;
     margin-top: 7px;
     margin-bottom: 18px;
+
+    color: var(--text-secondary);
+    font-size: 12px;
 }
 
 .modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
+
+    margin-bottom: 19px;
 }
 
 .modal-header button {
-    width: 35px;
-    height: 35px;
-
-    border-radius: 50%;
+    width: 36px;
+    height: 36px;
 
     display: grid;
     place-items: center;
 
+    border-radius: 50%;
     background: var(--background);
     color: var(--navy);
 
@@ -1389,59 +1480,61 @@ a {
 .modal-content textarea,
 .modal-content select {
     width: 100%;
-    min-height: 44px;
+    min-height: 45px;
 
-    padding: 12px 13px;
-
-    outline: none;
+    padding: 12px 14px;
 
     border: 1px solid var(--border);
     border-radius: 11px;
 
-    background: #FAFBFC;
+    outline: none;
+
+    background: #FAFBFD;
     color: var(--text);
 
     font-size: 13px;
 
-    transition: border-color var(--transition);
+    transition: border-color var(--transition), background var(--transition);
 }
 
 .modal-content textarea {
-    resize: vertical;
     min-height: 110px;
+    resize: vertical;
 }
 
 .modal-content input:focus,
 .modal-content textarea:focus,
 .modal-content select:focus {
-    border-color: var(--sapphire);
+    border-color: var(--gold);
     background: white;
 }
 
 .modal-content label {
+    margin-bottom: -6px;
+
     color: var(--navy);
     font-size: 11px;
-    font-weight: 700;
-    margin-bottom: -6px;
+    font-weight: 800;
 }
 
 .modal-content form > button[type="submit"] {
-    min-height: 46px;
+    min-height: 47px;
 
     border-radius: 12px;
 
-    background: var(--navy);
-    color: white;
+    background: linear-gradient(120deg, var(--navy), var(--navy-3));
+    color: var(--gold);
 
     font-size: 13px;
     font-weight: 800;
+
+    box-shadow: 0 5px 15px rgba(7,23,47,.12);
 
     transition: var(--transition);
 }
 
 .modal-content form > button[type="submit"]:active {
-    background: var(--sapphire);
-    transform: scale(0.98);
+    transform: scale(.98);
 }
 
 
@@ -1455,13 +1548,13 @@ a {
     padding: 4px;
     margin-bottom: 17px;
 
-    background: #F1F3F6;
     border-radius: 12px;
+    background: #F0F2F6;
 }
 
 .create-type-selector button {
     flex: 1;
-    height: 37px;
+    height: 38px;
 
     border-radius: 9px;
 
@@ -1469,29 +1562,29 @@ a {
     color: var(--text-secondary);
 
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 .create-type-selector button.active {
-    color: var(--navy);
     background: white;
-    box-shadow: var(--shadow-sm);
+    color: var(--navy);
+    box-shadow: var(--shadow-soft);
 }
 
 #storyFields {
-    padding: 18px;
+    padding: 19px;
 
+    border: 1px dashed #D2D9E4;
+    border-radius: 14px;
+
+    background: var(--surface-soft);
     text-align: center;
-
-    border: 1px dashed #C9D1DE;
-    border-radius: 13px;
-
-    background: #FAFBFD;
 }
 
 #storyFields p {
     color: var(--text-secondary);
     font-size: 12px;
+    line-height: 1.6;
 }
 
 
@@ -1509,7 +1602,7 @@ a {
 
 #usernameInput {
     text-align: center;
-    letter-spacing: 0.4px;
+    letter-spacing: .5px;
 }
 
 
@@ -1519,6 +1612,7 @@ a {
 
 .error-message {
     min-height: 0;
+
     color: var(--danger);
     font-size: 11px;
     line-height: 1.5;
@@ -1535,8 +1629,7 @@ a {
 
 .story-modal {
     padding: 0;
-
-    background: rgba(0, 0, 0, 0.94);
+    background: rgba(0,0,0,.96);
 
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -1546,14 +1639,14 @@ a {
     position: relative;
 
     width: 100%;
-    max-width: 440px;
+    max-width: 450px;
 
-    height: min(88vh, 780px);
-    min-height: 450px;
+    height: min(90vh, 800px);
+    min-height: 420px;
 
     overflow: hidden;
-    border-radius: 16px;
 
+    border-radius: 17px;
     background: #111;
 }
 
@@ -1563,12 +1656,15 @@ a {
     right: 15px;
     z-index: 20;
 
-    width: 37px;
-    height: 37px;
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
 
     border-radius: 50%;
 
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0,0,0,.52);
     color: white;
 
     font-size: 17px;
@@ -1596,7 +1692,7 @@ a {
 
 
 /* ============================================================
-   23. COMMENTS MODAL
+   23. COMMENTS
 ============================================================ */
 
 .comments-modal {
@@ -1608,18 +1704,18 @@ a {
     width: 100%;
     max-width: 680px;
 
-    height: min(78vh, 680px);
+    height: min(78vh, 690px);
     max-height: 90vh;
 
     display: flex;
     flex-direction: column;
 
-    padding: 20px 17px 16px;
+    padding: 20px 18px 16px;
 
-    border-radius: 22px 22px 0 0;
     overflow: hidden;
 
-    background: #fff;
+    border-radius: 24px 24px 0 0;
+    background: white;
 }
 
 .comments-content .modal-header {
@@ -1631,14 +1727,14 @@ a {
     flex: 1;
     min-height: 0;
 
-    overflow-y: auto;
-    overscroll-behavior: contain;
-
     display: flex;
     flex-direction: column;
     gap: 15px;
 
-    padding: 8px 2px 18px;
+    padding: 9px 2px 18px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .comment-item {
@@ -1648,9 +1744,9 @@ a {
 }
 
 .comment-avatar {
-    width: 35px;
-    height: 35px;
-    min-width: 35px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
 
     border-radius: 50%;
     object-fit: cover;
@@ -1672,9 +1768,9 @@ a {
 .comment-text {
     margin-top: 3px;
 
-    color: #333;
+    color: #394457;
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.6;
 
     overflow-wrap: anywhere;
     white-space: pre-wrap;
@@ -1693,8 +1789,10 @@ a {
 
 .comment-delete {
     padding: 2px 0;
+
     background: transparent;
     color: var(--danger);
+
     font-size: 10px;
     font-weight: 700;
 }
@@ -1706,36 +1804,37 @@ a {
     align-items: center;
     gap: 9px;
 
-    padding: 10px 0 0;
+    padding-top: 11px;
     border-top: 1px solid var(--border);
 }
 
 .comment-form input {
     flex: 1;
     min-width: 0;
-    height: 44px;
+    height: 45px;
 
-    padding: 0 14px;
+    padding: 0 15px;
 
     border: 1px solid var(--border);
-    border-radius: 24px;
+    border-radius: 25px;
+
+    outline: none;
 
     background: #F7F8FA;
     color: var(--text);
 
     font-size: 13px;
-    outline: none;
 }
 
 .comment-form input:focus {
-    border-color: var(--sapphire);
+    border-color: var(--gold);
     background: white;
 }
 
 .comment-form button {
-    width: 43px;
-    height: 43px;
-    min-width: 43px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
 
     display: grid;
     place-items: center;
@@ -1749,7 +1848,7 @@ a {
 }
 
 .comment-form button:active {
-    transform: scale(0.94);
+    transform: scale(.94);
 }
 
 .comments-content > .error-message {
@@ -1757,26 +1856,28 @@ a {
 }
 
 .comments-empty {
-    padding: 35px 15px;
-    text-align: center;
+    padding: 36px 15px;
+
     color: var(--text-secondary);
     font-size: 12px;
+    text-align: center;
 }
 
 .comments-empty i {
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: 11px;
+
     color: var(--gold);
-    font-size: 25px;
+    font-size: 26px;
 }
 
 
 /* ============================================================
-   24. NOTIFICATIONS MODAL
+   24. NOTIFICATIONS
 ============================================================ */
 
 .notifications-modal .modal-content {
-    min-height: 220px;
+    min-height: 230px;
 }
 
 #notificationsList {
@@ -1785,33 +1886,37 @@ a {
 }
 
 .notifications-empty {
-    padding: 35px 12px;
-    text-align: center;
+    padding: 38px 12px;
+
     color: var(--text-secondary);
+    text-align: center;
 }
 
 .notifications-empty i {
     display: block;
     margin-bottom: 12px;
+
     color: var(--gold);
-    font-size: 28px;
+    font-size: 29px;
 }
 
 
 /* ============================================================
-   25. TOAST NOTIFICATION
+   25. TOAST
 ============================================================ */
 
 .toast {
     position: fixed;
     left: 50%;
-    bottom: 95px;
+    bottom: 96px;
     z-index: 5000;
 
-    max-width: calc(100% - 35px);
     min-width: 150px;
+    max-width: calc(100% - 35px);
 
     padding: 12px 18px;
+
+    border: 1px solid rgba(255,255,255,.12);
     border-radius: 12px;
 
     background: var(--navy);
@@ -1821,15 +1926,14 @@ a {
     font-weight: 600;
     text-align: center;
 
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-medium);
 
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
 
     transform: translate(-50%, 12px);
-
-    transition: 0.25s ease;
-    pointer-events: none;
+    transition: .25s ease;
 }
 
 .toast.show,
@@ -1852,7 +1956,7 @@ a {
 
 
 /* ============================================================
-   27. SHARED NAVIGATION SPACE
+   27. SHARED NAVIGATION
 ============================================================ */
 
 #communityNavMount {
@@ -1861,264 +1965,13 @@ a {
 
 
 /* ============================================================
-   28. ACCESSIBILITY & INTERACTION
-============================================================ */
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 3px;
-}
-
-button,
-a {
-    touch-action: manipulation;
-}
-
-
-/* ============================================================
-   29. TABLET
-============================================================ */
-
-@media (min-width: 600px) {
-
-    #communityApp {
-        padding-bottom: 40px;
-    }
-
-    .topbar {
-        height: 68px;
-    }
-
-    .stories-section {
-        padding-top: 19px;
-        padding-bottom: 18px;
-    }
-
-    .stories-container {
-        gap: 19px;
-        padding-left: 22px;
-        padding-right: 22px;
-    }
-
-    #feedContainer {
-        padding: 0 12px;
-        gap: 15px;
-    }
-
-    .post-card,
-    .feed-post,
-    .community-post {
-        border: 1px solid var(--border);
-        border-radius: 15px;
-    }
-
-    .profile-header {
-        padding: 25px 22px;
-    }
-
-    .profile-avatar-area {
-        width: 105px;
-        height: 105px;
-    }
-
-    .profile-avatar-wrapper {
-        width: 100%;
-        height: 100%;
-    }
-
-    .profile-stats strong {
-        font-size: 20px;
-    }
-
-    .profile-stats span {
-        font-size: 11px;
-    }
-
-    .comments-modal {
-        align-items: center;
-        padding: 18px;
-    }
-
-    .comments-content {
-        height: min(75vh, 680px);
-        border-radius: 22px;
-    }
-}
-
-
-/* ============================================================
-   30. DESKTOP
-============================================================ */
-
-@media (min-width: 900px) {
-
-    body {
-        background: #F2F4F7;
-    }
-
-    #communityApp {
-        max-width: 100%;
-    }
-
-    #communityApp main {
-        margin-top: 15px;
-        background: var(--background);
-    }
-
-    .topbar {
-        border: 1px solid var(--border);
-        border-radius: 0 0 15px 15px;
-    }
-
-    .stories-section {
-        border: 1px solid var(--border);
-        border-radius: 15px;
-        margin-bottom: 15px;
-    }
-
-    .feed-heading {
-        padding-left: 5px;
-        padding-right: 5px;
-    }
-
-    #feedContainer {
-        padding: 0;
-    }
-
-    .post-card,
-    .feed-post,
-    .community-post {
-        margin-bottom: 5px;
-    }
-
-}
-
-
-/* ============================================================
-   31. SMALL MOBILE DEVICES
-============================================================ */
-
-@media (max-width: 380px) {
-
-    .brand {
-        font-size: 18px;
-    }
-
-    .topbar {
-        padding: 0 12px;
-    }
-
-    .stories-container {
-        gap: 11px;
-        padding-left: 12px;
-    }
-
-    .stories-container .story-item,
-    .stories-container .story-card,
-    .stories-container .story-user {
-        flex-basis: 68px;
-        width: 68px;
-        min-width: 68px;
-    }
-
-    .stories-container .story-avatar,
-    .stories-container .story-ring,
-    .stories-container .story-image-wrapper,
-    .stories-container .story-item > div:first-child,
-    .stories-container .story-card > div:first-child,
-    .stories-container .story-user > div:first-child {
-        width: 59px;
-        height: 59px;
-        min-width: 59px;
-    }
-
-    .stories-container .story-item small,
-    .stories-container .story-card small,
-    .stories-container .story-user small {
-        width: 68px;
-        font-size: 10px;
-    }
-
-    .profile-header {
-        padding: 18px 13px;
-    }
-
-    .profile-main {
-        gap: 14px;
-    }
-
-    .profile-avatar-area {
-        width: 80px;
-        height: 80px;
-    }
-
-    .profile-story-plus {
-        width: 27px;
-        height: 27px;
-        font-size: 11px;
-    }
-
-    .profile-stats strong {
-        font-size: 15px;
-    }
-
-    .profile-stats span {
-        font-size: 9px;
-    }
-
-    .profile-buttons {
-        gap: 6px;
-    }
-
-    .profile-buttons button {
-        font-size: 10px;
-        padding: 0 7px;
-    }
-
-    .stories-brand {
-        padding-left: 13px;
-    }
-
-    .stories-brand-name {
-        font-size: 15px;
-    }
-
-    .stories-brand-label {
-        font-size: 9px;
-    }
-
-}
-
-
-/* ============================================================
-   32. REDUCED MOTION
-============================================================ */
-
-@media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-
-}
-
-
-/* ============================================================
-   33. BUNNY VIDEO PLAYER — PORTRAIT FEED
+   28. BUNNY VIDEO PLAYER
 ============================================================ */
 
 .post-media .community-video-shell,
 .post-media-wrapper .community-video-shell {
     position: relative;
+    isolation: isolate;
 
     display: block;
 
@@ -2136,8 +1989,6 @@ a {
 
     overflow: hidden;
     background: #000;
-
-    isolation: isolate;
 }
 
 .post-media .community-video-shell iframe,
@@ -2160,7 +2011,7 @@ a {
 
 
 /* ============================================================
-   34. BUNNY PLAYER FULLSCREEN CONTROL
+   29. VIDEO FULLSCREEN BUTTON
 ============================================================ */
 
 .community-video-fullscreen-btn {
@@ -2169,46 +2020,37 @@ a {
     bottom: 12px;
     z-index: 20;
 
-    width: 42px;
-    height: 42px;
+    width: 43px;
+    height: 43px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255,255,255,.24);
     border-radius: 13px;
 
-    background: rgba(7, 23, 47, 0.82);
-    color: #fff;
+    background: rgba(7,23,47,.84);
+    color: white;
 
     font-size: 17px;
-    cursor: pointer;
 
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 4px 16px rgba(0,0,0,.28);
 
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease,
-        opacity 0.2s ease;
+    transition: var(--transition);
 }
 
 .community-video-fullscreen-btn:active {
-    transform: scale(0.92);
+    transform: scale(.92);
     background: var(--sapphire);
-}
-
-.community-video-fullscreen-btn:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 3px;
 }
 
 
 /* ============================================================
-   35. BUNNY PLAYER — NATIVE FULLSCREEN
+   30. NATIVE FULLSCREEN
 ============================================================ */
 
 .community-video-shell:fullscreen,
@@ -2264,13 +2106,13 @@ a {
     height: 46px;
 
     border-radius: 50%;
-    background: rgba(7, 23, 47, 0.78);
+    background: rgba(7,23,47,.82);
     color: white;
 }
 
 
 /* ============================================================
-   36. BUNNY PLAYER — FALLBACK FULLSCREEN
+   31. FALLBACK FULLSCREEN
 ============================================================ */
 
 .community-video-shell.iqranix-video-fallback-fullscreen {
@@ -2289,12 +2131,12 @@ a {
     margin: 0 !important;
     padding: 0 !important;
 
+    overflow: hidden !important;
+
     border: 0 !important;
     border-radius: 0 !important;
 
-    overflow: hidden !important;
     background: #000 !important;
-
     z-index: 2147483000 !important;
 }
 
@@ -2325,13 +2167,13 @@ a {
     height: 46px;
 
     border-radius: 50%;
-    background: rgba(7, 23, 47, 0.82);
+    background: rgba(7,23,47,.82);
     color: white;
 }
 
 
 /* ============================================================
-   37. STORY BUNNY PLAYER
+   32. STORY VIDEO PLAYER
 ============================================================ */
 
 #storyViewerContent .community-video-shell {
@@ -2363,7 +2205,7 @@ a {
 
 
 /* ============================================================
-   38. NATIVE VIDEO FULLSCREEN
+   33. NATIVE VIDEO FULLSCREEN
 ============================================================ */
 
 .post-media video:fullscreen,
@@ -2412,7 +2254,230 @@ body:has(video:fullscreen) {
 
 
 /* ============================================================
-   39. MOBILE VIDEO PRESENTATION
+   34. TABLET
+============================================================ */
+
+@media (min-width: 600px) {
+
+    #communityApp {
+        padding-bottom: 45px;
+    }
+
+    .topbar {
+        height: 70px;
+    }
+
+    .stories-section {
+        padding-top: 20px;
+        padding-bottom: 19px;
+    }
+
+    .stories-container {
+        gap: 20px;
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    #feedContainer {
+        padding: 0 12px;
+        gap: 15px;
+    }
+
+    .post-card,
+    .feed-post,
+    .community-post {
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .profile-header {
+        padding: 27px 23px;
+    }
+
+    .profile-avatar-area {
+        width: 108px;
+        height: 108px;
+    }
+
+    .profile-stats strong {
+        font-size: 21px;
+    }
+
+    .profile-stats span {
+        font-size: 11px;
+    }
+
+    .comments-modal {
+        align-items: center;
+        padding: 18px;
+    }
+
+    .comments-content {
+        height: min(75vh, 690px);
+        border-radius: 23px;
+    }
+}
+
+
+/* ============================================================
+   35. DESKTOP
+============================================================ */
+
+@media (min-width: 900px) {
+
+    body {
+        background: #F0F2F6;
+    }
+
+    #communityApp {
+        max-width: 100%;
+    }
+
+    #communityApp main {
+        margin-top: 18px;
+        padding-bottom: 20px;
+        background: var(--background);
+    }
+
+    .topbar {
+        border: 1px solid var(--border);
+        border-radius: 0 0 17px 17px;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .stories-section {
+        margin-bottom: 17px;
+
+        border: 1px solid var(--border);
+        border-radius: 17px;
+
+        box-shadow: var(--shadow-soft);
+    }
+
+    .feed-heading {
+        display: flex;
+        padding-left: 17px;
+        padding-right: 17px;
+    }
+
+    #feedContainer {
+        padding: 0;
+    }
+
+    .post-card,
+    .feed-post,
+    .community-post {
+        margin-bottom: 5px;
+    }
+
+    .profile-header,
+    .discover-section,
+    .highlights-section,
+    .profile-tabs {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+    }
+}
+
+
+/* ============================================================
+   36. SMALL MOBILE
+============================================================ */
+
+@media (max-width: 380px) {
+
+    .brand {
+        font-size: 19px;
+    }
+
+    .topbar {
+        padding: 0 12px;
+    }
+
+    .stories-container {
+        gap: 11px;
+        padding-left: 12px;
+    }
+
+    .stories-container .story-item,
+    .stories-container .story-card,
+    .stories-container .story-user {
+        flex-basis: 68px;
+        width: 68px;
+        min-width: 68px;
+    }
+
+    .stories-container .story-avatar,
+    .stories-container .story-ring,
+    .stories-container .story-image-wrapper,
+    .stories-container .story-item > div:first-child,
+    .stories-container .story-card > div:first-child,
+    .stories-container .story-user > div:first-child {
+        width: 59px;
+        height: 59px;
+        min-width: 59px;
+    }
+
+    .stories-container .story-item small,
+    .stories-container .story-card small,
+    .stories-container .story-user small {
+        width: 68px;
+        font-size: 10px;
+    }
+
+    .profile-header {
+        padding: 19px 13px;
+    }
+
+    .profile-main {
+        gap: 14px;
+    }
+
+    .profile-avatar-area {
+        width: 81px;
+        height: 81px;
+    }
+
+    .profile-story-plus {
+        width: 27px;
+        height: 27px;
+        font-size: 11px;
+    }
+
+    .profile-stats strong {
+        font-size: 15px;
+    }
+
+    .profile-stats span {
+        font-size: 9px;
+    }
+
+    .profile-buttons {
+        gap: 6px;
+    }
+
+    .profile-buttons button {
+        padding: 0 7px;
+        font-size: 10px;
+    }
+
+    .stories-brand {
+        padding-left: 13px;
+    }
+
+    .stories-brand-name {
+        font-size: 16px;
+    }
+
+    .stories-brand-label {
+        font-size: 9px;
+    }
+}
+
+
+/* ============================================================
+   37. MOBILE VIDEO PRESENTATION
 ============================================================ */
 
 @media (max-width: 600px) {
@@ -2431,8 +2496,8 @@ body:has(video:fullscreen) {
         width: 40px;
         height: 40px;
 
-        font-size: 16px;
         border-radius: 12px;
+        font-size: 16px;
     }
 
     .community-video-shell {
@@ -2446,7 +2511,7 @@ body:has(video:fullscreen) {
 
 
 /* ============================================================
-   40. DESKTOP VIDEO PRESENTATION
+   38. DESKTOP VIDEO PRESENTATION
 ============================================================ */
 
 @media (min-width: 900px) {
@@ -2457,7 +2522,7 @@ body:has(video:fullscreen) {
     }
 
     .community-video-fullscreen-btn {
-        opacity: 0.9;
+        opacity: .9;
     }
 
     .community-video-shell:hover
@@ -2468,10 +2533,19 @@ body:has(video:fullscreen) {
 
 
 /* ============================================================
-   41. REDUCED MOTION — VIDEO CONTROLS
+   39. REDUCED MOTION
 ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
 
     .community-video-fullscreen-btn {
         transition: none !important;
