@@ -615,6 +615,15 @@ function updateProfileUI() {
         profileAvatar.alt = "Profile picture";
     }
 
+    const storyAvatar = $("yourNurProfileImage");
+    const storyFallback = $("yourNurFallback");
+    if (storyAvatar) {
+        storyAvatar.src = avatar;
+        storyAvatar.alt = "Your profile picture";
+        storyAvatar.hidden = false;
+    }
+    if (storyFallback) storyFallback.hidden = true;
+
     const bottomAvatar = $("bottomNavAvatar");
     const bottomAvatarFallback = $("bottomNavAvatarFallback");
 
@@ -753,6 +762,8 @@ function createStoryInputIfMissing() {
 
 function setupCreateButtons() {
     addEvent("mobileCreateBtn", "click", openPostGallery);
+    addEvent("createPostBtn", "click", openPostGallery);
+    addEvent("postMediaPickBtn", "click", openPostGallery);
     addEvent("profileCreateBtn", "click", openPostGallery);
 
     addEvent("createHighlightBtn", "click", openStoryGallery);
@@ -2007,7 +2018,7 @@ function listenToPosts() {
         error => {
             console.error("Posts listener:", error);
 
-            const container = $("feedContainer");
+            const container = $("communityFeed");
 
             if (container) {
                 container.innerHTML = `
@@ -2028,12 +2039,14 @@ function listenToPosts() {
 ============================================================ */
 
 function renderFeed() {
-    const container = $("feedContainer");
+    const container = $("communityFeed");
+    const videoContainer = $("videoFeed");
+    const emptyState = $("emptyFeed");
+    const videoSection = videoContainer;
 
     if (!container) return;
 
     let displayed = [...posts];
-
     const filter = $("feedFilter")?.value || "latest";
 
     if (filter === "popular") {
@@ -2044,27 +2057,24 @@ function renderFeed() {
 
     if (filter === "following") {
         const following = currentProfile?.following || [];
-
         displayed = displayed.filter(post =>
-            following.includes(post.uid) ||
-            post.uid === currentUser?.uid
+            following.includes(post.uid) || post.uid === currentUser?.uid
         );
     }
 
-    if (!displayed.length) {
-        container.innerHTML = `
-            <div class="empty-state">
-                <p>No posts yet.</p>
-                <p>Be the first to share something with the community!</p>
-            </div>
-        `;
+    const videoPosts = displayed.filter(post => post.mediaType === "video");
+    const regularPosts = displayed.filter(post => post.mediaType !== "video");
 
-        return;
+    container.innerHTML = regularPosts.map(renderPost).join("");
+    if (videoContainer) {
+        videoContainer.innerHTML = videoPosts.map(renderPost).join("");
     }
 
-    container.innerHTML = displayed.map(renderPost).join("");
+    if (emptyState) emptyState.hidden = displayed.length > 0;
+    if (videoSection) videoSection.hidden = videoPosts.length === 0;
 
     attachPostActions(container);
+    if (videoContainer) attachPostActions(videoContainer);
 }
 
 
@@ -2120,110 +2130,45 @@ function renderBunnyPlayer(
 ============================================================ */
 
 function renderPost(post) {
-    const liked =
-        (post.likes || []).includes(currentUser?.uid);
-
-    const ownPost =
-        post.uid === currentUser?.uid;
-
+    const liked = (post.likes || []).includes(currentUser?.uid);
+    const ownPost = post.uid === currentUser?.uid;
+    const mediaUrl = getSafeMediaUrl(post.mediaUrl);
     let mediaHTML = "";
 
-    const mediaUrl = getSafeMediaUrl(post.mediaUrl);
-
     if (post.mediaType === "video") {
-        mediaHTML = `
-            <div class="post-media post-video-media">
-                ${renderBunnyPlayer(post)}
-            </div>
-        `;
-
+        mediaHTML = `<div class="post-media post-video-media">${renderBunnyPlayer(post)}</div>`;
     } else if (mediaUrl && post.mediaType === "image") {
         mediaHTML = `
             <div class="post-media">
-                <img
-                    src="${escapeHTML(mediaUrl)}"
-                    alt="Community post"
-                    loading="lazy">
-            </div>
-        `;
+                <img src="${escapeHTML(mediaUrl)}" alt="Community post" loading="lazy">
+            </div>`;
     }
 
     return `
-        <article
-            class="post-card"
-            data-post-id="${escapeHTML(post.id)}">
-
-            <div class="post-header">
-
-                <img
-                    src="${escapeHTML(post.avatar || getAvatar({}))}"
-                    alt="Profile"
-                    loading="lazy">
-
+        <article class="post-card" data-post-id="${escapeHTML(post.id)}">
+            <header class="post-header">
+                <img class="post-profile-photo" src="${escapeHTML(post.avatar || getAvatar({}))}" alt="Profile" loading="lazy">
                 <div class="post-user-info">
-                    <h4>
-                        ${escapeHTML(post.authorName || "IQRANIX Member")}
-                    </h4>
-
-                    <p>
-                        @${escapeHTML(post.username || "member")}
-                        · ${getTimeAgo(post.createdAt)}
-                    </p>
+                    <h4 class="post-username">${escapeHTML(post.authorName || "IQRANIX Member")}</h4>
+                    <p class="post-meta">@${escapeHTML(post.username || "member")} <span aria-hidden="true">·</span> ${getTimeAgo(post.createdAt)}</p>
                 </div>
-
-                ${ownPost ? `
-                    <button
-                        type="button"
-                        class="post-menu"
-                        data-action="delete"
-                        aria-label="Delete post">
-                        <i class="fa-solid fa-ellipsis"></i>
-                    </button>
-                ` : ""}
-            </div>
-
-            ${post.text ? `
-                <div class="post-content">
-                    ${escapeHTML(post.text)}
-                </div>
-            ` : ""}
-
+                ${ownPost ? `<button type="button" class="post-menu" data-action="delete" aria-label="Delete post"><i class="fa-solid fa-ellipsis"></i></button>` : ""}
+            </header>
+            ${post.text ? `<div class="post-caption">${escapeHTML(post.text).replace(/\n/g, "<br>")}</div>` : ""}
             ${mediaHTML}
-
-            <div class="post-actions">
-
-                <button
-                    type="button"
-                    data-action="like"
-                    class="${liked ? "liked" : ""}"
-                    aria-label="Like post">
-
-                    <i class="${liked ? "fa-solid" : "fa-regular"} fa-heart"></i>
-                    <span>${post.likeCount || 0}</span>
+            <footer class="post-actions">
+                <button type="button" class="post-action ${liked ? "liked" : ""}" data-action="like" aria-label="Like post">
+                    <i class="${liked ? "fa-solid" : "fa-regular"} fa-heart"></i><span>${post.likeCount || 0}</span>
                 </button>
-
-                <button
-                    type="button"
-                    data-action="comment"
-                    aria-label="Comments">
-
-                    <i class="fa-regular fa-comment"></i>
-                    <span>${post.commentCount || 0}</span>
+                <button type="button" class="post-action" data-action="comment" aria-label="Comments">
+                    <i class="fa-regular fa-comment"></i><span>${post.commentCount || 0}</span>
                 </button>
-
-                <button
-                    type="button"
-                    data-action="share"
-                    aria-label="Share post">
-
-                    <i class="fa-solid fa-paper-plane"></i>
+                <button type="button" class="post-action" data-action="share" aria-label="Share post">
+                    <i class="fa-solid fa-paper-plane"></i><span>Share</span>
                 </button>
-
-            </div>
-        </article>
-    `;
+            </footer>
+        </article>`;
 }
-
 
 /* ============================================================
    41. POST ACTIONS
@@ -2754,119 +2699,66 @@ function listenToStories() {
 ============================================================ */
 
 function renderStories() {
-    const container = $("storiesContainer");
+    const container = $("nurStories");
+    const dynamicStories = $("communityStories") || container;
+    const yourNur = $("yourNur");
 
     if (!container || !currentUser) return;
 
     const otherStories = new Map();
 
     stories.forEach(story => {
-        if (
-            story.uid !== currentUser.uid &&
-            !otherStories.has(story.uid)
-        ) {
+        if (story.uid !== currentUser.uid && !otherStories.has(story.uid)) {
             otherStories.set(story.uid, story);
         }
     });
 
-    const latestMyStory = stories.find(
-        story => story.uid === currentUser.uid
-    );
+    const latestMyStory = stories.find(story => story.uid === currentUser.uid);
 
-    container.innerHTML = `
-        <div
-            class="story-item share-athar"
-            data-my-story
-            role="button"
-            tabindex="0"
-            aria-label="Share an Athar">
-
-            <div class="story-add-avatar">
-
-                <img
-                    src="${escapeHTML(getAvatar(currentProfile))}"
-                    alt="Your profile picture">
-
-                <span class="story-plus">
-                    <i class="fa-solid fa-plus"></i>
+    // Keep the authored Your Nūr tile intact; render only other members after it.
+    if (dynamicStories) {
+        dynamicStories.innerHTML = Array.from(otherStories.values()).map(story => `
+            <button type="button" class="nur-story-item" data-story-id="${escapeHTML(story.id)}">
+                <span class="nur-story-ring">
+                    <img src="${escapeHTML(story.avatar || getAvatar({}))}" alt="" loading="lazy">
                 </span>
-
-            </div>
-
-            <p>Share an Athar</p>
-
-            <span class="story-brand">IQRANIX</span>
-
-        </div>
-
-        ${Array.from(otherStories.values()).map(story => `
-            <div
-                class="story-item"
-                data-story-id="${escapeHTML(story.id)}"
-                role="button"
-                tabindex="0">
-
-                <div class="story-avatar">
-                    <img
-                        src="${escapeHTML(story.avatar || getAvatar({}))}"
-                        alt=""
-                        loading="lazy">
-                </div>
-
-                <p>
-                    ${escapeHTML(
-                        story.username ||
-                        story.authorName ||
-                        "Member"
-                    )}
-                </p>
-
-            </div>
-        `).join("")}
-    `;
-
-    const myStoryButton =
-        container.querySelector("[data-my-story]");
+                <span class="nur-story-name">${escapeHTML(story.username || story.authorName || "Member")}</span>
+            </button>
+        `).join("");
+    }
 
     const openMyStoryAction = () => {
-        if (latestMyStory) {
-            showStory(latestMyStory);
-
-        } else {
-            openStoryGallery();
-        }
+        if (latestMyStory) showStory(latestMyStory);
+        else openStoryGallery();
     };
 
-    myStoryButton?.addEventListener("click", openMyStoryAction);
-
-    myStoryButton?.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openMyStoryAction();
-        }
-    });
-
-    container.querySelectorAll("[data-story-id]")
-        .forEach(item => {
-            const openAction = () => {
-                const story = stories.find(
-                    entry => entry.id === item.dataset.storyId
-                );
-
-                if (story) showStory(story);
-            };
-
-            item.addEventListener("click", openAction);
-
-            item.addEventListener("keydown", event => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    openAction();
-                }
-            });
+    if (yourNur && !yourNur.dataset.storyInitialized) {
+        yourNur.dataset.storyInitialized = "true";
+        yourNur.addEventListener("click", openMyStoryAction);
+        yourNur.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openMyStoryAction();
+            }
         });
-}
+    }
 
+    if (yourNur) yourNur.classList.toggle("has-story", Boolean(latestMyStory));
+
+    dynamicStories?.querySelectorAll("[data-story-id]").forEach(item => {
+        const openAction = () => {
+            const story = stories.find(entry => entry.id === item.dataset.storyId);
+            if (story) showStory(story);
+        };
+        item.addEventListener("click", openAction);
+        item.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openAction();
+            }
+        });
+    });
+}
 
 /* ============================================================
    52. PROFILE STORY STATE
