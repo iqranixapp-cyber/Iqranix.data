@@ -996,7 +996,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   opacity:1;
   transform:translate(-50%,0)
 }
-.bunny-diagnostic {
+ .bunny-diagnostic {
   position:fixed;
   bottom:8px;
   left:8px;
@@ -1008,71 +1008,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 @media(min-width:700px) {
-  .community-header {
-    height:82px
-  }
-  .community-main {
-    padding-top:8px
-  }
-  .nur-section {
-    padding-top:29px
-  }
-  .community-app {
-    padding-bottom:45px
-  }
-  .modal-card {
-    padding:30px
-  }
-  .explore-results {
-    grid-template-columns:repeat(3,minmax(0,1fr))
-  }
-
+  .community-header { height:82px; }
+  .community-main { padding-top:8px; }
+  .nur-section { padding-top:29px; }
+  .community-app { padding-bottom:45px; }
+  .modal-card { padding:30px; }
+  .explore-results { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 
 @media(max-width:420px) {
-  .community-header {
-    height:68px;
-    padding:0 15px
-  }
-  .brand-emblem {
-    width:39px;
-    height:39px
-  }
-  .brand-title {
-    font-size:24px
-  }
-  .create-post-button {
-    height:37px;
-    padding:0 11px
-  }
-  .community-main {
-    width:calc(100% - 24px)
-  }
-  .nur-header h2 {
-    font-size:26px
-  }
-  .feed-toolbar h2 {
-    font-size:22px
-  }
-  .post-header {
-    padding:12px
-  }
-  .post-caption {
-    padding:0 13px 12px
-  }
-  .post-actions {
-    padding:0 12px;
-    gap:17px
-  }
-  .profile-actions {
-    flex-wrap:wrap
-  }
-  .profile-actions button {
-    min-width:calc(50% - 5px)
-  }
-
+  .community-header { height:68px; padding:0 15px; }
+  .brand-emblem { width:39px; height:39px; }
+  .brand-title { font-size:24px; }
+  .create-post-button { height:37px; padding:0 11px; }
+  .community-main { width:calc(100% - 24px); }
+  .nur-header h2 { font-size:26px; }
+  .feed-toolbar h2 { font-size:22px; }
+  .post-header { padding:12px; }
+  .post-caption { padding:0 13px 12px; }
+  .post-actions { padding:0 12px; gap:17px; }
+  .profile-actions { flex-wrap:wrap; }
+  .profile-actions button { min-width:calc(50% - 5px); }
 }
-
 
 .community-comment { display:flex; gap:9px; padding:10px 0; border-bottom:1px solid var(--line); }
 .comment-avatar { width:32px; height:32px; border-radius:50%; object-fit:cover; }
@@ -1084,196 +1041,195 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .comment-delete { border:0; padding:0; background:none; color:#b54752; font-size:9px; }
 
 @media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    scroll-behavior:auto!important;
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important
-  }
-
+  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
 
+/* FULL-WIDTH COMMUNITY POSTS */
+.community-main { width:100%; max-width:none; margin:0; }
+.nur-section,.feed-toolbar { width:min(100% - 32px,650px); margin-left:auto; margin-right:auto; }
+.community-feed,.video-feed { width:100%; gap:0; }
+.post-card { width:100%; margin:0; border:0; border-bottom:1px solid #e9edf2; border-radius:0; box-shadow:none; background:#fff; }
+.post-header { min-height:76px; padding:12px 16px; }
+.post-caption { padding:0 16px 13px; }
+.post-media { width:100%; max-height:none; overflow:hidden; background:#061b3d; }
+.post-media>img { display:block; width:100%; height:auto; max-height:none; object-fit:contain; background:#061b3d; }
+.post-video-media { width:100%; background:#061b3d; }
+.community-video-shell { width:100%; aspect-ratio:4 / 5; background:#061b3d; }
+.post-actions { height:58px; padding:0 18px; gap:24px; border-top:0; }
+.post-action i { font-size:21px; }
+.post-action { font-size:13px; }
+.profile-page,.explore-page { width:min(100% - 32px,650px); margin:0 auto; }
 
-/* ============================================================
-   FULL-WIDTH COMMUNITY POSTS
-   Instagram-inspired edge-to-edge feed on mobile.
-   Stories and feed controls remain neatly aligned.
-============================================================ */
-
-.community-main {
-  width: 100%;
-  max-width: none;
-  margin: 0;
+@media(min-width:700px) {
+  .community-main { width:100%; }
+  .community-feed,.video-feed { width:min(100%,760px); margin-left:auto; margin-right:auto; }
+  .post-card { border-left:1px solid #edf0f4; border-right:1px solid #edf0f4; }
+}
+@media(max-width:420px) {
+  .community-main { width:100%; }
+  .nur-section,.feed-toolbar { width:calc(100% - 30px); }
+  .post-header { padding:12px 16px; }
+  .post-caption { padding:0 16px 13px; }
+  .post-actions { padding:0 18px; gap:22px; }
 }
 
-.nur-section,
-.feed-toolbar {
-  width: min(100% - 32px, 650px);
-  margin-left: auto;
-  margin-right: auto;
+/* PORTRAIT VIDEO POSTS — EDGE TO EDGE */
+.post-video-media { width:100%; padding:0; margin:0; overflow:hidden; background:#061b3d; }
+.post-video-media .community-video-shell { position:relative; display:block; width:100%; max-width:none; height:auto; aspect-ratio:9 / 16; margin:0; overflow:hidden; background:#061b3d; }
+.post-video-media .community-video-shell iframe { position:absolute; inset:0; display:block; width:100%; height:100%; border:0; }
+@media(max-width:699px) {
+  .community-feed,.video-feed,.post-card,.post-video-media { width:100%; max-width:none; }
+  .post-video-media .community-video-shell { aspect-ratio:9 / 16; }
 }
 
-.community-feed,
-.video-feed {
-  width: 100%;
-  gap: 0;
+/* POPULAR / LATEST / FOLLOWING FEED TABS */
+.feed-filter-tabs {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:center;
+  gap:4px;
+  width:min(100%,310px);
+  padding:4px;
+  border:1px solid #e7ebf1;
+  border-radius:14px;
+  background:#f7f9fc;
+  box-shadow:0 4px 14px rgba(6,27,61,.045);
+}
+.feed-filter-tab {
+  position:relative;
+  min-height:38px;
+  padding:8px 7px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:#788397;
+  font-size:11px;
+  font-weight:600;
+  white-space:nowrap;
+  transition:background .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.feed-filter-tab.active {
+  background:linear-gradient(145deg,#061b3d,#173a65);
+  color:#fff;
+  box-shadow:0 4px 10px rgba(6,27,61,.16);
+}
+.feed-filter-tab.active::after {
+  content:"";
+  position:absolute;
+  left:30%;
+  right:30%;
+  bottom:3px;
+  height:2px;
+  border-radius:2px;
+  background:var(--gold-light);
+}
+.feed-filter-tab:active { transform:scale(.98); }
+.feed-filter-state { display:none!important; }
+
+/* IQRANIX confirmation prompts */
+.community-confirm-modal {
+  position:fixed;
+  inset:0;
+  z-index:100100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(3,14,32,.66);
+  backdrop-filter:blur(8px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .2s ease,visibility .2s ease;
+}
+.community-confirm-modal.is-visible { opacity:1; visibility:visible; }
+.community-confirm-card {
+  width:min(100%,370px);
+  padding:27px 24px 22px;
+  border:1px solid rgba(228,201,143,.65);
+  border-radius:23px;
+  background:linear-gradient(155deg,#fff 0%,#fff 72%,#fbf7ef 100%);
+  box-shadow:0 24px 80px rgba(0,0,0,.28);
+  text-align:center;
+  transform:translateY(12px) scale(.98);
+  transition:transform .22s ease;
+  outline:none;
+}
+.community-confirm-modal.is-visible .community-confirm-card { transform:translateY(0) scale(1); }
+.community-confirm-symbol {
+  width:54px;
+  height:54px;
+  margin:0 auto 13px;
+  display:grid;
+  place-items:center;
+  border:1px solid #e8d5ad;
+  border-radius:18px;
+  background:linear-gradient(145deg,#fdf9f0,#f4ead5);
+  color:var(--sapphire);
+  font-size:21px;
+}
+.community-confirm-kicker {
+  margin:0 0 5px;
+  color:var(--gold);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.8px;
+}
+.community-confirm-card h2 {
+  margin:0 0 8px;
+  color:var(--sapphire);
+  font-family:var(--serif);
+  font-size:30px;
+  line-height:1.1;
+}
+.community-confirm-card>p:not(.community-confirm-kicker) {
+  margin:0 auto;
+  max-width:290px;
+  color:#687489;
+  font-size:11px;
+  line-height:1.75;
+}
+.community-confirm-actions {
+  display:flex;
+  gap:10px;
+  margin-top:22px;
+}
+.community-confirm-actions button {
+  flex:1;
+  min-height:44px;
+  padding:10px 12px;
+  border-radius:12px;
+  font-size:11px;
+  font-weight:700;
+  transition:transform .15s ease,filter .15s ease;
+}
+.community-confirm-actions button:active { transform:scale(.98); }
+.community-confirm-cancel {
+  border:1px solid #e2e7ee;
+  background:#f7f9fc;
+  color:#536075;
+}
+.community-confirm-accept {
+  border:1px solid #061b3d;
+  background:linear-gradient(145deg,#061b3d,#173a65);
+  color:#fff;
+  box-shadow:0 5px 13px rgba(6,27,61,.16);
+}
+.community-confirm-accept.is-danger {
+  border-color:#9d3542;
+  background:linear-gradient(145deg,#a63e4c,#7f2634);
+  box-shadow:0 5px 13px rgba(127,38,52,.17);
+}
+.community-confirm-accept.is-primary {
+  border-color:#061b3d;
+  background:linear-gradient(145deg,#061b3d,#173a65);
 }
 
-.post-card {
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-bottom: 1px solid #e9edf2;
-  border-radius: 0;
-  box-shadow: none;
-  background: #fff;
+@media(max-width:420px) {
+  .feed-toolbar { align-items:flex-start; flex-direction:column; gap:13px; }
+  .feed-filter-tabs { width:100%; }
+  .feed-filter-tab { min-height:40px; font-size:11px; }
+  .community-confirm-card { padding:24px 19px 19px; }
 }
-
-.post-header {
-  min-height: 76px;
-  padding: 12px 16px;
-}
-
-.post-caption {
-  padding: 0 16px 13px;
-}
-
-.post-media {
-  width: 100%;
-  max-height: none;
-  overflow: hidden;
-  background: #061b3d;
-}
-
-.post-media > img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: none;
-  object-fit: contain;
-  background: #061b3d;
-}
-
-.post-video-media {
-  width: 100%;
-  background: #061b3d;
-}
-
-.community-video-shell {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  background: #061b3d;
-}
-
-.post-actions {
-  height: 58px;
-  padding: 0 18px;
-  gap: 24px;
-  border-top: 0;
-}
-
-.post-action i {
-  font-size: 21px;
-}
-
-.post-action {
-  font-size: 13px;
-}
-
-/* Keep non-feed pages comfortably readable. */
-.profile-page,
-.explore-page {
-  width: min(100% - 32px, 650px);
-  margin: 0 auto;
-}
-
-@media (min-width: 700px) {
-  .community-main {
-    width: 100%;
-  }
-
-  .community-feed,
-  .video-feed {
-    width: min(100%, 760px);
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .post-card {
-    border-left: 1px solid #edf0f4;
-    border-right: 1px solid #edf0f4;
-  }
-}
-
-@media (max-width: 420px) {
-  .community-main {
-    width: 100%;
-  }
-
-  .nur-section,
-  .feed-toolbar {
-    width: calc(100% - 30px);
-  }
-
-  .post-header {
-    padding: 12px 16px;
-  }
-
-  .post-caption {
-    padding: 0 16px 13px;
-  }
-
-  .post-actions {
-    padding: 0 18px;
-    gap: 22px;
-  }
-}
-
-/* ============================================================
-   PORTRAIT VIDEO POSTS — EDGE TO EDGE
-   Match the 9:16 source-video ratio so portrait videos
-   occupy the full width without navy side gutters.
-============================================================ */
-
-.post-video-media {
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  overflow: hidden;
-  background: #061b3d;
-}
-
-.post-video-media .community-video-shell {
-  position: relative;
-  display: block;
-  width: 100%;
-  max-width: none;
-  height: auto;
-  aspect-ratio: 9 / 16;
-  margin: 0;
-  overflow: hidden;
-  background: #061b3d;
-}
-
-.post-video-media .community-video-shell iframe {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-@media (max-width: 699px) {
-  .community-feed,
-  .video-feed,
-  .post-card,
-  .post-video-media {
-    width: 100%;
-    max-width: none;
-  }
-
-  .post-video-media .community-video-shell {
-    aspect-ratio: 9 / 16;
-  }
+@media(prefers-reduced-motion:reduce) {
+  .feed-filter-tab,.community-confirm-modal,.community-confirm-card,.community-confirm-actions button { transition:none!important; }
 }
