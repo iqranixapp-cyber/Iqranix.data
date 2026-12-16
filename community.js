@@ -418,19 +418,9 @@ onAuthStateChanged(auth, async user => {
         // Ignore an outdated authentication request.
         if (requestVersion !== authStateVersion) return;
 
-        // Test the new Actions Worker without blocking Community access
-        // if the Worker is temporarily unavailable.
-        try {
-            await testCommunityWorkerAuth();
-        } catch (workerError) {
-            console.error(
-                "Community Actions Worker authentication test:",
-                workerError
-            );
-        }
-
-        // Authentication may have changed while the Worker request ran.
-        if (requestVersion !== authStateVersion) return;
+        // The Actions Worker health/auth check is useful diagnostics, but it
+        // must never hold the first Community screen behind a network request.
+        // It now runs in the background after the interface is available.
 
         if (!currentProfile?.username) {
             if (communityApp) communityApp.hidden = true;
@@ -448,6 +438,14 @@ onAuthStateChanged(auth, async user => {
         if (loader) loader.hidden = true;
 
         initializeCommunity();
+
+        // Non-blocking diagnostics: the feed can render while this completes.
+        testCommunityWorkerAuth().catch(workerError => {
+            console.error(
+                "Community Actions Worker authentication test:",
+                workerError
+            );
+        });
 
     } catch (error) {
         if (requestVersion !== authStateVersion) return;
@@ -2198,6 +2196,12 @@ function getBunnyPlayer(frame) {
 
         player.on("ready", () => {
             ready = true;
+            // Bunny Player.js expects volume from 0 to 100. Starting at 100
+            // lets the phone's media-volume buttons provide the normal volume
+            // adjustment without requiring a second low in-player setting.
+            try { player.setVolume(100); } catch (error) {
+                console.warn("Could not set initial video volume:", error);
+            }
             resolve(player);
         });
 
@@ -2277,7 +2281,7 @@ function addBunnyAudioButton(shell, frame) {
         bunnyAudioEnabled = true;
         try {
             playerOrPromise.unmute();
-            playerOrPromise.setVolume?.(1);
+            playerOrPromise.setVolume?.(100);
             playerOrPromise.play();
             document.querySelectorAll(".bunny-audio-enable").forEach(item => {
                 item.hidden = true;
@@ -2305,7 +2309,7 @@ function activateBunnyFrame(frame) {
 
         if (bunnyAudioEnabled) {
             player.unmute();
-            player.setVolume?.(1);
+            player.setVolume?.(100);
         } else {
             player.mute();
         }
@@ -2701,10 +2705,14 @@ function renderFeed() {
     // Only a genuine structural/content change reaches this point.
     pauseOtherBunnyVideos(null);
 
-    container.innerHTML = regularPosts.map(renderPost).join("");
+    container.innerHTML = regularPosts
+        .map((post, index) => renderPost(post, index === 0 ? "eager" : "lazy"))
+        .join("");
 
     if (videoContainer) {
-        videoContainer.innerHTML = videoPosts.map(renderPost).join("");
+        videoContainer.innerHTML = videoPosts
+            .map((post, index) => renderPost(post, index === 0 ? "eager" : "lazy"))
+            .join("");
     }
 
     if (emptyState) emptyState.hidden = displayed.length > 0;
@@ -2784,18 +2792,18 @@ function renderBunnyPlayer(
    40. POST CARD
 ============================================================ */
 
-function renderPost(post) {
+function renderPost(post, mediaLoading = "lazy") {
     const liked = (post.likes || []).includes(currentUser?.uid);
     const ownPost = post.uid === currentUser?.uid;
     const mediaUrl = getSafeMediaUrl(post.mediaUrl);
     let mediaHTML = "";
 
     if (post.mediaType === "video") {
-        mediaHTML = `<div class="post-media post-video-media">${renderBunnyPlayer(post)}</div>`;
+        mediaHTML = `<div class="post-media post-video-media">${renderBunnyPlayer(post, "community-video-player", mediaLoading)}</div>`;
     } else if (mediaUrl && post.mediaType === "image") {
         mediaHTML = `
             <div class="post-media">
-                <img src="${escapeHTML(mediaUrl)}" alt="Community post" loading="lazy">
+                <img src="${escapeHTML(mediaUrl)}" alt="Community post" loading="${mediaLoading === "eager" ? "eager" : "lazy"}" decoding="async"${mediaLoading === "eager" ? ' fetchpriority="high"' : ""}>
             </div>`;
     }
 
