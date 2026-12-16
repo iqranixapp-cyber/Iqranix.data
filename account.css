@@ -2273,3 +2273,16 @@ Keep it visible and avoid exposing a large blank section.
         transform: translateY(-14px);
     }
 }
+/* PROFILE PICTURE — FINAL CURVE POSITION */
+
+.avatar-wrap {
+    position: relative;
+    z-index: 10;
+    transform: translateY(-20px) !important;
+}
+
+@media (max-width: 420px) {
+    .avatar-wrap {
+        transform: translateY(-18px) !important;
+    }
+}
