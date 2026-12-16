@@ -2250,3 +2250,48 @@ near the top of the cover.
         transition-duration: .01ms !important;
     }
 }
+
+/* ============================================================
+   IQRANIX ACCOUNT — HIGHER PROFILE PHOTO POSITION
+   Final positioning override
+============================================================ */
+
+/* Default */
+.avatar-wrap {
+    transform: translateY(-65px);
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+    .avatar-wrap {
+        transform: translateY(-65px);
+    }
+}
+
+/* Very narrow phones */
+@media (max-width: 350px) {
+    .avatar-wrap {
+        transform: translateY(-63px);
+    }
+}
+
+/* Tablets */
+@media (min-width: 600px) {
+    .avatar-wrap {
+        transform: translateY(-72px);
+    }
+}
+
+/* Desktop */
+@media (min-width: 900px) {
+    .avatar-wrap {
+        transform: translateY(-78px);
+    }
+}
+
+/* Large desktop */
+@media (min-width: 1200px) {
+    .avatar-wrap {
+        transform: translateY(-82px);
+    }
+}
