@@ -979,6 +979,31 @@ async function getWorkerAuthHeaders() {
 }
 
 /*
+   Send an authenticated Community action to the Actions Worker.
+   The Worker performs the Firestore write; the existing live listeners
+   then update the feed and comments window.
+*/
+async function sendCommunityAction(endpoint, payload) {
+    if (!currentUser) {
+        throw new Error("Please sign in to continue.");
+    }
+
+    const headers = await getWorkerAuthHeaders();
+    headers["Content-Type"] = "application/json";
+
+    const response = await fetch(
+        `${COMMUNITY_ACTIONS_WORKER}${endpoint}`,
+        {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+        }
+    );
+
+    return await readWorkerResponse(response);
+}
+
+/*
    Verify that the separate Community Actions Worker accepts the
    signed-in Firebase user. This is currently a connection/authentication
    test only; likes and comments still use the existing Firestore code.
@@ -1039,7 +1064,7 @@ async function readWorkerResponse(response) {
             );
 
             throw new Error(
-                `Media server returned an invalid response (${response.status}).`
+                `Server returned an invalid response (${response.status}).`
             );
         }
     }
@@ -1048,7 +1073,7 @@ async function readWorkerResponse(response) {
         throw new Error(
             result.error ||
             result.message ||
-            `Media server error (${response.status}).`
+            `Server error (${response.status}).`
         );
     }
 
@@ -2517,26 +2542,25 @@ function attachPostActions(container) {
 async function toggleLike(postId) {
     const post = posts.find(item => item.id === postId);
 
-    if (!post || !currentUser) return;
-
-    const liked =
-        (post.likes || []).includes(currentUser.uid);
+    if (!post || !currentUser) {
+        if (!currentUser) showToast("Please sign in to like posts.");
+        return;
+    }
 
     try {
-        await updateDoc(
-            doc(db, "posts", postId),
-            {
-                likes: liked
-                    ? arrayRemove(currentUser.uid)
-                    : arrayUnion(currentUser.uid),
+        const result = await sendCommunityAction("/api/like", {
+            postId
+        });
 
-                likeCount: increment(liked ? -1 : 1)
-            }
-        );
+        if (typeof result.liked !== "boolean") {
+            throw new Error("The Community Worker returned an invalid like response.");
+        }
+
+        // The live posts listener will render the authoritative likes/count.
 
     } catch (error) {
         console.error("Like error:", error);
-        showToast("Unable to update like.");
+        showToast(error.message || "Unable to update like. Please try again.");
     }
 }
 
@@ -2737,10 +2761,11 @@ async function submitComment(event) {
         return;
     }
 
-    if (text.length > 2000) {
+    // The Actions Worker accepts comments up to 1,000 characters.
+    if (text.length > 1000) {
         if (error) {
             error.textContent =
-                "Comments cannot exceed 2,000 characters.";
+                "Comments cannot exceed 1,000 characters.";
         }
 
         return;
@@ -2751,31 +2776,19 @@ async function submitComment(event) {
     if (button) button.disabled = true;
 
     try {
-        const postRef = doc(db, "posts", postId);
-
+        // Generate the comment ID locally; the Worker creates the document.
         const commentRef = doc(
             collection(db, "posts", postId, "comments")
         );
 
-        const batch = writeBatch(db);
-
-        batch.set(commentRef, {
-            uid: currentUser.uid,
-
+        await sendCommunityAction("/api/comment", {
+            postId,
+            commentId: commentRef.id,
+            text,
             authorName: getDisplayName(currentProfile),
             username: currentProfile.username || "",
-            avatar: getAvatar(currentProfile),
-
-            text,
-
-            createdAt: serverTimestamp()
+            avatar: getAvatar(currentProfile)
         });
-
-        batch.update(postRef, {
-            commentCount: increment(1)
-        });
-
-        await batch.commit();
 
         if (activeCommentPostId === postId && input) {
             input.value = "";
@@ -2806,40 +2819,13 @@ async function deleteComment(postId, commentId) {
     if (!confirm("Delete this comment?")) return;
 
     try {
-        const commentRef = doc(
-            db,
-            "posts",
+        await sendCommunityAction("/api/comment-delete", {
             postId,
-            "comments",
             commentId
-        );
-
-        const commentSnapshot = await getDoc(commentRef);
-
-        if (!commentSnapshot.exists()) {
-            showToast("This comment no longer exists.");
-
-            return;
-        }
-
-        const comment = commentSnapshot.data();
-
-        if (comment.uid !== currentUser.uid) {
-            showToast("You can only delete your own comments.");
-
-            return;
-        }
-
-        const batch = writeBatch(db);
-
-        batch.delete(commentRef);
-
-        batch.update(doc(db, "posts", postId), {
-            commentCount: increment(-1)
         });
 
-        await batch.commit();
-
+        // The Worker verifies comment ownership before deleting it.
+        // The live comments listener removes it from the window.
         showToast("Comment deleted.");
 
     } catch (error) {
