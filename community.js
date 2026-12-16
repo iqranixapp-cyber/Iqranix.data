@@ -2110,13 +2110,28 @@ function listenToPosts() {
         postsQuery,
 
         snapshot => {
-            posts = snapshot.docs.map(item => ({
+            const previousPosts = posts;
+
+            const nextPosts = snapshot.docs.map(item => ({
                 id: item.id,
                 ...item.data()
             }));
 
-            renderFeed();
-            renderProfilePosts();
+            // Likes and comment totals change frequently. When those are the
+            // only changes, update the existing buttons in-place instead of
+            // replacing feed HTML and destroying/reloading Bunny iframes.
+            const engagementOnlyUpdate =
+                canPatchPostEngagement(previousPosts, nextPosts);
+
+            posts = nextPosts;
+
+            if (engagementOnlyUpdate) {
+                updatePostEngagementUI();
+            } else {
+                renderFeed();
+                renderProfilePosts();
+            }
+
             updateProfileStats();
         },
 
@@ -2343,18 +2358,8 @@ document.addEventListener("visibilitychange", () => {
    39. COMMUNITY FEED
 ============================================================ */
 
-function renderFeed() {
-    // Stop any previous iframe before replacing feed markup.
-    pauseOtherBunnyVideos(null);
-
-    const container = $("communityFeed");
-    const videoContainer = $("videoFeed");
-    const emptyState = $("emptyFeed");
-    const videoSection = videoContainer;
-
-    if (!container) return;
-
-    let displayed = [...posts];
+function getDisplayedFeedPosts(sourcePosts = posts) {
+    let displayed = [...sourcePosts];
     const filter = $("feedFilter")?.value || "latest";
 
     if (filter === "popular") {
@@ -2370,16 +2375,155 @@ function renderFeed() {
         );
     }
 
+    return displayed;
+}
+
+// This signature contains fields that affect the card's actual content or
+// media player. Engagement fields are intentionally excluded.
+function getPostContentSignature(post) {
+    const createdAt = getDateValue(post.createdAt);
+
+    return JSON.stringify({
+        id: post.id,
+        uid: post.uid || "",
+        authorName: post.authorName || "",
+        username: post.username || "",
+        avatar: post.avatar || "",
+        text: post.text || "",
+        mediaUrl: post.mediaUrl || "",
+        mediaKey: post.mediaKey || "",
+        mediaType: post.mediaType || "",
+        mediaStorage: post.mediaStorage || "",
+        videoId: post.videoId || "",
+        libraryId: post.libraryId || "",
+        thumbnailUrl: post.thumbnailUrl || "",
+        fileName: post.fileName || "",
+        fileSize: post.fileSize || 0,
+        createdAt: createdAt ? createdAt.getTime() : null
+    });
+}
+
+function canPatchPostEngagement(previousPosts, nextPosts) {
+    if (!previousPosts.length || previousPosts.length !== nextPosts.length) {
+        return false;
+    }
+
+    const previousById = new Map(
+        previousPosts.map(post => [post.id, post])
+    );
+
+    // A changed card, a new/deleted post, or changed feed ordering still
+    // needs the normal render. Only engagement-only updates are patched.
+    for (const nextPost of nextPosts) {
+        const previousPost = previousById.get(nextPost.id);
+
+        if (
+            !previousPost ||
+            getPostContentSignature(previousPost) !==
+                getPostContentSignature(nextPost)
+        ) {
+            return false;
+        }
+    }
+
+    // The feed may be sorted by popularity. A changed like total can alter
+    // that order, but existing cards can be moved in the DOM without replacing
+    // their iframe nodes, so order changes are safe to patch too.
+    return true;
+}
+
+function updatePostEngagementUI() {
+    const postById = new Map(posts.map(post => [post.id, post]));
+
+    // Update every visible copy of a post (main feed and profile) without
+    // touching the card's media element or Bunny iframe.
+    document.querySelectorAll(".post-card[data-post-id]").forEach(card => {
+        const post = postById.get(card.dataset.postId);
+        if (!post) return;
+
+        const liked = (post.likes || []).includes(currentUser?.uid);
+        const likeButton = card.querySelector(
+            '.post-action[data-action="like"]'
+        );
+        const commentButton = card.querySelector(
+            '.post-action[data-action="comment"]'
+        );
+
+        if (likeButton) {
+            likeButton.classList.toggle("liked", liked);
+
+            const icon = likeButton.querySelector("i");
+            if (icon) {
+                icon.className = liked
+                    ? "fa-solid fa-heart"
+                    : "fa-regular fa-heart";
+            }
+
+            const count = likeButton.querySelector("span");
+            if (count) count.textContent = String(post.likeCount || 0);
+        }
+
+        if (commentButton) {
+            const count = commentButton.querySelector("span");
+            if (count) count.textContent = String(post.commentCount || 0);
+        }
+    });
+
+    // Preserve the actual card/iframe elements while reflecting a changed
+    // order in the Popular feed. appendChild moves an existing node; it does
+    // not recreate the Bunny player.
+    const displayed = getDisplayedFeedPosts(posts);
+    const regularPosts = displayed.filter(post => post.mediaType !== "video");
+    const videoPosts = displayed.filter(post => post.mediaType === "video");
+
+    const reorderExistingCards = (container, orderedPosts) => {
+        if (!container) return;
+
+        const cardsById = new Map(
+            [...container.querySelectorAll(".post-card")]
+                .map(card => [card.dataset.postId, card])
+        );
+
+        orderedPosts.forEach(post => {
+            const card = cardsById.get(post.id);
+            if (card) container.appendChild(card);
+        });
+    };
+
+    reorderExistingCards($("communityFeed"), regularPosts);
+    reorderExistingCards($("videoFeed"), videoPosts);
+
+    const emptyState = $("emptyFeed");
+    const videoContainer = $("videoFeed");
+
+    if (emptyState) emptyState.hidden = displayed.length > 0;
+    if (videoContainer) videoContainer.hidden = videoPosts.length === 0;
+}
+
+function renderFeed() {
+    // A full render is reserved for actual post/content/order changes.
+    // Engagement-only snapshots use updatePostEngagementUI() above, which
+    // preserves all currently mounted Bunny iframe elements.
+    pauseOtherBunnyVideos(null);
+
+    const container = $("communityFeed");
+    const videoContainer = $("videoFeed");
+    const emptyState = $("emptyFeed");
+
+    if (!container) return;
+
+    const displayed = getDisplayedFeedPosts(posts);
     const videoPosts = displayed.filter(post => post.mediaType === "video");
     const regularPosts = displayed.filter(post => post.mediaType !== "video");
 
     container.innerHTML = regularPosts.map(renderPost).join("");
+
     if (videoContainer) {
         videoContainer.innerHTML = videoPosts.map(renderPost).join("");
     }
 
     if (emptyState) emptyState.hidden = displayed.length > 0;
-    if (videoSection) videoSection.hidden = videoPosts.length === 0;
+    if (videoContainer) videoContainer.hidden = videoPosts.length === 0;
 
     attachPostActions(container);
     if (videoContainer) attachPostActions(videoContainer);
