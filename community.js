@@ -276,6 +276,13 @@ let posts = [];
 let stories = [];
 let users = [];
 
+// A post opened from a shared URL is tracked separately from the normal
+// 60-post feed so older posts can still be opened without changing feed order.
+let sharedPost = null;
+let sharedPostId = new URLSearchParams(window.location.search).get("post");
+let sharedPostContentSignature = "";
+let sharedPostHasScrolled = false;
+
 let listeners = [];
 
 let currentCreateType = "post";
@@ -393,6 +400,10 @@ onAuthStateChanged(auth, async user => {
     posts = [];
     stories = [];
     users = [];
+
+    sharedPost = null;
+    sharedPostContentSignature = "";
+    sharedPostHasScrolled = false;
 
     initialized = false;
 
@@ -619,6 +630,11 @@ function initializeCommunity() {
     }
 
     startListeners();
+
+    // Open the exact post when Community was reached through a shared URL.
+    if (sharedPostId) {
+        listenToSharedPost(sharedPostId);
+    }
 }
 
 
@@ -2104,6 +2120,126 @@ function startListeners() {
 
 
 /* ============================================================
+   36A. SHARED POST DEEP LINK
+============================================================ */
+
+function getPostById(postId) {
+    return posts.find(item => item.id === postId) ||
+        (sharedPost?.id === postId ? sharedPost : null);
+}
+
+function ensureSharedPostView() {
+    let view = $("sharedPostView");
+    if (view) return view;
+
+    const feed = $("communityFeed");
+    if (!feed || !feed.parentNode) return null;
+
+    view = document.createElement("section");
+    view.id = "sharedPostView";
+    view.className = "shared-post-view";
+    view.setAttribute("aria-label", "Shared post");
+    view.innerHTML = `
+        <div class="shared-post-heading">
+            <div>
+                <span class="shared-post-kicker">IQRANIX COMMUNITY</span>
+                <h3>Shared post</h3>
+            </div>
+            <span class="shared-post-link-mark">
+                <i class="fa-solid fa-link" aria-hidden="true"></i>
+                Direct link
+            </span>
+        </div>
+        <div id="sharedPostCard"></div>
+    `;
+
+    feed.parentNode.insertBefore(view, feed);
+    return view;
+}
+
+function showSharedPostMessage(message) {
+    const view = ensureSharedPostView();
+    if (!view) return;
+
+    const card = $("sharedPostCard");
+    if (card) {
+        card.innerHTML = `
+            <div class="shared-post-message">
+                <i class="fa-regular fa-circle-info" aria-hidden="true"></i>
+                <p>${escapeHTML(message)}</p>
+            </div>
+        `;
+    }
+    view.hidden = false;
+}
+
+function renderSharedPostView() {
+    if (!sharedPost || !sharedPostId) return;
+
+    const view = ensureSharedPostView();
+    const card = $("sharedPostCard");
+    if (!view || !card) return;
+
+    const signature = getPostContentSignature(sharedPost);
+
+    // Keep an existing media iframe mounted when only likes/comments change.
+    if (signature !== sharedPostContentSignature || !card.querySelector(".post-card")) {
+        card.innerHTML = renderPost(sharedPost, "eager");
+        attachPostActions(card);
+        sharedPostContentSignature = signature;
+    }
+
+    view.hidden = false;
+
+    if (!sharedPostHasScrolled) {
+        sharedPostHasScrolled = true;
+        requestAnimationFrame(() => {
+            $("sharedPostView")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    }
+}
+
+function listenToSharedPost(postId) {
+    const safeId = String(postId || "").trim();
+
+    if (!safeId || safeId.length > 150 || /[\\/]/.test(safeId)) {
+        showSharedPostMessage("This shared post link is invalid.");
+        return;
+    }
+
+    const unsubscribe = onSnapshot(
+        doc(db, "posts", safeId),
+        snapshot => {
+            if (!snapshot.exists()) {
+                sharedPost = null;
+                showSharedPostMessage("This post is no longer available. It may have been deleted.");
+                return;
+            }
+
+            sharedPost = {
+                id: snapshot.id,
+                ...snapshot.data()
+            };
+
+            renderSharedPostView();
+            updatePostEngagementUI();
+        },
+        error => {
+            console.error("Shared post listener:", error);
+            showSharedPostMessage(
+                "This post could not be opened. Please sign in or check that you have permission to view it."
+            );
+        }
+    );
+
+    listeners.push(unsubscribe);
+}
+
+
+/* ============================================================
    37. POSTS LISTENER
 ============================================================ */
 
@@ -2585,6 +2721,7 @@ function canPatchPostEngagement(previousPosts, nextPosts) {
 
 function updatePostEngagementUI() {
     const postById = new Map(posts.map(post => [post.id, post]));
+    if (sharedPost) postById.set(sharedPost.id, sharedPost);
 
     // Update every visible copy of a post (main feed and profile) without
     // touching the card's media element or Bunny iframe.
@@ -2877,7 +3014,7 @@ function attachPostActions(container) {
 ============================================================ */
 
 async function toggleLike(postId) {
-    const post = posts.find(item => item.id === postId);
+    const post = getPostById(postId);
 
     if (!post || !currentUser) {
         if (!currentUser) showToast("Please sign in to like posts.");
@@ -2912,7 +3049,7 @@ function openComments(postId) {
         return;
     }
 
-    const post = posts.find(item => item.id === postId);
+    const post = getPostById(postId);
 
     if (!post) {
         showToast("This post is no longer available.");
@@ -3251,7 +3388,7 @@ async function deletePost(postId) {
 ============================================================ */
 
 async function sharePost(postId) {
-    const post = posts.find(item => item.id === postId);
+    const post = getPostById(postId);
 
     if (!post) return;
 
@@ -3259,18 +3396,25 @@ async function sharePost(postId) {
         `${post.authorName || "IQRANIX Member"} on IQRANIX:\n\n` +
         `${post.text || "Shared a photo or video."}`;
 
+    const postUrl = new URL(window.location.href);
+    postUrl.search = "";
+    postUrl.hash = "";
+    postUrl.searchParams.set("post", postId);
+
     try {
         if (navigator.share) {
             await navigator.share({
-                title: "IQRANIX Community",
+                title: "IQRANIX Community — Shared post",
                 text,
-                url: window.location.href
+                url: postUrl.href
             });
 
         } else if (navigator.clipboard) {
-            await navigator.clipboard.writeText(text);
+            await navigator.clipboard.writeText(
+                `${text}\n\nOpen this post on IQRANIX:\n${postUrl.href}`
+            );
 
-            showToast("Post copied.");
+            showToast("Post link copied.");
 
         } else {
             showToast("Sharing is unavailable.");
