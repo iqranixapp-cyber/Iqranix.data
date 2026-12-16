@@ -1,4 +1,3 @@
-
 /* ============================================================
    IQRANIX COMMUNITY ACCOUNT
    PREMIUM RESPONSIVE DESIGN
@@ -13,9 +12,10 @@
    - Community navigation
    - Saved Posts shortcut
 
-   Correction:
-   - Profile photo retains its original position.
-   - Name and username move upwards independently.
+   UPDATED:
+   - Profile picture sits completely beneath cover curve.
+   - No overlap between avatar and cover.
+   - Name and username align beside the avatar.
    - Bio and all content below retain their layout.
 ============================================================ */
 
@@ -339,7 +339,8 @@ textarea:focus-visible {
 
 
 /* ============================================================
-   08. PROFILE SECTION AND OVERLAP
+   08. PROFILE SECTION
+   Avatar now begins below the cover curve.
 ============================================================ */
 
 .profile-section {
@@ -348,7 +349,7 @@ textarea:focus-visible {
 
     width: 100%;
 
-    margin-top: -49px;
+    margin-top: 0;
     padding-bottom: 23px;
 }
 
@@ -357,12 +358,14 @@ textarea:focus-visible {
     z-index: 4;
 
     display: flex;
-    align-items: flex-end;
+    align-items: center;
 
     gap: 15px;
 
     width: 100%;
-    min-height: 111px;
+    min-height: 130px;
+
+    padding-top: 8px;
 
     overflow: visible;
 }
@@ -370,6 +373,7 @@ textarea:focus-visible {
 
 /* ============================================================
    09. AVATAR
+   No negative positioning or cover overlap.
 ============================================================ */
 
 .avatar-wrap {
@@ -383,7 +387,8 @@ textarea:focus-visible {
 
     overflow: visible;
 
-    transform: translateY(-35px);
+    top: auto;
+    transform: none;
 
     border: 5px solid var(--white);
     border-radius: 50%;
@@ -466,18 +471,17 @@ textarea:focus-visible {
 
 /* ============================================================
    10. NAME AND USERNAME
-   ONLY THIS IDENTITY BLOCK IS RAISED.
 ============================================================ */
 
 .profile-identity {
     position: relative;
 
-    top: -38px;
+    top: 0;
 
     flex: 1;
     min-width: 0;
 
-    padding-bottom: 9px;
+    padding-bottom: 0;
 }
 
 .name-line {
@@ -1724,11 +1728,11 @@ textarea:focus-visible {
     }
 
     .profile-section {
-        margin-top: -49px;
+        margin-top: 0;
     }
 
     .profile-main {
-        min-height: 111px;
+        min-height: 120px;
         gap: 12px;
     }
 
@@ -1740,7 +1744,8 @@ textarea:focus-visible {
 
         border-width: 4px;
 
-        transform: translateY(-35px);
+        top: auto;
+        transform: none;
     }
 
     .avatar-camera {
@@ -1749,8 +1754,8 @@ textarea:focus-visible {
     }
 
     .profile-identity {
-        top: -38px;
-        padding-bottom: 9px;
+        top: 0;
+        padding-bottom: 0;
     }
 
     .profile-identity h1 {
@@ -1873,11 +1878,11 @@ textarea:focus-visible {
     }
 
     .profile-section {
-        margin-top: -44px;
+        margin-top: 0;
     }
 
     .profile-main {
-        min-height: 98px;
+        min-height: 108px;
         gap: 9px;
     }
 
@@ -1887,11 +1892,13 @@ textarea:focus-visible {
         width: 91px;
         height: 91px;
 
-        transform: translateY(-33px);
+        top: auto;
+        transform: none;
     }
 
     .profile-identity {
-        top: -32px;
+        top: 0;
+        padding-bottom: 0;
     }
 
     .profile-identity h1 {
@@ -1956,11 +1963,11 @@ textarea:focus-visible {
     }
 
     .profile-section {
-        margin-top: -58px;
+        margin-top: 0;
     }
 
     .profile-main {
-        min-height: 140px;
+        min-height: 145px;
         gap: 20px;
     }
 
@@ -1970,12 +1977,13 @@ textarea:focus-visible {
         width: 124px;
         height: 124px;
 
-        transform: translateY(-42px);
+        top: auto;
+        transform: none;
     }
 
     .profile-identity {
-        top: -42px;
-        padding-bottom: 15px;
+        top: 0;
+        padding-bottom: 0;
     }
 
     .profile-identity h1 {
@@ -2120,7 +2128,7 @@ textarea:focus-visible {
     }
 
     .profile-section {
-        margin-top: -65px;
+        margin-top: 0;
     }
 
     .profile-main {
@@ -2134,12 +2142,13 @@ textarea:focus-visible {
         width: 135px;
         height: 135px;
 
-        transform: translateY(-48px);
+        top: auto;
+        transform: none;
     }
 
     .profile-identity {
-        top: -48px;
-        padding-bottom: 18px;
+        top: 0;
+        padding-bottom: 0;
     }
 
     .profile-identity h1 {
@@ -2207,7 +2216,7 @@ textarea:focus-visible {
     }
 
     .profile-section {
-        margin-top: -70px;
+        margin-top: 0;
     }
 
     .profile-main {
@@ -2220,11 +2229,13 @@ textarea:focus-visible {
         width: 145px;
         height: 145px;
 
-        transform: translateY(-52px);
+        top: auto;
+        transform: none;
     }
 
     .profile-identity {
-        top: -52px;
+        top: 0;
+        padding-bottom: 0;
     }
 
     .profile-identity h1 {
@@ -2234,54 +2245,7 @@ textarea:focus-visible {
 
 
 /* ============================================================
-   32. FINAL AVATAR POSITION
-   Preserves the existing photo positioning.
-============================================================ */
-
-.avatar-wrap {
-    position: relative !important;
-    top: -65px !important;
-    transform: none !important;
-}
-
-/* Small phones */
-@media (max-width: 420px) {
-    .avatar-wrap {
-        top: -65px !important;
-    }
-}
-
-/* Very narrow phones */
-@media (max-width: 350px) {
-    .avatar-wrap {
-        top: -63px !important;
-    }
-}
-
-/* Tablets */
-@media (min-width: 600px) {
-    .avatar-wrap {
-        top: -72px !important;
-    }
-}
-
-/* Desktop */
-@media (min-width: 900px) {
-    .avatar-wrap {
-        top: -78px !important;
-    }
-}
-
-/* Large desktop */
-@media (min-width: 1200px) {
-    .avatar-wrap {
-        top: -82px !important;
-    }
-}
-
-
-/* ============================================================
-   33. REDUCED MOTION
+   32. REDUCED MOTION
 ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
