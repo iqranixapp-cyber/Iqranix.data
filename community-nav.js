@@ -297,7 +297,7 @@ const navigationItems = [
 
     {
         page: "reels.html",
-        label: "Reels",
+        label: "Lamhaat",
         icon: ICONS.reels
     },
 
