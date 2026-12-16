@@ -3450,6 +3450,7 @@ async function savePost(postId) {
         }
 
         await setDoc(savedRef, {
+            uid: currentUser.uid,
             contentType: post.mediaType === "video" ? "reel" : "post",
             contentId: post.id,
             authorUid: post.uid || "",
@@ -3468,7 +3469,11 @@ async function savePost(postId) {
 
     } catch (error) {
         console.error("Save post error:", error);
-        showToast("Unable to save this post. Please try again.");
+        showToast(
+            error?.message
+                ? `Unable to save: ${error.message}`
+                : "Unable to save this post. Please try again."
+        );
     }
 }
 
