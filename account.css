@@ -2296,3 +2296,46 @@ near the top of the cover.
         top: -82px !important;
     }
 }
+/* ============================================================
+   IQRANIX ACCOUNT — REDUCE EMPTY SPACE
+   Moves the complete profile content upwards.
+============================================================ */
+
+.profile-section {
+    margin-top: -67px !important;
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+    .profile-section {
+        margin-top: -67px !important;
+    }
+}
+
+/* Very narrow phones */
+@media (max-width: 350px) {
+    .profile-section {
+        margin-top: -60px !important;
+    }
+}
+
+/* Tablets */
+@media (min-width: 600px) {
+    .profile-section {
+        margin-top: -76px !important;
+    }
+}
+
+/* Desktop */
+@media (min-width: 900px) {
+    .profile-section {
+        margin-top: -83px !important;
+    }
+}
+
+/* Large desktop */
+@media (min-width: 1200px) {
+    .profile-section {
+        margin-top: -88px !important;
+    }
+}
