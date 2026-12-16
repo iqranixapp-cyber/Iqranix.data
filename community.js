@@ -616,7 +616,7 @@ function initializeCommunity() {
         setupPostGallery();
         setupLogout();
 
-        addEvent("feedFilter", "change", renderFeed);
+        setupFeedTabs();
         addEvent("commentForm", "submit", submitComment);
     }
 
@@ -1819,6 +1819,16 @@ function setupModals() {
     addEvent("createForm", "submit", publishContent);
 
     document.addEventListener("keydown", event => {
+        if (
+            event.key === "Escape" &&
+            $("communityConfirmModal") &&
+            !$("communityConfirmModal").hidden
+        ) {
+            // Let the confirmation prompt handle Escape without also
+            // closing the story/comments window underneath it.
+            return;
+        }
+
         if (event.key === "Escape") {
             [
                 createModal,
@@ -2355,6 +2365,143 @@ document.addEventListener("visibilitychange", () => {
 
 
 /* ============================================================
+   38A. COMMUNITY FEED TABS
+============================================================ */
+
+function setupFeedTabs() {
+    const tabs = document.querySelectorAll("[data-feed-filter]");
+    if (!tabs.length) return;
+
+    tabs.forEach(button => {
+        if (button.dataset.feedTabInitialized) return;
+        button.dataset.feedTabInitialized = "true";
+
+        button.addEventListener("click", () => {
+            const filter = button.dataset.feedFilter;
+            const hiddenFilter = $("feedFilter");
+            if (!["popular", "latest", "following"].includes(filter)) return;
+
+            if (hiddenFilter) hiddenFilter.value = filter;
+
+            tabs.forEach(tab => {
+                const active = tab.dataset.feedFilter === filter;
+                tab.classList.toggle("active", active);
+                tab.setAttribute("aria-pressed", String(active));
+            });
+
+            renderFeed();
+        });
+    });
+
+    const initial = $("feedFilter")?.value || "latest";
+    const selected = ["popular", "latest", "following"].includes(initial)
+        ? initial
+        : "latest";
+
+    if ($("feedFilter")) $("feedFilter").value = selected;
+    tabs.forEach(tab => {
+        const active = tab.dataset.feedFilter === selected;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-pressed", String(active));
+    });
+}
+
+
+/* ============================================================
+   38B. IQRANIX CONFIRMATION PROMPT
+============================================================ */
+
+function confirmCommunityAction({
+    title = "Are you sure?",
+    message = "Would you like to continue?",
+    confirmText = "Continue",
+    cancelText = "Cancel",
+    danger = true
+} = {}) {
+    return new Promise(resolve => {
+        let modal = $("communityConfirmModal");
+
+        if (!modal) {
+            modal = document.createElement("div");
+            modal.id = "communityConfirmModal";
+            modal.className = "community-confirm-modal";
+            modal.hidden = true;
+            modal.innerHTML = `
+                <div class="community-confirm-card" role="dialog" aria-modal="true" aria-labelledby="communityConfirmTitle" aria-describedby="communityConfirmMessage" tabindex="-1">
+                    <div class="community-confirm-symbol"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+                    <p class="community-confirm-kicker">IQRANIX COMMUNITY</p>
+                    <h2 id="communityConfirmTitle">Confirm action</h2>
+                    <p id="communityConfirmMessage"></p>
+                    <div class="community-confirm-actions">
+                        <button type="button" class="community-confirm-cancel" data-confirm-cancel>Cancel</button>
+                        <button type="button" class="community-confirm-accept" data-confirm-accept>Delete</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        const card = modal.querySelector(".community-confirm-card");
+        const titleNode = $("communityConfirmTitle");
+        const messageNode = $("communityConfirmMessage");
+        const accept = modal.querySelector("[data-confirm-accept]");
+        const cancel = modal.querySelector("[data-confirm-cancel]");
+
+        titleNode.textContent = title;
+        messageNode.textContent = message;
+        accept.textContent = confirmText;
+        cancel.textContent = cancelText;
+        accept.classList.toggle("is-danger", danger);
+        accept.classList.toggle("is-primary", !danger);
+
+        modal.hidden = false;
+        requestAnimationFrame(() => {
+            modal.classList.add("is-visible");
+            card.focus();
+        });
+
+        const previousFocus = document.activeElement;
+        let settled = false;
+
+        const finish = answer => {
+            if (settled) return;
+            settled = true;
+            modal.classList.remove("is-visible");
+            modal.hidden = true;
+            accept.removeEventListener("click", acceptAction);
+            cancel.removeEventListener("click", cancelAction);
+            modal.removeEventListener("click", backdropAction);
+            document.removeEventListener("keydown", keyAction);
+            if (previousFocus && typeof previousFocus.focus === "function") {
+                previousFocus.focus();
+            }
+            resolve(answer);
+        };
+
+        const acceptAction = () => finish(true);
+        const cancelAction = () => finish(false);
+        const backdropAction = event => {
+            if (event.target === modal) finish(false);
+        };
+        const keyAction = event => {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                finish(false);
+            } else if (event.key === "Tab") {
+                event.preventDefault();
+                (document.activeElement === cancel ? accept : cancel).focus();
+            }
+        };
+
+        accept.addEventListener("click", acceptAction);
+        cancel.addEventListener("click", cancelAction);
+        modal.addEventListener("click", backdropAction);
+        document.addEventListener("keydown", keyAction);
+    });
+}
+
+
+/* ============================================================
    39. COMMUNITY FEED
 ============================================================ */
 
@@ -2484,14 +2631,26 @@ function updatePostEngagementUI() {
                 .map(card => [card.dataset.postId, card])
         );
 
+        // Reorder only cards that are genuinely out of position. Calling
+        // appendChild on an already-correct card detaches/reinserts it, which
+        // can reset an embedded video even though its content did not change.
+        let cursor = container.firstElementChild;
         orderedPosts.forEach(post => {
             const card = cardsById.get(post.id);
-            if (card) container.appendChild(card);
+            if (!card) return;
+
+            if (card !== cursor) {
+                container.insertBefore(card, cursor);
+            }
+            cursor = card.nextElementSibling;
         });
     };
 
     reorderExistingCards($("communityFeed"), regularPosts);
-    reorderExistingCards($("videoFeed"), videoPosts);
+
+    // Do not move Bunny iframe cards during engagement-only snapshots.
+    // Their like/comment counts update in place; video order is refreshed on
+    // the next structural feed render so playback is never interrupted here.
 
     const emptyState = $("emptyFeed");
     const videoContainer = $("videoFeed");
@@ -2501,11 +2660,6 @@ function updatePostEngagementUI() {
 }
 
 function renderFeed() {
-    // A full render is reserved for actual post/content/order changes.
-    // Engagement-only snapshots use updatePostEngagementUI() above, which
-    // preserves all currently mounted Bunny iframe elements.
-    pauseOtherBunnyVideos(null);
-
     const container = $("communityFeed");
     const videoContainer = $("videoFeed");
     const emptyState = $("emptyFeed");
@@ -2515,6 +2669,37 @@ function renderFeed() {
     const displayed = getDisplayedFeedPosts(posts);
     const videoPosts = displayed.filter(post => post.mediaType === "video");
     const regularPosts = displayed.filter(post => post.mediaType !== "video");
+
+    // Profile refreshes can call renderFeed even when no post content changed.
+    // If the same cards are already mounted, update engagement labels only.
+    // This is important for Bunny: replacing or even detaching an iframe can
+    // make it stop and expose the player's navy loading/background screen.
+    const cardsMatch = (target, expectedPosts) => {
+        if (!target) return expectedPosts.length === 0;
+        const existing = [...target.querySelectorAll(":scope > .post-card")];
+        if (existing.length !== expectedPosts.length) return false;
+
+        return expectedPosts.every((post, index) => {
+            const card = existing[index];
+            return card &&
+                card.dataset.postId === post.id &&
+                card.dataset.contentSignature === getPostContentSignature(post);
+        });
+    };
+
+    const feedAlreadyCurrent =
+        cardsMatch(container, regularPosts) &&
+        cardsMatch(videoContainer, videoPosts);
+
+    if (feedAlreadyCurrent) {
+        updatePostEngagementUI();
+        if (emptyState) emptyState.hidden = displayed.length > 0;
+        if (videoContainer) videoContainer.hidden = videoPosts.length === 0;
+        return;
+    }
+
+    // Only a genuine structural/content change reaches this point.
+    pauseOtherBunnyVideos(null);
 
     container.innerHTML = regularPosts.map(renderPost).join("");
 
@@ -2615,7 +2800,7 @@ function renderPost(post) {
     }
 
     return `
-        <article class="post-card" data-post-id="${escapeHTML(post.id)}">
+        <article class="post-card" data-post-id="${escapeHTML(post.id)}" data-content-signature="${escapeHTML(getPostContentSignature(post))}">
             <header class="post-header">
                 <img class="post-profile-photo" src="${escapeHTML(post.avatar || getAvatar({}))}" alt="Profile" loading="lazy">
                 <div class="post-user-info">
@@ -2960,7 +3145,12 @@ async function submitComment(event) {
 async function deleteComment(postId, commentId) {
     if (!currentUser || !postId || !commentId) return;
 
-    if (!confirm("Delete this comment?")) return;
+    const confirmed = await confirmCommunityAction({
+        title: "Delete comment?",
+        message: "This comment will be permanently removed from the conversation.",
+        confirmText: "Delete comment"
+    });
+    if (!confirmed) return;
 
     try {
         await sendCommunityAction("/api/comment-delete", {
@@ -2986,7 +3176,12 @@ async function deleteComment(postId, commentId) {
 async function deletePost(postId) {
     if (!currentUser) return;
 
-    if (!confirm("Delete this post?")) return;
+    const confirmed = await confirmCommunityAction({
+        title: "Delete post?",
+        message: "This post and its attached media will be removed from your community feed.",
+        confirmText: "Delete post"
+    });
+    if (!confirmed) return;
 
     try {
         const postRef = doc(db, "posts", postId);
@@ -3386,7 +3581,12 @@ async function deleteStory(story) {
         return;
     }
 
-    if (!confirm("Delete this story?")) return;
+    const confirmed = await confirmCommunityAction({
+        title: "Delete story?",
+        message: "This Nūr moment will be removed from your story and will no longer be visible to the community.",
+        confirmText: "Delete story"
+    });
+    if (!confirmed) return;
 
     try {
         await deleteDoc(doc(db, "stories", story.id));
