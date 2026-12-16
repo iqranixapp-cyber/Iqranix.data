@@ -11,14 +11,13 @@
    - Posts and Reels
    - Modals
    - Community navigation
-
-   Redesign:
-   - Larger cover image
-   - Overlapping profile photo
-   - No Member emblem
-   - Left-aligned motto
-   - Improved spacing
    - Saved Posts shortcut
+
+   Refinements:
+   - Clean white area beneath the cover curve
+   - No grey strip beneath the gold curve
+   - Profile photo positioned higher on the boundary
+   - Responsive phone, tablet and desktop layout
 ============================================================ */
 
 
@@ -163,15 +162,11 @@ textarea:focus-visible {
     overflow: hidden;
     isolation: isolate;
 
-    background: var(--navy);
+    /* The area below the curve must be white. */
+    background: #FFFFFF;
 
     border-radius: 0 0 27px 27px;
 }
-
-/*
-The cover artwork is used as a complete banner.
-Keep it visible and avoid exposing a large blank section.
-*/
 
 .account-cover-image {
     position: absolute;
@@ -186,6 +181,15 @@ Keep it visible and avoid exposing a large blank section.
     object-position: center top;
 }
 
+/*
+IMPORTANT:
+The previous bottom gradient darkened the white area
+under the gold curve, making it appear grey.
+
+The replacement gradient only adds subtle contrast
+near the top of the cover.
+*/
+
 .account-cover::after {
     content: "";
 
@@ -198,9 +202,9 @@ Keep it visible and avoid exposing a large blank section.
 
     background: linear-gradient(
         180deg,
-        rgba(3, 13, 29, .22) 0%,
-        transparent 48%,
-        rgba(3, 13, 29, .13) 100%
+        rgba(3, 13, 29, .20) 0%,
+        transparent 43%,
+        transparent 100%
     );
 }
 
@@ -355,7 +359,7 @@ Keep it visible and avoid exposing a large blank section.
 
     width: 100%;
 
-    margin-top: -52px;
+    margin-top: -49px;
     padding-bottom: 23px;
 }
 
@@ -369,7 +373,9 @@ Keep it visible and avoid exposing a large blank section.
     gap: 15px;
 
     width: 100%;
-    min-height: 124px;
+    min-height: 111px;
+
+    overflow: visible;
 }
 
 
@@ -379,6 +385,7 @@ Keep it visible and avoid exposing a large blank section.
 
 .avatar-wrap {
     position: relative;
+    z-index: 10;
 
     flex: 0 0 clamp(100px, 26vw, 124px);
 
@@ -387,13 +394,21 @@ Keep it visible and avoid exposing a large blank section.
 
     overflow: visible;
 
+    /*
+    Raised to bring the centre of the profile picture
+    closer to the gold curve.
+    */
+
+    transform: translateY(-35px);
+
     border: 5px solid var(--white);
     border-radius: 50%;
 
     background: var(--white);
 
     box-shadow:
-        0 5px 18px rgba(7, 23, 47, .16);
+        0 5px 18px rgba(7, 23, 47, .16),
+        0 0 0 1px rgba(232, 204, 145, .35);
 }
 
 .avatar-wrap img,
@@ -409,7 +424,6 @@ Keep it visible and avoid exposing a large blank section.
     object-position: center;
 }
 
-/* The hidden attribute must always take priority. */
 .avatar-wrap img[hidden],
 .avatar-fallback[hidden] {
     display: none !important;
@@ -435,6 +449,8 @@ Keep it visible and avoid exposing a large blank section.
 
 .avatar-camera {
     position: absolute;
+
+    z-index: 11;
 
     right: -1px;
     bottom: 2px;
@@ -472,7 +488,7 @@ Keep it visible and avoid exposing a large blank section.
     flex: 1;
     min-width: 0;
 
-    padding-bottom: 12px;
+    padding-bottom: 9px;
 }
 
 .name-line {
@@ -1085,9 +1101,6 @@ Keep it visible and avoid exposing a large blank section.
     margin-bottom: 16px;
 }
 
-
-/* Horizontal member list */
-
 .suggested-users {
     display: flex;
     align-items: stretch;
@@ -1109,9 +1122,6 @@ Keep it visible and avoid exposing a large blank section.
 .suggested-users::-webkit-scrollbar {
     display: none;
 }
-
-
-/* Individual member card */
 
 .suggestion-card {
     display: flex;
@@ -1201,9 +1211,6 @@ Keep it visible and avoid exposing a large blank section.
 
     overflow-wrap: anywhere;
 }
-
-
-/* Follow button */
 
 .follow-button {
     display: inline-flex;
@@ -1743,6 +1750,8 @@ Keep it visible and avoid exposing a large blank section.
         height: 104px;
 
         border-width: 4px;
+
+        transform: translateY(-35px);
     }
 
     .avatar-camera {
@@ -1887,6 +1896,8 @@ Keep it visible and avoid exposing a large blank section.
 
         width: 91px;
         height: 91px;
+
+        transform: translateY(-33px);
     }
 
     .profile-identity h1 {
@@ -1964,6 +1975,8 @@ Keep it visible and avoid exposing a large blank section.
 
         width: 124px;
         height: 124px;
+
+        transform: translateY(-42px);
     }
 
     .profile-identity h1 {
@@ -2125,6 +2138,8 @@ Keep it visible and avoid exposing a large blank section.
 
         width: 135px;
         height: 135px;
+
+        transform: translateY(-48px);
     }
 
     .profile-identity h1 {
@@ -2208,6 +2223,8 @@ Keep it visible and avoid exposing a large blank section.
 
         width: 145px;
         height: 145px;
+
+        transform: translateY(-52px);
     }
 
     .profile-identity h1 {
@@ -2231,58 +2248,5 @@ Keep it visible and avoid exposing a large blank section.
         animation-iteration-count: 1 !important;
 
         transition-duration: .01ms !important;
-    }
-}
-
-/* =================================================
-   PROFILE AVATAR — CURVE ALIGNMENT REFINEMENT
-================================================= */
-
-.profile-main {
-    align-items: flex-end;
-    overflow: visible;
-}
-
-.avatar-wrap {
-    position: relative;
-    z-index: 5;
-
-    transform: translateY(-12px);
-
-    border: 5px solid #FFFFFF;
-
-    box-shadow:
-        0 5px 18px rgba(7, 23, 47, 0.18),
-        0 0 0 1px rgba(232, 204, 145, 0.35);
-}
-
-.avatar-camera {
-    z-index: 6;
-}
-
-/* Small phones */
-@media (max-width: 420px) {
-    .avatar-wrap {
-        transform: translateY(-10px);
-    }
-}
-
-/* Tablets and desktops */
-@media (min-width: 600px) {
-    .avatar-wrap {
-        transform: translateY(-14px);
-    }
-}
-/* PROFILE PICTURE — FINAL CURVE POSITION */
-
-.avatar-wrap {
-    position: relative;
-    z-index: 10;
-    transform: translateY(-20px) !important;
-}
-
-@media (max-width: 420px) {
-    .avatar-wrap {
-        transform: translateY(-18px) !important;
     }
 }
