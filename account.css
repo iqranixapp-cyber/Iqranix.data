@@ -1,29 +1,29 @@
 
 /* ============================================================
    IQRANIX COMMUNITY ACCOUNT
-   PREMIUM RESPONSIVE PROFILE DESIGN
+   PREMIUM RESPONSIVE DESIGN
 
-   Theme:
    Midnight Navy • Royal Sapphire • Champagne Gold
 
-   Layout:
-   Phones • Small Phones • Tablets • Laptops • Desktops
+   Preserves:
+   - Firebase account functionality
+   - Suggested members and Follow buttons
+   - Posts and Reels
+   - Modals
+   - Community navigation
 
-   Updated:
-   - Increased cover image container
-   - Profile picture overlaps cover boundary
-   - Removed Member emblem
-   - Improved profile spacing
-   - Left-aligned IQRANIX motto
-   - Balanced statistics
-   - Saved Posts & Reels shortcut
-   - Responsive content grids
-   - Bottom navigation clearance
+   Redesign:
+   - Larger cover image
+   - Overlapping profile photo
+   - No Member emblem
+   - Left-aligned motto
+   - Improved spacing
+   - Saved Posts shortcut
 ============================================================ */
 
 
 /* ============================================================
-   01. ROOT VARIABLES
+   01. VARIABLES
 ============================================================ */
 
 :root {
@@ -54,33 +54,29 @@
 
     --danger: #D94A4A;
 
-    --radius-sm: 10px;
-    --radius-md: 15px;
-    --radius-lg: 21px;
-    --radius-xl: 27px;
+    --page-width: 1120px;
+    --page-padding: 20px;
 
     --shadow-soft:
         0 5px 20px rgba(7, 23, 47, 0.055);
 
     --shadow-card:
         0 9px 28px rgba(7, 23, 47, 0.07);
-
-    --page-width: 1120px;
-
-    --page-padding: 20px;
-
-    --nav-height: 76px;
 }
 
 
 /* ============================================================
-   02. RESET AND BASE
+   02. RESET
 ============================================================ */
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 html {
@@ -91,16 +87,14 @@ html {
 
 body {
     min-height: 100vh;
+    overflow-x: hidden;
 
-    background: var(--ivory);
     color: var(--text);
+    background: var(--ivory);
 
     font-family: "DM Sans", sans-serif;
-
     font-size: 14px;
     line-height: 1.5;
-
-    overflow-x: hidden;
 
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -116,21 +110,21 @@ button {
     cursor: pointer;
 }
 
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-    outline: 3px solid rgba(232, 204, 145, 0.8);
-    outline-offset: 3px;
+img {
+    display: block;
+    max-width: 100%;
 }
 
 a {
     color: inherit;
 }
 
-img {
-    display: block;
-    max-width: 100%;
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(232, 204, 145, .8);
+    outline-offset: 3px;
 }
 
 .hidden {
@@ -150,31 +144,46 @@ img {
 
     margin: 0 auto;
 
-    background: var(--ivory);
-
     overflow: hidden;
+
+    background: var(--ivory);
 }
 
 
 /* ============================================================
-   04. ACCOUNT COVER
+   04. COVER IMAGE
 ============================================================ */
 
 .account-cover {
     position: relative;
 
     width: 100%;
-    height: clamp(215px, 32vw, 310px);
-
-    min-height: 215px;
+    height: clamp(205px, 34vw, 300px);
 
     overflow: hidden;
-
     isolation: isolate;
 
     background: var(--navy);
-    
-    border-radius: 0 0 25px 25px;
+
+    border-radius: 0 0 27px 27px;
+}
+
+/*
+The cover artwork is used as a complete banner.
+Keep it visible and avoid exposing a large blank section.
+*/
+
+.account-cover-image {
+    position: absolute;
+    inset: 0;
+
+    z-index: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center top;
 }
 
 .account-cover::after {
@@ -189,23 +198,10 @@ img {
 
     background: linear-gradient(
         180deg,
-        rgba(3, 13, 29, 0.30) 0%,
-        rgba(3, 13, 29, 0.04) 42%,
-        rgba(3, 13, 29, 0.25) 100%
+        rgba(3, 13, 29, .22) 0%,
+        transparent 48%,
+        rgba(3, 13, 29, .13) 100%
     );
-}
-
-.account-cover-image {
-    position: absolute;
-    inset: 0;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-    object-position: center 52%;
-
-    z-index: 0;
 }
 
 
@@ -216,11 +212,11 @@ img {
 .cover-controls {
     position: absolute;
 
+    z-index: 5;
+
     top: max(16px, env(safe-area-inset-top));
     left: 18px;
     right: 18px;
-
-    z-index: 5;
 
     display: flex;
     align-items: center;
@@ -232,32 +228,29 @@ img {
     align-items: center;
     justify-content: center;
 
-    width: 43px;
-    height: 43px;
+    width: 44px;
+    height: 44px;
 
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, .35);
     border-radius: 50%;
 
     color: var(--white);
-
-    background: rgba(7, 23, 47, 0.48);
+    background: rgba(7, 23, 47, .55);
 
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 
     font-size: 16px;
 
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease;
-}
-
-.cover-icon:active {
-    transform: scale(0.93);
+    transition: .2s ease;
 }
 
 .cover-icon:hover {
-    background: rgba(7, 23, 47, 0.78);
+    background: rgba(7, 23, 47, .82);
+}
+
+.cover-icon:active {
+    transform: scale(.93);
 }
 
 
@@ -268,23 +261,22 @@ img {
 .settings-menu {
     position: absolute;
 
+    z-index: 20;
+
     top: 70px;
     right: 17px;
 
-    z-index: 20;
-
-    width: 190px;
+    width: 195px;
 
     padding: 7px;
-
-    background: var(--white);
 
     border: 1px solid var(--border);
     border-radius: 15px;
 
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+    background: var(--white);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .16);
 
-    animation: menuAppear 0.18s ease;
+    animation: menuAppear .18s ease;
 }
 
 .settings-menu button {
@@ -300,7 +292,6 @@ img {
     border-radius: 9px;
 
     color: var(--text);
-
     background: transparent;
 
     text-align: left;
@@ -336,7 +327,7 @@ img {
 
 
 /* ============================================================
-   07. ACCOUNT MAIN
+   07. MAIN CONTENT
 ============================================================ */
 
 .account-main {
@@ -351,69 +342,58 @@ img {
     padding:
         0 var(--page-padding)
         calc(115px + env(safe-area-inset-bottom));
-
 }
 
 
 /* ============================================================
-   08. PROFILE SECTION
+   08. PROFILE SECTION AND OVERLAP
 ============================================================ */
 
 .profile-section {
     position: relative;
+    z-index: 3;
 
     width: 100%;
 
     margin-top: -52px;
-
-    padding: 0 0 24px;
-
-    background: transparent;
+    padding-bottom: 23px;
 }
-
-
-/* ============================================================
-   09. PROFILE MAIN ROW
-============================================================ */
 
 .profile-main {
     position: relative;
+    z-index: 4;
 
     display: flex;
     align-items: flex-end;
 
-    gap: 16px;
+    gap: 15px;
 
     width: 100%;
-
     min-height: 124px;
 }
 
 
 /* ============================================================
-   10. PROFILE AVATAR
+   09. AVATAR
 ============================================================ */
 
 .avatar-wrap {
     position: relative;
 
-    flex: 0 0 clamp(94px, 25vw, 124px);
+    flex: 0 0 clamp(100px, 26vw, 124px);
 
-    width: clamp(94px, 25vw, 124px);
-    height: clamp(94px, 25vw, 124px);
-
-    margin-top: 0;
+    width: clamp(100px, 26vw, 124px);
+    height: clamp(100px, 26vw, 124px);
 
     overflow: visible;
 
+    border: 5px solid var(--white);
     border-radius: 50%;
 
     background: var(--white);
 
-    border: 5px solid var(--white);
-
     box-shadow:
-        0 4px 16px rgba(7, 23, 47, 0.16);
+        0 5px 18px rgba(7, 23, 47, .16);
 }
 
 .avatar-wrap img,
@@ -421,12 +401,18 @@ img {
     width: 100%;
     height: 100%;
 
+    overflow: hidden;
+
     border-radius: 50%;
 
     object-fit: cover;
     object-position: center;
+}
 
-    overflow: hidden;
+/* The hidden attribute must always take priority. */
+.avatar-wrap img[hidden],
+.avatar-fallback[hidden] {
+    display: none !important;
 }
 
 .avatar-fallback {
@@ -434,13 +420,13 @@ img {
     align-items: center;
     justify-content: center;
 
+    color: var(--gold);
+
     background: linear-gradient(
         145deg,
         var(--navy-light),
         var(--sapphire)
     );
-
-    color: var(--gold);
 
     font-family: "Playfair Display", serif;
     font-size: 38px;
@@ -451,41 +437,39 @@ img {
     position: absolute;
 
     right: -1px;
-    bottom: 3px;
+    bottom: 2px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 34px;
-    height: 34px;
+    width: 35px;
+    height: 35px;
 
     border: 3px solid var(--white);
     border-radius: 50%;
 
     color: var(--navy);
-
     background: var(--gold);
 
     font-size: 13px;
 
-    box-shadow: 0 3px 9px rgba(7, 23, 47, 0.16);
+    box-shadow: 0 3px 9px rgba(7, 23, 47, .17);
 
-    transition: transform 0.2s ease;
+    transition: transform .2s ease;
 }
 
 .avatar-camera:active {
-    transform: scale(0.9);
+    transform: scale(.9);
 }
 
 
 /* ============================================================
-   11. PROFILE IDENTITY
+   10. NAME AND USERNAME
 ============================================================ */
 
 .profile-identity {
     flex: 1;
-
     min-width: 0;
 
     padding-bottom: 12px;
@@ -505,10 +489,8 @@ img {
     color: var(--navy);
 
     font-family: "Playfair Display", serif;
-
-    font-size: clamp(19px, 5vw, 26px);
+    font-size: clamp(20px, 5vw, 27px);
     font-weight: 800;
-
     line-height: 1.2;
 
     overflow-wrap: anywhere;
@@ -527,19 +509,18 @@ img {
 
 
 /* ============================================================
-   12. PROFILE BIO
+   11. BIO
 ============================================================ */
 
 .profile-bio {
     width: 100%;
 
-    margin-top: 19px;
+    margin-top: 18px;
 
     color: #596579;
 
     font-size: 13px;
     font-weight: 500;
-
     line-height: 1.75;
 
     overflow-wrap: anywhere;
@@ -551,17 +532,16 @@ img {
 
 
 /* ============================================================
-   13. IQRANIX MOTTO
+   12. MOTTO
 ============================================================ */
 
 .profile-motto {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-
     justify-content: flex-start;
 
-    gap: 5px 7px;
+    gap: 4px 7px;
 
     width: 100%;
 
@@ -575,21 +555,23 @@ img {
     color: var(--navy);
 
     font-family: "Playfair Display", serif;
-
     font-size: 16px;
     font-weight: 800;
 
-    letter-spacing: 1.5px;
+    letter-spacing: 1.3px;
+}
+
+.motto-separator {
+    color: var(--gold-dark);
+    font-size: 13px;
 }
 
 .motto-message {
     color: var(--sapphire);
 
     font-family: "Amiri", serif;
-
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 700;
-
     line-height: 1.35;
 }
 
@@ -599,7 +581,7 @@ img {
 
 
 /* ============================================================
-   14. PROFILE TAGLINE
+   13. TAGLINE
 ============================================================ */
 
 .profile-tagline {
@@ -617,8 +599,7 @@ img {
 
     font-size: 12px;
     font-weight: 600;
-
-    letter-spacing: 0.25px;
+    letter-spacing: .2px;
 }
 
 .profile-tagline > span:first-child {
@@ -627,13 +608,12 @@ img {
 
 .tagline-dot {
     padding: 0 3px;
-
     color: var(--gold-dark);
 }
 
 
 /* ============================================================
-   15. PROFILE STATISTICS
+   14. STATISTICS
 ============================================================ */
 
 .profile-stats {
@@ -643,14 +623,13 @@ img {
 
     width: 100%;
 
-    margin-top: 24px;
+    margin-top: 23px;
     padding: 17px 8px;
 
+    border: 1px solid rgba(16, 43, 80, .08);
+    border-radius: 18px;
+
     background: var(--white);
-
-    border: 1px solid rgba(16, 43, 80, 0.08);
-    border-radius: 17px;
-
     box-shadow: var(--shadow-soft);
 }
 
@@ -662,7 +641,7 @@ img {
     align-items: center;
     justify-content: center;
 
-    gap: 3px;
+    gap: 4px;
 
     min-width: 0;
 
@@ -672,9 +651,8 @@ img {
 .stat-item strong {
     color: var(--navy);
 
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 800;
-
     line-height: 1.2;
 }
 
@@ -686,22 +664,21 @@ img {
 }
 
 .stat-divider {
-    width: 1px;
-    height: 30px;
-
     flex: 0 0 1px;
+
+    width: 1px;
+    height: 32px;
 
     background: var(--border);
 }
 
 
 /* ============================================================
-   16. PROFILE ACTIONS
+   15. PROFILE ACTIONS
 ============================================================ */
 
 .profile-actions {
     display: grid;
-
     grid-template-columns: 1fr 1fr;
 
     gap: 11px;
@@ -719,29 +696,26 @@ img {
     gap: 8px;
 
     min-width: 0;
-    min-height: 46px;
+    min-height: 47px;
 
-    padding: 10px 12px;
+    padding: 10px 9px;
 
-    border-radius: 12px;
+    border-radius: 13px;
 
     font-size: 12px;
     font-weight: 700;
 
-    transition:
-        transform 0.2s ease,
-        background 0.2s ease;
+    transition: .2s ease;
 }
 
 .profile-actions button:active {
-    transform: scale(0.97);
+    transform: scale(.97);
 }
 
 .primary-action {
     border: 1px solid var(--navy);
 
     color: var(--gold-light);
-
     background: var(--navy);
 }
 
@@ -750,10 +724,9 @@ img {
 }
 
 .secondary-action {
-    border: 1px solid rgba(16, 43, 80, 0.17);
+    border: 1px solid rgba(16, 43, 80, .17);
 
     color: var(--navy);
-
     background: var(--white);
 }
 
@@ -763,10 +736,12 @@ img {
 
 
 /* ============================================================
-   17. SAVED POSTS & REELS SHORTCUT
+   16. SAVED SHORTCUT
 ============================================================ */
 
 .saved-shortcut {
+    position: relative;
+
     display: flex;
     align-items: center;
 
@@ -775,7 +750,7 @@ img {
     width: 100%;
     min-height: 76px;
 
-    margin-top: 15px;
+    margin-top: 16px;
     padding: 13px 15px;
 
     text-decoration: none;
@@ -784,28 +759,24 @@ img {
 
     background: linear-gradient(
         115deg,
-        #FFFFFF 0%,
-        #F8F9FC 100%
+        #FFFFFF,
+        #F8F9FC
     );
 
-    border: 1px solid rgba(16, 43, 80, 0.12);
-    border-radius: 16px;
+    border: 1px solid rgba(16, 43, 80, .12);
+    border-radius: 17px;
 
     box-shadow: var(--shadow-soft);
 
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: .2s ease;
 }
 
 .saved-shortcut:active {
-    transform: scale(0.985);
+    transform: scale(.985);
 }
 
 .saved-shortcut:hover {
     border-color: var(--gold);
-
     box-shadow: var(--shadow-card);
 }
 
@@ -814,17 +785,16 @@ img {
     align-items: center;
     justify-content: center;
 
-    flex: 0 0 45px;
+    flex: 0 0 46px;
 
-    width: 45px;
-    height: 45px;
+    width: 46px;
+    height: 46px;
 
     color: var(--gold);
-
     background: var(--navy);
 
-    border: 1px solid rgba(232, 204, 145, 0.6);
-    border-radius: 13px;
+    border: 1px solid rgba(232, 204, 145, .6);
+    border-radius: 14px;
 
     font-size: 18px;
 }
@@ -834,7 +804,6 @@ img {
     flex: 1;
 
     flex-direction: column;
-
     gap: 4px;
 
     min-width: 0;
@@ -842,14 +811,12 @@ img {
 
 .saved-shortcut-copy strong {
     color: var(--navy);
-
     font-size: 13px;
     font-weight: 800;
 }
 
 .saved-shortcut-copy small {
     color: var(--muted);
-
     font-size: 11px;
     font-weight: 500;
 }
@@ -865,8 +832,7 @@ img {
     height: 30px;
 
     color: var(--gold-dark);
-
-    background: rgba(232, 204, 145, 0.15);
+    background: rgba(232, 204, 145, .15);
 
     border-radius: 50%;
 
@@ -875,7 +841,7 @@ img {
 
 
 /* ============================================================
-   18. COMMUNITY IMPACT
+   17. COMMUNITY IMPACT
 ============================================================ */
 
 .community-impact {
@@ -886,17 +852,17 @@ img {
 
     width: 100%;
 
-    margin-top: 9px;
+    margin-top: 10px;
     padding: 17px 15px;
 
     background: linear-gradient(
         115deg,
-        #07172F 0%,
-        #102B50 100%
+        #07172F,
+        #102B50
     );
 
-    border: 1px solid rgba(232, 204, 145, 0.35);
-    border-radius: 17px;
+    border: 1px solid rgba(232, 204, 145, .35);
+    border-radius: 18px;
 
     box-shadow: var(--shadow-soft);
 }
@@ -906,14 +872,14 @@ img {
     align-items: center;
     justify-content: center;
 
-    flex: 0 0 40px;
+    flex: 0 0 41px;
 
-    width: 40px;
-    height: 40px;
+    width: 41px;
+    height: 41px;
 
-    background: rgba(232, 204, 145, 0.12);
+    background: rgba(232, 204, 145, .12);
 
-    border: 1px solid rgba(232, 204, 145, 0.22);
+    border: 1px solid rgba(232, 204, 145, .22);
     border-radius: 12px;
 
     font-size: 21px;
@@ -921,7 +887,6 @@ img {
 
 .impact-copy {
     flex: 1;
-
     min-width: 0;
 }
 
@@ -935,7 +900,7 @@ img {
 .impact-copy p {
     margin-top: 4px;
 
-    color: rgba(255, 255, 255, 0.73);
+    color: rgba(255, 255, 255, .73);
 
     font-size: 10px;
     line-height: 1.5;
@@ -967,21 +932,19 @@ img {
 }
 
 .impact-members span {
-    color: rgba(255, 255, 255, 0.65);
-
+    color: rgba(255, 255, 255, .65);
     font-size: 9px;
 }
 
 
 /* ============================================================
-   19. SECTION COMMON STYLES
+   18. SECTION HEADINGS
 ============================================================ */
 
 .achievements-section,
 .discover-section,
 .content-section {
     width: 100%;
-
     margin-top: 30px;
 }
 
@@ -1001,8 +964,7 @@ img {
     color: var(--navy);
 
     font-family: "Playfair Display", serif;
-
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 800;
 }
 
@@ -1033,13 +995,12 @@ img {
 
     font-size: 9px;
     font-weight: 800;
-
     letter-spacing: 1.7px;
 }
 
 
 /* ============================================================
-   20. ACHIEVEMENTS
+   19. ACHIEVEMENTS
 ============================================================ */
 
 .achievements-grid {
@@ -1059,18 +1020,17 @@ img {
     gap: 5px;
 
     min-width: 0;
-    min-height: 110px;
+    min-height: 112px;
 
     padding: 12px 5px;
 
-    background: var(--white);
-
     border: 1px solid var(--border);
-    border-radius: 15px;
+    border-radius: 16px;
+
+    background: var(--white);
+    box-shadow: var(--shadow-soft);
 
     text-align: center;
-
-    box-shadow: var(--shadow-soft);
 }
 
 .achievement-icon {
@@ -1078,14 +1038,13 @@ img {
     align-items: center;
     justify-content: center;
 
-    width: 35px;
-    height: 35px;
+    width: 36px;
+    height: 36px;
 
     margin-bottom: 3px;
 
-    background: #F7F5EF;
-
     border-radius: 11px;
+    background: #F7F5EF;
 
     font-size: 19px;
 }
@@ -1095,7 +1054,6 @@ img {
 
     font-size: 10px;
     font-weight: 800;
-
     line-height: 1.3;
 
     overflow-wrap: anywhere;
@@ -1110,34 +1068,39 @@ img {
 
 
 /* ============================================================
-   21. DISCOVER PEOPLE
+   20. DISCOVER PEOPLE
 ============================================================ */
 
 .discover-section {
     padding: 19px 15px;
 
-    background: var(--white);
-
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: 19px;
 
+    background: var(--white);
     box-shadow: var(--shadow-soft);
 }
 
 .discover-section .section-heading {
-    margin-bottom: 15px;
+    margin-bottom: 16px;
 }
+
+
+/* Horizontal member list */
 
 .suggested-users {
     display: flex;
-    gap: 12px;
+    align-items: stretch;
+
+    gap: 13px;
 
     width: 100%;
+    min-height: 130px;
 
     overflow-x: auto;
     overflow-y: hidden;
 
-    padding-bottom: 5px;
+    padding-bottom: 7px;
 
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -1147,30 +1110,155 @@ img {
     display: none;
 }
 
-.suggestion-loading {
-    width: 100%;
 
-    padding: 18px 0;
+/* Individual member card */
 
-    color: var(--muted);
+.suggestion-card {
+    display: flex;
+    flex: 0 0 116px;
+
+    flex-direction: column;
+    align-items: center;
+
+    gap: 5px;
+
+    min-width: 0;
+
+    padding: 10px 8px;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    background: #FFFFFF;
 
     text-align: center;
 
+    transition: .2s ease;
+}
+
+.suggestion-card:hover {
+    border-color: rgba(232, 204, 145, .8);
+    box-shadow: var(--shadow-soft);
+}
+
+.suggestion-avatar {
+    width: 64px;
+    height: 64px;
+
+    flex: 0 0 64px;
+
+    overflow: hidden;
+
+    border: 2px solid #F0E6D2;
+    border-radius: 50%;
+
+    object-fit: cover;
+    object-position: center;
+
+    background: #EEF1F5;
+}
+
+.suggestion-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 64px;
+    height: 64px;
+
+    flex: 0 0 64px;
+
+    border: 2px solid #F0E6D2;
+    border-radius: 50%;
+
+    color: var(--gold);
+    background: var(--navy);
+
+    font-family: "Playfair Display", serif;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.suggestion-name {
+    width: 100%;
+
+    color: var(--navy);
+
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.35;
+
+    overflow-wrap: anywhere;
+}
+
+.suggestion-username {
+    width: 100%;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* Follow button */
+
+.follow-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 31px;
+
+    margin-top: 4px;
+    padding: 6px 9px;
+
+    border: 1px solid var(--navy);
+    border-radius: 8px;
+
+    color: var(--gold-light);
+    background: var(--navy);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    transition: .2s ease;
+}
+
+.follow-button:hover {
+    background: var(--navy-light);
+}
+
+.follow-button:active {
+    transform: scale(.96);
+}
+
+.suggestion-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 100px;
+
+    color: var(--muted);
     font-size: 12px;
 }
 
 
 /* ============================================================
-   22. CONTENT TABS
+   21. CONTENT TABS
 ============================================================ */
 
 .content-section {
-    margin-top: 27px;
+    margin-top: 29px;
 }
 
 .content-tabs {
     display: grid;
-
     grid-template-columns: 1fr 1fr;
 
     width: 100%;
@@ -1187,18 +1275,17 @@ img {
 
     gap: 9px;
 
-    min-height: 49px;
+    min-height: 50px;
 
     border: none;
 
     color: var(--muted);
-
     background: transparent;
 
     font-size: 12px;
     font-weight: 700;
 
-    transition: color 0.2s ease;
+    transition: color .2s ease;
 }
 
 .content-tab i {
@@ -1220,14 +1307,13 @@ img {
 
     height: 3px;
 
-    background: var(--gold-dark);
-
     border-radius: 4px 4px 0 0;
+    background: var(--gold-dark);
 }
 
 
 /* ============================================================
-   23. CONTENT PANELS
+   22. POSTS AND REELS PANELS
 ============================================================ */
 
 .content-panel {
@@ -1263,37 +1349,132 @@ img {
     min-height: 150px;
 
     color: var(--muted);
-
     font-size: 12px;
 }
 
 
 /* ============================================================
-   24. PROFILE POSTS AND REELS MEDIA
+   23. POST AND REEL TILES
 ============================================================ */
 
-.content-grid > * {
+.content-tile {
+    position: relative;
+
+    display: block;
+
+    width: 100%;
     min-width: 0;
+
+    aspect-ratio: 1 / 1;
+
+    overflow: hidden;
+
+    background: #E9EDF2;
+
+    text-decoration: none;
 }
 
-.content-grid img,
-.content-grid video {
+.content-tile img,
+.content-tile video {
     display: block;
 
     width: 100%;
     height: 100%;
 
     object-fit: cover;
+    object-position: center;
+
+    transition: transform .25s ease;
 }
 
-.content-grid > a,
-.content-grid > div {
-    min-width: 0;
+.content-tile:active img,
+.content-tile:active video {
+    transform: scale(.98);
+}
+
+.tile-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 13px;
+
+    color: var(--navy);
+
+    background: linear-gradient(
+        145deg,
+        #FFFFFF,
+        #F1F3F7
+    );
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+
+    text-align: center;
+
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.reel-play {
+    position: absolute;
+
+    top: 9px;
+    right: 9px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 27px;
+    height: 27px;
+
+    border-radius: 50%;
+
+    color: #FFFFFF;
+    background: rgba(7, 23, 47, .68);
+
+    font-size: 10px;
+
+    pointer-events: none;
+}
+
+.delete-reel {
+    position: absolute;
+
+    top: 8px;
+    left: 8px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 29px;
+    height: 29px;
+
+    border: none;
+    border-radius: 50%;
+
+    color: #FFFFFF;
+    background: rgba(190, 35, 35, .88);
+
+    font-size: 11px;
+
+    z-index: 3;
+}
+
+.delete-reel:active {
+    transform: scale(.92);
 }
 
 
 /* ============================================================
-   25. MODALS
+   24. MODALS
 ============================================================ */
 
 .modal-overlay {
@@ -1308,7 +1489,7 @@ img {
 
     padding: 20px;
 
-    background: rgba(3, 12, 26, 0.68);
+    background: rgba(3, 12, 26, .68);
 
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
@@ -1324,20 +1505,19 @@ img {
 
     overflow-y: auto;
 
-    background: var(--white);
-
-    border: 1px solid rgba(232, 204, 145, 0.3);
+    border: 1px solid rgba(232, 204, 145, .3);
     border-radius: 21px;
 
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    background: var(--white);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
 
-    animation: modalAppear 0.22s ease;
+    animation: modalAppear .22s ease;
 }
 
 @keyframes modalAppear {
     from {
         opacity: 0;
-        transform: translateY(12px) scale(0.98);
+        transform: translateY(12px) scale(.98);
     }
 
     to {
@@ -1360,7 +1540,6 @@ img {
     color: var(--navy);
 
     font-family: "Playfair Display", serif;
-
     font-size: 21px;
     font-weight: 800;
 }
@@ -1379,7 +1558,6 @@ img {
     border-radius: 50%;
 
     color: var(--muted);
-
     background: var(--surface-soft);
 
     font-size: 23px;
@@ -1393,7 +1571,7 @@ img {
 
 
 /* ============================================================
-   26. EDIT PROFILE FORM
+   25. EDIT PROFILE FORM
 ============================================================ */
 
 .modal-card label {
@@ -1421,21 +1599,18 @@ img {
     outline: none;
 
     color: var(--text);
-
     background: #FBFCFD;
 
     font-size: 13px;
 
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: .2s ease;
 }
 
 .modal-card input:focus,
 .modal-card textarea:focus {
     border-color: var(--gold-dark);
 
-    box-shadow: 0 0 0 3px rgba(232, 204, 145, 0.18);
+    box-shadow: 0 0 0 3px rgba(232, 204, 145, .18);
 }
 
 .modal-card textarea {
@@ -1450,13 +1625,11 @@ img {
     margin-top: 10px;
 
     color: var(--danger);
-
     font-size: 11px;
 }
 
 .save-button {
     width: 100%;
-
     min-height: 46px;
 
     margin-top: 17px;
@@ -1465,13 +1638,10 @@ img {
     border-radius: 11px;
 
     color: var(--gold-light);
-
     background: var(--navy);
 
     font-size: 13px;
     font-weight: 800;
-
-    transition: background 0.2s ease;
 }
 
 .save-button:hover {
@@ -1480,7 +1650,7 @@ img {
 
 
 /* ============================================================
-   27. SHARE PROFILE MODAL
+   26. SHARE PROFILE
 ============================================================ */
 
 .share-card > p {
@@ -1502,15 +1672,14 @@ img {
 
     padding: 7px;
 
-    background: var(--surface-soft);
-
     border: 1px solid var(--border);
     border-radius: 11px;
+
+    background: var(--surface-soft);
 }
 
 .share-link-row span {
     flex: 1;
-
     min-width: 0;
 
     padding-left: 6px;
@@ -1518,7 +1687,6 @@ img {
     color: var(--text);
 
     font-size: 11px;
-
     overflow-wrap: anywhere;
 }
 
@@ -1531,7 +1699,6 @@ img {
     border-radius: 8px;
 
     color: var(--gold-light);
-
     background: var(--navy);
 
     font-size: 11px;
@@ -1540,7 +1707,7 @@ img {
 
 
 /* ============================================================
-   28. SMALL PHONES
+   27. SMALL PHONES
 ============================================================ */
 
 @media (max-width: 420px) {
@@ -1550,19 +1717,14 @@ img {
     }
 
     .account-cover {
-        height: 225px;
-        min-height: 225px;
+        height: 205px;
+        min-height: 205px;
 
-        border-radius: 0 0 21px 21px;
+        border-radius: 0 0 22px 22px;
     }
 
     .account-cover-image {
-        object-position: center 50%;
-    }
-
-    .account-main {
-        padding-bottom:
-            calc(110px + env(safe-area-inset-bottom));
+        object-position: center top;
     }
 
     .profile-section {
@@ -1570,8 +1732,8 @@ img {
     }
 
     .profile-main {
+        min-height: 111px;
         gap: 12px;
-        min-height: 112px;
     }
 
     .avatar-wrap {
@@ -1584,14 +1746,12 @@ img {
     }
 
     .avatar-camera {
-        width: 31px;
-        height: 31px;
-
-        font-size: 12px;
+        width: 32px;
+        height: 32px;
     }
 
     .profile-identity {
-        padding-bottom: 10px;
+        padding-bottom: 9px;
     }
 
     .profile-identity h1 {
@@ -1600,13 +1760,11 @@ img {
 
     .profile-bio {
         margin-top: 16px;
-
         font-size: 12px;
     }
 
     .profile-motto {
         margin-top: 17px;
-
         gap: 4px 6px;
     }
 
@@ -1620,7 +1778,6 @@ img {
 
     .profile-tagline {
         margin-top: 9px;
-
         font-size: 11px;
     }
 
@@ -1643,17 +1800,14 @@ img {
     }
 
     .profile-actions button {
-        min-height: 44px;
-
+        min-height: 45px;
         padding: 9px 7px;
-
         font-size: 11px;
     }
 
     .saved-shortcut {
         min-height: 70px;
         padding: 11px 12px;
-
         gap: 11px;
     }
 
@@ -1691,11 +1845,21 @@ img {
         font-size: 9px;
     }
 
+    .suggestion-card {
+        flex-basis: 108px;
+    }
+
+    .suggestion-avatar,
+    .suggestion-fallback {
+        width: 58px;
+        height: 58px;
+        flex-basis: 58px;
+    }
 }
 
 
 /* ============================================================
-   29. VERY NARROW PHONES
+   28. VERY NARROW PHONES
 ============================================================ */
 
 @media (max-width: 350px) {
@@ -1705,17 +1869,17 @@ img {
     }
 
     .account-cover {
-        height: 205px;
-        min-height: 205px;
+        height: 190px;
+        min-height: 190px;
     }
 
     .profile-section {
-        margin-top: -45px;
+        margin-top: -44px;
     }
 
     .profile-main {
+        min-height: 98px;
         gap: 9px;
-        min-height: 100px;
     }
 
     .avatar-wrap {
@@ -1731,10 +1895,6 @@ img {
 
     #accountUsername {
         font-size: 11px;
-    }
-
-    .profile-motto {
-        gap: 3px 5px;
     }
 
     .motto-brand {
@@ -1768,12 +1928,11 @@ img {
     .achievement-card {
         min-height: 100px;
     }
-
 }
 
 
 /* ============================================================
-   30. TABLETS
+   29. TABLETS
 ============================================================ */
 
 @media (min-width: 600px) {
@@ -1783,21 +1942,12 @@ img {
     }
 
     .account-cover {
-        height: 275px;
-        min-height: 275px;
-
-        border-radius: 0 0 30px 30px;
-    }
-
-    .account-cover-image {
-        object-position: center 48%;
+        height: 260px;
+        min-height: 260px;
     }
 
     .account-main {
         max-width: 760px;
-
-        padding-bottom:
-            calc(120px + env(safe-area-inset-bottom));
     }
 
     .profile-section {
@@ -1814,8 +1964,6 @@ img {
 
         width: 124px;
         height: 124px;
-
-        border-width: 5px;
     }
 
     .profile-identity h1 {
@@ -1828,7 +1976,6 @@ img {
 
     .profile-bio {
         margin-top: 23px;
-
         font-size: 14px;
     }
 
@@ -1862,7 +2009,6 @@ img {
 
     .profile-actions button {
         min-height: 50px;
-
         font-size: 13px;
     }
 
@@ -1874,10 +2020,7 @@ img {
     .saved-shortcut-icon {
         width: 49px;
         height: 49px;
-
         flex-basis: 49px;
-
-        font-size: 20px;
     }
 
     .saved-shortcut-copy strong {
@@ -1921,15 +2064,25 @@ img {
         font-size: 22px;
     }
 
+    .suggestion-card {
+        flex-basis: 125px;
+    }
+
+    .suggestion-avatar,
+    .suggestion-fallback {
+        width: 70px;
+        height: 70px;
+        flex-basis: 70px;
+    }
+
     .content-grid {
         gap: 5px;
     }
-
 }
 
 
 /* ============================================================
-   31. DESKTOP
+   30. DESKTOP
 ============================================================ */
 
 @media (min-width: 900px) {
@@ -1942,19 +2095,11 @@ img {
         background: #F4F6F9;
     }
 
-    .app-shell {
-        max-width: 100%;
-    }
-
     .account-cover {
-        height: 320px;
-        min-height: 320px;
+        height: 290px;
+        min-height: 290px;
 
-        border-radius: 0 0 34px 34px;
-    }
-
-    .account-cover-image {
-        object-position: center 48%;
+        border-radius: 0 0 32px 32px;
     }
 
     .cover-controls {
@@ -1964,13 +2109,10 @@ img {
 
     .account-main {
         max-width: 1000px;
-
-        padding-bottom:
-            calc(125px + env(safe-area-inset-bottom));
     }
 
     .profile-section {
-        margin-top: -67px;
+        margin-top: -65px;
     }
 
     .profile-main {
@@ -1995,7 +2137,6 @@ img {
 
     .profile-bio {
         max-width: 760px;
-
         font-size: 14px;
     }
 
@@ -2034,22 +2175,20 @@ img {
     }
 
     .content-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 5px;
     }
-
 }
 
 
 /* ============================================================
-   32. LARGE DESKTOPS
+   31. LARGE DESKTOPS
 ============================================================ */
 
 @media (min-width: 1200px) {
 
     .account-cover {
-        height: 345px;
-        min-height: 345px;
+        height: 320px;
+        min-height: 320px;
     }
 
     .account-main {
@@ -2057,7 +2196,7 @@ img {
     }
 
     .profile-section {
-        margin-top: -72px;
+        margin-top: -70px;
     }
 
     .profile-main {
@@ -2074,12 +2213,11 @@ img {
     .profile-identity h1 {
         font-size: 34px;
     }
-
 }
 
 
 /* ============================================================
-   33. REDUCED MOTION
+   32. REDUCED MOTION
 ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -2089,10 +2227,9 @@ img {
     *::after {
         scroll-behavior: auto !important;
 
-        animation-duration: 0.01ms !important;
+        animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
 
-        transition-duration: 0.01ms !important;
+        transition-duration: .01ms !important;
     }
-
 }
