@@ -13,11 +13,10 @@
    - Community navigation
    - Saved Posts shortcut
 
-   Refinements:
-   - Clean white area beneath the cover curve
-   - No grey strip beneath the gold curve
-   - Profile photo positioned higher on the boundary
-   - Responsive phone, tablet and desktop layout
+   Correction:
+   - Profile photo retains its original position.
+   - Name and username move upwards independently.
+   - Bio and all content below retain their layout.
 ============================================================ */
 
 
@@ -162,7 +161,6 @@ textarea:focus-visible {
     overflow: hidden;
     isolation: isolate;
 
-    /* The area below the curve must be white. */
     background: #FFFFFF;
 
     border-radius: 0 0 27px 27px;
@@ -180,15 +178,6 @@ textarea:focus-visible {
     object-fit: cover;
     object-position: center top;
 }
-
-/*
-IMPORTANT:
-The previous bottom gradient darkened the white area
-under the gold curve, making it appear grey.
-
-The replacement gradient only adds subtle contrast
-near the top of the cover.
-*/
 
 .account-cover::after {
     content: "";
@@ -394,11 +383,6 @@ near the top of the cover.
 
     overflow: visible;
 
-    /*
-    Raised to bring the centre of the profile picture
-    closer to the gold curve.
-    */
-
     transform: translateY(-35px);
 
     border: 5px solid var(--white);
@@ -482,9 +466,14 @@ near the top of the cover.
 
 /* ============================================================
    10. NAME AND USERNAME
+   ONLY THIS IDENTITY BLOCK IS RAISED.
 ============================================================ */
 
 .profile-identity {
+    position: relative;
+
+    top: -38px;
+
     flex: 1;
     min-width: 0;
 
@@ -1760,6 +1749,7 @@ near the top of the cover.
     }
 
     .profile-identity {
+        top: -38px;
         padding-bottom: 9px;
     }
 
@@ -1900,6 +1890,10 @@ near the top of the cover.
         transform: translateY(-33px);
     }
 
+    .profile-identity {
+        top: -32px;
+    }
+
     .profile-identity h1 {
         font-size: 18px;
     }
@@ -1979,12 +1973,13 @@ near the top of the cover.
         transform: translateY(-42px);
     }
 
-    .profile-identity h1 {
-        font-size: 28px;
+    .profile-identity {
+        top: -42px;
+        padding-bottom: 15px;
     }
 
-    .profile-identity {
-        padding-bottom: 15px;
+    .profile-identity h1 {
+        font-size: 28px;
     }
 
     .profile-bio {
@@ -2142,12 +2137,13 @@ near the top of the cover.
         transform: translateY(-48px);
     }
 
-    .profile-identity h1 {
-        font-size: 31px;
+    .profile-identity {
+        top: -48px;
+        padding-bottom: 18px;
     }
 
-    .profile-identity {
-        padding-bottom: 18px;
+    .profile-identity h1 {
+        font-size: 31px;
     }
 
     .profile-bio {
@@ -2227,6 +2223,10 @@ near the top of the cover.
         transform: translateY(-52px);
     }
 
+    .profile-identity {
+        top: -52px;
+    }
+
     .profile-identity h1 {
         font-size: 34px;
     }
@@ -2234,26 +2234,8 @@ near the top of the cover.
 
 
 /* ============================================================
-   32. REDUCED MOTION
-============================================================ */
-
-@media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-
-        transition-duration: .01ms !important;
-    }
-}
-/* ============================================================
-   IQRANIX ACCOUNT — FINAL PROFILE PHOTO POSITION
-   Uses relative positioning instead of transform.
-   This raises the complete avatar wrapper.
+   32. FINAL AVATAR POSITION
+   Preserves the existing photo positioning.
 ============================================================ */
 
 .avatar-wrap {
@@ -2296,46 +2278,22 @@ near the top of the cover.
         top: -82px !important;
     }
 }
+
+
 /* ============================================================
-   IQRANIX ACCOUNT — REDUCE EMPTY SPACE
-   Moves the complete profile content upwards.
+   33. REDUCED MOTION
 ============================================================ */
 
-.profile-section {
-    margin-top: -67px !important;
-}
+@media (prefers-reduced-motion: reduce) {
 
-/* Small phones */
-@media (max-width: 420px) {
-    .profile-section {
-        margin-top: -67px !important;
-    }
-}
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
 
-/* Very narrow phones */
-@media (max-width: 350px) {
-    .profile-section {
-        margin-top: -60px !important;
-    }
-}
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
 
-/* Tablets */
-@media (min-width: 600px) {
-    .profile-section {
-        margin-top: -76px !important;
-    }
-}
-
-/* Desktop */
-@media (min-width: 900px) {
-    .profile-section {
-        margin-top: -83px !important;
-    }
-}
-
-/* Large desktop */
-@media (min-width: 1200px) {
-    .profile-section {
-        margin-top: -88px !important;
+        transition-duration: .01ms !important;
     }
 }
