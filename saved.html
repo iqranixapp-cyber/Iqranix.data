@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b3b">
+  <meta name="description" content="Your saved IQRANIX Community posts and reels.">
+  <title>Saved | IQRANIX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="./community-nav.css">
+  <link rel="stylesheet" href="./saved.css">
+</head>
+<body>
+  <div id="savedLoader" class="saved-loader" aria-live="polite">
+    <span class="loader-emblem"><i class="fa-solid fa-bookmark"></i></span>
+    <strong>IQRANIX</strong>
+    <small>Opening your saved collection</small>
+    <span class="loader-line"></span>
+  </div>
+
+  <section id="savedAuthRequired" class="auth-required" hidden>
+    <div class="auth-card">
+      <span class="auth-emblem"><i class="fa-solid fa-lock"></i></span>
+      <p class="eyebrow">YOUR PRIVATE COLLECTION</p>
+      <h1>Sign in to view saved items.</h1>
+      <p>Your saved posts and reels are private to your IQRANIX account.</p>
+      <a class="primary-link" href="./login.html">Sign in</a>
+    </div>
+  </section>
+
+  <div id="savedApp" class="saved-app" hidden>
+    <header class="saved-header">
+      <a class="back-button" href="./account.html" aria-label="Back to account"><i class="fa-solid fa-arrow-left"></i></a>
+      <div class="header-copy">
+        <p class="eyebrow">YOUR PERSONAL COLLECTION</p>
+        <h1>Saved</h1>
+      </div>
+      <span class="header-mark"><i class="fa-regular fa-bookmark"></i></span>
+    </header>
+
+    <main class="saved-main">
+      <section class="saved-intro">
+        <div class="intro-icon"><i class="fa-solid fa-book-open"></i></div>
+        <div>
+          <h2>Keep what inspires you.</h2>
+          <p>Your saved community posts and reels, together in one place.</p>
+        </div>
+      </section>
+
+      <div class="saved-toolbar">
+        <div class="saved-count"><strong id="savedCount">0</strong><span>saved items</span></div>
+        <div class="saved-filters" role="group" aria-label="Filter saved items">
+          <button class="saved-filter active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="saved-filter" type="button" data-filter="post" aria-pressed="false">Posts</button>
+          <button class="saved-filter" type="button" data-filter="reel" aria-pressed="false">Reels</button>
+        </div>
+      </div>
+
+      <div id="savedGrid" class="saved-grid" aria-live="polite"></div>
+      <section id="savedEmpty" class="saved-empty" hidden>
+        <span class="empty-icon"><i class="fa-regular fa-bookmark"></i></span>
+        <h2 id="savedEmptyTitle">Nothing saved yet</h2>
+        <p id="savedEmptyText">When you save a post or reel, it will appear here for you to revisit.</p>
+        <a href="./community.html" class="browse-button">Explore Community <i class="fa-solid fa-arrow-right"></i></a>
+      </section>
+      <p id="savedError" class="saved-error" role="alert" hidden></p>
+    </main>
+  </div>
+
+  <div id="communityNavMount"></div>
+  <div id="savedToast" class="saved-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./community-nav.js"></script>
+  <script type="module" src="./saved.js"></script>
+</body>
+</html>
