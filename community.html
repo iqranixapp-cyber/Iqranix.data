@@ -55,7 +55,16 @@
       <section id="homePage" class="page active" aria-label="Community home">
       <section class="feed-toolbar" aria-label="Community feed controls">
         <div><p class="section-kicker">THE COMMUNITY</p><h2>Shared with the Ummah</h2></div>
-        <label class="feed-filter-label" for="feedFilter"><i class="fa-solid fa-sliders"></i><select id="feedFilter"><option value="latest">Latest</option><option value="popular">Popular</option><option value="following">Following</option></select></label>
+        <div class="feed-filter-tabs" role="group" aria-label="Choose community feed">
+          <button class="feed-filter-tab" type="button" data-feed-filter="popular" aria-pressed="false">Popular</button>
+          <button class="feed-filter-tab active" type="button" data-feed-filter="latest" aria-pressed="true">Latest</button>
+          <button class="feed-filter-tab" type="button" data-feed-filter="following" aria-pressed="false">Following</button>
+        </div>
+        <select id="feedFilter" class="feed-filter-state" aria-label="Selected feed" hidden tabindex="-1">
+          <option value="latest" selected>Latest</option>
+          <option value="popular">Popular</option>
+          <option value="following">Following</option>
+        </select>
       </section>
 
       <section class="community-feed" id="communityFeed" aria-label="Community posts"></section>
