@@ -40,7 +40,8 @@ const COMMUNITY_PAGES = [
     "account.html",
     "search.html",
     "reels.html",
-    "messages.html"
+    "messages.html",
+    "saved.html"
 ];
 
 
@@ -303,7 +304,7 @@ const navigationItems = [
 
     {
         page: "messages.html",
-        label: "Messages",
+        label: "Chats",
         icon: ICONS.messages
     }
 
@@ -482,6 +483,175 @@ async function loadMemberAvatar(user) {
 
 
 /* =====================================================
+   HIGH-RESPONSIVENESS COMMUNITY PAGE SWIPING
+
+   Swipe left  = next Community page
+   Swipe right = previous Community page
+
+   The gesture is deliberately ignored when it begins
+   on controls, links, editable fields, videos, or a
+   horizontally scrollable component. Vertical scrolling
+   remains native and is never intercepted.
+===================================================== */
+
+const COMMUNITY_SWIPE_ORDER = [
+    "community.html",
+    "search.html",
+    "reels.html",
+    "messages.html",
+    "account.html"
+];
+
+function setupCommunityPageSwiping() {
+
+    if (!COMMUNITY_SWIPE_ORDER.includes(currentPage)) {
+        return;
+    }
+
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let trackingTouch = false;
+
+    const MIN_SWIPE_DISTANCE = 78;
+    const MAX_VERTICAL_DRIFT = 65;
+    const MAX_SWIPE_TIME = 700;
+
+    const ignoredSelector = [
+        "a",
+        "button",
+        "input",
+        "textarea",
+        "select",
+        "label",
+        "video",
+        "audio",
+        "[contenteditable='true']",
+        "[data-no-community-swipe]",
+        ".mobile-bottom-nav",
+        ".saved-filters",
+        ".story-list",
+        ".stories-row"
+    ].join(",");
+
+    function beganOnIgnoredElement(target) {
+
+        if (!(target instanceof Element)) {
+            return true;
+        }
+
+        if (target.closest(ignoredSelector)) {
+            return true;
+        }
+
+        let element = target;
+
+        while (element && element !== document.body) {
+
+            const style = window.getComputedStyle(element);
+            const overflowX = style.overflowX;
+            const canScrollHorizontally =
+                (overflowX === "auto" || overflowX === "scroll") &&
+                element.scrollWidth > element.clientWidth + 8;
+
+            if (canScrollHorizontally) {
+                return true;
+            }
+
+            element = element.parentElement;
+
+        }
+
+        return false;
+
+    }
+
+    document.addEventListener("touchstart", event => {
+
+        if (event.touches.length !== 1) {
+            trackingTouch = false;
+            return;
+        }
+
+        const touch = event.touches[0];
+
+        if (beganOnIgnoredElement(event.target)) {
+            trackingTouch = false;
+            return;
+        }
+
+        startX = touch.clientX;
+        startY = touch.clientY;
+        startTime = Date.now();
+        trackingTouch = true;
+
+    }, { passive: true });
+
+    document.addEventListener("touchmove", event => {
+
+        if (!trackingTouch || event.touches.length !== 1) {
+            trackingTouch = false;
+            return;
+        }
+
+        const touch = event.touches[0];
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+
+        // If the movement is clearly vertical, stop tracking it.
+        if (Math.abs(deltaY) > Math.abs(deltaX) * 1.15) {
+            trackingTouch = false;
+        }
+
+    }, { passive: true });
+
+    document.addEventListener("touchend", event => {
+
+        if (!trackingTouch || !event.changedTouches.length) {
+            trackingTouch = false;
+            return;
+        }
+
+        trackingTouch = false;
+
+        const touch = event.changedTouches[0];
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+        const elapsed = Date.now() - startTime;
+
+        if (elapsed > MAX_SWIPE_TIME) return;
+        if (Math.abs(deltaX) < MIN_SWIPE_DISTANCE) return;
+        if (Math.abs(deltaY) > MAX_VERTICAL_DRIFT) return;
+        if (Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+
+        const currentIndex = COMMUNITY_SWIPE_ORDER.indexOf(currentPage);
+        if (currentIndex < 0) return;
+
+        const direction = deltaX < 0 ? 1 : -1;
+        const nextIndex = currentIndex + direction;
+
+        if (nextIndex < 0 || nextIndex >= COMMUNITY_SWIPE_ORDER.length) {
+            return;
+        }
+
+        markCommunityEntered();
+
+        // A normal page navigation keeps each page's existing
+        // Firebase listeners and page initialization independent.
+        window.location.href = COMMUNITY_SWIPE_ORDER[nextIndex];
+
+    }, { passive: true });
+
+    document.addEventListener("touchcancel", () => {
+        trackingTouch = false;
+    }, { passive: true });
+
+}
+
+setupCommunityPageSwiping();
+
+
+/* =====================================================
    AUTHENTICATION STATE
 ===================================================== */
 
@@ -490,164 +660,6 @@ onAuthStateChanged(auth, user => {
     loadMemberAvatar(user);
 
 });
-
-/* ============================================================
-   IQRANIX COMMUNITY — HORIZONTAL SWIPE NAVIGATION
-   Swipe left  = Next Community page
-   Swipe right = Previous Community page
-
-   Order:
-   community.html → search.html → reels.html
-   → messages.html → account.html
-
-   Existing bottom navigation remains unchanged.
-============================================================ */
-
-(function setupCommunitySwipeNavigation() {
-    "use strict";
-
-    const SWIPE_PAGES = [
-        "community.html",
-        "search.html",
-        "reels.html",
-        "messages.html",
-        "account.html"
-    ];
-
-    const SWIPE_DISTANCE = 70;
-    const DIRECTION_RATIO = 1.35;
-
-    let startX = 0;
-    let startY = 0;
-    let startTime = 0;
-    let tracking = false;
-
-    const currentFile =
-        window.location.pathname.split("/").pop().toLowerCase();
-
-    const currentIndex = SWIPE_PAGES.indexOf(currentFile);
-
-    // Do not activate on pages outside the main Community navigation.
-    if (currentIndex === -1) return;
-
-    function isExcludedTarget(target) {
-        if (!(target instanceof Element)) return true;
-
-        // Never interfere with interactive controls.
-        if (
-            target.closest(
-                'input, textarea, select, button, a, ' +
-                '[contenteditable="true"], [data-no-swipe], ' +
-                '[role="dialog"], video, audio'
-            )
-        ) {
-            return true;
-        }
-
-        // Preserve horizontal scrolling areas such as galleries.
-        let element = target;
-
-        while (element && element !== document.body) {
-            const style = window.getComputedStyle(element);
-
-            const canScrollHorizontally =
-                element.scrollWidth > element.clientWidth + 5 &&
-                (
-                    style.overflowX === "auto" ||
-                    style.overflowX === "scroll"
-                );
-
-            if (canScrollHorizontally) return true;
-
-            element = element.parentElement;
-        }
-
-        return false;
-    }
-
-    document.addEventListener("touchstart", function (event) {
-        if (event.touches.length !== 1) {
-            tracking = false;
-            return;
-        }
-
-        const touch = event.touches[0];
-
-        if (isExcludedTarget(event.target)) {
-            tracking = false;
-            return;
-        }
-
-        startX = touch.clientX;
-        startY = touch.clientY;
-        startTime = Date.now();
-        tracking = true;
-
-    }, { passive: true });
-
-    document.addEventListener("touchmove", function (event) {
-        if (!tracking || event.touches.length !== 1) {
-            tracking = false;
-        }
-    }, { passive: true });
-
-    document.addEventListener("touchend", function (event) {
-        if (!tracking || !event.changedTouches.length) {
-            tracking = false;
-            return;
-        }
-
-        tracking = false;
-
-        const touch = event.changedTouches[0];
-
-        const deltaX = touch.clientX - startX;
-        const deltaY = touch.clientY - startY;
-
-        const elapsed = Date.now() - startTime;
-
-        // Ignore vertical scrolling and small movements.
-        if (
-            Math.abs(deltaX) < SWIPE_DISTANCE ||
-            Math.abs(deltaX) < Math.abs(deltaY) * DIRECTION_RATIO
-        ) {
-            return;
-        }
-
-        // Ignore unusually long gestures.
-        if (elapsed > 1000) return;
-
-        let nextIndex = currentIndex;
-
-        if (deltaX < 0) {
-            // Swipe left: move forward.
-            nextIndex++;
-        } else {
-            // Swipe right: move backward.
-            nextIndex--;
-        }
-
-        // Do not wrap around at either end.
-        if (
-            nextIndex < 0 ||
-            nextIndex >= SWIPE_PAGES.length
-        ) {
-            return;
-        }
-
-        const destination = SWIPE_PAGES[nextIndex];
-
-        if (destination) {
-            window.location.href = destination;
-        }
-
-    }, { passive: true });
-
-    document.addEventListener("touchcancel", function () {
-        tracking = false;
-    }, { passive: true });
-
-})();
 
 
 /* =====================================================
