@@ -2952,7 +2952,22 @@ function renderPost(post, mediaLoading = "lazy") {
                     <h4 class="post-username">${escapeHTML(post.authorName || "IQRANIX Member")}</h4>
                     <p class="post-meta">@${escapeHTML(post.username || "member")} <span aria-hidden="true">·</span> ${getTimeAgo(post.createdAt)}</p>
                 </div>
-                ${ownPost ? `<button type="button" class="post-menu" data-action="delete" aria-label="Delete post"><i class="fa-solid fa-ellipsis"></i></button>` : ""}
+                <div class="post-menu-wrap">
+                    <button type="button" class="post-menu" data-action="toggle-menu" aria-label="Post options" aria-expanded="false" aria-haspopup="true">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                    <div class="post-options-menu" hidden>
+                        <button type="button" data-action="save">
+                            <i class="fa-regular fa-bookmark"></i>
+                            <span>Save post</span>
+                        </button>
+                        <button type="button" data-action="report">
+                            <i class="fa-regular fa-flag"></i>
+                            <span>Report post</span>
+                        </button>
+                        ${ownPost ? `<button type="button" class="post-option-danger" data-action="delete"><i class="fa-regular fa-trash-can"></i><span>Delete post</span></button>` : ""}
+                    </div>
+                </div>
             </header>
             ${post.text ? `<div class="post-caption">${escapeHTML(post.text).replace(/\n/g, "<br>")}</div>` : ""}
             ${mediaHTML}
@@ -2991,6 +3006,33 @@ function attachPostActions(container) {
 
                 if (action === "like") {
                     await toggleLike(postId);
+                }
+
+                if (action === "toggle-menu") {
+                    const menu = card.querySelector(".post-options-menu");
+                    const willOpen = !!menu?.hidden;
+                    container.querySelectorAll(".post-options-menu").forEach(item => {
+                        item.hidden = true;
+                    });
+                    container.querySelectorAll('[data-action="toggle-menu"]').forEach(item => {
+                        item.setAttribute("aria-expanded", "false");
+                    });
+                    if (menu && willOpen) {
+                        menu.hidden = false;
+                        button.setAttribute("aria-expanded", "true");
+                    }
+                    return;
+                }
+
+                if (action === "save") {
+                    await savePost(postId);
+                    const menu = card.querySelector(".post-options-menu");
+                    if (menu) menu.hidden = true;
+                    card.querySelector('[data-action="toggle-menu"]')?.setAttribute("aria-expanded", "false");
+                }
+
+                if (action === "report") {
+                    openPostReport(postId);
                 }
 
                 if (action === "delete") {
@@ -3380,6 +3422,70 @@ async function deletePost(postId) {
         console.error(error);
         showToast("Unable to delete post.");
     }
+}
+
+
+/* ============================================================
+   SAVE POST / OPEN REPORT PAGE
+============================================================ */
+
+async function savePost(postId) {
+    const post = getPostById(postId);
+
+    if (!post || !currentUser) {
+        showToast("Please sign in to save content.");
+        return;
+    }
+
+    const itemId = `post_${postId}`;
+    const savedRef = doc(db, "users", currentUser.uid, "savedItems", itemId);
+
+    try {
+        const existing = await getDoc(savedRef);
+
+        if (existing.exists()) {
+            await deleteDoc(savedRef);
+            showToast("Removed from saved items.");
+            return;
+        }
+
+        await setDoc(savedRef, {
+            contentType: post.mediaType === "video" ? "reel" : "post",
+            contentId: post.id,
+            authorUid: post.uid || "",
+            authorName: post.authorName || "IQRANIX Member",
+            username: post.username || "member",
+            text: post.text || "",
+            mediaType: post.mediaType || "text",
+            mediaUrl: getSafeMediaUrl(post.mediaUrl) || "",
+            videoId: post.videoId || "",
+            libraryId: post.libraryId || BUNNY_LIBRARY_ID,
+            createdAt: post.createdAt || null,
+            savedAt: serverTimestamp()
+        });
+
+        showToast("Saved to your account.");
+
+    } catch (error) {
+        console.error("Save post error:", error);
+        showToast("Unable to save this post. Please try again.");
+    }
+}
+
+function openPostReport(postId) {
+    const post = getPostById(postId);
+
+    if (!post) {
+        showToast("This post is no longer available.");
+        return;
+    }
+
+    const reportType = post.mediaType === "video" ? "reel" : "post";
+    const reportUrl = new URL("report.html", window.location.href);
+    reportUrl.searchParams.set("type", reportType);
+    reportUrl.searchParams.set("postId", post.id);
+    reportUrl.searchParams.set("username", post.username || "member");
+    window.location.href = reportUrl.href;
 }
 
 
