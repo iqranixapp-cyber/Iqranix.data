@@ -2250,48 +2250,49 @@ near the top of the cover.
         transition-duration: .01ms !important;
     }
 }
-
 /* ============================================================
-   IQRANIX ACCOUNT — HIGHER PROFILE PHOTO POSITION
-   Final positioning override
+   IQRANIX ACCOUNT — FINAL PROFILE PHOTO POSITION
+   Uses relative positioning instead of transform.
+   This raises the complete avatar wrapper.
 ============================================================ */
 
-/* Default */
 .avatar-wrap {
-    transform: translateY(-65px);
+    position: relative !important;
+    top: -65px !important;
+    transform: none !important;
 }
 
 /* Small phones */
 @media (max-width: 420px) {
     .avatar-wrap {
-        transform: translateY(-65px);
+        top: -65px !important;
     }
 }
 
 /* Very narrow phones */
 @media (max-width: 350px) {
     .avatar-wrap {
-        transform: translateY(-63px);
+        top: -63px !important;
     }
 }
 
 /* Tablets */
 @media (min-width: 600px) {
     .avatar-wrap {
-        transform: translateY(-72px);
+        top: -72px !important;
     }
 }
 
 /* Desktop */
 @media (min-width: 900px) {
     .avatar-wrap {
-        transform: translateY(-78px);
+        top: -78px !important;
     }
 }
 
 /* Large desktop */
 @media (min-width: 1200px) {
     .avatar-wrap {
-        transform: translateY(-82px);
+        top: -82px !important;
     }
 }
