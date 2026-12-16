@@ -1233,3 +1233,42 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(prefers-reduced-motion:reduce) {
   .feed-filter-tab,.community-confirm-modal,.community-confirm-card,.community-confirm-actions button { transition:none!important; }
 }
+
+
+/* ============================================================
+   FEED FIRST-PAINT + VIDEO LOADING SURFACE
+   Keep the sapphire brand in the chrome, not as a blocking
+   colour panel while a post's media is still arriving.
+============================================================ */
+.community-feed .post-media,
+.video-feed .post-media,
+.post-video-media,
+.community-video-shell {
+  background:#f3f5f8;
+}
+.post-video-media .community-video-shell {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+.post-video-media .community-video-shell::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(105deg,#f3f5f8 20%,#e9edf2 38%,#f3f5f8 56%);
+  background-size:220% 100%;
+  animation:communityMediaShimmer 1.35s ease-in-out infinite;
+}
+.post-video-media .community-video-shell iframe {
+  z-index:1;
+  background:transparent;
+}
+@keyframes communityMediaShimmer {
+  0% { background-position:100% 0; }
+  100% { background-position:-100% 0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .post-video-media .community-video-shell::before { animation:none; }
+}
