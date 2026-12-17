@@ -2320,11 +2320,12 @@ textarea:focus-visible {
     }
 }
 /* ============================================================
-   IQRANIX ACCOUNT — HEADER TO PROFILE SPACING FIX
+   IQRANIX ACCOUNT — BALANCED PROFILE POSITION
+   Move the entire profile section slightly down.
 ============================================================ */
 
 .profile-section {
-    margin-top: -105px !important;
+    margin-top: -75px !important;
     padding-top: 0 !important;
 }
 
@@ -2339,50 +2340,66 @@ textarea:focus-visible {
 }
 
 .profile-identity {
-    top: auto !important;
+    top: 40px !important;
     padding-bottom: 0 !important;
 }
 
 /* Very narrow phones */
 @media (max-width: 350px) {
     .profile-section {
-        margin-top: -95px !important;
+        margin-top: -70px !important;
     }
 
     .profile-main {
         min-height: 112px !important;
+    }
+
+    .profile-identity {
+        top: 35px !important;
     }
 }
 
 /* Tablets */
 @media (min-width: 600px) {
     .profile-section {
-        margin-top: -115px !important;
+        margin-top: -90px !important;
     }
 
     .profile-main {
         min-height: 145px !important;
+    }
+
+    .profile-identity {
+        top: 45px !important;
     }
 }
 
 /* Desktop */
 @media (min-width: 900px) {
     .profile-section {
-        margin-top: -125px !important;
+        margin-top: -100px !important;
     }
 
     .profile-main {
         min-height: 156px !important;
+    }
+
+    .profile-identity {
+        top: 48px !important;
     }
 }
 
 /* Large desktop */
 @media (min-width: 1200px) {
     .profile-section {
-        margin-top: -135px !important;
+        margin-top: -110px !important;
     }
 
     .profile-main {
         min-height: 166px !important;
+    }
+
+    .profile-identity {
+        top: 50px !important;
     }
 }
