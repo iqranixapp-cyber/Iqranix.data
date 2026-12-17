@@ -992,31 +992,37 @@ function loadVideo(card) {
 function activateBunnyFallback(card) {
     if (!card) return;
 
+    const reelId = card.dataset.reelId;
+
+    // A preloaded, off-screen video may fail. Never start its Bunny
+    // iframe in the background; defer fallback until this Reel is active.
+    if (activeReelId !== reelId) {
+        card.dataset.pendingBunnyFallback = "true";
+        return;
+    }
+
     const iframe = card.querySelector(".bunny-player");
     const video = card.querySelector(".reel-video");
-
     const videoId = card.dataset.videoId;
 
     if (!iframe || !videoId) return;
-
     if (iframe.dataset.loaded === "true") return;
 
     const reel = reelsData.find(item =>
-        getReelId(item) === card.dataset.reelId
+        getReelId(item) === reelId
     );
-
-    iframe.src = getBunnyEmbedURL(videoId, reel || {});
-
-    iframe.dataset.loaded = "true";
-
-    iframe.classList.add("bunny-fallback");
 
     if (video) {
         video.pause();
+        video.muted = true;
         video.style.visibility = "hidden";
     }
-}
 
+    iframe.src = getBunnyEmbedURL(videoId, reel || {});
+    iframe.dataset.loaded = "true";
+    iframe.classList.add("bunny-fallback");
+    card.dataset.pendingBunnyFallback = "false";
+}
 
 function preloadNearbyVideos() {
     if (!feed || !reelElements.size) return;
@@ -1077,29 +1083,32 @@ function setupVideoObserver() {
         activeVideoObserver.disconnect();
     }
 
-    activeVideoObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            const card = entry.target;
+    activeVideoObserver = new IntersectionObserver(() => {
+        // Do not activate cards in the order of stale observer entries.
+        // Select the one currently most visible in the feed instead.
+        const feedRect = feed.getBoundingClientRect();
+        let bestCard = null;
+        let bestRatio = 0;
 
-            const video = card.querySelector(".reel-video");
-            const iframe = card.querySelector(".bunny-player");
+        feed.querySelectorAll(".reel-card").forEach(card => {
+            const rect = card.getBoundingClientRect();
+            const visibleTop = Math.max(rect.top, feedRect.top);
+            const visibleBottom = Math.min(rect.bottom, feedRect.bottom);
+            const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+            const ratio = rect.height > 0 ? visibleHeight / rect.height : 0;
 
-            if (
-                entry.isIntersecting &&
-                entry.intersectionRatio >= 0.65
-            ) {
-                activateReel(card);
-
-            } else {
-                if (video) {
-                    video.pause();
-                }
-
-                if (iframe && iframe.classList.contains("bunny-fallback")) {
-                    stopBunnyIframe(iframe);
-                }
+            if (ratio > bestRatio) {
+                bestRatio = ratio;
+                bestCard = card;
             }
         });
+
+        if (bestCard && bestRatio >= 0.65) {
+            activateReel(bestCard);
+        } else {
+            stopAllReelAudio();
+            activeReelId = null;
+        }
     }, {
         root: feed,
         threshold: [0, 0.35, 0.65, 0.85, 1]
@@ -1129,75 +1138,91 @@ function stopBunnyIframe(iframe) {
         console.warn("Unable to pause Bunny iframe:", error);
     }
 
-    // Unloading the iframe is the reliable fallback: it prevents an
-    // inactive Bunny player from continuing to output audio.
-    iframe.src = "about:blank";
+    // Removing the source destroys the embedded player, rather than
+    // relying on a pause message that may not reach the player in time.
+    iframe.removeAttribute("src");
     iframe.dataset.loaded = "false";
     iframe.classList.remove("bunny-fallback");
 }
 
 
-function activateReel(card) {
-    if (!card) return;
+function stopAllReelAudio(exceptCard = null) {
+    document.querySelectorAll("#reelsFeed .reel-card").forEach(card => {
+        if (card === exceptCard) return;
 
-    const reelId = card.dataset.reelId;
+        const video = card.querySelector(".reel-video");
+        const iframe = card.querySelector(".bunny-player");
 
-    if (activeReelId === reelId) return;
-
-    activeReelId = reelId;
-
-    /*
-     * Stop every Reel that is no longer active before starting
-     * the new one. This includes native videos and Bunny iframe
-     * fallback players, so audio cannot continue underneath.
-     */
-    document.querySelectorAll(".reel-card").forEach(otherCard => {
-        if (otherCard === card) return;
-
-        const otherVideo = otherCard.querySelector(".reel-video");
-        const otherIframe = otherCard.querySelector(".bunny-player");
-
-        if (otherVideo) {
-            otherVideo.pause();
+        if (video) {
+            video.pause();
+            video.muted = true;
         }
 
-        if (otherIframe && otherIframe.classList.contains("bunny-fallback")) {
-            stopBunnyIframe(otherIframe);
+        // Stop every iframe with a source, not only those whose CSS
+        // fallback class is present. This also catches late/racing loads.
+        if (iframe && iframe.hasAttribute("src")) {
+            stopBunnyIframe(iframe);
         }
     });
+}
 
-    loadVideo(card);
+
+function activateReel(card) {
+    if (!card || document.hidden) return;
+
+    const reelId = card.dataset.reelId;
+    if (!reelId) return;
+
+    // Always enforce exclusivity, even when the observer reports the
+    // already-active card again.
+    stopAllReelAudio(card);
+    activeReelId = reelId;
 
     const video = card.querySelector(".reel-video");
     const iframe = card.querySelector(".bunny-player");
 
     if (
-        iframe &&
-        iframe.classList.contains("bunny-fallback")
+        card.dataset.pendingBunnyFallback === "true" ||
+        (video && video.error)
     ) {
-        iframe.contentWindow?.postMessage(
-            JSON.stringify({ event: "play" }),
-            "*"
-        );
+        activateBunnyFallback(card);
+    } else {
+        loadVideo(card);
+    }
 
+    // The active Reel is the only one allowed to be audible.
+    if (iframe && iframe.classList.contains("bunny-fallback")) {
+        if (video) {
+            video.pause();
+            video.muted = true;
+        }
+
+        // Its URL is only assigned when this Reel becomes active.
+        // Reloading the active fallback is unnecessary.
         preloadAdjacentCards(card);
         return;
     }
 
     if (!video) return;
 
-    // Sound is enabled by default; browser autoplay rules still apply.
+    video.muted = false;
+
     const playPromise = video.play();
 
-    if (playPromise?.catch) {
-        playPromise.catch(error => {
+    if (playPromise?.then) {
+        playPromise.then(() => {
+            // A delayed play() resolution must never revive an old Reel.
+            if (activeReelId !== reelId || document.hidden) {
+                video.pause();
+                video.muted = true;
+            }
+        }).catch(error => {
             console.warn("Reel autoplay with sound was blocked:", error);
         });
     }
 
     preloadAdjacentCards(card);
 }
-
 
 function preloadAdjacentCards(card) {
     if (!feed) return;
@@ -4478,10 +4503,8 @@ function setupTopNavigation() {
 
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-        document.querySelectorAll(".reel-video")
-            .forEach(video => { video.pause(); });
-        document.querySelectorAll(".bunny-player.bunny-fallback")
-            .forEach(stopBunnyIframe);
+        stopAllReelAudio();
+        activeReelId = null;
 
         closeMoreMenu();
 
@@ -4512,10 +4535,8 @@ document.addEventListener("visibilitychange", () => {
 ============================================================ */
 
 window.addEventListener("pagehide", () => {
-    document.querySelectorAll(".reel-video")
-        .forEach(video => { video.pause(); });
-    document.querySelectorAll(".bunny-player.bunny-fallback")
-        .forEach(stopBunnyIframe);
+    stopAllReelAudio();
+    activeReelId = null;
 
     closeReelComments();
     closeMoreMenu();
