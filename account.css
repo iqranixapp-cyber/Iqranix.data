@@ -2319,3 +2319,70 @@ textarea:focus-visible {
         min-height: 166px !important;
     }
 }
+/* ============================================================
+   IQRANIX ACCOUNT — HEADER TO PROFILE SPACING FIX
+============================================================ */
+
+.profile-section {
+    margin-top: -105px !important;
+    padding-top: 0 !important;
+}
+
+.profile-main {
+    min-height: 124px !important;
+    align-items: center !important;
+}
+
+.avatar-wrap {
+    top: auto !important;
+    transform: none !important;
+}
+
+.profile-identity {
+    top: auto !important;
+    padding-bottom: 0 !important;
+}
+
+/* Very narrow phones */
+@media (max-width: 350px) {
+    .profile-section {
+        margin-top: -95px !important;
+    }
+
+    .profile-main {
+        min-height: 112px !important;
+    }
+}
+
+/* Tablets */
+@media (min-width: 600px) {
+    .profile-section {
+        margin-top: -115px !important;
+    }
+
+    .profile-main {
+        min-height: 145px !important;
+    }
+}
+
+/* Desktop */
+@media (min-width: 900px) {
+    .profile-section {
+        margin-top: -125px !important;
+    }
+
+    .profile-main {
+        min-height: 156px !important;
+    }
+}
+
+/* Large desktop */
+@media (min-width: 1200px) {
+    .profile-section {
+        margin-top: -135px !important;
+    }
+
+    .profile-main {
+        min-height: 166px !important;
+    }
+}
