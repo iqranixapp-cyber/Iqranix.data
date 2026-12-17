@@ -15,9 +15,12 @@
    - 50 MB maximum
    - 180 seconds maximum
 
-   IMPORTANT:
-   Like, Save and Follow remain interface-only toggles.
-   They are not presented as Firestore-persisted actions.
+   INTERACTIONS:
+   - Reel likes persist through IQRANIX Community Actions Worker.
+   - Reel comments persist through the same Worker.
+   - Comment reads and per-user like state use Firestore.
+   - Only the active Reel is allowed to keep playing audio.
+   - Save and Follow remain local interface toggles.
 
    HIDDEN REELS:
    - feedHidden: true hides a Reel from the public feed.
@@ -58,6 +61,9 @@ import {
 
 const API_BASE =
     "https://iqranix-reels-api.athmanbilal16.workers.dev";
+
+const ACTIONS_API_BASE =
+    "https://iqranix-community-actions.athmanbilal16.workers.dev";
 
 const BUNNY_LIBRARY_ID = "839780";
 const BUNNY_CDN_HOSTNAME = "vz-3f008782-3df.b-cdn.net";
@@ -104,7 +110,10 @@ const backBtn = document.getElementById("backBtn");
 ============================================================ */
 
 let currentUser = null;
+let currentUserProfile = null;
 let reelsData = [];
+let activeCommentsReel = null;
+let commentsBusy = false;
 let activeReelId = null;
 
 let activeVideoObserver = null;
@@ -723,6 +732,8 @@ async function loadReels() {
 
         renderReels(reelsData);
 
+        loadReelInteractionStates();
+
         setupObservers();
 
         preloadNearbyVideos();
@@ -849,7 +860,8 @@ function createReelCard(reel, index) {
                     ${icon("comment")}
                 </button>
 
-                <span class="action-count">
+                <span class="action-count comment-count"
+                    data-base-count="${comments}">
                     ${formatCount(comments)}
                 </span>
             </div>
@@ -1083,14 +1095,8 @@ function setupVideoObserver() {
                     video.pause();
                 }
 
-                if (
-                    iframe &&
-                    iframe.classList.contains("bunny-fallback")
-                ) {
-                    iframe.contentWindow?.postMessage(
-                        JSON.stringify({ event: "pause" }),
-                        "*"
-                    );
+                if (iframe && iframe.classList.contains("bunny-fallback")) {
+                    stopBunnyIframe(iframe);
                 }
             }
         });
@@ -1108,6 +1114,26 @@ function setupVideoObserver() {
 function setupObservers() {
     setupPreloadObserver();
     setupVideoObserver();
+}
+
+
+function stopBunnyIframe(iframe) {
+    if (!iframe) return;
+
+    try {
+        iframe.contentWindow?.postMessage(
+            JSON.stringify({ event: "pause" }),
+            "*"
+        );
+    } catch (error) {
+        console.warn("Unable to pause Bunny iframe:", error);
+    }
+
+    // Unloading the iframe is the reliable fallback: it prevents an
+    // inactive Bunny player from continuing to output audio.
+    iframe.src = "about:blank";
+    iframe.dataset.loaded = "false";
+    iframe.classList.remove("bunny-fallback");
 }
 
 
@@ -1135,14 +1161,8 @@ function activateReel(card) {
             otherVideo.pause();
         }
 
-        if (
-            otherIframe &&
-            otherIframe.classList.contains("bunny-fallback")
-        ) {
-            otherIframe.contentWindow?.postMessage(
-                JSON.stringify({ event: "pause" }),
-                "*"
-            );
+        if (otherIframe && otherIframe.classList.contains("bunny-fallback")) {
+            stopBunnyIframe(otherIframe);
         }
     });
 
@@ -1277,9 +1297,7 @@ function handleReelAction(action, card, button) {
             break;
 
         case "comment":
-            showToast(
-                "The conversation space for this Reel is coming soon."
-            );
+            openReelComments(reel);
             break;
 
         case "share":
@@ -1305,42 +1323,286 @@ function handleReelAction(action, card, button) {
    20. LIKE INTERFACE
 ============================================================ */
 
-function toggleLike(button) {
-    const count = button
-        .closest(".action-group")
-        ?.querySelector(".action-count");
-
-    if (!count) return;
-
-    const liked = button.classList.toggle("liked");
-
-    button.innerHTML = icon("heart");
-
-    const currentCount = Number(
-        count.dataset.baseCount ||
-        count.textContent ||
-        0
-    );
-
-    if (!count.dataset.baseCount) {
-        count.dataset.baseCount = String(currentCount);
+async function workerRequest(path, payload) {
+    if (!currentUser) {
+        throw new Error("Please sign in to continue.");
     }
 
-    const baseCount = Number(count.dataset.baseCount);
+    const token = await currentUser.getIdToken();
 
-    count.textContent = formatCount(
-        Math.max(0, baseCount + (liked ? 1 : 0))
-    );
+    const response = await fetch(`${ACTIONS_API_BASE}${path}`, {
+        method: "POST",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+    });
 
-    button.setAttribute(
-        "aria-label",
-        liked ? "Unlike Reel" : "Like Reel"
-    );
+    let result = {};
+    try { result = await response.json(); }
+    catch (_) { throw new Error("The server returned an unreadable response."); }
+
+    if (!response.ok || result.success === false) {
+        throw new Error(result.error || result.message || `Request failed (${response.status}).`);
+    }
+
+    return result;
+}
+
+
+async function loadReelInteractionStates() {
+    if (!currentUser) return;
+
+    await Promise.all(reelsData.map(async reel => {
+        const reelId = getReelId(reel);
+        const card = reelElements.get(reelId);
+        if (!card) return;
+
+        const likeButton = card.querySelector('[data-action="like"]');
+        if (!likeButton) return;
+
+        try {
+            const likeRef = doc(db, REEL_COLLECTION, reelId, "likes", currentUser.uid);
+            const likeSnapshot = await getDoc(likeRef);
+            const liked = likeSnapshot.exists();
+            likeButton.classList.toggle("liked", liked);
+            likeButton.setAttribute("aria-label", liked ? "Unlike Reel" : "Like Reel");
+        } catch (error) {
+            console.warn(`Could not load like state for Reel ${reelId}:`, error);
+        }
+    }));
+}
+
+
+async function toggleLike(button) {
+    if (!currentUser) {
+        showToast("Sign in to like this Reel.");
+        return;
+    }
+
+    const card = button.closest(".reel-card");
+    const reelId = card?.dataset.reelId;
+    const count = button.closest(".action-group")?.querySelector(".action-count");
+    if (!reelId || !count || button.dataset.busy === "true") return;
+
+    const wasLiked = button.classList.contains("liked");
+    const previousCount = Number(count.dataset.baseCount || 0);
+    button.dataset.busy = "true";
+    button.disabled = true;
+
+    // Optimistic feedback; server response becomes the source of truth.
+    button.classList.toggle("liked", !wasLiked);
+    count.textContent = formatCount(Math.max(0, previousCount + (wasLiked ? -1 : 1)));
+    button.setAttribute("aria-label", wasLiked ? "Like Reel" : "Unlike Reel");
+
+    try {
+        const result = await workerRequest("/api/reel-like", { reelId });
+        const likes = getSafeNumber(result.likes ?? result.likeCount);
+        button.classList.toggle("liked", Boolean(result.liked));
+        count.dataset.baseCount = String(likes);
+        count.textContent = formatCount(likes);
+        button.setAttribute("aria-label", result.liked ? "Unlike Reel" : "Like Reel");
+
+        const reel = reelsData.find(item => getReelId(item) === reelId);
+        if (reel) reel.likes = likes;
+    } catch (error) {
+        button.classList.toggle("liked", wasLiked);
+        count.dataset.baseCount = String(previousCount);
+        count.textContent = formatCount(previousCount);
+        button.setAttribute("aria-label", wasLiked ? "Unlike Reel" : "Like Reel");
+        showToast(error.message || "Unable to update your like.");
+        console.error("Reel like failed:", error);
+    } finally {
+        button.dataset.busy = "false";
+        button.disabled = false;
+    }
 }
 
 
 /* ============================================================
-   21. SAVE INTERFACE
+   21. REEL COMMENTS — FIRESTORE READ + WORKER WRITES
+============================================================ */
+
+function injectCommentsStyles() {
+    if (document.getElementById("iqranixReelCommentsStyles")) return;
+    const style = document.createElement("style");
+    style.id = "iqranixReelCommentsStyles";
+    style.textContent = `
+      #iqranixReelComments { position:fixed; inset:0; z-index:12000; display:flex; align-items:flex-end; justify-content:center; padding:12px; background:rgba(0,0,0,.68); opacity:0; visibility:hidden; transition:.2s ease; }
+      #iqranixReelComments.show { opacity:1; visibility:visible; }
+      #iqranixReelComments .comments-sheet { width:min(560px,100%); max-height:min(78dvh,760px); display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(232,204,145,.42); border-radius:22px 22px 16px 16px; background:linear-gradient(155deg,#102B59,#07172F 78%); color:#fff; box-shadow:0 -12px 45px rgba(0,0,0,.4); }
+      #iqranixReelComments .comments-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 18px; border-bottom:1px solid rgba(232,204,145,.2); }
+      #iqranixReelComments .comments-head strong { color:#F7E8C4; font:600 18px 'Playfair Display',serif; }
+      #iqranixReelComments .comments-close { width:36px; height:36px; border:1px solid rgba(232,204,145,.35); border-radius:50%; background:rgba(255,255,255,.06); color:#F7E8C4; font-size:22px; }
+      #iqranixReelComments .comments-list { min-height:120px; overflow-y:auto; overscroll-behavior:contain; padding:8px 16px 14px; }
+      #iqranixReelComments .comment-row { display:flex; gap:10px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.09); }
+      #iqranixReelComments .comment-avatar { width:36px; height:36px; flex:0 0 36px; border-radius:50%; object-fit:cover; border:1px solid rgba(232,204,145,.55); }
+      #iqranixReelComments .comment-main { min-width:0; flex:1; }
+      #iqranixReelComments .comment-meta { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-bottom:4px; }
+      #iqranixReelComments .comment-meta b { color:#F7E8C4; font-size:12px; }
+      #iqranixReelComments .comment-meta time { color:rgba(255,255,255,.55); font-size:10px; }
+      #iqranixReelComments .comment-text { margin:0; color:rgba(255,255,255,.94); font-size:13px; line-height:1.5; overflow-wrap:anywhere; white-space:pre-wrap; }
+      #iqranixReelComments .comment-delete { margin-top:6px; padding:3px 0; border:0; background:none; color:#E8CC91; font-size:11px; }
+      #iqranixReelComments .comments-empty { padding:35px 12px; color:rgba(255,255,255,.7); text-align:center; font-size:13px; }
+      #iqranixReelComments .comments-form { display:flex; align-items:flex-end; gap:9px; padding:12px; padding-bottom:calc(12px + env(safe-area-inset-bottom)); border-top:1px solid rgba(232,204,145,.2); background:rgba(0,0,0,.14); }
+      #iqranixReelComments .comments-input { min-height:42px; max-height:110px; flex:1; resize:vertical; padding:11px 13px; border:1px solid rgba(232,204,145,.38); border-radius:15px; outline:none; background:rgba(255,255,255,.08); color:#fff; font:13px 'DM Sans',sans-serif; }
+      #iqranixReelComments .comments-input::placeholder { color:rgba(255,255,255,.58); }
+      #iqranixReelComments .comments-send { min-width:70px; height:42px; border:1px solid #E8CC91; border-radius:14px; background:linear-gradient(145deg,#E8CC91,#C7A96C); color:#07172F; font-weight:700; }
+      #iqranixReelComments button:disabled { opacity:.55; }
+      @media(max-width:380px) { #iqranixReelComments { padding:6px; } #iqranixReelComments .comments-sheet { max-height:82dvh; } }
+    `;
+    document.head.appendChild(style);
+}
+
+function createCommentsModal() {
+    let modal = document.getElementById("iqranixReelComments");
+    if (modal) return modal;
+    modal = document.createElement("section");
+    modal.id = "iqranixReelComments";
+    modal.innerHTML = `
+      <div class="comments-sheet" role="dialog" aria-modal="true" aria-label="Reel comments">
+        <div class="comments-head"><strong>Comments</strong><button class="comments-close" type="button" aria-label="Close comments">×</button></div>
+        <div class="comments-list" id="reelCommentsList"><div class="comments-empty">Loading comments…</div></div>
+        <form class="comments-form" id="reelCommentsForm"><textarea class="comments-input" id="reelCommentInput" maxlength="1000" rows="1" placeholder="Write a comment…" aria-label="Write a comment"></textarea><button class="comments-send" id="reelCommentSend" type="submit">Send</button></form>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener("click", event => {
+        if (event.target === modal || event.target.closest(".comments-close")) closeReelComments();
+        const deleteButton = event.target.closest("[data-delete-comment]");
+        if (deleteButton) deleteReelComment(deleteButton.dataset.deleteComment);
+    });
+    modal.querySelector("#reelCommentsForm").addEventListener("submit", submitReelComment);
+    return modal;
+}
+
+function formatCommentTime(value) {
+    let date = null;
+    if (value?.toDate) date = value.toDate();
+    else if (value?.seconds) date = new Date(value.seconds * 1000);
+    else if (value) date = new Date(value);
+    if (!date || Number.isNaN(date.getTime())) return "Just now";
+    return date.toLocaleString([], { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
+}
+
+async function openReelComments(reel) {
+    if (!currentUser) { showToast("Sign in to view and comment."); return; }
+    activeCommentsReel = reel;
+    injectCommentsStyles();
+    const modal = createCommentsModal();
+    modal.classList.add("show");
+    document.body.style.overflow = "hidden";
+    modal.querySelector(".comments-head strong").textContent = `Comments · ${formatCount(reel.commentsCount || 0)}`;
+    modal.querySelector("#reelCommentsList").innerHTML = '<div class="comments-empty">Loading comments…</div>';
+    await loadReelComments(reel);
+}
+
+function closeReelComments() {
+    const modal = document.getElementById("iqranixReelComments");
+    if (modal) modal.classList.remove("show");
+    activeCommentsReel = null;
+    document.body.style.overflow = "";
+}
+
+async function loadReelComments(reel) {
+    const list = document.getElementById("reelCommentsList");
+    if (!list || !reel) return;
+    try {
+        const commentsQuery = query(
+            collection(db, REEL_COLLECTION, getReelId(reel), "comments"),
+            orderBy("createdAt", "asc"),
+            limit(150)
+        );
+        const snapshot = await getDocs(commentsQuery);
+        if (!snapshot.size) {
+            list.innerHTML = '<div class="comments-empty">No comments yet. Start the conversation.</div>';
+            return;
+        }
+        list.innerHTML = snapshot.docs.map(commentDoc => {
+            const data = commentDoc.data();
+            const avatar = data.avatar || createAvatar(data.authorName || "Member");
+            const owner = data.uid === currentUser?.uid;
+            return `<article class="comment-row" data-comment-row="${escapeHTML(commentDoc.id)}">
+              <img class="comment-avatar" src="${escapeHTML(avatar)}" alt="" loading="lazy">
+              <div class="comment-main"><div class="comment-meta"><b>${escapeHTML(data.authorName || "IQRANIX Member")}</b><time>${escapeHTML(formatCommentTime(data.createdAt))}</time></div>
+              <p class="comment-text">${escapeHTML(data.text || "")}</p>
+              ${owner ? `<button class="comment-delete" type="button" data-delete-comment="${escapeHTML(commentDoc.id)}">Delete</button>` : ""}</div></article>`;
+        }).join("");
+        list.scrollTop = list.scrollHeight;
+    } catch (error) {
+        console.error("Could not load Reel comments:", error);
+        list.innerHTML = '<div class="comments-empty">Comments could not be loaded. Check your Firestore read permissions for reels/{reelId}/comments.</div>';
+    }
+}
+
+async function submitReelComment(event) {
+    event.preventDefault();
+    const input = document.getElementById("reelCommentInput");
+    const send = document.getElementById("reelCommentSend");
+    const textValue = input?.value.trim();
+    if (!activeCommentsReel || !textValue || commentsBusy) return;
+    if (!currentUser) { showToast("Sign in to comment."); return; }
+    commentsBusy = true;
+    send.disabled = true;
+    try {
+        const profile = currentUserProfile || await getCurrentUserProfile(currentUser);
+        const commentId = (crypto.randomUUID ? crypto.randomUUID() : `c_${Date.now()}_${Math.random().toString(36).slice(2,10)}`).replace(/[^A-Za-z0-9_-]/g, "");
+        await workerRequest("/api/reel-comment", {
+            reelId: getReelId(activeCommentsReel),
+            commentId,
+            text: textValue,
+            authorName: profile.displayName || "IQRANIX Member",
+            username: profile.username || "",
+            avatar: profile.photoURL || ""
+        });
+        input.value = "";
+        await loadReelComments(activeCommentsReel);
+        updateReelCommentCount(getReelId(activeCommentsReel), 1);
+    } catch (error) {
+        showToast(error.message || "Unable to post your comment.");
+        console.error("Reel comment failed:", error);
+    } finally {
+        commentsBusy = false;
+        send.disabled = false;
+    }
+}
+
+async function deleteReelComment(commentId) {
+    if (!activeCommentsReel || !commentId || commentsBusy) return;
+    if (!window.confirm("Delete your comment?")) return;
+    commentsBusy = true;
+    try {
+        await workerRequest("/api/reel-comment-delete", { reelId: getReelId(activeCommentsReel), commentId });
+        document.querySelector(`[data-comment-row="${CSS.escape(commentId)}"]`)?.remove();
+        updateReelCommentCount(getReelId(activeCommentsReel), -1);
+        const list = document.getElementById("reelCommentsList");
+        if (list && !list.querySelector(".comment-row")) list.innerHTML = '<div class="comments-empty">No comments yet. Start the conversation.</div>';
+        showToast("Comment deleted.");
+    } catch (error) {
+        showToast(error.message || "Unable to delete this comment.");
+        console.error("Reel comment deletion failed:", error);
+    } finally { commentsBusy = false; }
+}
+
+function updateReelCommentCount(reelId, change) {
+    const card = reelElements.get(reelId);
+    const count = card?.querySelector(".comment-count");
+    const reel = reelsData.find(item => getReelId(item) === reelId);
+    if (!count) return;
+    const next = Math.max(0, Number(count.dataset.baseCount || 0) + change);
+    count.dataset.baseCount = String(next);
+    count.textContent = formatCount(next);
+    if (reel) reel.commentsCount = next;
+    const title = document.querySelector("#iqranixReelComments .comments-head strong");
+    if (title && activeCommentsReel && getReelId(activeCommentsReel) === reelId) title.textContent = `Comments · ${formatCount(next)}`;
+}
+
+
+/* ============================================================
+   22. SAVE INTERFACE
 ============================================================ */
 
 function toggleSave(button) {
@@ -4217,9 +4479,9 @@ function setupTopNavigation() {
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
         document.querySelectorAll(".reel-video")
-            .forEach(video => {
-                video.pause();
-            });
+            .forEach(video => { video.pause(); });
+        document.querySelectorAll(".bunny-player.bunny-fallback")
+            .forEach(stopBunnyIframe);
 
         closeMoreMenu();
 
@@ -4251,10 +4513,11 @@ document.addEventListener("visibilitychange", () => {
 
 window.addEventListener("pagehide", () => {
     document.querySelectorAll(".reel-video")
-        .forEach(video => {
-            video.pause();
-        });
+        .forEach(video => { video.pause(); });
+    document.querySelectorAll(".bunny-player.bunny-fallback")
+        .forEach(stopBunnyIframe);
 
+    closeReelComments();
     closeMoreMenu();
 
     if (activeVideoObserver) {
@@ -4274,6 +4537,7 @@ window.addEventListener("pagehide", () => {
 onAuthStateChanged(auth, async user => {
     if (!user) {
         currentUser = null;
+        currentUserProfile = null;
 
         initialized = false;
 
@@ -4291,6 +4555,8 @@ onAuthStateChanged(auth, async user => {
     if (initialized) return;
 
     initialized = true;
+
+    currentUserProfile = await getCurrentUserProfile(user);
 
     await loadReels();
 });
@@ -4314,7 +4580,8 @@ console.log("Bunny Library:", BUNNY_LIBRARY_ID);
 
 console.log("Bunny CDN:", BUNNY_CDN_HOSTNAME);
 
-console.log("Reels Worker:", API_BASE);
+console.log("Reels Upload Worker:", API_BASE);
+console.log("Community Actions Worker:", ACTIONS_API_BASE);
 
 console.log(
     "Reel upload: Cloudflare Worker + Firestore metadata"
