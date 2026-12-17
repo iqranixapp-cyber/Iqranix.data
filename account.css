@@ -2405,5 +2405,5 @@ textarea:focus-visible {
 }
 /* Lower profile picture only */
 .avatar-wrap {
-    transform: translateY(25px) !important;
+    transform: translateY(18px) !important;
 }
