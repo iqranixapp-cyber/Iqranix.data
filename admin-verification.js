@@ -42,7 +42,7 @@ const CONFIG = {
        https://iqranix-admin-api.YOUR-SUBDOMAIN.workers.dev
     */
 
-    API_BASE: "https://YOUR-ADMIN-WORKER-URL",
+    API_BASE: "https://iqranix-admin-verification.athmanbilal16.workers.dev"
 
     LOGIN_PAGE: "login.html"
 
