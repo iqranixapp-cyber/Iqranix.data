@@ -1,5 +1,18 @@
 
 import { auth, db } from "./firebase-config.js";
+import "./verification.js";
+
+(function loadIqranixVerificationStyles() {
+    const stylesheetId = "iqranix-global-verification-css";
+    if (document.getElementById(stylesheetId)) return;
+
+    const stylesheet = document.createElement("link");
+    stylesheet.id = stylesheetId;
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "./verification.css";
+    document.head.appendChild(stylesheet);
+})();
+
 
 import {
     onAuthStateChanged
@@ -483,7 +496,7 @@ function renderConversationList() {
 
             <div class="conversation-info">
                 <div class="conversation-topline">
-                    <strong>${escapeHTML(name)}</strong>
+                    <strong data-iqranix-user-uid="${escapeHTML(otherUid)}">${escapeHTML(name)}</strong>
                     <span>${escapeHTML(formatTime(conversation.lastMessageAt))}</span>
                 </div>
 
@@ -547,6 +560,12 @@ async function openConversation(conversationId) {
     window.IQRANIX_ACTIVE_CONVERSATION_ID = conversationId;
 
     setText("contactName", name);
+
+    const contactNameElement = $("contactName");
+    if (contactNameElement) {
+        contactNameElement.setAttribute("data-iqranix-user-uid", otherUid);
+    }
+
     setText("contactInitial", initials(name));
     setText("contactStatus", "Connected");
 
@@ -1891,7 +1910,7 @@ function renderPeopleResults(search) {
             </span>
 
             <span>
-                <strong>${escapeHTML(getContactName(person))}</strong>
+                <strong data-iqranix-user-uid="${escapeHTML(person.uid)}">${escapeHTML(getContactName(person))}</strong>
                 <small style="display:block;color:#9ba9c1;margin-top:4px">
                     @${escapeHTML(person.username || "")}
                 </small>
