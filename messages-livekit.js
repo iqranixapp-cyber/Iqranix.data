@@ -1,4 +1,3 @@
-
 import { auth, db } from "./firebase-config.js";
 
 import {
@@ -18,32 +17,22 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
-import {
-    Room,
-    RoomEvent,
-    Track,
-    LocalAudioTrack
-} from "https://cdn.jsdelivr.net/npm/livekit-client@2.25.0/+esm";
-
-import {
-    KrispNoiseFilter,
-    isKrispNoiseFilterSupported
-} from "./iqranix-krisp.bundle.js";
-
 
 /* =========================================================
    IQRANIX LIVEKIT CALLING
    Private + Group Audio/Video
-   Maximum group participants: 10
+   Maximum participants: 10
 
-   AUDIO:
-   - WebRTC echo cancellation
-   - Krisp noise cancellation
+   UPDATED:
+   - Lazy-load LiveKit 2.26.3
+   - Lazy-load Krisp 0.4.6
+   - WebRTC echo cancellation stays enabled
+   - Krisp background noise reduction
    - Browser noise suppression fallback
-   - Automatic gain control disabled
-   - Track-SID-based remote audio management
-   - Audio playback recovery
-   - Microphone diagnostics
+   - Track-SID remote audio management
+   - Duplicate audio attachment protection
+   - Improved cleanup and playback recovery
+   - Incoming and outgoing ringtone handling
 ========================================================= */
 
 const LIVEKIT_WORKER_URL =
@@ -52,10 +41,102 @@ const LIVEKIT_WORKER_URL =
 const LIVEKIT_URL =
     "wss://iqranix-o38vcjic.livekit.cloud";
 
+const LIVEKIT_SDK_URL =
+    "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/+esm";
+
 const MAX_GROUP_PARTICIPANTS = 10;
 
 const $ = id => document.getElementById(id);
 
+
+/* =========================================================
+   LAZY-LOADED MODULES
+
+   These packages are NOT downloaded when Messages opens.
+   They are loaded when the user starts or accepts a call.
+========================================================= */
+
+let liveKitModulePromise = null;
+let krispModulePromise = null;
+
+let Room = null;
+let RoomEvent = null;
+let Track = null;
+let LocalAudioTrack = null;
+
+let KrispNoiseFilter = null;
+let isKrispNoiseFilterSupported = null;
+
+
+async function loadLiveKitModule() {
+    if (!liveKitModulePromise) {
+        liveKitModulePromise = import(LIVEKIT_SDK_URL)
+            .then(module => {
+                Room = module.Room;
+                RoomEvent = module.RoomEvent;
+                Track = module.Track;
+                LocalAudioTrack = module.LocalAudioTrack;
+
+                if (!Room || !RoomEvent || !Track || !LocalAudioTrack) {
+                    throw new Error(
+                        "The LiveKit SDK did not load correctly."
+                    );
+                }
+
+                console.log(
+                    "[IQRANIX] LiveKit SDK loaded."
+                );
+
+                return module;
+            })
+            .catch(error => {
+                liveKitModulePromise = null;
+                throw error;
+            });
+    }
+
+    return liveKitModulePromise;
+}
+
+
+async function loadKrispModule() {
+    if (!krispModulePromise) {
+        krispModulePromise = import(
+            "./iqranix-krisp.bundle.js"
+        )
+            .then(module => {
+                KrispNoiseFilter = module.KrispNoiseFilter;
+                isKrispNoiseFilterSupported =
+                    module.isKrispNoiseFilterSupported;
+
+                if (
+                    typeof KrispNoiseFilter !== "function" ||
+                    typeof isKrispNoiseFilterSupported !== "function"
+                ) {
+                    throw new Error(
+                        "The Krisp bundle is missing required exports."
+                    );
+                }
+
+                console.log(
+                    "[IQRANIX] Krisp module loaded."
+                );
+
+                return module;
+            })
+            .catch(error => {
+                krispModulePromise = null;
+                throw error;
+            });
+    }
+
+    return krispModulePromise;
+}
+
+
+/* =========================================================
+   CALL STATE
+========================================================= */
 
 const callState = {
     user: null,
@@ -84,13 +165,11 @@ const callState = {
     cameraEnabled: true,
     speakerEnabled: true,
 
-    // Remote audio elements keyed by track SID.
     audioElements: new Map(),
     audioTracks: new Map(),
 
     participantTiles: new Map(),
 
-    // Krisp processor state.
     krispProcessor: null,
     krispTrack: null,
     krispActivationPromise: null,
@@ -103,7 +182,6 @@ const callState = {
     cleaningUp: false,
     initialized: false,
 
-    // Audio unlock state.
     audioUnlocked: false
 };
 
@@ -205,6 +283,36 @@ function getActiveConversationContact() {
 
 
 /* =========================================================
+   CALL HEADER IDENTITY
+========================================================= */
+
+function updateCallIdentity(profile) {
+    const name = getName(profile);
+
+    setText("callParticipantName", name);
+    setText("callAvatar", initials(name));
+
+    const avatar = $("callAvatar");
+
+    if (avatar) {
+        const photo = getPhoto(profile);
+
+        if (photo) {
+            avatar.style.backgroundImage =
+                `url("${photo.replace(/"/g, "%22")}")`;
+
+            avatar.style.backgroundSize = "cover";
+            avatar.style.backgroundPosition = "center";
+            avatar.textContent = "";
+        } else {
+            avatar.style.backgroundImage = "";
+            avatar.textContent = initials(name);
+        }
+    }
+}
+
+
+/* =========================================================
    MICROPHONE DIAGNOSTICS
 ========================================================= */
 
@@ -266,9 +374,6 @@ function logMicrophoneDiagnostics(track = null) {
             channelCount:
                 settings.channelCount ?? "Not reported",
 
-            deviceId:
-                settings.deviceId ? "Available" : "Not reported",
-
             krispEnabled:
                 callState.krispEnabled
         });
@@ -285,7 +390,7 @@ function logMicrophoneDiagnostics(track = null) {
             callState.echoWarningShown = true;
 
             notify(
-                "Your device is not reporting active echo cancellation. Lower speaker volume if echo continues."
+                "Your device is not reporting active echo cancellation. Check speaker volume and audio routing."
             );
         }
 
@@ -301,25 +406,23 @@ function logMicrophoneDiagnostics(track = null) {
 /* =========================================================
    KRISP NOISE FILTER
 
-   - One processor per microphone track.
-   - Prevents simultaneous initialisation.
-   - Keeps Krisp enabled throughout the call.
-   - Uses browser noise suppression if Krisp fails.
+   WebRTC echo cancellation remains enabled separately.
+   Krisp handles background noise reduction.
 ========================================================= */
 
 async function enableKrispForTrack(track) {
     if (
         !track ||
+        !LocalAudioTrack ||
         !(track instanceof LocalAudioTrack)
     ) {
         return false;
     }
 
-    if (!callState.krispSupported) {
+    if (!callState.krispSupported || !KrispNoiseFilter) {
         return false;
     }
 
-    // Krisp is already active on this exact track.
     if (
         callState.krispEnabled &&
         callState.krispTrack === track
@@ -327,13 +430,11 @@ async function enableKrispForTrack(track) {
         return true;
     }
 
-    // Another activation is already running.
     if (callState.krispActivationPromise) {
         if (callState.krispActivationTrack === track) {
             return callState.krispActivationPromise;
         }
 
-        // Wait for the previous activation to finish.
         try {
             await callState.krispActivationPromise;
         } catch {}
@@ -364,12 +465,10 @@ async function enableKrispForTrack(track) {
                 );
             }
 
-            // Attach Krisp to the published microphone.
             await track.setProcessor(processor);
 
             attached = true;
 
-            // Enable Krisp processing.
             await processor.setEnabled(true);
 
             callState.krispProcessor = processor;
@@ -406,7 +505,7 @@ async function enableKrispForTrack(track) {
             callState.krispProcessor = null;
             callState.krispTrack = null;
 
-            // Restore native browser processing as fallback.
+            // Preserve WebRTC echo cancellation.
             try {
                 const mediaTrack = track.mediaStreamTrack;
 
@@ -431,7 +530,6 @@ async function enableKrispForTrack(track) {
             logMicrophoneDiagnostics(track);
 
             return false;
-
         }
     })();
 
@@ -439,7 +537,6 @@ async function enableKrispForTrack(track) {
 
     try {
         return await activation;
-
     } finally {
         if (
             callState.krispActivationPromise === activation
@@ -488,6 +585,65 @@ function installAudioUnlock() {
     document.addEventListener("click", unlock, true);
     document.addEventListener("touchstart", unlock, true);
     document.addEventListener("keydown", unlock, true);
+}
+
+
+/* =========================================================
+   RINGTONES
+========================================================= */
+
+function playRingtone(id) {
+    const audio = $(id);
+
+    if (!audio || !audio.src) return;
+
+    try {
+        audio.loop = true;
+        audio.volume = 0.8;
+
+        const playback = audio.play();
+
+        if (playback?.catch) {
+            playback.catch(error => {
+                console.warn(
+                    "[IQRANIX AUDIO] Ringtone playback:",
+                    error
+                );
+            });
+        }
+    } catch (error) {
+        console.warn(
+            "[IQRANIX AUDIO] Ringtone error:",
+            error
+        );
+    }
+}
+
+
+function startIncomingRingtone() {
+    stopRingtones();
+    playRingtone("iqranixIncomingRingtone");
+}
+
+
+function startOutgoingRingback() {
+    playRingtone("iqranixOutgoingRingback");
+}
+
+
+function stopRingtones() {
+    [
+        $("iqranixIncomingRingtone"),
+        $("iqranixOutgoingRingback")
+    ].forEach(audio => {
+        if (!audio) return;
+
+        audio.pause();
+
+        try {
+            audio.currentTime = 0;
+        } catch {}
+    });
 }
 
 
@@ -884,38 +1040,29 @@ async function joinCall(callId, call, role) {
     callState.krispActivationPromise = null;
     callState.krispActivationTrack = null;
     callState.krispEnabled = false;
+    callState.krispSupported = false;
 
     show("callOverlay");
     hide("incomingCallOverlay");
 
     setText("callTypeLabel", getCallTypeLabel(call.type));
-    setText("callStatus", "Connecting securely...");
+    setText("callStatus", "Preparing secure connection...");
     setText("callDuration", "00:00");
 
-    setText(
-        "callParticipantName",
-        callState.activeCallContact?.displayName ||
-        callState.activeCallContact?.name ||
-        callState.activeCallContact?.username ||
-        callState.profile?.displayName ||
-        getName(callState.profile)
-    );
+    const identityProfile =
+        callState.activeCallContact || callState.profile;
 
-    setText(
-        "callAvatar",
-        initials(getName(callState.profile))
-    );
+    updateCallIdentity(identityProfile);
 
     setText("callParticipantCount", "1 participant");
 
-    const credentials = await requestLiveKitToken(callId);
+    // Load the SDK only after the user enters a call.
+    await loadLiveKitModule();
 
-
-    /* -----------------------------------------------------
-       CHECK KRISP SUPPORT
-    ----------------------------------------------------- */
-
+    // Krisp failure must not prevent the call from connecting.
     try {
+        await loadKrispModule();
+
         callState.krispSupported =
             isKrispNoiseFilterSupported();
 
@@ -923,7 +1070,7 @@ async function joinCall(callId, call, role) {
         callState.krispSupported = false;
 
         console.warn(
-            "[IQRANIX AUDIO] Krisp support check failed:",
+            "[IQRANIX AUDIO] Krisp could not be loaded:",
             error
         );
     }
@@ -933,15 +1080,20 @@ async function joinCall(callId, call, role) {
         callState.krispSupported
     );
 
+    const credentials = await requestLiveKitToken(callId);
 
-    /* -----------------------------------------------------
-       AUDIO CAPTURE SETTINGS
+    /*
+       IMPORTANT AUDIO SETTINGS
 
-       Krisp handles noise when supported.
-       Browser suppression is the fallback.
-       Echo cancellation remains enabled.
-       Automatic gain control is disabled.
-    ----------------------------------------------------- */
+       echoCancellation remains true whether Krisp is
+       supported or not.
+
+       When Krisp is available, browser noise suppression
+       is disabled to avoid stacking two noise filters.
+
+       When Krisp is unavailable, browser suppression
+       becomes the fallback.
+    */
 
     const audioCaptureDefaults = {
         echoCancellation: true,
@@ -949,7 +1101,6 @@ async function joinCall(callId, call, role) {
         autoGainControl: false,
         channelCount: 1
     };
-
 
     const room = new Room({
         adaptiveStream: true,
@@ -961,14 +1112,6 @@ async function joinCall(callId, call, role) {
     callState.room = room;
 
     bindRoomEvents(room);
-
-
-    /* -----------------------------------------------------
-       MICROPHONE PUBLICATION
-
-       Krisp attaches after the microphone track has
-       been published and LiveKit has prepared it.
-    ----------------------------------------------------- */
 
     room.on(
         RoomEvent.LocalTrackPublished,
@@ -988,39 +1131,16 @@ async function joinCall(callId, call, role) {
         }
     );
 
-
-    /* -----------------------------------------------------
-       CONNECT
-    ----------------------------------------------------- */
-
     await room.connect(
         credentials.url,
         credentials.token
     );
 
-
-    /* -----------------------------------------------------
-       CAMERA
-    ----------------------------------------------------- */
-
     if (call.type === "video") {
         await room.localParticipant.setCameraEnabled(true);
     }
 
-
-    /* -----------------------------------------------------
-       MICROPHONE
-    ----------------------------------------------------- */
-
     await room.localParticipant.setMicrophoneEnabled(true);
-
-
-    /* -----------------------------------------------------
-       ENSURE KRISP ACTIVATION
-
-       The publication event and this check share
-       the same activation promise.
-    ----------------------------------------------------- */
 
     const microphonePublication =
         room.localParticipant.getTrackPublication(
@@ -1041,13 +1161,7 @@ async function joinCall(callId, call, role) {
         );
     }
 
-
     renderLocalParticipant();
-
-
-    /* -----------------------------------------------------
-       UPDATE FIRESTORE CALL STATUS
-    ----------------------------------------------------- */
 
     if (role === "host") {
         await updateDoc(callRef(callId), {
@@ -1065,17 +1179,21 @@ async function joinCall(callId, call, role) {
         );
     }
 
-
     listenToActiveCall(callId);
     listenToCallParticipants(callId);
 
     renderExistingParticipants();
 
     if (room.remoteParticipants.size > 0) {
+        stopRingtones();
         setText("callStatus", "Connected");
         startCallTimer();
     } else {
         setText("callStatus", "Waiting for participants...");
+
+        if (role === "host") {
+            startOutgoingRingback();
+        }
     }
 
     renderParticipantCount();
@@ -1109,6 +1227,8 @@ function bindRoomEvents(room) {
     room.on(
         RoomEvent.ParticipantConnected,
         participant => {
+            stopRingtones();
+
             createParticipantTile(
                 participant.identity,
                 participant.name || participant.identity,
@@ -1116,6 +1236,7 @@ function bindRoomEvents(room) {
             );
 
             setText("callStatus", "Connected");
+
             startCallTimer();
             renderParticipantCount();
         }
@@ -1743,7 +1864,8 @@ async function showIncomingCall(call) {
 
         callState.pendingIncomingCall = {
             ...call,
-            hostName: name
+            hostName: name,
+            hostProfile: host
         };
 
         setText("incomingCallerName", name);
@@ -1755,11 +1877,7 @@ async function showIncomingCall(call) {
 
         show("incomingCallOverlay");
 
-        const ringtone = $("iqranixIncomingRingtone");
-
-        if (ringtone?.src) {
-            ringtone.play().catch(() => {});
-        }
+        startIncomingRingtone();
 
     } catch (error) {
         console.error("Incoming caller profile:", error);
@@ -1792,7 +1910,8 @@ async function acceptIncomingCall() {
             try {
                 callState.activeCallContact = {
                     uid: call.hostId,
-                    displayName: call.hostName
+                    displayName: call.hostName,
+                    photoURL: getPhoto(call.hostProfile)
                 };
 
                 await joinCall(
@@ -1879,26 +1998,6 @@ async function declineIncomingCall() {
     }
 
     callState.pendingIncomingCall = null;
-}
-
-
-/* =========================================================
-   RINGTONE HELPERS
-========================================================= */
-
-function stopRingtones() {
-    [
-        $("iqranixIncomingRingtone"),
-        $("iqranixOutgoingRingback")
-    ].forEach(audio => {
-        if (!audio) return;
-
-        audio.pause();
-
-        try {
-            audio.currentTime = 0;
-        } catch {}
-    });
 }
 
 
@@ -2138,10 +2237,12 @@ async function cleanupCall() {
     const room = callState.room;
     callState.room = null;
 
-
-    /* -----------------------------------------------------
-       STOP KRISP PROCESSOR
-    ----------------------------------------------------- */
+    // Wait for any processor activation before stopping it.
+    if (callState.krispActivationPromise) {
+        try {
+            await callState.krispActivationPromise;
+        } catch {}
+    }
 
     const krispTrack = callState.krispTrack;
 
@@ -2163,11 +2264,6 @@ async function cleanupCall() {
     callState.krispEnabled = false;
     callState.krispSupported = false;
 
-
-    /* -----------------------------------------------------
-       DISCONNECT LIVEKIT
-    ----------------------------------------------------- */
-
     if (room) {
         try {
             await room.disconnect();
@@ -2178,11 +2274,6 @@ async function cleanupCall() {
             );
         }
     }
-
-
-    /* -----------------------------------------------------
-       REMOVE ALL REMOTE AUDIO
-    ----------------------------------------------------- */
 
     for (const [key, audio] of [
         ...callState.audioElements.entries()
@@ -2202,11 +2293,6 @@ async function cleanupCall() {
 
     callState.audioElements.clear();
     callState.audioTracks.clear();
-
-
-    /* -----------------------------------------------------
-       REMOVE PARTICIPANT TILES
-    ----------------------------------------------------- */
 
     callState.participantTiles.forEach(tile => {
         tile.querySelectorAll("video").forEach(video => {
@@ -2236,11 +2322,6 @@ async function cleanupCall() {
         $("remoteVideo").srcObject = null;
     }
 
-
-    /* -----------------------------------------------------
-       RESET UI
-    ----------------------------------------------------- */
-
     hide("callOverlay");
     hide("incomingCallOverlay");
     hide("callParticipantManagement");
@@ -2248,11 +2329,6 @@ async function cleanupCall() {
     setText("callDuration", "00:00");
     setText("callStatus", "Connecting...");
     setText("callParticipantCount", "0 participants");
-
-
-    /* -----------------------------------------------------
-       RESET CALL STATE
-    ----------------------------------------------------- */
 
     callState.activeCall = null;
     callState.activeCallId = null;
