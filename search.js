@@ -1,4 +1,3 @@
-
 /* =========================================================
    IQRANIX COMMUNITY — PEOPLE SEARCH
    Complete JavaScript
@@ -12,10 +11,15 @@
    - Profile navigation
    - Profile picture fallbacks
    - Search loading and error states
+   - Global live IQRANIX verification badges
    - No Explore posts or post searching
 ========================================================= */
 
 import { auth, db } from "./firebase-config.js";
+
+// Shared live verification system. It watches users/{uid}.verified
+// and updates every identity element carrying data-iqranix-user-uid.
+import "./verification.js";
 
 import {
     onAuthStateChanged
@@ -32,6 +36,24 @@ import {
     startAt,
     endAt
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+
+/* =========================================================
+   LOAD SHARED VERIFICATION STYLESHEET
+========================================================= */
+
+(function loadIqranixVerificationStyles() {
+    const stylesheetId = "iqranix-global-verification-css";
+
+    if (document.getElementById(stylesheetId)) return;
+
+    const stylesheet = document.createElement("link");
+    stylesheet.id = stylesheetId;
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "./verification.css";
+
+    document.head.appendChild(stylesheet);
+})();
 
 
 /* =========================================================
@@ -369,6 +391,7 @@ function createPersonCard(userData, uid) {
 
         image.onerror = () => {
             image.remove();
+            avatar.textContent = getInitials(displayName);
         };
 
         avatar.textContent = "";
@@ -385,6 +408,10 @@ function createPersonCard(userData, uid) {
     const name = document.createElement("span");
     name.className = "person-name";
     name.textContent = displayName;
+
+    // The shared verification.js uses this UID to watch the
+    // canonical users/{uid}.verified field and place the badge here.
+    name.setAttribute("data-iqranix-user-uid", uid);
 
     const usernameElement = document.createElement("span");
     usernameElement.className = "person-username";
