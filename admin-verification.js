@@ -2,23 +2,9 @@
 /* ============================================================
    IQRANIX — ADMINISTRATOR VERIFICATION
    File: admin-verification.js
+   Firebase SDK: 12.17.1
 
-   Firebase Authentication + Secure Worker API
-
-   Features:
-   - Administrator authentication check
-   - Search members by username
-   - Display member profile information
-   - Display current verification status
-   - Grant verification
-   - Revoke verification
-   - Confirmation dialog
-   - Secure backend requests
-   - No direct browser-side Firestore writes
-
-   IMPORTANT:
-   The Cloudflare Worker must independently authorize
-   every request before performing an operation.
+   Secure Cloudflare Worker integration
 ============================================================ */
 
 import { auth } from "./firebase-config.js";
@@ -33,19 +19,8 @@ import {
 ============================================================ */
 
 const CONFIG = {
-
-    /*
-       Replace this with your actual administrator
-       Cloudflare Worker URL when we create the Worker.
-
-       Example:
-       https://iqranix-admin-api.YOUR-SUBDOMAIN.workers.dev
-    */
-
-    API_BASE: "https://iqranix-admin-verification.athmanbilal16.workers.dev"
-
+    API_BASE: "https://iqranix-admin-verification.athmanbilal16.workers.dev",
     LOGIN_PAGE: "login.html"
-
 };
 
 
@@ -56,39 +31,27 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 
 const elements = {
-
     searchInput: $("memberSearchInput"),
     searchButton: $("memberSearchButton"),
-
     searchStatus: $("searchStatus"),
-
     resultSection: $("memberResultSection"),
     emptyState: $("adminEmptyState"),
-
     avatar: $("adminMemberAvatar"),
     avatarFallback: $("adminMemberAvatarFallback"),
-
     name: $("adminMemberName"),
     username: $("adminMemberUsername"),
     uid: $("adminMemberUid"),
-
     verifiedBadge: $("adminVerifiedBadge"),
-
     verificationStatus: $("adminVerificationStatus"),
     verificationIndicator: $("verificationStatusIndicator"),
-
     grantButton: $("grantVerificationButton"),
     revokeButton: $("revokeVerificationButton"),
-
     actionStatus: $("adminActionStatus"),
-
     confirmOverlay: $("verificationConfirmOverlay"),
     confirmTitle: $("confirmTitle"),
     confirmMessage: $("confirmMessage"),
-
     confirmButton: $("confirmVerificationButton"),
     cancelButton: $("cancelVerificationButton")
-
 };
 
 
@@ -97,11 +60,8 @@ const elements = {
 ============================================================ */
 
 let currentAdmin = null;
-
 let selectedMember = null;
-
 let pendingVerificationValue = null;
-
 let requestInProgress = false;
 
 
@@ -110,43 +70,25 @@ let requestInProgress = false;
 ============================================================ */
 
 function showElement(element) {
-
-    if (!element) return;
-
-    element.hidden = false;
-
+    if (element) element.hidden = false;
 }
-
 
 function hideElement(element) {
-
-    if (!element) return;
-
-    element.hidden = true;
-
+    if (element) element.hidden = true;
 }
 
-
 function showSearchMessage(message) {
-
     if (!elements.searchStatus) return;
 
     elements.searchStatus.textContent = message;
-
     showElement(elements.searchStatus);
-
 }
-
 
 function hideSearchMessage() {
-
     hideElement(elements.searchStatus);
-
 }
 
-
 function showActionMessage(message, isError = false) {
-
     if (!elements.actionStatus) return;
 
     elements.actionStatus.textContent = message;
@@ -160,139 +102,108 @@ function showActionMessage(message, isError = false) {
         : "#EAF7F1";
 
     showElement(elements.actionStatus);
-
 }
-
 
 function clearActionMessage() {
-
     hideElement(elements.actionStatus);
-
 }
 
-
 function setButtonLoading(button, loading, originalText) {
-
     if (!button) return;
 
     button.disabled = loading;
-
     button.style.opacity = loading ? "0.65" : "1";
-
     button.style.cursor = loading ? "wait" : "pointer";
 
     if (loading) {
-
         button.dataset.originalText = button.textContent;
-
         button.textContent = "Please wait...";
-
     } else {
-
         button.textContent =
             button.dataset.originalText || originalText;
-
     }
-
 }
 
-
 function normalizeUsername(value) {
-
     return String(value || "")
         .trim()
         .replace(/^@+/, "")
         .toLowerCase();
-
 }
 
-
 function validUsername(username) {
-
     return /^[a-z0-9_]{3,20}$/.test(username);
-
 }
 
 
 /* ============================================================
-   AUTHENTICATED BACKEND REQUEST
+   AUTHENTICATED WORKER REQUEST
 ============================================================ */
 
 async function adminRequest(path, options = {}) {
 
     if (!currentAdmin) {
-
         throw new Error(
             "You must sign in before accessing administration."
         );
-
     }
 
-    if (
-        !CONFIG.API_BASE ||
-        CONFIG.API_BASE.includes("YOUR-ADMIN-WORKER-URL")
-    ) {
-
+    if (!CONFIG.API_BASE) {
         throw new Error(
-            "Administrator backend is not configured yet. " +
-            "We must deploy the secure IQRANIX Worker first."
+            "Administrator Worker URL is missing."
         );
-
     }
 
     const token = await currentAdmin.getIdToken();
 
-    const response = await fetch(
-        `${CONFIG.API_BASE.replace(/\/$/, "")}${path}`,
-        {
+    let response;
 
-            method: options.method || "GET",
+    try {
+        response = await fetch(
+            `${CONFIG.API_BASE.replace(/\/$/, "")}${path}`,
+            {
+                method: options.method || "GET",
 
-            headers: {
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
 
-                "Authorization": `Bearer ${token}`,
-
-                "Content-Type": "application/json"
-
-            },
-
-            body: options.body
-                ? JSON.stringify(options.body)
-                : undefined
-
-        }
-    );
+                body: options.body
+                    ? JSON.stringify(options.body)
+                    : undefined
+            }
+        );
+    } catch (error) {
+        throw new Error(
+            "Unable to connect to the IQRANIX administrator server. Check the Worker deployment and connection."
+        );
+    }
 
     let result;
 
     try {
-
         result = await response.json();
-
     } catch {
-
         throw new Error(
             "The administrator server returned an invalid response."
         );
-
     }
 
     if (!response.ok || result.success !== true) {
-
         throw new Error(
+            result.error ||
             result.message ||
-            "The administrator request could not be completed."
+            `Administrator request failed (${response.status}).`
         );
-
     }
 
     return result;
-
 }
 
 
 /* ============================================================
-   DISPLAY MEMBER AVATAR
+   AVATAR
 ============================================================ */
 
 function renderAvatar(photoURL, displayName) {
@@ -300,12 +211,14 @@ function renderAvatar(photoURL, displayName) {
     if (!elements.avatar || !elements.avatarFallback) return;
 
     const fallbackLetter =
-        String(displayName || "?").trim().charAt(0).toUpperCase() || "?";
+        String(displayName || "?")
+            .trim()
+            .charAt(0)
+            .toUpperCase() || "?";
 
     elements.avatarFallback.textContent = fallbackLetter;
 
     hideElement(elements.avatar);
-
     showElement(elements.avatarFallback);
 
     if (!photoURL) return;
@@ -313,40 +226,29 @@ function renderAvatar(photoURL, displayName) {
     let safeURL;
 
     try {
-
         safeURL = new URL(photoURL);
-
     } catch {
-
         return;
-
     }
 
     if (safeURL.protocol !== "https:") return;
 
     elements.avatar.onload = () => {
-
         showElement(elements.avatar);
-
         hideElement(elements.avatarFallback);
-
     };
 
     elements.avatar.onerror = () => {
-
         hideElement(elements.avatar);
-
         showElement(elements.avatarFallback);
-
     };
 
     elements.avatar.src = safeURL.href;
-
 }
 
 
 /* ============================================================
-   RENDER VERIFICATION STATUS
+   VERIFICATION STATUS
 ============================================================ */
 
 function renderVerificationStatus(verified) {
@@ -354,21 +256,16 @@ function renderVerificationStatus(verified) {
     const isVerified = verified === true;
 
     if (elements.verifiedBadge) {
-
         elements.verifiedBadge.hidden = !isVerified;
-
     }
 
     if (elements.verificationStatus) {
-
         elements.verificationStatus.textContent = isVerified
             ? "This account is officially verified."
             : "This account is not verified.";
-
     }
 
     if (elements.verificationIndicator) {
-
         elements.verificationIndicator.textContent = isVerified
             ? "Verified"
             : "Not verified";
@@ -377,33 +274,15 @@ function renderVerificationStatus(verified) {
             "is-verified",
             isVerified
         );
-
     }
 
     if (elements.grantButton) {
-
-        hideElement(elements.grantButton);
-
-        if (!isVerified) {
-
-            showElement(elements.grantButton);
-
-        }
-
+        elements.grantButton.hidden = isVerified;
     }
 
     if (elements.revokeButton) {
-
-        hideElement(elements.revokeButton);
-
-        if (isVerified) {
-
-            showElement(elements.revokeButton);
-
-        }
-
+        elements.revokeButton.hidden = !isVerified;
     }
-
 }
 
 
@@ -414,34 +293,44 @@ function renderVerificationStatus(verified) {
 function displayMember(member) {
 
     if (!member || !member.uid) {
-
-        throw new Error("The server returned incomplete member data.");
-
+        throw new Error(
+            "The server returned incomplete member data."
+        );
     }
 
     selectedMember = {
-
         uid: String(member.uid),
 
         displayName: String(
-            member.displayName || member.name || "IQRANIX Member"
+            member.displayName ||
+            member.name ||
+            "IQRANIX Member"
         ),
 
         username: normalizeUsername(member.username),
 
-        photoURL: String(member.photoURL || member.photoUrl || ""),
+        photoURL: String(
+            member.photoURL ||
+            member.photoUrl ||
+            ""
+        ),
 
         verified: member.verified === true
-
     };
 
-    elements.name.textContent = selectedMember.displayName;
+    if (elements.name) {
+        elements.name.textContent = selectedMember.displayName;
+    }
 
-    elements.username.textContent =
-        `@${selectedMember.username}`;
+    if (elements.username) {
+        elements.username.textContent =
+            `@${selectedMember.username}`;
+    }
 
-    elements.uid.textContent =
-        `Account ID: ${selectedMember.uid}`;
+    if (elements.uid) {
+        elements.uid.textContent =
+            `Account ID: ${selectedMember.uid}`;
+    }
 
     renderAvatar(
         selectedMember.photoURL,
@@ -451,11 +340,9 @@ function displayMember(member) {
     renderVerificationStatus(selectedMember.verified);
 
     showElement(elements.resultSection);
-
     hideElement(elements.emptyState);
 
     clearActionMessage();
-
 }
 
 
@@ -468,25 +355,17 @@ function clearMember() {
     selectedMember = null;
 
     hideElement(elements.resultSection);
-
     showElement(elements.emptyState);
 
     if (elements.avatar) {
-
         elements.avatar.removeAttribute("src");
-
         hideElement(elements.avatar);
-
     }
 
     if (elements.avatarFallback) {
-
         elements.avatarFallback.textContent = "?";
-
         showElement(elements.avatarFallback);
-
     }
-
 }
 
 
@@ -505,23 +384,17 @@ async function searchMember() {
     clearActionMessage();
 
     if (!username) {
-
         showSearchMessage(
             "Enter a username to search for a member."
         );
-
         return;
-
     }
 
     if (!validUsername(username)) {
-
         showSearchMessage(
             "Enter a valid username containing 3–20 letters, numbers or underscores."
         );
-
         return;
-
     }
 
     requestInProgress = true;
@@ -533,29 +406,18 @@ async function searchMember() {
     );
 
     clearMember();
-
     hideSearchMessage();
 
     try {
-
-        /*
-           The Worker must:
-           1. Verify the Firebase ID token.
-           2. Check the administrator allowlist.
-           3. Search Firestore securely.
-           4. Return only the requested member's public fields.
-        */
 
         const result = await adminRequest(
             `/admin/search-member?username=${encodeURIComponent(username)}`
         );
 
         if (!result.member) {
-
             throw new Error(
                 "No member was found with that username."
             );
-
         }
 
         displayMember(result.member);
@@ -569,7 +431,8 @@ async function searchMember() {
         clearMember();
 
         showSearchMessage(
-            error.message || "Unable to search for this member."
+            error.message ||
+            "Unable to search for this member."
         );
 
     } finally {
@@ -581,9 +444,7 @@ async function searchMember() {
             false,
             "Search"
         );
-
     }
-
 }
 
 
@@ -599,26 +460,31 @@ function openConfirmation(verified) {
 
     const granting = verified === true;
 
-    elements.confirmTitle.textContent = granting
-        ? "Grant verification?"
-        : "Revoke verification?";
+    if (elements.confirmTitle) {
+        elements.confirmTitle.textContent = granting
+            ? "Grant verification?"
+            : "Revoke verification?";
+    }
 
-    elements.confirmMessage.textContent = granting
+    if (elements.confirmMessage) {
+        elements.confirmMessage.textContent = granting
 
-        ? `You are about to grant the official IQRANIX verified badge to @${selectedMember.username}. Continue only if this account has been approved.`
+            ? `You are about to grant the official IQRANIX verified badge to @${selectedMember.username}. Continue only if this account has been approved.`
 
-        : `You are about to remove the IQRANIX verified badge from @${selectedMember.username}. This change will affect all connected IQRANIX surfaces.`;
+            : `You are about to remove the IQRANIX verified badge from @${selectedMember.username}.`;
+    }
 
-    elements.confirmButton.textContent = granting
-        ? "Grant badge"
-        : "Revoke badge";
+    if (elements.confirmButton) {
+        elements.confirmButton.textContent = granting
+            ? "Grant badge"
+            : "Revoke badge";
 
-    elements.confirmButton.style.background = granting
-        ? "#E8CC91"
-        : "#F3D9DA";
+        elements.confirmButton.style.background = granting
+            ? "#E8CC91"
+            : "#F3D9DA";
+    }
 
     showElement(elements.confirmOverlay);
-
 }
 
 
@@ -627,7 +493,6 @@ function closeConfirmation() {
     hideElement(elements.confirmOverlay);
 
     pendingVerificationValue = null;
-
 }
 
 
@@ -638,67 +503,48 @@ function closeConfirmation() {
 async function changeVerification() {
 
     if (requestInProgress) return;
-
     if (!selectedMember) return;
 
     if (typeof pendingVerificationValue !== "boolean") return;
 
     const uid = selectedMember.uid;
-
     const verified = pendingVerificationValue;
 
     requestInProgress = true;
 
-    elements.confirmButton.disabled = true;
+    if (elements.confirmButton) {
+        elements.confirmButton.disabled = true;
+        elements.confirmButton.textContent = "Processing...";
+    }
 
-    elements.confirmButton.textContent = "Processing...";
-
-    elements.cancelButton.disabled = true;
+    if (elements.cancelButton) {
+        elements.cancelButton.disabled = true;
+    }
 
     try {
-
-        /*
-           The Worker must:
-           1. Validate the Firebase ID token.
-           2. Verify this administrator is authorized.
-           3. Validate the target UID.
-           4. Update users/{uid}.verified.
-           5. Record an audit entry.
-           6. Return the updated member status.
-
-           The Worker must NOT trust a client-provided admin flag.
-        */
 
         const result = await adminRequest(
             "/admin/set-verification",
             {
-
                 method: "POST",
-
                 body: {
-
                     uid,
-
                     verified
-
                 }
-
             }
         );
 
-        if (
-            result.member &&
-            result.member.uid === uid
-        ) {
+        // Worker currently returns uid, username,
+        // verified and auditLogged at the top level.
 
-            selectedMember.verified =
-                result.member.verified === true;
-
-        } else {
-
-            selectedMember.verified = verified;
-
+        if (result.uid !== uid ||
+            result.verified !== verified) {
+            throw new Error(
+                "The server returned an unexpected verification result."
+            );
         }
+
+        selectedMember.verified = result.verified;
 
         renderVerificationStatus(selectedMember.verified);
 
@@ -710,10 +556,18 @@ async function changeVerification() {
                 : `Verification has been revoked for @${selectedMember.username}.`
         );
 
+        if (result.auditLogged === false) {
+            showActionMessage(
+                "Verification was updated, but the audit log could not be saved. Please check the Worker logs.",
+                true
+            );
+        }
+
     } catch (error) {
 
         showActionMessage(
-            error.message || "Unable to update verification.",
+            error.message ||
+            "Unable to update verification.",
             true
         );
 
@@ -721,17 +575,18 @@ async function changeVerification() {
 
         requestInProgress = false;
 
-        elements.confirmButton.disabled = false;
+        if (elements.confirmButton) {
+            elements.confirmButton.disabled = false;
+            elements.confirmButton.textContent =
+                pendingVerificationValue === false
+                    ? "Revoke badge"
+                    : "Grant badge";
+        }
 
-        elements.cancelButton.disabled = false;
-
-        elements.confirmButton.textContent =
-            pendingVerificationValue === false
-                ? "Revoke badge"
-                : "Grant badge";
-
+        if (elements.cancelButton) {
+            elements.cancelButton.disabled = false;
+        }
     }
-
 }
 
 
@@ -744,76 +599,59 @@ elements.searchButton?.addEventListener(
     searchMember
 );
 
-
 elements.searchInput?.addEventListener(
     "keydown",
     (event) => {
-
         if (event.key === "Enter") {
-
             event.preventDefault();
-
             searchMember();
-
         }
-
     }
 );
-
 
 elements.grantButton?.addEventListener(
     "click",
     () => openConfirmation(true)
 );
 
-
 elements.revokeButton?.addEventListener(
     "click",
     () => openConfirmation(false)
 );
-
 
 elements.confirmButton?.addEventListener(
     "click",
     changeVerification
 );
 
-
 elements.cancelButton?.addEventListener(
     "click",
     closeConfirmation
 );
 
-
 elements.confirmOverlay?.addEventListener(
     "click",
     (event) => {
-
-        if (event.target === elements.confirmOverlay) {
-
+        if (
+            event.target === elements.confirmOverlay &&
+            !requestInProgress
+        ) {
             closeConfirmation();
-
         }
-
     }
 );
-
 
 document.addEventListener(
     "keydown",
     (event) => {
-
         if (
             event.key === "Escape" &&
             elements.confirmOverlay &&
             !elements.confirmOverlay.hidden &&
             !requestInProgress
         ) {
-
             closeConfirmation();
-
         }
-
     }
 );
 
@@ -822,7 +660,7 @@ document.addEventListener(
    AUTHENTICATION INITIALIZATION
 ============================================================ */
 
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, (user) => {
 
     if (!user) {
 
@@ -837,25 +675,13 @@ onAuthStateChanged(auth, async (user) => {
         );
 
         return;
-
     }
 
     currentAdmin = user;
 
-    /*
-       IMPORTANT:
-
-       Firebase sign-in alone does NOT make someone
-       an administrator.
-
-       The Worker independently checks authorization
-       before allowing any administrator operation.
-    */
-
     showSearchMessage(
         "Signed in. Administrator authorization will be checked by the secure server."
     );
-
 });
 
 
