@@ -19,42 +19,51 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Initialize build environment
+      - name: Install official Krisp package
         run: |
           mkdir -p /tmp/iqranix-krisp
           cd /tmp/iqranix-krisp
           npm init -y
-          npm install --save-exact @livekit/krisp-noise-filter@0.4.6
-          npm install --save-dev esbuild
+          npm install --save-exact @livekit/krisp-noise-filter@0.4.6 esbuild
 
       - name: Build browser bundle
         run: |
           cd /tmp/iqranix-krisp
-          npx esbuild node_modules/@livekit/krisp-noise-filter/dist/index.js \
+
+          npx esbuild @livekit/krisp-noise-filter \
             --bundle \
             --format=esm \
             --platform=browser \
             --target=es2020 \
             --outfile=iqranix-krisp.bundle.js
 
-      - name: Copy bundle into IQRANIX
+      - name: Verify generated bundle
+        run: |
+          FILE=/tmp/iqranix-krisp/iqranix-krisp.bundle.js
+
+          test -s "$FILE"
+          grep -q "KrispNoiseFilter" "$FILE"
+          grep -q "isKrispNoiseFilterSupported" "$FILE"
+
+          echo "Krisp bundle verification passed."
+          ls -lh "$FILE"
+
+      - name: Replace repository bundle
         run: |
           cp /tmp/iqranix-krisp/iqranix-krisp.bundle.js \
             ./iqranix-krisp.bundle.js
-
-      - name: Verify bundle exports
-        run: |
-          grep -q "KrispNoiseFilter" iqranix-krisp.bundle.js
-          grep -q "isKrispNoiseFilterSupported" iqranix-krisp.bundle.js
-          test -s iqranix-krisp.bundle.js
-          echo "Krisp bundle built and verified."
 
       - name: Commit updated bundle
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add iqranix-krisp.bundle.js
-          git commit -m "Update IQRANIX Krisp noise filter to 0.4.6" || echo "No changes to commit"
-          git push
+
+          if git diff --cached --quiet; then
+            echo "Bundle is already up to date."
+          else
+            git commit -m "Update IQRANIX Krisp noise filter to 0.4.6"
+            git push
+          fi
