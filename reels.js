@@ -20,7 +20,7 @@
    - Reel comments persist through the same Worker.
    - Comment reads and per-user like state use Firestore.
    - Only the active Reel is allowed to keep playing audio.
-   - Save and Follow remain local interface toggles.
+   - Follow relationships sync through shared Firestore service.
 
    HIDDEN REELS:
    - feedHidden: true hides a Reel from the public feed.
@@ -53,6 +53,11 @@ import {
     deleteDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+import {
+    setFollowing,
+    subscribeToFollowingList
+} from "./follow-service.js";
 
 
 /* ============================================================
@@ -128,6 +133,8 @@ let reelUploadInput = null;
 let reelUploadBusy = false;
 
 let initialized = false;
+let followingIds = new Set();
+let stopFollowingList = null;
 let selectedUploadFile = null;
 
 let activeMoreMenu = null;
@@ -761,6 +768,7 @@ function createReelCard(reel, index) {
 
     const creatorName = getCreatorName(reel);
     const creatorPhoto = getCreatorPhoto(reel);
+    const creatorUid = reel?.uid || reel?.userId || "";
 
     const videoURL = getVideoURL(reel);
     const videoId = getVideoId(reel);
@@ -781,6 +789,7 @@ function createReelCard(reel, index) {
     card.dataset.reelIndex = String(index);
     card.dataset.videoUrl = videoURL;
     card.dataset.videoId = videoId;
+    card.dataset.creatorUid = creatorUid;
 
     card.innerHTML = `
         <video
@@ -818,12 +827,16 @@ function createReelCard(reel, index) {
                     </span>
                 </div>
 
-                <button
-                    class="follow-btn"
-                    type="button"
-                    data-action="follow">
-                    Follow
-                </button>
+                ${creatorUid && creatorUid !== currentUser?.uid ? `
+                    <button
+                        class="follow-btn ${followingIds.has(creatorUid) ? "following" : ""}"
+                        type="button"
+                        data-action="follow"
+                        data-creator-uid="${escapeHTML(creatorUid)}"
+                        aria-pressed="${followingIds.has(creatorUid) ? "true" : "false"}">
+                        ${followingIds.has(creatorUid) ? "Following" : "Follow"}
+                    </button>
+                ` : ""}
             </div>
 
             ${
@@ -4560,6 +4573,13 @@ onAuthStateChanged(auth, async user => {
         currentUser = null;
         currentUserProfile = null;
 
+        if (stopFollowingList) {
+            stopFollowingList();
+            stopFollowingList = null;
+        }
+        followingIds.clear();
+        updateReelFollowButtons();
+
         initialized = false;
 
         showPageState(
@@ -4572,6 +4592,7 @@ onAuthStateChanged(auth, async user => {
     }
 
     currentUser = user;
+    startFollowingSync(user);
 
     if (initialized) return;
 
