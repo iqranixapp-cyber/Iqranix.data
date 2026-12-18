@@ -1,0 +1,89 @@
+/* =========================================================
+   IQRANIX — GLOBAL VERIFIED BADGE
+   Shared across all IQRANIX identity displays
+========================================================= */
+
+.iqranix-verified-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+
+    margin-left: 6px;
+    vertical-align: middle;
+
+    color: #07172F;
+
+    flex: 0 0 19px;
+    position: relative;
+
+    border-radius: 50%;
+    background: linear-gradient(
+        145deg,
+        #F5E4B9 0%,
+        #E8CC91 52%,
+        #C9A968 100%
+    );
+
+    box-shadow:
+        0 1px 3px rgba(7, 23, 47, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+
+    animation: iqranixBadgeAppear 180ms ease-out both;
+}
+
+.iqranix-verified-badge svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+    overflow: visible;
+}
+
+.iqranix-verified-badge svg path {
+    fill: none;
+    stroke: #07172F;
+    stroke-width: 2.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.iqranix-verified-badge[hidden] {
+    display: none !important;
+}
+
+@keyframes iqranixBadgeAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.75);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Small identity labels */
+.iqranix-user-name .iqranix-verified-badge,
+[data-iqranix-user-uid] .iqranix-verified-badge {
+    margin-left: 5px;
+}
+
+/* Compact screens */
+@media (max-width: 480px) {
+    .iqranix-verified-badge {
+        width: 17px;
+        height: 17px;
+        min-width: 17px;
+        flex-basis: 17px;
+        margin-left: 5px;
+    }
+
+    .iqranix-verified-badge svg {
+        width: 11px;
+        height: 11px;
+    }
+}
