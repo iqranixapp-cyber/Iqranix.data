@@ -1,3 +1,4 @@
+
 import { auth, db } from "./firebase-config.js";
 
 import {
@@ -23,16 +24,17 @@ import {
    Private + Group Audio/Video
    Maximum participants: 10
 
-   UPDATED:
-   - Lazy-load LiveKit 2.26.3
-   - Lazy-load Krisp 0.4.6
-   - WebRTC echo cancellation stays enabled
+   Improvements:
+   - Lazy-loaded LiveKit 2.26.3
+   - Lazy-loaded Krisp 0.4.6
+   - WebRTC echo cancellation requested
    - Krisp background noise reduction
    - Browser noise suppression fallback
-   - Track-SID remote audio management
-   - Duplicate audio attachment protection
-   - Improved cleanup and playback recovery
-   - Incoming and outgoing ringtone handling
+   - Private-call decline ends the call immediately
+   - Group-call decline only updates that participant
+   - Outgoing ringback stops on decline or connection
+   - Duplicate remote audio protection
+   - Improved track and listener cleanup
 ========================================================= */
 
 const LIVEKIT_WORKER_URL =
@@ -51,9 +53,6 @@ const $ = id => document.getElementById(id);
 
 /* =========================================================
    LAZY-LOADED MODULES
-
-   These packages are NOT downloaded when Messages opens.
-   They are loaded when the user starts or accepts a call.
 ========================================================= */
 
 let liveKitModulePromise = null;
@@ -78,15 +77,10 @@ async function loadLiveKitModule() {
                 LocalAudioTrack = module.LocalAudioTrack;
 
                 if (!Room || !RoomEvent || !Track || !LocalAudioTrack) {
-                    throw new Error(
-                        "The LiveKit SDK did not load correctly."
-                    );
+                    throw new Error("LiveKit SDK did not load correctly.");
                 }
 
-                console.log(
-                    "[IQRANIX] LiveKit SDK loaded."
-                );
-
+                console.log("[IQRANIX] LiveKit SDK loaded.");
                 return module;
             })
             .catch(error => {
@@ -101,9 +95,7 @@ async function loadLiveKitModule() {
 
 async function loadKrispModule() {
     if (!krispModulePromise) {
-        krispModulePromise = import(
-            "./iqranix-krisp.bundle.js"
-        )
+        krispModulePromise = import("./iqranix-krisp.bundle.js")
             .then(module => {
                 KrispNoiseFilter = module.KrispNoiseFilter;
                 isKrispNoiseFilterSupported =
@@ -113,15 +105,10 @@ async function loadKrispModule() {
                     typeof KrispNoiseFilter !== "function" ||
                     typeof isKrispNoiseFilterSupported !== "function"
                 ) {
-                    throw new Error(
-                        "The Krisp bundle is missing required exports."
-                    );
+                    throw new Error("Krisp bundle exports are unavailable.");
                 }
 
-                console.log(
-                    "[IQRANIX] Krisp module loaded."
-                );
-
+                console.log("[IQRANIX] Krisp module loaded.");
                 return module;
             })
             .catch(error => {
@@ -181,8 +168,11 @@ const callState = {
 
     cleaningUp: false,
     initialized: false,
+    audioUnlocked: false,
 
-    audioUnlocked: false
+    // Prevent repeated decline handling.
+    declineHandledCallId: null,
+    declinedNotices: new Set()
 };
 
 
@@ -251,18 +241,11 @@ function notify(message) {
     element.textContent = message;
 
     container.appendChild(element);
-
     setTimeout(() => element.remove(), 3500);
 }
 
 function participantRef(callId, uid) {
-    return doc(
-        db,
-        "groupCalls",
-        callId,
-        "participants",
-        uid
-    );
+    return doc(db, "groupCalls", callId, "participants", uid);
 }
 
 function callRef(callId) {
@@ -281,6 +264,12 @@ function getActiveConversationContact() {
     return window.IQRANIX_ACTIVE_CONTACT || null;
 }
 
+function isPrivateCall(call = callState.activeCall) {
+    return Number(call?.maxParticipants) === 2 &&
+        Array.isArray(call?.participantIds) &&
+        call.participantIds.length <= 2;
+}
+
 
 /* =========================================================
    CALL HEADER IDENTITY
@@ -294,20 +283,20 @@ function updateCallIdentity(profile) {
 
     const avatar = $("callAvatar");
 
-    if (avatar) {
-        const photo = getPhoto(profile);
+    if (!avatar) return;
 
-        if (photo) {
-            avatar.style.backgroundImage =
-                `url("${photo.replace(/"/g, "%22")}")`;
+    const photo = getPhoto(profile);
 
-            avatar.style.backgroundSize = "cover";
-            avatar.style.backgroundPosition = "center";
-            avatar.textContent = "";
-        } else {
-            avatar.style.backgroundImage = "";
-            avatar.textContent = initials(name);
-        }
+    if (photo) {
+        avatar.style.backgroundImage =
+            `url("${photo.replace(/"/g, "%22")}")`;
+
+        avatar.style.backgroundSize = "cover";
+        avatar.style.backgroundPosition = "center";
+        avatar.textContent = "";
+    } else {
+        avatar.style.backgroundImage = "";
+        avatar.textContent = initials(name);
     }
 }
 
@@ -322,16 +311,11 @@ function logMicrophoneDiagnostics(track = null) {
             callState.room?.localParticipant
                 ?.getTrackPublication(Track.Source.Microphone);
 
-        const liveKitTrack =
-            track || publication?.track;
-
-        const mediaTrack =
-            liveKitTrack?.mediaStreamTrack;
+        const liveKitTrack = track || publication?.track;
+        const mediaTrack = liveKitTrack?.mediaStreamTrack;
 
         if (!mediaTrack) {
-            console.warn(
-                "[IQRANIX AUDIO] Microphone track unavailable."
-            );
+            console.warn("[IQRANIX AUDIO] Microphone track unavailable.");
             return;
         }
 
@@ -345,42 +329,22 @@ function logMicrophoneDiagnostics(track = null) {
                 ? mediaTrack.getConstraints()
                 : {};
 
-        console.group(
-            "[IQRANIX AUDIO] Microphone diagnostics"
-        );
+        console.group("[IQRANIX AUDIO] Microphone diagnostics");
 
         console.table({
-            readyState:
-                mediaTrack.readyState ?? "Not reported",
-
-            enabled:
-                mediaTrack.enabled ?? "Not reported",
-
-            muted:
-                mediaTrack.muted ?? "Not reported",
-
-            echoCancellation:
-                settings.echoCancellation ?? "Not reported",
-
-            noiseSuppression:
-                settings.noiseSuppression ?? "Not reported",
-
-            autoGainControl:
-                settings.autoGainControl ?? "Not reported",
-
-            sampleRate:
-                settings.sampleRate ?? "Not reported",
-
-            channelCount:
-                settings.channelCount ?? "Not reported",
-
-            krispEnabled:
-                callState.krispEnabled
+            readyState: mediaTrack.readyState ?? "Not reported",
+            enabled: mediaTrack.enabled ?? "Not reported",
+            muted: mediaTrack.muted ?? "Not reported",
+            echoCancellation: settings.echoCancellation ?? "Not reported",
+            noiseSuppression: settings.noiseSuppression ?? "Not reported",
+            autoGainControl: settings.autoGainControl ?? "Not reported",
+            sampleRate: settings.sampleRate ?? "Not reported",
+            channelCount: settings.channelCount ?? "Not reported",
+            krispEnabled: callState.krispEnabled
         });
 
         console.log("Actual settings:", settings);
         console.log("Constraints:", constraints);
-
         console.groupEnd();
 
         if (
@@ -390,24 +354,18 @@ function logMicrophoneDiagnostics(track = null) {
             callState.echoWarningShown = true;
 
             notify(
-                "Your device is not reporting active echo cancellation. Check speaker volume and audio routing."
+                "Your device reports that echo cancellation is off. Check microphone permissions and audio routing."
             );
         }
 
     } catch (error) {
-        console.warn(
-            "[IQRANIX AUDIO] Diagnostics failed:",
-            error
-        );
+        console.warn("[IQRANIX AUDIO] Diagnostics failed:", error);
     }
 }
 
 
 /* =========================================================
    KRISP NOISE FILTER
-
-   WebRTC echo cancellation remains enabled separately.
-   Krisp handles background noise reduction.
 ========================================================= */
 
 async function enableKrispForTrack(track) {
@@ -452,21 +410,14 @@ async function enableKrispForTrack(track) {
             processor = KrispNoiseFilter();
 
             if (!processor) {
-                throw new Error(
-                    "Krisp processor could not be created."
-                );
+                throw new Error("Krisp processor could not be created.");
             }
 
-            if (
-                typeof processor.setEnabled !== "function"
-            ) {
-                throw new Error(
-                    "Krisp setEnabled() is unavailable."
-                );
+            if (typeof processor.setEnabled !== "function") {
+                throw new Error("Krisp setEnabled() is unavailable.");
             }
 
             await track.setProcessor(processor);
-
             attached = true;
 
             await processor.setEnabled(true);
@@ -475,19 +426,13 @@ async function enableKrispForTrack(track) {
             callState.krispTrack = track;
             callState.krispEnabled = true;
 
-            console.log(
-                "[IQRANIX AUDIO] Krisp successfully activated."
-            );
-
+            console.log("[IQRANIX AUDIO] Krisp activated.");
             logMicrophoneDiagnostics(track);
 
             return true;
 
         } catch (error) {
-            console.error(
-                "[IQRANIX AUDIO] Krisp activation failed:",
-                error
-            );
+            console.error("[IQRANIX AUDIO] Krisp activation failed:", error);
 
             callState.krispEnabled = false;
 
@@ -495,17 +440,14 @@ async function enableKrispForTrack(track) {
                 try {
                     await track.stopProcessor();
                 } catch (stopError) {
-                    console.warn(
-                        "[IQRANIX AUDIO] Krisp cleanup:",
-                        stopError
-                    );
+                    console.warn("Krisp cleanup:", stopError);
                 }
             }
 
             callState.krispProcessor = null;
             callState.krispTrack = null;
 
-            // Preserve WebRTC echo cancellation.
+            // Preserve echo cancellation when using fallback.
             try {
                 const mediaTrack = track.mediaStreamTrack;
 
@@ -517,18 +459,14 @@ async function enableKrispForTrack(track) {
                     });
                 }
             } catch (fallbackError) {
-                console.warn(
-                    "[IQRANIX AUDIO] Native audio fallback failed:",
-                    fallbackError
-                );
+                console.warn("Native audio fallback failed:", fallbackError);
             }
 
             notify(
-                "Krisp could not start. Your device's noise reduction is being used instead."
+                "Krisp could not start. Device noise reduction will be used instead."
             );
 
             logMicrophoneDiagnostics(track);
-
             return false;
         }
     })();
@@ -538,9 +476,7 @@ async function enableKrispForTrack(track) {
     try {
         return await activation;
     } finally {
-        if (
-            callState.krispActivationPromise === activation
-        ) {
+        if (callState.krispActivationPromise === activation) {
             callState.krispActivationPromise = null;
             callState.krispActivationTrack = null;
         }
@@ -569,16 +505,12 @@ function installAudioUnlock() {
             const context = new AudioContextClass();
 
             await context.resume();
-
             callState.audioUnlocked = true;
 
             await context.close().catch(() => {});
 
         } catch (error) {
-            console.warn(
-                "[IQRANIX AUDIO] Audio unlock:",
-                error
-            );
+            console.warn("[IQRANIX AUDIO] Audio unlock:", error);
         }
     };
 
@@ -605,31 +537,22 @@ function playRingtone(id) {
 
         if (playback?.catch) {
             playback.catch(error => {
-                console.warn(
-                    "[IQRANIX AUDIO] Ringtone playback:",
-                    error
-                );
+                console.warn("[IQRANIX AUDIO] Ringtone playback:", error);
             });
         }
     } catch (error) {
-        console.warn(
-            "[IQRANIX AUDIO] Ringtone error:",
-            error
-        );
+        console.warn("[IQRANIX AUDIO] Ringtone error:", error);
     }
 }
-
 
 function startIncomingRingtone() {
     stopRingtones();
     playRingtone("iqranixIncomingRingtone");
 }
 
-
 function startOutgoingRingback() {
     playRingtone("iqranixOutgoingRingback");
 }
-
 
 function stopRingtones() {
     [
@@ -657,7 +580,6 @@ function getAudioTrackKey(track) {
         null;
 }
 
-
 function removeRemoteAudioTrack(track) {
     if (!track) return;
 
@@ -682,10 +604,7 @@ function removeRemoteAudioTrack(track) {
         try {
             (storedTrack || track).detach(audio);
         } catch (error) {
-            console.warn(
-                "[IQRANIX AUDIO] Track detach:",
-                error
-            );
+            console.warn("[IQRANIX AUDIO] Track detach:", error);
         }
 
         audio.pause();
@@ -697,11 +616,8 @@ function removeRemoteAudioTrack(track) {
     callState.audioTracks.delete(key);
 }
 
-
 function removeRemoteAudio(uid) {
-    for (const [key, audio] of [
-        ...callState.audioElements.entries()
-    ]) {
+    for (const [key, audio] of [...callState.audioElements.entries()]) {
         if (audio.dataset.uid !== uid) continue;
 
         const track = callState.audioTracks.get(key);
@@ -719,13 +635,10 @@ function removeRemoteAudio(uid) {
     }
 }
 
-
 function removeRemoteVideo(track, tile) {
     if (!tile) return;
 
-    const videos = tile.querySelectorAll("video");
-
-    videos.forEach(video => {
+    tile.querySelectorAll("video").forEach(video => {
         if (video.dataset.trackSid === track.sid) {
             try {
                 track.detach(video);
@@ -744,20 +657,16 @@ function removeRemoteVideo(track, tile) {
 ========================================================= */
 
 async function requestLiveKitToken(callId) {
-    const firebaseToken =
-        await callState.user.getIdToken();
+    const firebaseToken = await callState.user.getIdToken();
 
-    const response = await fetch(
-        `${LIVEKIT_WORKER_URL}/token`,
-        {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${firebaseToken}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ callId })
-        }
-    );
+    const response = await fetch(`${LIVEKIT_WORKER_URL}/token`, {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${firebaseToken}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ callId })
+    });
 
     const result = await response.json();
 
@@ -775,9 +684,7 @@ async function requestLiveKitToken(callId) {
         result.participantToken;
 
     if (!token) {
-        throw new Error(
-            "The calling service did not return a participant token."
-        );
+        throw new Error("The calling service returned no participant token.");
     }
 
     return {
@@ -830,10 +737,7 @@ async function createCall({
         throw new Error("No participants were selected.");
     }
 
-    const allIds = [
-        callState.user.uid,
-        ...uniqueIds
-    ];
+    const allIds = [callState.user.uid, ...uniqueIds];
 
     if (allIds.length > maxParticipants) {
         throw new Error(
@@ -847,7 +751,6 @@ async function createCall({
 
     const reference = doc(collection(db, "groupCalls"));
     const id = reference.id;
-
     const batch = writeBatch(db);
 
     batch.set(reference, {
@@ -862,22 +765,16 @@ async function createCall({
         updatedAt: serverTimestamp()
     });
 
-    batch.set(
-        participantRef(id, callState.user.uid),
-        {
-            uid: callState.user.uid,
-            status: "joined"
-        }
-    );
+    batch.set(participantRef(id, callState.user.uid), {
+        uid: callState.user.uid,
+        status: "joined"
+    });
 
     uniqueIds.forEach(uid => {
-        batch.set(
-            participantRef(id, uid),
-            {
-                uid,
-                status: "invited"
-            }
-        );
+        batch.set(participantRef(id, uid), {
+            uid,
+            status: "invited"
+        });
     });
 
     await batch.commit();
@@ -935,14 +832,12 @@ async function startPrivateCall(type) {
             try {
                 await updateDoc(callRef(createdCall.id), {
                     status: "ended",
+                    endReason: "connection_failed",
                     endedAt: serverTimestamp(),
                     updatedAt: serverTimestamp()
                 });
             } catch (updateError) {
-                console.warn(
-                    "Could not close failed private call:",
-                    updateError
-                );
+                console.warn("Could not close failed private call:", updateError);
             }
         }
 
@@ -993,14 +888,12 @@ async function startGroupCall({
             try {
                 await updateDoc(callRef(createdCall.id), {
                     status: "ended",
+                    endReason: "connection_failed",
                     endedAt: serverTimestamp(),
                     updatedAt: serverTimestamp()
                 });
             } catch (updateError) {
-                console.warn(
-                    "Could not close failed group call:",
-                    updateError
-                );
+                console.warn("Could not close failed group call:", updateError);
             }
         }
 
@@ -1028,11 +921,12 @@ async function joinCall(callId, call, role) {
     callState.activeCall = call;
     callState.activeCallRole = role;
     callState.cleaningUp = false;
+    callState.declineHandledCallId = null;
+    callState.declinedNotices.clear();
 
     callState.muted = false;
     callState.cameraEnabled = true;
     callState.speakerEnabled = true;
-
     callState.echoWarningShown = false;
 
     callState.krispProcessor = null;
@@ -1049,30 +943,22 @@ async function joinCall(callId, call, role) {
     setText("callStatus", "Preparing secure connection...");
     setText("callDuration", "00:00");
 
-    const identityProfile =
-        callState.activeCallContact || callState.profile;
-
-    updateCallIdentity(identityProfile);
+    updateCallIdentity(
+        callState.activeCallContact || callState.profile
+    );
 
     setText("callParticipantCount", "1 participant");
 
-    // Load the SDK only after the user enters a call.
+    // Download LiveKit only when entering a call.
     await loadLiveKitModule();
 
     // Krisp failure must not prevent the call from connecting.
     try {
         await loadKrispModule();
-
-        callState.krispSupported =
-            isKrispNoiseFilterSupported();
-
+        callState.krispSupported = isKrispNoiseFilterSupported();
     } catch (error) {
         callState.krispSupported = false;
-
-        console.warn(
-            "[IQRANIX AUDIO] Krisp could not be loaded:",
-            error
-        );
+        console.warn("[IQRANIX AUDIO] Krisp unavailable:", error);
     }
 
     console.log(
@@ -1083,16 +969,11 @@ async function joinCall(callId, call, role) {
     const credentials = await requestLiveKitToken(callId);
 
     /*
-       IMPORTANT AUDIO SETTINGS
+       Echo cancellation is requested on both Krisp and
+       non-Krisp paths.
 
-       echoCancellation remains true whether Krisp is
-       supported or not.
-
-       When Krisp is available, browser noise suppression
-       is disabled to avoid stacking two noise filters.
-
-       When Krisp is unavailable, browser suppression
-       becomes the fallback.
+       Browser noise suppression is used only when Krisp
+       is unavailable, avoiding unnecessary stacked filters.
     */
 
     const audioCaptureDefaults = {
@@ -1113,28 +994,22 @@ async function joinCall(callId, call, role) {
 
     bindRoomEvents(room);
 
-    room.on(
-        RoomEvent.LocalTrackPublished,
-        async publication => {
-            if (
-                publication.source !== Track.Source.Microphone ||
-                !(publication.track instanceof LocalAudioTrack)
-            ) {
-                return;
-            }
-
-            if (callState.krispSupported) {
-                await enableKrispForTrack(publication.track);
-            } else {
-                logMicrophoneDiagnostics(publication.track);
-            }
+    room.on(RoomEvent.LocalTrackPublished, async publication => {
+        if (
+            publication.source !== Track.Source.Microphone ||
+            !(publication.track instanceof LocalAudioTrack)
+        ) {
+            return;
         }
-    );
 
-    await room.connect(
-        credentials.url,
-        credentials.token
-    );
+        if (callState.krispSupported) {
+            await enableKrispForTrack(publication.track);
+        } else {
+            logMicrophoneDiagnostics(publication.track);
+        }
+    });
+
+    await room.connect(credentials.url, credentials.token);
 
     if (call.type === "video") {
         await room.localParticipant.setCameraEnabled(true);
@@ -1156,9 +1031,7 @@ async function joinCall(callId, call, role) {
             logMicrophoneDiagnostics(microphoneTrack);
         }
     } else {
-        console.warn(
-            "[IQRANIX AUDIO] Published microphone track not found."
-        );
+        console.warn("[IQRANIX AUDIO] Microphone track not found.");
     }
 
     renderLocalParticipant();
@@ -1168,15 +1041,11 @@ async function joinCall(callId, call, role) {
             status: "active",
             updatedAt: serverTimestamp()
         });
-
     } else {
-        await updateDoc(
-            participantRef(callId, callState.user.uid),
-            {
-                status: "joined",
-                joinedAt: serverTimestamp()
-            }
-        );
+        await updateDoc(participantRef(callId, callState.user.uid), {
+            status: "joined",
+            joinedAt: serverTimestamp()
+        });
     }
 
     listenToActiveCall(callId);
@@ -1198,10 +1067,7 @@ async function joinCall(callId, call, role) {
 
     renderParticipantCount();
 
-    console.log(
-        "[IQRANIX] Connected to LiveKit:",
-        room.name
-    );
+    console.log("[IQRANIX] Connected to LiveKit:", room.name);
 }
 
 
@@ -1224,38 +1090,29 @@ function bindRoomEvents(room) {
         }
     );
 
-    room.on(
-        RoomEvent.ParticipantConnected,
-        participant => {
-            stopRingtones();
+    room.on(RoomEvent.ParticipantConnected, participant => {
+        stopRingtones();
 
-            createParticipantTile(
-                participant.identity,
-                participant.name || participant.identity,
-                false
-            );
+        createParticipantTile(
+            participant.identity,
+            participant.name || participant.identity,
+            false
+        );
 
-            setText("callStatus", "Connected");
+        setText("callStatus", "Connected");
 
-            startCallTimer();
-            renderParticipantCount();
+        startCallTimer();
+        renderParticipantCount();
+    });
+
+    room.on(RoomEvent.ParticipantDisconnected, participant => {
+        removeParticipantTile(participant.identity);
+        renderParticipantCount();
+
+        if (room.remoteParticipants.size === 0) {
+            setText("callStatus", "Waiting for participants...");
         }
-    );
-
-    room.on(
-        RoomEvent.ParticipantDisconnected,
-        participant => {
-            removeParticipantTile(participant.identity);
-            renderParticipantCount();
-
-            if (room.remoteParticipants.size === 0) {
-                setText(
-                    "callStatus",
-                    "Waiting for participants..."
-                );
-            }
-        }
-    );
+    });
 
     room.on(RoomEvent.Disconnected, () => {
         if (!callState.cleaningUp) {
@@ -1265,18 +1122,13 @@ function bindRoomEvents(room) {
 
     room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
         if (!room.canPlaybackAudio) {
-            notify(
-                "Tap the speaker button to enable call audio."
-            );
+            notify("Tap the speaker button to enable call audio.");
         }
     });
 
     room.on(RoomEvent.MediaDevicesError, error => {
         console.error("Media device error:", error);
-
-        notify(
-            "Please check your microphone or camera permissions."
-        );
+        notify("Please check your microphone or camera permissions.");
     });
 }
 
@@ -1290,7 +1142,6 @@ function createParticipantTile(uid, name, isLocal = false) {
     if (!grid) return null;
 
     let tile = callState.participantTiles.get(uid);
-
     if (tile) return tile;
 
     tile = document.createElement("div");
@@ -1301,7 +1152,6 @@ function createParticipantTile(uid, name, isLocal = false) {
         <div class="participant-avatar">
             ${escapeHTML(initials(name))}
         </div>
-
         <div class="participant-name">
             ${escapeHTML(isLocal ? "You" : name)}
         </div>
@@ -1312,7 +1162,6 @@ function createParticipantTile(uid, name, isLocal = false) {
 
     return tile;
 }
-
 
 function removeParticipantTile(uid) {
     const tile = callState.participantTiles.get(uid);
@@ -1362,12 +1211,10 @@ function renderLocalParticipant() {
     video.autoplay = true;
     video.playsInline = true;
     video.muted = true;
-
     video.className = "local-call-video";
     video.dataset.trackSid = publication.videoTrack.sid;
 
     publication.videoTrack.attach(video);
-
     tile.prepend(video);
 }
 
@@ -1401,7 +1248,6 @@ function attachRemoteTrack(track, participant) {
         video.dataset.trackSid = track.sid;
 
         tile.prepend(video);
-
         return;
     }
 
@@ -1410,27 +1256,21 @@ function attachRemoteTrack(track, participant) {
     const container = $("callRemoteAudioContainer");
 
     if (!container) {
-        console.warn(
-            "[IQRANIX AUDIO] Remote audio container not found."
-        );
+        console.warn("[IQRANIX AUDIO] Remote audio container not found.");
         return;
     }
 
     const key = getAudioTrackKey(track);
 
     if (!key) {
-        console.warn(
-            "[IQRANIX AUDIO] Remote audio track has no usable ID."
-        );
+        console.warn("[IQRANIX AUDIO] Remote audio track has no usable ID.");
         return;
     }
 
-    const existingAudio =
-        callState.audioElements.get(key);
+    const existingAudio = callState.audioElements.get(key);
+    const existingTrack = callState.audioTracks.get(key);
 
-    const existingTrack =
-        callState.audioTracks.get(key);
-
+    // Do not attach the same remote track twice.
     if (
         existingAudio &&
         existingTrack === track &&
@@ -1447,6 +1287,7 @@ function attachRemoteTrack(track, participant) {
 
     audio.autoplay = true;
     audio.playsInline = true;
+    audio.muted = false;
     audio.volume = callState.speakerEnabled ? 1 : 0;
 
     audio.dataset.trackSid = key;
@@ -1457,11 +1298,16 @@ function attachRemoteTrack(track, participant) {
     callState.audioElements.set(key, audio);
     callState.audioTracks.set(key, track);
 
-    console.log(
-        "[IQRANIX AUDIO] Remote audio attached:",
-        uid,
-        key
-    );
+    // Recover playback if the browser initially blocks it.
+    const playback = audio.play();
+
+    if (playback?.catch) {
+        playback.catch(error => {
+            console.warn("[IQRANIX AUDIO] Remote playback blocked:", error);
+        });
+    }
+
+    console.log("[IQRANIX AUDIO] Remote audio attached:", uid, key);
 }
 
 
@@ -1509,10 +1355,7 @@ function renderExistingParticipants() {
 
         participant.trackPublications.forEach(publication => {
             if (publication.isSubscribed && publication.track) {
-                attachRemoteTrack(
-                    publication.track,
-                    participant
-                );
+                attachRemoteTrack(publication.track, participant);
             }
         });
     });
@@ -1520,7 +1363,6 @@ function renderExistingParticipants() {
     renderLocalParticipant();
     renderParticipantCount();
 }
-
 
 function renderParticipantCount() {
     const room = callState.room;
@@ -1548,6 +1390,7 @@ function listenToActiveCall(callId) {
         callRef(callId),
         snapshot => {
             if (!snapshot.exists()) {
+                notify("This call is no longer available.");
                 cleanupCall();
                 return;
             }
@@ -1556,18 +1399,22 @@ function listenToActiveCall(callId) {
             callState.activeCall = updated;
 
             if (updated.status === "ended") {
-                notify("The call has ended.");
+                stopRingtones();
+
+                if (updated.endReason === "declined") {
+                    notify("The other participant declined the call.");
+                } else if (updated.endReason === "connection_failed") {
+                    notify("The call could not connect.");
+                } else {
+                    notify("The call has ended.");
+                }
+
                 cleanupCall();
                 return;
             }
 
-            if (
-                !updated.participantIds?.includes(callState.user.uid)
-            ) {
-                notify(
-                    "You are no longer a participant in this call."
-                );
-
+            if (!updated.participantIds?.includes(callState.user.uid)) {
+                notify("You are no longer a participant in this call.");
                 cleanupCall();
             }
         },
@@ -1578,6 +1425,73 @@ function listenToActiveCall(callId) {
 }
 
 
+/* =========================================================
+   DECLINE DETECTION
+
+   PRIVATE:
+   If the invited participant declines, end the call document.
+   The caller's active-call listener then closes the call.
+
+   GROUP:
+   Do not end the group call. Only show the declined status.
+========================================================= */
+
+async function handleParticipantStatuses(documents) {
+    const callId = callState.activeCallId;
+    const call = callState.activeCall;
+
+    if (!callId || !call || !isHost()) return;
+
+    const declinedParticipants = documents.filter(item => {
+        const participant = item.data();
+
+        return (
+            item.id !== callState.user.uid &&
+            participant.status === "declined"
+        );
+    });
+
+    if (!declinedParticipants.length) return;
+
+    if (isPrivateCall(call)) {
+        if (callState.declineHandledCallId === callId) return;
+
+        callState.declineHandledCallId = callId;
+
+        stopRingtones();
+
+        try {
+            await updateDoc(callRef(callId), {
+                status: "ended",
+                endReason: "declined",
+                endedAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            });
+
+        } catch (error) {
+            console.error("Private-call decline update:", error);
+
+            notify(
+                "The other person declined, but the call status could not be updated."
+            );
+
+            await cleanupCall();
+        }
+
+        return;
+    }
+
+    // Group call: inform the host once per declining participant.
+    declinedParticipants.forEach(item => {
+        if (callState.declinedNotices.has(item.id)) return;
+
+        callState.declinedNotices.add(item.id);
+
+        notify("A participant declined the group call.");
+    });
+}
+
+
 function listenToCallParticipants(callId) {
     callState.participantListener?.();
 
@@ -1585,6 +1499,9 @@ function listenToCallParticipants(callId) {
         collection(db, "groupCalls", callId, "participants"),
         snapshot => {
             renderParticipantManagement(snapshot.docs);
+
+            // This is the missing decline detection from the old file.
+            handleParticipantStatuses(snapshot.docs);
         },
         error => {
             console.error("Participant listener:", error);
@@ -1625,7 +1542,7 @@ function renderParticipantManagement(documents) {
         if (
             isHost() &&
             uid !== callState.user.uid &&
-            participant.status !== "removed"
+            !["removed", "declined", "left"].includes(participant.status)
         ) {
             const button = document.createElement("button");
 
@@ -1653,51 +1570,38 @@ async function removeCallParticipant(uid, previousStatus) {
     const id = callState.activeCallId;
     const batch = writeBatch(db);
 
-    batch.update(
-        participantRef(id, uid),
-        {
-            status: "removed",
-            removedAt: serverTimestamp()
-        }
-    );
+    batch.update(participantRef(id, uid), {
+        status: "removed",
+        removedAt: serverTimestamp()
+    });
 
-    batch.update(
-        callRef(id),
-        {
-            participantIds: arrayRemove(uid),
-            updatedAt: serverTimestamp()
-        }
-    );
+    batch.update(callRef(id), {
+        participantIds: arrayRemove(uid),
+        updatedAt: serverTimestamp()
+    });
 
     try {
         await batch.commit();
 
         if (previousStatus === "joined") {
-            const firebaseToken =
-                await callState.user.getIdToken();
+            const firebaseToken = await callState.user.getIdToken();
 
-            const response = await fetch(
-                `${LIVEKIT_WORKER_URL}/remove`,
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${firebaseToken}`,
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        callId: id,
-                        participantId: uid
-                    })
-                }
-            );
+            const response = await fetch(`${LIVEKIT_WORKER_URL}/remove`, {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${firebaseToken}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    callId: id,
+                    participantId: uid
+                })
+            });
 
             const result = await response.json();
 
             if (!response.ok || !result.success) {
-                console.error(
-                    "LiveKit removal response:",
-                    result
-                );
+                console.error("LiveKit removal response:", result);
 
                 notify(
                     "Participant was removed from the invitation list, but room removal needs checking."
@@ -1725,11 +1629,7 @@ function listenForIncomingCalls() {
 
     const incomingQuery = query(
         collection(db, "groupCalls"),
-        where(
-            "participantIds",
-            "array-contains",
-            callState.user.uid
-        )
+        where("participantIds", "array-contains", callState.user.uid)
     );
 
     callState.incomingListener = onSnapshot(
@@ -1795,12 +1695,10 @@ function watchInvitation(call) {
                 ["removed", "declined", "left"].includes(participant.status)
             ) {
                 if (callState.activeCallId === call.id) {
-                    cleanupCall();
+                    await cleanupCall();
                 }
 
-                if (
-                    callState.pendingIncomingCall?.id === call.id
-                ) {
+                if (callState.pendingIncomingCall?.id === call.id) {
                     callState.pendingIncomingCall = null;
                     hide("incomingCallOverlay");
                     stopRingtones();
@@ -1814,16 +1712,12 @@ function watchInvitation(call) {
         }
     );
 
-    callState.invitationWatchers.set(
-        call.id,
-        unsubscribe
-    );
+    callState.invitationWatchers.set(call.id, unsubscribe);
 }
 
 
 function stopInvitationWatcher(callId) {
-    const unsubscribe =
-        callState.invitationWatchers.get(callId);
+    const unsubscribe = callState.invitationWatchers.get(callId);
 
     if (unsubscribe) {
         unsubscribe();
@@ -1844,9 +1738,7 @@ async function showIncomingCall(call) {
     callState.incomingLookupId = call.id;
 
     try {
-        const hostSnapshot = await getDoc(
-            doc(db, "users", call.hostId)
-        );
+        const hostSnapshot = await getDoc(doc(db, "users", call.hostId));
 
         if (
             callState.incomingLookupId !== call.id ||
@@ -1876,7 +1768,6 @@ async function showIncomingCall(call) {
         );
 
         show("incomingCallOverlay");
-
         startIncomingRingtone();
 
     } catch (error) {
@@ -1914,11 +1805,7 @@ async function acceptIncomingCall() {
                     photoURL: getPhoto(call.hostProfile)
                 };
 
-                await joinCall(
-                    call.id,
-                    call,
-                    "participant"
-                );
+                await joinCall(call.id, call, "participant");
 
                 connected = true;
                 break;
@@ -1930,15 +1817,12 @@ async function acceptIncomingCall() {
                     await cleanupCall();
                 }
 
-                await new Promise(resolve =>
-                    setTimeout(resolve, 1200)
-                );
+                await new Promise(resolve => setTimeout(resolve, 1200));
             }
         }
 
         if (!connected) {
-            throw lastError ||
-                new Error("Unable to join the call.");
+            throw lastError || new Error("Unable to join the call.");
         }
 
         callState.pendingIncomingCall = null;
@@ -1946,23 +1830,15 @@ async function acceptIncomingCall() {
     } catch (error) {
         console.error("Accept LiveKit call:", error);
 
-        notify(
-            error.message || "Unable to join this call."
-        );
+        notify(error.message || "Unable to join this call.");
 
         try {
-            await updateDoc(
-                participantRef(call.id, callState.user.uid),
-                {
-                    status: "left",
-                    leftAt: serverTimestamp()
-                }
-            );
+            await updateDoc(participantRef(call.id, callState.user.uid), {
+                status: "left",
+                leftAt: serverTimestamp()
+            });
         } catch (updateError) {
-            console.warn(
-                "Could not update failed invitation:",
-                updateError
-            );
+            console.warn("Could not update failed invitation:", updateError);
         }
 
         callState.pendingIncomingCall = null;
@@ -1981,23 +1857,23 @@ async function declineIncomingCall() {
     stopRingtones();
     hide("incomingCallOverlay");
 
+    // Clear the overlay immediately to prevent double taps.
+    callState.pendingIncomingCall = null;
+
     if (!call) return;
 
     try {
-        await updateDoc(
-            participantRef(call.id, callState.user.uid),
-            {
-                status: "declined",
-                declinedAt: serverTimestamp()
-            }
-        );
+        await updateDoc(participantRef(call.id, callState.user.uid), {
+            status: "declined",
+            declinedAt: serverTimestamp()
+        });
+
+        console.log("[IQRANIX] Invitation declined:", call.id);
 
     } catch (error) {
         console.error("Decline call:", error);
-        notify("Unable to decline this call.");
+        notify("Unable to decline the call.");
     }
-
-    callState.pendingIncomingCall = null;
 }
 
 
@@ -2012,24 +1888,16 @@ async function toggleCallMute() {
     try {
         const nextMuted = !callState.muted;
 
-        await room.localParticipant.setMicrophoneEnabled(
-            !nextMuted
-        );
-
+        await room.localParticipant.setMicrophoneEnabled(!nextMuted);
         callState.muted = nextMuted;
 
-        const label =
-            $("muteCallButton")?.querySelector("span");
+        const label = $("muteCallButton")?.querySelector("span");
 
         if (label) {
-            label.textContent =
-                callState.muted ? "Unmute" : "Mute";
+            label.textContent = callState.muted ? "Unmute" : "Mute";
         }
 
-        $("muteCallButton")?.classList.toggle(
-            "active",
-            callState.muted
-        );
+        $("muteCallButton")?.classList.toggle("active", callState.muted);
 
         if (!nextMuted) {
             const publication =
@@ -2063,34 +1931,23 @@ async function toggleCallCamera() {
     if (!room) return;
 
     if (callState.activeCall?.type !== "video") {
-        notify(
-            "Camera is not available in this audio call."
-        );
+        notify("Camera is not available in this audio call.");
         return;
     }
 
     try {
         const nextEnabled = !callState.cameraEnabled;
 
-        await room.localParticipant.setCameraEnabled(
-            nextEnabled
-        );
-
+        await room.localParticipant.setCameraEnabled(nextEnabled);
         callState.cameraEnabled = nextEnabled;
 
-        const label =
-            $("cameraCallButton")?.querySelector("span");
+        const label = $("cameraCallButton")?.querySelector("span");
 
         if (label) {
-            label.textContent = nextEnabled
-                ? "Camera"
-                : "Camera off";
+            label.textContent = nextEnabled ? "Camera" : "Camera off";
         }
 
-        $("cameraCallButton")?.classList.toggle(
-            "active",
-            !nextEnabled
-        );
+        $("cameraCallButton")?.classList.toggle("active", !nextEnabled);
 
         if (nextEnabled) {
             renderLocalParticipant();
@@ -2116,31 +1973,26 @@ async function toggleCallSpeaker() {
         try {
             await callState.room.startAudio();
 
-        } catch (error) {
-            console.warn(
-                "[IQRANIX AUDIO] Playback recovery:",
-                error
-            );
+            // Resume any remote audio elements blocked by autoplay.
+            callState.audioElements.forEach(audio => {
+                audio.play().catch(error => {
+                    console.warn("Audio playback recovery:", error);
+                });
+            });
 
-            notify(
-                "Unable to start call audio. Check your device volume."
-            );
+        } catch (error) {
+            console.warn("[IQRANIX AUDIO] Playback recovery:", error);
+            notify("Unable to start call audio. Check your device volume.");
         }
     }
 
-    const label =
-        $("speakerCallButton")?.querySelector("span");
+    const label = $("speakerCallButton")?.querySelector("span");
 
     if (label) {
-        label.textContent = nextEnabled
-            ? "Speaker"
-            : "Muted";
+        label.textContent = nextEnabled ? "Speaker" : "Muted";
     }
 
-    $("speakerCallButton")?.classList.toggle(
-        "active",
-        !nextEnabled
-    );
+    $("speakerCallButton")?.classList.toggle("active", !nextEnabled);
 }
 
 
@@ -2166,10 +2018,7 @@ function startCallTimer() {
             seconds % 60
         ).padStart(2, "0");
 
-        setText(
-            "callDuration",
-            `${minutes}:${remaining}`
-        );
+        setText("callDuration", `${minutes}:${remaining}`);
     }, 1000);
 }
 
@@ -2186,22 +2035,21 @@ async function endCall() {
         return;
     }
 
+    stopRingtones();
+
     try {
         if (isHost()) {
             await updateDoc(callRef(id), {
                 status: "ended",
+                endReason: "host_ended",
                 endedAt: serverTimestamp(),
                 updatedAt: serverTimestamp()
             });
-
         } else {
-            await updateDoc(
-                participantRef(id, callState.user.uid),
-                {
-                    status: "left",
-                    leftAt: serverTimestamp()
-                }
-            );
+            await updateDoc(participantRef(id, callState.user.uid), {
+                status: "left",
+                leftAt: serverTimestamp()
+            });
         }
 
     } catch (error) {
@@ -2237,7 +2085,7 @@ async function cleanupCall() {
     const room = callState.room;
     callState.room = null;
 
-    // Wait for any processor activation before stopping it.
+    // Wait for an in-progress Krisp activation before stopping it.
     if (callState.krispActivationPromise) {
         try {
             await callState.krispActivationPromise;
@@ -2250,10 +2098,7 @@ async function cleanupCall() {
         try {
             await krispTrack.stopProcessor();
         } catch (error) {
-            console.warn(
-                "[IQRANIX AUDIO] Krisp cleanup:",
-                error
-            );
+            console.warn("[IQRANIX AUDIO] Krisp cleanup:", error);
         }
     }
 
@@ -2268,22 +2113,15 @@ async function cleanupCall() {
         try {
             await room.disconnect();
         } catch (error) {
-            console.warn(
-                "LiveKit disconnect:",
-                error
-            );
+            console.warn("LiveKit disconnect:", error);
         }
     }
 
-    for (const [key, audio] of [
-        ...callState.audioElements.entries()
-    ]) {
+    for (const [key, audio] of [...callState.audioElements.entries()]) {
         const track = callState.audioTracks.get(key);
 
         try {
-            if (track) {
-                track.detach(audio);
-            }
+            if (track) track.detach(audio);
         } catch {}
 
         audio.pause();
@@ -2342,6 +2180,8 @@ async function cleanupCall() {
     callState.speakerEnabled = true;
 
     callState.echoWarningShown = false;
+    callState.declineHandledCallId = null;
+    callState.declinedNotices.clear();
 
     callState.cleaningUp = false;
 }
@@ -2411,7 +2251,6 @@ function bindCallButtons() {
                 notify("Your call is still active.");
                 break;
         }
-
     }, true);
 }
 
@@ -2425,10 +2264,7 @@ onAuthStateChanged(auth, async user => {
         callState.incomingListener?.();
         callState.incomingListener = null;
 
-        callState.invitationWatchers.forEach(
-            unsubscribe => unsubscribe()
-        );
-
+        callState.invitationWatchers.forEach(unsubscribe => unsubscribe());
         callState.invitationWatchers.clear();
 
         if (callState.activeCallId || callState.room) {
@@ -2450,14 +2286,11 @@ onAuthStateChanged(auth, async user => {
     installAudioUnlock();
 
     try {
-        const profileSnapshot = await getDoc(
-            doc(db, "users", user.uid)
-        );
+        const profileSnapshot = await getDoc(doc(db, "users", user.uid));
 
         if (profileSnapshot.exists()) {
             callState.profile = profileSnapshot.data();
         }
-
     } catch (error) {
         console.warn("Call profile:", error);
     }
@@ -2465,9 +2298,7 @@ onAuthStateChanged(auth, async user => {
     bindCallButtons();
     listenForIncomingCalls();
 
-    console.log(
-        "IQRANIX LiveKit calling initialized."
-    );
+    console.log("IQRANIX LiveKit calling initialized.");
 });
 
 
@@ -2494,10 +2325,7 @@ window.addEventListener("beforeunload", () => {
     callState.callListener?.();
     callState.participantListener?.();
 
-    callState.invitationWatchers.forEach(
-        unsubscribe => unsubscribe()
-    );
-
+    callState.invitationWatchers.forEach(unsubscribe => unsubscribe());
     callState.invitationWatchers.clear();
 
     if (callState.timer) {
@@ -2507,4 +2335,6 @@ window.addEventListener("beforeunload", () => {
     if (callState.room) {
         callState.room.disconnect();
     }
+
+    stopRingtones();
 });
