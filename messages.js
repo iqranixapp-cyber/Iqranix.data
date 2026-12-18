@@ -1,3 +1,4 @@
+
 import { auth, db } from "./firebase-config.js";
 
 import {
@@ -64,7 +65,6 @@ const state = {
     conversationUnsubscribe: null,
     messageUnsubscribe: null,
 
-
     selectedMessage: null,
     replyMessage: null,
 
@@ -75,8 +75,6 @@ const state = {
     recorderChunks: [],
     recordingStream: null,
     recordingStartedAt: 0,
-
-
 
     peopleModal: null
 };
@@ -279,19 +277,25 @@ function revokeObjectUrls() {
 
 /* =========================================================
    AUTHENTICATION
+   Supports direct chat links from member profiles
 ========================================================= */
 
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
     if (!user) {
         window.location.href = "login.html";
         return;
     }
 
-    // Open the Messages interface as soon as Firebase confirms the user.
-    // Profile and conversation data are loaded separately in the background.
     state.user = user;
+
     initializeApplication();
-    loadUserProfile(user);
+
+    await loadUserProfile(user);
+
+    if (!state.user || state.user.uid !== user.uid) return;
+    if (!state.profile) return;
+
+    await openConversationFromUrl();
 });
 
 async function loadUserProfile(user) {
@@ -300,7 +304,6 @@ async function loadUserProfile(user) {
             doc(db, "users", user.uid)
         );
 
-        // Ignore a late profile response if the signed-in account changed.
         if (!state.user || state.user.uid !== user.uid) return;
 
         if (!profileSnapshot.exists()) {
@@ -330,8 +333,6 @@ async function loadUserProfile(user) {
 function initializeApplication() {
     bindEvents();
 
-    // Never make the whole page wait for Firestore conversation data.
-    // Keep the list area clean while its live listener connects.
     hide("conversationLoading");
     hide("conversationEmpty");
 
@@ -341,10 +342,9 @@ function initializeApplication() {
     show("welcomeScreen");
     hide("conversationOptionsOverlay");
 
-    // Start both live listeners after Firebase authenticates the user.
-    // LiveKit incoming-call monitoring is owned by messages-livekit.js.
     listenToConversations();
-console.log("IQRANIX Messages interface opened.");
+
+    console.log("IQRANIX Messages interface opened.");
 }
 
 
@@ -365,6 +365,7 @@ function listenToConversations() {
             id: item.id,
             ...item.data()
         }));
+
         state.conversationsLoaded = true;
 
         state.conversations.sort((a, b) => {
@@ -396,14 +397,16 @@ function listenToConversations() {
     }, error => {
         console.error("Conversation listener:", error);
 
-        // Clear the loading state even when Firestore denies or fails the read.
         state.conversations = [];
         state.conversationsLoaded = true;
+
         hide("conversationLoading");
         renderConversationList();
+
         toast("Unable to load conversations. Please check your connection and try again.");
     });
 }
+
 function renderConversationList() {
     const container = $("conversationList");
     if (!container) return;
@@ -512,14 +515,14 @@ async function openConversation(conversationId) {
 
     if (!conversation) {
         toast("Conversation not found.");
-        return;
+        return false;
     }
 
     const otherUid = getOtherParticipant(conversation);
 
     if (!otherUid) {
         toast("Invalid conversation.");
-        return;
+        return false;
     }
 
     state.activeConversationId = conversationId;
@@ -539,8 +542,10 @@ async function openConversation(conversationId) {
         username: conversation.participantUsernames?.[otherUid] || "",
         photoURL: photo
     };
+
     window.IQRANIX_ACTIVE_CONTACT = state.activeContact;
     window.IQRANIX_ACTIVE_CONVERSATION_ID = conversationId;
+
     setText("contactName", name);
     setText("contactInitial", initials(name));
     setText("contactStatus", "Connected");
@@ -562,8 +567,8 @@ async function openConversation(conversationId) {
     show("activeChat");
 
     if (isMobile()) {
-    $("messagingApp")?.classList.add("chat-open");
-}
+        $("messagingApp")?.classList.add("chat-open");
+    }
 
     renderPinnedMessage(conversation);
     updateConversationOptionsLabels(conversation);
@@ -606,6 +611,8 @@ async function openConversation(conversationId) {
             toast("Unable to load messages.");
         }
     );
+
+    return true;
 }
 
 function closeChatListener() {
@@ -615,8 +622,10 @@ function closeChatListener() {
     state.activeConversationId = null;
     state.activeContact = null;
     state.activeConversation = null;
+
     window.IQRANIX_ACTIVE_CONTACT = null;
     window.IQRANIX_ACTIVE_CONVERSATION_ID = null;
+
     state.messages = [];
     state.replyMessage = null;
 
@@ -776,6 +785,7 @@ async function renderMessages() {
         scrollToBottom();
     }
 }
+
 async function renderMessageContent(bubble, message, version) {
     if (message.replyTo) {
         const reply = document.createElement("div");
@@ -1249,6 +1259,7 @@ async function sendAttachment(file, type) {
 /* =========================================================
    VOICE NOTES
 ========================================================= */
+
 function showVoiceRecordingWave() {
     const status = $("contactStatus");
     if (!status) return;
@@ -1267,6 +1278,13 @@ function showVoiceRecordingWave() {
             </span>
         </span>
     `;
+}
+
+function stopRecordingStream() {
+    if (state.recordingStream) {
+        state.recordingStream.getTracks().forEach(track => track.stop());
+        state.recordingStream = null;
+    }
 }
 
 async function startVoiceRecording() {
@@ -1568,6 +1586,8 @@ async function recallMessage(message) {
         );
     }
 }
+
+
 /* =========================================================
    DELETE FOR ME
 ========================================================= */
@@ -1886,15 +1906,20 @@ function renderPeopleResults(search) {
     });
 }
 
+
+/* =========================================================
+   START OR REUSE CONVERSATION
+========================================================= */
+
 async function startConversation(person) {
     if (!person?.uid || !state.user) {
         toast("Unable to identify this user.");
-        return;
+        return false;
     }
 
     if (person.uid === state.user.uid) {
         toast("You cannot start a conversation with yourself.");
-        return;
+        return false;
     }
 
     const ids = [state.user.uid, person.uid].sort();
@@ -1972,7 +1997,9 @@ async function startConversation(person) {
         state.peopleModal?.remove();
         state.peopleModal = null;
 
-        await openConversation(conversationId);
+        const opened = await openConversation(conversationId);
+
+        return opened;
 
     } catch (error) {
         console.error("Start conversation:", error);
@@ -1983,10 +2010,68 @@ async function startConversation(person) {
         } else {
             toast("Unable to start this conversation. Please try again.");
         }
+
+        return false;
     }
 }
 
-                  
+
+/* =========================================================
+   DIRECT CHAT FROM MEMBER PROFILE
+   Supports messages.html?uid=USER_ID
+========================================================= */
+
+async function openConversationFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const targetUid = params.get("uid");
+
+    // No UID means this is a normal Messages page visit.
+    if (!targetUid) return;
+
+    if (targetUid === state.user.uid) {
+        toast("You cannot message yourself.");
+        return;
+    }
+
+    try {
+        const personSnapshot = await getDoc(
+            doc(db, "users", targetUid)
+        );
+
+        if (!personSnapshot.exists()) {
+            toast("This member could not be found.");
+            return;
+        }
+
+        const person = {
+            uid: personSnapshot.id,
+            ...personSnapshot.data()
+        };
+
+        // Create or retrieve the conversation and open it.
+        const opened = await startConversation(person);
+
+        // Only remove the URL parameter after the chat opens successfully.
+        if (!opened) return;
+
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.delete("uid");
+
+        window.history.replaceState(
+            {},
+            document.title,
+            currentUrl.pathname +
+            currentUrl.search +
+            currentUrl.hash
+        );
+
+    } catch (error) {
+        console.error("Direct member chat error:", error);
+        toast("Unable to open this member's conversation.");
+    }
+}
+
+
 /* =========================================================
    CONVERSATION OPTIONS SHEET
 ========================================================= */
@@ -2160,7 +2245,6 @@ function bindTabButtons() {
 /* =========================================================
    CALLING
    All calling is handled exclusively by messages-livekit.js.
-   This file only publishes the active chat contact/context.
 ========================================================= */
 
 
@@ -2296,7 +2380,6 @@ function bindEvents() {
         hide("replyPreview");
     });
 
-    /* Conversation options sheet */
     $("chatMoreButton")?.addEventListener(
         "click",
         showConversationOptions
@@ -2392,6 +2475,7 @@ function bindEvents() {
     window.addEventListener("beforeunload", () => {
         state.conversationUnsubscribe?.();
         state.messageUnsubscribe?.();
+
         if (state.recordingStream) {
             state.recordingStream.getTracks().forEach(track => track.stop());
         }
