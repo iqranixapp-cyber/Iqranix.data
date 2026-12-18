@@ -56,6 +56,23 @@ import {
 } from "./follow-service.js";
 
 
+import "./verification.js";
+
+
+(function loadIqranixVerificationStyles() {
+    const stylesheetId = "iqranix-global-verification-css";
+
+    if (document.getElementById(stylesheetId)) return;
+
+    const stylesheet = document.createElement("link");
+    stylesheet.id = stylesheetId;
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "./verification.css";
+
+    document.head.appendChild(stylesheet);
+})();
+
+
 /* =========================================================
    1. ELEMENT HELPERS
 ========================================================= */
@@ -407,6 +424,13 @@ function updateProfileInformation(data) {
         elements.name,
         getMemberName(data)
     );
+
+    if (elements.name && memberUid) {
+        elements.name.setAttribute(
+            "data-iqranix-user-uid",
+            memberUid
+        );
+    }
 
     setText(
         elements.username,
@@ -2307,23 +2331,10 @@ async function openPeopleList(kind) {
 
             name.textContent = getMemberName(profile);
 
-
-            /* Show verification status in people lists */
-
-            if (profile.verified === true) {
-
-                const verified = document.createElement("span");
-
-                verified.textContent = " ✓";
-
-                verified.style.cssText = `
-                    color:#B99555;
-                    font-weight:800;
-                `;
-
-                name.appendChild(verified);
-
-            }
+            name.setAttribute(
+                "data-iqranix-user-uid",
+                profile.uid
+            );
 
 
             const username = document.createElement("small");
