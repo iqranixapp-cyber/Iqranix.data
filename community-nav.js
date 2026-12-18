@@ -8,9 +8,11 @@
    - Royal Sapphire and Champagne Gold identity
    - Compact five-item bottom navigation
    - Signed-in member avatar
+   - Global IQRANIX verification system
    - Prevents reloading the current page
    - Remembers Community entry for this tab session
    - Android/browser Back returns to index.html
+   - Community page swipe navigation
 ===================================================== */
 
 "use strict";
@@ -25,6 +27,38 @@ import {
     doc,
     getDoc
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+
+/* =====================================================
+   GLOBAL VERIFICATION SYSTEM
+===================================================== */
+
+// Starts the shared live verification system.
+// It detects identity elements carrying data-iqranix-user-uid.
+import "./verification.js";
+
+
+/* =====================================================
+   GLOBAL VERIFICATION STYLES
+===================================================== */
+
+(function loadIqranixVerificationStyles() {
+
+    const stylesheetId = "iqranix-global-verification-css";
+
+    if (document.getElementById(stylesheetId)) {
+        return;
+    }
+
+    const stylesheet = document.createElement("link");
+
+    stylesheet.id = stylesheetId;
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "./verification.css";
+
+    document.head.appendChild(stylesheet);
+
+})();
 
 
 /* =====================================================
@@ -550,6 +584,7 @@ function setupCommunityPageSwiping() {
 
             const style = window.getComputedStyle(element);
             const overflowX = style.overflowX;
+
             const canScrollHorizontally =
                 (overflowX === "auto" || overflowX === "scroll") &&
                 element.scrollWidth > element.clientWidth + 8;
@@ -625,25 +660,30 @@ function setupCommunityPageSwiping() {
         if (Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
 
         const currentIndex = COMMUNITY_SWIPE_ORDER.indexOf(currentPage);
+
         if (currentIndex < 0) return;
 
         const direction = deltaX < 0 ? 1 : -1;
         const nextIndex = currentIndex + direction;
 
-        if (nextIndex < 0 || nextIndex >= COMMUNITY_SWIPE_ORDER.length) {
+        if (
+            nextIndex < 0 ||
+            nextIndex >= COMMUNITY_SWIPE_ORDER.length
+        ) {
             return;
         }
 
         markCommunityEntered();
 
-        // A normal page navigation keeps each page's existing
-        // Firebase listeners and page initialization independent.
-        window.location.href = COMMUNITY_SWIPE_ORDER[nextIndex];
+        window.location.href =
+            COMMUNITY_SWIPE_ORDER[nextIndex];
 
     }, { passive: true });
 
     document.addEventListener("touchcancel", () => {
+
         trackingTouch = false;
+
     }, { passive: true });
 
 }
