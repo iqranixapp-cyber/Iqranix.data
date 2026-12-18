@@ -1,9 +1,7 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -12,491 +10,493 @@
     <meta name="theme-color" content="#07172F">
 
     <meta name="description"
-        content="Explore an IQRANIX community member profile.">
+        content="Discover IQRANIX community members. Connect, share and grow with the Ummah.">
 
-    <title>Member Profile | IQRANIX</title>
+    <title>Member | IQRANIX</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Amiri:wght@400;700&display=swap"
         rel="stylesheet">
 
-    <!-- Icons -->
-    <link
-        rel="stylesheet"
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <!-- Page Styles -->
+    <!-- Member Styles -->
     <link rel="stylesheet" href="member.css">
 
-    <!-- Shared Navigation -->
+    <!-- Shared Community Navigation -->
     <link rel="stylesheet" href="community-nav.css">
 
 </head>
 
-
 <body>
 
-<div class="member-app-shell">
+    <div class="member-page" id="memberPage">
 
+        <!-- =====================================
+             TOP NAVIGATION
+        ====================================== -->
 
-    <!-- =====================================
-         TOP NAVIGATION
-    ====================================== -->
-
-    <header class="member-topbar">
-
-        <button
-            type="button"
-            id="memberBackButton"
-            class="member-back-button"
-            aria-label="Go back">
-
-            <i class="fa-solid fa-arrow-left"></i>
-
-        </button>
-
-
-        <div class="member-topbar-brand">
-
-            <span class="member-brand-mark">I</span>
-
-            <span class="member-brand-name">
-                IQRANIX
-            </span>
-
-        </div>
-
-
-        <button
-            type="button"
-            id="memberMoreButton"
-            class="member-more-button"
-            aria-label="More profile options">
-
-            <i class="fa-solid fa-ellipsis"></i>
-
-        </button>
-
-
-        <!-- OPTIONS MENU -->
-
-        <div
-            id="memberMoreMenu"
-            class="member-more-menu hidden">
+        <header class="member-topbar">
 
             <button
+                class="member-icon-button"
+                id="memberBackButton"
                 type="button"
-                id="shareMemberButton">
+                aria-label="Go back">
 
-                <i class="fa-solid fa-share-nodes"></i>
-
-                <span>Share profile</span>
+                <i class="fa-solid fa-arrow-left"></i>
 
             </button>
 
+            <a href="community.html"
+                class="member-brand"
+                aria-label="IQRANIX Community">
 
-            <button
-                type="button"
-                id="reportMemberButton">
+                <span class="member-brand-mark">
+                    I
+                </span>
 
-                <i class="fa-regular fa-flag"></i>
+                <span class="member-brand-name">
+                    IQRANIX
+                </span>
 
-                <span>Report account</span>
+            </a>
 
-            </button>
+            <div class="member-topbar-actions">
 
-        </div>
+                <button
+                    class="member-icon-button"
+                    id="memberMoreButton"
+                    type="button"
+                    aria-label="More options"
+                    aria-expanded="false">
 
-    </header>
+                    <i class="fa-solid fa-ellipsis"></i>
+
+                </button>
+
+                <div
+                    class="member-more-menu"
+                    id="memberMoreMenu"
+                    hidden>
+
+                    <button
+                        type="button"
+                        id="memberShareButton">
+
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span>Share profile</span>
+
+                    </button>
+
+                    <button
+                        type="button"
+                        id="memberReportButton">
+
+                        <i class="fa-regular fa-flag"></i>
+                        <span>Report account</span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </header>
 
 
+        <!-- =====================================
+             MEMBER PROFILE
+        ====================================== -->
 
-    <!-- =====================================
-         MAIN MEMBER PROFILE
-    ====================================== -->
+        <main class="member-main">
 
-    <main class="member-main">
+            <section class="member-profile-section"
+                aria-label="Member profile">
 
+                <!-- Profile Identity -->
 
-        <!-- PROFILE IDENTITY -->
+                <div class="member-identity">
 
-        <section class="member-profile-section">
+                    <!-- Avatar -->
 
+                    <div class="member-avatar-wrapper">
 
-            <div class="member-profile-heading">
+                        <div class="member-avatar"
+                            id="memberAvatar">
 
+                            <div
+                                class="member-avatar-fallback"
+                                id="memberAvatarFallback">
 
-                <!-- PROFILE AVATAR -->
+                                <i class="fa-solid fa-user"></i>
 
-                <div class="member-avatar-wrap">
-
-                    <div class="member-avatar-ring">
-
-                        <img
-                            id="memberAvatar"
-                            class="member-avatar"
-                            src=""
-                            alt="Member profile picture"
-                            hidden
-                            decoding="async">
-
-                        <div
-                            id="memberAvatarFallback"
-                            class="member-avatar-fallback">
-
-                            <i class="fa-solid fa-user"></i>
+                            </div>
 
                         </div>
 
                     </div>
 
 
-                    <span
-                        class="member-online-indicator"
-                        aria-hidden="true">
-                    </span>
+                    <!-- Member Details -->
 
-                </div>
+                    <div class="member-identity-details">
+
+                        <div class="member-name-row">
+
+                            <h1
+                                class="member-name"
+                                id="memberName">
+
+                                Member
+
+                            </h1>
+
+                            <!--
+                                OFFICIAL IQRANIX VERIFIED BADGE
+
+                                Hidden by default.
+                                JavaScript displays this only when:
+                                users/{uid}.verified === true
+                            -->
+
+                            <span
+                                class="member-verified-badge"
+                                id="memberVerifiedBadge"
+                                aria-label="IQRANIX Verified account"
+                                title="IQRANIX Verified"
+                                role="img"
+                                hidden>
+
+                                <svg
+                                    viewBox="0 0 32 32"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    aria-hidden="true">
+
+                                    <path
+                                        d="M16 1.8
+                                        L19.7 4.4
+                                        L24.2 4.1
+                                        L26.1 8.2
+                                        L30.1 10.3
+                                        L29.5 14.8
+                                        L31.2 18.9
+                                        L28 22.1
+                                        L27.2 26.5
+                                        L22.8 27.6
+                                        L19.4 30.4
+                                        L15.5 28.6
+                                        L11.1 29.4
+                                        L8.7 25.7
+                                        L4.5 23.8
+                                        L4.7 19.3
+                                        L2.1 15.6
+                                        L4.5 11.7
+                                        L4.2 7.3
+                                        L8.3 5.1
+                                        L11.1 1.7
+                                        Z"
+                                        fill="currentColor"/>
+
+                                    <path
+                                        d="M9.5 15.9
+                                        L13.8 20.1
+                                        L22.5 11.7"
+                                        fill="none"
+                                        stroke="#07172F"
+                                        stroke-width="2.8"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"/>
+
+                                </svg>
+
+                            </span>
+
+                        </div>
 
 
+                        <p
+                            class="member-username"
+                            id="memberUsername">
 
-                <!-- MEMBER NAME -->
+                            @username
 
-                <div class="member-identity">
+                        </p>
 
-                    <div class="member-name-row">
 
-                        <h1 id="memberName">
-                            Loading member...
-                        </h1>
+                        <span class="member-type-label">
 
-                        <span
-                            class="member-verified-mark"
-                            aria-label="IQRANIX member">
-
-                            <i class="fa-solid fa-check"></i>
+                            COMMUNITY MEMBER
 
                         </span>
 
                     </div>
 
+                </div>
 
-                    <p id="memberUsername">
-                        @member
+
+                <!-- Biography -->
+
+                <div class="member-bio-section">
+
+                    <p
+                        class="member-bio"
+                        id="memberBio">
+
                     </p>
 
+                    <p class="member-motto">
 
-                    <div class="member-label">
+                        <i class="fa-solid fa-star-and-crescent"></i>
 
-                        <span class="member-label-symbol">
-                            ✦
-                        </span>
+                        Together for a better Ummah
 
-                        <span>COMMUNITY MEMBER</span>
+                    </p>
+
+                </div>
+
+
+                <!-- Member Statistics -->
+
+                <div class="member-stats">
+
+                    <button
+                        class="member-stat"
+                        type="button"
+                        aria-label="Posts">
+
+                        <strong id="memberPostsCount">
+                            0
+                        </strong>
+
+                        <span>Posts</span>
+
+                    </button>
+
+
+                    <button
+                        class="member-stat"
+                        type="button"
+                        id="memberFollowersStat">
+
+                        <strong id="memberFollowersCount">
+                            0
+                        </strong>
+
+                        <span>Followers</span>
+
+                    </button>
+
+
+                    <button
+                        class="member-stat"
+                        type="button"
+                        id="memberFollowingStat">
+
+                        <strong id="memberFollowingCount">
+                            0
+                        </strong>
+
+                        <span>Following</span>
+
+                    </button>
+
+                </div>
+
+
+                <!-- Profile Actions -->
+
+                <div class="member-actions">
+
+                    <button
+                        class="member-follow-button"
+                        id="memberFollowButton"
+                        type="button">
+
+                        <i class="fa-solid fa-user-plus"></i>
+
+                        <span>Follow</span>
+
+                    </button>
+
+
+                    <button
+                        class="member-message-button"
+                        id="memberMessageButton"
+                        type="button">
+
+                        <i class="fa-regular fa-paper-plane"></i>
+
+                        <span>Message</span>
+
+                    </button>
+
+                </div>
+
+
+                <p
+                    class="member-action-status"
+                    id="memberActionStatus"
+                    role="status"
+                    aria-live="polite">
+
+                </p>
+
+            </section>
+
+
+            <!-- =====================================
+                 MEMBER CONTENT
+            ====================================== -->
+
+            <section class="member-content-section"
+                aria-label="Member content">
+
+
+                <!-- Content Tabs -->
+
+                <div class="member-content-tabs"
+                    role="tablist"
+                    aria-label="Member content">
+
+                    <button
+                        class="member-tab active"
+                        id="memberPostsTab"
+                        type="button"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="memberPostsPanel">
+
+                        <i class="fa-solid fa-table-cells"></i>
+
+                        <span>Posts</span>
+
+                    </button>
+
+
+                    <button
+                        class="member-tab"
+                        id="memberReelsTab"
+                        type="button"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="memberReelsPanel">
+
+                        <i class="fa-solid fa-clapperboard"></i>
+
+                        <span>Reels</span>
+
+                    </button>
+
+                </div>
+
+
+                <!-- Posts Panel -->
+
+                <div
+                    class="member-content-panel active"
+                    id="memberPostsPanel"
+                    role="tabpanel"
+                    aria-labelledby="memberPostsTab">
+
+                    <div
+                        class="member-content-grid"
+                        id="memberPostsGrid">
 
                     </div>
 
                 </div>
 
-            </div>
 
+                <!-- Reels Panel -->
 
+                <div
+                    class="member-content-panel"
+                    id="memberReelsPanel"
+                    role="tabpanel"
+                    aria-labelledby="memberReelsTab"
+                    hidden>
 
-            <!-- MEMBER BIO -->
+                    <div
+                        class="member-content-grid"
+                        id="memberReelsGrid">
 
-            <div class="member-bio-area">
-
-                <p
-                    id="memberBio"
-                    class="member-bio">
-                </p>
-
-            </div>
-
-
-
-            <!-- COMMUNITY MOTTO -->
-
-            <div class="member-motto">
-
-                <span class="member-motto-icon">
-                    <i class="fa-solid fa-moon"></i>
-                </span>
-
-                <p>
-                    Together for a better Ummah
-                </p>
-
-            </div>
-
-
-
-            <!-- MEMBER STATISTICS -->
-
-            <div class="member-stats">
-
-
-                <div class="member-stat-item">
-
-                    <strong id="memberPostsCount">0</strong>
-
-                    <span>Posts</span>
+                    </div>
 
                 </div>
 
+            </section>
 
-                <div class="member-stat-divider"></div>
-
-
-                <div class="member-stat-item">
-
-                    <strong id="memberFollowersCount">0</strong>
-
-                    <span>Followers</span>
-
-                </div>
-
-
-                <div class="member-stat-divider"></div>
-
-
-                <div class="member-stat-item">
-
-                    <strong id="memberFollowingCount">0</strong>
-
-                    <span>Following</span>
-
-                </div>
-
-
-            </div>
-
-
-
-            <!-- PROFILE ACTIONS -->
-
-            <div class="member-actions">
-
-
-                <button
-                    type="button"
-                    id="memberFollowButton"
-                    class="member-follow-button">
-
-                    <i class="fa-solid fa-user-plus"></i>
-
-                    <span>Follow</span>
-
-                </button>
-
-
-                <button
-                    type="button"
-                    id="memberMessageButton"
-                    class="member-message-button">
-
-                    <i class="fa-regular fa-comment-dots"></i>
-
-                    <span>Message</span>
-
-                </button>
-
-
-            </div>
-
-
-            <p
-                id="memberActionStatus"
-                class="member-action-status"
-                aria-live="polite">
-            </p>
-
-
-        </section>
-
+        </main>
 
 
         <!-- =====================================
-             MEMBER CONTENT
+             STATUS / LOADING OVERLAY
         ====================================== -->
 
-        <section class="member-content-section">
+        <div
+            class="member-status-overlay"
+            id="memberStatusOverlay"
+            aria-live="polite"
+            aria-atomic="true">
 
+            <div class="member-status-content">
 
-            <!-- CONTENT HEADER -->
+                <div
+                    class="member-status-loader"
+                    id="memberStatusLoader">
 
-            <div class="member-content-heading">
-
-                <div>
-
-                    <span class="member-section-eyebrow">
-                        COMMUNITY JOURNEY
-                    </span>
-
-                    <h2>Shared moments</h2>
+                    <span></span>
+                    <span></span>
+                    <span></span>
 
                 </div>
 
+                <p
+                    class="member-status-message"
+                    id="memberStatusMessage">
 
-                <span class="member-content-decoration">
-                    ✦
-                </span>
+                    Loading member profile...
 
-            </div>
-
-
-
-            <!-- CONTENT TABS -->
-
-            <div class="member-content-tabs">
-
+                </p>
 
                 <button
+                    class="member-retry-button"
+                    id="memberRetryButton"
                     type="button"
-                    class="member-content-tab active"
-                    data-tab="posts">
+                    hidden>
 
-                    <i class="fa-solid fa-table-cells-large"></i>
-
-                    <span>Posts</span>
+                    Try again
 
                 </button>
 
-
-                <button
-                    type="button"
-                    class="member-content-tab"
-                    data-tab="reels">
-
-                    <i class="fa-solid fa-clapperboard"></i>
-
-                    <span>Reels</span>
-
-                </button>
-
-
             </div>
-
-
-
-            <!-- POSTS -->
-
-            <div
-                id="memberPostsPanel"
-                class="member-content-panel active">
-
-                <div
-                    id="memberPostsGrid"
-                    class="member-content-grid">
-
-                    <div class="member-loading">
-
-                        <i class="fa-solid fa-circle-notch fa-spin"></i>
-
-                        <p>Loading posts...</p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- REELS -->
-
-            <div
-                id="memberReelsPanel"
-                class="member-content-panel">
-
-                <div
-                    id="memberReelsGrid"
-                    class="member-content-grid">
-
-                    <div class="member-loading">
-
-                        <i class="fa-solid fa-circle-notch fa-spin"></i>
-
-                        <p>Loading Reels...</p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-        </section>
-
-
-    </main>
-
-
-
-    <!-- =====================================
-         PAGE STATUS
-    ====================================== -->
-
-    <div
-        id="memberPageStatus"
-        class="member-page-status hidden"
-        role="status">
-
-        <div class="member-status-content">
-
-            <div class="member-status-icon-wrap">
-
-                <i
-                    id="memberStatusIcon"
-                    class="fa-solid fa-circle-notch fa-spin">
-                </i>
-
-            </div>
-
-
-            <p id="memberStatusText">
-                Loading member account...
-            </p>
-
-
-            <button
-                type="button"
-                id="memberRetryButton"
-                class="member-retry-button hidden">
-
-                Try again
-
-            </button>
 
         </div>
+
+
+        <!-- =====================================
+             SHARED COMMUNITY NAVIGATION
+        ====================================== -->
+
+        <div id="communityNavMount"></div>
 
     </div>
 
 
-
     <!-- =====================================
-         SHARED COMMUNITY NAVIGATION
+         JAVASCRIPT
     ====================================== -->
 
-    <div id="communityNavMount"></div>
+    <script type="module" src="member.js"></script>
 
-
-</div>
-
-
-
-<!-- =====================================
-     JAVASCRIPT
-====================================== -->
-
-<script type="module" src="member.js"></script>
-
-<script type="module" src="community-nav.js"></script>
-
+    <script src="community-nav.js"></script>
 
 </body>
 
