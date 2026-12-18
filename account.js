@@ -60,6 +60,25 @@ import {
     subscribeToFollowingList
 } from "./follow-service.js";
 
+/* =========================================================
+   GLOBAL IQRANIX VERIFICATION
+========================================================= */
+
+import "./verification.js";
+
+(function loadIqranixVerificationStyles() {
+    const stylesheetId = "iqranix-global-verification-css";
+
+    if (document.getElementById(stylesheetId)) return;
+
+    const stylesheet = document.createElement("link");
+    stylesheet.id = stylesheetId;
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "./verification.css";
+
+    document.head.appendChild(stylesheet);
+})();
+
 
 /* =========================================================
    ERROR LOGGING
@@ -833,6 +852,18 @@ function renderAccount() {
 
     setText(el.accountName, name);
 
+    /*
+       The shared verification service watches this UID
+       and adds/removes the badge when users/{uid}.verified
+       changes in Firestore.
+    */
+    if (el.accountName && currentUser?.uid) {
+        el.accountName.setAttribute(
+            "data-iqranix-user-uid",
+            currentUser.uid
+        );
+    }
+
     setText(
         el.accountUsername,
         `@${userName}`
@@ -1541,13 +1572,24 @@ function createSuggestionCard(user, priority = false) {
         );
     }
 
-    card.appendChild(
-        makeElement(
-            "div",
-            "suggestion-name",
-            name
-        )
+    const suggestionName = makeElement(
+        "div",
+        "suggestion-name",
+        name
     );
+
+    /*
+       Attach the member UID so the global verification
+       service can show the correct badge on this card.
+    */
+    if (user.id) {
+        suggestionName.setAttribute(
+            "data-iqranix-user-uid",
+            user.id
+        );
+    }
+
+    card.appendChild(suggestionName);
 
     card.appendChild(
         makeElement(
