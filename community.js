@@ -38,6 +38,11 @@
 import { app, auth, db } from "./firebase-config.js";
 
 import {
+    setFollowing,
+    subscribeToFollowingList
+} from "./follow-service.js";
+
+import {
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
@@ -276,6 +281,11 @@ let posts = [];
 let stories = [];
 let users = [];
 
+// Canonical follow state shared with Account, Member and Reels pages.
+let followingIds = new Set();
+let stopFollowingList = null;
+let followRequests = new Set();
+
 // A post opened from a shared URL is tracked separately from the normal
 // 60-post feed so older posts can still be opened without changing feed order.
 let sharedPost = null;
@@ -347,6 +357,13 @@ function markCommunityEntered() {
 ============================================================ */
 
 function stopListeners() {
+    if (stopFollowingList) {
+        try { stopFollowingList(); } catch (error) {
+            console.error("Following listener cleanup:", error);
+        }
+        stopFollowingList = null;
+    }
+
     listeners.forEach(unsubscribe => {
         try {
             unsubscribe();
@@ -400,6 +417,8 @@ onAuthStateChanged(auth, async user => {
     posts = [];
     stories = [];
     users = [];
+    followingIds = new Set();
+    followRequests.clear();
 
     sharedPost = null;
     sharedPostContentSignature = "";
@@ -606,6 +625,7 @@ function setupUsernameForm() {
 
 function initializeCommunity() {
     markCommunityEntered();
+    ensurePostFollowStyles();
 
     updateProfileUI();
 
@@ -2116,6 +2136,7 @@ function startListeners() {
     listenToStories();
     listenToUsers();
     listenToOwnProfile();
+    startFollowingSync(currentUser);
 }
 
 
@@ -2656,9 +2677,8 @@ function getDisplayedFeedPosts(sourcePosts = posts) {
     }
 
     if (filter === "following") {
-        const following = currentProfile?.following || [];
         displayed = displayed.filter(post =>
-            following.includes(post.uid) || post.uid === currentUser?.uid
+            followingIds.has(post.uid) || post.uid === currentUser?.uid
         );
     }
 
@@ -2717,6 +2737,74 @@ function canPatchPostEngagement(previousPosts, nextPosts) {
     // that order, but existing cards can be moved in the DOM without replacing
     // their iframe nodes, so order changes are safe to patch too.
     return true;
+}
+
+function updatePostFollowButtons() {
+    document.querySelectorAll('.post-card [data-action="follow-author"]').forEach(button => {
+        const targetUid = button.dataset.targetUid;
+        const isFollowing = !!targetUid && followingIds.has(targetUid);
+        button.textContent = isFollowing ? "Following" : "Follow";
+        button.classList.toggle("is-following", isFollowing);
+        button.setAttribute("aria-pressed", String(isFollowing));
+        button.disabled = !targetUid || followRequests.has(targetUid);
+    });
+}
+
+function startFollowingSync(user) {
+    if (stopFollowingList) {
+        stopFollowingList();
+        stopFollowingList = null;
+    }
+
+    followingIds = new Set();
+    updatePostFollowButtons();
+
+    if (!user?.uid) return;
+
+    stopFollowingList = subscribeToFollowingList(
+        user.uid,
+        ids => {
+            followingIds = new Set(ids || []);
+            updatePostFollowButtons();
+            // Keep the Following feed filter aligned with the same relationship source.
+            if (($("feedFilter")?.value || "latest") === "following") {
+                renderFeed();
+            }
+        },
+        error => {
+            console.error("Community following sync:", error);
+            showToast("Unable to refresh follow status.");
+        }
+    );
+}
+
+async function togglePostAuthorFollow(targetUid, button) {
+    if (!currentUser) {
+        showToast("Please sign in to follow members.");
+        return;
+    }
+
+    if (!targetUid || targetUid === currentUser.uid || followRequests.has(targetUid)) {
+        return;
+    }
+
+    const shouldFollow = !followingIds.has(targetUid);
+    followRequests.add(targetUid);
+    updatePostFollowButtons();
+    if (button) button.disabled = true;
+
+    try {
+        await setFollowing(currentUser.uid, targetUid, shouldFollow);
+        // The shared onSnapshot listener is authoritative and updates every
+        // visible copy of this author's Follow button across the Community feed.
+        showToast(shouldFollow ? "You are now following this member." : "You unfollowed this member.");
+    } catch (error) {
+        console.error("Community follow action:", error);
+        showToast(error?.message || "Unable to update follow status.");
+    } finally {
+        followRequests.delete(targetUid);
+        updatePostFollowButtons();
+    }
 }
 
 function updatePostEngagementUI() {
@@ -2798,6 +2886,7 @@ function updatePostEngagementUI() {
 
     if (emptyState) emptyState.hidden = displayed.length > 0;
     if (videoContainer) videoContainer.hidden = videoPosts.length === 0;
+    updatePostFollowButtons();
 }
 
 function renderFeed() {
@@ -2925,6 +3014,60 @@ function renderBunnyPlayer(
 }
 
 
+function ensurePostFollowStyles() {
+    if (document.getElementById("iqranixPostFollowStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "iqranixPostFollowStyles";
+    style.textContent = `
+        .post-user-info {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .post-name-line {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            min-width: 0;
+        }
+        .post-profile-link {
+            color: inherit;
+            text-decoration: none;
+            min-width: 0;
+        }
+        .post-profile-link:hover .post-username {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        .post-follow-button {
+            flex: 0 0 auto;
+            min-width: 76px;
+            min-height: 29px;
+            padding: 5px 13px;
+            border: 1px solid #07845D;
+            border-radius: 999px;
+            background: #07845D;
+            color: #fff;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.2;
+            cursor: pointer;
+            transition: background .18s ease, color .18s ease, opacity .18s ease;
+        }
+        .post-follow-button.is-following {
+            background: #fff;
+            color: #07845D;
+        }
+        .post-follow-button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
 /* ============================================================
    40. POST CARD
 ============================================================ */
@@ -2949,7 +3092,23 @@ function renderPost(post, mediaLoading = "lazy") {
             <header class="post-header">
                 <img class="post-profile-photo" src="${escapeHTML(post.avatar || getAvatar({}))}" alt="Profile" loading="lazy">
                 <div class="post-user-info">
-                    <h4 class="post-username">${escapeHTML(post.authorName || "IQRANIX Member")}</h4>
+                    <div class="post-name-line">
+                        <a class="post-profile-link"
+                            href="member.html?uid=${encodeURIComponent(post.uid || "")}" 
+                            aria-label="View ${escapeHTML(post.authorName || "IQRANIX Member")} profile">
+                            <h4 class="post-username">${escapeHTML(post.authorName || "IQRANIX Member")}</h4>
+                        </a>
+                        ${!ownPost && post.uid ? `
+                            <button type="button"
+                                class="post-follow-button ${followingIds.has(post.uid) ? "is-following" : ""}"
+                                data-action="follow-author"
+                                data-target-uid="${escapeHTML(post.uid)}"
+                                aria-pressed="${followingIds.has(post.uid) ? "true" : "false"}"
+                                ${followRequests.has(post.uid) ? "disabled" : ""}>
+                                ${followingIds.has(post.uid) ? "Following" : "Follow"}
+                            </button>
+                        ` : ""}
+                    </div>
                     <p class="post-meta">@${escapeHTML(post.username || "member")} <span aria-hidden="true">·</span> ${getTimeAgo(post.createdAt)}</p>
                 </div>
                 <div class="post-menu-wrap">
@@ -3004,6 +3163,13 @@ function attachPostActions(container) {
                 const action = button.dataset.action;
                 const postId = card.dataset.postId;
 
+                if (action === "follow-author") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    await togglePostAuthorFollow(button.dataset.targetUid, button);
+                    return;
+                }
+
                 if (action === "like") {
                     await toggleLike(postId);
                 }
@@ -3048,6 +3214,8 @@ function attachPostActions(container) {
                 }
             });
         });
+
+    updatePostFollowButtons();
 }
 
 
