@@ -37,6 +37,9 @@
 
 import { app, auth, db } from "./firebase-config.js";
 
+// Shared live verification badge system (users/{uid}.verified).
+import "./verification.js";
+
 import {
     setFollowing,
     subscribeToFollowingList
@@ -109,6 +112,17 @@ const BUNNY_RETRY_DELAYS = [
 ============================================================ */
 
 const $ = id => document.getElementById(id);
+
+(function loadIqranixVerificationStyles() {
+    const stylesheetId = "iqranix-global-verification-css";
+    if (document.getElementById(stylesheetId)) return;
+
+    const stylesheet = document.createElement("link");
+    stylesheet.id = stylesheetId;
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "./verification.css";
+    document.head.appendChild(stylesheet);
+})();
 
 function addEvent(id, event, callback) {
     const element = $(id);
@@ -670,6 +684,11 @@ function updateProfileUI() {
     const avatar = getAvatar(currentProfile);
 
     setText("profileName", name);
+
+    const profileNameElement = $("profileName");
+    if (profileNameElement) {
+        profileNameElement.dataset.iqranixUserUid = currentUser?.uid || "";
+    }
 
     const usernameHeading = $("profileUsernameHeading");
 
@@ -3096,7 +3115,7 @@ function renderPost(post, mediaLoading = "lazy") {
                         <a class="post-profile-link"
                             href="member.html?uid=${encodeURIComponent(post.uid || "")}" 
                             aria-label="View ${escapeHTML(post.authorName || "IQRANIX Member")} profile">
-                            <h4 class="post-username">${escapeHTML(post.authorName || "IQRANIX Member")}</h4>
+                            <h4 class="post-username" data-iqranix-user-uid="${escapeHTML(post.uid || "")}">${escapeHTML(post.authorName || "IQRANIX Member")}</h4>
                         </a>
                         ${!ownPost && post.uid ? `
                             <button type="button"
@@ -3378,7 +3397,7 @@ function renderComments(comments) {
 
                     <div class="comment-bubble">
 
-                        <strong>
+                        <strong data-iqranix-user-uid="${escapeHTML(comment.uid || "")}">
                             ${escapeHTML(comment.authorName || "IQRANIX Member")}
                         </strong>
 
@@ -3779,7 +3798,7 @@ function renderStories() {
                 <span class="nur-story-ring">
                     <img src="${escapeHTML(story.avatar || getAvatar({}))}" alt="" loading="lazy">
                 </span>
-                <span class="nur-story-name">${escapeHTML(story.username || story.authorName || "Member")}</span>
+                <span class="nur-story-name" data-iqranix-user-uid="${escapeHTML(story.uid || "")}">${escapeHTML(story.username || story.authorName || "Member")}</span>
             </button>
         `).join("");
     }
@@ -3931,7 +3950,7 @@ function showStory(story) {
                 class="story-author-avatar">
 
             <div>
-                <h3>
+                <h3 data-iqranix-user-uid="${escapeHTML(story.uid || "")}">
                     ${escapeHTML(story.authorName || "Member")}
                 </h3>
 
@@ -4124,7 +4143,7 @@ function renderDiscoverPeople(userList) {
                     alt=""
                     loading="lazy">
 
-                <h4>
+                <h4 data-iqranix-user-uid="${escapeHTML(user.uid || "")}">
                     ${escapeHTML(getDisplayName(user))}
                 </h4>
 
