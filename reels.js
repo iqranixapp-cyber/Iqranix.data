@@ -59,6 +59,27 @@ import {
     subscribeToFollowingList
 } from "./follow-service.js";
 
+/* ============================================================
+   GLOBAL IQRANIX VERIFICATION
+   Watches users/{uid}.verified and updates every matching
+   identity on this page in real time.
+============================================================ */
+
+import "./verification.js";
+
+(function loadIqranixVerificationStyles() {
+    const stylesheetId = "iqranix-global-verification-css";
+
+    if (document.getElementById(stylesheetId)) return;
+
+    const stylesheet = document.createElement("link");
+    stylesheet.id = stylesheetId;
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "./verification.css";
+
+    document.head.appendChild(stylesheet);
+})();
+
 
 /* ============================================================
    2. CONFIGURATION
@@ -822,7 +843,9 @@ function createReelCard(reel, index) {
                     decoding="async">
 
                 <div class="reel-user-details">
-                    <span class="reel-user-name">
+                    <span
+                        class="reel-user-name"
+                        data-iqranix-user-uid="${escapeHTML(creatorUid)}">
                         ${escapeHTML(creatorName)}
                     </span>
                 </div>
@@ -1565,7 +1588,7 @@ async function loadReelComments(reel) {
             const owner = data.uid === currentUser?.uid;
             return `<article class="comment-row" data-comment-row="${escapeHTML(commentDoc.id)}">
               <img class="comment-avatar" src="${escapeHTML(avatar)}" alt="" loading="lazy">
-              <div class="comment-main"><div class="comment-meta"><b>${escapeHTML(data.authorName || "IQRANIX Member")}</b><time>${escapeHTML(formatCommentTime(data.createdAt))}</time></div>
+              <div class="comment-main"><div class="comment-meta"><b data-iqranix-user-uid="${escapeHTML(data.uid || "")}">${escapeHTML(data.authorName || "IQRANIX Member")}</b><time>${escapeHTML(formatCommentTime(data.createdAt))}</time></div>
               <p class="comment-text">${escapeHTML(data.text || "")}</p>
               ${owner ? `<button class="comment-delete" type="button" data-delete-comment="${escapeHTML(commentDoc.id)}">Delete</button>` : ""}</div></article>`;
         }).join("");
@@ -2757,7 +2780,9 @@ function renderShareContacts(contacts) {
                 decoding="async">
 
             <span>
-                <span class="share-contact-name">
+                <span
+                    class="share-contact-name"
+                    data-iqranix-user-uid="${escapeHTML(contact.uid || "")}">
                     ${escapeHTML(contact.name)}
                 </span>
 
