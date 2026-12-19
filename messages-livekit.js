@@ -170,6 +170,8 @@ const callState = {
 
     audioElements: new Map(),
     audioTracks: new Map(),
+    // One active remote microphone track per participant identity.
+    audioParticipantKeys: new Map(),
 
     participantTiles: new Map(),
 
@@ -599,6 +601,12 @@ function removeRemoteAudioTrack(track) {
 
     callState.audioElements.delete(key);
     callState.audioTracks.delete(key);
+
+    // Do not clear a newer track mapping when an older track unsubscribes late.
+    const uid = audio?.dataset?.uid || track?.participant?.identity || null;
+    if (uid && callState.audioParticipantKeys.get(uid) === key) {
+        callState.audioParticipantKeys.delete(uid);
+    }
 }
 
 
@@ -622,6 +630,8 @@ function removeRemoteAudio(uid) {
             callState.audioTracks.delete(key);
         }
     }
+
+    callState.audioParticipantKeys.delete(uid);
 }
 
 
@@ -1194,7 +1204,7 @@ function bindRoomEvents(room) {
     room.on(
         RoomEvent.TrackSubscribed,
         (track, publication, participant) => {
-            attachRemoteTrack(track, participant);
+            attachRemoteTrack(track, participant, publication);
         }
     );
 
@@ -1407,9 +1417,24 @@ function renderLocalParticipant() {
    REMOTE TRACK ATTACHMENT
 ========================================================= */
 
-function attachRemoteTrack(track, participant) {
+function attachRemoteTrack(track, participant, publication = null) {
     const room = callState.room;
     if (!room || !participant || !track) return;
+
+    // Only microphone publications should be played as participant audio.
+    // This excludes screen-share audio and other non-microphone sources.
+    if (
+        track.kind === Track.Kind.Audio &&
+        publication?.source &&
+        publication.source !== Track.Source.Microphone
+    ) {
+        console.log(
+            "[IQRANIX AUDIO] Ignored non-microphone audio source:",
+            participant.identity,
+            publication.source
+        );
+        return;
+    }
 
     // Never attach or play the local microphone as remote audio.
     if (
@@ -1486,11 +1511,32 @@ function attachRemoteTrack(track, participant) {
         existingTrack === track &&
         existingAudio.isConnected
     ) {
+        callState.audioParticipantKeys.set(uid, key);
         return;
     }
 
     if (existingAudio) {
         removeRemoteAudioTrack(existingTrack || track);
+    }
+
+    // A participant must never have two microphone audio elements playing.
+    // Replace any older/different track before attaching this one.
+    const previousKey = callState.audioParticipantKeys.get(uid);
+    if (previousKey && previousKey !== key) {
+        const previousTrack = callState.audioTracks.get(previousKey);
+        if (previousTrack) {
+            removeRemoteAudioTrack(previousTrack);
+        } else {
+            const previousAudio = callState.audioElements.get(previousKey);
+            if (previousAudio) {
+                previousAudio.pause();
+                previousAudio.srcObject = null;
+                previousAudio.remove();
+            }
+            callState.audioElements.delete(previousKey);
+            callState.audioTracks.delete(previousKey);
+            callState.audioParticipantKeys.delete(uid);
+        }
     }
 
     const audio = track.attach();
@@ -1508,6 +1554,7 @@ function attachRemoteTrack(track, participant) {
 
     callState.audioElements.set(key, audio);
     callState.audioTracks.set(key, track);
+    callState.audioParticipantKeys.set(uid, key);
 
     const playback = audio.play();
 
@@ -1574,9 +1621,19 @@ function renderExistingParticipants() {
 
         participant.trackPublications.forEach(publication => {
             if (publication.isSubscribed && publication.track) {
+                // Keep video publications, but only attach microphone audio.
+                if (
+                    publication.kind === Track.Kind.Audio &&
+                    publication.source &&
+                    publication.source !== Track.Source.Microphone
+                ) {
+                    return;
+                }
+
                 attachRemoteTrack(
                     publication.track,
-                    participant
+                    participant,
+                    publication
                 );
             }
         });
@@ -2584,6 +2641,7 @@ async function cleanupCall() {
 
     callState.audioElements.clear();
     callState.audioTracks.clear();
+    callState.audioParticipantKeys.clear();
 
     callState.participantTiles.forEach(tile => {
         tile.querySelectorAll("video").forEach(video => {
