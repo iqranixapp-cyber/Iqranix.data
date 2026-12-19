@@ -60,7 +60,7 @@ const AGORA_WORKER_URL =
     "https://iqranix-agora-token.athmanbilal16.workers.dev";
 
 const AGORA_APP_ID =
-    "7b0393a2dc4d4af98dc4fcbf3c0d43f";
+    "7b0393a2dc4d4af98dc4fcbfb3c0d43f";
 
 const MAX_GROUP_PARTICIPANTS = 10;
 
