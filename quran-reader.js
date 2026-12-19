@@ -1,8 +1,17 @@
 
 /* =========================================================
-   IQRANIX QURAN READER
+   IQRANIX — IMMERSIVE QURAN READER
    AlQuran Cloud API
-   604 Quran pages | Uthmani Arabic
+   604 pages | Uthmani Arabic
+
+   UPDATED:
+   - Full-screen reading
+   - Automatic Arabic text fitting
+   - Responsive page recalculation
+   - Horizontal swipe navigation
+   - Preserves all verses
+   - Existing Surah/Juz navigation
+   - Reading appearance settings
 ========================================================= */
 
 const API_BASE = "https://api.alquran.cloud/v1";
@@ -20,28 +29,32 @@ const el = {
     pageSurahName: document.getElementById("pageSurahName"),
     pageJuz: document.getElementById("pageJuz"),
 
-    // FIX: This element was missing in the previous JS.
     mushafContainer: document.getElementById("mushafContainer"),
 
     mushafPage: document.getElementById("mushafPage"),
     mushafPageNumber: document.getElementById("mushafPageNumber"),
+
     surahHeading: document.getElementById("surahHeading"),
     surahHeadingName: document.getElementById("surahHeadingName"),
+
     basmalah: document.getElementById("basmalah"),
     mushafText: document.getElementById("mushafText"),
 
     readerLoading: document.getElementById("readerLoading"),
     readerError: document.getElementById("readerError"),
     readerErrorMessage: document.getElementById("readerErrorMessage"),
+
     retryPage: document.getElementById("retryPage"),
 
     previousPage: document.getElementById("previousPage"),
     nextPage: document.getElementById("nextPage"),
+
     currentPage: document.getElementById("currentPage"),
     totalPages: document.getElementById("totalPages"),
 
     openReaderSettings: document.getElementById("openReaderSettings"),
     closeReaderSettings: document.getElementById("closeReaderSettings"),
+
     readerSettingsOverlay: document.getElementById("readerSettingsOverlay"),
 
     readerToast: document.getElementById("readerToast")
@@ -49,7 +62,7 @@ const el = {
 
 
 /* =========================================================
-   CHECK REQUIRED HTML ELEMENTS
+   REQUIRED ELEMENT VALIDATION
 ========================================================= */
 
 const requiredElements = [
@@ -80,7 +93,7 @@ const missingElements = requiredElements.filter(
 
 if (missingElements.length) {
     console.error(
-        "IQRANIX Quran Reader: Missing HTML elements:",
+        "IQRANIX: Missing HTML elements:",
         missingElements
     );
 }
@@ -102,9 +115,12 @@ let activeController = null;
 let navigationToken = 0;
 
 let toastTimeout = null;
+let fitFrame = null;
 
 let touchStartX = 0;
 let touchStartY = 0;
+
+let currentPageData = null;
 
 
 /* =========================================================
@@ -147,7 +163,7 @@ async function apiRequest(endpoint, signal) {
 
 
 /* =========================================================
-   TOAST MESSAGE
+   TOAST
 ========================================================= */
 
 function showToast(message) {
@@ -173,9 +189,7 @@ function showToast(message) {
 function showLoading() {
 
     el.readerLoading.hidden = false;
-
     el.readerError.hidden = true;
-
     el.mushafPage.hidden = true;
 }
 
@@ -238,7 +252,7 @@ async function loadSurahs() {
         el.surahSelect.innerHTML =
             '<option value="">Unable to load Surahs</option>';
 
-        showToast("Could not load Surahs. Check your connection.");
+        showToast("Could not load Surahs.");
 
         return false;
     }
@@ -246,7 +260,7 @@ async function loadSurahs() {
 
 
 /* =========================================================
-   LOAD JUZ SELECTOR
+   LOAD JUZ LIST
 ========================================================= */
 
 function loadJuzList() {
@@ -268,91 +282,6 @@ function loadJuzList() {
 
 
 /* =========================================================
-   LOAD QURAN PAGE
-========================================================= */
-
-async function loadPage(pageNumber) {
-
-    const page = Number(pageNumber);
-
-    if (
-        !Number.isInteger(page) ||
-        page < 1 ||
-        page > TOTAL_PAGES
-    ) {
-        return;
-    }
-
-    // Invalidate any pending Surah/Juz navigation.
-    navigationToken++;
-
-    currentPage = page;
-
-    // Cancel the previous page request.
-    if (activeController) {
-        activeController.abort();
-    }
-
-    activeController = new AbortController();
-
-    const controller = activeController;
-
-    showLoading();
-
-    try {
-
-        let data = pageCache.get(page);
-
-        if (!data) {
-
-            data = await apiRequest(
-                `/page/${page}/quran-uthmani`,
-                controller.signal
-            );
-
-            if (
-                !data ||
-                !Array.isArray(data.ayahs) ||
-                data.ayahs.length === 0
-            ) {
-                throw new Error(
-                    "No Quran verses were returned for this page."
-                );
-            }
-
-            pageCache.set(page, data);
-        }
-
-        // Ignore outdated requests.
-        if (
-            controller.signal.aborted ||
-            controller !== activeController
-        ) {
-            return;
-        }
-
-        renderPage(data);
-
-    } catch (error) {
-
-        if (error.name === "AbortError") {
-            return;
-        }
-
-        console.error("Page loading error:", error);
-
-        if (controller !== activeController) {
-            return;
-        }
-
-        showError(
-            "Unable to load this Quran page. Please check your internet connection and try again."
-        );
-    }
-}
-
-
-/* =========================================================
    ARABIC NUMBER CONVERSION
 ========================================================= */
 
@@ -368,7 +297,7 @@ function toArabicNumber(number) {
 
 
 /* =========================================================
-   RENDER SURAH HEADING
+   SURAH HEADING
 ========================================================= */
 
 function renderSurahHeading(surah) {
@@ -384,7 +313,7 @@ function renderSurahHeading(surah) {
 
 
 /* =========================================================
-   CREATE SURAH SECTION
+   CREATE SURAH DIVIDER
 ========================================================= */
 
 function createSurahSection(surah) {
@@ -434,14 +363,13 @@ function createBasmalah() {
 
 /* =========================================================
    RENDER QURAN TEXT
+
+   Preserve every ayah returned by the API.
 ========================================================= */
 
 function renderQuranText(ayahs) {
 
-    el.mushafText.replaceChildren();
-
-    // Let Arabic verses wrap naturally.
-    el.mushafText.style.display = "block";
+    const fragment = document.createDocumentFragment();
 
     let previousSurah = null;
 
@@ -451,25 +379,25 @@ function renderQuranText(ayahs) {
 
         if (!surah) return;
 
-        // Detect a transition into another Surah.
         const isNewSurah =
             previousSurah !== null &&
             previousSurah.number !== surah.number;
 
         if (isNewSurah) {
 
-            el.mushafText.appendChild(
+            fragment.appendChild(
                 createSurahSection(surah)
             );
 
-            // Surah At-Tawbah does not begin with Bismillah.
             if (
                 surah.number !== 9 &&
                 surah.number !== 1
             ) {
-                el.mushafText.appendChild(
+
+                fragment.appendChild(
                     createBasmalah()
                 );
+
             }
         }
 
@@ -479,7 +407,7 @@ function renderQuranText(ayahs) {
 
         verse.textContent = ayah.text;
 
-        el.mushafText.appendChild(verse);
+        fragment.appendChild(verse);
 
         const marker = document.createElement("span");
 
@@ -488,16 +416,164 @@ function renderQuranText(ayahs) {
         marker.textContent =
             ` ۝${toArabicNumber(ayah.numberInSurah)} `;
 
-        el.mushafText.appendChild(marker);
+        fragment.appendChild(marker);
 
         previousSurah = surah;
 
     });
+
+    el.mushafText.replaceChildren(fragment);
+
 }
 
 
 /* =========================================================
-   RENDER COMPLETE PAGE
+   AUTOMATIC PAGE TEXT FITTING
+
+   Each page is measured independently.
+
+   The system adjusts:
+   - Arabic font size
+   - Line spacing
+
+   It never removes or truncates verses.
+========================================================= */
+
+function fitMushafText() {
+
+    if (
+        el.mushafPage.hidden ||
+        !el.mushafText ||
+        !el.mushafText.isConnected
+    ) {
+        return;
+    }
+
+    const text = el.mushafText;
+
+    if (!text.children.length) return;
+
+    // Ensure the text area is available for measurement.
+    text.style.overflowY = "hidden";
+
+    // Start with a comfortable reading size.
+    const isSmallScreen = window.innerWidth <= 380;
+
+    const baseSize = isSmallScreen ? 19 : 23;
+
+    const minimumSize = 12;
+
+    const maximumSize = baseSize;
+
+    let fontSize = maximumSize;
+
+    let lineHeight = 1.85;
+
+    // Reset before calculating.
+    text.style.fontSize = `${fontSize}px`;
+
+    text.style.lineHeight = lineHeight;
+
+    // Force browser layout calculation.
+    void text.offsetHeight;
+
+    let attempts = 0;
+
+    const maxAttempts = 100;
+
+    while (
+        text.scrollHeight > text.clientHeight + 1 &&
+        attempts < maxAttempts
+    ) {
+
+        attempts++;
+
+        if (lineHeight > 1.25) {
+
+            lineHeight = Math.max(
+                1.25,
+                lineHeight - 0.04
+            );
+
+        } else if (fontSize > minimumSize) {
+
+            fontSize = Math.max(
+                minimumSize,
+                fontSize - 0.25
+            );
+
+        } else {
+
+            break;
+        }
+
+        text.style.fontSize = `${fontSize}px`;
+
+        text.style.lineHeight = lineHeight;
+
+        void text.offsetHeight;
+    }
+
+    // Determine whether the entire text fits.
+    const fits =
+        text.scrollHeight <= text.clientHeight + 1;
+
+    if (fits) {
+
+        text.style.overflowY = "hidden";
+
+        text.scrollTop = 0;
+
+    } else {
+
+        /*
+         * Extremely dense pages or unusually short screens:
+         * retain all text and make the text area scrollable
+         * instead of hiding the remaining verses.
+         */
+
+        text.style.overflowY = "auto";
+
+        text.scrollTop = 0;
+
+        console.warn(
+            `IQRANIX: Page ${currentPage} requires additional scrolling at minimum readable font size.`
+        );
+
+    }
+
+    text.style.overflowX = "hidden";
+
+    text.dataset.fitted = "true";
+
+    text.dataset.fontSize = String(fontSize);
+
+}
+
+
+/* =========================================================
+   SCHEDULE PAGE FITTING
+========================================================= */
+
+function schedulePageFit() {
+
+    if (fitFrame) {
+        cancelAnimationFrame(fitFrame);
+    }
+
+    fitFrame = requestAnimationFrame(() => {
+
+        fitFrame = null;
+
+        fitMushafText();
+
+    });
+
+}
+
+
+/* =========================================================
+   RENDER COMPLETE MUSHAF PAGE
 ========================================================= */
 
 function renderPage(data) {
@@ -522,10 +598,12 @@ function renderPage(data) {
         return;
     }
 
+    currentPageData = data;
+
     // Surah heading.
     renderSurahHeading(firstSurah);
 
-    // Separate Bismillah for pages beginning at a Surah's first verse.
+    // Separate Basmalah when required.
     const showBasmalah =
         firstAyah.numberInSurah === 1 &&
         firstSurah.number !== 1 &&
@@ -533,14 +611,14 @@ function renderPage(data) {
 
     el.basmalah.hidden = !showBasmalah;
 
-    // Quran verses.
+    // All Quran verses.
     renderQuranText(ayahs);
 
-    // Page number.
+    // Mushaf page number.
     el.mushafPageNumber.textContent =
         toArabicNumber(currentPage);
 
-    // Juz information.
+    // Juz.
     const juzNumber = firstAyah.juz || 1;
 
     el.pageJuz.textContent =
@@ -551,39 +629,118 @@ function renderPage(data) {
 
     el.totalPages.textContent = TOTAL_PAGES;
 
-    // Update Surah selector.
+    // Internal navigation selectors.
     el.surahSelect.value =
         String(firstSurah.number);
 
-    // Update Juz selector.
     el.juzSelect.value =
         String(juzNumber);
 
-    // Previous page.
-    el.previousPage.disabled =
-        currentPage === 1;
-
-    // Next page.
-    el.nextPage.disabled =
-        currentPage === TOTAL_PAGES;
-
-    el.previousPage.style.opacity =
-        currentPage === 1 ? "0.4" : "1";
-
-    el.nextPage.style.opacity =
-        currentPage === TOTAL_PAGES ? "0.4" : "1";
-
-    // Display the completed Mushaf page.
+    // Display the page before measuring its dimensions.
     hideLoading();
 
     el.readerError.hidden = true;
 
     el.mushafPage.hidden = false;
+
+    // Reset previous fitting.
+    el.mushafText.style.fontSize = "";
+    el.mushafText.style.lineHeight = "";
+    el.mushafText.style.overflowY = "hidden";
+
+    el.mushafText.dataset.fitted = "false";
+
+    // Fit after the browser calculates the page layout.
+    schedulePageFit();
+
 }
 
 
 /* =========================================================
-   PREVIOUS PAGE
+   LOAD PAGE
+========================================================= */
+
+async function loadPage(pageNumber) {
+
+    const page = Number(pageNumber);
+
+    if (
+        !Number.isInteger(page) ||
+        page < 1 ||
+        page > TOTAL_PAGES
+    ) {
+        return;
+    }
+
+    navigationToken++;
+
+    currentPage = page;
+
+    if (activeController) {
+        activeController.abort();
+    }
+
+    activeController = new AbortController();
+
+    const controller = activeController;
+
+    showLoading();
+
+    try {
+
+        let data = pageCache.get(page);
+
+        if (!data) {
+
+            data = await apiRequest(
+                `/page/${page}/quran-uthmani`,
+                controller.signal
+            );
+
+            if (
+                !data ||
+                !Array.isArray(data.ayahs) ||
+                data.ayahs.length === 0
+            ) {
+
+                throw new Error(
+                    "No Quran verses were returned."
+                );
+            }
+
+            pageCache.set(page, data);
+        }
+
+        if (
+            controller.signal.aborted ||
+            controller !== activeController
+        ) {
+            return;
+        }
+
+        renderPage(data);
+
+    } catch (error) {
+
+        if (error.name === "AbortError") {
+            return;
+        }
+
+        console.error("Page loading error:", error);
+
+        if (controller !== activeController) {
+            return;
+        }
+
+        showError(
+            "Unable to load this Quran page. Please check your internet connection and try again."
+        );
+    }
+}
+
+
+/* =========================================================
+   PAGE NAVIGATION
 ========================================================= */
 
 function previousPage() {
@@ -594,10 +751,6 @@ function previousPage() {
 }
 
 
-/* =========================================================
-   NEXT PAGE
-========================================================= */
-
 function nextPage() {
 
     if (currentPage >= TOTAL_PAGES) return;
@@ -607,7 +760,7 @@ function nextPage() {
 
 
 /* =========================================================
-   GO TO SELECTED SURAH
+   GO TO SURAH
 ========================================================= */
 
 async function goToSurah(surahNumber) {
@@ -624,6 +777,10 @@ async function goToSurah(surahNumber) {
 
     const requestToken = ++navigationToken;
 
+    if (activeController) {
+        activeController.abort();
+    }
+
     showLoading();
 
     try {
@@ -639,7 +796,6 @@ async function goToSurah(surahNumber) {
             surahCache.set(number, data);
         }
 
-        // Ignore an outdated Surah selection.
         if (requestToken !== navigationToken) {
             return;
         }
@@ -671,7 +827,7 @@ async function goToSurah(surahNumber) {
 
 
 /* =========================================================
-   GO TO SELECTED JUZ
+   GO TO JUZ
 ========================================================= */
 
 async function goToJuz(juzNumber) {
@@ -688,6 +844,10 @@ async function goToJuz(juzNumber) {
 
     const requestToken = ++navigationToken;
 
+    if (activeController) {
+        activeController.abort();
+    }
+
     showLoading();
 
     try {
@@ -703,7 +863,6 @@ async function goToJuz(juzNumber) {
             juzCache.set(number, data);
         }
 
-        // Ignore an outdated Juz selection.
         if (requestToken !== navigationToken) {
             return;
         }
@@ -735,7 +894,7 @@ async function goToJuz(juzNumber) {
 
 
 /* =========================================================
-   PAGE COLOUR SETTINGS
+   READER APPEARANCE
 ========================================================= */
 
 function setPageTheme(theme) {
@@ -771,16 +930,13 @@ function setPageTheme(theme) {
 
     } catch (error) {
 
-        console.warn(
-            "Theme preference could not be saved."
-        );
+        console.warn("Theme preference could not be saved.");
+
     }
+
+    schedulePageFit();
 }
 
-
-/* =========================================================
-   LOAD SAVED PAGE COLOUR
-========================================================= */
 
 function loadSavedTheme() {
 
@@ -794,9 +950,8 @@ function loadSavedTheme() {
 
     } catch (error) {
 
-        console.warn(
-            "Theme preference unavailable."
-        );
+        console.warn("Theme preference unavailable.");
+
     }
 
     setPageTheme(theme);
@@ -804,7 +959,7 @@ function loadSavedTheme() {
 
 
 /* =========================================================
-   SETTINGS OPEN AND CLOSE
+   SETTINGS PANEL
 ========================================================= */
 
 function openSettings() {
@@ -823,61 +978,110 @@ function closeSettings() {
    HORIZONTAL PAGE SWIPING
 ========================================================= */
 
-const swipeArea = el.mushafContainer;
+el.mushafContainer.addEventListener(
+    "touchstart",
+    event => {
+
+        const touch = event.changedTouches[0];
+
+        touchStartX = touch.screenX;
+
+        touchStartY = touch.screenY;
+
+    },
+    { passive: true }
+);
 
 
-swipeArea.addEventListener("touchstart", event => {
+el.mushafContainer.addEventListener(
+    "touchend",
+    event => {
 
-    touchStartX = event.changedTouches[0].screenX;
+        const touch = event.changedTouches[0];
 
-    touchStartY = event.changedTouches[0].screenY;
+        const differenceX = touch.screenX - touchStartX;
 
-}, { passive: true });
+        const differenceY = touch.screenY - touchStartY;
+
+        if (
+            Math.abs(differenceX) < 65 ||
+            Math.abs(differenceX) < Math.abs(differenceY)
+        ) {
+            return;
+        }
+
+        // Swipe left = next page.
+        // Swipe right = previous page.
+
+        if (differenceX < 0) {
+
+            nextPage();
+
+        } else {
+
+            previousPage();
+
+        }
+
+    },
+    { passive: true }
+);
 
 
-swipeArea.addEventListener("touchend", event => {
+/* =========================================================
+   RESPONSIVE PAGE RECALCULATION
+========================================================= */
 
-    const touchEndX = event.changedTouches[0].screenX;
+// Screen rotation and resizing.
+window.addEventListener(
+    "resize",
+    schedulePageFit
+);
 
-    const touchEndY = event.changedTouches[0].screenY;
-
-    const differenceX = touchEndX - touchStartX;
-
-    const differenceY = touchEndY - touchStartY;
-
-    // Ignore vertical gestures and short movements.
-    if (
-        Math.abs(differenceX) < 65 ||
-        Math.abs(differenceX) < Math.abs(differenceY)
-    ) {
-        return;
+window.addEventListener(
+    "orientationchange",
+    () => {
+        setTimeout(schedulePageFit, 200);
     }
+);
 
-    if (differenceX < 0) {
 
-        nextPage();
+// Watch Mushaf dimensions for layout changes.
+if ("ResizeObserver" in window) {
 
-    } else {
+    const pageResizeObserver = new ResizeObserver(() => {
 
-        previousPage();
-    }
+        if (!el.mushafPage.hidden) {
+            schedulePageFit();
+        }
 
-}, { passive: true });
+    });
+
+    pageResizeObserver.observe(el.mushafPage);
+
+    pageResizeObserver.observe(el.mushafText);
+
+}
+
+
+/* =========================================================
+   FONT LOADING RECALCULATION
+========================================================= */
+
+if (document.fonts) {
+
+    document.fonts.ready.then(() => {
+
+        schedulePageFit();
+
+    });
+
+}
 
 
 /* =========================================================
    EVENT LISTENERS
 ========================================================= */
-
-el.previousPage.addEventListener(
-    "click",
-    previousPage
-);
-
-el.nextPage.addEventListener(
-    "click",
-    nextPage
-);
 
 el.retryPage.addEventListener("click", () => {
 
@@ -912,14 +1116,16 @@ el.closeReaderSettings?.addEventListener(
 );
 
 
-el.readerSettingsOverlay?.addEventListener("click", event => {
+el.readerSettingsOverlay?.addEventListener(
+    "click",
+    event => {
 
-    if (event.target === el.readerSettingsOverlay) {
+        if (event.target === el.readerSettingsOverlay) {
+            closeSettings();
+        }
 
-        closeSettings();
     }
-
-});
+);
 
 
 document.querySelectorAll(".colour-option").forEach(button => {
@@ -939,9 +1145,7 @@ document.querySelectorAll(".colour-option").forEach(button => {
 
 document.addEventListener("keydown", event => {
 
-    if (
-        el.readerSettingsOverlay?.classList.contains("open")
-    ) {
+    if (el.readerSettingsOverlay?.classList.contains("open")) {
 
         if (event.key === "Escape") {
             closeSettings();
@@ -950,9 +1154,10 @@ document.addEventListener("keydown", event => {
         return;
     }
 
-    // Do not turn pages while using a selector or input.
     if (
-        event.target.matches("input, select, textarea, button")
+        event.target.matches(
+            "input, select, textarea, button"
+        )
     ) {
         return;
     }
@@ -966,6 +1171,7 @@ document.addEventListener("keydown", event => {
     if (event.key === "ArrowLeft") {
 
         nextPage();
+
     }
 
 });
@@ -980,7 +1186,7 @@ async function initialiseReader() {
     if (missingElements.length) {
 
         console.error(
-            "Reader startup stopped. Fix the missing HTML IDs first."
+            "IQRANIX startup stopped: missing HTML elements."
         );
 
         return;
@@ -992,7 +1198,6 @@ async function initialiseReader() {
 
     loadSavedTheme();
 
-    // Load Surahs and then the first Quran page.
     await loadSurahs();
 
     await loadPage(1);
@@ -1000,5 +1205,5 @@ async function initialiseReader() {
 }
 
 
-// Start the reader.
+// Start.
 initialiseReader();
