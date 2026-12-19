@@ -23,7 +23,11 @@ import {
    Private + Group Audio/Video
    Maximum participants: 10
 
-   Build: 2026-12-19-echo-fix (Krisp order preserved)
+   Build: 2026-12-19-mobile-krisp-fix
+   - Echo fixes from previous build preserved
+   - Mobile: Krisp skipped (setProcessor breaks outgoing audio
+     on mobile browsers → loopback + silence on remote side)
+   - Desktop: Krisp active (unchanged behavior)
 ========================================================= */
 
 const LIVEKIT_WORKER_URL =
@@ -38,13 +42,33 @@ const LIVEKIT_SDK_URL =
 const MAX_GROUP_PARTICIPANTS = 10;
 
 /*
-   FIX #1: autoGainControl MUST be false.
-   AGC boosts mic gain when it hears far-end audio through the
-   speaker, which feeds back into the mic and defeats AEC.
+   Detect mobile browsers. On mobile, LiveKit's setProcessor
+   (used by Krisp) is known to break the outgoing audio pipeline:
+   mic loops back to speaker, remote hears nothing.
+   On mobile we therefore skip Krisp and rely on the browser's
+   native noise suppression.
+*/
+const IS_MOBILE_BROWSER =
+    typeof navigator !== "undefined" &&
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i
+        .test(navigator.userAgent || "");
+
+const IQRANIX_USE_KRISP = !IS_MOBILE_BROWSER;
+
+/*
+   IQRANIX microphone capture policy.
+
+   autoGainControl MUST be false — AGC boosts mic gain when it
+   hears far-end audio through the speaker, which feeds back
+   into the mic and defeats AEC.
+
+   Native noise suppression:
+   - ON  on mobile  (Krisp is skipped there)
+   - OFF on desktop (Krisp handles it — avoid double processing)
 */
 const IQRANIX_AUDIO_CAPTURE_DEFAULTS = Object.freeze({
     echoCancellation: true,
-    noiseSuppression: false,
+    noiseSuppression: IS_MOBILE_BROWSER,
     autoGainControl: false,
     channelCount: 1
 });
@@ -272,8 +296,8 @@ function isPrivateCall(call = callState.activeCall) {
 }
 
 /*
-   FIX #5: Diagnostic helper. Logs the actual MediaStreamTrack
-   settings so you can verify AEC actually engaged.
+   Diagnostic helper. Logs the actual MediaStreamTrack settings
+   so you can verify AEC actually engaged.
 */
 function logMicSettings(track, label = "Mic") {
     try {
@@ -323,10 +347,14 @@ function updateCallIdentity(profile) {
 
 /* =========================================================
    KRISP NOISE FILTER
-   (ORDER UNCHANGED: publish → attach → setEnabled)
+   (Desktop only — mobile is gated out by IQRANIX_USE_KRISP)
 ========================================================= */
 
 async function enableKrispForTrack(track) {
+    if (!IQRANIX_USE_KRISP) {
+        return false;
+    }
+
     if (
         !track ||
         !LocalAudioTrack ||
@@ -1014,24 +1042,38 @@ async function joinCall(callId, call, role) {
 
     await loadLiveKitModule();
 
-    try {
-        await loadKrispModule();
+    /*
+       Only load Krisp when it will actually be used.
+       On mobile we skip it entirely — see IS_MOBILE_BROWSER.
+    */
+    if (IQRANIX_USE_KRISP) {
+        try {
+            await loadKrispModule();
 
-        callState.krispSupported =
-            isKrispNoiseFilterSupported();
+            callState.krispSupported =
+                isKrispNoiseFilterSupported();
 
-    } catch (error) {
+        } catch (error) {
+            callState.krispSupported = false;
+
+            console.warn(
+                "[IQRANIX AUDIO] Krisp unavailable:",
+                error
+            );
+        }
+    } else {
         callState.krispSupported = false;
 
-        console.warn(
-            "[IQRANIX AUDIO] Krisp unavailable:",
-            error
+        console.log(
+            "[IQRANIX AUDIO] Mobile detected — Krisp disabled, using native noise suppression."
         );
     }
 
     console.log(
         "[IQRANIX AUDIO] Krisp supported:",
-        callState.krispSupported
+        callState.krispSupported,
+        "| use Krisp:",
+        IQRANIX_USE_KRISP
     );
 
     const audioCaptureDefaults = IQRANIX_AUDIO_CAPTURE_DEFAULTS;
@@ -1061,7 +1103,7 @@ async function joinCall(callId, call, role) {
                 return;
             }
 
-            if (callState.krispSupported) {
+            if (callState.krispSupported && IQRANIX_USE_KRISP) {
                 await enableKrispForTrack(publication.track);
             }
         }
@@ -1083,9 +1125,9 @@ async function joinCall(callId, call, role) {
     }
 
     /*
-       FIX #2: Removed the 2nd argument (IQRANIX_AUDIO_CAPTURE_DEFAULTS).
+       setMicrophoneEnabled WITHOUT the second argument.
        The Room's audioCaptureDefaults is the single source of truth
-       for capture constraints. Passing them again here can override
+       for capture constraints — passing them again here can override
        AEC on some Chromium builds.
     */
     await room.localParticipant.setMicrophoneEnabled(true);
@@ -1100,7 +1142,7 @@ async function joinCall(callId, call, role) {
     if (microphoneTrack instanceof LocalAudioTrack) {
         logMicSettings(microphoneTrack, "Mic after publish");
 
-        if (callState.krispSupported) {
+        if (callState.krispSupported && IQRANIX_USE_KRISP) {
             await enableKrispForTrack(microphoneTrack);
         }
     } else {
@@ -1441,10 +1483,9 @@ function attachRemoteTrack(track, participant, publication = null) {
         video.autoplay = true;
         video.playsInline = true;
         /*
-           FIX #4: Remote video elements MUST be muted.
-           If the underlying MediaStream carries an audio track,
-           this <video> would double-play audio alongside our
-           <audio> element → echo.
+           Remote video elements MUST be muted. If the underlying
+           MediaStream carries an audio track, this <video> would
+           double-play audio alongside our <audio> element → echo.
         */
         video.muted = true;
         video.className = "remote-call-video";
@@ -2309,7 +2350,7 @@ async function toggleCallMute() {
         const nextMuted = !callState.muted;
 
         /*
-           FIX #3: Removed the 2nd argument (IQRANIX_AUDIO_CAPTURE_DEFAULTS).
+           setMicrophoneEnabled WITHOUT the second argument.
            The Room's audioCaptureDefaults is the single source of truth.
         */
         await room.localParticipant.setMicrophoneEnabled(
@@ -2340,6 +2381,7 @@ async function toggleCallMute() {
             if (
                 publication?.track instanceof LocalAudioTrack &&
                 callState.krispSupported &&
+                IQRANIX_USE_KRISP &&
                 (
                     !callState.krispEnabled ||
                     callState.krispTrack !== publication.track
@@ -2815,7 +2857,11 @@ onAuthStateChanged(auth, async user => {
     listenForIncomingCalls();
 
     console.log(
-        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-echo-fix"
+        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-mobile-krisp-fix",
+        "| mobile:",
+        IS_MOBILE_BROWSER,
+        "| use Krisp:",
+        IQRANIX_USE_KRISP
     );
 });
 
