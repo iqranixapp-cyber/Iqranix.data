@@ -1,21 +1,14 @@
-
 /* ============================================================
    IQRANIX — PREMIUM QURAN READER
-   COMPLETE JAVASCRIPT REPLACEMENT
+   COMPLETE JAVASCRIPT REPLACEMENT (FIXED)
 
-   Quran Foundation API through IQRANIX Cloudflare Worker
-
-   Features:
-   - Premium Surah selection
-   - Search all 114 Surahs
-   - Correct Madani Mushaf: 604 pages / 15 lines
-   - Full Arabic verse rendering
-   - Word-by-word line layout
-   - Safe fallback when word data is unavailable
-   - Page navigation
-   - Reader themes and font controls
-   - Mobile swipe navigation
-   - Loading, error and retry handling
+   Fixes applied:
+   - Strip embedded ayah markers before rendering (no duplicates)
+   - Skip char_type_name === "end" words (they already contain the marker)
+   - Words missing line_number are kept (attached to previous line)
+   - Verses with no line data at all are rendered as complete lines
+   - per_page=50 (API max) + warning if worker paginated the response
+   - Layout overrides also clear max-height and allow word wrapping
 ============================================================ */
 
 (() => {
@@ -416,6 +409,23 @@
         return value == null ? "" : String(value);
     }
 
+    // FIX: strip any embedded ayah marker that the API already includes.
+    // Handles ۝ + digits, ornate brackets ﴿١﴾, and standalone ۝/۞.
+    function stripAyahMarkers(text) {
+        return safeText(text)
+            // Ornate bracket marker with optional digits inside
+            .replace(/\uFD3E[\u0660-\u0669\u06F0-\u06F9]*\uFD3F/g, "")
+            // End-of-ayah glyph followed by optional Arabic-Indic digits
+            .replace(/\u06DD[\u0660-\u0669\u06F0-\u06F9]*/g, "")
+            // Standalone end-of-ayah or rub-el-hizb glyphs
+            .replace(/[\u06DD\u06DE]/g, "")
+            // Any remaining ornate brackets
+            .replace(/[\uFD3E\uFD3F]/g, "")
+            // Normalize whitespace
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
     function getChapterNumber(chapter) {
         return Number(
             chapter?.id ||
@@ -768,11 +778,6 @@
 
     /* ========================================================
        14. FETCH MUSHAF PAGE
-
-       Important:
-       - Request all page verses (per_page=50).
-       - Request verse text and word line metadata.
-       - The Worker must forward per_page.
     ======================================================== */
 
     async function fetchMushafPage(page, signal) {
@@ -807,6 +812,23 @@
         if (!verses.length) {
             throw new Error(
                 `No verses were returned for Mushaf page ${page}.`
+            );
+        }
+
+        // FIX: warn if the worker returned paginated results.
+        // If the worker ignores per_page (e.g. uses default 10), verses
+        // beyond the first batch would silently be missing.
+        const pagination =
+            data?.pagination || data?.data?.pagination;
+
+        if (pagination && Number(pagination.total_pages) > 1) {
+            console.warn(
+                `Mushaf page ${page}: response is paginated ` +
+                `(total_records=${pagination.total_records}, ` +
+                `total_pages=${pagination.total_pages}, ` +
+                `returned=${verses.length}). ` +
+                `Make sure the Cloudflare Worker forwards per_page ` +
+                `or fetches all pagination pages.`
             );
         }
 
@@ -958,27 +980,27 @@
 
         renderSurahHeading(validVerses, chapter);
 
-        // Prefer real word-level line metadata.
+        // FIX: hasLineData now ignores "end" marker words so we don't
+        // decide based on words we're going to discard.
         const hasLineData = validVerses.some(verse =>
             Array.isArray(verse.words) &&
             verse.words.some(word =>
+                word &&
+                word.char_type_name !== "end" &&
                 Number(word.line_number) > 0 &&
-                word.text_uthmani
+                stripAyahMarkers(word.text_uthmani).length > 0
             )
         );
 
         if (hasLineData) {
             renderWordBasedLines(validVerses);
         } else {
-            // Complete verse fallback. Never discard a verse
-            // simply because word layout metadata is missing.
             renderCompleteVerses(validVerses);
         }
 
         applyTheme();
         applyFontSize();
 
-        // Allow the page to expand instead of clipping text.
         makePageContentExpandable();
     }
 
@@ -1045,9 +1067,6 @@
             ? getArabicName(chapter)
             : "";
 
-        const headingExists =
-            Boolean(el.surahHeadingContainer);
-
         if (el.surahHeadingContainer) {
             el.surahHeadingContainer.hidden = !isSurahStart;
         }
@@ -1071,55 +1090,112 @@
                 ? "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
                 : "";
         }
-
-        if (!headingExists && el.surahHeading) {
-            el.surahHeading.hidden = !isSurahStart;
-        }
     }
 
 
     /* ========================================================
-       19. WORD-BASED 15-LINE RENDERING
+       19. WORD-BASED 15-LINE RENDERING (FIXED)
 
-       Quran Foundation provides line_number for each word.
-       Words are grouped by their actual Mushaf line.
-
-       Verses are kept complete. The ayah marker is appended
-       after the final word belonging to that verse.
+       Key fixes:
+       - Skip words with char_type_name === "end" (they contain
+         the ayah marker; we render our own).
+       - Never drop words missing line_number — attach them to
+         the current line.
+       - If a verse has no line data at all, render it as a
+         complete line on the next synthetic line number.
+       - Strip any ayah markers that sneak into word text.
     ======================================================== */
 
     function renderWordBasedLines(verses) {
         const lineMap = new Map();
-        const verseLastWord = new Map();
+        let currentLine = 0;
 
         verses.forEach(verse => {
             const verseKey = safeText(verse.verse_key);
 
-            if (!verseKey || !Array.isArray(verse.words)) {
+            if (!verseKey) return;
+
+            const verseNumber = Number(
+                verse.verse_number ||
+                verseKey.split(":")[1]
+            );
+
+            // Build clean word list: drop "end" markers and empty text.
+            const validWords = Array.isArray(verse.words)
+                ? verse.words.filter(word => {
+                    if (!word) return false;
+
+                    if (word.char_type_name === "end") {
+                        return false;
+                    }
+
+                    return stripAyahMarkers(word.text_uthmani).length > 0;
+                })
+                : [];
+
+            // No usable words — fall back to verse-level text.
+            if (!validWords.length) {
+                const text = stripAyahMarkers(verse.text_uthmani);
+
+                if (text) {
+                    currentLine += 1;
+
+                    if (!lineMap.has(currentLine)) {
+                        lineMap.set(currentLine, []);
+                    }
+
+                    lineMap.get(currentLine).push({
+                        text,
+                        verseNumber,
+                        isLastWord: true
+                    });
+                }
+
                 return;
             }
 
-            const validWords = verse.words.filter(word =>
-                word &&
-                safeText(word.text_uthmani).trim()
+            const verseHasLineData = validWords.some(
+                word => Number(word.line_number) > 0
             );
 
-            validWords.forEach((word, index) => {
-                const lineNumber = Number(word.line_number);
+            // Whole verse lacks line metadata — place it on the
+            // next synthetic line so nothing is dropped.
+            if (!verseHasLineData) {
+                currentLine += 1;
 
-                if (!lineNumber) return;
+                if (!lineMap.has(currentLine)) {
+                    lineMap.set(currentLine, []);
+                }
+
+                validWords.forEach((word, index) => {
+                    lineMap.get(currentLine).push({
+                        text: stripAyahMarkers(word.text_uthmani),
+                        verseNumber,
+                        isLastWord:
+                            index === validWords.length - 1
+                    });
+                });
+
+                return;
+            }
+
+            // Normal word-based layout.
+            validWords.forEach((word, index) => {
+                let lineNumber = Number(word.line_number);
+
+                if (!Number.isFinite(lineNumber) || lineNumber <= 0) {
+                    lineNumber = currentLine || 1;
+                }
+
+                currentLine = lineNumber;
 
                 if (!lineMap.has(lineNumber)) {
                     lineMap.set(lineNumber, []);
                 }
 
                 lineMap.get(lineNumber).push({
-                    ...word,
-                    verseKey,
-                    verseNumber: Number(
-                        verse.verse_number ||
-                        verseKey.split(":")[1]
-                    ),
+                    text: stripAyahMarkers(word.text_uthmani),
+                    verseNumber,
                     isLastWord:
                         index === validWords.length - 1
                 });
@@ -1154,17 +1230,14 @@
                     document.createElement("span");
 
                 wordElement.className = "mushaf-word";
-                wordElement.textContent =
-                    safeText(word.text_uthmani);
+                wordElement.textContent = word.text;
 
                 wordsContainer.appendChild(wordElement);
 
                 if (word.isLastWord) {
-                    const marker = createAyahMarker(
-                        word.verseNumber
+                    wordsContainer.appendChild(
+                        createAyahMarker(word.verseNumber)
                     );
-
-                    wordsContainer.appendChild(marker);
                 }
             });
 
@@ -1177,47 +1250,44 @@
 
 
     /* ========================================================
-       20. COMPLETE VERSE FALLBACK
+       20. COMPLETE VERSE FALLBACK (FIXED)
 
-       If word metadata is absent, use the complete verse-level
-       text from Quran Foundation. Do not truncate the verse.
+       Strips embedded ayah markers from text_uthmani before
+       rendering, and drops "end" words when reconstructing.
     ======================================================== */
 
     function renderCompleteVerses(verses) {
         const fragment = document.createDocumentFragment();
 
         verses.forEach(verse => {
-            const verseText =
-                safeText(verse.text_uthmani).trim();
+            const verseNumber =
+                verse.verse_number ||
+                safeText(verse.verse_key).split(":")[1];
+
+            let verseText =
+                stripAyahMarkers(verse.text_uthmani);
 
             if (!verseText) {
-                // Reconstruct from all returned words if needed.
                 const words = Array.isArray(verse.words)
                     ? verse.words
-                        .map(word => safeText(word.text_uthmani).trim())
+                        .filter(word =>
+                            word && word.char_type_name !== "end"
+                        )
+                        .map(word =>
+                            stripAyahMarkers(word.text_uthmani)
+                        )
                         .filter(Boolean)
                     : [];
 
                 if (!words.length) return;
 
-                const reconstructed =
-                    words.join(" ");
-
-                appendCompleteVerse(
-                    fragment,
-                    reconstructed,
-                    verse.verse_number ||
-                    safeText(verse.verse_key).split(":")[1]
-                );
-
-                return;
+                verseText = words.join(" ");
             }
 
             appendCompleteVerse(
                 fragment,
                 verseText,
-                verse.verse_number ||
-                safeText(verse.verse_key).split(":")[1]
+                verseNumber
             );
         });
 
@@ -1230,7 +1300,8 @@
 
         const verse = document.createElement("span");
         verse.className = "mushaf-word";
-        verse.textContent = text;
+        // FIX: defensive strip — callers may pass raw text.
+        verse.textContent = stripAyahMarkers(text);
 
         line.appendChild(verse);
         line.appendChild(createAyahMarker(number));
@@ -1261,33 +1332,43 @@
 
 
     /* ========================================================
-       22. PREVENT CONTENT CLIPPING
+       22. PREVENT CONTENT CLIPPING (FIXED)
 
-       The supplied CSS used overflow:hidden and fixed minimum
-       heights. This overrides those constraints after rendering
-       so a long page cannot silently hide the final verses.
+       Now also clears max-height, allows word wrapping, and
+       stretches alignItems so nothing hides behind flex layout.
     ======================================================== */
 
     function makePageContentExpandable() {
         if (el.mushafPage) {
             el.mushafPage.style.height = "auto";
             el.mushafPage.style.minHeight = "780px";
+            el.mushafPage.style.maxHeight = "none";
             el.mushafPage.style.overflow = "visible";
         }
 
         if (el.mushafText) {
             el.mushafText.style.height = "auto";
+            el.mushafText.style.maxHeight = "none";
             el.mushafText.style.minHeight = "0";
             el.mushafText.style.overflow = "visible";
             el.mushafText.style.justifyContent = "flex-start";
+            el.mushafText.style.alignItems = "stretch";
             el.mushafText.style.gap = "4px";
         }
 
         document.querySelectorAll(".mushaf-line").forEach(line => {
             line.style.minHeight = "0";
             line.style.height = "auto";
+            line.style.maxHeight = "none";
             line.style.overflow = "visible";
             line.style.flexShrink = "0";
+        });
+
+        document.querySelectorAll(".mushaf-line-words").forEach(container => {
+            container.style.flexWrap = "wrap";
+            container.style.overflow = "visible";
+            container.style.height = "auto";
+            container.style.maxHeight = "none";
         });
     }
 
