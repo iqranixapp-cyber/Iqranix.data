@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build IQRANIX APK
+    name: Build IQRANIX Android
     runs-on: ubuntu-latest
 
     steps:
@@ -32,7 +32,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Restore IQRANIX Android signing key
+      - name: Restore Android debug signing key
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
@@ -89,11 +89,32 @@ jobs:
             --iconBackgroundColor "#07172F" \
             --splashBackgroundColor "#07172F"
 
-      - name: Configure Firebase and Google authentication
-        run: node configure-android.js
-
       - name: Synchronize Capacitor plugins
         run: npx cap sync android
+
+      - name: Configure Firebase and native Adhan resources
+        run: node configure-android.js
+
+      - name: Verify Adhan recordings
+        run: |
+          for file in \
+            istanbul.mp3 \
+            abdulbasit.mp3 \
+            aqsa.mp3 \
+            dubai.mp3 \
+            egypt.mp3 \
+            fajr.mp3 \
+            madinah.mp3 \
+            makkah.mp3 \
+            pakistan.mp3
+          do
+            test -f "android/app/src/main/res/raw/$file" || {
+              echo "Missing native Adhan recording: $file"
+              exit 1
+            }
+          done
+
+          echo "All nine Adhan recordings verified."
 
       - name: Build Android APK
         working-directory: android
