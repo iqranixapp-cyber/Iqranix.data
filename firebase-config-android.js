@@ -1,26 +1,26 @@
 
 /* ============================================================
    IQRANIX — ANDROID FIREBASE CONFIGURATION
-   Native Android authentication support
-   Firebase JS SDK 12.17.1
+   Firebase SDK 12.17.1
+   Capacitor 8
 ============================================================ */
 
 import { Capacitor } from "@capacitor/core";
 
 import {
     initializeApp
-} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+} from "firebase/app";
 
 import {
     initializeAuth,
     indexedDBLocalPersistence,
     browserLocalPersistence,
     browserPopupRedirectResolver
-} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+} from "firebase/auth";
 
 import {
     getFirestore
-} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+} from "firebase/firestore";
 
 
 const firebaseConfig = {
@@ -59,6 +59,6 @@ export {
 };
 
 console.log(
-    "IQRANIX Android Firebase initialized:",
-    isNative ? "Native Android" : "Browser"
+    "IQRANIX Firebase initialized:",
+    isNative ? "Android" : "Browser"
 );
