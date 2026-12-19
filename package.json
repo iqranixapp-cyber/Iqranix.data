@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "build:krisp": "esbuild iqranix-krisp-entry.js --bundle --format=esm --platform=browser --target=es2022 --outfile=iqranix-krisp.bundle.js",
-    "build": "node prepare-web.js",
+    "build": "node prepare-web.js && esbuild login-android.js --bundle --format=esm --platform=browser --target=es2022 --external:https://www.gstatic.com/* --outfile=www/login-android.bundle.js",
     "cap:sync": "npx cap sync android"
   },
   "dependencies": {
