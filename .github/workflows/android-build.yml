@@ -35,6 +35,12 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Restore persistent Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: iqranix-android-debug-keystore-v1
+
       - name: Verify Android SDK
         run: |
           echo "Android SDK: $ANDROID_HOME"
@@ -67,6 +73,28 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Generate Android SHA-1 fingerprint
+        run: |
+          KEYSTORE="$HOME/.android/debug.keystore"
+
+          if [ ! -f "$KEYSTORE" ]; then
+            echo "ERROR: Android debug keystore was not generated."
+            exit 1
+          fi
+
+          echo "======================================"
+          echo "IQRANIX ANDROID DEBUG SHA-1"
+          echo "======================================"
+
+          keytool -list -v \
+            -alias androiddebugkey \
+            -keystore "$KEYSTORE" \
+            -storepass android \
+            -keypass android |
+            grep -E "SHA1:|SHA-1:"
+
+          echo "======================================"
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
