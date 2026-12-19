@@ -32,46 +32,37 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: Restore Android debug keystore
+      - name: Restore IQRANIX Android signing key
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: iqranix-android-debug-keystore-v1
 
-      - name: Create Android debug keystore if missing
+      - name: Create Android debug signing key if missing
         run: |
-          mkdir -p "$HOME/.android"
+          mkdir -p ~/.android
 
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+          if [ ! -f ~/.android/debug.keystore ]; then
             keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
+              -keystore ~/.android/debug.keystore \
+              -storepass android \
               -alias androiddebugkey \
+              -keypass android \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -storepass android \
-              -keypass android \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Generate Android SHA-1 fingerprint
+      - name: Display Android SHA-1 fingerprint
         run: |
-          echo "IQRANIX ANDROID DEBUG SHA-1"
-
           keytool -list -v \
-            -alias androiddebugkey \
-            -keystore "$HOME/.android/debug.keystore" \
+            -keystore ~/.android/debug.keystore \
             -storepass android \
-            -keypass android |
-            grep -E "SHA1:|SHA-1:"
+            -alias androiddebugkey
 
-      - name: Verify Android SDK
-        run: |
-          echo "Android SDK: $ANDROID_HOME"
-          sdkmanager --version
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
         run: |
@@ -85,13 +76,16 @@ jobs:
       - name: Build Krisp bundle
         run: npm run build:krisp
 
-      - name: Prepare IQRANIX website
+      - name: Prepare IQRANIX website and Android login
         run: npm run build
 
       - name: Create Android project
         run: npx cap add android
 
-      - name: Synchronize Capacitor
+      - name: Configure Firebase and Google authentication
+        run: node configure-android.js
+
+      - name: Synchronize Capacitor plugins
         run: npx cap sync android
 
       - name: Build Android APK
