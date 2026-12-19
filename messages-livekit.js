@@ -499,15 +499,19 @@ function renderAudioDiagnostics() {
 
 
 function mountAudioDiagnosticsPanel() {
-    if ($("iqranixAudioDiagnostics")) return;
+    const existingPanel = $("iqranixAudioDiagnostics");
 
-    const callOverlay = $("callOverlay");
+    if (existingPanel) {
+        existingPanel.hidden = false;
+        existingPanel.open = true;
+        renderAudioDiagnostics();
+        return;
+    }
 
-    if (!callOverlay) {
+    if (!document.body) {
         console.warn(
-            "[IQRANIX AUDIO] Call overlay not found; diagnostics panel not mounted."
+            "[IQRANIX AUDIO] Document body is unavailable; diagnostics panel not mounted."
         );
-
         return;
     }
 
@@ -615,6 +619,7 @@ function mountAudioDiagnosticsPanel() {
     const panel = document.createElement("details");
 
     panel.id = "iqranixAudioDiagnostics";
+    panel.open = true;
 
     panel.innerHTML = `
         <summary>
@@ -685,7 +690,9 @@ function mountAudioDiagnosticsPanel() {
         </div>
     `;
 
-    callOverlay.appendChild(panel);
+    // Keep diagnostics outside the call overlay so its visibility,
+    // clipping, and transforms cannot hide this fixed-position panel.
+    document.body.appendChild(panel);
 
     $("iqDiagRefresh")?.addEventListener("click", () => {
         captureAudioDiagnostics(
@@ -1405,7 +1412,7 @@ async function joinCall(callId, call, role) {
     show("callOverlay");
     hide("incomingCallOverlay");
 
-    // Create the diagnostic panel inside the call screen.
+    // Show the body-mounted diagnostics panel for this call.
     mountAudioDiagnosticsPanel();
 
     setText("callTypeLabel", getCallTypeLabel(call.type));
@@ -1455,6 +1462,11 @@ async function joinCall(callId, call, role) {
         autoGainControl: false,
         channelCount: 1
     };
+
+    // Obtain the LiveKit credentials before attempting to connect.
+    // Without this declaration, room.connect() would reference an
+    // undefined "credentials" variable and the call would fail.
+    const credentials = await requestLiveKitToken(callId);
 
     const room = new Room({
         adaptiveStream: true,
@@ -2917,6 +2929,14 @@ async function cleanupCall() {
     hide("callOverlay");
     hide("incomingCallOverlay");
     hide("callParticipantManagement");
+
+    // The panel is attached to document.body, so hide it explicitly
+    // when a call ends.
+    const diagnosticsPanel = $("iqranixAudioDiagnostics");
+    if (diagnosticsPanel) {
+        diagnosticsPanel.hidden = true;
+        diagnosticsPanel.open = false;
+    }
 
     setText("callDuration", "00:00");
     setText("callStatus", "Connecting...");
