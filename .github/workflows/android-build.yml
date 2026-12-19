@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          lfs: true
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -73,6 +75,34 @@ jobs:
       - name: Install project dependencies
         run: npm install
 
+      - name: Check Adhan recordings in repository
+        run: |
+          echo "Checking repository root..."
+
+          for file in \
+            istanbul.mp3 \
+            abdulbasit.mp3 \
+            aqsa.mp3 \
+            dubai.mp3 \
+            egypt.mp3 \
+            fajr.mp3 \
+            madinah.mp3 \
+            makkah.mp3 \
+            pakistan.mp3
+          do
+            if [ -f "$file" ]; then
+              echo "FOUND: $file"
+            elif [ -f "resources/adhan/$file" ]; then
+              echo "FOUND: resources/adhan/$file"
+            else
+              echo "MISSING: $file"
+            fi
+          done
+
+          echo ""
+          echo "Root MP3 files:"
+          find . -maxdepth 1 -type f -iname "*.mp3"
+
       - name: Build Krisp bundle
         run: npm run build:krisp
 
@@ -108,10 +138,12 @@ jobs:
             makkah.mp3 \
             pakistan.mp3
           do
-            test -f "android/app/src/main/res/raw/$file" || {
-              echo "Missing native Adhan recording: $file"
+            test -s "android/app/src/main/res/raw/$file" || {
+              echo "Missing or empty native recording: $file"
               exit 1
             }
+
+            echo "Verified: $file"
           done
 
           echo "All nine Adhan recordings verified."
