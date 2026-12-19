@@ -1,14 +1,21 @@
 /* ============================================================
    IQRANIX — PREMIUM QURAN READER
-   Complete Replacement CSS
+   COMPLETE REPLACEMENT CSS
 
-   SCREEN 1: Surah Selection
-   SCREEN 2: Full-Screen Mushaf
+   SCREEN 1: Premium Surah Selection
+   SCREEN 2: Full-Screen Mushaf Reader
 
    Midnight Navy + Champagne Gold
    Responsive: Phones, Tablets, Laptops and Desktops
-============================================================ */
 
+   DISPLAY FIXES:
+   - Prevent Arabic text clipping
+   - Allow natural Arabic word wrapping
+   - Prevent fixed-height text overflow
+   - Keep page content visible
+   - Preserve RTL direction
+   - Responsive Mushaf typography
+============================================================ */
 
 /* ============================================================
    1. ROOT VARIABLES
@@ -40,7 +47,6 @@
 
     --header-height: 68px;
 }
-
 
 /* ============================================================
    2. GLOBAL RESET
@@ -98,7 +104,6 @@ a {
     min-height: 100vh;
 }
 
-
 /* ============================================================
    3. SCREEN 1 — SURAH SELECTION
 ============================================================ */
@@ -120,7 +125,6 @@ a {
         );
     padding-bottom: 35px;
 }
-
 
 /* ============================================================
    4. MAIN HEADER
@@ -183,7 +187,6 @@ a {
     letter-spacing: 1.5px;
     color: rgba(255, 255, 255, 0.72);
 }
-
 
 /* ============================================================
    5. SURAH INTRODUCTION
@@ -261,7 +264,6 @@ a {
     background: var(--border-light);
 }
 
-
 /* ============================================================
    6. SURAH SEARCH
 ============================================================ */
@@ -321,7 +323,6 @@ a {
     background: rgba(232, 204, 145, 0.1);
 }
 
-
 /* ============================================================
    7. SURAH LIST
 ============================================================ */
@@ -364,19 +365,11 @@ a {
     font-weight: 600;
 }
 
-
-/* SURAH GRID */
-
 .surah-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
-
-
-/* SURAH CARD
-   JavaScript should generate .surah-card elements.
-*/
 
 .surah-card {
     position: relative;
@@ -413,9 +406,6 @@ a {
     transform: scale(0.985);
 }
 
-
-/* SURAH NUMBER DECORATION */
-
 .surah-card-number {
     position: relative;
     flex-shrink: 0;
@@ -436,9 +426,6 @@ a {
 .surah-card-number span {
     transform: rotate(-45deg);
 }
-
-
-/* SURAH NAME */
 
 .surah-card-content {
     min-width: 0;
@@ -488,7 +475,6 @@ a {
     font-size: 10px;
 }
 
-
 /* ============================================================
    8. SURAH LOADING
 ============================================================ */
@@ -521,7 +507,6 @@ a {
     }
 }
 
-
 /* ============================================================
    9. EMPTY SEARCH STATE
 ============================================================ */
@@ -548,7 +533,6 @@ a {
     margin-top: 8px;
     font-size: 12px;
 }
-
 
 /* ============================================================
    10. SELECTION FOOTER
@@ -582,7 +566,6 @@ a {
     letter-spacing: 1.5px;
 }
 
-
 /* ============================================================
    11. SCREEN 2 — FULL-SCREEN MUSHAF
 ============================================================ */
@@ -602,7 +585,6 @@ a {
         ),
         var(--navy);
 }
-
 
 /* ============================================================
    12. MUSHAF HEADER
@@ -669,7 +651,6 @@ a {
     letter-spacing: 1px;
 }
 
-
 /* ============================================================
    13. READING INFORMATION
 ============================================================ */
@@ -709,16 +690,17 @@ a {
     font-weight: 700;
 }
 
-
 /* ============================================================
    14. MUSHAF PAGE AREA
+   IMPORTANT: page must grow when content needs more room.
 ============================================================ */
 
 .mushaf-reading-area {
     width: 100%;
-    flex: 1;
+    flex: 1 0 auto;
     display: flex;
     justify-content: center;
+    align-items: flex-start;
     padding: 8px 15px 18px;
     touch-action: pan-y;
 }
@@ -727,27 +709,31 @@ a {
     position: relative;
     width: 100%;
     max-width: 760px;
+
     min-height: 780px;
+    height: auto;
+
     display: flex;
     flex-direction: column;
+
     padding: 25px 36px 20px;
-    overflow: hidden;
+
+    /* Do not clip Quran text */
+    overflow: visible;
+
     border: 1px solid rgba(185, 154, 93, 0.48);
     border-radius: 5px;
+
     color: #29251E;
-    background:
-        linear-gradient(
-            rgba(251, 247, 237, 0.97),
-            rgba(251, 247, 237, 0.97)
-        );
+    background: var(--cream);
+
     box-shadow:
         0 12px 45px rgba(0, 0, 0, 0.23),
         inset 0 0 0 5px rgba(185, 154, 93, 0.07),
         inset 0 0 0 6px rgba(185, 154, 93, 0.20);
 }
 
-
-/* THEMES */
+/* Mushaf themes */
 
 .mushaf-page[data-theme="cream"],
 .mushaf-container[data-theme="cream"] .mushaf-page {
@@ -767,7 +753,6 @@ a {
     color: #F3E8D1;
     border-color: var(--gold-dark);
 }
-
 
 /* ============================================================
    15. MUSHAF PAGE TOP
@@ -798,7 +783,6 @@ a {
     border-radius: 50%;
     font-size: 10px;
 }
-
 
 /* ============================================================
    16. SURAH HEADING AND BASMALAH
@@ -834,151 +818,167 @@ a {
     color: var(--gold-light);
 }
 
-
-
-   /* ============================================================
-17. QURAN TEXT — CORRECT ARABIC WORD FLOW
-Preserve RTL word order and natural Arabic spacing.
+/* ============================================================
+   17. QURAN TEXT — ARABIC FLOW AND VISIBILITY
 ============================================================ */
 
 .mushaf-text {
-width: 100%;
-flex: 1;
-min-height: 580px;
+    width: 100%;
 
-display: flex;
-flex-direction: column;
-justify-content: space-between;
+    /* Allow content to determine its actual height */
+    flex: 1 0 auto;
+    min-height: 0;
+    height: auto;
 
-direction: rtl;
-text-align: center;
+    display: flex;
+    flex-direction: column;
 
-color: #25251F;
-font-family: var(--font-arabic);
-font-size: clamp(20px, 2.7vw, 27px);
-line-height: 1.8;
-font-weight: 400;
+    /* Do not force content into a fixed height */
+    justify-content: space-around;
 
-unicode-bidi: isolate;
+    direction: rtl;
+    text-align: center;
 
+    color: #25251F;
+    font-family: var(--font-arabic);
+    font-size: clamp(20px, 2.7vw, 27px);
+    line-height: 1.9;
+    font-weight: 400;
+
+    unicode-bidi: isolate;
+
+    overflow: visible;
 }
 
-/* Each actual Mushaf line */
+/* Actual line containers */
 
 .mushaf-line {
-width: 100%;
-min-height: 35px;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
 
-display: block;
+    display: block;
 
-direction: rtl;
-text-align: center;
+    direction: rtl;
+    text-align: center;
 
-font-family: var(--font-arabic);
-font-size: inherit;
-line-height: 1.8;
+    font-family: var(--font-arabic);
+    font-size: inherit;
+    line-height: 1.9;
 
-white-space: normal;
-overflow: visible;
+    white-space: normal;
+    overflow: visible;
 
+    overflow-wrap: normal;
+    word-break: normal;
 }
 
-/* Natural Arabic word flow */
+/* Words inside a line */
 
 .mushaf-line-words {
-width: 100%;
+    width: 100%;
+    min-width: 0;
 
-display: block;
+    display: block;
 
-direction: rtl;
-text-align: center;
+    direction: rtl;
+    text-align: center;
 
-white-space: normal;
-word-spacing: normal;
-letter-spacing: normal;
+    white-space: normal;
+    word-spacing: normal;
+    letter-spacing: normal;
 
-line-height: 1.8;
+    line-height: 1.9;
 
+    overflow: visible;
 }
 
-/* Individual Quran words */
+/* Individual Arabic words */
 
 .mushaf-word {
-display: inline;
-flex: none;
+    display: inline;
 
-font-family: var(--font-arabic);
-font-size: inherit;
-font-weight: 400;
+    font-family: var(--font-arabic);
+    font-size: inherit;
+    font-weight: 400;
 
-line-height: inherit;
+    line-height: inherit;
 
-white-space: nowrap;
-overflow-wrap: normal;
-word-break: normal;
+    /* Allow browser to wrap between Arabic words */
+    white-space: normal;
 
-margin: 0;
-padding: 0;
+    overflow: visible;
+    overflow-wrap: normal;
+    word-break: normal;
 
-unicode-bidi: isolate;
+    margin: 0;
+    padding: 0;
 
+    unicode-bidi: isolate;
 }
 
-/* Inline headings */
+/* Inline Mushaf headings */
 
 .mushaf-inline-heading {
-width: 100%;
-display: block;
+    width: 100%;
+    display: block;
 
-padding: 8px 0;
+    padding: 8px 0;
 
-color: #927443;
-font-family: var(--font-arabic);
-font-size: 21px;
-font-weight: 700;
-text-align: center;
-
+    color: #927443;
+    font-family: var(--font-arabic);
+    font-size: 21px;
+    font-weight: 700;
+    text-align: center;
 }
 
 /* Ayah markers */
 
 .ayah-marker {
-display: inline-flex;
-flex: none;
+    display: inline-flex;
+    flex-shrink: 0;
 
-align-items: center;
-justify-content: center;
+    align-items: center;
+    justify-content: center;
 
-width: 27px;
-height: 27px;
+    width: 27px;
+    height: 27px;
 
-margin: 0 3px;
-padding: 0;
+    margin: 0 3px;
+    padding: 0;
 
-border: 1px solid var(--gold-dark);
-border-radius: 50%;
+    border: 1px solid var(--gold-dark);
+    border-radius: 50%;
 
-color: #8A6C37;
-font-family: var(--font-arabic);
-font-size: 13px;
+    color: #8A6C37;
+    font-family: var(--font-arabic);
+    font-size: 13px;
 
-line-height: 1;
-vertical-align: middle;
-white-space: nowrap;
-
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
 }
 
-/* Dark Mushaf theme */
+/* Dark theme text */
 
 .mushaf-page[data-theme="dark"] .mushaf-text {
-color: #F3E8D1;
+    color: #F3E8D1;
+}
+
+.mushaf-page[data-theme="dark"] .mushaf-line,
+.mushaf-page[data-theme="dark"] .mushaf-line-words {
+    color: #F3E8D1;
 }
 
 .mushaf-page[data-theme="dark"] .ayah-marker {
-color: var(--gold-light);
-border-color: var(--gold-dark);
-} 
+    color: var(--gold-light);
+    border-color: var(--gold-dark);
+}
 
+.mushaf-page[data-theme="dark"] .mushaf-inline-heading {
+    color: var(--gold);
+}
 
 /* ============================================================
    18. MUSHAF PAGE BOTTOM
@@ -995,8 +995,8 @@ border-color: var(--gold-dark);
     color: #927443;
     font-size: 9px;
     letter-spacing: 1px;
+    flex-shrink: 0;
 }
-
 
 /* ============================================================
    19. PAGE NAVIGATION
@@ -1065,7 +1065,6 @@ border-color: var(--gold-dark);
     opacity: 0.5;
 }
 
-
 /* ============================================================
    20. LOADING OVERLAY
 ============================================================ */
@@ -1089,7 +1088,6 @@ border-color: var(--gold-dark);
     width: 42px;
     height: 42px;
 }
-
 
 /* ============================================================
    21. ERROR STATE
@@ -1145,7 +1143,6 @@ border-color: var(--gold-dark);
     font-size: 12px;
     font-weight: 700;
 }
-
 
 /* ============================================================
    22. SETTINGS OVERLAY
@@ -1261,7 +1258,6 @@ border-color: var(--gold-dark);
     font-weight: 700;
 }
 
-
 /* ============================================================
    23. TOAST
 ============================================================ */
@@ -1290,7 +1286,6 @@ border-color: var(--gold-dark);
     transform: translate(-50%, 0);
 }
 
-
 /* ============================================================
    24. TABLET RESPONSIVENESS
 ============================================================ */
@@ -1317,11 +1312,9 @@ border-color: var(--gold-dark);
     }
 
     .mushaf-text {
-        min-height: 650px;
+        font-size: 27px;
     }
-
 }
-
 
 /* ============================================================
    25. DESKTOP RESPONSIVENESS
@@ -1348,11 +1341,9 @@ border-color: var(--gold-dark);
     }
 
     .mushaf-text {
-        min-height: 710px;
+        font-size: 28px;
     }
-
 }
-
 
 /* ============================================================
    26. MOBILE RESPONSIVENESS
@@ -1465,7 +1456,7 @@ border-color: var(--gold-dark);
         margin-top: 38px;
     }
 
-    /* READER */
+    /* READER HEADER */
 
     .mushaf-reader-header {
         height: 57px;
@@ -1496,13 +1487,20 @@ border-color: var(--gold-dark);
         font-size: 15px;
     }
 
+    /* READER PAGE */
+
     .mushaf-reading-area {
         padding: 5px 7px 10px;
     }
 
     .mushaf-page {
+        width: 100%;
         min-height: 660px;
+        height: auto;
+
         padding: 17px 15px 14px;
+
+        overflow: visible;
     }
 
     .mushaf-surah-heading {
@@ -1519,13 +1517,20 @@ border-color: var(--gold-dark);
     }
 
     .mushaf-text {
-        min-height: 530px;
+        min-height: 0;
+        height: auto;
         font-size: clamp(19px, 5.4vw, 25px);
         line-height: 1.9;
+        justify-content: space-around;
     }
 
     .mushaf-line {
-        min-height: 30px;
+        min-height: 0;
+        line-height: 1.9;
+    }
+
+    .mushaf-line-words {
+        line-height: 1.9;
     }
 
     .ayah-marker {
@@ -1533,6 +1538,8 @@ border-color: var(--gold-dark);
         height: 23px;
         font-size: 11px;
     }
+
+    /* NAVIGATION */
 
     .mushaf-page-navigation {
         min-height: 65px;
@@ -1554,9 +1561,7 @@ border-color: var(--gold-dark);
     .reader-settings-panel {
         padding: 19px;
     }
-
 }
-
 
 /* ============================================================
    27. SMALL MOBILE DEVICES
@@ -1594,8 +1599,10 @@ border-color: var(--gold-dark);
         min-width: 78px;
     }
 
+    .mushaf-text {
+        font-size: 19px;
+    }
 }
-
 
 /* ============================================================
    28. ACCESSIBILITY AND REDUCED MOTION
@@ -1611,5 +1618,35 @@ border-color: var(--gold-dark);
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
 
+/* ============================================================
+   29. FINAL SAFETY OVERRIDES
+   Prevent accidental clipping from nested elements.
+============================================================ */
+
+.mushaf-page,
+.mushaf-text,
+.mushaf-line,
+.mushaf-line-words {
+    max-height: none;
+}
+
+.mushaf-page {
+    overflow: visible !important;
+}
+
+.mushaf-text,
+.mushaf-line,
+.mushaf-line-words {
+    overflow: visible !important;
+}
+
+.mushaf-word {
+    max-width: 100%;
+}
+
+.mushaf-page img,
+.mushaf-page svg {
+    max-width: 100%;
 }
