@@ -1,14 +1,7 @@
 
 /* ============================================================
    IQRANIX — ANDROID CONFIGURATION
-   Firebase + Google Authentication + Native Adhan Resources
-
-   Responsibilities:
-   1. Configure Firebase Google Services.
-   2. Enable Google authentication.
-   3. Install all nine Adhan MP3 recordings.
-   4. Prepare Android permissions for native playback.
-   5. Preserve existing Android configuration.
+   Firebase + Google Authentication + Adhan Resources
 ============================================================ */
 
 "use strict";
@@ -24,75 +17,22 @@ function fail(message) {
     throw new Error(message);
 }
 
-function ensureDirectory(directory) {
-    fs.mkdirSync(directory, { recursive: true });
-}
-
-function addManifestPermissions(manifest) {
-
-    const permissions = [
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.WAKE_LOCK",
-        "android.permission.SCHEDULE_EXACT_ALARM"
-    ];
-
-    for (const permission of permissions) {
-
-        const escaped = permission.replace(/\./g, "\\.");
-
-        const expression = new RegExp(
-            `<uses-permission\\s+android:name="${escaped}"\\s*/>`
-        );
-
-        if (!expression.test(manifest)) {
-
-            manifest = manifest.replace(
-                /<manifest\b[^>]*>/,
-                match =>
-                    match +
-                    `\n    <uses-permission android:name="${permission}" />`
-            );
-
-        }
-    }
-
-    return manifest;
-}
-
 try {
-
     console.log("Starting IQRANIX Android configuration...");
 
-    /* ========================================================
-       1. VERIFY ANDROID PROJECT
-    ======================================================== */
+    const googleJson = path.join(ROOT, "google-services.json");
+    const variablesFile = path.join(ANDROID, "variables.gradle");
+    const rootGradleFile = path.join(ANDROID, "build.gradle");
+    const appGradleFile = path.join(APP, "build.gradle");
+    const manifestFile = path.join(
+        APP, "src", "main", "AndroidManifest.xml"
+    );
 
     if (!fs.existsSync(APP)) {
         fail("Android app folder was not generated.");
     }
 
-    const manifestFile = path.join(
-        APP,
-        "src",
-        "main",
-        "AndroidManifest.xml"
-    );
-
-    if (!fs.existsSync(manifestFile)) {
-        fail("AndroidManifest.xml was not found.");
-    }
-
-    /* ========================================================
-       2. FIREBASE GOOGLE SERVICES
-    ======================================================== */
-
-    const googleJson = path.join(
-        ROOT,
-        "google-services.json"
-    );
+    /* FIREBASE */
 
     if (!fs.existsSync(googleJson)) {
         fail("google-services.json is missing from repository root.");
@@ -103,135 +43,73 @@ try {
         path.join(APP, "google-services.json")
     );
 
-    /* ========================================================
-       3. ENABLE GOOGLE AUTHENTICATION
-    ======================================================== */
-
-    const variablesFile = path.join(
-        ANDROID,
-        "variables.gradle"
-    );
+    /* GOOGLE AUTHENTICATION */
 
     if (!fs.existsSync(variablesFile)) {
         fail("android/variables.gradle was not found.");
     }
 
-    let variables = fs.readFileSync(
-        variablesFile,
-        "utf8"
-    );
+    let variables = fs.readFileSync(variablesFile, "utf8");
 
     if (!variables.includes("rgcfaIncludeGoogle")) {
+        const match = variables.match(/ext\s*\{/);
 
-        const extMatch = variables.match(/ext\s*\{/);
-
-        if (!extMatch) {
+        if (!match) {
             fail("Could not locate ext block in variables.gradle.");
         }
 
-        const insertAt =
-            extMatch.index + extMatch[0].length;
+        const position = match.index + match[0].length;
 
         variables =
-            variables.slice(0, insertAt) +
+            variables.slice(0, position) +
             "\n    rgcfaIncludeGoogle = true\n" +
-            variables.slice(insertAt);
-
+            variables.slice(position);
     }
 
-    fs.writeFileSync(
-        variablesFile,
-        variables,
-        "utf8"
-    );
+    fs.writeFileSync(variablesFile, variables, "utf8");
 
-    /* ========================================================
-       4. GOOGLE SERVICES GRADLE PLUGIN
-    ======================================================== */
-
-    const rootGradleFile = path.join(
-        ANDROID,
-        "build.gradle"
-    );
+    /* GOOGLE SERVICES GRADLE */
 
     if (!fs.existsSync(rootGradleFile)) {
         fail("android/build.gradle was not found.");
     }
 
-    let rootGradle = fs.readFileSync(
-        rootGradleFile,
-        "utf8"
-    );
+    let rootGradle = fs.readFileSync(rootGradleFile, "utf8");
 
-    if (
-        !rootGradle.includes(
-            "com.google.gms:google-services"
-        )
-    ) {
-
-        const dependencyBlock =
-            /dependencies\s*\{/;
-
-        if (!dependencyBlock.test(rootGradle)) {
-            fail("Could not locate Gradle dependencies block.");
+    if (!rootGradle.includes("com.google.gms:google-services")) {
+        if (!/dependencies\s*\{/.test(rootGradle)) {
+            fail("Gradle dependencies block not found.");
         }
 
         rootGradle = rootGradle.replace(
-            dependencyBlock,
+            /dependencies\s*\{/,
             match =>
                 match +
                 "\n        classpath 'com.google.gms:google-services:4.4.4'"
         );
-
     }
 
-    fs.writeFileSync(
-        rootGradleFile,
-        rootGradle,
-        "utf8"
-    );
+    fs.writeFileSync(rootGradleFile, rootGradle, "utf8");
 
-    /* ========================================================
-       5. APPLY GOOGLE SERVICES TO APP
-    ======================================================== */
-
-    const appGradleFile = path.join(
-        APP,
-        "build.gradle"
-    );
+    /* APPLY GOOGLE SERVICES */
 
     if (!fs.existsSync(appGradleFile)) {
         fail("android/app/build.gradle was not found.");
     }
 
-    let appGradle = fs.readFileSync(
-        appGradleFile,
-        "utf8"
-    );
+    let appGradle = fs.readFileSync(appGradleFile, "utf8");
 
-    if (
-        !appGradle.includes(
-            "com.google.gms.google-services"
-        )
-    ) {
-
+    if (!appGradle.includes("com.google.gms.google-services")) {
         appGradle +=
             "\n\n// IQRANIX Firebase Google Services\n" +
             "apply plugin: 'com.google.gms.google-services'\n";
-
     }
 
-    fs.writeFileSync(
-        appGradleFile,
-        appGradle,
-        "utf8"
-    );
+    fs.writeFileSync(appGradleFile, appGradle, "utf8");
 
-    /* ========================================================
-       6. INSTALL ADHAN AUDIO RESOURCES
-    ======================================================== */
+    /* ADHAN RECORDINGS */
 
-    const adhanFiles = [
+    const recordings = [
         "istanbul.mp3",
         "abdulbasit.mp3",
         "aqsa.mp3",
@@ -243,84 +121,91 @@ try {
         "pakistan.mp3"
     ];
 
+    const possibleFolders = [
+        ROOT,
+        path.join(ROOT, "resources", "adhan")
+    ];
+
     const rawFolder = path.join(
-        APP,
-        "src",
-        "main",
-        "res",
-        "raw"
+        APP, "src", "main", "res", "raw"
     );
 
-    ensureDirectory(rawFolder);
+    fs.mkdirSync(rawFolder, { recursive: true });
 
-    for (const filename of adhanFiles) {
+    const missing = [];
 
-        const source = path.join(
-            ROOT,
-            filename
-        );
+    for (const filename of recordings) {
+        let source = null;
 
-        if (!fs.existsSync(source)) {
-            fail(`Missing Adhan recording: ${filename}`);
+        for (const folder of possibleFolders) {
+            const candidate = path.join(folder, filename);
+
+            if (fs.existsSync(candidate)) {
+                source = candidate;
+                break;
+            }
         }
 
-        const destination = path.join(
-            rawFolder,
-            filename
-        );
+        if (!source) {
+            missing.push(filename);
+            console.error("NOT FOUND:", filename);
+            continue;
+        }
 
         fs.copyFileSync(
             source,
-            destination
+            path.join(rawFolder, filename)
         );
 
-        console.log(
-            `Installed Adhan: ${filename}`
+        console.log("INSTALLED:", filename);
+    }
+
+    if (missing.length > 0) {
+        fail(
+            "Missing recordings: " + missing.join(", ") +
+            ". Upload these MP3 files to the repository."
         );
-
     }
 
-    /* ========================================================
-       7. ANDROID PLAYBACK PERMISSIONS
-    ======================================================== */
+    /* ANDROID PERMISSIONS */
 
-    let manifest = fs.readFileSync(
-        manifestFile,
-        "utf8"
-    );
-
-    if (!manifest.includes("<manifest")) {
-        fail("Invalid Android manifest.");
+    if (!fs.existsSync(manifestFile)) {
+        fail("AndroidManifest.xml was not found.");
     }
 
-    manifest = addManifestPermissions(manifest);
+    let manifest = fs.readFileSync(manifestFile, "utf8");
 
-    fs.writeFileSync(
-        manifestFile,
-        manifest,
-        "utf8"
-    );
+    const permissions = [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WAKE_LOCK",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+    ];
 
-    /* ========================================================
-       8. COMPLETE
-    ======================================================== */
+    for (const permission of permissions) {
+        if (!manifest.includes(`android:name="${permission}"`)) {
+            manifest = manifest.replace(
+                /<manifest\b[^>]*>/,
+                match =>
+                    match +
+                    `\n    <uses-permission android:name="${permission}" />`
+            );
+        }
+    }
 
-    console.log("");
-    console.log("==========================================");
-    console.log(" IQRANIX ANDROID CONFIGURATION COMPLETED");
-    console.log("==========================================");
-    console.log("Firebase configuration: READY");
-    console.log("Google authentication: ENABLED");
-    console.log("Adhan audio resources: 9 INSTALLED");
-    console.log("Android playback permissions: PREPARED");
-    console.log("==========================================");
+    fs.writeFileSync(manifestFile, manifest, "utf8");
+
+    console.log("--------------------------------");
+    console.log("IQRANIX CONFIGURATION SUCCESSFUL");
+    console.log("Firebase: configured");
+    console.log("Google authentication: enabled");
+    console.log("Adhan recordings: 9 installed");
+    console.log("--------------------------------");
 
 } catch (error) {
-
-    console.error("");
-    console.error("IQRANIX Android configuration failed:");
+    console.error("IQRANIX CONFIGURATION FAILED:");
     console.error(error.message);
-
     process.exit(1);
-
 }
