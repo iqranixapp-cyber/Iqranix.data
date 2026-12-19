@@ -163,7 +163,6 @@ const callState = {
     krispEnabled: false,
     krispSupported: false,
 
-    echoWarningShown: false,
 
     cleaningUp: false,
     initialized: false,
@@ -171,13 +170,6 @@ const callState = {
 
     declineHandledCallId: null,
     declinedNotices: new Set(),
-
-    // Audio diagnostics snapshots.
-    audioDiagnostics: {
-        beforeKrisp: null,
-        afterKrisp: null,
-        current: null
-    }
 };
 
 
@@ -307,460 +299,6 @@ function updateCallIdentity(profile) {
 
 
 /* =========================================================
-   AUDIO DIAGNOSTICS
-========================================================= */
-
-function diagnosticValue(value) {
-    if (value === true) return "ON";
-    if (value === false) return "OFF";
-
-    return "Not reported";
-}
-
-
-function getMicrophoneTrack() {
-    if (!callState.room || !Track) return null;
-
-    const publication =
-        callState.room.localParticipant
-            ?.getTrackPublication(Track.Source.Microphone);
-
-    return publication?.track || null;
-}
-
-
-function captureAudioDiagnostics(track = null, stage = "current") {
-    try {
-        const liveKitTrack = track || getMicrophoneTrack();
-        const mediaTrack = liveKitTrack?.mediaStreamTrack;
-
-        if (!mediaTrack) {
-            renderAudioDiagnostics();
-            return null;
-        }
-
-        const settings =
-            typeof mediaTrack.getSettings === "function"
-                ? mediaTrack.getSettings()
-                : {};
-
-        const constraints =
-            typeof mediaTrack.getConstraints === "function"
-                ? mediaTrack.getConstraints()
-                : {};
-
-        const result = {
-            stage,
-            capturedAt: new Date().toLocaleTimeString(),
-
-            readyState: mediaTrack.readyState ?? "Not reported",
-            enabled: mediaTrack.enabled ?? null,
-            muted: mediaTrack.muted ?? null,
-
-            echoCancellation:
-                settings.echoCancellation ?? null,
-
-            noiseSuppression:
-                settings.noiseSuppression ?? null,
-
-            autoGainControl:
-                settings.autoGainControl ?? null,
-
-            sampleRate:
-                settings.sampleRate ?? "Not reported",
-
-            channelCount:
-                settings.channelCount ?? "Not reported",
-
-            krispEnabled: callState.krispEnabled,
-            krispSupported: callState.krispSupported,
-
-            settings,
-            constraints
-        };
-
-        callState.audioDiagnostics[stage] = result;
-
-        renderAudioDiagnostics();
-
-        console.log(
-            "[IQRANIX AUDIO] Microphone diagnostics:",
-            result
-        );
-
-        if (
-            result.echoCancellation === false &&
-            !callState.echoWarningShown
-        ) {
-            callState.echoWarningShown = true;
-
-            notify(
-                "Your browser reports that echo cancellation is off."
-            );
-        }
-
-        return result;
-
-    } catch (error) {
-        console.error(
-            "[IQRANIX AUDIO] Diagnostics failed:",
-            error
-        );
-
-        return null;
-    }
-}
-
-
-function renderAudioDiagnostics() {
-    const panel = $("iqranixAudioDiagnostics");
-
-    if (!panel) return;
-
-    const current =
-        callState.audioDiagnostics.current ||
-        callState.audioDiagnostics.afterKrisp ||
-        callState.audioDiagnostics.beforeKrisp;
-
-    const before = callState.audioDiagnostics.beforeKrisp;
-    const after = callState.audioDiagnostics.afterKrisp;
-
-    const update = (id, value) => {
-        const element = $(id);
-
-        if (element) {
-            element.textContent = value;
-        }
-    };
-
-    if (!current) {
-        update("iqDiagEcho", "Waiting for microphone");
-        update("iqDiagNoise", "Waiting for microphone");
-        update("iqDiagGain", "Waiting for microphone");
-        update("iqDiagKrisp", "Not started");
-        update("iqDiagMic", "Unavailable");
-
-    } else {
-        update(
-            "iqDiagEcho",
-            diagnosticValue(current.echoCancellation)
-        );
-
-        update(
-            "iqDiagNoise",
-            diagnosticValue(current.noiseSuppression)
-        );
-
-        update(
-            "iqDiagGain",
-            diagnosticValue(current.autoGainControl)
-        );
-
-        update(
-            "iqDiagKrisp",
-            current.krispEnabled
-                ? "Active"
-                : current.krispSupported
-                    ? "Available, inactive"
-                    : "Unavailable"
-        );
-
-        update(
-            "iqDiagMic",
-            current.readyState === "live"
-                ? current.enabled
-                    ? "Live"
-                    : "Muted"
-                : current.readyState
-        );
-    }
-
-    update(
-        "iqDiagBefore",
-        before
-            ? `Echo: ${diagnosticValue(before.echoCancellation)} | Noise: ${diagnosticValue(before.noiseSuppression)}`
-            : "Not captured"
-    );
-
-    update(
-        "iqDiagAfter",
-        after
-            ? `Echo: ${diagnosticValue(after.echoCancellation)} | Noise: ${diagnosticValue(after.noiseSuppression)}`
-            : "Not captured"
-    );
-
-    update(
-        "iqDiagUpdated",
-        current?.capturedAt
-            ? `Last checked: ${current.capturedAt}`
-            : "Waiting for microphone"
-    );
-}
-
-
-function mountAudioDiagnosticsPanel() {
-    const existingPanel = $("iqranixAudioDiagnostics");
-
-    if (existingPanel) {
-        existingPanel.hidden = false;
-        existingPanel.open = true;
-        renderAudioDiagnostics();
-        return;
-    }
-
-    if (!document.body) {
-        console.warn(
-            "[IQRANIX AUDIO] Document body is unavailable; diagnostics panel not mounted."
-        );
-        return;
-    }
-
-    if (!$("iqranixAudioDiagnosticsStyles")) {
-        const style = document.createElement("style");
-
-        style.id = "iqranixAudioDiagnosticsStyles";
-
-        style.textContent = `
-            #iqranixAudioDiagnostics {
-                position: fixed;
-                z-index: 99999;
-                left: 12px;
-                right: 12px;
-                bottom: calc(105px + env(safe-area-inset-bottom));
-                max-width: 520px;
-                margin: 0 auto;
-                color: #f5f1e8;
-                background: rgba(7,23,47,.97);
-                border: 1px solid rgba(232,204,145,.55);
-                border-radius: 16px;
-                box-shadow: 0 12px 35px rgba(0,0,0,.35);
-                font-family: Arial, sans-serif;
-                overflow: hidden;
-            }
-
-            #iqranixAudioDiagnostics summary {
-                padding: 13px 15px;
-                color: #E8CC91;
-                font-size: 13px;
-                font-weight: 700;
-                cursor: pointer;
-                list-style: none;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-            }
-
-            #iqranixAudioDiagnostics summary::-webkit-details-marker {
-                display: none;
-            }
-
-            #iqranixAudioDiagnostics .iq-diag-content {
-                padding: 0 14px 14px;
-                max-height: 48vh;
-                overflow-y: auto;
-            }
-
-            #iqranixAudioDiagnostics .iq-diag-row {
-                display: flex;
-                justify-content: space-between;
-                gap: 12px;
-                padding: 9px 0;
-                border-bottom: 1px solid rgba(255,255,255,.09);
-                font-size: 12px;
-            }
-
-            #iqranixAudioDiagnostics .iq-diag-row span:first-child {
-                color: #b9c3d2;
-            }
-
-            #iqranixAudioDiagnostics .iq-diag-row strong {
-                color: #E8CC91;
-                text-align: right;
-            }
-
-            #iqranixAudioDiagnostics .iq-diag-section {
-                margin-top: 13px;
-                color: #E8CC91;
-                font-size: 11px;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: .7px;
-            }
-
-            #iqranixAudioDiagnostics .iq-diag-note {
-                color: #aeb9c9;
-                font-size: 10px;
-                line-height: 1.5;
-                margin-top: 10px;
-            }
-
-            #iqranixAudioDiagnostics .iq-diag-actions {
-                display: flex;
-                gap: 8px;
-                margin-top: 13px;
-            }
-
-            #iqranixAudioDiagnostics button {
-                flex: 1;
-                border: 1px solid #E8CC91;
-                border-radius: 9px;
-                padding: 10px 7px;
-                color: #E8CC91;
-                background: rgba(232,204,145,.08);
-                font-size: 11px;
-                font-weight: 700;
-                cursor: pointer;
-            }
-        `;
-
-        document.head.appendChild(style);
-    }
-
-    const panel = document.createElement("details");
-
-    panel.id = "iqranixAudioDiagnostics";
-    panel.open = true;
-
-    panel.innerHTML = `
-        <summary>
-            <span>AUDIO DIAGNOSTICS</span>
-            <span>⌄</span>
-        </summary>
-
-        <div class="iq-diag-content">
-
-            <div class="iq-diag-row">
-                <span>Echo cancellation</span>
-                <strong id="iqDiagEcho">Waiting</strong>
-            </div>
-
-            <div class="iq-diag-row">
-                <span>Noise suppression</span>
-                <strong id="iqDiagNoise">Waiting</strong>
-            </div>
-
-            <div class="iq-diag-row">
-                <span>Automatic gain control</span>
-                <strong id="iqDiagGain">Waiting</strong>
-            </div>
-
-            <div class="iq-diag-row">
-                <span>Krisp noise filter</span>
-                <strong id="iqDiagKrisp">Waiting</strong>
-            </div>
-
-            <div class="iq-diag-row">
-                <span>Microphone</span>
-                <strong id="iqDiagMic">Waiting</strong>
-            </div>
-
-            <div class="iq-diag-section">
-                Krisp comparison
-            </div>
-
-            <div class="iq-diag-row">
-                <span>Before Krisp</span>
-                <strong id="iqDiagBefore">Not captured</strong>
-            </div>
-
-            <div class="iq-diag-row">
-                <span>After Krisp</span>
-                <strong id="iqDiagAfter">Not captured</strong>
-            </div>
-
-            <div class="iq-diag-note" id="iqDiagUpdated">
-                Waiting for microphone
-            </div>
-
-            <div class="iq-diag-actions">
-                <button type="button" id="iqDiagRefresh">
-                    Refresh
-                </button>
-
-                <button type="button" id="iqDiagCopy">
-                    Copy results
-                </button>
-            </div>
-
-            <p class="iq-diag-note">
-                These values are reported by your browser's
-                microphone track. ON does not guarantee that
-                all audible echo will be eliminated.
-            </p>
-        </div>
-    `;
-
-    // Keep diagnostics outside the call overlay so its visibility,
-    // clipping, and transforms cannot hide this fixed-position panel.
-    document.body.appendChild(panel);
-
-    $("iqDiagRefresh")?.addEventListener("click", () => {
-        captureAudioDiagnostics(
-            getMicrophoneTrack(),
-            "current"
-        );
-
-        notify("Audio diagnostics refreshed.");
-    });
-
-    $("iqDiagCopy")?.addEventListener(
-        "click",
-        copyAudioDiagnostics
-    );
-
-    renderAudioDiagnostics();
-}
-
-
-async function copyAudioDiagnostics() {
-    const data = callState.audioDiagnostics;
-
-    const output = {
-        device: navigator.userAgent,
-        current: data.current,
-        beforeKrisp: data.beforeKrisp,
-        afterKrisp: data.afterKrisp
-    };
-
-    const text = JSON.stringify(output, null, 2);
-
-    try {
-        if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(text);
-
-        } else {
-            const field = document.createElement("textarea");
-
-            field.value = text;
-            field.style.position = "fixed";
-            field.style.opacity = "0";
-
-            document.body.appendChild(field);
-            field.select();
-
-            const copied = document.execCommand("copy");
-
-            field.remove();
-
-            if (!copied) {
-                throw new Error("Copy failed.");
-            }
-        }
-
-        notify("Audio diagnostics copied.");
-
-    } catch (error) {
-        console.error(
-            "[IQRANIX AUDIO] Copy diagnostics:",
-            error
-        );
-
-        notify("Unable to copy diagnostics.");
-    }
-}
-
-
-/* =========================================================
    KRISP NOISE FILTER
 ========================================================= */
 
@@ -803,7 +341,6 @@ async function enableKrispForTrack(track) {
         let attached = false;
 
         // Record microphone settings before Krisp activation.
-        captureAudioDiagnostics(track, "beforeKrisp");
 
         try {
             processor = KrispNoiseFilter();
@@ -833,9 +370,6 @@ async function enableKrispForTrack(track) {
             console.log("[IQRANIX AUDIO] Krisp activated.");
 
             // Record microphone settings after activation.
-            captureAudioDiagnostics(track, "afterKrisp");
-            captureAudioDiagnostics(track, "current");
-
             return true;
 
         } catch (error) {
@@ -881,8 +415,6 @@ async function enableKrispForTrack(track) {
             notify(
                 "Krisp could not start. Device noise reduction will be used instead."
             );
-
-            captureAudioDiagnostics(track, "current");
 
             return false;
         }
@@ -1098,30 +630,67 @@ function removeRemoteVideo(track, tile) {
 ========================================================= */
 
 async function requestLiveKitToken(callId) {
-    const firebaseToken =
-        await callState.user.getIdToken();
+    if (!callState.user) {
+        throw new Error("Please sign in again before calling.");
+    }
 
-    const response = await fetch(
-        `${LIVEKIT_WORKER_URL}/token`,
-        {
+    if (!callId || typeof callId !== "string") {
+        throw new Error("The call identifier is missing.");
+    }
+
+    const firebaseToken = await callState.user.getIdToken(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 18000);
+
+    let response;
+    let rawResponse = "";
+
+    try {
+        response = await fetch(`${LIVEKIT_WORKER_URL}/token`, {
             method: "POST",
-
+            cache: "no-store",
+            signal: controller.signal,
             headers: {
                 Authorization: `Bearer ${firebaseToken}`,
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                Accept: "application/json"
             },
-
             body: JSON.stringify({ callId })
+        });
+
+        rawResponse = await response.text();
+
+    } catch (error) {
+        if (error?.name === "AbortError") {
+            throw new Error("The calling server took too long to respond. Please try again.");
         }
-    );
 
-    const result = await response.json();
+        throw new Error("Could not reach the calling server. Check your internet connection and try again.");
 
-    if (!response.ok || !result.success) {
+    } finally {
+        clearTimeout(timeoutId);
+    }
+
+    let result;
+
+    try {
+        result = rawResponse ? JSON.parse(rawResponse) : {};
+    } catch {
         throw new Error(
+            `The calling server returned an invalid response (HTTP ${response.status}).`
+        );
+    }
+
+    if (!response.ok || result.success !== true) {
+        const serverMessage =
             result.error ||
             result.message ||
-            "Unable to obtain LiveKit access."
+            result.detail;
+
+        throw new Error(
+            serverMessage
+                ? String(serverMessage)
+                : `The calling server rejected the request (HTTP ${response.status}).`
         );
     }
 
@@ -1130,16 +699,20 @@ async function requestLiveKitToken(callId) {
         result.accessToken ||
         result.participantToken;
 
-    if (!token) {
-        throw new Error(
-            "The calling service returned no participant token."
-        );
+    const url =
+        result.url ||
+        result.livekitUrl ||
+        LIVEKIT_URL;
+
+    if (typeof token !== "string" || !token.trim()) {
+        throw new Error("The calling server did not return a LiveKit participant token.");
     }
 
-    return {
-        token,
-        url: result.url || result.livekitUrl || LIVEKIT_URL
-    };
+    if (typeof url !== "string" || !/^wss:\/\//i.test(url)) {
+        throw new Error("The calling server returned an invalid LiveKit address.");
+    }
+
+    return { token, url };
 }
 
 
@@ -1393,7 +966,6 @@ async function joinCall(callId, call, role) {
     callState.muted = false;
     callState.cameraEnabled = true;
     callState.speakerEnabled = true;
-    callState.echoWarningShown = false;
 
     callState.krispProcessor = null;
     callState.krispTrack = null;
@@ -1402,21 +974,11 @@ async function joinCall(callId, call, role) {
     callState.krispEnabled = false;
     callState.krispSupported = false;
 
-    // Reset diagnostic snapshots for this call.
-    callState.audioDiagnostics = {
-        beforeKrisp: null,
-        afterKrisp: null,
-        current: null
-    };
-
     show("callOverlay");
     hide("incomingCallOverlay");
 
-    // Show the body-mounted diagnostics panel for this call.
-    mountAudioDiagnosticsPanel();
-
     setText("callTypeLabel", getCallTypeLabel(call.type));
-    setText("callStatus", "Preparing secure connection...");
+    setText("callStatus", "Preparing secure connection…");
     setText("callDuration", "00:00");
 
     updateCallIdentity(
@@ -1463,9 +1025,11 @@ async function joinCall(callId, call, role) {
         channelCount: 1
     };
 
-    // Obtain the LiveKit credentials before attempting to connect.
-    // Without this declaration, room.connect() would reference an
-    // undefined "credentials" variable and the call would fail.
+    setText("callStatus", "Securing call access…");
+
+    // Always obtain credentials locally before room.connect().
+    // This declaration is intentionally inside joinCall so both
+    // outgoing and incoming call paths use the same token flow.
     const credentials = await requestLiveKitToken(callId);
 
     const room = new Room({
@@ -1492,20 +1056,20 @@ async function joinCall(callId, call, role) {
             if (callState.krispSupported) {
                 await enableKrispForTrack(publication.track);
             } else {
-                captureAudioDiagnostics(
-                    publication.track,
-                    "current"
-                );
             }
         }
     );
 
-    await room.connect(
-        credentials.url,
-        credentials.token
-    ).catch(error => {
-        throw error;
-    });
+    setText("callStatus", "Connecting to the call…");
+
+    try {
+        await room.connect(credentials.url, credentials.token);
+    } catch (error) {
+        console.error("[IQRANIX CALL] LiveKit connection failed:", error);
+        throw new Error(
+            error?.message || "LiveKit could not connect this device to the call."
+        );
+    }
 
     if (call.type === "video") {
         await room.localParticipant.setCameraEnabled(true);
@@ -1524,10 +1088,6 @@ async function joinCall(callId, call, role) {
         if (callState.krispSupported) {
             await enableKrispForTrack(microphoneTrack);
         } else {
-            captureAudioDiagnostics(
-                microphoneTrack,
-                "current"
-            );
         }
     } else {
         console.warn(
@@ -2618,17 +2178,9 @@ async function toggleCallMute() {
                 );
 
             } else {
-                captureAudioDiagnostics(
-                    publication?.track,
-                    "current"
-                );
             }
 
         } else {
-            captureAudioDiagnostics(
-                publication?.track,
-                "current"
-            );
         }
 
     } catch (error) {
@@ -2930,14 +2482,6 @@ async function cleanupCall() {
     hide("incomingCallOverlay");
     hide("callParticipantManagement");
 
-    // The panel is attached to document.body, so hide it explicitly
-    // when a call ends.
-    const diagnosticsPanel = $("iqranixAudioDiagnostics");
-    if (diagnosticsPanel) {
-        diagnosticsPanel.hidden = true;
-        diagnosticsPanel.open = false;
-    }
-
     setText("callDuration", "00:00");
     setText("callStatus", "Connecting...");
     setText("callParticipantCount", "0 participants");
@@ -2954,19 +2498,9 @@ async function cleanupCall() {
     callState.cameraEnabled = true;
     callState.speakerEnabled = true;
 
-    callState.echoWarningShown = false;
 
     callState.declineHandledCallId = null;
     callState.declinedNotices.clear();
-
-    // Reset diagnostic snapshots.
-    callState.audioDiagnostics = {
-        beforeKrisp: null,
-        afterKrisp: null,
-        current: null
-    };
-
-    renderAudioDiagnostics();
 
     callState.cleaningUp = false;
 }
@@ -3101,7 +2635,7 @@ onAuthStateChanged(auth, async user => {
     listenForIncomingCalls();
 
     console.log(
-        "IQRANIX LiveKit calling initialized."
+        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-no-diagnostics-v2"
     );
 });
 
