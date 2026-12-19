@@ -835,101 +835,149 @@ a {
 }
 
 
-/* ============================================================
-   17. QURAN TEXT AND FIFTEEN-LINE LAYOUT
+
+   /* ============================================================
+17. QURAN TEXT — CORRECT ARABIC WORD FLOW
+Preserve RTL word order and natural Arabic spacing.
 ============================================================ */
 
 .mushaf-text {
-    width: 100%;
-    flex: 1;
-    min-height: 580px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    direction: rtl;
-    text-align: center;
-    color: #25251F;
-    font-family: var(--font-arabic);
-    font-size: clamp(20px, 2.7vw, 27px);
-    line-height: 1.9;
-    font-weight: 400;
+width: 100%;
+flex: 1;
+min-height: 580px;
+
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+
+direction: rtl;
+text-align: center;
+
+color: #25251F;
+font-family: var(--font-arabic);
+font-size: clamp(20px, 2.7vw, 27px);
+line-height: 1.8;
+font-weight: 400;
+
+unicode-bidi: isolate;
+
 }
 
-.mushaf-page[data-theme="dark"] .mushaf-text {
-    color: #F3E8D1;
-}
-
-
-/* Individual Mushaf lines */
+/* Each actual Mushaf line */
 
 .mushaf-line {
-    width: 100%;
-    min-height: 35px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    direction: rtl;
-    text-align: center;
-    font-family: var(--font-arabic);
-    font-size: inherit;
-    line-height: 1.8;
+width: 100%;
+min-height: 35px;
+
+display: block;
+
+direction: rtl;
+text-align: center;
+
+font-family: var(--font-arabic);
+font-size: inherit;
+line-height: 1.8;
+
+white-space: normal;
+overflow: visible;
+
 }
 
-
-/* Word-based line rendering */
+/* Natural Arabic word flow */
 
 .mushaf-line-words {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    flex-wrap: nowrap;
-    gap: 2px;
-    direction: rtl;
-    text-align: center;
+width: 100%;
+
+display: block;
+
+direction: rtl;
+text-align: center;
+
+white-space: normal;
+word-spacing: normal;
+letter-spacing: normal;
+
+line-height: 1.8;
+
 }
+
+/* Individual Quran words */
 
 .mushaf-word {
-    display: inline;
-    flex-shrink: 1;
-    font-family: var(--font-arabic);
-    font-size: inherit;
-    line-height: 1.8;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
+display: inline;
+flex: none;
 
+font-family: var(--font-arabic);
+font-size: inherit;
+font-weight: 400;
+
+line-height: inherit;
+
+white-space: nowrap;
+overflow-wrap: normal;
+word-break: normal;
+
+margin: 0;
+padding: 0;
+
+unicode-bidi: isolate;
+
+}
 
 /* Inline headings */
 
 .mushaf-inline-heading {
-    width: 100%;
-    display: block;
-    padding: 8px 0;
-    color: #927443;
-    font-family: var(--font-arabic);
-    font-size: 21px;
-    font-weight: 700;
-    text-align: center;
+width: 100%;
+display: block;
+
+padding: 8px 0;
+
+color: #927443;
+font-family: var(--font-arabic);
+font-size: 21px;
+font-weight: 700;
+text-align: center;
+
 }
 
-
-/* Verse markers */
+/* Ayah markers */
 
 .ayah-marker {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 27px;
-    height: 27px;
-    margin: 0 3px;
-    border: 1px solid var(--gold-dark);
-    border-radius: 50%;
-    color: #8A6C37;
-    font-family: var(--font-arabic);
-    font-size: 13px;
-    vertical-align: middle;
+display: inline-flex;
+flex: none;
+
+align-items: center;
+justify-content: center;
+
+width: 27px;
+height: 27px;
+
+margin: 0 3px;
+padding: 0;
+
+border: 1px solid var(--gold-dark);
+border-radius: 50%;
+
+color: #8A6C37;
+font-family: var(--font-arabic);
+font-size: 13px;
+
+line-height: 1;
+vertical-align: middle;
+white-space: nowrap;
+
 }
+
+/* Dark Mushaf theme */
+
+.mushaf-page[data-theme="dark"] .mushaf-text {
+color: #F3E8D1;
+}
+
+.mushaf-page[data-theme="dark"] .ayah-marker {
+color: var(--gold-light);
+border-color: var(--gold-dark);
+} 
 
 
 /* ============================================================
