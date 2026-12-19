@@ -31,7 +31,9 @@ import {
    - Krisp background noise reduction when supported
    - Private-call decline handling
    - Group-call decline handling
-   - Duplicate remote audio protection
+   - Strict microphone-only remote audio playback
+   - One active remote microphone stream per participant
+   - Duplicate/stale track protection across reconnects
    - Improved cleanup and failed-join recovery
    - Automatic LiveKit reconnection status handling
    - Remote audio playback recovery after reconnect
@@ -170,7 +172,6 @@ const callState = {
 
     audioElements: new Map(),
     audioTracks: new Map(),
-    // One active remote microphone track per participant identity.
     audioParticipantKeys: new Map(),
 
     participantTiles: new Map(),
@@ -557,14 +558,16 @@ function stopRingtones() {
    REMOTE AUDIO CLEANUP
 ========================================================= */
 
-function getAudioTrackKey(track) {
+function getAudioTrackKey(track, publication = null) {
     return track?.sid ||
+        publication?.trackSid ||
+        publication?.sid ||
         track?.mediaStreamTrack?.id ||
         null;
 }
 
 
-function removeRemoteAudioTrack(track) {
+function removeRemoteAudioTrack(track, expectedUid = null) {
     if (!track) return;
 
     const key = getAudioTrackKey(track);
@@ -577,21 +580,21 @@ function removeRemoteAudioTrack(track) {
                 element.remove();
             });
         } catch {}
-
         return;
     }
 
     const audio = callState.audioElements.get(key);
     const storedTrack = callState.audioTracks.get(key);
 
+    // A delayed unsubscribe for an older track must not remove a newer
+    // microphone stream that has already become active for this participant.
+    if (expectedUid && audio?.dataset.uid !== expectedUid) return;
+
     if (audio) {
         try {
             (storedTrack || track).detach(audio);
         } catch (error) {
-            console.warn(
-                "[IQRANIX AUDIO] Track detach:",
-                error
-            );
+            console.warn("[IQRANIX AUDIO] Track detach:", error);
         }
 
         audio.pause();
@@ -602,8 +605,7 @@ function removeRemoteAudioTrack(track) {
     callState.audioElements.delete(key);
     callState.audioTracks.delete(key);
 
-    // Do not clear a newer track mapping when an older track unsubscribes late.
-    const uid = audio?.dataset?.uid || track?.participant?.identity || null;
+    const uid = expectedUid || audio?.dataset.uid;
     if (uid && callState.audioParticipantKeys.get(uid) === key) {
         callState.audioParticipantKeys.delete(uid);
     }
@@ -611,27 +613,22 @@ function removeRemoteAudioTrack(track) {
 
 
 function removeRemoteAudio(uid) {
-    for (const [key, audio] of [
-        ...callState.audioElements.entries()
-    ]) {
+    for (const [key, audio] of [...callState.audioElements.entries()]) {
         if (audio.dataset.uid !== uid) continue;
-
         const track = callState.audioTracks.get(key);
-
         if (track) {
-            removeRemoteAudioTrack(track);
-
+            removeRemoteAudioTrack(track, uid);
         } else {
             audio.pause();
             audio.srcObject = null;
             audio.remove();
-
             callState.audioElements.delete(key);
             callState.audioTracks.delete(key);
+            if (callState.audioParticipantKeys.get(uid) === key) {
+                callState.audioParticipantKeys.delete(uid);
+            }
         }
     }
-
-    callState.audioParticipantKeys.delete(uid);
 }
 
 
@@ -1211,7 +1208,7 @@ function bindRoomEvents(room) {
     room.on(
         RoomEvent.TrackUnsubscribed,
         (track, publication, participant) => {
-            detachRemoteTrack(track, participant);
+            detachRemoteTrack(track, participant, publication);
         }
     );
 
@@ -1236,6 +1233,7 @@ function bindRoomEvents(room) {
     room.on(
         RoomEvent.ParticipantDisconnected,
         participant => {
+            removeRemoteAudio(participant.identity);
             removeParticipantTile(participant.identity);
 
             renderParticipantCount();
@@ -1419,180 +1417,146 @@ function renderLocalParticipant() {
 
 function attachRemoteTrack(track, participant, publication = null) {
     const room = callState.room;
-    if (!room || !participant || !track) return;
+    if (!room || !participant || !track || callState.cleaningUp) return;
 
-    // Only microphone publications should be played as participant audio.
-    // This excludes screen-share audio and other non-microphone sources.
-    if (
-        track.kind === Track.Kind.Audio &&
-        publication?.source &&
-        publication.source !== Track.Source.Microphone
-    ) {
-        console.log(
-            "[IQRANIX AUDIO] Ignored non-microphone audio source:",
-            participant.identity,
-            publication.source
-        );
-        return;
-    }
-
-    // Never attach or play the local microphone as remote audio.
+    // Never attach or play a local track on this device.
     if (
         participant === room.localParticipant ||
         participant.identity === room.localParticipant.identity ||
         participant.sid === room.localParticipant.sid
     ) {
-        console.warn(
-            "[IQRANIX AUDIO] Ignored local participant track attachment."
-        );
         return;
     }
 
     const uid = participant.identity;
-
-    const tile = createParticipantTile(
-        uid,
-        participant.name || uid
-    );
+    const tile = createParticipantTile(uid, participant.name || uid);
 
     if (track.kind === Track.Kind.Video) {
         if (!tile) return;
-
-        const existingVideo = tile.querySelector(
-            `[data-track-sid="${track.sid}"]`
-        );
-
+        const trackSid = track.sid || publication?.trackSid || publication?.sid;
+        const existingVideo = trackSid
+            ? tile.querySelector(`[data-track-sid="${trackSid}"]`)
+            : null;
         if (existingVideo) return;
 
         const video = track.attach();
-
         video.autoplay = true;
         video.playsInline = true;
         video.className = "remote-call-video";
-
-        video.dataset.trackSid = track.sid;
-
+        if (trackSid) video.dataset.trackSid = trackSid;
         tile.prepend(video);
-
         return;
     }
 
     if (track.kind !== Track.Kind.Audio) return;
 
+    // Only a confirmed microphone publication is allowed to produce remote
+    // audio. Unknown/auxiliary audio sources are deliberately ignored.
+    if (
+        !publication ||
+        publication.source !== Track.Source.Microphone
+    ) {
+        console.warn(
+            "[IQRANIX AUDIO] Ignored non-microphone or unidentified audio publication:",
+            uid,
+            publication?.source ?? "unknown"
+        );
+        return;
+    }
+
     const container = $("callRemoteAudioContainer");
-
     if (!container) {
-        console.warn(
-            "[IQRANIX AUDIO] Remote audio container not found."
-        );
-
+        console.warn("[IQRANIX AUDIO] Remote audio container not found.");
         return;
     }
 
-    const key = getAudioTrackKey(track);
-
+    const key = getAudioTrackKey(track, publication);
     if (!key) {
-        console.warn(
-            "[IQRANIX AUDIO] Remote audio track has no usable ID."
-        );
-
+        console.warn("[IQRANIX AUDIO] Remote microphone has no usable ID.");
         return;
     }
 
-    const existingAudio =
-        callState.audioElements.get(key);
+    const currentKey = callState.audioParticipantKeys.get(uid);
+    const existingAudio = callState.audioElements.get(key);
+    const existingTrack = callState.audioTracks.get(key);
 
-    const existingTrack =
-        callState.audioTracks.get(key);
-
-    // Avoid attaching the same remote track twice.
+    // Idempotent attach: an existing live element for this exact track is
+    // already playing; do not create another HTMLAudioElement.
     if (
         existingAudio &&
         existingTrack === track &&
         existingAudio.isConnected
     ) {
-        callState.audioParticipantKeys.set(uid, key);
         return;
     }
 
-    if (existingAudio) {
-        removeRemoteAudioTrack(existingTrack || track);
-    }
-
-    // A participant must never have two microphone audio elements playing.
-    // Replace any older/different track before attaching this one.
-    const previousKey = callState.audioParticipantKeys.get(uid);
-    if (previousKey && previousKey !== key) {
-        const previousTrack = callState.audioTracks.get(previousKey);
+    // A participant should have only one active microphone playback element.
+    // Remove a previous publication before attaching its replacement.
+    if (currentKey && currentKey !== key) {
+        const previousTrack = callState.audioTracks.get(currentKey);
         if (previousTrack) {
-            removeRemoteAudioTrack(previousTrack);
+            removeRemoteAudioTrack(previousTrack, uid);
         } else {
-            const previousAudio = callState.audioElements.get(previousKey);
+            const previousAudio = callState.audioElements.get(currentKey);
             if (previousAudio) {
                 previousAudio.pause();
                 previousAudio.srcObject = null;
                 previousAudio.remove();
             }
-            callState.audioElements.delete(previousKey);
-            callState.audioTracks.delete(previousKey);
+            callState.audioElements.delete(currentKey);
+            callState.audioTracks.delete(currentKey);
             callState.audioParticipantKeys.delete(uid);
         }
     }
 
-    const audio = track.attach();
+    if (existingAudio) {
+        removeRemoteAudioTrack(existingTrack || track, uid);
+    }
 
+    const audio = track.attach();
     audio.autoplay = true;
     audio.playsInline = true;
-    audio.muted = false;
-
+    audio.muted = !callState.speakerEnabled;
     audio.volume = callState.speakerEnabled ? 1 : 0;
-
     audio.dataset.trackSid = key;
     audio.dataset.uid = uid;
 
     container.appendChild(audio);
-
     callState.audioElements.set(key, audio);
     callState.audioTracks.set(key, track);
     callState.audioParticipantKeys.set(uid, key);
 
     const playback = audio.play();
-
     if (playback?.catch) {
         playback.catch(error => {
-            console.warn(
-                "[IQRANIX AUDIO] Remote playback blocked:",
-                error
-            );
+            console.warn("[IQRANIX AUDIO] Remote playback blocked:", error);
         });
     }
 
-    console.log(
-        "[IQRANIX AUDIO] Remote audio attached:",
-        uid,
-        key
-    );
+    console.log("[IQRANIX AUDIO] Microphone playback attached:", uid, key);
 }
 
 
-/* =========================================================
-   REMOTE TRACK DETACHMENT
-========================================================= */
-
-function detachRemoteTrack(track, participant) {
+function detachRemoteTrack(track, participant, publication = null) {
+    if (!track || !participant) return;
     const uid = participant.identity;
 
     if (track.kind === Track.Kind.Audio) {
-        removeRemoteAudioTrack(track);
+        // Do not let an unsubscribe event for an old publication remove a
+        // newer track currently mapped to this participant.
+        const key = getAudioTrackKey(track, publication);
+        if (key && callState.audioParticipantKeys.get(uid) !== key) {
+            removeRemoteAudioTrack(track, uid);
+            return;
+        }
+        removeRemoteAudioTrack(track, uid);
         return;
     }
 
     if (track.kind === Track.Kind.Video) {
         const tile = callState.participantTiles.get(uid);
-
         if (tile) {
             removeRemoteVideo(track, tile);
-
         } else {
             track.detach().forEach(element => {
                 element.pause?.();
@@ -1621,15 +1585,6 @@ function renderExistingParticipants() {
 
         participant.trackPublications.forEach(publication => {
             if (publication.isSubscribed && publication.track) {
-                // Keep video publications, but only attach microphone audio.
-                if (
-                    publication.kind === Track.Kind.Audio &&
-                    publication.source &&
-                    publication.source !== Track.Source.Microphone
-                ) {
-                    return;
-                }
-
                 attachRemoteTrack(
                     publication.track,
                     participant,
@@ -2180,6 +2135,28 @@ async function showIncomingCall(call) {
             "Incoming caller profile:",
             error
         );
+
+        // Keep the invitation available if profile lookup temporarily fails.
+        // A minimal caller identity still lets the recipient accept the call.
+        if (
+            callState.user &&
+            !callState.pendingIncomingCall &&
+            !callState.activeCallId &&
+            callState.incomingLookupId === call.id
+        ) {
+            callState.pendingIncomingCall = {
+                ...call,
+                hostName: "IQRANIX member",
+                hostProfile: {}
+            };
+            setText("incomingCallerName", "IQRANIX member");
+            setText(
+                "incomingCallType",
+                `${call.type === "video" ? "Video" : "Audio"} call`
+            );
+            show("incomingCallOverlay");
+            startIncomingRingtone();
+        }
 
     } finally {
         if (callState.incomingLookupId === call.id) {
@@ -2797,14 +2774,32 @@ onAuthStateChanged(auth, async user => {
             await cleanupCall();
         }
 
+        callState.incomingQueue.clear();
+        callState.pendingIncomingCall = null;
+        callState.incomingLookupId = null;
         callState.user = null;
         callState.profile = null;
         callState.initialized = false;
+        hide("incomingCallOverlay");
+        stopRingtones();
 
         return;
     }
 
-    if (callState.initialized) return;
+    if (callState.initialized && callState.user?.uid === user.uid) return;
+
+    if (callState.initialized && callState.user?.uid !== user.uid) {
+        callState.incomingListener?.();
+        callState.incomingListener = null;
+        callState.invitationWatchers.forEach(unsubscribe => unsubscribe());
+        callState.invitationWatchers.clear();
+        callState.incomingQueue.clear();
+        callState.pendingIncomingCall = null;
+        callState.incomingLookupId = null;
+        if (callState.room || callState.activeCallId) {
+            await cleanupCall();
+        }
+    }
 
     callState.initialized = true;
     callState.user = user;
@@ -2831,7 +2826,7 @@ onAuthStateChanged(auth, async user => {
     listenForIncomingCalls();
 
     console.log(
-        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-reconnect-queue-v3"
+        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-mic-only-audio-v4"
     );
 });
 
