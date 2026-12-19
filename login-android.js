@@ -1,8 +1,8 @@
 
 /* ============================================================
    IQRANIX — ANDROID LOGIN
-   Native Google Authentication + Firebase JS SDK
-   Website login remains in the original login.js
+   Capacitor Native Google Authentication
+   Firebase JS SDK 12.17.1
 ============================================================ */
 
 import { Capacitor } from "@capacitor/core";
@@ -24,13 +24,15 @@ import {
     createUserWithEmailAndPassword,
     sendPasswordResetEmail,
     onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+} from "firebase/auth";
 
 import {
     doc,
     getDoc
-} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+} from "firebase/firestore";
 
+
+const isNative = Capacitor.isNativePlatform();
 
 const elements = {
     google: document.getElementById("google-login"),
@@ -40,8 +42,6 @@ const elements = {
     login: document.getElementById("login-btn"),
     message: document.getElementById("message")
 };
-
-const isNative = Capacitor.isNativePlatform();
 
 
 /* ============================================================
@@ -72,7 +72,7 @@ function setLoading(button, loading, originalText) {
 
 
 /* ============================================================
-   AUTHENTICATED USER ROUTING
+   USER PROFILE ROUTING
 ============================================================ */
 
 async function routeAuthenticatedUser(user) {
@@ -82,14 +82,7 @@ async function routeAuthenticatedUser(user) {
         const userRef = doc(db, "users", user.uid);
         const snapshot = await getDoc(userRef);
 
-        if (!snapshot.exists()) {
-            window.location.replace("create-username.html");
-            return;
-        }
-
-        const userData = snapshot.data();
-
-        if (!userData.username) {
+        if (!snapshot.exists() || !snapshot.data().username) {
             window.location.replace("create-username.html");
             return;
         }
@@ -98,8 +91,9 @@ async function routeAuthenticatedUser(user) {
 
     } catch (error) {
         console.error("Profile routing error:", error);
+
         showMessage(
-            "Your account is signed in, but your profile could not be checked. Please try again."
+            "Signed in, but your profile could not be checked. Please try again."
         );
     }
 }
@@ -113,13 +107,13 @@ async function googleSignIn() {
     clearMessage();
 
     const button = elements.google;
-    const originalText = button?.textContent || "Continue with Google";
+    const originalText =
+        button?.textContent || "Continue with Google";
 
     try {
         setLoading(button, true, originalText);
 
         if (isNative) {
-            // Native Android Google sign-in
             const result =
                 await FirebaseAuthentication.signInWithGoogle();
 
@@ -140,7 +134,6 @@ async function googleSignIn() {
             await routeAuthenticatedUser(userCredential.user);
 
         } else {
-            // Existing browser Google popup
             const provider = new GoogleAuthProvider();
 
             const userCredential =
@@ -165,7 +158,7 @@ elements.google?.addEventListener("click", googleSignIn);
 
 
 /* ============================================================
-   EMAIL AND PASSWORD LOGIN
+   EMAIL LOGIN
 ============================================================ */
 
 elements.form?.addEventListener("submit", async event => {
@@ -218,7 +211,7 @@ elements.form?.addEventListener("submit", async event => {
 
 
 /* ============================================================
-   ACCOUNT CREATION
+   ACCOUNT SIGN-UP
 ============================================================ */
 
 elements.signup?.addEventListener("click", async event => {
@@ -237,7 +230,9 @@ elements.signup?.addEventListener("click", async event => {
     const password = passwordInput?.value;
 
     if (!email || !password) {
-        showMessage("Enter your email and password to create an account.");
+        showMessage(
+            "Enter your email and password to create an account."
+        );
         return;
     }
 
@@ -313,7 +308,7 @@ elements.forgot?.addEventListener("click", async event => {
 
 
 /* ============================================================
-   RESTORE EXISTING AUTHENTICATION SESSION
+   RESTORE AUTHENTICATION SESSION
 ============================================================ */
 
 onAuthStateChanged(auth, user => {
@@ -324,6 +319,6 @@ onAuthStateChanged(auth, user => {
 
 
 console.log(
-    "IQRANIX Android login initialized:",
+    "IQRANIX login initialized:",
     isNative ? "Native Android" : "Browser"
 );
