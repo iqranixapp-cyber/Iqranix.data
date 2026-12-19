@@ -32,14 +32,18 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Accept Android SDK licenses
-        shell: bash
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Verify Android SDK
         run: |
-          yes | sdkmanager --licenses || true
+          echo "Android SDK: $ANDROID_HOME"
+          which sdkmanager
+          sdkmanager --version
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager "platform-tools" \
+          sdkmanager \
             "platforms;android-36" \
             "build-tools;36.0.0"
 
