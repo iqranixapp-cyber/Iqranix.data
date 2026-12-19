@@ -1,974 +1,1515 @@
 
-/* =========================================================
-   IQRANIX — IMMERSIVE FULL-SCREEN QURAN READER
-   Full Mushaf display | 604 pages
-   Mobile | Tablet | Desktop
-   Midnight Green + Champagne Gold identity
-========================================================= */
+/* ============================================================
+   IQRANIX — PREMIUM QURAN READER
+   Quran Foundation | Uthmani Hafs | Mushaf ID 4
+
+   DESIGN:
+   - Midnight Navy
+   - Champagne Gold
+   - Warm Mushaf Paper
+   - Elegant Arabic typography
+   - Responsive phone, tablet and desktop
+============================================================ */
+
+
+/* ============================================================
+   01. DESIGN SYSTEM
+============================================================ */
 
 :root {
-    --app-bg: #081a17;
-    --app-deep: #05130f;
-    --gold: #c9a45c;
-    --gold-light: #e4ca8e;
+    --app-bg: #07172f;
+    --app-bg-soft: #0c2241;
+    --app-panel: #102849;
 
-    --page-bg: #f8f0dc;
-    --page-ink: #29271f;
-    --page-border: #b89552;
+    --gold: #e8cc91;
+    --gold-light: #f4e4bd;
+    --gold-dark: #b99759;
 
-    --arabic-font: "Amiri", serif;
-    --page-font-size: 23px;
-    --page-line-height: 1.85;
+    --cream: #f8f1df;
+    --cream-dark: #eee3c9;
+
+    --ink: #29251e;
+    --ink-soft: #615849;
+
+    --border-gold: rgba(232, 204, 145, 0.28);
+
+    --reader-radius: 16px;
+
+    --reader-shadow:
+        0 18px 55px rgba(0, 0, 0, 0.24);
+
+    --quran-font-size: 25px;
+
+    --font-interface: "DM Sans", sans-serif;
+    --font-display: "Playfair Display", serif;
+    --font-arabic: "Amiri", serif;
+
+    --reader-transition: 0.25s ease;
 }
+
+
+/* ============================================================
+   02. GLOBAL READER
+============================================================ */
 
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
 }
 
-html,
-body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-    font-family: "DM Sans", sans-serif;
-    background: var(--app-bg);
-    color: white;
+    margin: 0;
+    min-height: 100vh;
+
+    background:
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(232, 204, 145, 0.07),
+            transparent 42%
+        ),
+        var(--app-bg);
+
+    color: var(--gold-light);
+
+    font-family: var(--font-interface);
+
+    -webkit-font-smoothing: antialiased;
 }
 
 button,
-select {
+select,
+input {
     font: inherit;
 }
 
 button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+/* ============================================================
+   03. HEADER
+============================================================ */
+
+.reader-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    width: 100%;
+
+    min-height: 68px;
+
+    padding: 12px 24px;
+
+    background: rgba(7, 23, 47, 0.96);
+
+    border-bottom: 1px solid var(--border-gold);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.reader-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.reader-brand-logo {
+    width: 38px;
+    height: 38px;
+
+    object-fit: contain;
+}
+
+.reader-brand-name {
+    color: var(--gold);
+
+    font-family: var(--font-display);
+
+    font-size: 19px;
+    font-weight: 600;
+
+    letter-spacing: 1px;
+}
+
+.reader-brand-subtitle {
+    display: block;
+
+    margin-top: 2px;
+
+    color: rgba(244, 228, 189, 0.65);
+
+    font-size: 10px;
+
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.reader-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+
+/* ============================================================
+   04. HEADER ICON BUTTONS
+============================================================ */
+
+.reader-icon-button {
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+
+    color: var(--gold);
+
+    background: rgba(232, 204, 145, 0.07);
+
+    border: 1px solid var(--border-gold);
+
+    border-radius: 50%;
+
     cursor: pointer;
-    border: none;
+
+    transition: var(--reader-transition);
+}
+
+.reader-icon-button:hover {
+    background: rgba(232, 204, 145, 0.17);
+
+    border-color: var(--gold);
+
+    transform: translateY(-2px);
+}
+
+.reader-icon-button:active {
+    transform: scale(0.94);
+}
+
+
+/* ============================================================
+   05. MAIN READER LAYOUT
+============================================================ */
+
+.reader-main {
+    width: min(100%, 1180px);
+
+    margin: 0 auto;
+
+    padding: 24px 22px 38px;
+}
+
+.reader-content {
+    width: 100%;
+}
+
+
+/* ============================================================
+   06. SURAH AND JUZ SELECTOR PANEL
+============================================================ */
+
+.reader-navigation-panel {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1.6fr) minmax(150px, 0.8fr);
+
+    gap: 14px;
+
+    margin-bottom: 20px;
+
+    padding: 17px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(16, 40, 73, 0.96),
+            rgba(8, 26, 50, 0.98)
+        );
+
+    border: 1px solid var(--border-gold);
+
+    border-radius: var(--reader-radius);
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.reader-select-group {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.reader-select-label {
+    color: var(--gold);
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+
+    text-transform: uppercase;
+}
+
+
+/* ============================================================
+   07. PREMIUM SURAH SELECTOR
+============================================================ */
+
+#surahSelect,
+#juzSelect {
+    width: 100%;
+    min-width: 0;
+
+    height: 48px;
+
+    padding: 0 42px 0 14px;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    color: var(--gold-light);
+
+    background-color: #102849;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23E8CC91' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+
+    background-position: right 15px center;
+
+    border: 1px solid rgba(232, 204, 145, 0.35);
+
+    border-radius: 10px;
+
     outline: none;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition: var(--reader-transition);
+}
+
+#surahSelect:hover,
+#juzSelect:hover {
+    border-color: var(--gold);
+
+    background-color: #173457;
+}
+
+#surahSelect:focus,
+#juzSelect:focus {
+    border-color: var(--gold);
+
+    box-shadow:
+        0 0 0 3px rgba(232, 204, 145, 0.12);
+}
+
+#surahSelect:disabled,
+#juzSelect:disabled {
+    opacity: 0.55;
+
+    cursor: wait;
+}
+
+
+/* Dropdown options */
+
+#surahSelect option,
+#juzSelect option {
+    padding: 12px;
+
+    color: #f4e4bd;
+
+    background: #102849;
+
+    font-family: var(--font-interface);
+
+    font-size: 13px;
+}
+
+#surahSelect option:checked,
+#juzSelect option:checked {
+    color: #07172f;
+
+    background: var(--gold);
+}
+
+
+/* ============================================================
+   08. PAGE INFORMATION
+============================================================ */
+
+.reader-page-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 14px;
+
+    padding: 13px 17px;
+
+    background: rgba(232, 204, 145, 0.055);
+
+    border: 1px solid rgba(232, 204, 145, 0.15);
+
+    border-radius: 12px;
+}
+
+.reader-page-surah {
+    color: var(--gold);
+
+    font-family: var(--font-display);
+
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.reader-page-juz {
+    color: rgba(244, 228, 189, 0.7);
+
+    font-size: 12px;
+}
+
+
+/* ============================================================
+   09. MUSHAF CONTAINER
+============================================================ */
+
+.mushaf-container {
+    display: flex;
+    justify-content: center;
+
+    width: 100%;
+
+    overflow: visible;
+
+    padding: 8px;
+}
+
+
+/* ============================================================
+   10. MUSHAF PAGE
+============================================================ */
+
+.mushaf-page {
+    position: relative;
+
+    width: min(100%, 760px);
+
+    min-height: 920px;
+
+    padding:
+        48px
+        45px
+        48px;
+
+    overflow: hidden;
+
+    color: var(--ink);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.23),
+            transparent 35%
+        ),
+        var(--cream);
+
+    border: 1px solid rgba(232, 204, 145, 0.7);
+
+    border-radius: 5px;
+
+    box-shadow:
+        0 20px 65px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 5px rgba(185, 151, 89, 0.08),
+        inset 0 0 0 7px rgba(185, 151, 89, 0.17);
+
+    transition:
+        background var(--reader-transition),
+        color var(--reader-transition);
+}
+
+.mushaf-page::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 15px;
+
+    pointer-events: none;
+
+    border: 1px solid rgba(185, 151, 89, 0.35);
+
+    border-radius: 3px;
+}
+
+.mushaf-page::after {
+    content: "";
+
+    position: absolute;
+
+    top: 20px;
+    bottom: 20px;
+    left: 22px;
+
+    width: 2px;
+
+    background:
+        linear-gradient(
+            to bottom,
+            transparent,
+            rgba(185, 151, 89, 0.35),
+            transparent
+        );
+
+    pointer-events: none;
+}
+
+
+/* ============================================================
+   11. PAGE THEMES
+============================================================ */
+
+.mushaf-page[data-theme="cream"],
+.mushaf-container[data-theme="cream"] .mushaf-page {
+    --page-background: #f8f1df;
+    --page-ink: #29251e;
+
+    background-color: var(--page-background);
+
+    color: var(--page-ink);
+}
+
+.mushaf-page[data-theme="white"] {
+    --page-background: #fffefa;
+    --page-ink: #202020;
+
+    background-color: var(--page-background);
+
+    color: var(--page-ink);
+}
+
+.mushaf-page[data-theme="dark"] {
+    --page-background: #17243a;
+    --page-ink: #f2e5c8;
+
+    background-color: var(--page-background);
+
+    color: var(--page-ink);
+}
+
+.mushaf-page[data-theme="green"] {
+    --page-background: #e6eddf;
+    --page-ink: #183b2e;
+
+    background-color: var(--page-background);
+
+    color: var(--page-ink);
+}
+
+
+/* ============================================================
+   12. MUSHAF TEXT AREA
+============================================================ */
+
+#mushafText {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: space-between;
+
+    width: 100%;
+
+    min-height: 810px;
+
+    direction: rtl;
+
+    text-align: right;
+
+    color: var(--page-ink, var(--ink));
+
+    font-family: var(--font-arabic);
+
+    font-size: var(--quran-font-size);
+
+    line-height: 1.5;
+
+    font-weight: 400;
+}
+
+
+/* ============================================================
+   13. FIFTEEN MUSHAF LINES
+============================================================ */
+
+.mushaf-line {
+    display: flex;
+    align-items: center;
+
+    justify-content: center;
+
+    position: relative;
+
+    width: 100%;
+
+    min-height: 42px;
+
+    direction: rtl;
+
+    text-align: center;
+
+    color: var(--page-ink, var(--ink));
+
+    font-family: var(--font-arabic);
+
+    font-size: var(--quran-font-size);
+
+    line-height: 1.65;
+
+    white-space: nowrap;
+}
+
+.mushaf-empty-line {
+    min-height: 42px;
+}
+
+
+/* ============================================================
+   14. WORDS WITHIN EACH LINE
+============================================================ */
+
+.mushaf-line-words {
+    display: flex;
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: nowrap;
+
+    width: 100%;
+
+    direction: rtl;
+
+    text-align: center;
+
+    white-space: nowrap;
+
+    color: inherit;
+
+    font-family: var(--font-arabic);
+
+    font-size: inherit;
+
+    line-height: inherit;
+}
+
+.mushaf-word {
+    display: inline-block;
+
+    flex: 0 1 auto;
+
+    color: inherit;
+
+    font-family: var(--font-arabic);
+
+    font-size: inherit;
+
+    font-weight: 400;
+
+    line-height: inherit;
+
+    white-space: nowrap;
+
+    text-align: center;
+}
+
+.mushaf-ayah-end {
+    color: var(--gold-dark);
+}
+
+
+/* ============================================================
+   15. SURAH HEADING
+============================================================ */
+
+.mushaf-inline-heading {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    gap: 5px;
+
+    margin: 4px 5px;
+
+    padding: 5px 12px;
+
+    color: var(--page-ink, var(--ink));
+
+    font-family: var(--font-arabic);
+
+    text-align: center;
+
+    white-space: nowrap;
+}
+
+.mushaf-surah-title {
+    display: block;
+
+    color: var(--gold-dark);
+
+    font-family: var(--font-arabic);
+
+    font-size: 1.12em;
+
+    font-weight: 700;
+
+    line-height: 1.4;
+}
+
+.mushaf-inline-basmalah {
+    display: block;
+
+    color: var(--page-ink, var(--ink));
+
+    font-family: var(--font-arabic);
+
+    font-size: 0.9em;
+
+    line-height: 1.5;
+}
+
+
+/* ============================================================
+   16. LEGACY SURAH HEADING
+============================================================ */
+
+#surahHeading {
+    position: relative;
+    z-index: 3;
+
+    text-align: center;
+
+    margin-bottom: 12px;
+
+    color: var(--page-ink, var(--ink));
+
+    font-family: var(--font-arabic);
+}
+
+#surahHeadingName {
+    color: var(--gold-dark);
+
+    font-size: 30px;
+
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   17. LEGACY BASMALAH
+============================================================ */
+
+#basmalah,
+.basmalah {
+    color: var(--page-ink, var(--ink));
+
+    text-align: center;
+
+    font-family: var(--font-arabic);
+
+    font-size: 27px;
+
+    line-height: 1.7;
+}
+
+
+/* ============================================================
+   18. PAGE NUMBER
+============================================================ */
+
+#mushafPageNumber {
+    position: absolute;
+
+    z-index: 3;
+
+    bottom: 22px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 42px;
+    height: 28px;
+
+    padding: 0 10px;
+
+    color: var(--gold-dark);
+
+    background: rgba(185, 151, 89, 0.1);
+
+    border: 1px solid rgba(185, 151, 89, 0.3);
+
+    border-radius: 20px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    font-family: var(--font-interface);
+}
+
+
+/* ============================================================
+   19. LOADING
+============================================================ */
+
+#readerLoading {
+    position: absolute;
+
+    z-index: 20;
+
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(7, 23, 47, 0.72);
+
+    backdrop-filter: blur(5px);
+
+    color: var(--gold);
+
+    font-size: 13px;
+}
+
+#readerLoading[hidden] {
+    display: none;
+}
+
+.reader-loading-spinner {
+    width: 35px;
+    height: 35px;
+
+    border: 3px solid rgba(232, 204, 145, 0.2);
+
+    border-top-color: var(--gold);
+
+    border-radius: 50%;
+
+    animation: readerSpin 0.8s linear infinite;
+}
+
+@keyframes readerSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.mushaf-page.is-loading {
+    pointer-events: none;
+}
+
+
+/* ============================================================
+   20. ERROR PANEL
+============================================================ */
+
+#readerError {
+    position: relative;
+    z-index: 10;
+
+    margin: 15px auto;
+
+    padding: 16px;
+
+    color: #ffe0dc;
+
+    background: rgba(145, 42, 42, 0.2);
+
+    border: 1px solid rgba(239, 119, 110, 0.4);
+
+    border-radius: 12px;
+
+    text-align: center;
+
+    font-size: 13px;
+}
+
+#readerError[hidden] {
+    display: none;
+}
+
+#retryPage {
+    margin-top: 12px;
+
+    padding: 9px 18px;
+
+    color: var(--app-bg);
+
+    background: var(--gold);
+
+    border: none;
+
+    border-radius: 8px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+/* ============================================================
+   21. PAGE NAVIGATION CONTROLS
+============================================================ */
+
+.reader-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 13px;
+
+    margin-top: 20px;
+}
+
+.reader-nav-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    min-width: 120px;
+
+    height: 46px;
+
+    padding: 0 17px;
+
+    color: var(--app-bg);
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--gold-light),
+            var(--gold)
+        );
+
+    border: 1px solid var(--gold);
+
+    border-radius: 10px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: var(--reader-transition);
+}
+
+.reader-nav-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 20px rgba(232, 204, 145, 0.18);
+}
+
+.reader-nav-button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.reader-nav-button:disabled {
+    opacity: 0.35;
+
+    cursor: not-allowed;
+}
+
+
+/* ============================================================
+   22. PAGE NUMBER INPUT
+============================================================ */
+
+.reader-page-input {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color: rgba(244, 228, 189, 0.75);
+
+    font-size: 12px;
+}
+
+#currentPage {
+    width: 52px;
+    height: 38px;
+
+    padding: 0 5px;
+
+    color: var(--gold);
+
+    background: rgba(232, 204, 145, 0.07);
+
+    border: 1px solid var(--border-gold);
+
+    border-radius: 8px;
+
+    text-align: center;
+
+    outline: none;
+}
+
+#currentPage:focus {
+    border-color: var(--gold);
+}
+
+
+/* ============================================================
+   23. SETTINGS OVERLAY
+============================================================ */
+
+#readerSettingsOverlay {
+    position: fixed;
+
+    z-index: 100;
+
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.65);
+
+    backdrop-filter: blur(7px);
+
+    opacity: 0;
+
+    transition: opacity 0.25s ease;
+}
+
+#readerSettingsOverlay[hidden] {
+    display: none;
+}
+
+#readerSettingsOverlay.open {
+    opacity: 1;
+}
+
+.reader-settings-panel {
+    width: min(100%, 420px);
+
+    max-height: 85vh;
+
+    overflow-y: auto;
+
+    padding: 25px;
+
+    color: var(--gold-light);
+
+    background: #0d2342;
+
+    border: 1px solid var(--border-gold);
+
+    border-radius: 18px;
+
+    box-shadow: var(--reader-shadow);
+}
+
+.reader-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 24px;
+}
+
+.reader-settings-title {
+    color: var(--gold);
+
+    font-family: var(--font-display);
+
+    font-size: 21px;
+}
+
+
+/* ============================================================
+   24. SETTINGS THEMES
+============================================================ */
+
+.reader-setting-section {
+    margin-bottom: 23px;
+}
+
+.reader-setting-label {
+    display: block;
+
+    margin-bottom: 12px;
+
+    color: rgba(244, 228, 189, 0.75);
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    text-transform: uppercase;
+}
+
+.reader-theme-options {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 9px;
+}
+
+.reader-theme-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 7px;
+
+    padding: 9px 4px;
+
+    color: var(--gold-light);
+
+    background: rgba(232, 204, 145, 0.05);
+
+    border: 1px solid var(--border-gold);
+
+    border-radius: 10px;
+
+    cursor: pointer;
+}
+
+.reader-theme-option.active {
+    border-color: var(--gold);
+
+    background: rgba(232, 204, 145, 0.12);
+}
+
+.reader-theme-swatch {
+    width: 30px;
+    height: 30px;
+
+    border: 1px solid rgba(255,255,255,0.25);
+
+    border-radius: 50%;
+}
+
+.reader-theme-option span:last-child {
+    font-size: 10px;
+}
+
+
+/* ============================================================
+   25. FONT SIZE SLIDER
+============================================================ */
+
+#readerFontSize {
+    width: 100%;
+
+    accent-color: var(--gold);
+
+    cursor: pointer;
+}
+
+
+/* ============================================================
+   26. TOAST
+============================================================ */
+
+#readerToast {
+    position: fixed;
+
+    z-index: 200;
+
+    left: 50%;
+    bottom: 30px;
+
+    transform: translate(-50%, 15px);
+
+    max-width: calc(100% - 30px);
+
+    padding: 12px 19px;
+
+    color: var(--app-bg);
+
+    background: var(--gold);
+
+    border-radius: 9px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition: var(--reader-transition);
+}
+
+#readerToast.show {
+    opacity: 1;
+
+    transform: translate(-50%, 0);
+}
+
+
+/* ============================================================
+   27. ACCESSIBILITY
+============================================================ */
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--gold);
+
+    outline-offset: 3px;
 }
 
 [hidden] {
     display: none !important;
 }
 
-/* =========================================================
-   FULL-SCREEN APPLICATION
-========================================================= */
 
-.reader-app {
-    position: fixed;
-    inset: 0;
+/* ============================================================
+   28. TABLET
+============================================================ */
 
-    width: 100%;
-    height: 100%;
-    height: 100dvh;
+@media (max-width: 900px) {
 
-    display: flex;
-    flex-direction: column;
-
-    overflow: hidden;
-
-    background:
-        radial-gradient(
-            ellipse at 50% 45%,
-            #173629 0%,
-            #0b2119 48%,
-            #06140f 100%
-        );
-}
-
-/* =========================================================
-   FLOATING SETTINGS BUTTON
-========================================================= */
-
-.settings-button {
-    position: fixed;
-
-    top: calc(env(safe-area-inset-top, 0px) + 9px);
-    right: 12px;
-
-    z-index: 30;
-
-    width: 36px;
-    height: 36px;
-
-    display: grid;
-    place-items: center;
-
-    border-radius: 50%;
-
-    color: var(--gold-light);
-
-    background: rgba(8, 26, 23, 0.88);
-
-    border: 1px solid rgba(201, 164, 92, 0.55);
-
-    box-shadow:
-        0 3px 12px rgba(0, 0, 0, 0.25);
-
-    font-size: 19px;
-
-    backdrop-filter: blur(8px);
-}
-
-.settings-button:active {
-    transform: scale(0.94);
-    background: #173629;
-}
-
-/* =========================================================
-   FULL-SCREEN READING AREA
-========================================================= */
-
-.mushaf-container {
-    position: relative;
-
-    flex: 1;
-
-    width: 100%;
-    height: 100%;
-
-    min-height: 0;
-
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-
-    padding:
-        calc(env(safe-area-inset-top, 0px) + 5px)
-        5px
-        calc(env(safe-area-inset-bottom, 0px) + 5px);
-
-    overflow: hidden;
-
-    perspective: 1200px;
-
-    touch-action: pan-y;
-}
-
-/* =========================================================
-   MUSHAF PAGE
-========================================================= */
-
-.mushaf-page {
-    position: relative;
-
-    width: 100%;
-    max-width: 850px;
-
-    height: 100%;
-    min-height: 0;
-
-    flex: 1;
-
-    background: var(--page-bg);
-    color: var(--page-ink);
-
-    box-shadow:
-        0 8px 30px rgba(0, 0, 0, 0.30),
-        0 0 0 1px rgba(201, 164, 92, 0.45);
-
-    overflow: hidden;
-
-    transition:
-        background 0.25s ease,
-        color 0.25s ease;
-}
-
-/* =========================================================
-   OUTER GOLD BORDER
-========================================================= */
-
-.page-outer-border {
-    position: absolute;
-
-    inset: 5px;
-
-    border: 2px solid var(--page-border);
-
-    padding: 4px;
-
-    overflow: hidden;
-}
-
-/* =========================================================
-   INNER GOLD BORDER
-========================================================= */
-
-.page-inner-border {
-    position: relative;
-
-    width: 100%;
-    height: 100%;
-
-    min-height: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    padding:
-        clamp(9px, 2.2vw, 18px)
-        clamp(8px, 2.5vw, 19px);
-
-    border: 1px solid var(--page-border);
-
-    overflow: hidden;
-}
-
-/* =========================================================
-   ORNAMENTAL CORNERS
-========================================================= */
-
-.page-corner {
-    position: absolute;
-
-    z-index: 4;
-
-    width: 22px;
-    height: 22px;
-
-    display: grid;
-    place-items: center;
-
-    font-size: 19px;
-
-    color: var(--page-border);
-
-    line-height: 1;
-
-    background: var(--page-bg);
-
-    pointer-events: none;
-}
-
-.corner-top-left {
-    top: -10px;
-    left: -10px;
-}
-
-.corner-top-right {
-    top: -10px;
-    right: -10px;
-}
-
-.corner-bottom-left {
-    bottom: -10px;
-    left: -10px;
-}
-
-.corner-bottom-right {
-    bottom: -10px;
-    right: -10px;
-}
-
-/* =========================================================
-   PAGE NUMBER
-========================================================= */
-
-.mushaf-page-header {
-    flex: 0 0 auto;
-
-    min-height: 30px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 10px;
-}
-
-.header-decoration-line {
-    flex: 1;
-
-    height: 1px;
-
-    background:
-        linear-gradient(
-            90deg,
-            transparent,
-            var(--page-border),
-            transparent
-        );
-}
-
-.page-number-ornament {
-    min-width: 29px;
-    height: 29px;
-
-    display: grid;
-    place-items: center;
-
-    border: 1px solid var(--page-border);
-
-    border-radius: 50%;
-
-    color: var(--page-ink);
-
-    font-family: var(--arabic-font);
-    font-size: 14px;
-}
-
-/* =========================================================
-   SURAH HEADING
-========================================================= */
-
-.surah-heading {
-    flex: 0 0 auto;
-
-    min-height: 34px;
-
-    margin: 4px 0;
-
-    padding: 4px 8px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 9px;
-
-    border-top: 1px solid var(--page-border);
-    border-bottom: 1px solid var(--page-border);
-
-    color: var(--page-ink);
-
-    font-family: var(--arabic-font);
-
-    font-size: clamp(15px, 4vw, 22px);
-
-    font-weight: 700;
-
-    text-align: center;
-}
-
-.surah-heading-decoration {
-    color: var(--page-border);
-    font-size: 15px;
-    flex-shrink: 0;
-}
-
-/* =========================================================
-   BASMALAH
-========================================================= */
-
-.basmalah {
-    flex: 0 0 auto;
-
-    width: 100%;
-
-    padding: 4px 0;
-
-    color: var(--page-ink);
-
-    font-family: var(--arabic-font);
-
-    font-size: clamp(17px, 4.5vw, 24px);
-
-    line-height: 1.6;
-
-    text-align: center;
-
-    direction: rtl;
-
-    white-space: nowrap;
-
-    overflow: hidden;
-}
-
-/* =========================================================
-   QURAN TEXT AREA
-
-   JS can adjust --page-font-size and
-   --page-line-height to fit each complete page.
-========================================================= */
-
-.mushaf-text {
-    flex: 1 1 auto;
-
-    min-height: 0;
-
-    width: 100%;
-
-    display: block;
-
-    direction: rtl;
-
-    text-align: justify;
-
-    color: var(--page-ink);
-
-    font-family: var(--arabic-font);
-
-    font-size: var(--page-font-size);
-
-    font-weight: 700;
-
-    line-height: var(--page-line-height);
-
-    word-spacing: 1px;
-
-    overflow: hidden;
-
-    overflow-wrap: normal;
-
-    unicode-bidi: plaintext;
-
-    transition:
-        font-size 0.15s ease,
-        line-height 0.15s ease;
-}
-
-/* Individual verses */
-
-.mushaf-text .ayah {
-    display: inline;
-    white-space: normal;
-}
-
-/* Verse numbers */
-
-.ayah-number {
-    display: inline-block;
-
-    margin: 0 3px;
-
-    color: var(--page-border);
-
-    font-family: var(--arabic-font);
-
-    font-size: 0.85em;
-
-    white-space: nowrap;
-}
-
-/* Loading placeholder */
-
-.quran-placeholder {
-    width: 100%;
-
-    display: grid;
-    place-items: center;
-
-    min-height: 100%;
-
-    text-align: center;
-
-    font-size: 36px;
-
-    color: var(--page-border);
-}
-
-/* =========================================================
-   PAGE FOOTER
-========================================================= */
-
-.mushaf-page-footer {
-    flex: 0 0 auto;
-
-    min-height: 25px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 9px;
-
-    color: var(--page-border);
-
-    font-family: var(--arabic-font);
-
-    font-size: 12px;
-
-    font-weight: 700;
-}
-
-.footer-decoration {
-    width: 27px;
-    height: 1px;
-
-    background: var(--page-border);
-}
-
-/* =========================================================
-   LOADING
-========================================================= */
-
-.reader-loading {
-    position: absolute;
-
-    inset: 5px;
-
-    z-index: 10;
-
-    display: flex;
-    flex-direction: column;
-
-    align-items: center;
-    justify-content: center;
-
-    gap: 12px;
-
-    background: var(--page-bg);
-
-    color: var(--page-ink);
-
-    font-family: var(--arabic-font);
-
-    font-size: 16px;
-}
-
-.loading-ornament {
-    color: var(--page-border);
-
-    font-size: 40px;
-
-    animation: loadingRotate 5s linear infinite;
-}
-
-@keyframes loadingRotate {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-/* =========================================================
-   ERROR
-========================================================= */
-
-.reader-error {
-    position: absolute;
-
-    inset: 5px;
-
-    z-index: 12;
-
-    display: flex;
-    flex-direction: column;
-
-    justify-content: center;
-    align-items: center;
-
-    gap: 13px;
-
-    padding: 20px;
-
-    background: var(--page-bg);
-
-    color: var(--page-ink);
-
-    text-align: center;
-}
-
-.error-symbol {
-    width: 42px;
-    height: 42px;
-
-    display: grid;
-    place-items: center;
-
-    border: 1px solid var(--page-border);
-
-    border-radius: 50%;
-
-    color: var(--page-border);
-
-    font-size: 22px;
-}
-
-.reader-error p {
-    font-size: 13px;
-}
-
-.reader-error button {
-    padding: 10px 22px;
-
-    border-radius: 20px;
-
-    background: #173c2c;
-
-    color: white;
-}
-
-/* =========================================================
-   SETTINGS OVERLAY
-========================================================= */
-
-.settings-overlay {
-    position: fixed;
-
-    inset: 0;
-
-    z-index: 50;
-
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-
-    padding:
-        15px
-        15px
-        calc(15px + env(safe-area-inset-bottom, 0px));
-
-    background: rgba(0, 0, 0, 0.65);
-
-    opacity: 0;
-    visibility: hidden;
-
-    transition: 0.25s ease;
-}
-
-.settings-overlay.open {
-    opacity: 1;
-    visibility: visible;
-}
-
-.settings-panel {
-    width: 100%;
-    max-width: 450px;
-
-    padding: 24px 20px 30px;
-
-    border-radius: 22px;
-
-    background: #10271e;
-
-    border: 1px solid rgba(201, 164, 92, 0.35);
-
-    transform: translateY(30px);
-
-    transition: transform 0.25s ease;
-}
-
-.settings-overlay.open .settings-panel {
-    transform: translateY(0);
-}
-
-.settings-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.settings-eyebrow {
-    font-size: 9px;
-    letter-spacing: 2px;
-    color: var(--gold);
-}
-
-.settings-heading h2 {
-    margin-top: 5px;
-
-    font-family: "Playfair Display", serif;
-
-    font-size: 21px;
-
-    color: #f4e8cd;
-}
-
-.close-settings {
-    width: 35px;
-    height: 35px;
-
-    border-radius: 50%;
-
-    color: white;
-
-    background: rgba(255, 255, 255, 0.08);
-
-    font-size: 23px;
-}
-
-.settings-description {
-    margin: 15px 0 20px;
-
-    font-size: 12px;
-
-    color: #aeb9ad;
-}
-
-.page-colour-options {
-    display: grid;
-
-    grid-template-columns: repeat(4, 1fr);
-
-    gap: 10px;
-}
-
-.colour-option {
-    display: flex;
-    flex-direction: column;
-
-    align-items: center;
-
-    gap: 8px;
-
-    padding: 9px 4px;
-
-    border-radius: 12px;
-
-    color: #e6e5d9;
-
-    background: rgba(255, 255, 255, 0.045);
-
-    border: 1px solid transparent;
-
-    font-size: 10px;
-}
-
-.colour-option.active {
-    border-color: var(--gold);
-
-    background: rgba(201, 164, 92, 0.12);
-}
-
-.colour-preview {
-    width: 38px;
-    height: 48px;
-
-    border-radius: 4px;
-
-    border: 2px solid var(--gold);
-
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-}
-
-.cream-preview {
-    background: #f8f0dc;
-}
-
-.white-preview {
-    background: #ffffff;
-}
-
-.green-preview {
-    background: #e4eee0;
-}
-
-.dark-preview {
-    background: #202923;
-}
-
-/* =========================================================
-   PAGE COLOUR THEMES
-========================================================= */
-
-.mushaf-page[data-theme="cream"] {
-    --page-bg: #f8f0dc;
-    --page-ink: #29271f;
-    --page-border: #b89552;
-}
-
-.mushaf-page[data-theme="white"] {
-    --page-bg: #ffffff;
-    --page-ink: #202020;
-    --page-border: #a98a4e;
-}
-
-.mushaf-page[data-theme="green"] {
-    --page-bg: #e4eee0;
-    --page-ink: #24372b;
-    --page-border: #839b70;
-}
-
-.mushaf-page[data-theme="dark"] {
-    --page-bg: #202923;
-    --page-ink: #f2e9d6;
-    --page-border: #b99a5c;
-}
-
-.mushaf-page[data-theme="dark"] .page-corner {
-    background: #202923;
-}
-
-/* =========================================================
-   TOAST
-========================================================= */
-
-.reader-toast {
-    position: fixed;
-
-    z-index: 80;
-
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
-
-    left: 50%;
-
-    transform: translate(-50%, 15px);
-
-    padding: 10px 17px;
-
-    border-radius: 30px;
-
-    background: #d4b878;
-
-    color: #17251d;
-
-    font-size: 11px;
-
-    font-weight: 700;
-
-    opacity: 0;
-    visibility: hidden;
-
-    transition: 0.25s ease;
-
-    white-space: nowrap;
-}
-
-.reader-toast.show {
-    opacity: 1;
-    visibility: visible;
-
-    transform: translate(-50%, 0);
-}
-
-/* =========================================================
-   SHORT MOBILE SCREENS
-========================================================= */
-
-@media (max-height: 650px) and (orientation: portrait) {
-
-    .page-inner-border {
-        padding-top: 6px;
-        padding-bottom: 6px;
-    }
-
-    .mushaf-page-header {
-        min-height: 25px;
-    }
-
-    .page-number-ornament {
-        width: 25px;
-        height: 25px;
-        min-width: 25px;
-    }
-
-    .surah-heading {
-        min-height: 28px;
-        margin: 2px 0;
-        padding: 2px 5px;
-    }
-
-    .basmalah {
-        padding: 2px 0;
-    }
-
-    .mushaf-page-footer {
-        min-height: 19px;
-    }
-}
-
-/* =========================================================
-   SMALL WIDTH SCREENS
-========================================================= */
-
-@media (max-width: 380px) {
-
-    .mushaf-container {
-        padding-left: 3px;
-        padding-right: 3px;
-    }
-
-    .page-outer-border {
-        inset: 4px;
-        padding: 3px;
-    }
-
-    .page-inner-border {
-        padding-left: 6px;
-        padding-right: 6px;
-    }
-
-    .surah-heading {
-        gap: 5px;
-    }
-
-    .mushaf-page-footer {
-        font-size: 10px;
-    }
-
-}
-
-/* =========================================================
-   LANDSCAPE PHONES
-========================================================= */
-
-@media (orientation: landscape) and (max-height: 500px) {
-
-    .mushaf-container {
-        padding: 3px 8px;
-    }
-
-    .page-inner-border {
-        padding: 5px 12px;
-    }
-
-    .mushaf-page-header {
-        min-height: 23px;
-    }
-
-    .page-number-ornament {
-        width: 23px;
-        height: 23px;
-        min-width: 23px;
-    }
-
-    .surah-heading {
-        min-height: 25px;
-        margin: 2px 0;
-        padding: 2px;
-    }
-
-    .basmalah {
-        padding: 1px 0;
-    }
-
-    .mushaf-page-footer {
-        min-height: 19px;
-    }
-
-}
-
-/* =========================================================
-   LARGE SCREENS
-========================================================= */
-
-@media (min-width: 768px) {
-
-    .mushaf-container {
-        padding: 12px;
+    .reader-main {
+        padding: 20px 14px 30px;
     }
 
     .mushaf-page {
-        max-width: 680px;
+        min-height: 850px;
+
+        padding: 43px 35px;
     }
 
-    .page-inner-border {
-        padding: 20px 25px;
+    #mushafText {
+        min-height: 750px;
     }
 
-    .mushaf-text {
-        font-size: var(--page-font-size);
+    .mushaf-line {
+        min-height: 39px;
+    }
+
+    .mushaf-empty-line {
+        min-height: 39px;
+    }
+}
+
+
+/* ============================================================
+   29. MOBILE
+============================================================ */
+
+@media (max-width: 600px) {
+
+    .reader-header {
+        min-height: 59px;
+
+        padding: 9px 13px;
+    }
+
+    .reader-brand-logo {
+        width: 32px;
+        height: 32px;
+    }
+
+    .reader-brand-name {
+        font-size: 16px;
+    }
+
+    .reader-brand-subtitle {
+        font-size: 8px;
+    }
+
+    .reader-icon-button {
+        width: 37px;
+        height: 37px;
+    }
+
+    .reader-main {
+        padding: 14px 8px 25px;
+    }
+
+    .reader-navigation-panel {
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+
+        margin-bottom: 13px;
+
+        padding: 13px;
+
+        border-radius: 12px;
+    }
+
+    #surahSelect,
+    #juzSelect {
+        height: 46px;
+
+        font-size: 12px;
+    }
+
+    .reader-select-label {
+        font-size: 9px;
+    }
+
+    .reader-page-info {
+        margin-bottom: 9px;
+
+        padding: 10px 12px;
+    }
+
+    .reader-page-surah {
+        font-size: 15px;
+    }
+
+    .reader-page-juz {
+        font-size: 11px;
+    }
+
+    .mushaf-container {
+        padding: 2px;
+    }
+
+    .mushaf-page {
+        width: 100%;
+
+        min-height: 680px;
+
+        padding: 38px 20px 45px;
+
+        border-radius: 4px;
+
+        box-shadow:
+            0 10px 30px rgba(0, 0, 0, 0.25),
+            inset 0 0 0 4px rgba(185, 151, 89, 0.08);
+    }
+
+    .mushaf-page::before {
+        inset: 10px;
+    }
+
+    .mushaf-page::after {
+        left: 15px;
+    }
+
+    #mushafText {
+        min-height: 590px;
+
+        font-size: clamp(
+            19px,
+            5.2vw,
+            var(--quran-font-size)
+        );
+
+        line-height: 1.55;
+    }
+
+    .mushaf-line {
+        min-height: 32px;
+
+        font-size: inherit;
+
+        line-height: 1.55;
+    }
+
+    .mushaf-empty-line {
+        min-height: 32px;
+    }
+
+    .mushaf-line-words {
+        font-size: inherit;
+
+        gap: 1px;
+    }
+
+    .mushaf-word {
+        font-size: inherit;
+    }
+
+    .mushaf-inline-heading {
+        margin: 2px;
+
+        padding: 3px 5px;
+
+        gap: 2px;
+    }
+
+    .mushaf-surah-title {
+        font-size: 1em;
+    }
+
+    .mushaf-inline-basmalah {
+        font-size: 0.8em;
+    }
+
+    #mushafPageNumber {
+        bottom: 17px;
+
+        height: 24px;
+
+        font-size: 10px;
+    }
+
+    .reader-controls {
+        gap: 7px;
+
+        margin-top: 15px;
+    }
+
+    .reader-nav-button {
+        min-width: 0;
+
+        height: 42px;
+
+        padding: 0 12px;
+
+        font-size: 11px;
+    }
+
+    .reader-page-input {
+        gap: 4px;
+
+        font-size: 10px;
+    }
+
+    #currentPage {
+        width: 43px;
+
+        height: 35px;
+    }
+
+    .reader-settings-panel {
+        padding: 19px;
     }
 
 }
 
-/* =========================================================
-   ACCESSIBILITY
-========================================================= */
+
+/* ============================================================
+   30. VERY SMALL PHONES
+============================================================ */
+
+@media (max-width: 380px) {
+
+    .reader-main {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    .mushaf-page {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    #mushafText {
+        font-size: 19px;
+    }
+
+    .reader-nav-button {
+        padding: 0 9px;
+    }
+
+    .reader-controls {
+        gap: 5px;
+    }
+
+    .reader-page-input {
+        font-size: 9px;
+    }
+
+}
+
+
+/* ============================================================
+   31. DESKTOP
+============================================================ */
+
+@media (min-width: 1200px) {
+
+    .reader-main {
+        padding-top: 30px;
+    }
+
+    .mushaf-page {
+        min-height: 960px;
+
+        padding: 55px 55px;
+    }
+
+    #mushafText {
+        min-height: 850px;
+    }
+
+    .mushaf-line {
+        min-height: 45px;
+    }
+
+}
+
+
+/* ============================================================
+   32. REDUCED MOTION
+============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
 
     *,
     *::before,
     *::after {
+        scroll-behavior: auto !important;
+
         animation-duration: 0.01ms !important;
+
         transition-duration: 0.01ms !important;
     }
 
