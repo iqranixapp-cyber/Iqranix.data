@@ -4,12 +4,17 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build:krisp": "esbuild iqranix-krisp-entry.js --bundle --format=esm --platform=browser --target=es2022 --outfile=iqranix-krisp.bundle.js"
+    "build:krisp": "esbuild iqranix-krisp-entry.js --bundle --format=esm --platform=browser --target=es2022 --outfile=iqranix-krisp.bundle.js",
+    "build": "node scripts/prepare-web.js",
+    "cap:sync": "npx cap sync android"
   },
   "dependencies": {
-    "@livekit/krisp-noise-filter": "0.4.6"
+    "@livekit/krisp-noise-filter": "0.4.6",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/android": "^8.0.0"
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "@capacitor/cli": "^8.0.0"
   }
 }
