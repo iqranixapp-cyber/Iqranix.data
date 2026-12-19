@@ -1,7 +1,7 @@
 
 /* ============================================================
    IQRANIX — AGORA CALLING
-   Complete calling JavaScript
+   Complete replacement JavaScript
    Firebase SDK 12.17.1
    Agora RTC SDK 4.23.4
 
@@ -19,12 +19,15 @@
    - Firestore call synchronization
    - Secure Agora tokens from Cloudflare Worker
 
-   IMPORTANT:
-   Existing Firestore structure is preserved:
+   FIRESTORE
    groupCalls/{callId}
    groupCalls/{callId}/participants/{uid}
 
-   Existing HTML button IDs are preserved.
+   IMPORTANT FIXES
+   - Fixed the starting-state self-blocking bug.
+   - Added duplicate-call protection.
+   - Improved failed-connection cleanup.
+   - Preserved existing calling API and button IDs.
 ============================================================ */
 
 import { auth, db } from "./firebase-config.js";
@@ -98,7 +101,8 @@ const callState = {
 
     starting: false,
     cleaningUp: false,
-    initialized: false
+    initialized: false,
+    buttonsBound: false
 };
 
 /* ============================================================
@@ -218,9 +222,7 @@ async function requestAgoraToken(callId) {
                 "Content-Type": "application/json"
             },
 
-            body: JSON.stringify({
-                callId
-            })
+            body: JSON.stringify({ callId })
         }
     );
 
@@ -269,6 +271,11 @@ async function requestAgoraToken(callId) {
 
 /* ============================================================
    CREATE PRIVATE OR GROUP CALL
+
+   IMPORTANT:
+   Do NOT check callState.starting here.
+   The calling functions set starting=true before calling
+   this function. Checking it here blocks the same call.
 ============================================================ */
 
 async function createCall({
@@ -281,27 +288,32 @@ async function createCall({
         throw new Error("Please sign in first.");
     }
 
+    // Only block an actual active call.
     if (
         callState.activeCallId ||
-        callState.starting
+        callState.client
     ) {
         throw new Error(
             "You already have a call in progress."
         );
     }
 
+    if (!Array.isArray(participantIds)) {
+        throw new Error("Please select the call participants.");
+    }
+
     const uniqueIds = [
         ...new Set(
             participantIds.filter(uid =>
-                uid && uid !== callState.user.uid
+                typeof uid === "string" &&
+                uid.trim() &&
+                uid !== callState.user.uid
             )
         )
     ];
 
     if (!uniqueIds.length) {
-        throw new Error(
-            "No participants were selected."
-        );
+        throw new Error("No participants were selected.");
     }
 
     const allIds = [
@@ -309,15 +321,17 @@ async function createCall({
         ...uniqueIds
     ];
 
+    if (
+        !Number.isInteger(maxParticipants) ||
+        maxParticipants < 2 ||
+        maxParticipants > MAX_GROUP_PARTICIPANTS
+    ) {
+        throw new Error("Invalid call participant limit.");
+    }
+
     if (allIds.length > maxParticipants) {
         throw new Error(
             `This call supports up to ${maxParticipants} participants.`
-        );
-    }
-
-    if (maxParticipants > MAX_GROUP_PARTICIPANTS) {
-        throw new Error(
-            "The maximum group size is 10."
         );
     }
 
@@ -325,31 +339,20 @@ async function createCall({
         throw new Error("Invalid call type.");
     }
 
-    const reference = doc(
-        collection(db, "groupCalls")
-    );
-
+    const reference = doc(collection(db, "groupCalls"));
     const id = reference.id;
 
     const batch = writeBatch(db);
 
     batch.set(reference, {
         hostId: callState.user.uid,
-
         roomName: `iqranix_${id}`,
-
         type,
-
         status: "waiting",
-
         maxParticipants,
-
         participantIds: allIds,
-
         conversationId,
-
         createdAt: serverTimestamp(),
-
         updatedAt: serverTimestamp()
     });
 
@@ -390,6 +393,15 @@ async function createCall({
 ============================================================ */
 
 async function startPrivateCall(type) {
+    if (
+        callState.activeCallId ||
+        callState.client ||
+        callState.starting
+    ) {
+        notify("You already have a call in progress.");
+        return;
+    }
+
     const contact = getActiveConversationContact();
 
     if (!contact?.uid) {
@@ -397,21 +409,22 @@ async function startPrivateCall(type) {
         return;
     }
 
+    if (contact.uid === callState.user?.uid) {
+        notify("You cannot call your own account.");
+        return;
+    }
+
     let createdCall = null;
 
     callState.starting = true;
-
     callState.activeCallContact = contact;
 
     try {
         createdCall = await createCall({
             participantIds: [contact.uid],
-
             type,
-
             conversationId:
                 window.IQRANIX_ACTIVE_CONVERSATION_ID || null,
-
             maxParticipants: 2
         });
 
@@ -430,12 +443,16 @@ async function startPrivateCall(type) {
                     callRef(createdCall.id),
                     {
                         status: "ended",
+                        endReason: "connection_failed",
                         endedAt: serverTimestamp(),
                         updatedAt: serverTimestamp()
                     }
                 );
             } catch (updateError) {
-                console.warn(updateError);
+                console.warn(
+                    "Could not close failed private call:",
+                    updateError
+                );
             }
         }
 
@@ -462,6 +479,7 @@ async function startGroupCall({
 }) {
     if (
         callState.activeCallId ||
+        callState.client ||
         callState.starting
     ) {
         notify("You already have a call in progress.");
@@ -498,12 +516,16 @@ async function startGroupCall({
                     callRef(createdCall.id),
                     {
                         status: "ended",
+                        endReason: "connection_failed",
                         endedAt: serverTimestamp(),
                         updatedAt: serverTimestamp()
                     }
                 );
             } catch (updateError) {
-                console.warn(updateError);
+                console.warn(
+                    "Could not close failed group call:",
+                    updateError
+                );
             }
         }
 
@@ -543,7 +565,6 @@ function createParticipantTile(
     tile = document.createElement("div");
 
     tile.className = "livekit-participant-tile";
-
     tile.dataset.uid = key;
 
     tile.innerHTML = `
@@ -591,7 +612,7 @@ function removeParticipantTile(uid) {
 async function createLocalMedia(type) {
     const audioTrack =
         await AgoraRTC.createMicrophoneAudioTrack({
-            encoderConfig: "music_standard"
+            encoderConfig: "speech_standard"
         });
 
     callState.localAudioTrack = audioTrack;
@@ -606,12 +627,10 @@ async function createLocalMedia(type) {
                 });
 
             callState.localVideoTrack = videoTrack;
-
             tracks.push(videoTrack);
 
         } catch (error) {
             audioTrack.close();
-
             callState.localAudioTrack = null;
 
             throw new Error(
@@ -636,37 +655,28 @@ function renderLocalParticipant() {
 
     if (!tile) return;
 
-    const avatar = tile.querySelector(
-        ".participant-avatar"
-    );
+    const avatar = tile.querySelector(".participant-avatar");
 
     if (avatar) {
         avatar.style.display = "none";
     }
 
-    const videoContainer =
-        document.createElement("div");
+    const videoContainer = document.createElement("div");
 
     videoContainer.className = "local-call-video";
-
     videoContainer.style.width = "100%";
     videoContainer.style.height = "100%";
 
     tile.prepend(videoContainer);
 
-    callState.localVideoTrack.play(
-        videoContainer
-    );
+    callState.localVideoTrack.play(videoContainer);
 }
 
 /* ============================================================
    REMOTE MEDIA
 ============================================================ */
 
-async function handleUserPublished(
-    user,
-    mediaType
-) {
+async function handleUserPublished(user, mediaType) {
     const client = callState.client;
 
     if (!client) return;
@@ -683,66 +693,59 @@ async function handleUserPublished(
             `Participant ${uid}`
         );
 
-        if (mediaType === "audio") {
-            if (user.audioTrack) {
-                user.audioTrack.play();
+        if (mediaType === "audio" && user.audioTrack) {
+            user.audioTrack.play();
 
-                user.audioTrack.setVolume(
-                    callState.speakerEnabled ? 100 : 0
-                );
-            }
+            user.audioTrack.setVolume(
+                callState.speakerEnabled ? 100 : 0
+            );
         }
 
-        if (mediaType === "video") {
-            if (user.videoTrack && tile) {
-                const avatar = tile.querySelector(
-                    ".participant-avatar"
-                );
+        if (
+            mediaType === "video" &&
+            user.videoTrack &&
+            tile
+        ) {
+            const avatar = tile.querySelector(
+                ".participant-avatar"
+            );
 
-                if (avatar) {
-                    avatar.style.display = "none";
-                }
+            if (avatar) {
+                avatar.style.display = "none";
+            }
 
-                const videoContainer =
-                    document.createElement("div");
+            // Avoid creating duplicate video containers.
+            let videoContainer = tile.querySelector(
+                ".remote-call-video"
+            );
 
-                videoContainer.className =
-                    "remote-call-video";
-
+            if (!videoContainer) {
+                videoContainer = document.createElement("div");
+                videoContainer.className = "remote-call-video";
                 videoContainer.style.width = "100%";
                 videoContainer.style.height = "100%";
-
                 tile.prepend(videoContainer);
-
-                user.videoTrack.play(videoContainer);
             }
+
+            user.videoTrack.play(videoContainer);
         }
 
         setText("callStatus", "Connected");
 
         startCallTimer();
-
         renderParticipantCount();
-
         stopRingtones();
 
     } catch (error) {
-        console.error(
-            "Agora remote subscription:",
-            error
-        );
+        console.error("Agora remote subscription:", error);
     }
 }
 
-function handleUserUnpublished(
-    user,
-    mediaType
-) {
+function handleUserUnpublished(user, mediaType) {
     const uid = String(user.uid);
 
     if (mediaType === "video") {
-        const tile =
-            callState.participantTiles.get(uid);
+        const tile = callState.participantTiles.get(uid);
 
         if (tile) {
             tile.querySelectorAll("video").forEach(
@@ -765,10 +768,7 @@ function handleUserLeft(user) {
 
     const client = callState.client;
 
-    if (
-        client &&
-        client.remoteUsers.length === 0
-    ) {
+    if (client && client.remoteUsers.length === 0) {
         setText(
             "callStatus",
             "Waiting for participants..."
@@ -781,20 +781,11 @@ function handleUserLeft(user) {
 ============================================================ */
 
 function bindAgoraEvents(client) {
-    client.on(
-        "user-published",
-        handleUserPublished
-    );
+    client.on("user-published", handleUserPublished);
 
-    client.on(
-        "user-unpublished",
-        handleUserUnpublished
-    );
+    client.on("user-unpublished", handleUserUnpublished);
 
-    client.on(
-        "user-left",
-        handleUserLeft
-    );
+    client.on("user-left", handleUserLeft);
 
     client.on(
         "connection-state-change",
@@ -812,27 +803,22 @@ function bindAgoraEvents(client) {
             }
 
             if (currentState === "RECONNECTING") {
-                setText(
-                    "callStatus",
-                    "Reconnecting..."
-                );
+                setText("callStatus", "Reconnecting...");
             }
 
-            if (currentState === "DISCONNECTED") {
-                if (!callState.cleaningUp) {
-                    notify("Call connection was interrupted.");
-                    cleanupCall();
-                }
+            if (
+                currentState === "DISCONNECTED" &&
+                !callState.cleaningUp
+            ) {
+                notify("Call connection was interrupted.");
+                cleanupCall();
             }
         }
     );
 
-    client.on(
-        "exception",
-        error => {
-            console.warn("Agora exception:", error);
-        }
-    );
+    client.on("exception", error => {
+        console.warn("Agora exception:", error);
+    });
 }
 
 /* ============================================================
@@ -841,39 +827,23 @@ function bindAgoraEvents(client) {
 
 async function joinCall(callId, call, role) {
     if (callState.client) {
-        throw new Error(
-            "Another call is already connected."
-        );
+        throw new Error("Another call is already connected.");
     }
 
     callState.activeCallId = callId;
-
     callState.activeCall = call;
-
     callState.activeCallRole = role;
-
     callState.cleaningUp = false;
 
     callState.muted = false;
-
     callState.cameraEnabled = true;
-
     callState.speakerEnabled = true;
 
     show("callOverlay");
-
     hide("incomingCallOverlay");
 
-    setText(
-        "callTypeLabel",
-        getCallTypeLabel(call.type)
-    );
-
-    setText(
-        "callStatus",
-        "Connecting securely..."
-    );
-
+    setText("callTypeLabel", getCallTypeLabel(call.type));
+    setText("callStatus", "Connecting securely...");
     setText("callDuration", "00:00");
 
     setText(
@@ -890,16 +860,12 @@ async function joinCall(callId, call, role) {
         initials(getName(callState.profile))
     );
 
-    setText(
-        "callParticipantCount",
-        "1 participant"
-    );
+    setText("callParticipantCount", "1 participant");
 
-    // Obtain the token for this exact call.
-    const credentials =
-        await requestAgoraToken(callId);
+    // Request token for this exact call.
+    const credentials = await requestAgoraToken(callId);
 
-    // Create the Agora RTC client.
+    // Create Agora RTC client.
     const client = AgoraRTC.createClient({
         mode: "rtc",
         codec: "vp8"
@@ -909,8 +875,7 @@ async function joinCall(callId, call, role) {
 
     bindAgoraEvents(client);
 
-    // Join using the exact channel and UID
-    // returned by the Cloudflare Worker.
+    // Join channel.
     await client.join(
         credentials.appId,
         credentials.channelName,
@@ -918,9 +883,8 @@ async function joinCall(callId, call, role) {
         credentials.uid
     );
 
-    // Create microphone and optional camera.
-    const localTracks =
-        await createLocalMedia(call.type);
+    // Create local microphone and optional camera.
+    const localTracks = await createLocalMedia(call.type);
 
     // Publish local tracks.
     await client.publish(localTracks);
@@ -944,13 +908,9 @@ async function joinCall(callId, call, role) {
                 updatedAt: serverTimestamp()
             }
         );
-
     } else {
         await updateDoc(
-            participantRef(
-                callId,
-                callState.user.uid
-            ),
+            participantRef(callId, callState.user.uid),
             {
                 status: "joined",
                 joinedAt: serverTimestamp()
@@ -959,9 +919,7 @@ async function joinCall(callId, call, role) {
     }
 
     listenToActiveCall(callId);
-
     listenToCallParticipants(callId);
-
     listenToOwnParticipant(callId);
 
     renderParticipantCount();
@@ -970,10 +928,7 @@ async function joinCall(callId, call, role) {
         setText("callStatus", "Connected");
         startCallTimer();
     } else {
-        setText(
-            "callStatus",
-            "Waiting for participants..."
-        );
+        setText("callStatus", "Waiting for participants...");
     }
 
     console.log(
@@ -1040,10 +995,7 @@ function listenToActiveCall(callId) {
         },
 
         error => {
-            console.error(
-                "Active call listener:",
-                error
-            );
+            console.error("Active call listener:", error);
         }
     );
 }
@@ -1064,16 +1016,11 @@ function listenToCallParticipants(callId) {
         ),
 
         snapshot => {
-            renderParticipantManagement(
-                snapshot.docs
-            );
+            renderParticipantManagement(snapshot.docs);
         },
 
         error => {
-            console.error(
-                "Participant listener:",
-                error
-            );
+            console.error("Participant listener:", error);
         }
     );
 }
@@ -1086,10 +1033,7 @@ function listenToOwnParticipant(callId) {
     callState.ownParticipantListener?.();
 
     callState.ownParticipantListener = onSnapshot(
-        participantRef(
-            callId,
-            callState.user.uid
-        ),
+        participantRef(callId, callState.user.uid),
 
         snapshot => {
             if (!snapshot.exists()) {
@@ -1102,23 +1046,16 @@ function listenToOwnParticipant(callId) {
             if (
                 ["removed", "left", "declined"].includes(
                     participant.status
-                )
+                ) &&
+                callState.activeCallId === callId
             ) {
-                if (callState.activeCallId === callId) {
-                    notify(
-                        "You are no longer in this call."
-                    );
-
-                    cleanupCall();
-                }
+                notify("You are no longer in this call.");
+                cleanupCall();
             }
         },
 
         error => {
-            console.error(
-                "Own participant listener:",
-                error
-            );
+            console.error("Own participant listener:", error);
         }
     );
 }
@@ -1136,7 +1073,6 @@ function renderParticipantManagement(documents) {
 
     documents.forEach(item => {
         const participant = item.data();
-
         const uid = item.id;
 
         const row = document.createElement("div");
@@ -1152,9 +1088,7 @@ function renderParticipantManagement(documents) {
             <div>
                 <strong>${escapeHTML(name)}</strong>
                 <small>
-                    ${escapeHTML(
-                        participant.status || "invited"
-                    )}
+                    ${escapeHTML(participant.status || "invited")}
                 </small>
             </div>
         `;
@@ -1164,21 +1098,14 @@ function renderParticipantManagement(documents) {
             uid !== callState.user.uid &&
             participant.status !== "removed"
         ) {
-            const button =
-                document.createElement("button");
+            const button = document.createElement("button");
 
-            button.className =
-                "remove-participant-button";
-
+            button.className = "remove-participant-button";
             button.type = "button";
-
             button.textContent = "Remove";
 
             button.addEventListener("click", () => {
-                removeCallParticipant(
-                    uid,
-                    participant.status
-                );
+                removeCallParticipant(uid, participant.status);
             });
 
             row.appendChild(button);
@@ -1188,22 +1115,10 @@ function renderParticipantManagement(documents) {
     });
 }
 
-async function removeCallParticipant(
-    uid,
-    previousStatus
-) {
-    if (
-        !isHost() ||
-        !callState.activeCallId
-    ) {
-        return;
-    }
+async function removeCallParticipant(uid, previousStatus) {
+    if (!isHost() || !callState.activeCallId) return;
 
-    if (
-        !confirm(
-            "Remove this participant from the call?"
-        )
-    ) {
+    if (!confirm("Remove this participant from the call?")) {
         return;
     }
 
@@ -1235,16 +1150,9 @@ async function removeCallParticipant(
                 ? "Participant removal requested."
                 : "Participant removed."
         );
-
     } catch (error) {
-        console.error(
-            "Remove participant:",
-            error
-        );
-
-        notify(
-            "Unable to remove participant."
-        );
+        console.error("Remove participant:", error);
+        notify("Unable to remove participant.");
     }
 }
 
@@ -1257,7 +1165,6 @@ function listenForIncomingCalls() {
 
     const incomingQuery = query(
         collection(db, "groupCalls"),
-
         where(
             "participantIds",
             "array-contains",
@@ -1292,10 +1199,7 @@ function listenForIncomingCalls() {
                 watchInvitation(call);
             });
 
-            for (
-                const [id]
-                of callState.invitationWatchers
-            ) {
+            for (const [id] of callState.invitationWatchers) {
                 if (!found.has(id)) {
                     stopInvitationWatcher(id);
                 }
@@ -1303,26 +1207,57 @@ function listenForIncomingCalls() {
         },
 
         error => {
-            console.error(
-                "Incoming Agora calls:",
-                error
-            );
+            console.error("Incoming Agora calls:", error);
         }
     );
 }
 
 function watchInvitation(call) {
-    if (
-        callState.invitationWatchers.has(call.id)
-    ) {
+    if (callState.invitationWatchers.has(call.id)) {
         return;
     }
 
-    const unsubscribe = onSnapshot(
-        participantRef(
-            call.id,
-            callState.user.uid
-        ),
+    // Watch both the call document and the participant document
+    // so an ended call cannot leave a stale invitation visible.
+    let latestCall = call;
+
+    const unsubscribeCall = onSnapshot(
+        callRef(call.id),
+        snapshot => {
+            if (!snapshot.exists()) {
+                stopInvitationWatcher(call.id);
+                return;
+            }
+
+            latestCall = {
+                id: snapshot.id,
+                ...snapshot.data()
+            };
+
+            if (
+                latestCall.status === "ended" ||
+                !latestCall.participantIds?.includes(
+                    callState.user.uid
+                )
+            ) {
+                stopInvitationWatcher(call.id);
+
+                if (
+                    callState.pendingIncomingCall?.id === call.id
+                ) {
+                    callState.pendingIncomingCall = null;
+                    hide("incomingCallOverlay");
+                    stopRingtones();
+                }
+            }
+        },
+        error => {
+            console.error("Invitation call watcher:", error);
+        }
+    );
+
+    const unsubscribeParticipant = onSnapshot(
+        participantRef(call.id, callState.user.uid),
 
         async snapshot => {
             if (!snapshot.exists()) return;
@@ -1331,38 +1266,33 @@ function watchInvitation(call) {
 
             if (
                 participant.status === "invited" &&
-                ["waiting", "active"].includes(
-                    call.status
-                ) &&
+                ["waiting", "active"].includes(latestCall.status) &&
                 !callState.activeCallId &&
                 !callState.pendingIncomingCall
             ) {
-                await showIncomingCall(call);
+                await showIncomingCall(latestCall);
             }
 
             if (
                 participant.status === "removed" &&
                 callState.activeCallId === call.id
             ) {
-                notify(
-                    "You were removed from the call."
-                );
-
+                notify("You were removed from the call.");
                 cleanupCall();
             }
         },
 
         error => {
-            console.error(
-                "Invitation watcher:",
-                error
-            );
+            console.error("Invitation participant watcher:", error);
         }
     );
 
     callState.invitationWatchers.set(
         call.id,
-        unsubscribe
+        () => {
+            unsubscribeCall();
+            unsubscribeParticipant();
+        }
     );
 }
 
@@ -1372,7 +1302,6 @@ function stopInvitationWatcher(callId) {
 
     if (unsubscribe) {
         unsubscribe();
-
         callState.invitationWatchers.delete(callId);
     }
 }
@@ -1384,7 +1313,8 @@ function stopInvitationWatcher(callId) {
 async function showIncomingCall(call) {
     if (
         callState.pendingIncomingCall ||
-        callState.activeCallId
+        callState.activeCallId ||
+        callState.starting
     ) {
         return;
     }
@@ -1396,6 +1326,15 @@ async function showIncomingCall(call) {
     const host = hostSnapshot.exists()
         ? hostSnapshot.data()
         : {};
+
+    // Recheck state after the asynchronous profile lookup.
+    if (
+        callState.pendingIncomingCall ||
+        callState.activeCallId ||
+        callState.starting
+    ) {
+        return;
+    }
 
     const name = getName(host);
 
@@ -1413,8 +1352,7 @@ async function showIncomingCall(call) {
 
     show("incomingCallOverlay");
 
-    const ringtone =
-        $("iqranixIncomingRingtone");
+    const ringtone = $("iqranixIncomingRingtone");
 
     if (ringtone?.src) {
         ringtone.play().catch(() => {});
@@ -1430,23 +1368,18 @@ async function acceptIncomingCall() {
 
     if (!call) return;
 
-    if (callState.starting) return;
+    if (
+        callState.starting ||
+        callState.activeCallId ||
+        callState.client
+    ) {
+        return;
+    }
 
     callState.starting = true;
 
     try {
         stopRingtones();
-
-        await updateDoc(
-            participantRef(
-                call.id,
-                callState.user.uid
-            ),
-            {
-                status: "joined",
-                joinedAt: serverTimestamp()
-            }
-        );
 
         callState.activeCallContact = {
             uid: call.hostId,
@@ -1464,19 +1397,27 @@ async function acceptIncomingCall() {
         callState.pendingIncomingCall = null;
 
     } catch (error) {
-        console.error(
-            "Accept Agora call:",
-            error
-        );
+        console.error("Accept Agora call:", error);
+
+        // If joining fails, do not leave the user marked as joined.
+        try {
+            await updateDoc(
+                participantRef(call.id, callState.user.uid),
+                {
+                    status: "left",
+                    leftAt: serverTimestamp()
+                }
+            );
+        } catch (statusError) {
+            console.warn("Could not update failed join status:", statusError);
+        }
 
         notify(
             error.message ||
             "Unable to join this call."
         );
 
-        if (callState.client) {
-            await cleanupCall();
-        }
+        await cleanupCall();
 
         callState.pendingIncomingCall = null;
 
@@ -1495,32 +1436,21 @@ async function declineIncomingCall() {
     const call = callState.pendingIncomingCall;
 
     stopRingtones();
-
     hide("incomingCallOverlay");
 
     if (!call) return;
 
     try {
         await updateDoc(
-            participantRef(
-                call.id,
-                callState.user.uid
-            ),
+            participantRef(call.id, callState.user.uid),
             {
                 status: "declined",
                 declinedAt: serverTimestamp()
             }
         );
-
     } catch (error) {
-        console.error(
-            "Decline call:",
-            error
-        );
-
-        notify(
-            "Unable to decline this call."
-        );
+        console.error("Decline call:", error);
+        notify("Unable to decline this call.");
     }
 
     callState.pendingIncomingCall = null;
@@ -1557,18 +1487,14 @@ async function toggleCallMute() {
     try {
         callState.muted = !callState.muted;
 
-        await track.setEnabled(
-            !callState.muted
-        );
+        await track.setEnabled(!callState.muted);
 
         const label =
             $("muteCallButton")?.querySelector("span");
 
         if (label) {
             label.textContent =
-                callState.muted
-                    ? "Unmute"
-                    : "Mute";
+                callState.muted ? "Unmute" : "Mute";
         }
 
         $("muteCallButton")?.classList.toggle(
@@ -1578,10 +1504,7 @@ async function toggleCallMute() {
 
     } catch (error) {
         console.error(error);
-
-        notify(
-            "Unable to change microphone settings."
-        );
+        notify("Unable to change microphone settings.");
     }
 }
 
@@ -1596,17 +1519,13 @@ async function toggleCallCamera() {
         notify(
             "Camera is not available in this audio call."
         );
-
         return;
     }
 
     try {
-        callState.cameraEnabled =
-            !callState.cameraEnabled;
+        callState.cameraEnabled = !callState.cameraEnabled;
 
-        await track.setEnabled(
-            callState.cameraEnabled
-        );
+        await track.setEnabled(callState.cameraEnabled);
 
         const label =
             $("cameraCallButton")?.querySelector("span");
@@ -1625,20 +1544,19 @@ async function toggleCallCamera() {
 
     } catch (error) {
         console.error(error);
-
-        notify(
-            "Unable to change camera settings."
-        );
+        notify("Unable to change camera settings.");
     }
 }
 
 /* ============================================================
    SPEAKER CONTROL
+
+   This controls remote playback volume.
+   It does not force the phone's physical speaker route.
 ============================================================ */
 
 async function toggleCallSpeaker() {
-    callState.speakerEnabled =
-        !callState.speakerEnabled;
+    callState.speakerEnabled = !callState.speakerEnabled;
 
     callState.remoteUsers.forEach(user => {
         if (user.audioTrack) {
@@ -1716,13 +1634,9 @@ async function endCall() {
                     updatedAt: serverTimestamp()
                 }
             );
-
         } else {
             await updateDoc(
-                participantRef(
-                    id,
-                    callState.user.uid
-                ),
+                participantRef(id, callState.user.uid),
                 {
                     status: "left",
                     leftAt: serverTimestamp()
@@ -1731,10 +1645,7 @@ async function endCall() {
         }
 
     } catch (error) {
-        console.error(
-            "End call update:",
-            error
-        );
+        console.error("End call update:", error);
     }
 
     await cleanupCall();
@@ -1751,6 +1662,7 @@ async function cleanupCall() {
 
     stopRingtones();
 
+    // Stop Firestore listeners.
     callState.callListener?.();
     callState.callListener = null;
 
@@ -1760,16 +1672,17 @@ async function cleanupCall() {
     callState.ownParticipantListener?.();
     callState.ownParticipantListener = null;
 
+    // Stop timer.
     if (callState.timer) {
         clearInterval(callState.timer);
         callState.timer = null;
     }
 
+    // Detach client reference before leaving.
     const client = callState.client;
-
     callState.client = null;
 
-    // Stop and close local media tracks.
+    // Stop and close microphone.
     if (callState.localAudioTrack) {
         try {
             callState.localAudioTrack.stop();
@@ -1779,6 +1692,7 @@ async function cleanupCall() {
         callState.localAudioTrack = null;
     }
 
+    // Stop and close camera.
     if (callState.localVideoTrack) {
         try {
             callState.localVideoTrack.stop();
@@ -1788,20 +1702,19 @@ async function cleanupCall() {
         callState.localVideoTrack = null;
     }
 
-    // Leave the Agora channel.
+    // Leave Agora channel.
     if (client) {
         try {
             await client.leave();
         } catch (error) {
-            console.warn(
-                "Agora leave:",
-                error
-            );
+            console.warn("Agora leave:", error);
         }
     }
 
+    // Clear remote users.
     callState.remoteUsers.clear();
 
+    // Remove participant tiles.
     callState.participantTiles.forEach(tile => {
         tile.querySelectorAll("video").forEach(video => {
             video.srcObject = null;
@@ -1830,34 +1743,23 @@ async function cleanupCall() {
     }
 
     hide("callOverlay");
-
     hide("incomingCallOverlay");
-
     hide("callParticipantManagement");
 
     setText("callDuration", "00:00");
-
     setText("callStatus", "Connecting...");
+    setText("callParticipantCount", "0 participants");
 
-    setText(
-        "callParticipantCount",
-        "0 participants"
-    );
-
+    // Reset all active-call state.
     callState.activeCall = null;
-
     callState.activeCallId = null;
-
     callState.activeCallRole = null;
-
     callState.activeCallContact = null;
 
     callState.pendingIncomingCall = null;
 
     callState.muted = false;
-
     callState.cameraEnabled = true;
-
     callState.speakerEnabled = true;
 
     callState.cleaningUp = false;
@@ -1893,7 +1795,6 @@ function bindCallButtons() {
             if (!button) return;
 
             event.preventDefault();
-
             event.stopImmediatePropagation();
 
             switch (button.id) {
@@ -1952,20 +1853,37 @@ function bindCallButtons() {
 
 onAuthStateChanged(auth, async user => {
     if (!user) {
-        if (callState.client) {
+        callState.incomingListener?.();
+        callState.incomingListener = null;
+
+        callState.invitationWatchers.forEach(unsubscribe => {
+            unsubscribe();
+        });
+
+        callState.invitationWatchers.clear();
+
+        if (
+            callState.client ||
+            callState.activeCallId
+        ) {
             await cleanupCall();
         }
 
         callState.initialized = false;
         callState.user = null;
+        callState.profile = null;
 
         return;
     }
 
-    if (callState.initialized) return;
+    if (
+        callState.initialized &&
+        callState.user?.uid === user.uid
+    ) {
+        return;
+    }
 
     callState.initialized = true;
-
     callState.user = user;
 
     try {
@@ -1974,19 +1892,14 @@ onAuthStateChanged(auth, async user => {
         );
 
         if (profileSnapshot.exists()) {
-            callState.profile =
-                profileSnapshot.data();
+            callState.profile = profileSnapshot.data();
         }
 
     } catch (error) {
-        console.warn(
-            "Call profile:",
-            error
-        );
+        console.warn("Call profile:", error);
     }
 
     bindCallButtons();
-
     listenForIncomingCalls();
 
     console.log(
@@ -2001,9 +1914,7 @@ onAuthStateChanged(auth, async user => {
 
 window.IQRANIXCalls = {
     startGroupCall,
-
     startPrivateCall,
-
     endCall,
 
     getActiveCall: () =>
@@ -2017,35 +1928,28 @@ window.IQRANIXCalls = {
    PAGE CLEANUP
 ============================================================ */
 
-window.addEventListener(
-    "beforeunload",
-    () => {
-        callState.incomingListener?.();
+window.addEventListener("beforeunload", () => {
+    callState.incomingListener?.();
+    callState.callListener?.();
+    callState.participantListener?.();
+    callState.ownParticipantListener?.();
 
-        callState.callListener?.();
+    callState.invitationWatchers.forEach(unsubscribe => {
+        unsubscribe();
+    });
 
-        callState.participantListener?.();
+    callState.invitationWatchers.clear();
 
-        callState.ownParticipantListener?.();
-
-        callState.invitationWatchers.forEach(
-            unsubscribe => unsubscribe()
-        );
-
-        if (callState.timer) {
-            clearInterval(callState.timer);
-        }
-
-        try {
-            callState.localAudioTrack?.close();
-            callState.localVideoTrack?.close();
-
-            callState.client?.leave();
-        } catch (error) {
-            console.warn(
-                "Agora page cleanup:",
-                error
-            );
-        }
+    if (callState.timer) {
+        clearInterval(callState.timer);
     }
-);
+
+    try {
+        callState.localAudioTrack?.close();
+        callState.localVideoTrack?.close();
+
+        callState.client?.leave();
+    } catch (error) {
+        console.warn("Agora page cleanup:", error);
+    }
+});
