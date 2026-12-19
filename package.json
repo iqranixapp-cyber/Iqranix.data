@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "build:krisp": "esbuild iqranix-krisp-entry.js --bundle --format=esm --platform=browser --target=es2022 --outfile=iqranix-krisp.bundle.js",
-    "build": "node scripts/prepare-web.js",
+    "build": "node prepare-web.js",
     "cap:sync": "npx cap sync android"
   },
   "dependencies": {
