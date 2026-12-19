@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,245 +5,400 @@
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0,
-          maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <meta name="theme-color" content="#081a17">
+    <meta name="theme-color" content="#07172F">
+
+    <meta name="description"
+        content="Read the Holy Quran with IQRANIX. Explore the Uthmani Mushaf with a beautiful, focused reading experience.">
 
     <title>Quran Reader | IQRANIX</title>
 
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
-          rel="stylesheet">
+        rel="stylesheet">
 
+    <!-- Icons -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Reader CSS -->
     <link rel="stylesheet" href="quran-reader.css">
+
 </head>
 
 <body>
 
-<div class="reader-app">
+    <main class="reader-app">
 
-    <!-- MINIMAL READER SETTINGS -->
-    <button class="settings-button"
-            id="openReaderSettings"
-            aria-label="Reader settings">
-        ⚙
-    </button>
+        <!-- HEADER -->
+        <header class="reader-header">
+
+            <a href="index.html" class="reader-back" aria-label="Back to home">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+
+            <div class="reader-brand">
+                <span class="reader-brand-name">IQRANIX</span>
+                <span class="reader-brand-subtitle">THE HOLY QURAN</span>
+            </div>
+
+            <button class="reader-settings-button"
+                id="openReaderSettings"
+                type="button"
+                aria-label="Reader settings">
+
+                <i class="fa-solid fa-sliders"></i>
+
+            </button>
+
+        </header>
 
 
-    <!-- FULL SCREEN MUSHAF -->
-    <main class="mushaf-container" id="mushafContainer">
+        <!-- READER INTRO -->
+        <section class="reader-intro">
+
+            <div class="reader-intro-content">
+
+                <span class="reader-eyebrow">
+                    <i class="fa-solid fa-book-open"></i>
+                    YOUR DAILY CONNECTION
+                </span>
+
+                <h1>Quran Reader</h1>
+
+                <p>
+                    Read, reflect and reconnect with the words of Allah.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- NAVIGATION CONTROLS -->
+        <section class="reader-navigation">
+
+            <div class="reader-select-group">
+
+                <label for="surahSelect">SURAH</label>
+
+                <select id="surahSelect">
+                    <option value="">Loading Surahs...</option>
+                </select>
+
+            </div>
+
+
+            <div class="reader-select-group">
+
+                <label for="juzSelect">JUZ</label>
+
+                <select id="juzSelect">
+                    <option value="">Select Juz</option>
+                    <option value="1">Juz 1</option>
+                    <option value="2">Juz 2</option>
+                    <option value="3">Juz 3</option>
+                    <option value="4">Juz 4</option>
+                    <option value="5">Juz 5</option>
+                    <option value="6">Juz 6</option>
+                    <option value="7">Juz 7</option>
+                    <option value="8">Juz 8</option>
+                    <option value="9">Juz 9</option>
+                    <option value="10">Juz 10</option>
+                    <option value="11">Juz 11</option>
+                    <option value="12">Juz 12</option>
+                    <option value="13">Juz 13</option>
+                    <option value="14">Juz 14</option>
+                    <option value="15">Juz 15</option>
+                    <option value="16">Juz 16</option>
+                    <option value="17">Juz 17</option>
+                    <option value="18">Juz 18</option>
+                    <option value="19">Juz 19</option>
+                    <option value="20">Juz 20</option>
+                    <option value="21">Juz 21</option>
+                    <option value="22">Juz 22</option>
+                    <option value="23">Juz 23</option>
+                    <option value="24">Juz 24</option>
+                    <option value="25">Juz 25</option>
+                    <option value="26">Juz 26</option>
+                    <option value="27">Juz 27</option>
+                    <option value="28">Juz 28</option>
+                    <option value="29">Juz 29</option>
+                    <option value="30">Juz 30</option>
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- PAGE INFORMATION -->
+        <section class="reader-page-information">
+
+            <div class="page-surah-information">
+
+                <span class="information-label">CURRENT SURAH</span>
+
+                <h2 id="pageSurahName">Al-Fatihah</h2>
+
+            </div>
+
+            <div class="page-juz-information">
+
+                <span class="information-label">JUZ</span>
+
+                <span id="pageJuz">1</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- MUSHAF READER -->
+        <section class="mushaf-container" id="mushafContainer">
+
+            <div class="mushaf-page" id="mushafPage">
+
+                <!-- PAGE TOP DECORATION -->
+                <div class="mushaf-page-top">
+
+                    <span class="mushaf-page-surah" id="surahHeading">
+                        <span id="surahHeadingName">Al-Fatihah</span>
+                    </span>
+
+                    <span class="mushaf-page-number"
+                        id="mushafPageNumber">
+                        1
+                    </span>
+
+                </div>
+
+
+                <!-- SURAH HEADING -->
+                <div class="mushaf-surah-heading"
+                    id="surahHeadingContainer">
+
+                    <h2 id="surahHeadingTitle">
+                        Al-Fatihah
+                    </h2>
+
+                </div>
+
+
+                <!-- BASMALAH -->
+                <div class="mushaf-basmalah"
+                    id="basmalah">
+
+                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+
+                </div>
+
+
+                <!-- ARABIC QURAN TEXT -->
+                <div class="mushaf-text"
+                    id="mushafText"
+                    lang="ar"
+                    dir="rtl"
+                    aria-live="polite">
+
+                    <!--
+                        Quran Foundation verse words and
+                        Mushaf line metadata will be rendered here.
+                    -->
+
+                </div>
+
+
+                <!-- PAGE BOTTOM -->
+                <div class="mushaf-page-bottom">
+
+                    <span>IQRANIX</span>
+
+                    <span id="mushafBottomPageNumber">1</span>
+
+                </div>
+
+            </div>
+
+        </section>
+
 
         <!-- LOADING -->
-        <div class="reader-loading" id="readerLoading">
-            <div class="loading-ornament">۞</div>
+        <div class="reader-loading"
+            id="readerLoading"
+            hidden>
+
+            <div class="reader-loader-spinner"></div>
+
             <p>Preparing your Mushaf page...</p>
+
         </div>
 
 
         <!-- ERROR -->
-        <div class="reader-error" id="readerError" hidden>
+        <div class="reader-error"
+            id="readerError"
+            hidden>
 
-            <span class="error-symbol">!</span>
+            <div class="reader-error-icon">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+
+            <h3>Unable to load this page</h3>
 
             <p id="readerErrorMessage">
-                Unable to load this page.
+                Something went wrong while loading the Quran.
             </p>
 
-            <button id="retryPage">
+            <button id="retryPage" type="button">
+                <i class="fa-solid fa-rotate-right"></i>
                 Try Again
             </button>
 
         </div>
 
 
-        <!-- MUSHAF PAGE -->
-        <article class="mushaf-page" id="mushafPage">
+        <!-- PAGE NAVIGATION -->
+        <section class="reader-page-navigation">
 
-            <div class="page-outer-border">
+            <button id="previousPage"
+                class="page-navigation-button"
+                type="button"
+                aria-label="Previous page">
 
-                <div class="page-inner-border">
+                <i class="fa-solid fa-chevron-left"></i>
 
+                <span>Previous</span>
 
-                    <!-- ORNAMENTAL CORNERS -->
-                    <div class="page-corner corner-top-left">❀</div>
-                    <div class="page-corner corner-top-right">❀</div>
-
-                    <div class="page-corner corner-bottom-left">❀</div>
-                    <div class="page-corner corner-bottom-right">❀</div>
-
-
-                    <!-- PAGE NUMBER -->
-                    <div class="mushaf-page-header">
-
-                        <div class="header-decoration-line"></div>
-
-                        <div class="page-number-ornament">
-                            <span id="mushafPageNumber">1</span>
-                        </div>
-
-                        <div class="header-decoration-line"></div>
-
-                    </div>
+            </button>
 
 
-                    <!-- SURAH TITLE -->
-                    <div class="surah-heading" id="surahHeading">
+            <div class="page-counter">
 
-                        <span class="surah-heading-decoration">۞</span>
+                <span class="page-counter-label">PAGE</span>
 
-                        <span id="surahHeadingName">
-                            سُورَةُ الْفَاتِحَةِ
-                        </span>
+                <div class="page-counter-number">
 
-                        <span class="surah-heading-decoration">۞</span>
+                    <span id="currentPage">1</span>
 
-                    </div>
+                    <span class="page-counter-divider">/</span>
 
-
-                    <!-- BASMALAH -->
-                    <div class="basmalah" id="basmalah">
-                        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-                    </div>
-
-
-                    <!-- COMPLETE QURAN PAGE TEXT -->
-                    <div class="mushaf-text"
-                         id="mushafText"
-                         dir="rtl"
-                         lang="ar">
-
-                        <div class="quran-placeholder">
-                            ۞
-                        </div>
-
-                    </div>
-
-
-                    <!-- PAGE FOOTER -->
-                    <div class="mushaf-page-footer">
-
-                        <div class="footer-decoration"></div>
-
-                        <span>الْقُرْآنُ الْكَرِيم</span>
-
-                        <div class="footer-decoration"></div>
-
-                    </div>
-
+                    <span id="totalPages">604</span>
 
                 </div>
 
             </div>
 
-        </article>
 
-    </main>
+            <button id="nextPage"
+                class="page-navigation-button"
+                type="button"
+                aria-label="Next page">
+
+                <span>Next</span>
+
+                <i class="fa-solid fa-chevron-right"></i>
+
+            </button>
+
+        </section>
 
 
-    <!-- READING APPEARANCE SETTINGS -->
-    <div class="settings-overlay" id="readerSettingsOverlay">
+        <!-- SETTINGS OVERLAY -->
+        <div class="reader-settings-overlay"
+            id="readerSettingsOverlay"
+            hidden>
 
-        <div class="settings-panel">
+            <div class="reader-settings-panel"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="readerSettingsTitle">
 
-            <div class="settings-heading">
+                <div class="reader-settings-header">
 
-                <div>
-                    <span class="settings-eyebrow">PERSONALISE</span>
-                    <h2>Reading Appearance</h2>
-                </div>
+                    <div>
+                        <span class="settings-eyebrow">PERSONALISE</span>
+                        <h2 id="readerSettingsTitle">Reader Settings</h2>
+                    </div>
 
-                <button id="closeReaderSettings"
-                        class="close-settings"
+                    <button id="closeReaderSettings"
+                        type="button"
                         aria-label="Close settings">
-                    ×
-                </button>
 
-            </div>
+                        <i class="fa-solid fa-xmark"></i>
 
-            <p class="settings-description">
-                Choose your preferred Mushaf page colour.
-            </p>
+                    </button>
+
+                </div>
 
 
-            <div class="page-colour-options">
+                <div class="reader-settings-content">
 
-                <button class="colour-option active"
-                        data-theme="cream">
+                    <div class="reader-setting-item">
 
-                    <span class="colour-preview cream-preview"></span>
-                    <span>Classic</span>
+                        <div class="setting-description">
+                            <h3>Reading appearance</h3>
+                            <p>Choose your preferred Mushaf page theme.</p>
+                        </div>
 
-                </button>
+                        <select id="readerTheme">
+                            <option value="cream">Classic Cream</option>
+                            <option value="white">Pure White</option>
+                            <option value="dark">Midnight</option>
+                        </select>
 
-
-                <button class="colour-option"
-                        data-theme="white">
-
-                    <span class="colour-preview white-preview"></span>
-                    <span>White</span>
-
-                </button>
+                    </div>
 
 
-                <button class="colour-option"
-                        data-theme="green">
+                    <div class="reader-setting-item">
 
-                    <span class="colour-preview green-preview"></span>
-                    <span>Soft Green</span>
+                        <div class="setting-description">
+                            <h3>Arabic text size</h3>
+                            <p>Adjust the size of the Quran text.</p>
+                        </div>
 
-                </button>
+                        <div class="font-size-controls">
 
+                            <button id="decreaseFont"
+                                type="button"
+                                aria-label="Decrease font size">
+                                A-
+                            </button>
 
-                <button class="colour-option"
-                        data-theme="dark">
+                            <button id="increaseFont"
+                                type="button"
+                                aria-label="Increase font size">
+                                A+
+                            </button>
 
-                    <span class="colour-preview dark-preview"></span>
-                    <span>Night</span>
+                        </div>
 
-                </button>
+                    </div>
+
+                </div>
 
             </div>
 
         </div>
 
-    </div>
+
+        <!-- TOAST -->
+        <div class="reader-toast"
+            id="readerToast"
+            role="status"
+            aria-live="polite">
+        </div>
 
 
-    <!-- TOAST -->
-    <div class="reader-toast" id="readerToast"></div>
+    </main>
 
 
-    <!-- HIDDEN LEGACY NAVIGATION ELEMENTS
-         Retained temporarily for existing JS compatibility. -->
-
-    <div hidden>
-
-        <select id="surahSelect">
-            <option value="1">Loading Surahs...</option>
-        </select>
-
-        <select id="juzSelect">
-            <option value="1">Juz 1</option>
-        </select>
-
-        <span id="pageSurahName"></span>
-        <span id="pageJuz"></span>
-
-        <button id="previousPage"></button>
-        <button id="nextPage"></button>
-
-        <span id="currentPage">1</span>
-        <span id="totalPages">604</span>
-
-    </div>
-
-</div>
-
-
-<script type="module" src="quran-reader.js"></script>
+    <!-- READER JAVASCRIPT -->
+    <script src="quran-reader.js"></script>
 
 </body>
 </html>
