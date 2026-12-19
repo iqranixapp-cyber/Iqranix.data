@@ -22,6 +22,8 @@ import {
    IQRANIX LIVEKIT CALLING
    Private + Group Audio/Video
    Maximum participants: 10
+
+   Build: 2026-12-19-echo-fix (Krisp order preserved)
 ========================================================= */
 
 const LIVEKIT_WORKER_URL =
@@ -36,13 +38,9 @@ const LIVEKIT_SDK_URL =
 const MAX_GROUP_PARTICIPANTS = 10;
 
 /*
-   IQRANIX microphone capture policy.
-   WebRTC handles acoustic echo cancellation (AEC).
-   Browser noise suppression stays OFF so it does not compete
-   with the optional Krisp processor.
-
-   FIX: autoGainControl MUST be false. AGC boosts the mic when it
-   hears far-end audio, which feeds back and defeats AEC.
+   FIX #1: autoGainControl MUST be false.
+   AGC boosts mic gain when it hears far-end audio through the
+   speaker, which feeds back into the mic and defeats AEC.
 */
 const IQRANIX_AUDIO_CAPTURE_DEFAULTS = Object.freeze({
     echoCancellation: true,
@@ -65,7 +63,6 @@ let Room = null;
 let RoomEvent = null;
 let Track = null;
 let LocalAudioTrack = null;
-let createLocalAudioTrack = null;
 
 let KrispNoiseFilter = null;
 let isKrispNoiseFilterSupported = null;
@@ -79,9 +76,8 @@ async function loadLiveKitModule() {
                 RoomEvent = module.RoomEvent;
                 Track = module.Track;
                 LocalAudioTrack = module.LocalAudioTrack;
-                createLocalAudioTrack = module.createLocalAudioTrack;
 
-                if (!Room || !RoomEvent || !Track || !LocalAudioTrack || !createLocalAudioTrack) {
+                if (!Room || !RoomEvent || !Track || !LocalAudioTrack) {
                     throw new Error("LiveKit SDK did not load correctly.");
                 }
 
@@ -170,6 +166,7 @@ const callState = {
     krispActivationTrack: null,
     krispEnabled: false,
     krispSupported: false,
+
 
     cleaningUp: false,
     initialized: false,
@@ -275,9 +272,8 @@ function isPrivateCall(call = callState.activeCall) {
 }
 
 /*
-   FIX: Diagnostic helper — call after mic creation to confirm the
-   browser actually honoured echoCancellation. If echoCancellation
-   logs as false, AEC is OFF and echo is acoustic (use headphones).
+   FIX #5: Diagnostic helper. Logs the actual MediaStreamTrack
+   settings so you can verify AEC actually engaged.
 */
 function logMicSettings(track, label = "Mic") {
     try {
@@ -287,11 +283,10 @@ function logMicSettings(track, label = "Mic") {
             noiseSuppression: s.noiseSuppression,
             autoGainControl: s.autoGainControl,
             sampleRate: s.sampleRate,
-            channelCount: s.channelCount,
-            deviceId: s.deviceId
+            channelCount: s.channelCount
         });
     } catch (e) {
-        console.warn("[IQRANIX AUDIO] logMicSettings failed:", e);
+        console.warn("[IQRANIX AUDIO] logMicSettings:", e);
     }
 }
 
@@ -328,6 +323,7 @@ function updateCallIdentity(profile) {
 
 /* =========================================================
    KRISP NOISE FILTER
+   (ORDER UNCHANGED: publish → attach → setEnabled)
 ========================================================= */
 
 async function enableKrispForTrack(track) {
@@ -420,7 +416,6 @@ async function enableKrispForTrack(track) {
             callState.krispProcessor = null;
             callState.krispTrack = null;
 
-            // Preserve echo cancellation on the fallback path.
             try {
                 const mediaTrack = track.mediaStreamTrack;
 
@@ -1056,6 +1051,22 @@ async function joinCall(callId, call, role) {
 
     bindRoomEvents(room);
 
+    room.on(
+        RoomEvent.LocalTrackPublished,
+        async publication => {
+            if (
+                publication.source !== Track.Source.Microphone ||
+                !(publication.track instanceof LocalAudioTrack)
+            ) {
+                return;
+            }
+
+            if (callState.krispSupported) {
+                await enableKrispForTrack(publication.track);
+            }
+        }
+    );
+
     setText("callStatus", "Connecting to the call…");
 
     try {
@@ -1072,52 +1083,12 @@ async function joinCall(callId, call, role) {
     }
 
     /*
-       FIX: Pre-create the microphone track, attach Krisp BEFORE
-       publishing, then publish the processed track. This eliminates
-       the race where the remote hears raw microphone audio for the
-       first seconds of the call (and the "competing processors"
-       artefacts you were hearing).
-
-       Also NOTE: we no longer pass a second argument to
-       setMicrophoneEnabled — the Room's audioCaptureDefaults is the
-       single source of truth for capture constraints.
+       FIX #2: Removed the 2nd argument (IQRANIX_AUDIO_CAPTURE_DEFAULTS).
+       The Room's audioCaptureDefaults is the single source of truth
+       for capture constraints. Passing them again here can override
+       AEC on some Chromium builds.
     */
-    if (callState.krispSupported && createLocalAudioTrack) {
-        let localTrack = null;
-        try {
-            localTrack = await createLocalAudioTrack(
-                IQRANIX_AUDIO_CAPTURE_DEFAULTS
-            );
-            logMicSettings(localTrack, "Mic after capture (pre-Krisp)");
-
-            await enableKrispForTrack(localTrack);
-
-            await room.localParticipant.publishTrack(localTrack);
-            callState.muted = false;
-        } catch (error) {
-            console.error(
-                "[IQRANIX AUDIO] Pre-Krisp microphone setup failed:",
-                error
-            );
-
-            // Fall back: let LiveKit create + publish the mic without Krisp.
-            if (localTrack) {
-                try { await localTrack.stop(); } catch {}
-            }
-
-            await room.localParticipant.setMicrophoneEnabled(true);
-        }
-    } else {
-        // No Krisp — use the default publish path.
-        await room.localParticipant.setMicrophoneEnabled(true);
-
-        const micPub = room.localParticipant.getTrackPublication(
-            Track.Source.Microphone
-        );
-        if (micPub?.track) {
-            logMicSettings(micPub.track, "Mic after publish (no Krisp)");
-        }
-    }
+    await room.localParticipant.setMicrophoneEnabled(true);
 
     const microphonePublication =
         room.localParticipant.getTrackPublication(
@@ -1126,7 +1097,13 @@ async function joinCall(callId, call, role) {
 
     const microphoneTrack = microphonePublication?.track;
 
-    if (!(microphoneTrack instanceof LocalAudioTrack)) {
+    if (microphoneTrack instanceof LocalAudioTrack) {
+        logMicSettings(microphoneTrack, "Mic after publish");
+
+        if (callState.krispSupported) {
+            await enableKrispForTrack(microphoneTrack);
+        }
+    } else {
         console.warn(
             "[IQRANIX AUDIO] Microphone track not found."
         );
@@ -1464,9 +1441,10 @@ function attachRemoteTrack(track, participant, publication = null) {
         video.autoplay = true;
         video.playsInline = true;
         /*
-           FIX: Remote video elements MUST be muted. If the underlying
-           MediaStream ever contains an audio track, this <video> would
-           double-play audio alongside our <audio> element → echo.
+           FIX #4: Remote video elements MUST be muted.
+           If the underlying MediaStream carries an audio track,
+           this <video> would double-play audio alongside our
+           <audio> element → echo.
         */
         video.muted = true;
         video.className = "remote-call-video";
@@ -2331,40 +2309,12 @@ async function toggleCallMute() {
         const nextMuted = !callState.muted;
 
         /*
-           FIX: On unmute we pre-create a fresh track and re-attach
-           Krisp before publishing (same pattern as joinCall).
-           On mute we just disable the microphone.
-           Also removed the second argument to setMicrophoneEnabled —
-           the Room's audioCaptureDefaults is the single source of truth.
+           FIX #3: Removed the 2nd argument (IQRANIX_AUDIO_CAPTURE_DEFAULTS).
+           The Room's audioCaptureDefaults is the single source of truth.
         */
-        if (nextMuted) {
-            await room.localParticipant.setMicrophoneEnabled(false);
-        } else {
-            if (callState.krispSupported && createLocalAudioTrack) {
-                let localTrack = null;
-                try {
-                    localTrack = await createLocalAudioTrack(
-                        IQRANIX_AUDIO_CAPTURE_DEFAULTS
-                    );
-                    logMicSettings(localTrack, "Mic after capture (unmute)");
-
-                    await enableKrispForTrack(localTrack);
-
-                    await room.localParticipant.publishTrack(localTrack);
-                } catch (error) {
-                    console.error(
-                        "[IQRANIX AUDIO] Unmute with Krisp failed:",
-                        error
-                    );
-                    if (localTrack) {
-                        try { await localTrack.stop(); } catch {}
-                    }
-                    await room.localParticipant.setMicrophoneEnabled(true);
-                }
-            } else {
-                await room.localParticipant.setMicrophoneEnabled(true);
-            }
-        }
+        await room.localParticipant.setMicrophoneEnabled(
+            !nextMuted
+        );
 
         callState.muted = nextMuted;
 
@@ -2380,6 +2330,27 @@ async function toggleCallMute() {
             "active",
             callState.muted
         );
+
+        const publication =
+            room.localParticipant.getTrackPublication(
+                Track.Source.Microphone
+            );
+
+        if (!nextMuted) {
+            if (
+                publication?.track instanceof LocalAudioTrack &&
+                callState.krispSupported &&
+                (
+                    !callState.krispEnabled ||
+                    callState.krispTrack !== publication.track
+                )
+            ) {
+                logMicSettings(publication.track, "Mic after unmute");
+                await enableKrispForTrack(
+                    publication.track
+                );
+            }
+        }
 
     } catch (error) {
         console.error(error);
@@ -2844,7 +2815,7 @@ onAuthStateChanged(auth, async user => {
     listenForIncomingCalls();
 
     console.log(
-        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-mic-only-audio-v5-echo-fix"
+        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-echo-fix"
     );
 });
 
