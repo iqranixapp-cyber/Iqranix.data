@@ -32,8 +32,11 @@ import {
    - Private-call decline handling
    - Group-call decline handling
    - Duplicate remote audio protection
-   - Improved cleanup
-   - On-screen Audio Diagnostics panel
+   - Improved cleanup and failed-join recovery
+   - Automatic LiveKit reconnection status handling
+   - Remote audio playback recovery after reconnect
+   - Queued incoming invitations with fresh Firestore status
+   - Duplicate remote audio protection
 ========================================================= */
 
 const LIVEKIT_WORKER_URL =
@@ -137,6 +140,7 @@ const callState = {
     starting: false,
     incomingLookupId: null,
     pendingIncomingCall: null,
+    incomingQueue: new Map(),
 
     callListener: null,
     participantListener: null,
@@ -1055,7 +1059,6 @@ async function joinCall(callId, call, role) {
 
             if (callState.krispSupported) {
                 await enableKrispForTrack(publication.track);
-            } else {
             }
         }
     );
@@ -1087,7 +1090,6 @@ async function joinCall(callId, call, role) {
     if (microphoneTrack instanceof LocalAudioTrack) {
         if (callState.krispSupported) {
             await enableKrispForTrack(microphoneTrack);
-        } else {
         }
     } else {
         console.warn(
@@ -1146,6 +1148,39 @@ async function joinCall(callId, call, role) {
 
 
 /* =========================================================
+   REMOTE AUDIO PLAYBACK RECOVERY
+========================================================= */
+
+async function resumeRemoteAudio(room = callState.room) {
+    if (!room || room !== callState.room) return false;
+
+    try {
+        await room.startAudio();
+    } catch (error) {
+        console.warn("[IQRANIX AUDIO] Browser audio unlock:", error);
+    }
+
+    let played = false;
+
+    for (const audio of callState.audioElements.values()) {
+        if (!audio || !audio.isConnected) continue;
+
+        audio.muted = !callState.speakerEnabled;
+        audio.volume = callState.speakerEnabled ? 1 : 0;
+
+        try {
+            await audio.play();
+            played = true;
+        } catch (error) {
+            console.warn("[IQRANIX AUDIO] Playback remains blocked:", error);
+        }
+    }
+
+    return played || room.canPlaybackAudio === true;
+}
+
+
+/* =========================================================
    LIVEKIT EVENTS
 ========================================================= */
 
@@ -1198,18 +1233,54 @@ function bindRoomEvents(room) {
         }
     );
 
+    room.on(RoomEvent.Reconnecting, () => {
+        if (room !== callState.room || callState.cleaningUp) return;
+
+        setText("callStatus", "Connection interrupted. Reconnecting…");
+        stopRingtones();
+    });
+
+    room.on(RoomEvent.Reconnected, async () => {
+        if (room !== callState.room || callState.cleaningUp) return;
+
+        renderExistingParticipants();
+        setText(
+            "callStatus",
+            room.remoteParticipants.size > 0
+                ? "Connected"
+                : "Waiting for participants…"
+        );
+
+        if (room.remoteParticipants.size > 0) {
+            startCallTimer();
+            stopRingtones();
+        }
+
+        await resumeRemoteAudio(room);
+        notify("Call connection restored.");
+    });
+
+    room.on(RoomEvent.ConnectionStateChanged, state => {
+        if (room !== callState.room || callState.cleaningUp) return;
+
+        if (state === "reconnecting") {
+            setText("callStatus", "Reconnecting…");
+        }
+    });
+
     room.on(RoomEvent.Disconnected, () => {
-        if (!callState.cleaningUp) {
+        if (!callState.cleaningUp && room === callState.room) {
+            notify("The call connection ended.");
             cleanupCall();
         }
     });
 
     room.on(
         RoomEvent.AudioPlaybackStatusChanged,
-        () => {
-            if (!room.canPlaybackAudio) {
+        playing => {
+            if (!playing || !room.canPlaybackAudio) {
                 notify(
-                    "Tap the speaker button to enable call audio."
+                    "Call audio needs permission. Tap the speaker button to resume it."
                 );
             }
         }
@@ -1861,67 +1932,111 @@ function listenForIncomingCalls() {
 }
 
 
-function watchInvitation(call) {
-    if (callState.invitationWatchers.has(call.id)) {
+function queueIncomingCall(call) {
+    if (!call?.id || callState.activeCallId) return;
+
+    if (callState.pendingIncomingCall?.id === call.id) return;
+
+    callState.incomingQueue.set(call.id, call);
+    processIncomingQueue();
+}
+
+
+function processIncomingQueue() {
+    if (
+        callState.activeCallId ||
+        callState.pendingIncomingCall ||
+        callState.incomingLookupId ||
+        callState.cleaningUp ||
+        callState.incomingQueue.size === 0
+    ) {
         return;
     }
+
+    const [callId, call] = callState.incomingQueue.entries().next().value;
+    callState.incomingQueue.delete(callId);
+
+    showIncomingCall(call);
+}
+
+
+function watchInvitation(call) {
+    if (callState.invitationWatchers.has(call.id)) return;
 
     const unsubscribe = onSnapshot(
         participantRef(call.id, callState.user.uid),
 
         async snapshot => {
             if (!snapshot.exists()) {
+                callState.incomingQueue.delete(call.id);
                 stopInvitationWatcher(call.id);
                 return;
             }
 
             const participant = snapshot.data();
 
-            if (
-                participant.status === "invited" &&
-                ["waiting", "active"].includes(call.status) &&
-                !callState.activeCallId &&
-                !callState.pendingIncomingCall
-            ) {
-                await showIncomingCall(call);
-            }
+            if (["removed", "declined", "left"].includes(participant.status)) {
+                callState.incomingQueue.delete(call.id);
 
-            if (
-                ["removed", "declined", "left"].includes(
-                    participant.status
-                )
-            ) {
                 if (callState.activeCallId === call.id) {
                     await cleanupCall();
                 }
 
-                if (
-                    callState.pendingIncomingCall?.id === call.id
-                ) {
+                if (callState.pendingIncomingCall?.id === call.id) {
                     callState.pendingIncomingCall = null;
-
                     hide("incomingCallOverlay");
                     stopRingtones();
                 }
 
                 stopInvitationWatcher(call.id);
+                processIncomingQueue();
+                return;
+            }
+
+            if (participant.status !== "invited") return;
+
+            // Read the latest call document instead of trusting the stale
+            // call object captured when the invitation listener was created.
+            try {
+                const latestSnapshot = await getDoc(callRef(call.id));
+
+                if (!latestSnapshot.exists()) {
+                    callState.incomingQueue.delete(call.id);
+                    stopInvitationWatcher(call.id);
+                    return;
+                }
+
+                const latestCall = {
+                    id: call.id,
+                    ...latestSnapshot.data()
+                };
+
+                if (
+                    !["waiting", "active"].includes(latestCall.status) ||
+                    !latestCall.participantIds?.includes(callState.user.uid)
+                ) {
+                    callState.incomingQueue.delete(call.id);
+                    if (latestCall.status === "ended") {
+                        stopInvitationWatcher(call.id);
+                    }
+                    processIncomingQueue();
+                    return;
+                }
+
+                queueIncomingCall(latestCall);
+
+            } catch (error) {
+                console.error("Refresh incoming invitation:", error);
             }
         },
 
         error => {
-            console.error(
-                "Invitation watcher:",
-                error
-            );
+            console.error("Invitation watcher:", error);
         }
     );
 
-    callState.invitationWatchers.set(
-        call.id,
-        unsubscribe
-    );
+    callState.invitationWatchers.set(call.id, unsubscribe);
 }
-
 
 function stopInvitationWatcher(callId) {
     const unsubscribe =
@@ -1991,6 +2106,10 @@ async function showIncomingCall(call) {
     } finally {
         if (callState.incomingLookupId === call.id) {
             callState.incomingLookupId = null;
+        }
+
+        if (!callState.pendingIncomingCall) {
+            processIncomingQueue();
         }
     }
 }
@@ -2083,6 +2202,7 @@ async function acceptIncomingCall() {
         callState.pendingIncomingCall = null;
 
         hide("incomingCallOverlay");
+        processIncomingQueue();
     }
 }
 
@@ -2124,6 +2244,8 @@ async function declineIncomingCall() {
         );
 
         notify("Unable to decline the call.");
+    } finally {
+        processIncomingQueue();
     }
 }
 
@@ -2248,30 +2370,16 @@ async function toggleCallSpeaker() {
     callState.speakerEnabled = nextEnabled;
 
     callState.audioElements.forEach(audio => {
+        audio.muted = !nextEnabled;
         audio.volume = nextEnabled ? 1 : 0;
     });
 
     if (callState.room && nextEnabled) {
-        try {
-            await callState.room.startAudio();
+        const resumed = await resumeRemoteAudio(callState.room);
 
-            callState.audioElements.forEach(audio => {
-                audio.play().catch(error => {
-                    console.warn(
-                        "Audio playback recovery:",
-                        error
-                    );
-                });
-            });
-
-        } catch (error) {
-            console.warn(
-                "[IQRANIX AUDIO] Playback recovery:",
-                error
-            );
-
+        if (!resumed && !callState.room.canPlaybackAudio) {
             notify(
-                "Unable to start call audio. Check your device volume."
+                "Tap again if your browser asks for audio permission, and check your device volume."
             );
         }
     }
@@ -2280,16 +2388,21 @@ async function toggleCallSpeaker() {
         $("speakerCallButton")?.querySelector("span");
 
     if (label) {
-        label.textContent =
-            nextEnabled ? "Speaker" : "Muted";
+        label.textContent = nextEnabled ? "Speaker" : "Muted";
     }
 
-    $("speakerCallButton")?.classList.toggle(
-        "active",
-        !nextEnabled
+    const speakerButton = $("speakerCallButton");
+
+    speakerButton?.classList.toggle("active", !nextEnabled);
+    speakerButton?.setAttribute(
+        "aria-label",
+        nextEnabled ? "Mute call audio" : "Unmute call audio"
+    );
+    speakerButton?.setAttribute(
+        "aria-pressed",
+        String(!nextEnabled)
     );
 }
-
 
 /* =========================================================
    CALL TIMER
@@ -2503,6 +2616,9 @@ async function cleanupCall() {
     callState.declinedNotices.clear();
 
     callState.cleaningUp = false;
+
+    // A different invitation may have arrived while this call was active.
+    processIncomingQueue();
 }
 
 
@@ -2635,7 +2751,7 @@ onAuthStateChanged(auth, async user => {
     listenForIncomingCalls();
 
     console.log(
-        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-no-diagnostics-v2"
+        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-reconnect-queue-v3"
     );
 });
 
