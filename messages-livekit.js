@@ -23,11 +23,10 @@ import {
    Private + Group Audio/Video
    Maximum participants: 10
 
-   Build: 2026-12-19-mobile-krisp-fix
-   - Echo fixes from previous build preserved
-   - Mobile: Krisp skipped (setProcessor breaks outgoing audio
-     on mobile browsers → loopback + silence on remote side)
-   - Desktop: Krisp active (unchanged behavior)
+   Build: 2026-12-19-mobile-audio-v2
+   - Echo fixes preserved
+   - Mobile: Krisp skipped, native NS + voiceIsolation used
+   - Desktop: Krisp active (unchanged)
 ========================================================= */
 
 const LIVEKIT_WORKER_URL =
@@ -46,7 +45,7 @@ const MAX_GROUP_PARTICIPANTS = 10;
    (used by Krisp) is known to break the outgoing audio pipeline:
    mic loops back to speaker, remote hears nothing.
    On mobile we therefore skip Krisp and rely on the browser's
-   native noise suppression.
+   native noise suppression + voiceIsolation.
 */
 const IS_MOBILE_BROWSER =
     typeof navigator !== "undefined" &&
@@ -65,12 +64,23 @@ const IQRANIX_USE_KRISP = !IS_MOBILE_BROWSER;
    Native noise suppression:
    - ON  on mobile  (Krisp is skipped there)
    - OFF on desktop (Krisp handles it — avoid double processing)
+
+   voiceIsolation (Chrome 105+, Safari 16.4+):
+   ML-based voice isolation, significantly better than plain
+   noiseSuppression for voice. Ignored by older browsers.
+
+   echoCancellationType:
+   On Chromium/Android the default 'system' AEC can underperform.
+   'browser' asks for the browser's own implementation which tends
+   to be more aggressive on mobile. Ignored on non-Chromium.
 */
 const IQRANIX_AUDIO_CAPTURE_DEFAULTS = Object.freeze({
     echoCancellation: true,
     noiseSuppression: IS_MOBILE_BROWSER,
     autoGainControl: false,
-    channelCount: 1
+    channelCount: 1,
+    voiceIsolation: IS_MOBILE_BROWSER,
+    echoCancellationType: "browser"
 });
 
 const $ = id => document.getElementById(id);
@@ -306,6 +316,7 @@ function logMicSettings(track, label = "Mic") {
             echoCancellation: s.echoCancellation,
             noiseSuppression: s.noiseSuppression,
             autoGainControl: s.autoGainControl,
+            voiceIsolation: s.voiceIsolation,
             sampleRate: s.sampleRate,
             channelCount: s.channelCount
         });
@@ -1065,7 +1076,7 @@ async function joinCall(callId, call, role) {
         callState.krispSupported = false;
 
         console.log(
-            "[IQRANIX AUDIO] Mobile detected — Krisp disabled, using native noise suppression."
+            "[IQRANIX AUDIO] Mobile detected — Krisp disabled, using native noise suppression + voiceIsolation."
         );
     }
 
@@ -1193,6 +1204,15 @@ async function joinCall(callId, call, role) {
     }
 
     renderParticipantCount();
+
+    /*
+       On mobile without headphones, speaker audio bleeds into the
+       microphone — the classic acoustic echo path. No code can
+       fully cancel this. A gentle hint goes a long way.
+    */
+    if (IS_MOBILE_BROWSER) {
+        notify("💡 Use headphones for the clearest call audio.");
+    }
 
     console.log(
         "[IQRANIX] Connected to LiveKit:",
@@ -2857,7 +2877,7 @@ onAuthStateChanged(auth, async user => {
     listenForIncomingCalls();
 
     console.log(
-        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-mobile-krisp-fix",
+        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-mobile-audio-v2",
         "| mobile:",
         IS_MOBILE_BROWSER,
         "| use Krisp:",
