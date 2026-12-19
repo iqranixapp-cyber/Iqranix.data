@@ -26,9 +26,9 @@ import {
    Includes:
    - Lazy-loaded LiveKit 2.26.3
    - Lazy-loaded Krisp 0.4.6
-   - WebRTC echo cancellation request
-   - Krisp background noise reduction
-   - Browser noise suppression fallback
+   - WebRTC acoustic echo cancellation (AEC)
+   - Browser noise suppression disabled to avoid competing with Krisp
+   - Krisp background noise reduction when supported
    - Private-call decline handling
    - Group-call decline handling
    - Duplicate remote audio protection
@@ -49,6 +49,19 @@ const LIVEKIT_SDK_URL =
     "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/+esm";
 
 const MAX_GROUP_PARTICIPANTS = 10;
+
+/*
+   IQRANIX microphone capture policy.
+   WebRTC handles acoustic echo cancellation (AEC).
+   Browser noise suppression stays OFF so it does not compete
+   with the optional Krisp processor.
+*/
+const IQRANIX_AUDIO_CAPTURE_DEFAULTS = Object.freeze({
+    echoCancellation: true,
+    noiseSuppression: false,
+    autoGainControl: true,
+    channelCount: 1
+});
 
 const $ = id => document.getElementById(id);
 
@@ -1015,19 +1028,9 @@ async function joinCall(callId, call, role) {
         callState.krispSupported
     );
 
-    /*
-       Request WebRTC echo cancellation on both paths.
-
-       Native noise suppression is requested when Krisp
-       is unavailable.
-    */
-
-    const audioCaptureDefaults = {
-        echoCancellation: true,
-        noiseSuppression: !callState.krispSupported,
-        autoGainControl: false,
-        channelCount: 1
-    };
+    // Use WebRTC AEC on every device. Keep browser noise suppression
+    // disabled because Krisp is the optional noise-reduction layer.
+    const audioCaptureDefaults = IQRANIX_AUDIO_CAPTURE_DEFAULTS;
 
     setText("callStatus", "Securing call access…");
 
@@ -1078,7 +1081,10 @@ async function joinCall(callId, call, role) {
         await room.localParticipant.setCameraEnabled(true);
     }
 
-    await room.localParticipant.setMicrophoneEnabled(true);
+    await room.localParticipant.setMicrophoneEnabled(
+        true,
+        IQRANIX_AUDIO_CAPTURE_DEFAULTS
+    );
 
     const microphonePublication =
         room.localParticipant.getTrackPublication(
@@ -1402,6 +1408,21 @@ function renderLocalParticipant() {
 ========================================================= */
 
 function attachRemoteTrack(track, participant) {
+    const room = callState.room;
+    if (!room || !participant || !track) return;
+
+    // Never attach or play the local microphone as remote audio.
+    if (
+        participant === room.localParticipant ||
+        participant.identity === room.localParticipant.identity ||
+        participant.sid === room.localParticipant.sid
+    ) {
+        console.warn(
+            "[IQRANIX AUDIO] Ignored local participant track attachment."
+        );
+        return;
+    }
+
     const uid = participant.identity;
 
     const tile = createParticipantTile(
@@ -2263,7 +2284,8 @@ async function toggleCallMute() {
         const nextMuted = !callState.muted;
 
         await room.localParticipant.setMicrophoneEnabled(
-            !nextMuted
+            !nextMuted,
+            IQRANIX_AUDIO_CAPTURE_DEFAULTS
         );
 
         callState.muted = nextMuted;
