@@ -1,4 +1,3 @@
-
 name: IQRANIX Android Build
 
 on:
@@ -21,8 +20,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # ==================================================
+      # CHECKOUT
+      # ==================================================
+
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      # ==================================================
+      # NODE.JS
+      # ==================================================
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -30,14 +37,26 @@ jobs:
           node-version: 22
           cache: npm
 
+      # ==================================================
+      # JAVA
+      # ==================================================
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
+      # ==================================================
+      # GRADLE
+      # ==================================================
+
       - name: Cache Gradle dependencies
         uses: gradle/actions/setup-gradle@v4
+
+      # ==================================================
+      # RESTORE AND CREATE DEBUG SIGNING KEY
+      # ==================================================
 
       - name: Restore Android debug signing key
         uses: actions/cache@v4
@@ -46,10 +65,13 @@ jobs:
           key: iqranix-android-debug-keystore-v1
 
       - name: Create Android debug signing key if missing
+        shell: bash
         run: |
           mkdir -p ~/.android
 
           if [ ! -f ~/.android/debug.keystore ]; then
+            echo "Creating IQRANIX Android debug signing key."
+
             keytool -genkeypair -v \
               -keystore ~/.android/debug.keystore \
               -storepass android \
@@ -59,14 +81,28 @@ jobs:
               -keysize 2048 \
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
+          else
+            echo "Existing debug signing key restored."
           fi
 
-      - name: Display Android SHA-1 fingerprint
+      # ==================================================
+      # DISPLAY DEBUG KEY SHA FINGERPRINTS
+      # ==================================================
+
+      - name: Display Android debug signing fingerprints
         run: |
+          echo "=========================================="
+          echo "IQRANIX DEBUG SIGNING CERTIFICATE"
+          echo "=========================================="
+
           keytool -list -v \
             -keystore ~/.android/debug.keystore \
             -storepass android \
             -alias androiddebugkey
+
+      # ==================================================
+      # ANDROID SDK
+      # ==================================================
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -77,17 +113,37 @@ jobs:
             "platforms;android-36" \
             "build-tools;36.0.0"
 
+      # ==================================================
+      # INSTALL DEPENDENCIES
+      # ==================================================
+
       - name: Install project dependencies
         run: npm install
+
+      # ==================================================
+      # BUILD KRISP
+      # ==================================================
 
       - name: Build Krisp bundle
         run: npm run build:krisp
 
+      # ==================================================
+      # PREPARE WEBSITE AND ANDROID LOGIN
+      # ==================================================
+
       - name: Prepare IQRANIX website and Android login
         run: npm run build
 
+      # ==================================================
+      # GENERATE ANDROID PROJECT
+      # ==================================================
+
       - name: Create Android project
         run: npx cap add android
+
+      # ==================================================
+      # ANDROID BRANDING
+      # ==================================================
 
       - name: Generate IQRANIX Android branding
         run: |
@@ -96,11 +152,23 @@ jobs:
             --iconBackgroundColor "#07172F" \
             --splashBackgroundColor "#07172F"
 
+      # ==================================================
+      # SYNCHRONIZE CAPACITOR
+      # ==================================================
+
       - name: Synchronize Capacitor plugins
         run: npx cap sync android
 
+      # ==================================================
+      # FIREBASE AND ADHAN CONFIGURATION
+      # ==================================================
+
       - name: Configure Firebase and native Adhan resources
         run: node configure-android.js
+
+      # ==================================================
+      # VERIFY ADHAN RECORDINGS
+      # ==================================================
 
       - name: Verify Adhan recordings
         run: |
@@ -122,6 +190,60 @@ jobs:
           done
 
           echo "All nine Adhan recordings verified."
+
+      # ==================================================
+      # VERIFY GOOGLE AUTHENTICATION CONFIGURATION
+      # ==================================================
+
+      - name: Verify Google authentication configuration
+        working-directory: android
+        shell: bash
+        run: |
+          echo "Checking Google authentication configuration..."
+
+          if ! grep -Eq \
+            'rgcfaIncludeGoogle[[:space:]]*=[[:space:]]*true' \
+            variables.gradle; then
+            echo "ERROR: rgcfaIncludeGoogle is not true."
+            exit 1
+          fi
+
+          if [ ! -f app/google-services.json ]; then
+            echo "ERROR: google-services.json is missing."
+            exit 1
+          fi
+
+          echo "Google authentication flag: ENABLED"
+          echo "Firebase configuration file: FOUND"
+
+          echo "Checking Firebase package name..."
+
+          node -e '
+            const fs = require("fs");
+            const config = JSON.parse(
+              fs.readFileSync("app/google-services.json", "utf8")
+            );
+
+            const clients = config.client || [];
+
+            const found = clients.some(client =>
+              client.client_info?.android_client_info?.package_name ===
+              "com.iqranix.app"
+            );
+
+            if (!found) {
+              console.error(
+                "ERROR: com.iqranix.app was not found in google-services.json"
+              );
+              process.exit(1);
+            }
+
+            console.log("Firebase package name: VERIFIED");
+          '
+
+      # ==================================================
+      # BUILD DEBUG APK
+      # ==================================================
 
       - name: Build Android APK with automatic retries
         working-directory: android
@@ -146,6 +268,40 @@ jobs:
 
           echo "Android build failed after three attempts."
           exit 1
+
+      # ==================================================
+      # VERIFY ACTUAL APK SIGNING CERTIFICATE
+      # ==================================================
+
+      - name: Verify actual APK signing certificate
+        shell: bash
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK not found."
+            exit 1
+          fi
+
+          if [ ! -f "$APKSIGNER" ]; then
+            echo "ERROR: apksigner was not found."
+            exit 1
+          fi
+
+          echo "=========================================="
+          echo "IQRANIX ACTUAL APK SIGNING CERTIFICATE"
+          echo "=========================================="
+
+          "$APKSIGNER" verify --print-certs "$APK"
+
+          echo "=========================================="
+          echo "APK SIGNATURE VERIFICATION COMPLETE"
+          echo "=========================================="
+
+      # ==================================================
+      # UPLOAD APK
+      # ==================================================
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
