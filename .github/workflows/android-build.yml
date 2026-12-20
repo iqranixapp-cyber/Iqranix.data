@@ -21,29 +21,45 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
+      # ==================================================
       # CHECKOUT
+      # ==================================================
+
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      # ==================================================
       # NODE.JS
+      # ==================================================
+
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
 
+      # ==================================================
       # JAVA
+      # ==================================================
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
+      # ==================================================
       # GRADLE
+      # ==================================================
+
       - name: Cache Gradle dependencies
         uses: gradle/actions/setup-gradle@v4
 
+      # ==================================================
       # RESTORE EXISTING DEBUG SIGNING KEY
+      # ==================================================
+
       - name: Restore Android debug signing key
         uses: actions/cache@v4
         with:
@@ -53,6 +69,7 @@ jobs:
       - name: Create Android debug signing key if missing
         shell: bash
         run: |
+          set -e
           mkdir -p ~/.android
 
           if [ ! -f ~/.android/debug.keystore ]; then
@@ -71,15 +88,56 @@ jobs:
             echo "Existing debug signing key restored."
           fi
 
-      # DISPLAY DEBUG SIGNING FINGERPRINTS
+      # ==================================================
+      # DISPLAY ORIGINAL DEBUG SIGNING FINGERPRINTS
+      # ==================================================
+
       - name: Display Android debug signing fingerprints
+        shell: bash
         run: |
+          set -e
+
           keytool -list -v \
             -keystore ~/.android/debug.keystore \
             -storepass android \
             -alias androiddebugkey
 
+      # ==================================================
+      # CONNECT RESTORED KEYSTORE TO GRADLE
+      # ==================================================
+
+      - name: Configure Gradle debug signing key
+        shell: bash
+        run: |
+          set -e
+
+          SOURCE_KEY="$HOME/.android/debug.keystore"
+          GRADLE_KEY="$HOME/.config/.android/debug.keystore"
+
+          test -f "$SOURCE_KEY"
+
+          mkdir -p "$HOME/.config/.android"
+
+          cp "$SOURCE_KEY" "$GRADLE_KEY"
+
+          keytool -changealias \
+            -keystore "$GRADLE_KEY" \
+            -storepass android \
+            -alias androiddebugkey \
+            -destalias AndroidDebugKey \
+            -keypass android
+
+          echo "Gradle debug keystore configured."
+
+          keytool -list -v \
+            -keystore "$GRADLE_KEY" \
+            -storepass android \
+            -alias AndroidDebugKey
+
+      # ==================================================
       # ANDROID SDK
+      # ==================================================
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
@@ -89,23 +147,38 @@ jobs:
             "platforms;android-36" \
             "build-tools;36.0.0"
 
+      # ==================================================
       # INSTALL DEPENDENCIES
+      # ==================================================
+
       - name: Install project dependencies
         run: npm install
 
+      # ==================================================
       # BUILD KRISP
+      # ==================================================
+
       - name: Build Krisp bundle
         run: npm run build:krisp
 
+      # ==================================================
       # BUILD WEBSITE
+      # ==================================================
+
       - name: Prepare IQRANIX website and Android login
         run: npm run build
 
+      # ==================================================
       # GENERATE ANDROID PROJECT
+      # ==================================================
+
       - name: Create Android project
         run: npx cap add android
 
+      # ==================================================
       # ANDROID BRANDING
+      # ==================================================
+
       - name: Generate IQRANIX Android branding
         run: |
           npx capacitor-assets generate --android \
@@ -113,17 +186,28 @@ jobs:
             --iconBackgroundColor "#07172F" \
             --splashBackgroundColor "#07172F"
 
+      # ==================================================
       # SYNCHRONIZE CAPACITOR
+      # ==================================================
+
       - name: Synchronize Capacitor plugins
         run: npx cap sync android
 
+      # ==================================================
       # FIREBASE AND ADHAN CONFIGURATION
+      # ==================================================
+
       - name: Configure Firebase and native Adhan resources
         run: node configure-android.js
 
+      # ==================================================
       # VERIFY ADHAN RECORDINGS
+      # ==================================================
+
       - name: Verify Adhan recordings
         run: |
+          set -e
+
           for file in \
             istanbul.mp3 \
             abdulbasit.mp3 \
@@ -143,7 +227,10 @@ jobs:
 
           echo "All nine Adhan recordings verified."
 
+      # ==================================================
       # VERIFY GOOGLE AUTHENTICATION CONFIGURATION
+      # ==================================================
+
       - name: Verify Google authentication configuration
         working-directory: android
         shell: bash
@@ -202,7 +289,10 @@ jobs:
           console.log("Google dependency flag: ENABLED");
           NODE
 
-      # NEW: DIAGNOSE GRADLE SIGNING CONFIGURATION
+      # ==================================================
+      # DIAGNOSE GRADLE SIGNING CONFIGURATION
+      # ==================================================
+
       - name: Diagnose Gradle debug signing configuration
         working-directory: android
         shell: bash
@@ -217,19 +307,26 @@ jobs:
 
           ./gradlew :app:signingReport --no-daemon
 
+      # ==================================================
       # BUILD DEBUG APK
+      # ==================================================
+
       - name: Build Android APK
         working-directory: android
         shell: bash
         run: |
           set -e
+
           chmod +x gradlew
 
           ./gradlew assembleDebug --no-daemon
 
           echo "IQRANIX Android build successful."
 
+      # ==================================================
       # VERIFY GENERATED FIREBASE OAUTH RESOURCES
+      # ==================================================
+
       - name: Verify generated Firebase OAuth resources
         working-directory: android
         shell: bash
@@ -335,7 +432,10 @@ jobs:
           console.log("Firebase OAuth resources: VERIFIED");
           NODE
 
+      # ==================================================
       # VERIFY ACTUAL APK SIGNING CERTIFICATE
+      # ==================================================
+
       - name: Verify actual APK signing certificate
         shell: bash
         run: |
@@ -413,7 +513,10 @@ jobs:
           console.log("Android OAuth signing certificate: VERIFIED");
           NODE
 
+      # ==================================================
       # UPLOAD APK
+      # ==================================================
+
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
