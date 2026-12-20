@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "build:krisp": "esbuild iqranix-krisp-entry.js --bundle --format=esm --platform=browser --target=es2022 --outfile=iqranix-krisp.bundle.js",
-    "build:notifications": "esbuild notifications-android-entry.js --bundle --format=esm --platform=browser --target=es2022 --outfile=www/notifications-native.bundle.js",
+    "build:notifications": "esbuild iqranix-notifications-bridge.js --bundle --format=esm --platform=browser --target=es2022 --outfile=www/iqranix-notifications-bridge.bundle.js",
     "build": "node prepare-web.js && esbuild login-android.js --bundle --format=esm --platform=browser --target=es2022 --outfile=www/login-android.bundle.js && npm run build:notifications",
     "cap:sync": "npx cap sync android",
     "assets:android": "npx capacitor-assets generate --android --assetPath resources"
