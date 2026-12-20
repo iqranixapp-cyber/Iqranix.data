@@ -1,13 +1,29 @@
-/*========================================
-  IQRANIX - PRAYER.JS
-  Updated Prayer Time Engine
-========================================*/
+
+/*========================================================
+  IQRANIX — PRAYER.JS
+  Unified Prayer Time Engine
+
+  AlAdhan Method: 3
+  Asr School: 0
+
+  Features:
+  - GPS location detection
+  - City and country detection
+  - Daily prayer times
+  - Gregorian and Hijri dates
+  - Next prayer countdown
+  - Prayer card highlighting
+  - Automatic schedule refresh
+  - Notifications integration
+  - Shared global prayer data
+========================================================*/
 
 "use strict";
 
-/*========================================
-  ELEMENTS
-========================================*/
+
+/*========================================================
+  1. ELEMENTS
+========================================================*/
 
 const city = document.getElementById("city");
 const country = document.getElementById("country");
@@ -29,9 +45,22 @@ const maghribTime = document.getElementById("maghribTime");
 const ishaTime = document.getElementById("ishaTime");
 
 
-/*========================================
-  VARIABLES
-========================================*/
+/*========================================================
+  2. CONFIGURATION
+========================================================*/
+
+const PRAYER_API_METHOD = 3;
+const ASR_SCHOOL = 0;
+
+const PRAYER_SCHEDULE_STORAGE_KEY =
+    "iqranixPrayerSchedule";
+
+const AUTO_REFRESH_INTERVAL = 600000;
+
+
+/*========================================================
+  3. VARIABLES
+========================================================*/
 
 let latitude = null;
 let longitude = null;
@@ -42,12 +71,23 @@ let prayerDate = null;
 let countdownTimer = null;
 let refreshTimer = null;
 
+let locationRequestActive = false;
+let prayerRequestActive = false;
 
-/*========================================
-  PRAYER NAMES
-========================================*/
 
-const PRAYERS = [
+/*========================================================
+  4. PRAYER DEFINITIONS
+========================================================*/
+
+const PRAYER_NAMES = [
+    "Fajr",
+    "Dhuhr",
+    "Asr",
+    "Maghrib",
+    "Isha"
+];
+
+const PRAYER_CARD_NAMES = [
     "Fajr",
     "Dhuhr",
     "Asr",
@@ -56,24 +96,39 @@ const PRAYERS = [
 ];
 
 
-/*========================================
-  START
-========================================*/
+/*========================================================
+  5. START ENGINE
+========================================================*/
 
-document.addEventListener("DOMContentLoaded", () => {
+function startPrayerEngine() {
+
+    updateCurrentDate();
 
     initializePrayerPage();
 
-});
+}
 
 
-/*========================================
-  INITIALIZE
-========================================*/
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        startPrayerEngine,
+        { once: true }
+    );
+
+} else {
+
+    startPrayerEngine();
+
+}
+
+
+/*========================================================
+  6. INITIALIZE
+========================================================*/
 
 async function initializePrayerPage() {
-
-    updateCurrentDate();
 
     await getLocation();
 
@@ -82,34 +137,43 @@ async function initializePrayerPage() {
 }
 
 
-/*========================================
-  REFRESH BUTTON
-========================================*/
+/*========================================================
+  7. REFRESH BUTTON
+========================================================*/
 
 if (refreshBtn) {
 
-    refreshBtn.addEventListener("click", async () => {
+    refreshBtn.addEventListener(
+        "click",
+        async () => {
 
-        refreshBtn.classList.add("rotating");
+            refreshBtn.classList.add("rotating");
 
-        await getLocation();
+            await getLocation();
 
-        setTimeout(() => {
+            setTimeout(() => {
 
-            refreshBtn.classList.remove("rotating");
+                refreshBtn.classList.remove("rotating");
 
-        }, 600);
+            }, 600);
 
-    });
+        }
+    );
 
 }
 
 
-/*========================================
-  LOCATION
-========================================*/
+/*========================================================
+  8. LOCATION DETECTION
+========================================================*/
 
 function getLocation() {
+
+    if (locationRequestActive) {
+
+        return Promise.resolve(false);
+
+    }
 
     return new Promise((resolve) => {
 
@@ -125,6 +189,7 @@ function getLocation() {
 
         }
 
+        locationRequestActive = true;
 
         if (city) {
 
@@ -140,30 +205,44 @@ function getLocation() {
 
         }
 
-
         navigator.geolocation.getCurrentPosition(
 
             async (position) => {
 
-                latitude =
-                    position.coords.latitude;
+                try {
 
-                longitude =
-                    position.coords.longitude;
+                    latitude =
+                        position.coords.latitude;
 
+                    longitude =
+                        position.coords.longitude;
 
-                console.log(
-                    "Iqranix location:",
-                    latitude,
-                    longitude
-                );
+                    console.log(
+                        "IQRANIX location:",
+                        latitude,
+                        longitude
+                    );
 
+                    await loadLocation();
 
-                await loadLocation();
+                    await loadPrayerTimes();
 
-                await loadPrayerTimes();
+                    resolve(true);
 
-                resolve(true);
+                } catch (error) {
+
+                    console.error(
+                        "Location initialization error:",
+                        error
+                    );
+
+                    resolve(false);
+
+                } finally {
+
+                    locationRequestActive = false;
+
+                }
 
             },
 
@@ -177,6 +256,8 @@ function getLocation() {
                 setLocationError(
                     "Location Disabled"
                 );
+
+                locationRequestActive = false;
 
                 resolve(false);
 
@@ -195,16 +276,15 @@ function getLocation() {
 }
 
 
-/*========================================
-  LOCATION ERROR
-========================================*/
+/*========================================================
+  9. LOCATION ERROR
+========================================================*/
 
 function setLocationError(message) {
 
     if (city) {
 
-        city.textContent =
-            message;
+        city.textContent = message;
 
     }
 
@@ -218,9 +298,9 @@ function setLocationError(message) {
 }
 
 
-/*========================================
-  REVERSE GEOCODING
-========================================*/
+/*========================================================
+  10. REVERSE GEOCODING
+========================================================*/
 
 async function loadLocation() {
 
@@ -233,15 +313,15 @@ async function loadLocation() {
 
     }
 
-
     try {
 
         const response = await fetch(
 
-            `https://geocode.maps.co/reverse?lat=${latitude}&lon=${longitude}`
+            `https://geocode.maps.co/reverse` +
+            `?lat=${latitude}` +
+            `&lon=${longitude}`
 
         );
-
 
         if (!response.ok) {
 
@@ -251,14 +331,11 @@ async function loadLocation() {
 
         }
 
-
         const data =
             await response.json();
 
-
         const address =
             data.address || {};
-
 
         const detectedCity =
 
@@ -274,10 +351,8 @@ async function loadLocation() {
 
             "Unknown";
 
-
         const detectedCountry =
             address.country || "";
-
 
         if (city) {
 
@@ -286,7 +361,6 @@ async function loadLocation() {
 
         }
 
-
         if (country) {
 
             country.textContent =
@@ -294,14 +368,12 @@ async function loadLocation() {
 
         }
 
-
     } catch (error) {
 
         console.error(
             "Location lookup error:",
             error
         );
-
 
         if (city) {
 
@@ -322,9 +394,9 @@ async function loadLocation() {
 }
 
 
-/*========================================
-  LOAD PRAYER TIMES
-========================================*/
+/*========================================================
+  11. LOAD PRAYER TIMES
+========================================================*/
 
 async function loadPrayerTimes() {
 
@@ -337,12 +409,18 @@ async function loadPrayerTimes() {
 
     }
 
+    if (prayerRequestActive) {
+
+        return;
+
+    }
+
+    prayerRequestActive = true;
 
     try {
 
         const timestamp =
             Math.floor(Date.now() / 1000);
-
 
         const url =
 
@@ -352,12 +430,12 @@ async function loadPrayerTimes() {
 
             `&longitude=${longitude}` +
 
-            `&method=2`;
+            `&method=${PRAYER_API_METHOD}` +
 
+            `&school=${ASR_SCHOOL}`;
 
         const response =
             await fetch(url);
-
 
         if (!response.ok) {
 
@@ -367,10 +445,8 @@ async function loadPrayerTimes() {
 
         }
 
-
         const result =
             await response.json();
-
 
         if (
             !result.data ||
@@ -383,18 +459,16 @@ async function loadPrayerTimes() {
 
         }
 
-
         prayerTimes =
             result.data.timings;
-
 
         prayerDate =
             result.data.date;
 
 
-        /*--------------------------------
-          DISPLAY TIMES
-        --------------------------------*/
+        /*------------------------------------
+          DISPLAY PRAYER TIMES
+        ------------------------------------*/
 
         setPrayerTime(
             fajrTime,
@@ -427,9 +501,9 @@ async function loadPrayerTimes() {
         );
 
 
-        /*--------------------------------
-          DATES
-        --------------------------------*/
+        /*------------------------------------
+          GREGORIAN DATE
+        ------------------------------------*/
 
         if (
             gregorianDate &&
@@ -442,6 +516,10 @@ async function loadPrayerTimes() {
 
         }
 
+
+        /*------------------------------------
+          HIJRI DATE
+        ------------------------------------*/
 
         if (
             hijriDate &&
@@ -460,16 +538,16 @@ async function loadPrayerTimes() {
         }
 
 
-        /*--------------------------------
-          PUBLISH PRAYER DATA
-        --------------------------------*/
+        /*------------------------------------
+          PUBLISH SHARED DATA
+        ------------------------------------*/
 
         publishPrayerData();
 
 
-        /*--------------------------------
-          UPDATE UI
-        --------------------------------*/
+        /*------------------------------------
+          UPDATE PRAYER INTERFACE
+        ------------------------------------*/
 
         determineNextPrayer();
 
@@ -477,10 +555,9 @@ async function loadPrayerTimes() {
 
 
         console.log(
-            "Iqranix prayer times loaded:",
+            "IQRANIX prayer times loaded:",
             prayerTimes
         );
-
 
     } catch (error) {
 
@@ -503,14 +580,18 @@ async function loadPrayerTimes() {
 
         }
 
+    } finally {
+
+        prayerRequestActive = false;
+
     }
 
 }
 
 
-/*========================================
-  DISPLAY PRAYER TIME
-========================================*/
+/*========================================================
+  12. DISPLAY PRAYER TIME
+========================================================*/
 
 function setPrayerTime(element, value) {
 
@@ -525,16 +606,15 @@ function setPrayerTime(element, value) {
 
     }
 
-
     element.textContent =
         normalizePrayerTime(value);
 
 }
 
 
-/*========================================
-  NORMALIZE TIME
-========================================*/
+/*========================================================
+  13. NORMALIZE TIME
+========================================================*/
 
 function normalizePrayerTime(time) {
 
@@ -544,7 +624,6 @@ function normalizePrayerTime(time) {
 
     }
 
-
     return time
         .toString()
         .substring(0, 5);
@@ -552,17 +631,16 @@ function normalizePrayerTime(time) {
 }
 
 
-/*========================================
-  PUBLISH PRAYER DATA
-========================================
+/*========================================================
+  14. PUBLISH PRAYER DATA
+========================================================
 
-  The notification system can read:
+  Shared with:
+  - IQRANIX Notifications
+  - Other prayer-related features
+  - Android notification scheduler
 
-  window.iqranixPrayerTimes
-
-  The Android/native scheduler can later
-  use the same structured data.
-========================================*/
+========================================================*/
 
 function publishPrayerData() {
 
@@ -601,13 +679,17 @@ function publishPrayerData() {
     };
 
 
+    /*------------------------------------
+      GLOBAL PRAYER TIMES
+    ------------------------------------*/
+
     window.iqranixPrayerTimes =
         cleanTimes;
 
 
-    /*
-      Also publish location.
-    */
+    /*------------------------------------
+      GLOBAL LOCATION
+    ------------------------------------*/
 
     window.iqranixPrayerLocation = {
 
@@ -620,9 +702,9 @@ function publishPrayerData() {
     };
 
 
-    /*
-      Publish complete package.
-    */
+    /*------------------------------------
+      COMPLETE PRAYER DATA
+    ------------------------------------*/
 
     window.iqranixPrayerData = {
 
@@ -640,23 +722,30 @@ function publishPrayerData() {
         },
 
         times:
-            cleanTimes
+            cleanTimes,
+
+        calculation: {
+
+            method:
+                PRAYER_API_METHOD,
+
+            school:
+                ASR_SCHOOL
+
+        }
 
     };
 
 
-    /*
-      Save today's prayer schedule locally.
-
-      This is useful for the Android/native
-      notification scheduler later.
-    */
+    /*------------------------------------
+      LOCAL STORAGE BACKUP
+    ------------------------------------*/
 
     try {
 
         localStorage.setItem(
 
-            "iqranixPrayerSchedule",
+            PRAYER_SCHEDULE_STORAGE_KEY,
 
             JSON.stringify(
                 window.iqranixPrayerData
@@ -673,17 +762,107 @@ function publishPrayerData() {
 
     }
 
+
+    /*------------------------------------
+      NOTIFY OTHER IQRANIX SCRIPTS
+    ------------------------------------*/
+
+    window.dispatchEvent(
+
+        new CustomEvent(
+            "iqranixPrayerScheduleUpdated",
+            {
+                detail:
+                    window.iqranixPrayerData
+            }
+        )
+
+    );
+
 }
 
 
-/*========================================
-  NEXT PRAYER
-========================================*/
+/*========================================================
+  15. CREATE TODAY'S PRAYER DATE
+========================================================*/
+
+function createTodayTime(time) {
+
+    const parts =
+        normalizePrayerTime(time).split(":");
+
+    if (parts.length !== 2) {
+
+        return new Date(NaN);
+
+    }
+
+    const date =
+        new Date();
+
+    date.setHours(
+
+        Number(parts[0]),
+
+        Number(parts[1]),
+
+        0,
+
+        0
+
+    );
+
+    return date;
+
+}
+
+
+/*========================================================
+  16. CREATE TOMORROW'S FAJR DATE
+========================================================*/
+
+function createTomorrowTime(time) {
+
+    const parts =
+        normalizePrayerTime(time).split(":");
+
+    if (parts.length !== 2) {
+
+        return new Date(NaN);
+
+    }
+
+    const date =
+        new Date();
+
+    date.setDate(
+        date.getDate() + 1
+    );
+
+    date.setHours(
+
+        Number(parts[0]),
+
+        Number(parts[1]),
+
+        0,
+
+        0
+
+    );
+
+    return date;
+
+}
+
+
+/*========================================================
+  17. NEXT PRAYER
+========================================================*/
 
 function determineNextPrayer() {
 
     if (!prayerTimes) return;
-
 
     const prayers = [
 
@@ -714,30 +893,22 @@ function determineNextPrayer() {
 
     ];
 
-
     const now =
         new Date();
 
-
     let next = null;
 
-
-    for (
-        const prayer of prayers
-    ) {
+    for (const prayer of prayers) {
 
         const time =
             normalizePrayerTime(
                 prayer.time
             );
 
-
         if (!time) continue;
-
 
         const prayerDateTime =
             createTodayTime(time);
-
 
         if (
             prayerDateTime > now
@@ -760,50 +931,24 @@ function determineNextPrayer() {
     }
 
 
-    /*
-      If all prayers have passed,
-      next prayer is tomorrow's Fajr.
-    */
+    /*------------------------------------
+      AFTER ISHA: TOMORROW'S FAJR
+    ------------------------------------*/
 
     if (!next) {
-
-        const tomorrow =
-            new Date();
-
-
-        tomorrow.setDate(
-            tomorrow.getDate() + 1
-        );
-
 
         const fajr =
             normalizePrayerTime(
                 prayerTimes.Fajr
             );
 
-
-        const parts =
-            fajr.split(":");
-
-
-        tomorrow.setHours(
-
-            Number(parts[0] || 5),
-
-            Number(parts[1] || 0),
-
-            0,
-
-            0
-
-        );
-
-
         next = {
 
-            name: "Fajr",
+            name:
+                "Fajr",
 
-            date: tomorrow
+            date:
+                createTomorrowTime(fajr)
 
         };
 
@@ -817,7 +962,6 @@ function determineNextPrayer() {
 
     }
 
-
     startCountdown(
         next.date
     );
@@ -825,41 +969,9 @@ function determineNextPrayer() {
 }
 
 
-/*========================================
-  CREATE TODAY TIME
-========================================*/
-
-function createTodayTime(time) {
-
-    const parts =
-        time.split(":");
-
-
-    const date =
-        new Date();
-
-
-    date.setHours(
-
-        Number(parts[0]),
-
-        Number(parts[1]),
-
-        0,
-
-        0
-
-    );
-
-
-    return date;
-
-}
-
-
-/*========================================
-  COUNTDOWN
-========================================*/
+/*========================================================
+  18. COUNTDOWN
+========================================================*/
 
 function startCountdown(targetTime) {
 
@@ -871,25 +983,19 @@ function startCountdown(targetTime) {
 
     }
 
-
     function updateCountdown() {
 
         const now =
             new Date();
 
-
-        let difference =
+        const difference =
             targetTime - now;
 
-
-        if (
-            difference <= 0
-        ) {
+        if (difference <= 0) {
 
             clearInterval(
                 countdownTimer
             );
-
 
             loadPrayerTimes();
 
@@ -897,28 +1003,23 @@ function startCountdown(targetTime) {
 
         }
 
-
         const totalSeconds =
             Math.floor(
                 difference / 1000
             );
-
 
         const hours =
             Math.floor(
                 totalSeconds / 3600
             );
 
-
         const minutes =
             Math.floor(
                 (totalSeconds % 3600) / 60
             );
 
-
         const seconds =
             totalSeconds % 60;
-
 
         if (countdown) {
 
@@ -933,17 +1034,32 @@ function startCountdown(targetTime) {
         }
 
 
-        /*
-          Progress through the 24-hour day.
-        */
+        /*------------------------------------
+          DAILY PROGRESS
+        ------------------------------------*/
 
-        const remaining =
-            difference / 86400000;
+        const midnight =
+            new Date();
 
+        midnight.setHours(
+            0, 0, 0, 0
+        );
+
+        const nextMidnight =
+            new Date(midnight);
+
+        nextMidnight.setDate(
+            nextMidnight.getDate() + 1
+        );
+
+        const dayDuration =
+            nextMidnight - midnight;
+
+        const elapsed =
+            now - midnight;
 
         const percentage =
-            (1 - remaining) * 100;
-
+            (elapsed / dayDuration) * 100;
 
         if (progressBar) {
 
@@ -958,9 +1074,7 @@ function startCountdown(targetTime) {
 
     }
 
-
     updateCountdown();
-
 
     countdownTimer =
         setInterval(
@@ -971,9 +1085,9 @@ function startCountdown(targetTime) {
 }
 
 
-/*========================================
-  CURRENT PRAYER
-========================================*/
+/*========================================================
+  19. HIGHLIGHT CURRENT PRAYER
+========================================================*/
 
 function highlightCurrentPrayer() {
 
@@ -981,7 +1095,6 @@ function highlightCurrentPrayer() {
         document.querySelectorAll(
             ".prayer-card"
         );
-
 
     cards.forEach(card => {
 
@@ -991,24 +1104,16 @@ function highlightCurrentPrayer() {
 
     });
 
-
     if (!prayerTimes) return;
-
 
     const now =
         new Date();
-
 
     const prayerOrder = [
 
         {
             name: "Fajr",
             time: prayerTimes.Fajr
-        },
-
-        {
-            name: "Sunrise",
-            time: prayerTimes.Sunrise
         },
 
         {
@@ -1033,9 +1138,7 @@ function highlightCurrentPrayer() {
 
     ];
 
-
     let currentIndex = -1;
-
 
     for (
         let i = 0;
@@ -1048,15 +1151,12 @@ function highlightCurrentPrayer() {
                 prayerOrder[i].time
             );
 
-
         if (!currentTime) continue;
-
 
         const currentDate =
             createTodayTime(
                 currentTime
             );
-
 
         if (
             currentDate <= now
@@ -1070,18 +1170,56 @@ function highlightCurrentPrayer() {
 
 
     /*
-      Do not treat Sunrise as a Salah card.
-      Move to Fajr/Dhuhr appropriately.
+      Before Fajr, Isha from the
+      previous prayer cycle remains
+      the current completed prayer.
+
+      After Isha, keep Isha highlighted.
     */
 
-    if (currentIndex === 1) {
+    if (currentIndex === -1) {
 
-        currentIndex = 0;
+        currentIndex = 4;
 
     }
 
+    const activePrayerName =
+        PRAYER_CARD_NAMES[currentIndex];
 
-    if (cards[currentIndex]) {
+    const activeCard =
+        Array.from(cards).find(card => {
+
+            const cardName =
+
+                card.dataset.prayer ||
+
+                card.dataset.name ||
+
+                card.querySelector(
+                    "[data-prayer-name]"
+                )?.dataset.prayerName ||
+
+                card.textContent.trim();
+
+            return cardName
+                .toLowerCase()
+                .includes(
+                    activePrayerName.toLowerCase()
+                );
+
+        });
+
+    /*
+      Prefer matching the card by its
+      prayer label, then fall back to
+      the normal five-card order.
+    */
+
+    if (activeCard) {
+
+        activeCard.classList.add("active");
+
+    } else if (cards[currentIndex]) {
 
         cards[currentIndex]
             .classList
@@ -1092,18 +1230,16 @@ function highlightCurrentPrayer() {
 }
 
 
-/*========================================
-  DATE
-========================================*/
+/*========================================================
+  20. CURRENT DATE
+========================================================*/
 
 function updateCurrentDate() {
 
     if (!gregorianDate) return;
 
-
     const today =
         new Date();
-
 
     gregorianDate.textContent =
 
@@ -1111,17 +1247,13 @@ function updateCurrentDate() {
             undefined,
             {
 
-                weekday:
-                    "long",
+                weekday: "long",
 
-                day:
-                    "numeric",
+                day: "numeric",
 
-                month:
-                    "long",
+                month: "long",
 
-                year:
-                    "numeric"
+                year: "numeric"
 
             }
         );
@@ -1129,9 +1261,9 @@ function updateCurrentDate() {
 }
 
 
-/*========================================
-  AUTO REFRESH
-========================================*/
+/*========================================================
+  21. AUTOMATIC REFRESH
+========================================================*/
 
 function startAutoRefresh() {
 
@@ -1142,11 +1274,6 @@ function startAutoRefresh() {
         );
 
     }
-
-
-    /*
-      Refresh every 10 minutes.
-    */
 
     refreshTimer =
         setInterval(
@@ -1164,28 +1291,23 @@ function startAutoRefresh() {
 
             },
 
-            600000
+            AUTO_REFRESH_INTERVAL
 
         );
 
 }
 
 
-/*========================================
-  VISIBILITY REFRESH
-========================================
-
-  When the user returns to the page,
-  refresh the schedule.
-========================================*/
+/*========================================================
+  22. VISIBILITY REFRESH
+========================================================*/
 
 document.addEventListener(
     "visibilitychange",
     () => {
 
         if (
-            document.visibilityState ===
-            "visible"
+            document.visibilityState === "visible"
         ) {
 
             if (
@@ -1195,6 +1317,10 @@ document.addEventListener(
 
                 loadPrayerTimes();
 
+            } else {
+
+                getLocation();
+
             }
 
         }
@@ -1203,19 +1329,18 @@ document.addEventListener(
 );
 
 
-/*========================================
-  GLOBAL API
-========================================
-
-  Other Iqranix scripts can use these.
-========================================*/
+/*========================================================
+  23. GLOBAL IQRANIX PRAYER API
+========================================================*/
 
 window.IqranixPrayer = {
 
     getTimes: function () {
 
         return {
+
             ...window.iqranixPrayerTimes
+
         };
 
     },
@@ -1223,6 +1348,7 @@ window.IqranixPrayer = {
     getLocation: function () {
 
         return {
+
             latitude:
                 latitude,
 
@@ -1233,18 +1359,39 @@ window.IqranixPrayer = {
 
     },
 
+    getData: function () {
+
+        return window.iqranixPrayerData
+            ? JSON.parse(
+                JSON.stringify(
+                    window.iqranixPrayerData
+                )
+            )
+            : null;
+
+    },
+
     refresh: function () {
 
-        return loadPrayerTimes();
+        if (
+            latitude !== null &&
+            longitude !== null
+        ) {
+
+            return loadPrayerTimes();
+
+        }
+
+        return getLocation();
 
     }
 
 };
 
 
-/*========================================
-  READY
-========================================*/
+/*========================================================
+  24. READY
+========================================================*/
 
 window.addEventListener(
     "load",
@@ -1252,6 +1399,16 @@ window.addEventListener(
 
         console.log(
             "IQRANIX Prayer Engine Ready."
+        );
+
+        console.log(
+            "Calculation method:",
+            PRAYER_API_METHOD
+        );
+
+        console.log(
+            "Asr school:",
+            ASR_SCHOOL
         );
 
     }
