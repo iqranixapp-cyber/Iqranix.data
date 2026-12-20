@@ -6,7 +6,7 @@
    Firebase SDK: 12.17.1
    Capacitor: 8
    AlAdhan Method: 3
-   Asr school: 0
+   Asr School: 0
 
    FEATURES:
    - Firebase settings synchronisation
@@ -205,14 +205,17 @@ import {
     let nativeNotifications = null;
 
     let isNative = false;
+
     let saveTimeout = null;
     let audioPlaying = false;
 
     let scheduleRunning = false;
     let scheduleRequestedAgain = false;
 
-    let scheduleGeneration = 0;
     let scheduleCache = new Map();
+
+    let authReady = false;
+    let bridgeReady = false;
 
     function clone(value) {
         return JSON.parse(JSON.stringify(value));
@@ -223,7 +226,9 @@ import {
     ===================================================== */
 
     function setText(element, message) {
-        if (element) element.textContent = message;
+        if (element) {
+            element.textContent = message;
+        }
     }
 
     function setStatus(element, message, color) {
@@ -294,34 +299,6 @@ import {
         return `${parts[2]}-${parts[1]}-${parts[0]}`;
     }
 
-    function dateFromKey(key) {
-        const parts = String(key).split("-").map(Number);
-
-        if (parts.length !== 3) return null;
-
-        const [year, month, day] = parts;
-
-        const result = new Date(
-            year,
-            month - 1,
-            day,
-            12,
-            0,
-            0,
-            0
-        );
-
-        if (
-            result.getFullYear() !== year ||
-            result.getMonth() !== month - 1 ||
-            result.getDate() !== day
-        ) {
-            return null;
-        }
-
-        return result;
-    }
-
     function createDateFromTime(time, targetDate = new Date()) {
         const cleanTime = normaliseTime(time);
 
@@ -330,7 +307,7 @@ import {
         const [hours, minutes] =
             cleanTime.split(":").map(Number);
 
-        const result = new Date(
+        return new Date(
             targetDate.getFullYear(),
             targetDate.getMonth(),
             targetDate.getDate(),
@@ -339,8 +316,6 @@ import {
             0,
             0
         );
-
-        return result;
     }
 
     function formatTime(date) {
@@ -455,11 +430,11 @@ import {
                     snapshot.data().notificationSettings
                 );
 
-                saveLocalSettings();
-
             } else {
                 settings = loadLocalSettings();
             }
+
+            saveLocalSettings();
 
             renderSettings();
             dispatchSettingsEvent();
@@ -507,7 +482,7 @@ import {
     }
 
     /* =====================================================
-       8. RENDER AND COLLECT SETTINGS
+       8. RENDER SETTINGS
     ===================================================== */
 
     function renderSettings() {
@@ -680,7 +655,7 @@ import {
     }
 
     /* =====================================================
-       10. READ EXISTING PRAYER SCHEDULE
+       10. READ PRAYER SCHEDULE
     ===================================================== */
 
     function readPrayerSchedule() {
@@ -727,8 +702,6 @@ import {
 
         const key = getScheduleDateKey(schedule);
 
-        // Older schedules without date metadata are accepted
-        // for display, but not used for multi-day scheduling.
         if (!key) return true;
 
         return key === getTodayKey();
@@ -794,7 +767,7 @@ import {
     }
 
     /* =====================================================
-       11. GET GPS LOCATION
+       11. GPS COORDINATES
     ===================================================== */
 
     function getPrayerCoordinates(schedule) {
@@ -821,10 +794,7 @@ import {
     }
 
     /* =====================================================
-       12. FETCH A DATE'S PRAYER TIMES
-       
-       Used for tomorrow when the current Home schedule
-       only contains today's timings.
+       12. FETCH PRAYER TIMES
     ===================================================== */
 
     async function fetchPrayerScheduleForDate(
@@ -839,7 +809,7 @@ import {
 
         if (!coordinates) {
             throw new Error(
-                "GPS prayer location is unavailable."
+                "GPS prayer location is unavailable. Open IQRANIX Home to detect your location."
             );
         }
 
@@ -895,7 +865,7 @@ import {
     }
 
     /* =====================================================
-       13. BUILD TWO-DAY SCHEDULE
+       13. TWO-DAY PRAYER SCHEDULE
     ===================================================== */
 
     async function getUpcomingPrayerEvents() {
@@ -919,8 +889,6 @@ import {
         const coordinates =
             getPrayerCoordinates(existing);
 
-        const todayKey = dateKey(todayDate);
-
         let todaySchedule = null;
 
         if (
@@ -929,6 +897,7 @@ import {
             scheduleIsCurrent(existing)
         ) {
             todaySchedule = existing;
+
         } else {
             todaySchedule =
                 await fetchPrayerScheduleForDate(
@@ -966,12 +935,10 @@ import {
     function updateNextPrayer() {
         prayerSchedule = readPrayerSchedule();
 
-        const today = new Date();
-
         const events = scheduleIsCurrent(prayerSchedule)
             ? getPrayerEventsForDate(
                 prayerSchedule,
-                today
+                new Date()
             )
             : [];
 
@@ -990,22 +957,12 @@ import {
                 formatTime(next.date)
             );
 
-            setStatus(
-                elements.schedulerStatus,
-                "Your IQRANIX prayer schedule is available."
-            );
-
             return;
         }
 
         if (events.length) {
             setText(elements.nextPrayerName, "Fajr");
             setText(elements.nextPrayerTime, "Tomorrow");
-
-            setStatus(
-                elements.schedulerStatus,
-                "Today's prayer times have passed. Tomorrow's schedule will be prepared."
-            );
 
             return;
         }
@@ -1018,11 +975,6 @@ import {
         setText(
             elements.nextPrayerTime,
             "--:--"
-        );
-
-        setStatus(
-            elements.schedulerStatus,
-            "Open IQRANIX Home to load your GPS prayer schedule."
         );
     }
 
@@ -1044,7 +996,55 @@ import {
             capacitor?.Plugins?.LocalNotifications ||
             null;
 
+        bridgeReady = Boolean(nativeNotifications);
+
         return isNative;
+    }
+
+    function waitForNativeBridge(timeout = 10000) {
+        detectNativeEnvironment();
+
+        if (!isNative || nativeNotifications) {
+            return Promise.resolve(Boolean(nativeNotifications));
+        }
+
+        return new Promise(resolve => {
+            let completed = false;
+
+            const finish = available => {
+                if (completed) return;
+
+                completed = true;
+
+                clearTimeout(timer);
+
+                window.removeEventListener(
+                    "iqranixNativeNotificationsReady",
+                    handleReady
+                );
+
+                detectNativeEnvironment();
+
+                resolve(
+                    Boolean(available && nativeNotifications)
+                );
+            };
+
+            const handleReady = () => {
+                finish(true);
+            };
+
+            const timer = setTimeout(
+                () => finish(false),
+                timeout
+            );
+
+            window.addEventListener(
+                "iqranixNativeNotificationsReady",
+                handleReady,
+                { once: true }
+            );
+        });
     }
 
     window.addEventListener(
@@ -1053,7 +1053,10 @@ import {
             detectNativeEnvironment();
 
             await checkNotificationPermission();
-            await refreshNotificationSchedule();
+
+            if (authReady) {
+                await refreshNotificationSchedule();
+            }
         }
     );
 
@@ -1068,7 +1071,7 @@ import {
             if (!nativeNotifications) {
                 setStatus(
                     elements.permissionStatus,
-                    "Android notification integration is not connected."
+                    "Connecting Android notification service..."
                 );
 
                 return false;
@@ -1130,12 +1133,14 @@ import {
 
         if (isNative) {
             if (!nativeNotifications) {
-                setStatus(
-                    elements.permissionStatus,
-                    "Android notification integration is not connected."
-                );
+                const available =
+                    await waitForNativeBridge();
 
-                return false;
+                if (!available) {
+                    throw new Error(
+                        "Android notification bridge is unavailable."
+                    );
+                }
             }
 
             try {
@@ -1276,11 +1281,20 @@ import {
             detectNativeEnvironment();
 
             if (isNative) {
+                const available =
+                    await waitForNativeBridge();
+
+                if (!available) {
+                    throw new Error(
+                        "Android notification bridge is unavailable."
+                    );
+                }
+
                 await sendAndroidTestNotification();
 
                 setStatus(
                     elements.testStatus,
-                    "Android test notification scheduled.",
+                    "Android test notification scheduled for five seconds from now.",
                     "#0B6E4F"
                 );
 
@@ -1457,7 +1471,7 @@ import {
     }
 
     /* =====================================================
-       20. CANCEL ONLY IQRANIX PRAYER NOTIFICATIONS
+       20. CANCEL IQRANIX PRAYER NOTIFICATIONS ONLY
     ===================================================== */
 
     async function cancelExistingAndroidNotifications() {
@@ -1496,7 +1510,7 @@ import {
     }
 
     /* =====================================================
-       21. BUILD ANDROID NOTIFICATIONS
+       21. SCHEDULE ANDROID PRAYER NOTIFICATIONS
     ===================================================== */
 
     async function scheduleAndroidPrayerNotifications() {
@@ -1529,14 +1543,6 @@ import {
         }
 
         const events = await getUpcomingPrayerEvents();
-
-        if (!events.length) {
-            return {
-                success: false,
-                message:
-                    "No upcoming prayer times could be found."
-            };
-        }
 
         const now = new Date();
         const notifications = [];
@@ -1628,7 +1634,7 @@ import {
         if (!nativeNotifications) {
             setStatus(
                 elements.schedulerStatus,
-                "Android notification bridge is not connected."
+                "Connecting Android notification service..."
             );
 
             return;
@@ -1645,14 +1651,8 @@ import {
             do {
                 scheduleRequestedAgain = false;
 
-                const generation = ++scheduleGeneration;
-
                 const result =
                     await scheduleAndroidPrayerNotifications();
-
-                if (generation !== scheduleGeneration) {
-                    continue;
-                }
 
                 setStatus(
                     elements.schedulerStatus,
@@ -1860,7 +1860,15 @@ import {
                 await refreshNotificationSchedule();
             }
 
+            authReady = true;
+
             dispatchSettingsEvent();
+
+            if (isNative && !nativeNotifications) {
+                await waitForNativeBridge();
+            }
+
+            await refreshNotificationSchedule();
         }
     );
 
@@ -1878,6 +1886,10 @@ import {
         updateNextPrayer();
 
         await checkNotificationPermission();
+
+        if (isNative && !nativeNotifications) {
+            await waitForNativeBridge();
+        }
 
         console.log(
             "IQRANIX Islamic Notifications initialized."
