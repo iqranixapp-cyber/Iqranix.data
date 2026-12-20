@@ -1,8 +1,15 @@
 
 /* ============================================================
    IQRANIX — ANDROID LOGIN
-   Capacitor Native Google Authentication
-   Firebase JS SDK 12.17.1
+   Native Google Authentication
+   Capacitor 8.7.1
+   Firebase Authentication 12.17.1
+   @capacitor-firebase/authentication 8.7.0
+
+   Google Sign-In:
+   - Android: Legacy Google sign-in flow
+   - Browser: Firebase Google popup
+   - Firebase JS SDK receives the Google ID token
 ============================================================ */
 
 import { Capacitor } from "@capacitor/core";
@@ -33,6 +40,11 @@ import {
 
 
 const isNative = Capacitor.isNativePlatform();
+
+
+/* ============================================================
+   ELEMENTS
+============================================================ */
 
 const elements = {
     google: document.getElementById("google-login"),
@@ -67,7 +79,9 @@ function setLoading(button, loading, originalText) {
     if (!button) return;
 
     button.disabled = loading;
-    button.textContent = loading ? "Please wait..." : originalText;
+    button.textContent = loading
+        ? "Please wait..."
+        : originalText;
 }
 
 
@@ -107,6 +121,7 @@ async function googleSignIn() {
     clearMessage();
 
     const button = elements.google;
+
     const originalText =
         button?.textContent || "Continue with Google";
 
@@ -114,16 +129,35 @@ async function googleSignIn() {
         setLoading(button, true, originalText);
 
         if (isNative) {
+
+            /*
+             * ANDROID:
+             * Disable Credential Manager and use the
+             * alternative Google sign-in flow.
+             */
+
             const result =
-                await FirebaseAuthentication.signInWithGoogle();
+                await FirebaseAuthentication.signInWithGoogle({
+                    useCredentialManager: false
+                });
 
             const idToken = result.credential?.idToken;
 
             if (!idToken) {
+                console.error(
+                    "Google authentication returned no ID token:",
+                    result
+                );
+
                 throw new Error(
-                    "Google did not return an ID token. Please try again."
+                    "Google sign-in did not return an ID token. Please try again."
                 );
             }
+
+            /*
+             * Exchange the Google ID token for a
+             * Firebase JavaScript authentication session.
+             */
 
             const credential =
                 GoogleAuthProvider.credential(idToken);
@@ -134,6 +168,11 @@ async function googleSignIn() {
             await routeAuthenticatedUser(userCredential.user);
 
         } else {
+
+            /*
+             * BROWSER GOOGLE SIGN-IN
+             */
+
             const provider = new GoogleAuthProvider();
 
             const userCredential =
@@ -145,9 +184,18 @@ async function googleSignIn() {
     } catch (error) {
         console.error("Google sign-in error:", error);
 
-        showMessage(
-            error.message || "Google sign-in failed. Please try again."
-        );
+        let message =
+            error.message || "Google sign-in failed. Please try again.";
+
+        if (
+            error.code === "auth/invalid-credential" ||
+            error.code === "auth/operation-not-allowed"
+        ) {
+            message =
+                "Google sign-in could not be completed. Please check the Firebase Google sign-in configuration.";
+        }
+
+        showMessage(message);
 
     } finally {
         setLoading(button, false, originalText);
@@ -163,6 +211,7 @@ elements.google?.addEventListener("click", googleSignIn);
 
 elements.form?.addEventListener("submit", async event => {
     event.preventDefault();
+
     clearMessage();
 
     const emailInput =
@@ -216,6 +265,7 @@ elements.form?.addEventListener("submit", async event => {
 
 elements.signup?.addEventListener("click", async event => {
     event.preventDefault();
+
     clearMessage();
 
     const emailInput =
@@ -237,7 +287,9 @@ elements.signup?.addEventListener("click", async event => {
     }
 
     if (password.length < 6) {
-        showMessage("Your password must contain at least 6 characters.");
+        showMessage(
+            "Your password must contain at least 6 characters."
+        );
         return;
     }
 
@@ -275,6 +327,7 @@ elements.signup?.addEventListener("click", async event => {
 
 elements.forgot?.addEventListener("click", async event => {
     event.preventDefault();
+
     clearMessage();
 
     const emailInput =
@@ -318,7 +371,13 @@ onAuthStateChanged(auth, user => {
 });
 
 
+/* ============================================================
+   INITIALIZATION
+============================================================ */
+
 console.log(
     "IQRANIX login initialized:",
-    isNative ? "Native Android" : "Browser"
+    isNative
+        ? "Native Android — Credential Manager disabled"
+        : "Browser"
 );
