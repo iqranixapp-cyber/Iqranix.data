@@ -1,819 +1,402 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071a14">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    >
-
-    <meta
-        name="theme-color"
-        content="#0B6E4F"
-    >
-
-    <meta
-        name="description"
-        content="Manage Iqranix prayer notifications, Adhan and Islamic prayer reminders."
-    >
-
-    <title>Notifications & Adhan — Iqranix</title>
-
-
-    <!-- =====================================================
-         FONTS
-    ====================================================== -->
+    <title>Notifications | IQRANIX</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
-        rel="stylesheet"
-    >
-
-
-    <!-- =====================================================
-         FONT AWESOME
-    ====================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    >
-
-
-    <!-- =====================================================
-         PAGE CSS
-    ====================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="notifications.css"
-    >
-
+    <link rel="stylesheet" href="notifications.css">
 </head>
-
 
 <body>
 
 <div class="notifications-page">
 
-
-    <!-- =====================================================
-         TOP BAR
-    ====================================================== -->
-
-    <header class="notifications-topbar">
-
-        <a
-            href="index.html"
-            class="back-button"
-            aria-label="Back to home"
-        >
-            <i class="fa-solid fa-arrow-left"></i>
+    <!-- TOP NAVIGATION -->
+    <header class="topbar">
+        <a href="index.html" class="back-button" aria-label="Go back">
+            <span>←</span>
         </a>
 
-
-        <div class="page-title">
-
-            <span>IQRANIX</span>
-
-            <h1>
-                Notifications
-            </h1>
-
+        <div class="topbar-title">
+            <span class="topbar-eyebrow">IQRANIX</span>
+            <h1>Notifications</h1>
         </div>
 
-
-        <div class="top-icon">
-            <i class="fa-regular fa-bell"></i>
-        </div>
-
+        <div class="topbar-icon">✦</div>
     </header>
 
 
+    <main>
 
-    <!-- =====================================================
-         HERO
-    ====================================================== -->
+        <!-- HERO -->
+        <section class="hero-section">
+            <div class="hero-decoration">✦</div>
 
-    <section class="notification-hero">
+            <div class="hero-content">
+                <span class="hero-label">STAY CONNECTED TO YOUR IBADAH</span>
 
-        <div class="hero-pattern"></div>
+                <h2>Never Miss<br>a Prayer.</h2>
 
-        <div class="hero-icon">
-            <i class="fa-solid fa-bell"></i>
-        </div>
-
-        <div class="hero-content">
-
-            <span class="hero-label">
-                PRAYER REMINDERS
-            </span>
-
-            <h2>
-                Never Miss a Prayer
-            </h2>
-
-            <p>
-                Iqranix can remind you when each prayer begins
-                and display an Islamic reminder connected to it.
-            </p>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- =====================================================
-         NOTIFICATION PERMISSION
-    ====================================================== -->
-
-    <section class="settings-card">
-
-        <div class="card-heading">
-
-            <div class="heading-icon">
-                <i class="fa-solid fa-shield-halved"></i>
+                <p>
+                    Gentle reminders to help you stay connected
+                    with your daily prayers and remember Allah
+                    throughout your day.
+                </p>
             </div>
 
-            <div>
+            <div class="hero-symbol">☪</div>
+        </section>
 
-                <span class="small-label">
-                    NOTIFICATION ACCESS
-                </span>
 
-                <h2>
-                    Notifications
-                </h2>
+        <!-- PERMISSION STATUS -->
+        <section class="permission-card">
+            <div class="permission-icon">♧</div>
 
+            <div class="permission-content">
+                <h3>Notification Permission</h3>
+
+                <p id="notification-status" aria-live="polite">
+                    Checking notification permission...
+                </p>
             </div>
-
-        </div>
-
-
-        <div class="permission-row">
-
-            <div class="permission-info">
-
-                <strong>
-                    Prayer notifications
-                </strong>
-
-                <span id="notification-status">
-                    Checking permission...
-                </span>
-
-            </div>
-
 
             <button
                 type="button"
-                class="action-button"
                 id="notification-permission-button"
-            >
-                Allow
+                class="permission-button">
+                Enable
             </button>
-
-        </div>
-
-    </section>
+        </section>
 
 
+        <!-- MASTER SETTINGS -->
+        <section class="settings-section">
 
-    <!-- =====================================================
-         PRAYER NOTIFICATIONS
-    ====================================================== -->
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">YOUR PREFERENCES</span>
+                    <h2>Prayer Notifications</h2>
+                </div>
 
-    <section class="settings-card">
-
-        <div class="card-heading">
-
-            <div class="heading-icon green">
-                <i class="fa-solid fa-mosque"></i>
-            </div>
-
-            <div>
-
-                <span class="small-label">
-                    DAILY SALAH
-                </span>
-
-                <h2>
-                    Prayer Notifications
-                </h2>
-
-            </div>
-
-        </div>
-
-
-        <div class="master-toggle-row">
-
-            <div>
-
-                <strong>
-                    Prayer-time reminders
-                </strong>
-
-                <span>
-                    Receive a notification when each prayer begins.
-                </span>
-
+                <span class="section-icon">✦</span>
             </div>
 
 
-            <label class="switch">
+            <div class="setting-card">
+                <div class="setting-information">
+                    <div class="setting-icon">◷</div>
 
-                <input
-                    type="checkbox"
-                    id="prayer-notifications-toggle"
-                    checked
-                >
+                    <div>
+                        <h3>Prayer Reminders</h3>
+                        <p>Receive reminders for the five daily prayers.</p>
+                    </div>
+                </div>
 
-                <span class="slider"></span>
-
-            </label>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- =====================================================
-         ADHAN
-    ====================================================== -->
-
-    <section class="settings-card">
-
-        <div class="card-heading">
-
-            <div class="heading-icon gold">
-                <i class="fa-solid fa-volume-high"></i>
-            </div>
-
-            <div>
-
-                <span class="small-label">
-                    AUDIO
-                </span>
-
-                <h2>
-                    Adhan
-                </h2>
-
-            </div>
-
-        </div>
-
-
-        <div class="master-toggle-row">
-
-            <div>
-
-                <strong>
-                    Play Adhan at prayer time
-                </strong>
-
-                <span>
-                    Use your selected Adhan when a prayer begins.
-                </span>
-
+                <label class="switch">
+                    <input
+                        type="checkbox"
+                        id="prayer-notifications-toggle"
+                        checked>
+                    <span class="switch-slider"></span>
+                </label>
             </div>
 
 
-            <label class="switch">
+            <div class="setting-card">
+                <div class="setting-information">
+                    <div class="setting-icon">♫</div>
 
-                <input
-                    type="checkbox"
-                    id="adhan-toggle"
-                    checked
-                >
+                    <div>
+                        <h3>Adhan Notifications</h3>
+                        <p>Enable Adhan alerts at your selected prayers.</p>
+                    </div>
+                </div>
 
-                <span class="slider"></span>
+                <label class="switch">
+                    <input
+                        type="checkbox"
+                        id="adhan-toggle"
+                        checked>
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
 
-            </label>
-
-        </div>
-
-
-        <div class="adhan-selector">
-
-            <label for="adhan-select">
-                Adhan Recitation
-            </label>
+        </section>
 
 
-            <div class="select-wrapper">
+        <!-- ADHAN SETTINGS -->
+        <section class="adhan-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">PERSONALISE YOUR EXPERIENCE</span>
+                    <h2>Choose Your Adhan</h2>
+                </div>
+
+                <span class="section-icon">♫</span>
+            </div>
+
+
+            <div class="adhan-card">
+
+                <label for="adhan-select" class="field-label">
+                    Adhan Recitation
+                </label>
 
                 <select id="adhan-select">
-
-                    <option value="default">
-                        Default Adhan
-                    </option>
-
-                    <option value="madinah">
-                        Madinah Adhan
-                    </option>
-
-                    <option value="makkah">
-                        Makkah Adhan
-                    </option>
-
-                    <option value="al-aqsa">
-                        Al-Aqsa Adhan
-                    </option>
-
-                    <option value="abdulbasit">
-                        Abdul Basit Adhan
-                    </option>
-
-                    <option value="fajr">
-                        Fajr Adhan
-                    </option>
-
+                    <option value="istanbul">Istanbul</option>
+                    <option value="abdulbasit">Abdulbasit</option>
+                    <option value="aqsa">Al-Aqsa</option>
+                    <option value="dubai">Dubai</option>
+                    <option value="egypt">Egypt</option>
+                    <option value="fajr">Fajr Adhan</option>
+                    <option value="madinah">Madinah</option>
+                    <option value="makkah">Makkah</option>
+                    <option value="pakistan">Pakistan</option>
                 </select>
 
-                <i class="fa-solid fa-chevron-down"></i>
+                <button
+                    type="button"
+                    id="preview-adhan"
+                    class="preview-button">
+                    <span>▶</span>
+                    Preview Adhan
+                </button>
+
+                <p id="adhan-preview-status" class="audio-status" aria-live="polite">
+                    Select a recitation and preview its audio.
+                </p>
+
+                <audio id="adhan-audio" preload="none"></audio>
 
             </div>
 
+        </section>
+
+
+        <!-- INDIVIDUAL PRAYER SETTINGS -->
+        <section class="prayer-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">DAILY SALAH</span>
+                    <h2>Prayer Reminders</h2>
+                </div>
+            </div>
+
+
+            <div class="prayer-list">
+
+                <article class="prayer-card">
+                    <div class="prayer-card-main">
+                        <div class="prayer-symbol">☀</div>
+
+                        <div>
+                            <h3>Fajr</h3>
+                            <p>The beginning of a blessed day.</p>
+                        </div>
+                    </div>
+
+                    <label class="switch">
+                        <input type="checkbox" class="prayer-toggle"
+                            data-prayer="fajr" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </article>
+
+
+                <article class="prayer-card">
+                    <div class="prayer-card-main">
+                        <div class="prayer-symbol">☼</div>
+
+                        <div>
+                            <h3>Dhuhr</h3>
+                            <p>Remember Allah in the middle of your day.</p>
+                        </div>
+                    </div>
+
+                    <label class="switch">
+                        <input type="checkbox" class="prayer-toggle"
+                            data-prayer="dhuhr" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </article>
+
+
+                <article class="prayer-card">
+                    <div class="prayer-card-main">
+                        <div class="prayer-symbol">◉</div>
+
+                        <div>
+                            <h3>Asr</h3>
+                            <p>Make time for your afternoon prayer.</p>
+                        </div>
+                    </div>
+
+                    <label class="switch">
+                        <input type="checkbox" class="prayer-toggle"
+                            data-prayer="asr" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </article>
+
+
+                <article class="prayer-card">
+                    <div class="prayer-card-main">
+                        <div class="prayer-symbol">◒</div>
+
+                        <div>
+                            <h3>Maghrib</h3>
+                            <p>Welcome the evening with remembrance.</p>
+                        </div>
+                    </div>
+
+                    <label class="switch">
+                        <input type="checkbox" class="prayer-toggle"
+                            data-prayer="maghrib" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </article>
+
+
+                <article class="prayer-card">
+                    <div class="prayer-card-main">
+                        <div class="prayer-symbol">☾</div>
+
+                        <div>
+                            <h3>Isha</h3>
+                            <p>End your day with worship and gratitude.</p>
+                        </div>
+                    </div>
+
+                    <label class="switch">
+                        <input type="checkbox" class="prayer-toggle"
+                            data-prayer="isha" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- NEXT PRAYER -->
+        <section class="next-prayer-card">
+
+            <div class="next-prayer-top">
+                <span class="next-prayer-label">COMING UP NEXT</span>
+                <span class="next-prayer-decoration">✦</span>
+            </div>
+
+            <h2 id="next-prayer-name">Loading...</h2>
+
+            <p id="next-prayer-time">--:--</p>
+
+            <div class="scheduler-divider"></div>
+
+            <div class="scheduler-information">
+                <span class="scheduler-dot"></span>
+
+                <p id="scheduler-status" aria-live="polite">
+                    Waiting for prayer schedule...
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- TEST NOTIFICATION -->
+        <section class="test-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">CHECK YOUR SETUP</span>
+                    <h2>Test Notifications</h2>
+                </div>
+            </div>
+
+            <div class="test-card">
+                <p>
+                    Send a test notification to check whether
+                    notifications are enabled on this device.
+                </p>
+
+                <button
+                    type="button"
+                    id="test-notification-button"
+                    class="test-button">
+                    Send Test Notification
+                </button>
+
+                <p id="test-notification-status" aria-live="polite"></p>
+            </div>
+
+        </section>
+
+
+        <!-- SAVE SETTINGS -->
+        <section class="save-container">
 
             <button
                 type="button"
-                class="preview-button"
-                id="preview-adhan"
-            >
-
-                <i class="fa-solid fa-play"></i>
-
-                Preview Adhan
-
+                id="save-notification-settings"
+                class="save-button">
+                Save Notification Settings
             </button>
 
-        </div>
-
-    </section>
-
-
-
-    <!-- =====================================================
-         PRAYER REMINDER SETTINGS
-    ====================================================== -->
-
-    <section class="prayer-section">
-
-        <div class="section-title">
-
-            <span class="small-label">
-                PRAYER BY PRAYER
-            </span>
-
-            <h2>
-                Reminder Messages
-            </h2>
-
-            <p>
-                Choose whether Iqranix should show an Islamic
-                reminder when each prayer begins.
+            <p id="save-status" aria-live="polite">
+                Your preferences will be saved to your IQRANIX account.
             </p>
 
-        </div>
+        </section>
 
 
+        <!-- INFORMATION -->
+        <section class="info-box">
 
-        <!-- =================================================
-             FAJR
-        ================================================== -->
+            <div class="info-icon">ⓘ</div>
 
-        <article
-            class="prayer-reminder-card"
-            data-prayer="fajr"
-        >
+            <div>
+                <h3>A gentle reminder</h3>
 
-            <div class="prayer-header">
-
-                <div class="prayer-symbol fajr">
-                    <i class="fa-solid fa-sun"></i>
-                </div>
-
-
-                <div class="prayer-name">
-
-                    <span>
-                        FAJR
-                    </span>
-
-                    <strong>
-                        فجر
-                    </strong>
-
-                </div>
-
-
-                <label class="switch small-switch">
-
-                    <input
-                        type="checkbox"
-                        class="prayer-toggle"
-                        data-prayer="fajr"
-                        checked
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <div class="reminder-content">
-
-                <div
-                    class="arabic-text"
-                    dir="rtl"
-                >
-                    وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا
-                </div>
-
-
-                <p class="translation">
-                    “And the recitation of dawn. Indeed,
-                    the recitation of dawn is ever witnessed.”
+                <p>
+                    Prayer times are based on your detected location
+                    and the unified IQRANIX prayer-time calculation
+                    system. Keep location access enabled so your
+                    prayer schedule can stay updated.
                 </p>
 
-
-                <span class="source">
-                    Qur'an 17:78
-                </span>
-
-            </div>
-
-        </article>
-
-
-
-        <!-- =================================================
-             DHUHR
-        ================================================== -->
-
-        <article
-            class="prayer-reminder-card"
-            data-prayer="dhuhr"
-        >
-
-            <div class="prayer-header">
-
-                <div class="prayer-symbol dhuhr">
-                    <i class="fa-solid fa-sun"></i>
-                </div>
-
-
-                <div class="prayer-name">
-
-                    <span>
-                        DHUHR
-                    </span>
-
-                    <strong>
-                        ظهر
-                    </strong>
-
-                </div>
-
-
-                <label class="switch small-switch">
-
-                    <input
-                        type="checkbox"
-                        class="prayer-toggle"
-                        data-prayer="dhuhr"
-                        checked
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <div class="reminder-content">
-
-                <div
-                    class="arabic-text"
-                    dir="rtl"
-                >
-                    أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ إِلَىٰ غَسَقِ اللَّيْلِ
-                </div>
-
-
-                <p class="translation">
-                    “Establish prayer at the decline of the sun
-                    until the darkness of the night.”
+                <p>
+                    Device notification permissions and battery
+                    settings may affect delivery of reminders.
                 </p>
-
-
-                <span class="source">
-                    Qur'an 17:78
-                </span>
-
             </div>
 
-        </article>
+        </section>
 
+    </main>
 
 
-        <!-- =================================================
-             ASR
-        ================================================== -->
+    <footer class="page-footer">
+        <span>☪</span>
+        <p>May Allah accept your worship.</p>
+        <small>IQRANIX — Islamic Companion</small>
+    </footer>
 
-        <article
-            class="prayer-reminder-card"
-            data-prayer="asr"
-        >
+</div>
 
-            <div class="prayer-header">
 
-                <div class="prayer-symbol asr">
-                    <i class="fa-solid fa-cloud-sun"></i>
-                </div>
+<script type="module" src="notifications.js"></script>
 
-
-                <div class="prayer-name">
-
-                    <span>
-                        ASR
-                    </span>
-
-                    <strong>
-                        عصر
-                    </strong>
-
-                </div>
-
-
-                <label class="switch small-switch">
-
-                    <input
-                        type="checkbox"
-                        class="prayer-toggle"
-                        data-prayer="asr"
-                        checked
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <div class="reminder-content">
-
-                <div
-                    class="arabic-text"
-                    dir="rtl"
-                >
-                    حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ وَقُومُوا لِلَّهِ قَانِتِينَ
-                </div>
-
-
-                <p class="translation">
-                    “Guard strictly the prayers, especially
-                    the middle prayer, and stand before Allah
-                    devoutly obedient.”
-                </p>
-
-
-                <span class="source">
-                    Qur'an 2:238
-                </span>
-
-            </div>
-
-        </article>
-
-
-
-        <!-- =================================================
-             MAGHRIB
-        ================================================== -->
-
-        <article
-            class="prayer-reminder-card"
-            data-prayer="maghrib"
-        >
-
-            <div class="prayer-header">
-
-                <div class="prayer-symbol maghrib">
-                    <i class="fa-solid fa-cloud-sun"></i>
-                </div>
-
-
-                <div class="prayer-name">
-
-                    <span>
-                        MAGHRIB
-                    </span>
-
-                    <strong>
-                        مغرب
-                    </strong>
-
-                </div>
-
-
-                <label class="switch small-switch">
-
-                    <input
-                        type="checkbox"
-                        class="prayer-toggle"
-                        data-prayer="maghrib"
-                        checked
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <div class="reminder-content">
-
-                <div
-                    class="arabic-text"
-                    dir="rtl"
-                >
-                    لَا تَزَالُ أُمَّتِي بِخَيْرٍ مَا عَجَّلُوا الْمَغْرِبَ
-                </div>
-
-
-                <p class="translation">
-                    “My Ummah will continue to be upon good
-                    as long as they hasten the Maghrib prayer.”
-                </p>
-
-
-                <span class="source">
-                    Hadith — Sahih al-Bukhari & Sahih Muslim
-                </span>
-
-            </div>
-
-        </article>
-
-
-
-        <!-- =================================================
-             ISHA
-        ================================================== -->
-
-        <article
-            class="prayer-reminder-card"
-            data-prayer="isha"
-        >
-
-            <div class="prayer-header">
-
-                <div class="prayer-symbol isha">
-                    <i class="fa-solid fa-moon"></i>
-                </div>
-
-
-                <div class="prayer-name">
-
-                    <span>
-                        ISHA
-                    </span>
-
-                    <strong>
-                        عشاء
-                    </strong>
-
-                </div>
-
-
-                <label class="switch small-switch">
-
-                    <input
-                        type="checkbox"
-                        class="prayer-toggle"
-                        data-prayer="isha"
-                        checked
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <div class="reminder-content">
-
-                <div
-                    class="arabic-text"
-                    dir="rtl"
-                >
-                    لَوْلَا أَنْ أَشُقَّ عَلَى أُمَّتِي لَأَمَرْتُهُمْ أَنْ يُؤَخِّرُوا الْعِشَاءَ إِلَىٰ ثُلُثِ اللَّيْلِ أَوْ نِصْفِهِ
-                </div>
-
-
-                <p class="translation">
-                    “Were it not that it would be difficult
-                    for my Ummah, I would have commanded them
-                    to delay the Isha prayer until a third or
-                    half of the night.”
-                </p>
-
-
-                <span class="source">
-                    Hadith — Sahih al-Bukhari & Sahih Muslim
-                </span>
-
-            </div>
-
-        </article>
-
-    </section>
-
-
-
-    <!-- =====================================================
-         NEXT PRAYER
-    ====================================================== -->
-
-    <section class="next-notification-card">
-
-        <div class="next-icon">
-            <i class="fa-regular fa-clock"></i>
-        </div>
-
-
-        <div>
-
-            <span class="small-label">
-                NEXT REMINDER
-            </span>
-
-            <h2 id="next-prayer-name">
-                Calculating...
-            </h2>
-
-            <p id="next-prayer-time">
-                Waiting for prayer times...
-            </p>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- =====================================================
-         SCHEDULER STATUS
-    ====================================================== -->
-
-    <section class="scheduler-card">
-
-        <div class="scheduler-icon">
-            <i class="fa-solid fa-calendar-check"></i>
-        </div>
-
-
-        <div class="scheduler-content">
-
-            <span class="small-label">
-                PRAYER SCHEDULER
-            </span>
-
-            <h2>
-                Reminder Schedule
-            </h2>
-
-            <p id="scheduler-status">
-                Your prayer schedule has not been prepared yet.
-            </p>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- =====================================================
-         INFORMATION
-    ======================================================
+</body>
+</html>
