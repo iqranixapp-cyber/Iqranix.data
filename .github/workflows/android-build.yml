@@ -1,5 +1,4 @@
 name: IQRANIX Android Build
-
 on:
   workflow_dispatch:
   push:
