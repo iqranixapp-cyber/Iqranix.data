@@ -1,15 +1,18 @@
-
 /* ============================================================
    IQRANIX — ANDROID LOGIN
    Native Google Authentication
+
    Capacitor 8.7.1
    Firebase Authentication 12.17.1
    @capacitor-firebase/authentication 8.7.0
 
    Google Sign-In:
-   - Android: Legacy Google sign-in flow
+   - Android: Google Credential Manager
    - Browser: Firebase Google popup
-   - Firebase JS SDK receives the Google ID token
+   - Firebase JS SDK receives Google ID token
+   - Native Firebase authentication remains skipped
+
+   Midnight Navy + Champagne Gold
 ============================================================ */
 
 import { Capacitor } from "@capacitor/core";
@@ -79,6 +82,7 @@ function setLoading(button, loading, originalText) {
     if (!button) return;
 
     button.disabled = loading;
+
     button.textContent = loading
         ? "Please wait..."
         : originalText;
@@ -94,9 +98,13 @@ async function routeAuthenticatedUser(user) {
 
     try {
         const userRef = doc(db, "users", user.uid);
+
         const snapshot = await getDoc(userRef);
 
-        if (!snapshot.exists() || !snapshot.data().username) {
+        if (
+            !snapshot.exists() ||
+            !snapshot.data().username
+        ) {
             window.location.replace("create-username.html");
             return;
         }
@@ -132,13 +140,18 @@ async function googleSignIn() {
 
             /*
              * ANDROID:
-             * Disable Credential Manager and use the
-             * alternative Google sign-in flow.
+             * Use Google Credential Manager.
+             *
+             * Native Firebase authentication is skipped
+             * because skipNativeAuth is true.
+             *
+             * The returned Google ID token is exchanged
+             * through the Firebase JavaScript SDK.
              */
 
             const result =
                 await FirebaseAuthentication.signInWithGoogle({
-                    useCredentialManager: false
+                    useCredentialManager: true
                 });
 
             const idToken = result.credential?.idToken;
@@ -155,17 +168,29 @@ async function googleSignIn() {
             }
 
             /*
-             * Exchange the Google ID token for a
-             * Firebase JavaScript authentication session.
+             * CREATE FIREBASE GOOGLE CREDENTIAL
              */
 
             const credential =
                 GoogleAuthProvider.credential(idToken);
 
-            const userCredential =
-                await signInWithCredential(auth, credential);
+            /*
+             * AUTHENTICATE WITH FIREBASE JAVASCRIPT SDK
+             */
 
-            await routeAuthenticatedUser(userCredential.user);
+            const userCredential =
+                await signInWithCredential(
+                    auth,
+                    credential
+                );
+
+            console.log(
+                "IQRANIX Android Google authentication successful."
+            );
+
+            await routeAuthenticatedUser(
+                userCredential.user
+            );
 
         } else {
 
@@ -178,14 +203,25 @@ async function googleSignIn() {
             const userCredential =
                 await signInWithPopup(auth, provider);
 
-            await routeAuthenticatedUser(userCredential.user);
+            console.log(
+                "IQRANIX browser Google authentication successful."
+            );
+
+            await routeAuthenticatedUser(
+                userCredential.user
+            );
         }
 
     } catch (error) {
-        console.error("Google sign-in error:", error);
+
+        console.error(
+            "Google sign-in error:",
+            error
+        );
 
         let message =
-            error.message || "Google sign-in failed. Please try again.";
+            error.message ||
+            "Google sign-in failed. Please try again.";
 
         if (
             error.code === "auth/invalid-credential" ||
@@ -195,180 +231,271 @@ async function googleSignIn() {
                 "Google sign-in could not be completed. Please check the Firebase Google sign-in configuration.";
         }
 
+        if (
+            error.code === "SIGN_IN_CANCELED" ||
+            error.code === "auth/popup-closed-by-user"
+        ) {
+            message = "Google sign-in was cancelled.";
+        }
+
         showMessage(message);
 
     } finally {
-        setLoading(button, false, originalText);
+
+        setLoading(
+            button,
+            false,
+            originalText
+        );
     }
 }
 
-elements.google?.addEventListener("click", googleSignIn);
+elements.google?.addEventListener(
+    "click",
+    googleSignIn
+);
 
 
 /* ============================================================
    EMAIL LOGIN
 ============================================================ */
 
-elements.form?.addEventListener("submit", async event => {
-    event.preventDefault();
+elements.form?.addEventListener(
+    "submit",
+    async event => {
 
-    clearMessage();
+        event.preventDefault();
 
-    const emailInput =
-        elements.form.querySelector('[name="email"]') ||
-        document.getElementById("email");
+        clearMessage();
 
-    const passwordInput =
-        elements.form.querySelector('[name="password"]') ||
-        document.getElementById("password");
+        const emailInput =
+            elements.form.querySelector('[name="email"]') ||
+            document.getElementById("email");
 
-    const email = emailInput?.value.trim();
-    const password = passwordInput?.value;
+        const passwordInput =
+            elements.form.querySelector('[name="password"]') ||
+            document.getElementById("password");
 
-    if (!email || !password) {
-        showMessage("Please enter your email and password.");
-        return;
+        const email = emailInput?.value.trim();
+
+        const password = passwordInput?.value;
+
+        if (!email || !password) {
+            showMessage(
+                "Please enter your email and password."
+            );
+
+            return;
+        }
+
+        const button = elements.login;
+
+        const originalText =
+            button?.textContent || "Login";
+
+        try {
+
+            setLoading(
+                button,
+                true,
+                originalText
+            );
+
+            const result =
+                await signInWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
+
+            await routeAuthenticatedUser(
+                result.user
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Email login error:",
+                error
+            );
+
+            showMessage(
+                error.code === "auth/invalid-credential"
+                    ? "Incorrect email or password."
+                    : error.message || "Unable to sign in."
+            );
+
+        } finally {
+
+            setLoading(
+                button,
+                false,
+                originalText
+            );
+        }
     }
-
-    const button = elements.login;
-    const originalText = button?.textContent || "Login";
-
-    try {
-        setLoading(button, true, originalText);
-
-        const result = await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-        await routeAuthenticatedUser(result.user);
-
-    } catch (error) {
-        console.error("Email login error:", error);
-
-        showMessage(
-            error.code === "auth/invalid-credential"
-                ? "Incorrect email or password."
-                : error.message || "Unable to sign in."
-        );
-
-    } finally {
-        setLoading(button, false, originalText);
-    }
-});
+);
 
 
 /* ============================================================
    ACCOUNT SIGN-UP
 ============================================================ */
 
-elements.signup?.addEventListener("click", async event => {
-    event.preventDefault();
+elements.signup?.addEventListener(
+    "click",
+    async event => {
 
-    clearMessage();
+        event.preventDefault();
 
-    const emailInput =
-        elements.form?.querySelector('[name="email"]') ||
-        document.getElementById("email");
+        clearMessage();
 
-    const passwordInput =
-        elements.form?.querySelector('[name="password"]') ||
-        document.getElementById("password");
+        const emailInput =
+            elements.form?.querySelector('[name="email"]') ||
+            document.getElementById("email");
 
-    const email = emailInput?.value.trim();
-    const password = passwordInput?.value;
+        const passwordInput =
+            elements.form?.querySelector('[name="password"]') ||
+            document.getElementById("password");
 
-    if (!email || !password) {
-        showMessage(
-            "Enter your email and password to create an account."
-        );
-        return;
+        const email = emailInput?.value.trim();
+
+        const password = passwordInput?.value;
+
+        if (!email || !password) {
+
+            showMessage(
+                "Enter your email and password to create an account."
+            );
+
+            return;
+        }
+
+        if (password.length < 6) {
+
+            showMessage(
+                "Your password must contain at least 6 characters."
+            );
+
+            return;
+        }
+
+        const originalText =
+            elements.signup.textContent;
+
+        try {
+
+            setLoading(
+                elements.signup,
+                true,
+                originalText
+            );
+
+            const result =
+                await createUserWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
+
+            await routeAuthenticatedUser(
+                result.user
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Account creation error:",
+                error
+            );
+
+            showMessage(
+                error.code === "auth/email-already-in-use"
+                    ? "This email already has an account. Please log in."
+                    : error.message || "Unable to create your account."
+            );
+
+        } finally {
+
+            setLoading(
+                elements.signup,
+                false,
+                originalText
+            );
+        }
     }
-
-    if (password.length < 6) {
-        showMessage(
-            "Your password must contain at least 6 characters."
-        );
-        return;
-    }
-
-    const originalText = elements.signup.textContent;
-
-    try {
-        setLoading(elements.signup, true, originalText);
-
-        const result = await createUserWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-        await routeAuthenticatedUser(result.user);
-
-    } catch (error) {
-        console.error("Account creation error:", error);
-
-        showMessage(
-            error.code === "auth/email-already-in-use"
-                ? "This email already has an account. Please log in."
-                : error.message || "Unable to create your account."
-        );
-
-    } finally {
-        setLoading(elements.signup, false, originalText);
-    }
-});
+);
 
 
 /* ============================================================
    PASSWORD RESET
 ============================================================ */
 
-elements.forgot?.addEventListener("click", async event => {
-    event.preventDefault();
+elements.forgot?.addEventListener(
+    "click",
+    async event => {
 
-    clearMessage();
+        event.preventDefault();
 
-    const emailInput =
-        elements.form?.querySelector('[name="email"]') ||
-        document.getElementById("email");
+        clearMessage();
 
-    const email = emailInput?.value.trim();
+        const emailInput =
+            elements.form?.querySelector('[name="email"]') ||
+            document.getElementById("email");
 
-    if (!email) {
-        showMessage("Enter your email address first.");
-        emailInput?.focus();
-        return;
+        const email = emailInput?.value.trim();
+
+        if (!email) {
+
+            showMessage(
+                "Enter your email address first."
+            );
+
+            emailInput?.focus();
+
+            return;
+        }
+
+        try {
+
+            await sendPasswordResetEmail(
+                auth,
+                email
+            );
+
+            showMessage(
+                "Password reset instructions have been sent to your email.",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Password reset error:",
+                error
+            );
+
+            showMessage(
+                error.message ||
+                "Unable to send password reset email."
+            );
+        }
     }
-
-    try {
-        await sendPasswordResetEmail(auth, email);
-
-        showMessage(
-            "Password reset instructions have been sent to your email.",
-            "success"
-        );
-
-    } catch (error) {
-        console.error("Password reset error:", error);
-
-        showMessage(
-            error.message || "Unable to send password reset email."
-        );
-    }
-});
+);
 
 
 /* ============================================================
    RESTORE AUTHENTICATION SESSION
 ============================================================ */
 
-onAuthStateChanged(auth, user => {
-    if (user) {
-        routeAuthenticatedUser(user);
+onAuthStateChanged(
+    auth,
+    user => {
+
+        if (user) {
+            routeAuthenticatedUser(user);
+        }
     }
-});
+);
 
 
 /* ============================================================
@@ -378,6 +505,6 @@ onAuthStateChanged(auth, user => {
 console.log(
     "IQRANIX login initialized:",
     isNative
-        ? "Native Android — Credential Manager disabled"
-        : "Browser"
+        ? "Native Android — Google Credential Manager enabled"
+        : "Browser — Firebase Google popup"
 );
