@@ -151,7 +151,7 @@ async function googleSignIn() {
 
             const result =
                 await FirebaseAuthentication.signInWithGoogle({
-                    useCredentialManager: true
+                    useCredentialManager: false
                 });
 
             const idToken = result.credential?.idToken;
