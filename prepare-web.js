@@ -1,243 +1,221 @@
 
-/*========================================================
-  IQRANIX — ANDROID WEB PREPARATION
+/* ============================================================
+   IQRANIX — ANDROID WEB PREPARATION
+   COMPLETE REPLACEMENT
 
-  Responsibilities:
-  1. Copy website files into www/
-  2. Exclude development and Android build folders
-  3. Switch Android login to login-android.bundle.js
-  4. Load native notifications bridge before notifications.js
-========================================================*/
+   Copies website files into Capacitor www/
+   Prevents recursive self-copy errors.
+   Preserves Android-specific login bundling.
+   Adds native notifications bridge.
+============================================================ */
 
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 
-
-/*========================================================
-  1. PATHS
-========================================================*/
-
 const ROOT = __dirname;
+const WWW = path.join(ROOT, "www");
 
-const WWW = path.join(
-    ROOT,
-    "www"
-);
+console.log("Preparing IQRANIX Android website...");
 
-
-/*========================================================
-  2. EXCLUDED DIRECTORIES
-========================================================*/
+/* ============================================================
+   1. EXCLUDED ROOT ITEMS
+============================================================ */
 
 const EXCLUDED = new Set([
-
     ".git",
     ".github",
+    ".idea",
+    ".gradle",
     "node_modules",
     "www",
     "android",
-    "ios",
-    ".idea",
-    ".gradle"
-
+    "ios"
 ]);
 
+/* ============================================================
+   2. RESET WWW DIRECTORY
+============================================================ */
 
-/*========================================================
-  3. VERIFY WEBSITE ENTRY
-========================================================*/
+try {
+    fs.rmSync(WWW, {
+        recursive: true,
+        force: true
+    });
 
-const indexFile = path.join(
-    ROOT,
-    "index.html"
-);
+    fs.mkdirSync(WWW, {
+        recursive: true
+    });
 
-if (!fs.existsSync(indexFile)) {
-
-    throw new Error(
-        "IQRANIX build failed: root index.html was not found."
+} catch (error) {
+    console.error(
+        "Unable to prepare www directory:",
+        error
     );
 
+    process.exit(1);
 }
 
+/* ============================================================
+   3. COPY ROOT ITEMS INDIVIDUALLY
 
-/*========================================================
-  4. PREPARE WWW DIRECTORY
-========================================================*/
+   IMPORTANT:
+   Never copy ROOT directly into WWW.
+============================================================ */
 
-console.log(
-    "Preparing IQRANIX Android website..."
-);
+const entries = fs.readdirSync(ROOT, {
+    withFileTypes: true
+});
 
-if (fs.existsSync(WWW)) {
+let copied = 0;
 
-    fs.rmSync(
-        WWW,
-        {
+for (const entry of entries) {
+    if (EXCLUDED.has(entry.name)) {
+        continue;
+    }
+
+    const source = path.join(ROOT, entry.name);
+    const destination = path.join(WWW, entry.name);
+
+    try {
+        fs.cpSync(source, destination, {
             recursive: true,
             force: true
-        }
-    );
+        });
 
+        copied++;
+
+    } catch (error) {
+        console.error(
+            `Failed to copy ${entry.name}:`,
+            error
+        );
+
+        process.exit(1);
+    }
 }
 
-fs.mkdirSync(
-    WWW,
-    {
-        recursive: true
-    }
-);
-
-
-/*========================================================
-  5. COPY WEBSITE FILES
-========================================================*/
-
-fs.cpSync(
-    ROOT,
-    WWW,
-    {
-        recursive: true,
-
-        filter: (source) => {
-
-            const relative =
-                path.relative(ROOT, source);
-
-            if (!relative) return true;
-
-            const firstPart =
-                relative.split(path.sep)[0];
-
-            return !EXCLUDED.has(firstPart);
-
-        }
-    }
-);
-
 console.log(
-    "Website files copied into www/."
+    `Copied ${copied} root items into www/.`
 );
 
+/* ============================================================
+   4. ANDROID LOGIN SCRIPT
 
-/*========================================================
-  6. ANDROID LOGIN SCRIPT
-========================================================*/
+   Replace the normal browser login entry with
+   the Android-compatible bundled entry.
+============================================================ */
 
-const loginFile = path.join(
+const loginHtmlPath = path.join(
     WWW,
     "login.html"
 );
 
-if (fs.existsSync(loginFile)) {
-
-    let html =
-        fs.readFileSync(
-            loginFile,
-            "utf8"
-        );
+if (fs.existsSync(loginHtmlPath)) {
+    let html = fs.readFileSync(
+        loginHtmlPath,
+        "utf8"
+    );
 
     html = html.replace(
-        /(<script\b[^>]*type=["']module["'][^>]*src=["'])login\.js(["'][^>]*><\/script>)/i,
-        "$1login-android.bundle.js$2"
+        /<script\b(?=[^>]*\bsrc=["'](?:\.\/)?login\.js["'])[^>]*>\s*<\/script>/gi,
+        '<script type="module" src="login-android.bundle.js"></script>'
     );
 
     fs.writeFileSync(
-        loginFile,
+        loginHtmlPath,
         html,
         "utf8"
     );
 
     console.log(
-        "Android login bundle configured."
+        "Android login script configured."
     );
 
 } else {
-
     console.warn(
-        "login.html was not found in www/."
+        "login.html was not found in the repository root."
     );
-
 }
 
+/* ============================================================
+   5. NATIVE NOTIFICATIONS BRIDGE
 
-/*========================================================
-  7. ANDROID NOTIFICATIONS BRIDGE
-========================================================*/
+   Load the bundled Capacitor notification bridge
+   before notifications.js.
+============================================================ */
 
-const notificationsFile = path.join(
+const notificationsHtmlPath = path.join(
     WWW,
     "notifications.html"
 );
 
-if (fs.existsSync(notificationsFile)) {
-
-    let html =
-        fs.readFileSync(
-            notificationsFile,
-            "utf8"
-        );
+if (fs.existsSync(notificationsHtmlPath)) {
+    let html = fs.readFileSync(
+        notificationsHtmlPath,
+        "utf8"
+    );
 
     const bridgeScript =
         '<script type="module" src="iqranix-notifications-bridge.bundle.js"></script>';
 
-    const notificationsScriptPattern =
-        /<script\b(?=[^>]*\btype=["']module["'])(?=[^>]*\bsrc=["']notifications\.js["'])[^>]*><\/script>/i;
+    if (
+        !html.includes(
+            "iqranix-notifications-bridge.bundle.js"
+        )
+    ) {
+        const notificationsScript =
+            /<script\b(?=[^>]*\bsrc=["'](?:\.\/)?notifications\.js["'])[^>]*>\s*<\/script>/i;
 
-    if (!html.includes("iqranix-notifications-bridge.bundle.js")) {
-
-        if (
-            notificationsScriptPattern.test(html)
-        ) {
-
+        if (notificationsScript.test(html)) {
             html = html.replace(
-                notificationsScriptPattern,
-                `${bridgeScript}\n    $&`
+                notificationsScript,
+                `${bridgeScript}\n$&`
+            );
+
+            console.log(
+                "Native notifications bridge inserted."
             );
 
         } else {
-
-            console.warn(
-                "notifications.js module script was not found. Bridge was not inserted."
+            console.error(
+                "Could not find notifications.js script in notifications.html."
             );
 
+            process.exit(1);
         }
-
+    } else {
+        console.log(
+            "Native notifications bridge already present."
+        );
     }
 
     fs.writeFileSync(
-        notificationsFile,
+        notificationsHtmlPath,
         html,
         "utf8"
     );
 
-    console.log(
-        "Android notifications bridge configured."
-    );
-
 } else {
-
     console.warn(
-        "notifications.html was not found in www/."
+        "notifications.html was not found."
     );
-
 }
 
+/* ============================================================
+   6. VERIFY OUTPUT
+============================================================ */
 
-/*========================================================
-  8. BUILD SUMMARY
-========================================================*/
+if (!fs.existsSync(WWW)) {
+    console.error(
+        "Android www directory was not created."
+    );
 
-console.log("--------------------------------------");
+    process.exit(1);
+}
 
-console.log(
-    "IQRANIX Android web preparation complete."
-);
-
-console.log(
-    "Output directory: www/"
-);
-
-console.log("--------------------------------------");
+console.log("");
+console.log("IQRANIX Android website prepared successfully.");
+console.log("Output:", WWW);
+console.log("Ready for Capacitor build.");
