@@ -1,7 +1,7 @@
 
 /* ============================================================
    IQRANIX — PREMIUM ISLAMIC NOTIFICATIONS ENGINE
-   COMPLETE REPLACEMENT
+   COMPLETE REPLACEMENT.
 
    Firebase SDK: 12.17.1
    Capacitor: 8
