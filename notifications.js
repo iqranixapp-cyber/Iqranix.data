@@ -1,24 +1,26 @@
 
-/* =========================================================
-   IQRANIX — NOTIFICATIONS ENGINE
+/* ============================================================
+   IQRANIX — PREMIUM ISLAMIC NOTIFICATIONS ENGINE
    COMPLETE JAVASCRIPT REPLACEMENT
 
    Firebase SDK: 12.17.1
-   Prayer system: Unified IQRANIX schedule
-   Calculation: AlAdhan Method 3
+   Capacitor: 8
+   Prayer calculation: AlAdhan Method 3
    Asr school: 0
 
-   Features:
-   - Firebase settings synchronisation
+   FEATURES:
+   - Firebase notification settings synchronisation
    - Local settings backup
    - Five individual Salah reminders
+   - Longer Qur'an and Hadith-based reminders
    - Nine Adhan recordings
-   - Adhan preview
-   - Browser notification permission
-   - Capacitor Android local notification adapter
+   - Correct Adhan preview path
+   - Browser notification support
+   - Capacitor 8 native notification bridge
    - Prayer schedule integration
-   - Test notification
-========================================================= */
+   - Android test notifications
+   - Safe cancellation of IQRANIX reminders
+============================================================ */
 
 import { auth, db } from "./firebase-config.js";
 
@@ -41,18 +43,15 @@ import {
        1. CONFIGURATION
     ===================================================== */
 
-    const SETTINGS_KEY =
-        "iqranixNotificationSettings";
+    const SETTINGS_KEY = "iqranixNotificationSettings";
+    const PRAYER_SCHEDULE_KEY = "iqranixPrayerSchedule";
 
-    const PRAYER_SCHEDULE_KEY =
-        "iqranixPrayerSchedule";
+    const ADHAN_PATH = "resources/adhan/";
 
-    const COLLECTION =
-        "users";
+    const NOTIFICATION_ID_START = 910000;
+    const TEST_NOTIFICATION_ID = 900001;
 
-    const ADHAN_PATH =
-        "resources/adhan/";
-
+    const CHANNEL_ID = "iqranix-prayer-reminders";
 
     const PRAYERS = [
         "fajr",
@@ -62,7 +61,6 @@ import {
         "isha"
     ];
 
-
     const PRAYER_NAMES = {
         fajr: "Fajr",
         dhuhr: "Dhuhr",
@@ -70,7 +68,6 @@ import {
         maghrib: "Maghrib",
         isha: "Isha"
     };
-
 
     const ADHAN_FILES = {
         istanbul: "istanbul.mp3",
@@ -83,7 +80,6 @@ import {
         makkah: "makkah.mp3",
         pakistan: "pakistan.mp3"
     };
-
 
     const DEFAULT_SETTINGS = {
         notificationsEnabled: true,
@@ -101,10 +97,71 @@ import {
 
 
     /* =====================================================
-       2. ELEMENTS
+       2. ISLAMIC PRAYER REMINDERS
+
+       Qur'an quotations are identified by Surah and verse.
+       Hadith references are identified by collection and
+       number. English wording follows common translations.
+
+       Each reminder is written specifically for its Salah.
+    ===================================================== */
+
+    const PRAYER_REMINDERS = {
+
+        fajr: {
+            title: "Fajr — A Blessed Beginning",
+
+            body:
+                "Allah says: \"Indeed, the recitation of dawn is ever witnessed.\" (Qur'an 17:78). The Prophet ﷺ taught that angels gather at Fajr and Asr, witnessing those who pray. (Sahih al-Bukhari 555). Rise to remember Allah, seek His mercy and begin your day with Salah. Do not let the blessings of dawn pass you by.",
+
+            reference: "Qur'an 17:78 • Sahih al-Bukhari 555"
+        },
+
+        dhuhr: {
+            title: "Dhuhr — Return to Allah",
+
+            body:
+                "Allah reminds us: \"Indeed, prayer has been decreed upon the believers a decree of specified times.\" (Qur'an 4:103). Whatever has occupied your morning, pause and return to your Lord. Dhuhr is an opportunity to renew your remembrance, seek forgiveness and place your affairs in Allah's hands. Answer the call to Salah.",
+
+            reference: "Qur'an 4:103"
+        },
+
+        asr: {
+            title: "Asr — Guard Your Prayer",
+
+            body:
+                "Allah commands: \"Maintain with care the obligatory prayers and the middle prayer.\" (Qur'an 2:238). The Prophet ﷺ also warned about neglecting Asr. (Sahih al-Bukhari 552). Whatever remains on your schedule, give this prayer its rightful place. Protect your Salah and remember that your time is a blessing from Allah.",
+
+            reference: "Qur'an 2:238 • Sahih al-Bukhari 552"
+        },
+
+        maghrib: {
+            title: "Maghrib — Remember Allah",
+
+            body:
+                "Allah says: \"And establish prayer at the two ends of the day and at the approach of the night.\" (Qur'an 11:114). As daylight gives way to evening, turn your attention back to your Creator. Let Maghrib be a moment of gratitude, repentance and remembrance. Leave the distractions of the day and stand before Allah.",
+
+            reference: "Qur'an 11:114"
+        },
+
+        isha: {
+            title: "Isha — End Your Day With Salah",
+
+            body:
+                "The Prophet ﷺ taught that whoever prays Isha in congregation receives the reward of standing for half the night in prayer. (Sahih Muslim 656). Before resting, give your Lord the time He has commanded. Seek His forgiveness, remember His blessings and end your day with obedience and gratitude.",
+
+            reference: "Sahih Muslim 656"
+        }
+
+    };
+
+
+    /* =====================================================
+       3. ELEMENTS
     ===================================================== */
 
     const elements = {
+
         permissionStatus:
             document.getElementById("notification-status"),
 
@@ -152,11 +209,12 @@ import {
 
         testStatus:
             document.getElementById("test-notification-status")
+
     };
 
 
     /* =====================================================
-       3. STATE
+       4. STATE
     ===================================================== */
 
     let currentUser = null;
@@ -173,6 +231,8 @@ import {
 
     let audioPlaying = false;
 
+    let scheduleRunning = false;
+
 
     function clone(value) {
         return JSON.parse(JSON.stringify(value));
@@ -180,7 +240,7 @@ import {
 
 
     /* =====================================================
-       4. UTILITIES
+       5. UTILITIES
     ===================================================== */
 
     function setText(element, message) {
@@ -258,12 +318,7 @@ import {
 
         const date = new Date();
 
-        date.setHours(
-            hours,
-            minutes,
-            0,
-            0
-        );
+        date.setHours(hours, minutes, 0, 0);
 
         return date;
 
@@ -299,37 +354,8 @@ import {
 
 
     /* =====================================================
-       5. LOAD LOCAL SETTINGS
+       6. LOCAL SETTINGS
     ===================================================== */
-
-    function loadLocalSettings() {
-
-        try {
-
-            const stored =
-                localStorage.getItem(SETTINGS_KEY);
-
-            if (!stored) {
-                return clone(DEFAULT_SETTINGS);
-            }
-
-            const parsed = JSON.parse(stored);
-
-            return normaliseSettings(parsed);
-
-        } catch (error) {
-
-            console.warn(
-                "IQRANIX: Could not load local settings.",
-                error
-            );
-
-            return clone(DEFAULT_SETTINGS);
-
-        }
-
-    }
-
 
     function normaliseSettings(data) {
 
@@ -374,6 +400,35 @@ import {
     }
 
 
+    function loadLocalSettings() {
+
+        try {
+
+            const stored =
+                localStorage.getItem(SETTINGS_KEY);
+
+            if (!stored) {
+                return clone(DEFAULT_SETTINGS);
+            }
+
+            return normaliseSettings(
+                JSON.parse(stored)
+            );
+
+        } catch (error) {
+
+            console.warn(
+                "IQRANIX: Local settings could not be loaded.",
+                error
+            );
+
+            return clone(DEFAULT_SETTINGS);
+
+        }
+
+    }
+
+
     function saveLocalSettings() {
 
         try {
@@ -388,7 +443,7 @@ import {
         } catch (error) {
 
             console.error(
-                "IQRANIX: Local settings save failed.",
+                "IQRANIX: Local settings could not be saved.",
                 error
             );
 
@@ -400,7 +455,7 @@ import {
 
 
     /* =====================================================
-       6. FIREBASE SETTINGS
+       7. FIREBASE SETTINGS
     ===================================================== */
 
     async function loadCloudSettings(user) {
@@ -411,64 +466,62 @@ import {
 
             setStatus(
                 elements.saveStatus,
-                "Loading your IQRANIX account settings..."
+                "Loading your account settings..."
             );
 
             const userRef = doc(
                 db,
-                COLLECTION,
+                "users",
                 user.uid
             );
 
             const snapshot = await getDoc(userRef);
 
-            if (!snapshot.exists()) {
+            if (snapshot.exists()) {
 
-                settings = loadLocalSettings();
+                const userData = snapshot.data();
 
-                renderSettings();
+                if (userData.notificationSettings) {
 
-                return;
+                    settings = normaliseSettings(
+                        userData.notificationSettings
+                    );
 
-            }
+                    saveLocalSettings();
 
-            const userData = snapshot.data();
+                } else {
 
-            if (userData.notificationSettings) {
+                    settings = loadLocalSettings();
 
-                settings = normaliseSettings(
-                    userData.notificationSettings
-                );
-
-                saveLocalSettings();
-
-                renderSettings();
-
-                dispatchSettingsEvent();
+                }
 
             } else {
 
                 settings = loadLocalSettings();
 
-                renderSettings();
-
             }
+
+            renderSettings();
+
+            dispatchSettingsEvent();
 
             setStatus(
                 elements.saveStatus,
                 "Your IQRANIX account is connected."
             );
 
+            await refreshNotificationSchedule();
+
         } catch (error) {
 
             console.error(
-                "IQRANIX: Firebase settings load failed.",
+                "IQRANIX Firebase settings error:",
                 error
             );
 
             setStatus(
                 elements.saveStatus,
-                "Using saved device settings. Account sync is unavailable."
+                "Using saved device settings. Account synchronisation is unavailable."
             );
 
         }
@@ -478,50 +531,35 @@ import {
 
     async function saveCloudSettings() {
 
-        if (!currentUser) {
+        if (!currentUser) return false;
 
-            return false;
+        const userRef = doc(
+            db,
+            "users",
+            currentUser.uid
+        );
 
-        }
+        await setDoc(
+            userRef,
+            {
+                notificationSettings: settings,
 
-        try {
+                notificationSettingsUpdatedAt:
+                    new Date().toISOString()
 
-            const userRef = doc(
-                db,
-                COLLECTION,
-                currentUser.uid
-            );
+            },
+            {
+                merge: true
+            }
+        );
 
-            await setDoc(
-                userRef,
-                {
-                    notificationSettings: settings,
-                    notificationSettingsUpdatedAt:
-                        new Date().toISOString()
-                },
-                {
-                    merge: true
-                }
-            );
-
-            return true;
-
-        } catch (error) {
-
-            console.error(
-                "IQRANIX: Firebase settings save failed.",
-                error
-            );
-
-            throw error;
-
-        }
+        return true;
 
     }
 
 
     /* =====================================================
-       7. RENDER SETTINGS
+       8. RENDER SETTINGS
     ===================================================== */
 
     function renderSettings() {
@@ -613,10 +651,12 @@ import {
 
     function updateAdhanAvailability() {
 
-        if (!elements.adhanSelect) return;
+        if (elements.adhanSelect) {
 
-        elements.adhanSelect.disabled =
-            !settings.adhanEnabled;
+            elements.adhanSelect.disabled =
+                !settings.adhanEnabled;
+
+        }
 
         if (elements.previewButton) {
 
@@ -629,7 +669,7 @@ import {
 
 
     /* =====================================================
-       8. SETTINGS EVENTS
+       9. SETTINGS EVENTS
     ===================================================== */
 
     function dispatchSettingsEvent() {
@@ -660,16 +700,14 @@ import {
 
         setStatus(
             elements.saveStatus,
-            "Changes updated on this device. Save to sync your account."
+            "Changes saved on this device. Account synchronisation is in progress."
         );
 
         clearTimeout(saveTimeout);
 
         saveTimeout = setTimeout(() => {
 
-            if (currentUser) {
-                saveSettings(false);
-            }
+            saveSettings(false);
 
         }, 1200);
 
@@ -677,10 +715,12 @@ import {
 
 
     /* =====================================================
-       9. SAVE SETTINGS
+       10. SAVE SETTINGS
     ===================================================== */
 
     async function saveSettings(showMessage = true) {
+
+        clearTimeout(saveTimeout);
 
         collectSettingsFromUI();
 
@@ -700,7 +740,7 @@ import {
 
                 setStatus(
                     elements.saveStatus,
-                    "Your notification settings have been saved to your IQRANIX account.",
+                    "Your notification preferences have been saved to your IQRANIX account.",
                     "#0B6E4F"
                 );
 
@@ -708,7 +748,7 @@ import {
 
                 setStatus(
                     elements.saveStatus,
-                    "Saved on this device. Sign in to synchronise settings across devices.",
+                    "Saved on this device. Sign in to synchronise your preferences.",
                     "#9b7425"
                 );
 
@@ -729,13 +769,16 @@ import {
                     elements.saveButton.textContent =
                         original;
 
-                }, 2000);
+                }, 2200);
 
             }
 
         } catch (error) {
 
-            console.error(error);
+            console.error(
+                "IQRANIX settings save error:",
+                error
+            );
 
             setStatus(
                 elements.saveStatus,
@@ -755,7 +798,7 @@ import {
 
 
     /* =====================================================
-       10. PRAYER SCHEDULE READING
+       11. PRAYER SCHEDULE
     ===================================================== */
 
     function readPrayerSchedule() {
@@ -773,7 +816,8 @@ import {
 
             return {
                 times: window.iqranixPrayerTimes,
-                location: window.iqranixPrayerLocation || null,
+                location:
+                    window.iqranixPrayerLocation || null,
                 date: null
             };
 
@@ -791,7 +835,7 @@ import {
         } catch (error) {
 
             console.warn(
-                "IQRANIX: Could not read prayer schedule.",
+                "IQRANIX: Prayer schedule could not be read.",
                 error
             );
 
@@ -833,13 +877,6 @@ import {
 
         }
 
-        /*
-          The existing prayer engine does not currently
-          publish a timestamp. If no date is available,
-          use its available schedule rather than inventing
-          a new prayer calculation.
-        */
-
         return true;
 
     }
@@ -860,7 +897,10 @@ import {
                 prayer.slice(1)
             ];
 
-        if (typeof value === "object" && value !== null) {
+        if (
+            typeof value === "object" &&
+            value !== null
+        ) {
 
             return normaliseTime(
                 value.time ||
@@ -905,13 +945,15 @@ import {
 
         });
 
-        return events;
+        return events.sort(
+            (a, b) => a.date - b.date
+        );
 
     }
 
 
     /* =====================================================
-       11. NEXT PRAYER
+       12. NEXT PRAYER DISPLAY
     ===================================================== */
 
     function updateNextPrayer() {
@@ -923,9 +965,9 @@ import {
 
         const now = new Date();
 
-        const next = events.find(event => {
-            return event.date > now;
-        });
+        const next = events.find(
+            event => event.date > now
+        );
 
         if (next) {
 
@@ -941,7 +983,7 @@ import {
 
             setStatus(
                 elements.schedulerStatus,
-                "Prayer schedule received from IQRANIX."
+                "Your IQRANIX prayer schedule is available."
             );
 
             return;
@@ -962,7 +1004,7 @@ import {
 
             setStatus(
                 elements.schedulerStatus,
-                "Today's prayer times have passed. Refresh the prayer schedule for tomorrow."
+                "Today's prayer times have passed. A fresh prayer schedule is needed for tomorrow."
             );
 
             return;
@@ -981,14 +1023,19 @@ import {
 
         setStatus(
             elements.schedulerStatus,
-            "Open the IQRANIX Home page to load your GPS prayer schedule."
+            "Open IQRANIX Home to load your GPS prayer schedule."
         );
 
     }
 
 
     /* =====================================================
-       12. CAPACITOR DETECTION
+       13. NATIVE NOTIFICATION BRIDGE
+       
+       Android build will expose:
+       window.IqranixNativeNotifications
+
+       The normal website does not need this bridge.
     ===================================================== */
 
     function detectNativeEnvironment() {
@@ -1002,7 +1049,9 @@ import {
         );
 
         nativeNotifications =
-            capacitor?.Plugins?.LocalNotifications || null;
+            window.IqranixNativeNotifications ||
+            capacitor?.Plugins?.LocalNotifications ||
+            null;
 
         return isNative;
 
@@ -1010,7 +1059,7 @@ import {
 
 
     /* =====================================================
-       13. NOTIFICATION PERMISSION
+       14. NOTIFICATION PERMISSION
     ===================================================== */
 
     async function checkNotificationPermission() {
@@ -1023,7 +1072,7 @@ import {
 
                 setStatus(
                     elements.permissionStatus,
-                    "Android notification plugin is not connected."
+                    "Android notification integration is not connected yet."
                 );
 
                 return false;
@@ -1032,17 +1081,17 @@ import {
 
             try {
 
-                const permission =
+                const result =
                     await nativeNotifications.checkPermissions();
 
                 const granted =
-                    permission.display === "granted";
+                    result.display === "granted";
 
                 setStatus(
                     elements.permissionStatus,
                     granted
                         ? "Android notifications are enabled."
-                        : "Android notification permission is not enabled."
+                        : "Android notification permission has not been granted."
                 );
 
                 return granted;
@@ -1062,7 +1111,6 @@ import {
 
         }
 
-
         if (!("Notification" in window)) {
 
             setStatus(
@@ -1074,37 +1122,19 @@ import {
 
         }
 
-
         const permission = Notification.permission;
-
-        if (permission === "granted") {
-
-            setStatus(
-                elements.permissionStatus,
-                "Browser notifications are enabled."
-            );
-
-            return true;
-
-        }
-
-        if (permission === "denied") {
-
-            setStatus(
-                elements.permissionStatus,
-                "Notifications are blocked. Change permission in your browser settings."
-            );
-
-            return false;
-
-        }
 
         setStatus(
             elements.permissionStatus,
-            "Allow notifications to receive reminders on this device."
+
+            permission === "granted"
+                ? "Browser notifications are enabled."
+                : permission === "denied"
+                    ? "Notifications are blocked in browser settings."
+                    : "Allow notifications to receive reminders on this device."
         );
 
-        return false;
+        return permission === "granted";
 
     }
 
@@ -1119,7 +1149,7 @@ import {
 
                 setStatus(
                     elements.permissionStatus,
-                    "Android Local Notifications plugin is not available."
+                    "Android notification integration is not connected."
                 );
 
                 return false;
@@ -1141,7 +1171,7 @@ import {
             } catch (error) {
 
                 console.error(
-                    "Android permission error:",
+                    "IQRANIX Android permission error:",
                     error
                 );
 
@@ -1155,7 +1185,6 @@ import {
             }
 
         }
-
 
         if (!("Notification" in window)) {
 
@@ -1189,7 +1218,7 @@ import {
 
 
     /* =====================================================
-       14. BROWSER TEST NOTIFICATION
+       15. BROWSER TEST NOTIFICATION
     ===================================================== */
 
     async function sendBrowserTestNotification() {
@@ -1211,9 +1240,11 @@ import {
         }
 
         const notification = new Notification(
-            "IQRANIX",
+            "IQRANIX — Islamic Companion",
             {
-                body: "Your notification setup is working. May Allah bless your day.",
+                body:
+                    "Your notification setup is working. May Allah bless your day and guide your affairs.",
+
                 tag: "iqranix-test-notification"
             }
         );
@@ -1230,7 +1261,7 @@ import {
 
 
     /* =====================================================
-       15. ANDROID TEST NOTIFICATION
+       16. ANDROID TEST NOTIFICATION
     ===================================================== */
 
     async function sendAndroidTestNotification() {
@@ -1255,25 +1286,29 @@ import {
         }
 
         await nativeNotifications.schedule({
+
             notifications: [
                 {
-                    id: 900001,
-                    title: "IQRANIX",
-                    body: "Your notification setup is working. May Allah bless your day.",
+                    id: TEST_NOTIFICATION_ID,
+
+                    title: "IQRANIX — Islamic Companion",
+
+                    body:
+                        "Your notification setup is working. May Allah bless your day and guide your affairs.",
+
                     schedule: {
                         at: new Date(Date.now() + 3000),
                         allowWhileIdle: true
-                    }
+                    },
+
+                    channelId: CHANNEL_ID
                 }
             ]
+
         });
 
     }
 
-
-    /* =====================================================
-       16. TEST NOTIFICATION
-    ===================================================== */
 
     async function sendTestNotification() {
 
@@ -1283,7 +1318,7 @@ import {
 
         setStatus(
             elements.testStatus,
-            "Preparing test notification..."
+            "Preparing your test notification..."
         );
 
         try {
@@ -1296,7 +1331,7 @@ import {
 
                 setStatus(
                     elements.testStatus,
-                    "Test notification scheduled for this device.",
+                    "Android test notification scheduled.",
                     "#0B6E4F"
                 );
 
@@ -1306,7 +1341,7 @@ import {
 
                 setStatus(
                     elements.testStatus,
-                    "Test notification sent.",
+                    "Browser test notification sent.",
                     "#0B6E4F"
                 );
 
@@ -1318,7 +1353,8 @@ import {
 
             setStatus(
                 elements.testStatus,
-                error.message || "Unable to send test notification.",
+                error.message ||
+                    "Unable to send the test notification.",
                 "#b45309"
             );
 
@@ -1334,21 +1370,26 @@ import {
 
 
     /* =====================================================
-       17. ADHAN AUDIO
+       17. ADHAN AUDIO PREVIEW
     ===================================================== */
 
     function getAdhanUrl() {
 
-        const selected = settings.adhan;
-
         const filename =
-            ADHAN_FILES[selected];
+            ADHAN_FILES[settings.adhan];
 
         if (!filename) return null;
 
+        /*
+          Files are now located in:
+          resources/adhan/
+
+          Resolve against the actual page URL.
+        */
+
         return new URL(
             ADHAN_PATH + filename,
-            document.baseURI
+            window.location.href
         ).href;
 
     }
@@ -1356,13 +1397,22 @@ import {
 
     async function previewAdhan() {
 
-        if (!elements.audio) return;
+        if (!elements.audio) {
+
+            setStatus(
+                elements.audioStatus,
+                "The audio player is missing from this page."
+            );
+
+            return;
+
+        }
 
         if (!settings.adhanEnabled) {
 
             setStatus(
                 elements.audioStatus,
-                "Enable Adhan notifications before previewing."
+                "Enable Adhan before previewing."
             );
 
             return;
@@ -1386,20 +1436,11 @@ import {
 
             if (audioPlaying) {
 
-                elements.audio.pause();
-
-                elements.audio.currentTime = 0;
-
-                audioPlaying = false;
-
-                setText(
-                    elements.previewButton,
-                    "▶ Preview Adhan"
-                );
+                stopAdhan();
 
                 setStatus(
                     elements.audioStatus,
-                    "Preview stopped."
+                    "Adhan preview stopped."
                 );
 
                 return;
@@ -1407,6 +1448,8 @@ import {
             }
 
             elements.audio.pause();
+
+            elements.audio.currentTime = 0;
 
             elements.audio.src = url;
 
@@ -1428,7 +1471,7 @@ import {
 
             setStatus(
                 elements.audioStatus,
-                "Playing the selected Adhan."
+                "Playing your selected Adhan recording."
             );
 
         } catch (error) {
@@ -1447,7 +1490,7 @@ import {
 
             setStatus(
                 elements.audioStatus,
-                "Could not play recording. Check the audio file path and try again."
+                "Unable to play this recording. Check the MP3 file location and network connection."
             );
 
         }
@@ -1474,7 +1517,49 @@ import {
 
 
     /* =====================================================
-       18. ANDROID PRAYER SCHEDULER
+       18. ANDROID NOTIFICATION CHANNEL
+    ===================================================== */
+
+    async function createPrayerChannel() {
+
+        if (
+            !nativeNotifications ||
+            typeof nativeNotifications.createChannel !== "function"
+        ) {
+            return;
+        }
+
+        try {
+
+            await nativeNotifications.createChannel({
+
+                id: CHANNEL_ID,
+
+                name: "IQRANIX Prayer Reminders",
+
+                description:
+                    "Prayer time reminders and Islamic guidance from IQRANIX.",
+
+                importance: 4,
+
+                visibility: 1
+
+            });
+
+        } catch (error) {
+
+            console.warn(
+                "IQRANIX: Notification channel setup:",
+                error
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       19. CANCEL ONLY IQRANIX PRAYER REMINDERS
     ===================================================== */
 
     async function cancelExistingAndroidNotifications() {
@@ -1486,21 +1571,32 @@ import {
             const pending =
                 await nativeNotifications.getPending();
 
-            const notifications =
+            const existing =
                 pending.notifications || [];
 
-            if (!notifications.length) return;
+            const ours = existing.filter(item => {
+
+                return (
+                    Number(item.id) >= NOTIFICATION_ID_START &&
+                    Number(item.id) < NOTIFICATION_ID_START + 10
+                );
+
+            });
+
+            if (!ours.length) return;
 
             await nativeNotifications.cancel({
-                notifications: notifications.map(item => ({
+
+                notifications: ours.map(item => ({
                     id: item.id
                 }))
+
             });
 
         } catch (error) {
 
             console.warn(
-                "IQRANIX: Could not cancel previous reminders.",
+                "IQRANIX: Could not cancel previous prayer reminders.",
                 error
             );
 
@@ -1509,13 +1605,18 @@ import {
     }
 
 
+    /* =====================================================
+       20. ANDROID PRAYER SCHEDULER
+    ===================================================== */
+
     async function scheduleAndroidPrayerNotifications() {
 
         if (!nativeNotifications) {
 
             return {
                 success: false,
-                message: "Android notification plugin is unavailable."
+                message:
+                    "Android notification integration is unavailable."
             };
 
         }
@@ -1538,10 +1639,13 @@ import {
 
             return {
                 success: false,
-                message: "Notification permission is required."
+                message:
+                    "Allow Android notification permission first."
             };
 
         }
+
+        await createPrayerChannel();
 
         prayerSchedule = readPrayerSchedule();
 
@@ -1552,7 +1656,8 @@ import {
 
             return {
                 success: false,
-                message: "No current prayer schedule is available."
+                message:
+                    "No current prayer schedule is available. Open IQRANIX Home to load prayer times."
             };
 
         }
@@ -1571,24 +1676,39 @@ import {
                 return;
             }
 
+            const reminder =
+                PRAYER_REMINDERS[event.prayer];
+
+            if (!reminder) return;
+
             notifications.push({
 
-                id: 910000 + index,
+                id: NOTIFICATION_ID_START + index,
 
-                title: `${event.name} Prayer`,
+                title: reminder.title,
 
-                body: settings.adhanEnabled
-                    ? `It is time for ${event.name}. Remember Allah and prepare for Salah.`
-                    : `Your ${event.name} prayer time has arrived.`,
+                body: reminder.body,
+
+                largeBody: reminder.body,
+
+                summaryText: reminder.reference,
 
                 schedule: {
                     at: event.date,
                     allowWhileIdle: true
                 },
 
+                channelId: CHANNEL_ID,
+
                 extra: {
                     prayer: event.prayer,
+
+                    reference: reminder.reference,
+
                     adhan: settings.adhan,
+
+                    adhanEnabled: settings.adhanEnabled,
+
                     source: "IQRANIX"
                 }
 
@@ -1603,7 +1723,8 @@ import {
 
             return {
                 success: true,
-                message: "No remaining prayer reminders today."
+                message:
+                    "No remaining enabled prayer reminders today."
             };
 
         }
@@ -1614,14 +1735,16 @@ import {
 
         return {
             success: true,
-            message: `${notifications.length} prayer reminders scheduled for today.`
+
+            message:
+                `${notifications.length} Islamic prayer reminders scheduled for today.`
         };
 
     }
 
 
     /* =====================================================
-       19. REFRESH NOTIFICATION SCHEDULE
+       21. REFRESH SCHEDULE
     ===================================================== */
 
     async function refreshNotificationSchedule() {
@@ -1634,7 +1757,7 @@ import {
 
             setStatus(
                 elements.schedulerStatus,
-                "Prayer schedule loaded. Background reminders require the Android app."
+                "Prayer times loaded. Background prayer reminders require the Android app."
             );
 
             return;
@@ -1645,12 +1768,16 @@ import {
 
             setStatus(
                 elements.schedulerStatus,
-                "Android notification plugin is not connected to this build."
+                "Android notification bridge is not connected."
             );
 
             return;
 
         }
+
+        if (scheduleRunning) return;
+
+        scheduleRunning = true;
 
         try {
 
@@ -1660,13 +1787,16 @@ import {
             setStatus(
                 elements.schedulerStatus,
                 result.message,
-                result.success ? "#0B6E4F" : "#d6b45c"
+
+                result.success
+                    ? "#0B6E4F"
+                    : "#d6b45c"
             );
 
         } catch (error) {
 
             console.error(
-                "IQRANIX Android scheduling error:",
+                "IQRANIX scheduling error:",
                 error
             );
 
@@ -1675,13 +1805,17 @@ import {
                 "Unable to schedule Android prayer reminders."
             );
 
+        } finally {
+
+            scheduleRunning = false;
+
         }
 
     }
 
 
     /* =====================================================
-       20. PRAYER SCHEDULE EVENTS
+       22. PRAYER SCHEDULE EVENTS
     ===================================================== */
 
     window.addEventListener(
@@ -1700,9 +1834,7 @@ import {
         "storage",
         async event => {
 
-            if (
-                event.key === PRAYER_SCHEDULE_KEY
-            ) {
+            if (event.key === PRAYER_SCHEDULE_KEY) {
 
                 updateNextPrayer();
 
@@ -1715,7 +1847,7 @@ import {
 
 
     /* =====================================================
-       21. PAGE VISIBILITY
+       23. PAGE VISIBILITY
     ===================================================== */
 
     document.addEventListener(
@@ -1739,7 +1871,7 @@ import {
 
 
     /* =====================================================
-       22. EVENT LISTENERS
+       24. EVENT LISTENERS
     ===================================================== */
 
     if (elements.masterToggle) {
@@ -1863,7 +1995,7 @@ import {
 
                 setStatus(
                     elements.audioStatus,
-                    "Audio file could not be loaded. Verify its location."
+                    "Audio could not be loaded. Verify the MP3 file and its location."
                 );
 
             }
@@ -1873,7 +2005,7 @@ import {
 
 
     /* =====================================================
-       23. FIREBASE AUTHENTICATION
+       25. FIREBASE AUTHENTICATION
     ===================================================== */
 
     onAuthStateChanged(
@@ -1885,8 +2017,7 @@ import {
             if (user) {
 
                 console.log(
-                    "IQRANIX notification account:",
-                    user.uid
+                    "IQRANIX notification account connected."
                 );
 
                 await loadCloudSettings(user);
@@ -1902,6 +2033,8 @@ import {
                     "Using device settings. Sign in to synchronise your preferences."
                 );
 
+                await refreshNotificationSchedule();
+
             }
 
             dispatchSettingsEvent();
@@ -1911,7 +2044,7 @@ import {
 
 
     /* =====================================================
-       24. INITIALIZE
+       26. INITIALIZATION
     ===================================================== */
 
     async function initialize() {
@@ -1927,14 +2060,22 @@ import {
         await checkNotificationPermission();
 
         console.log(
-            "IQRANIX Notifications initialized."
+            "IQRANIX Islamic Notifications initialized."
+        );
+
+        console.log(
+            "Adhan directory:",
+            new URL(
+                ADHAN_PATH,
+                window.location.href
+            ).href
         );
 
     }
 
 
     /* =====================================================
-       25. PUBLIC API
+       27. PUBLIC API
     ===================================================== */
 
     window.IqranixNotifications = {
@@ -1945,6 +2086,10 @@ import {
 
         getPrayerSchedule() {
             return prayerSchedule || readPrayerSchedule();
+        },
+
+        getPrayerReminders() {
+            return clone(PRAYER_REMINDERS);
         },
 
         save() {
@@ -1961,6 +2106,10 @@ import {
 
         test() {
             return sendTestNotification();
+        },
+
+        previewAdhan() {
+            return previewAdhan();
         },
 
         stopAdhan() {
