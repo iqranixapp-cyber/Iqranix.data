@@ -1,4 +1,4 @@
-{
+
   "project_info": {
     "project_number": "1078213163565",
     "project_id": "iqranix",
@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "1078213163565-56o5kjum8nngga7l8e00ug58m4rafafs.apps.googleusercontent.com",
+          "client_id": "1078213163565-253s26i3d3pjmrhu93451hlrvsn1q2fu.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.iqranix.app",
-            "certificate_hash": "d75da73ed38430758f69d30b3a96aeac1692384b"
+            "certificate_hash": "e363ad8ff3fe1fc6e7c32fd464f967a72132cf51"
           }
         },
         {
