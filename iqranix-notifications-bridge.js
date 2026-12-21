@@ -1,28 +1,25 @@
+
 "use strict";
 
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { FirebaseMessaging } from "@capacitor-firebase/messaging";
 
-/* =========================================================
+/* ============================================================
    IQRANIX — ANDROID NOTIFICATION BRIDGE
    Capacitor 8
    Firebase Messaging 8.7.0
    Local Notifications 8.3.2
-========================================================= */
+============================================================ */
 
 const NativeNotifications = LocalNotifications;
 const NativeMessaging = FirebaseMessaging;
 
-/* ---------------------------------------------------------
-   EXPOSE NATIVE PLUGINS
---------------------------------------------------------- */
-
 window.IqranixNativeNotifications = NativeNotifications;
 window.IqranixNativeMessaging = NativeMessaging;
 
-/* ---------------------------------------------------------
-   PERMISSION MANAGEMENT
---------------------------------------------------------- */
+/* ============================================================
+   1. CHECK PERMISSIONS
+============================================================ */
 
 async function checkNotificationPermissions() {
     const [local, remote] = await Promise.all([
@@ -33,86 +30,133 @@ async function checkNotificationPermissions() {
     return {
         local,
         remote,
+        localGranted: local.display === "granted",
+        remoteGranted: remote.receive === "granted",
         granted:
             local.display === "granted" &&
             remote.receive === "granted"
     };
 }
+
+/* ============================================================
+   2. REQUEST PERMISSIONS
+============================================================ */
 
 async function requestNotificationPermissions() {
+
+    // Request Firebase remote notification permission.
+    const remote = await NativeMessaging.requestPermissions();
+
+    // Request local notification permission.
     const local = await NativeNotifications.requestPermissions();
 
-    const remote = await NativeMessaging.checkPermissions();
-
-    return {
+    const result = {
         local,
         remote,
+        localGranted: local.display === "granted",
+        remoteGranted: remote.receive === "granted",
         granted:
             local.display === "granted" &&
             remote.receive === "granted"
     };
+
+    window.dispatchEvent(
+        new CustomEvent("iqranixNotificationPermissionChanged", {
+            detail: result
+        })
+    );
+
+    console.log("[IQRANIX] Notification permission result:", result);
+
+    return result;
 }
 
-/* ---------------------------------------------------------
-   FIREBASE CLOUD MESSAGING TOKEN
---------------------------------------------------------- */
+/* ============================================================
+   3. GET FCM TOKEN
+============================================================ */
 
 async function getFCMToken() {
-    const permissions = await NativeMessaging.checkPermissions();
 
-    if (permissions.receive !== "granted") {
-        throw new Error("Notification permission has not been granted.");
+    const permission = await NativeMessaging.checkPermissions();
+
+    if (permission.receive !== "granted") {
+        throw new Error("FCM notification permission is not granted.");
     }
 
     const result = await NativeMessaging.getToken();
 
-    if (!result?.token) {
-        throw new Error("Firebase did not return a notification token.");
+    if (!result || !result.token) {
+        throw new Error("Firebase did not return an FCM token.");
     }
 
     return result.token;
 }
 
-/* ---------------------------------------------------------
-   NOTIFICATION EVENTS
---------------------------------------------------------- */
+/* ============================================================
+   4. REGISTER NATIVE EVENT LISTENERS
+============================================================ */
 
-NativeMessaging.addListener(
-    "tokenReceived",
-    event => {
-        window.dispatchEvent(
-            new CustomEvent("iqranixFCMTokenReceived", {
-                detail: event
-            })
-        );
-    }
-);
+async function initializeNotificationListeners() {
 
-NativeMessaging.addListener(
-    "notificationReceived",
-    event => {
-        window.dispatchEvent(
-            new CustomEvent("iqranixRemoteNotificationReceived", {
-                detail: event
-            })
-        );
-    }
-);
+    await Promise.all([
 
-NativeMessaging.addListener(
-    "notificationActionPerformed",
-    event => {
-        window.dispatchEvent(
-            new CustomEvent("iqranixNotificationActionPerformed", {
-                detail: event
-            })
-        );
-    }
-);
+        NativeMessaging.addListener(
+            "tokenReceived",
+            event => {
 
-/* ---------------------------------------------------------
-   PUBLIC API
---------------------------------------------------------- */
+                console.log("[IQRANIX] FCM token received.");
+
+                window.dispatchEvent(
+                    new CustomEvent("iqranixFCMTokenReceived", {
+                        detail: {
+                            token: event?.token
+                        }
+                    })
+                );
+            }
+        ),
+
+        NativeMessaging.addListener(
+            "notificationReceived",
+            event => {
+
+                window.dispatchEvent(
+                    new CustomEvent("iqranixRemoteNotificationReceived", {
+                        detail: event
+                    })
+                );
+            }
+        ),
+
+        NativeMessaging.addListener(
+            "notificationActionPerformed",
+            event => {
+
+                window.dispatchEvent(
+                    new CustomEvent("iqranixNotificationActionPerformed", {
+                        detail: event
+                    })
+                );
+            }
+        )
+
+    ]);
+
+    console.log("[IQRANIX] Native notification listeners initialized.");
+
+    window.dispatchEvent(
+        new CustomEvent("iqranixNativeNotificationsReady", {
+            detail: {
+                available: true,
+                messagingAvailable: true
+            }
+        })
+    );
+}
+
+/* ============================================================
+   5. PUBLIC API
+============================================================ */
 
 window.IqranixAndroidNotifications = {
     checkPermissions: checkNotificationPermissions,
@@ -120,19 +164,26 @@ window.IqranixAndroidNotifications = {
     getFCMToken
 };
 
-/* ---------------------------------------------------------
-   READY EVENT
---------------------------------------------------------- */
+/* ============================================================
+   6. INITIALIZE
+============================================================ */
 
-window.dispatchEvent(
-    new CustomEvent("iqranixNativeNotificationsReady", {
-        detail: {
-            available: true,
-            messagingAvailable: true
-        }
-    })
-);
+initializeNotificationListeners().catch(error => {
 
-console.log(
-    "[IQRANIX] Native notification and Firebase Messaging bridge ready."
-);
+    console.error(
+        "[IQRANIX] Notification bridge initialization failed:",
+        error
+    );
+
+    window.dispatchEvent(
+        new CustomEvent("iqranixNativeNotificationsReady", {
+            detail: {
+                available: false,
+                messagingAvailable: false,
+                error: error?.message || String(error)
+            }
+        })
+    );
+});
+
+console.log("[IQRANIX] Notification bridge loaded.");
