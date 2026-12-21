@@ -1,14 +1,14 @@
 
 /* ============================================================
    IQRANIX — AUTOMATIC ANDROID PAGE BUILDER
+   Complete replacement
 
-   Automatically discovers JavaScript modules referenced
-   by every HTML page inside www/.
-
-   - No manually maintained page list.
-   - Shared Firebase module instances.
-   - Android Firebase configuration.
-   - Original website files remain unchanged.
+   - Discovers local JavaScript modules across all HTML pages.
+   - Uses Android Firebase configuration.
+   - Resolves Firebase CDN imports through npm Firebase.
+   - Shares common modules through esbuild splitting.
+   - Preserves generated login and notification bundles.
+   - Avoids treating CSS content as JavaScript.
 ============================================================ */
 
 const esbuild = require("esbuild");
@@ -105,6 +105,25 @@ function resolveLocalScript(htmlFile, src) {
     return normalized;
 }
 
+/*
+ * Detect CSS accidentally referenced as a JavaScript module.
+ * These files are reported and left untouched rather than
+ * passed to esbuild as JavaScript.
+ */
+
+function looksLikeCss(source) {
+    const content = source
+        .replace(/^\uFEFF/, "")
+        .trimStart();
+
+    if (!content) return false;
+
+    return (
+        /^\/\*[\s\S]*?\*\/\s*(?:\.|#|:root\b|@media\b|@import\b|@font-face\b)/i.test(content) ||
+        /^(?:\.[-\w#:[\]="' >+~*,]+|#[\w-]+|:root|body|html|\*|@media|@import|@font-face)\s*\{/i.test(content)
+    );
+}
+
 function getEntryName(sourceFile) {
     const relative = path.relative(WWW, sourceFile);
 
@@ -118,20 +137,25 @@ function getOutputReference(sourceFile) {
     const relative = path.relative(WWW, sourceFile);
 
     return "./android-bundles/" +
-        relative.replace(/\.js$/i, ".js")
+        relative
+            .replace(/\.js$/i, ".js")
             .replace(/\\/g, "/");
 }
+
+/*
+ * Firebase resolver.
+ *
+ * IMPORTANT:
+ * build.resolve() returns the actual absolute npm package
+ * path. Returning "firebase/auth" directly from onResolve
+ * is not valid because esbuild expects a resolved path.
+ */
 
 function firebasePlugin() {
     return {
         name: "iqranix-android-firebase",
 
         setup(build) {
-
-            /*
-             * All page imports of the original website
-             * Firebase config use the Android config.
-             */
 
             build.onResolve(
                 {
@@ -145,25 +169,37 @@ function firebasePlugin() {
                 })
             );
 
-            /*
-             * Convert Firebase CDN module imports into
-             * installed npm Firebase module imports.
-             */
-
             build.onResolve(
                 {
                     filter: /^https:\/\/www\.gstatic\.com\/firebasejs\/12\.17\.1\/firebase-[a-z0-9-]+\.js$/i
                 },
-                args => {
+                async args => {
                     const match = args.path.match(
                         /firebase-([a-z0-9-]+)\.js$/i
                     );
 
-                    if (!match) return;
+                    if (!match) {
+                        return;
+                    }
 
-                    return {
-                        path: `firebase/${match[1]}`
-                    };
+                    const packagePath =
+                        `firebase/${match[1]}`;
+
+                    const result = await build.resolve(
+                        packagePath,
+                        {
+                            resolveDir: ROOT,
+                            kind: "import"
+                        }
+                    );
+
+                    if (result.errors.length) {
+                        return {
+                            errors: result.errors
+                        };
+                    }
+
+                    return result;
                 }
             );
         }
@@ -202,10 +238,10 @@ async function main() {
 
     const entries = new Map();
     const pageReferences = [];
+    const skippedCss = new Set();
 
     /*
-     * Discover every local JavaScript module referenced
-     * by every HTML page.
+     * Discover scripts across all HTML pages.
      */
 
     for (const htmlFile of htmlFiles) {
@@ -228,6 +264,28 @@ async function main() {
                 );
             }
 
+            /*
+             * Existing generated bundles are already built.
+             * Do not bundle them again.
+             */
+
+            if (/\.bundle\.js$/i.test(sourceFile)) {
+                continue;
+            }
+
+            const source = fs.readFileSync(
+                sourceFile,
+                "utf8"
+            );
+
+            if (looksLikeCss(source)) {
+                skippedCss.add(
+                    path.relative(WWW, sourceFile)
+                );
+
+                continue;
+            }
+
             if (!entries.has(sourceFile)) {
                 entries.set(
                     sourceFile,
@@ -246,7 +304,7 @@ async function main() {
 
     if (!entries.size) {
         throw new Error(
-            "No local JavaScript module entry points were discovered."
+            "No valid JavaScript entry points were discovered."
         );
     }
 
@@ -258,8 +316,23 @@ async function main() {
         `Discovered ${entries.size} JavaScript entry points.`
     );
 
+    if (skippedCss.size) {
+        console.warn("");
+        console.warn(
+            "WARNING: CSS content was found in JavaScript references:"
+        );
+
+        for (const file of skippedCss) {
+            console.warn(`  - ${file}`);
+        }
+
+        console.warn(
+            "These references were not bundled. Check their HTML script tags and correct the file extensions if necessary."
+        );
+    }
+
     /*
-     * Rebuild generated Android bundles.
+     * Clean previous generated bundles.
      */
 
     fs.rmSync(OUTPUT, {
@@ -276,6 +349,10 @@ async function main() {
     for (const [sourceFile, entryName] of entries) {
         entryPoints[entryName] = sourceFile;
     }
+
+    /*
+     * Bundle all discovered page modules.
+     */
 
     await esbuild.build({
         entryPoints,
@@ -299,8 +376,8 @@ async function main() {
     });
 
     /*
-     * Update each Android HTML page to reference its
-     * corresponding generated JavaScript bundle.
+     * Rewrite HTML references to generated bundles.
+     * Only Android copies inside www are modified.
      */
 
     const htmlUpdates = new Map();
@@ -309,7 +386,10 @@ async function main() {
         if (!htmlUpdates.has(reference.htmlFile)) {
             htmlUpdates.set(
                 reference.htmlFile,
-                fs.readFileSync(reference.htmlFile, "utf8")
+                fs.readFileSync(
+                    reference.htmlFile,
+                    "utf8"
+                )
             );
         }
 
@@ -317,17 +397,27 @@ async function main() {
             reference.sourceFile
         );
 
-        const html = htmlUpdates.get(reference.htmlFile);
+        const currentHtml = htmlUpdates.get(
+            reference.htmlFile
+        );
+
+        const updatedHtml = currentHtml.replace(
+            reference.original,
+            reference.original.replace(
+                reference.src,
+                outputReference
+            )
+        );
+
+        if (updatedHtml === currentHtml) {
+            throw new Error(
+                `Could not rewrite script reference "${reference.src}" in ${path.relative(WWW, reference.htmlFile)}`
+            );
+        }
 
         htmlUpdates.set(
             reference.htmlFile,
-            html.replace(
-                reference.original,
-                reference.original.replace(
-                    reference.src,
-                    outputReference
-                )
-            )
+            updatedHtml
         );
     }
 
@@ -344,16 +434,19 @@ async function main() {
         );
     }
 
+    console.log("");
     console.log("========================================");
-    console.log("ANDROID BUILD DISCOVERY COMPLETE");
-    console.log(`HTML pages: ${htmlFiles.length}`);
-    console.log(`JavaScript modules: ${entries.size}`);
+    console.log("ANDROID PAGE BUILD COMPLETE");
+    console.log(`HTML pages scanned: ${htmlFiles.length}`);
+    console.log(`JavaScript entries: ${entries.size}`);
+    console.log(`CSS references skipped: ${skippedCss.size}`);
     console.log("Shared module splitting: enabled");
     console.log("========================================");
 }
 
 main().catch(error => {
-    console.error("ANDROID PAGE BUILD FAILED");
+    console.error("");
+    console.error("ANDROID PAGE BUILD FAILED:");
     console.error(error);
     process.exit(1);
 });
