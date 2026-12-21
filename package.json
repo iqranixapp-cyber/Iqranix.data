@@ -7,7 +7,7 @@
     "build:krisp": "esbuild iqranix-krisp-entry.js --bundle --format=esm --platform=browser --target=es2022 --outfile=iqranix-krisp.bundle.js",
     "build:notifications": "esbuild iqranix-notifications-bridge.js --bundle --format=esm --platform=browser --target=es2022 --outfile=www/iqranix-notifications-bridge.bundle.js",
     "build:android-pages": "node build-android-pages.js",
-    "build": "node prepare-web.js && node build-android-pages.js && esbuild login-android.js --bundle --format=esm --platform=browser --target=es2022 --outfile=www/login-android.bundle.js && npm run build:notifications",
+    "build": "node prepare-web.js && esbuild login-android.js --bundle --format=esm --platform=browser --target=es2022 --outfile=www/login-android.bundle.js && node build-android-pages.js && npm run build:notifications",
     "cap:sync": "npx cap sync android",
     "assets:android": "npx capacitor-assets generate --android --assetPath resources"
   },
@@ -17,7 +17,7 @@
     "@capacitor/android": "^8.0.0",
     "@capacitor-firebase/authentication": "^8.0.0",
     "@capacitor-firebase/messaging": "^8.0.0",
-    "@capacitor/local-notifications": "^8.3.0",
+    "@capacitor-local-notifications": "^8.3.0",
     "@capacitor/geolocation": "^8.0.0",
     "firebase": "12.17.1"
   },
