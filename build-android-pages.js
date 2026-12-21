@@ -1,12 +1,14 @@
 
 /* ============================================================
-   IQRANIX — ANDROID PAGE AUTHENTICATION BUILD
+   IQRANIX — AUTOMATIC ANDROID PAGE BUILDER
 
-   Purpose:
-   - Use firebase-config-android.js in Android page bundles.
-   - Keep the original website firebase-config.js unchanged.
-   - Bundle Home, Community, Community Navigation and Account.
-   - Share Firebase modules between page entry points.
+   Automatically discovers JavaScript modules referenced
+   by every HTML page inside www/.
+
+   - No manually maintained page list.
+   - Shared Firebase module instances.
+   - Android Firebase configuration.
+   - Original website files remain unchanged.
 ============================================================ */
 
 const esbuild = require("esbuild");
@@ -17,70 +19,248 @@ const ROOT = process.cwd();
 const WWW = path.join(ROOT, "www");
 const OUTPUT = path.join(WWW, "android-bundles");
 
-const ENTRY_POINTS = {
-    "home.android": "home.js",
-    "community.android": "community.js",
-    "community-nav.android": "community-nav.js",
-    "account.android": "account.js"
-};
+const EXCLUDED_DIRECTORIES = new Set([
+    "android-bundles",
+    "node_modules"
+]);
 
-const HTML_PAGES = {
-    "index.html": {
-        "home.js": "android-bundles/home.android.js"
-    },
+function walk(directory) {
+    const results = [];
 
-    "community.html": {
-        "community.js": "android-bundles/community.android.js",
-        "community-nav.js": "android-bundles/community-nav.android.js"
-    },
-
-    "account.html": {
-        "account.js": "android-bundles/account.android.js",
-        "community-nav.js": "android-bundles/community-nav.android.js"
+    if (!fs.existsSync(directory)) {
+        return results;
     }
-};
 
-function replaceScriptReference(html, original, replacement) {
-    const normalReference = `src="${original}"`;
-    const relativeReference = `src="./${original}"`;
+    for (const item of fs.readdirSync(directory, {
+        withFileTypes: true
+    })) {
+        const fullPath = path.join(directory, item.name);
 
-    html = html.split(normalReference)
-        .join(`src="./${replacement}"`);
+        if (item.isDirectory()) {
+            if (!EXCLUDED_DIRECTORIES.has(item.name)) {
+                results.push(...walk(fullPath));
+            }
+        } else {
+            results.push(fullPath);
+        }
+    }
 
-    html = html.split(relativeReference)
-        .join(`src="./${replacement}"`);
+    return results;
+}
 
-    return html;
+function getHtmlFiles() {
+    return walk(WWW).filter(file =>
+        file.toLowerCase().endsWith(".html")
+    );
+}
+
+function getModuleScripts(html) {
+    const scripts = [];
+
+    const regex =
+        /<script\b(?=[^>]*\btype\s*=\s*["']module["'])(?=[^>]*\bsrc\s*=\s*["']([^"']+)["'])[^>]*>\s*<\/script\s*>/gi;
+
+    let match;
+
+    while ((match = regex.exec(html)) !== null) {
+        scripts.push({
+            original: match[0],
+            src: match[1]
+        });
+    }
+
+    return scripts;
+}
+
+function isLocalJavaScript(src) {
+    if (!src || /^(https?:|\/\/|data:|blob:)/i.test(src)) {
+        return false;
+    }
+
+    const clean = src.split("?")[0].split("#")[0];
+
+    return clean.toLowerCase().endsWith(".js");
+}
+
+function resolveLocalScript(htmlFile, src) {
+    const clean = decodeURIComponent(
+        src.split("?")[0].split("#")[0]
+    );
+
+    const absolute = clean.startsWith("/")
+        ? path.join(WWW, clean.slice(1))
+        : path.resolve(path.dirname(htmlFile), clean);
+
+    const normalized = path.normalize(absolute);
+
+    if (
+        normalized !== WWW &&
+        !normalized.startsWith(WWW + path.sep)
+    ) {
+        throw new Error(
+            `Script escapes www directory: ${src}`
+        );
+    }
+
+    return normalized;
+}
+
+function getEntryName(sourceFile) {
+    const relative = path.relative(WWW, sourceFile);
+
+    return relative
+        .replace(/\\/g, "/")
+        .replace(/\.js$/i, "")
+        .replace(/[^a-zA-Z0-9/_-]/g, "_");
+}
+
+function getOutputReference(sourceFile) {
+    const relative = path.relative(WWW, sourceFile);
+
+    return "./android-bundles/" +
+        relative.replace(/\.js$/i, ".js")
+            .replace(/\\/g, "/");
+}
+
+function firebasePlugin() {
+    return {
+        name: "iqranix-android-firebase",
+
+        setup(build) {
+
+            /*
+             * All page imports of the original website
+             * Firebase config use the Android config.
+             */
+
+            build.onResolve(
+                {
+                    filter: /(^|\/)firebase-config\.js$/
+                },
+                () => ({
+                    path: path.join(
+                        ROOT,
+                        "firebase-config-android.js"
+                    )
+                })
+            );
+
+            /*
+             * Convert Firebase CDN module imports into
+             * installed npm Firebase module imports.
+             */
+
+            build.onResolve(
+                {
+                    filter: /^https:\/\/www\.gstatic\.com\/firebasejs\/12\.17\.1\/firebase-[a-z0-9-]+\.js$/i
+                },
+                args => {
+                    const match = args.path.match(
+                        /firebase-([a-z0-9-]+)\.js$/i
+                    );
+
+                    if (!match) return;
+
+                    return {
+                        path: `firebase/${match[1]}`
+                    };
+                }
+            );
+        }
+    };
 }
 
 async function main() {
     console.log("========================================");
-    console.log("IQRANIX ANDROID PAGE BUILD");
+    console.log("IQRANIX AUTOMATIC ANDROID PAGE BUILD");
     console.log("========================================");
 
     if (!fs.existsSync(WWW)) {
         throw new Error(
-            "www directory does not exist. Run prepare-web.js first."
+            "www directory not found. Run prepare-web.js first."
         );
     }
 
-    if (!fs.existsSync(
-        path.join(ROOT, "firebase-config-android.js")
-    )) {
+    const androidConfig = path.join(
+        ROOT,
+        "firebase-config-android.js"
+    );
+
+    if (!fs.existsSync(androidConfig)) {
         throw new Error(
-            "firebase-config-android.js was not found."
+            "firebase-config-android.js not found."
         );
     }
 
-    for (const [entryName, sourceFile] of Object.entries(ENTRY_POINTS)) {
-        const sourcePath = path.join(ROOT, sourceFile);
+    const htmlFiles = getHtmlFiles();
 
-        if (!fs.existsSync(sourcePath)) {
-            throw new Error(
-                `Required source file missing: ${sourceFile}`
+    if (!htmlFiles.length) {
+        throw new Error(
+            "No HTML pages found inside www."
+        );
+    }
+
+    const entries = new Map();
+    const pageReferences = [];
+
+    /*
+     * Discover every local JavaScript module referenced
+     * by every HTML page.
+     */
+
+    for (const htmlFile of htmlFiles) {
+        const html = fs.readFileSync(htmlFile, "utf8");
+        const scripts = getModuleScripts(html);
+
+        for (const script of scripts) {
+            if (!isLocalJavaScript(script.src)) {
+                continue;
+            }
+
+            const sourceFile = resolveLocalScript(
+                htmlFile,
+                script.src
             );
+
+            if (!fs.existsSync(sourceFile)) {
+                throw new Error(
+                    `Missing JavaScript module:\n${script.src}\nReferenced by:\n${path.relative(WWW, htmlFile)}`
+                );
+            }
+
+            if (!entries.has(sourceFile)) {
+                entries.set(
+                    sourceFile,
+                    getEntryName(sourceFile)
+                );
+            }
+
+            pageReferences.push({
+                htmlFile,
+                original: script.original,
+                src: script.src,
+                sourceFile
+            });
         }
     }
+
+    if (!entries.size) {
+        throw new Error(
+            "No local JavaScript module entry points were discovered."
+        );
+    }
+
+    console.log(
+        `Discovered ${htmlFiles.length} HTML pages.`
+    );
+
+    console.log(
+        `Discovered ${entries.size} JavaScript entry points.`
+    );
+
+    /*
+     * Rebuild generated Android bundles.
+     */
 
     fs.rmSync(OUTPUT, {
         recursive: true,
@@ -91,13 +271,14 @@ async function main() {
         recursive: true
     });
 
+    const entryPoints = {};
+
+    for (const [sourceFile, entryName] of entries) {
+        entryPoints[entryName] = sourceFile;
+    }
+
     await esbuild.build({
-        entryPoints: Object.fromEntries(
-            Object.entries(ENTRY_POINTS).map(([name, file]) => [
-                name,
-                path.join(ROOT, file)
-            ])
-        ),
+        entryPoints,
 
         bundle: true,
         splitting: true,
@@ -113,103 +294,66 @@ async function main() {
         sourcemap: false,
 
         plugins: [
-            {
-                name: "iqranix-android-firebase",
-
-                setup(build) {
-
-                    /*
-                     * Redirect page imports of the website
-                     * Firebase configuration to the Android
-                     * configuration.
-                     */
-
-                    build.onResolve(
-                        {
-                            filter: /(^|\/)firebase-config\.js$/
-                        },
-                        () => ({
-                            path: path.join(
-                                ROOT,
-                                "firebase-config-android.js"
-                            )
-                        })
-                    );
-
-                    /*
-                     * Replace Firebase CDN imports with the
-                     * installed Firebase npm package.
-                     */
-
-                    build.onResolve(
-                        {
-                            filter: /^https:\/\/www\.gstatic\.com\/firebasejs\/12\.17\.1\/firebase-(app|auth|firestore|storage)\.js$/
-                        },
-                        args => {
-                            const match = args.path.match(
-                                /firebase-(app|auth|firestore|storage)\.js$/
-                            );
-
-                            if (!match) {
-                                return;
-                            }
-
-                            return {
-                                path: `firebase/${match[1]}`
-                            };
-                        }
-                    );
-                }
-            }
+            firebasePlugin()
         ]
     });
 
-    console.log("Android page bundles created.");
-
     /*
-     * Rewrite only the Android copies inside www/.
-     * Original website HTML files remain unchanged.
+     * Update each Android HTML page to reference its
+     * corresponding generated JavaScript bundle.
      */
 
-    for (const [htmlFile, replacements] of Object.entries(HTML_PAGES)) {
-        const htmlPath = path.join(WWW, htmlFile);
+    const htmlUpdates = new Map();
 
-        if (!fs.existsSync(htmlPath)) {
-            throw new Error(
-                `Required Android HTML file missing: ${htmlFile}`
+    for (const reference of pageReferences) {
+        if (!htmlUpdates.has(reference.htmlFile)) {
+            htmlUpdates.set(
+                reference.htmlFile,
+                fs.readFileSync(reference.htmlFile, "utf8")
             );
         }
 
-        let html = fs.readFileSync(htmlPath, "utf8");
+        const outputReference = getOutputReference(
+            reference.sourceFile
+        );
 
-        for (const [original, replacement] of Object.entries(replacements)) {
-            const before = html;
+        const html = htmlUpdates.get(reference.htmlFile);
 
-            html = replaceScriptReference(
-                html,
-                original,
-                replacement
-            );
+        htmlUpdates.set(
+            reference.htmlFile,
+            html.replace(
+                reference.original,
+                reference.original.replace(
+                    reference.src,
+                    outputReference
+                )
+            )
+        );
+    }
 
-            if (html === before) {
-                throw new Error(
-                    `Could not find script reference "${original}" in ${htmlFile}.`
-                );
-            }
-        }
+    for (const [htmlFile, updatedHtml] of htmlUpdates) {
+        fs.writeFileSync(
+            htmlFile,
+            updatedHtml,
+            "utf8"
+        );
 
-        fs.writeFileSync(htmlPath, html, "utf8");
-
-        console.log(`Updated Android scripts: ${htmlFile}`);
+        console.log(
+            "Updated:",
+            path.relative(WWW, htmlFile)
+        );
     }
 
     console.log("========================================");
-    console.log("ANDROID PAGE BUILD COMPLETE");
+    console.log("ANDROID BUILD DISCOVERY COMPLETE");
+    console.log(`HTML pages: ${htmlFiles.length}`);
+    console.log(`JavaScript modules: ${entries.size}`);
+    console.log("Shared module splitting: enabled");
     console.log("========================================");
 }
 
 main().catch(error => {
-    console.error("ANDROID PAGE BUILD FAILED:");
+    console.error("ANDROID PAGE BUILD FAILED");
     console.error(error);
     process.exit(1);
 });
