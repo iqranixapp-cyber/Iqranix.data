@@ -1,14 +1,16 @@
+
 /* ============================================================
    IQRANIX — ANDROID FIREBASE CONFIGURATION
    Firebase SDK 12.17.1
    Capacitor 8
 
    Includes:
-   - Existing Firebase authentication
-   - Existing Firestore initialization
-   - Android FCM token registration
-   - Automatic token refresh handling
-   - Per-user device token storage
+   - Firebase authentication
+   - Firestore
+   - FCM token registration
+   - Token refresh handling
+   - Permission change handling
+   - Authentication-aware registration
 ============================================================ */
 
 import { Capacitor } from "@capacitor/core";
@@ -36,7 +38,6 @@ import {
     FirebaseMessaging
 } from "@capacitor-firebase/messaging";
 
-
 /* ============================================================
    1. FIREBASE CONFIGURATION
 ============================================================ */
@@ -51,7 +52,6 @@ const firebaseConfig = {
     measurementId: "G-PKVQ3070SY"
 };
 
-
 /* ============================================================
    2. INITIALIZE FIREBASE
 ============================================================ */
@@ -59,6 +59,10 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 const isNative = Capacitor.isNativePlatform();
+
+const isAndroid =
+    isNative &&
+    Capacitor.getPlatform() === "android";
 
 const auth = initializeAuth(
     app,
@@ -74,23 +78,19 @@ const auth = initializeAuth(
 
 const db = getFirestore(app);
 
-
 /* ============================================================
-   3. FCM DEVICE TOKEN REGISTRATION
+   3. FCM REGISTRATION STATE
 ============================================================ */
 
 let currentUser = null;
 let currentToken = null;
-let registrationInProgress = false;
 let pendingToken = null;
 
-const isAndroid =
-    isNative &&
-    Capacitor.getPlatform() === "android";
-
+let registrationInProgress = false;
+let bridgeReady = false;
 
 /* ============================================================
-   4. SAVE TOKEN TO AUTHENTICATED USER
+   4. SAVE DEVICE TOKEN
 ============================================================ */
 
 async function saveDeviceToken(uid, token) {
@@ -110,7 +110,7 @@ async function saveDeviceToken(uid, token) {
     await setDoc(
         tokenReference,
         {
-            token,
+            token: token,
             platform: "android",
             active: true,
             app: "iqranix",
@@ -124,20 +124,19 @@ async function saveDeviceToken(uid, token) {
     currentToken = token;
 
     console.log(
-        "[IQRANIX] FCM device token registered."
+        "[IQRANIX] FCM token successfully saved to Firestore."
     );
 
     return true;
 }
 
-
 /* ============================================================
-   5. GET AND REGISTER CURRENT TOKEN
+   5. REGISTER CURRENT DEVICE
 ============================================================ */
 
 async function registerCurrentDevice() {
 
-    if (!isAndroid || !currentUser) {
+    if (!isAndroid || !currentUser || !bridgeReady) {
         return false;
     }
 
@@ -153,8 +152,9 @@ async function registerCurrentDevice() {
             await FirebaseMessaging.checkPermissions();
 
         if (permission.receive !== "granted") {
+
             console.log(
-                "[IQRANIX] FCM permission not granted."
+                "[IQRANIX] FCM permission has not been granted."
             );
 
             return false;
@@ -173,9 +173,7 @@ async function registerCurrentDevice() {
         }
 
         if (!token) {
-            throw new Error(
-                "Firebase did not return an FCM token."
-            );
+            throw new Error("FCM token was empty.");
         }
 
         return await saveDeviceToken(
@@ -195,9 +193,13 @@ async function registerCurrentDevice() {
     } finally {
 
         registrationInProgress = false;
+
+        // Process a token refresh that arrived during registration.
+        if (pendingToken && currentUser) {
+            registerCurrentDevice();
+        }
     }
 }
-
 
 /* ============================================================
    6. HANDLE TOKEN REFRESH
@@ -215,12 +217,13 @@ window.addEventListener(
 
         pendingToken = token;
 
-        if (currentUser) {
+        console.log("[IQRANIX] FCM token refresh received.");
+
+        if (currentUser && bridgeReady) {
             registerCurrentDevice();
         }
     }
 );
-
 
 /* ============================================================
    7. HANDLE PERMISSION CHANGES
@@ -241,9 +244,35 @@ window.addEventListener(
     }
 );
 
+/* ============================================================
+   8. HANDLE BRIDGE INITIALIZATION
+============================================================ */
+
+window.addEventListener(
+    "iqranixNativeNotificationsReady",
+    event => {
+
+        if (!isAndroid) {
+            return;
+        }
+
+        bridgeReady =
+            event.detail?.available === true &&
+            event.detail?.messagingAvailable === true;
+
+        console.log(
+            "[IQRANIX] Notification bridge status:",
+            bridgeReady
+        );
+
+        if (bridgeReady && currentUser) {
+            registerCurrentDevice();
+        }
+    }
+);
 
 /* ============================================================
-   8. FIREBASE AUTHENTICATION STATE
+   9. AUTHENTICATION STATE
 ============================================================ */
 
 if (isAndroid) {
@@ -256,6 +285,8 @@ if (isAndroid) {
 
             if (!currentUser) {
 
+                currentToken = null;
+
                 console.log(
                     "[IQRANIX] No authenticated user for FCM registration."
                 );
@@ -264,17 +295,19 @@ if (isAndroid) {
             }
 
             console.log(
-                "[IQRANIX] Registering device for authenticated user."
+                "[IQRANIX] Authenticated user detected:",
+                currentUser.uid
             );
 
-            registerCurrentDevice();
+            if (bridgeReady) {
+                registerCurrentDevice();
+            }
         }
     );
 }
 
-
 /* ============================================================
-   9. PUBLIC FCM REGISTRATION API
+   10. PUBLIC FCM API
 ============================================================ */
 
 window.IQRANIXFCM = {
@@ -282,9 +315,11 @@ window.IQRANIXFCM = {
     registerDevice: registerCurrentDevice,
 
     getStatus() {
+
         return {
             native: isNative,
             android: isAndroid,
+            bridgeReady,
             authenticated: !!currentUser,
             registered: !!currentToken
         };
@@ -292,9 +327,8 @@ window.IQRANIXFCM = {
 
 };
 
-
 /* ============================================================
-   10. EXPORT FIREBASE INSTANCES
+   11. EXPORT FIREBASE INSTANCES
 ============================================================ */
 
 export {
@@ -305,5 +339,5 @@ export {
 
 console.log(
     "IQRANIX Firebase initialized:",
-    isNative ? "Android" : "Browser"
+    isAndroid ? "Android" : isNative ? "Native" : "Browser"
 );
