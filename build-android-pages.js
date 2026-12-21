@@ -1,4 +1,3 @@
-
 /* ============================================================
    IQRANIX — AUTOMATIC ANDROID PAGE BUILDER
    Complete replacement
@@ -8,6 +7,8 @@
    - Resolves Firebase CDN imports through npm Firebase.
    - Shares common modules through esbuild splitting.
    - Preserves generated login and notification bundles.
+   - Automatically injects the notification bridge into
+     every generated Android HTML page.
    - Detects CSS content accidentally referenced as JavaScript.
 ============================================================ */
 
@@ -18,6 +19,14 @@ const path = require("path");
 const ROOT = process.cwd();
 const WWW = path.join(ROOT, "www");
 const OUTPUT = path.join(WWW, "android-bundles");
+
+const NOTIFICATION_BUNDLE = path.join(
+    WWW,
+    "iqranix-notifications-bridge.bundle.js"
+);
+
+const NOTIFICATION_SCRIPT_MARKER =
+    "data-iqranix-notifications";
 
 const EXCLUDED_DIRECTORIES = new Set([
     "android-bundles",
@@ -115,9 +124,6 @@ function resolveLocalScript(htmlFile, src) {
 
 /* ============================================================
    3. CSS DETECTION
-
-   Prevent CSS files accidentally referenced as JavaScript
-   from being passed to esbuild.
 ============================================================ */
 
 function looksLikeCss(source) {
@@ -159,14 +165,6 @@ function getOutputReference(sourceFile) {
 
 /* ============================================================
    5. ANDROID FIREBASE RESOLVER
-
-   Redirects website Firebase configuration imports to the
-   Android configuration.
-
-   Firebase CDN imports are redirected to npm Firebase.
-
-   IMPORTANT:
-   esbuild requires "import-statement" as the resolver kind.
 ============================================================ */
 
 function firebasePlugin() {
@@ -174,8 +172,6 @@ function firebasePlugin() {
         name: "iqranix-android-firebase",
 
         setup(build) {
-
-            /* Redirect firebase-config.js */
 
             build.onResolve(
                 {
@@ -188,8 +184,6 @@ function firebasePlugin() {
                     )
                 })
             );
-
-            /* Redirect Firebase CDN modules */
 
             build.onResolve(
                 {
@@ -230,7 +224,55 @@ function firebasePlugin() {
 }
 
 /* ============================================================
-   6. MAIN BUILD PROCESS
+   6. NOTIFICATION BRIDGE INJECTION
+
+   The notification bundle is built separately by:
+   npm run build:notifications
+
+   It must exist before this builder runs.
+============================================================ */
+
+function getNotificationScriptReference(htmlFile) {
+
+    let relative = path.relative(
+        path.dirname(htmlFile),
+        NOTIFICATION_BUNDLE
+    );
+
+    relative = relative.replace(/\\/g, "/");
+
+    if (!relative.startsWith(".")) {
+        relative = "./" + relative;
+    }
+
+    return relative;
+}
+
+function injectNotificationBridge(html, htmlFile) {
+
+    if (html.includes(NOTIFICATION_SCRIPT_MARKER)) {
+        return html;
+    }
+
+    const scriptReference =
+        getNotificationScriptReference(htmlFile);
+
+    const scriptTag =
+        `    <script type="module" src="${scriptReference}" ${NOTIFICATION_SCRIPT_MARKER}></script>`;
+
+    if (/<\/body\s*>/i.test(html)) {
+
+        return html.replace(
+            /<\/body\s*>/i,
+            `${scriptTag}\n</body>`
+        );
+    }
+
+    return html + "\n" + scriptTag + "\n";
+}
+
+/* ============================================================
+   7. MAIN BUILD PROCESS
 ============================================================ */
 
 async function main() {
@@ -256,6 +298,14 @@ async function main() {
         );
     }
 
+    if (!fs.existsSync(NOTIFICATION_BUNDLE)) {
+        throw new Error(
+            "Notification bundle not found:\n" +
+            "www/iqranix-notifications-bridge.bundle.js\n\n" +
+            "Run npm run build:notifications before this builder."
+        );
+    }
+
     const htmlFiles = getHtmlFiles();
 
     if (!htmlFiles.length) {
@@ -269,7 +319,7 @@ async function main() {
     const skippedCss = new Set();
 
     /* ========================================================
-       7. DISCOVER PAGE MODULES
+       8. DISCOVER PAGE MODULES
     ======================================================== */
 
     for (const htmlFile of htmlFiles) {
@@ -298,8 +348,6 @@ async function main() {
                 );
             }
 
-            /* Do not bundle existing generated bundles again. */
-
             if (/\.bundle\.js$/i.test(sourceFile)) {
                 continue;
             }
@@ -308,8 +356,6 @@ async function main() {
                 sourceFile,
                 "utf8"
             );
-
-            /* Skip CSS mistakenly referenced as JavaScript. */
 
             if (looksLikeCss(source)) {
                 skippedCss.add(
@@ -350,7 +396,7 @@ async function main() {
     );
 
     /* ========================================================
-       8. REPORT CSS WARNINGS
+       9. REPORT CSS WARNINGS
     ======================================================== */
 
     if (skippedCss.size) {
@@ -371,7 +417,7 @@ async function main() {
     }
 
     /* ========================================================
-       9. CLEAN PREVIOUS GENERATED BUNDLES
+       10. CLEAN PREVIOUS GENERATED BUNDLES
     ======================================================== */
 
     fs.rmSync(OUTPUT, {
@@ -390,7 +436,7 @@ async function main() {
     }
 
     /* ========================================================
-       10. BUNDLE PAGE MODULES
+       11. BUNDLE PAGE MODULES
     ======================================================== */
 
     await esbuild.build({
@@ -417,10 +463,7 @@ async function main() {
     });
 
     /* ========================================================
-       11. UPDATE HTML SCRIPT REFERENCES
-
-       Only the Android www copies are modified.
-       Original website files remain unchanged.
+       12. UPDATE HTML SCRIPT REFERENCES
     ======================================================== */
 
     const htmlUpdates = new Map();
@@ -466,7 +509,37 @@ async function main() {
     }
 
     /* ========================================================
-       12. WRITE UPDATED HTML FILES
+       13. INJECT NOTIFICATION BRIDGE INTO EVERY PAGE
+
+       This also covers HTML pages that have no local
+       JavaScript module of their own.
+    ======================================================== */
+
+    let injectedPages = 0;
+
+    for (const htmlFile of htmlFiles) {
+
+        const currentHtml = htmlUpdates.has(htmlFile)
+            ? htmlUpdates.get(htmlFile)
+            : fs.readFileSync(htmlFile, "utf8");
+
+        const updatedHtml = injectNotificationBridge(
+            currentHtml,
+            htmlFile
+        );
+
+        if (updatedHtml !== currentHtml) {
+            injectedPages++;
+        }
+
+        htmlUpdates.set(
+            htmlFile,
+            updatedHtml
+        );
+    }
+
+    /* ========================================================
+       14. WRITE UPDATED HTML FILES
     ======================================================== */
 
     for (const [htmlFile, updatedHtml] of htmlUpdates) {
@@ -484,7 +557,7 @@ async function main() {
     }
 
     /* ========================================================
-       13. BUILD SUMMARY
+       15. BUILD SUMMARY
     ======================================================== */
 
     console.log("");
@@ -493,14 +566,16 @@ async function main() {
     console.log("ANDROID PAGE BUILD COMPLETE");
     console.log(`HTML pages scanned: ${htmlFiles.length}`);
     console.log(`JavaScript entries: ${entries.size}`);
+    console.log(`Notification bridge injected: ${injectedPages}`);
     console.log(`CSS references skipped: ${skippedCss.size}`);
     console.log("Shared module splitting: enabled");
     console.log("Android Firebase resolver: enabled");
+    console.log("Notification bridge: enabled");
     console.log("========================================");
 }
 
 /* ============================================================
-   14. ERROR HANDLING
+   16. ERROR HANDLING
 ============================================================ */
 
 main().catch(error => {
