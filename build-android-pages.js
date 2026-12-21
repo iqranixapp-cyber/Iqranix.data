@@ -3,12 +3,12 @@
    IQRANIX — AUTOMATIC ANDROID PAGE BUILDER
    Complete replacement
 
-   - Discovers local JavaScript modules across all HTML pages.
+   - Discovers local JavaScript modules across HTML pages.
    - Uses Android Firebase configuration.
    - Resolves Firebase CDN imports through npm Firebase.
    - Shares common modules through esbuild splitting.
    - Preserves generated login and notification bundles.
-   - Avoids treating CSS content as JavaScript.
+   - Detects CSS content accidentally referenced as JavaScript.
 ============================================================ */
 
 const esbuild = require("esbuild");
@@ -23,6 +23,10 @@ const EXCLUDED_DIRECTORIES = new Set([
     "android-bundles",
     "node_modules"
 ]);
+
+/* ============================================================
+   1. FILE DISCOVERY
+============================================================ */
 
 function walk(directory) {
     const results = [];
@@ -53,6 +57,10 @@ function getHtmlFiles() {
         file.toLowerCase().endsWith(".html")
     );
 }
+
+/* ============================================================
+   2. MODULE SCRIPT DETECTION
+============================================================ */
 
 function getModuleScripts(html) {
     const scripts = [];
@@ -105,24 +113,31 @@ function resolveLocalScript(htmlFile, src) {
     return normalized;
 }
 
-/*
- * Detect CSS accidentally referenced as a JavaScript module.
- * These files are reported and left untouched rather than
- * passed to esbuild as JavaScript.
- */
+/* ============================================================
+   3. CSS DETECTION
+
+   Prevent CSS files accidentally referenced as JavaScript
+   from being passed to esbuild.
+============================================================ */
 
 function looksLikeCss(source) {
     const content = source
         .replace(/^\uFEFF/, "")
         .trimStart();
 
-    if (!content) return false;
+    if (!content) {
+        return false;
+    }
 
     return (
-        /^\/\*[\s\S]*?\*\/\s*(?:\.|#|:root\b|@media\b|@import\b|@font-face\b)/i.test(content) ||
+        /^\/\*[\s\S]*?\*\/\s*(?:\.|#|:root\b|@media\b|@import\b|@font-face)/i.test(content) ||
         /^(?:\.[-\w#:[\]="' >+~*,]+|#[\w-]+|:root|body|html|\*|@media|@import|@font-face)\s*\{/i.test(content)
     );
 }
+
+/* ============================================================
+   4. OUTPUT PATHS
+============================================================ */
 
 function getEntryName(sourceFile) {
     const relative = path.relative(WWW, sourceFile);
@@ -142,20 +157,25 @@ function getOutputReference(sourceFile) {
             .replace(/\\/g, "/");
 }
 
-/*
- * Firebase resolver.
- *
- * IMPORTANT:
- * build.resolve() returns the actual absolute npm package
- * path. Returning "firebase/auth" directly from onResolve
- * is not valid because esbuild expects a resolved path.
- */
+/* ============================================================
+   5. ANDROID FIREBASE RESOLVER
+
+   Redirects website Firebase configuration imports to the
+   Android configuration.
+
+   Firebase CDN imports are redirected to npm Firebase.
+
+   IMPORTANT:
+   esbuild requires "import-statement" as the resolver kind.
+============================================================ */
 
 function firebasePlugin() {
     return {
         name: "iqranix-android-firebase",
 
         setup(build) {
+
+            /* Redirect firebase-config.js */
 
             build.onResolve(
                 {
@@ -169,11 +189,14 @@ function firebasePlugin() {
                 })
             );
 
+            /* Redirect Firebase CDN modules */
+
             build.onResolve(
                 {
                     filter: /^https:\/\/www\.gstatic\.com\/firebasejs\/12\.17\.1\/firebase-[a-z0-9-]+\.js$/i
                 },
                 async args => {
+
                     const match = args.path.match(
                         /firebase-([a-z0-9-]+)\.js$/i
                     );
@@ -189,7 +212,7 @@ function firebasePlugin() {
                         packagePath,
                         {
                             resolveDir: ROOT,
-                            kind: "import"
+                            kind: "import-statement"
                         }
                     );
 
@@ -206,7 +229,12 @@ function firebasePlugin() {
     };
 }
 
+/* ============================================================
+   6. MAIN BUILD PROCESS
+============================================================ */
+
 async function main() {
+
     console.log("========================================");
     console.log("IQRANIX AUTOMATIC ANDROID PAGE BUILD");
     console.log("========================================");
@@ -240,15 +268,21 @@ async function main() {
     const pageReferences = [];
     const skippedCss = new Set();
 
-    /*
-     * Discover scripts across all HTML pages.
-     */
+    /* ========================================================
+       7. DISCOVER PAGE MODULES
+    ======================================================== */
 
     for (const htmlFile of htmlFiles) {
-        const html = fs.readFileSync(htmlFile, "utf8");
+
+        const html = fs.readFileSync(
+            htmlFile,
+            "utf8"
+        );
+
         const scripts = getModuleScripts(html);
 
         for (const script of scripts) {
+
             if (!isLocalJavaScript(script.src)) {
                 continue;
             }
@@ -264,10 +298,7 @@ async function main() {
                 );
             }
 
-            /*
-             * Existing generated bundles are already built.
-             * Do not bundle them again.
-             */
+            /* Do not bundle existing generated bundles again. */
 
             if (/\.bundle\.js$/i.test(sourceFile)) {
                 continue;
@@ -277,6 +308,8 @@ async function main() {
                 sourceFile,
                 "utf8"
             );
+
+            /* Skip CSS mistakenly referenced as JavaScript. */
 
             if (looksLikeCss(source)) {
                 skippedCss.add(
@@ -316,8 +349,14 @@ async function main() {
         `Discovered ${entries.size} JavaScript entry points.`
     );
 
+    /* ========================================================
+       8. REPORT CSS WARNINGS
+    ======================================================== */
+
     if (skippedCss.size) {
+
         console.warn("");
+
         console.warn(
             "WARNING: CSS content was found in JavaScript references:"
         );
@@ -331,9 +370,9 @@ async function main() {
         );
     }
 
-    /*
-     * Clean previous generated bundles.
-     */
+    /* ========================================================
+       9. CLEAN PREVIOUS GENERATED BUNDLES
+    ======================================================== */
 
     fs.rmSync(OUTPUT, {
         recursive: true,
@@ -350,11 +389,12 @@ async function main() {
         entryPoints[entryName] = sourceFile;
     }
 
-    /*
-     * Bundle all discovered page modules.
-     */
+    /* ========================================================
+       10. BUNDLE PAGE MODULES
+    ======================================================== */
 
     await esbuild.build({
+
         entryPoints,
 
         bundle: true,
@@ -364,6 +404,7 @@ async function main() {
         target: ["es2022"],
 
         outdir: OUTPUT,
+
         entryNames: "[name]",
         chunkNames: "chunks/[name]-[hash]",
 
@@ -375,14 +416,17 @@ async function main() {
         ]
     });
 
-    /*
-     * Rewrite HTML references to generated bundles.
-     * Only Android copies inside www are modified.
-     */
+    /* ========================================================
+       11. UPDATE HTML SCRIPT REFERENCES
+
+       Only the Android www copies are modified.
+       Original website files remain unchanged.
+    ======================================================== */
 
     const htmlUpdates = new Map();
 
     for (const reference of pageReferences) {
+
         if (!htmlUpdates.has(reference.htmlFile)) {
             htmlUpdates.set(
                 reference.htmlFile,
@@ -421,7 +465,12 @@ async function main() {
         );
     }
 
+    /* ========================================================
+       12. WRITE UPDATED HTML FILES
+    ======================================================== */
+
     for (const [htmlFile, updatedHtml] of htmlUpdates) {
+
         fs.writeFileSync(
             htmlFile,
             updatedHtml,
@@ -434,19 +483,35 @@ async function main() {
         );
     }
 
+    /* ========================================================
+       13. BUILD SUMMARY
+    ======================================================== */
+
     console.log("");
+
     console.log("========================================");
     console.log("ANDROID PAGE BUILD COMPLETE");
     console.log(`HTML pages scanned: ${htmlFiles.length}`);
     console.log(`JavaScript entries: ${entries.size}`);
     console.log(`CSS references skipped: ${skippedCss.size}`);
     console.log("Shared module splitting: enabled");
+    console.log("Android Firebase resolver: enabled");
     console.log("========================================");
 }
 
+/* ============================================================
+   14. ERROR HANDLING
+============================================================ */
+
 main().catch(error => {
+
     console.error("");
-    console.error("ANDROID PAGE BUILD FAILED:");
+
+    console.error(
+        "ANDROID PAGE BUILD FAILED:"
+    );
+
     console.error(error);
+
     process.exit(1);
 });
