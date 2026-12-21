@@ -44,6 +44,9 @@ import {
 const MEDIA_WORKER_URL =
     "https://iqranix-messages-media.athmanbilal16.workers.dev";
 
+const NOTIFICATION_WORKER_URL =
+    "https://iqranix-fcm-notifications.athmanbilal16.workers.dev";
+
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_IMAGE_SIZE = 15 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
@@ -256,6 +259,62 @@ function getPreviewForMessage(message) {
     if (message.type === "document") return "[document]";
 
     return message.text || "Start a conversation";
+}
+
+/* =========================================================
+   PUSH NOTIFICATIONS
+========================================================= */
+
+async function requestMessageNotification(conversationId, messageId) {
+    if (!state.user || !conversationId || !messageId) return false;
+
+    try {
+        const idToken = await state.user.getIdToken();
+
+        const response = await fetch(NOTIFICATION_WORKER_URL, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${idToken}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                conversationId,
+                messageId
+            })
+        });
+
+        let result = null;
+
+        try {
+            result = await response.json();
+        } catch {
+            result = null;
+        }
+
+        if (!response.ok || result?.success !== true) {
+            console.warn(
+                "[IQRANIX] Message notification was not confirmed:",
+                result?.error || `HTTP ${response.status}`
+            );
+            return false;
+        }
+
+        console.log(
+            "[IQRANIX] Message notification request completed:",
+            result
+        );
+
+        return true;
+
+    } catch (error) {
+        // A push failure must never turn a successfully saved message
+        // into a failed message or cause the user to resend it.
+        console.warn(
+            "[IQRANIX] Message notification request failed:",
+            error?.message || error
+        );
+        return false;
+    }
 }
 
 function getConversationPreview(conversation) {
@@ -1160,7 +1219,7 @@ async function sendMessage(data) {
     }
 
     try {
-        await addDoc(
+        const messageReference = await addDoc(
             collection(db, "conversations", conversationId, "messages"),
             messageData
         );
@@ -1173,6 +1232,13 @@ async function sendMessage(data) {
                 lastSenderId: state.user.uid,
                 [`unreadCounts.${receiverId}`]: increment(1)
             }
+        );
+
+        // Request push delivery only after the message and conversation
+        // preview have been saved successfully.
+        await requestMessageNotification(
+            conversationId,
+            messageReference.id
         );
 
         state.replyMessage = null;
@@ -1754,7 +1820,7 @@ async function forwardMessage(message) {
         forwarded.mimeType = message.mimeType || "";
     }
 
-    await addDoc(
+    const forwardedReference = await addDoc(
         collection(db, "conversations", cleanTargetId, "messages"),
         forwarded
     );
@@ -1767,6 +1833,11 @@ async function forwardMessage(message) {
             lastSenderId: state.user.uid,
             [`unreadCounts.${otherUid}`]: increment(1)
         }
+    );
+
+    await requestMessageNotification(
+        cleanTargetId,
+        forwardedReference.id
     );
 
     toast("Message forwarded.");
