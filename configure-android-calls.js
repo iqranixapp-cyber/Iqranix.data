@@ -1,4 +1,3 @@
-
 const fs = require("fs");
 const path = require("path");
 
@@ -39,7 +38,6 @@ if (!fs.existsSync(MANIFEST)) {
 ========================================================= */
 
 const gradleFile = path.join(APP, "build.gradle");
-
 const gradleKtsFile = path.join(APP, "build.gradle.kts");
 
 let gradle = "";
@@ -155,7 +153,6 @@ public class IqranixCallMessagingService extends MessagingService {
         }
 
         java.util.Map<String, String> data = remoteMessage.getData();
-
         String type = data.get("type");
 
         if (
@@ -183,11 +180,7 @@ public class IqranixCallMessagingService extends MessagingService {
             callType = "audio";
         }
 
-        showIncomingCallNotification(
-            callId,
-            callerName,
-            callType
-        );
+        showIncomingCallNotification(callId, callerName, callType);
     }
 
     private void showIncomingCallNotification(
@@ -195,7 +188,6 @@ public class IqranixCallMessagingService extends MessagingService {
         String callerName,
         String callType
     ) {
-
         NotificationManager manager =
             (NotificationManager) getSystemService(
                 Context.NOTIFICATION_SERVICE
@@ -231,15 +223,8 @@ public class IqranixCallMessagingService extends MessagingService {
             PendingIntent.FLAG_IMMUTABLE
         );
 
-        PendingIntent answerIntent = createActionIntent(
-            callId,
-            "answer"
-        );
-
-        PendingIntent declineIntent = createActionIntent(
-            callId,
-            "decline"
-        );
+        PendingIntent answerIntent = createActionIntent(callId, "answer");
+        PendingIntent declineIntent = createActionIntent(callId, "decline");
 
         Notification notification =
             new NotificationCompat.Builder(this, CHANNEL_ID)
@@ -268,17 +253,13 @@ public class IqranixCallMessagingService extends MessagingService {
 
         notification.flags |= Notification.FLAG_INSISTENT;
 
-        manager.notify(
-            callId.hashCode(),
-            notification
-        );
+        manager.notify(callId.hashCode(), notification);
     }
 
     private PendingIntent createActionIntent(
         String callId,
         String action
     ) {
-
         Intent intent = new Intent(
             this,
             IqranixCallActionReceiver.class
@@ -299,12 +280,8 @@ public class IqranixCallMessagingService extends MessagingService {
         );
     }
 
-    private void createNotificationChannel(
-        NotificationManager manager
-    ) {
-
+    private void createNotificationChannel(NotificationManager manager) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-
             NotificationChannel channel =
                 new NotificationChannel(
                     CHANNEL_ID,
@@ -358,7 +335,6 @@ public class IqranixCallActionReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-
         if (intent == null) {
             return;
         }
@@ -378,10 +354,7 @@ public class IqranixCallActionReceiver extends BroadcastReceiver {
         }
 
         SharedPreferences preferences =
-            context.getSharedPreferences(
-                PREFS,
-                Context.MODE_PRIVATE
-            );
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
 
         preferences.edit()
             .putString("callId", callId)
@@ -404,7 +377,6 @@ public class IqranixCallActionReceiver extends BroadcastReceiver {
             );
 
         if (launchIntent != null) {
-
             launchIntent.putExtra("iqranix_call_id", callId);
             launchIntent.putExtra("iqranix_call_action", action);
 
@@ -432,9 +404,8 @@ write(
 let manifest = read(MANIFEST);
 
 if (!manifest.includes('xmlns:tools="http://schemas.android.com/tools"')) {
-
     manifest = manifest.replace(
-        /<manifest\\b/,
+        /<manifest\b/,
         '<manifest xmlns:tools="http://schemas.android.com/tools"'
     );
 }
@@ -446,23 +417,15 @@ if (!manifest.includes("</application>")) {
 /*
  * Remove the original plugin service from the merged manifest.
  * The custom service extends it and forwards messages using super.
+ * Match both self-closing and paired service declarations.
  */
 
-const originalService =
-    /<service\\b(?=[^>]*android:name=["']io\\.capawesome\\.capacitorjs\\.plugins\\.firebase\\.messaging\\.MessagingService["'])[^>]*>[\\s\\S]*?<\\/service>/g;
-
-manifest = manifest.replace(
-    originalService,
-    ""
+const originalService = new RegExp(
+    '<service\\b(?=[^>]*android:name=["\\\']io\\.capawesome\\.capacitorjs\\.plugins\\.firebase\\.messaging\\.MessagingService["\\\'])[^>]*(?:\\/>|>[\\s\\S]*?<\\/service\\s*>)',
+    "g"
 );
 
-const originalSelfClosingService =
-    /<service\\b(?=[^>]*android:name=["']io\\.capawesome\\.capacitorjs\\.plugins\\.firebase\\.messaging\\.MessagingService["'])[^>]*\\/>/g;
-
-manifest = manifest.replace(
-    originalSelfClosingService,
-    ""
-);
+manifest = manifest.replace(originalService, "");
 
 const serviceRegistration = `
         <service
@@ -479,11 +442,7 @@ const serviceRegistration = `
             android:exported="false" />
 `;
 
-if (
-    !manifest.includes(
-        `${packageName}.IqranixCallMessagingService`
-    )
-) {
+if (!manifest.includes(`${packageName}.IqranixCallMessagingService`)) {
     manifest = manifest.replace(
         "</application>",
         serviceRegistration + "\n    </application>"
@@ -509,19 +468,11 @@ for (const file of checks) {
 
 const finalManifest = read(MANIFEST);
 
-if (
-    !finalManifest.includes(
-        `${packageName}.IqranixCallMessagingService`
-    )
-) {
+if (!finalManifest.includes(`${packageName}.IqranixCallMessagingService`)) {
     fail("Custom Firebase Messaging service registration failed.");
 }
 
-if (
-    !finalManifest.includes(
-        `${packageName}.IqranixCallActionReceiver`
-    )
-) {
+if (!finalManifest.includes(`${packageName}.IqranixCallActionReceiver`)) {
     fail("Call action receiver registration failed.");
 }
 
