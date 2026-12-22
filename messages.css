@@ -653,3 +653,115 @@ body[data-iq-theme="white"] .people-result-copy small{color:#66748a}
     max-width:80% !important;
   }
 }
+
+/* IQRANIX voice notes — compact, inline and conversation-first */
+.iq-audio-player{
+  width:min(250px,68vw)!important;
+  min-width:0!important;
+  min-height:48px!important;
+  padding:5px 7px!important;
+  display:grid!important;
+  grid-template-columns:34px minmax(0,1fr)!important;
+  gap:8px!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:rgba(7,17,31,.10)!important;
+  box-shadow:none!important;
+}
+.message-bubble:has(.iq-audio-player),
+.message-row.sent .message-bubble:has(.iq-audio-player){
+  width:auto!important;
+  max-width:min(300px,82%)!important;
+  padding:5px 7px!important;
+  border-radius:14px!important;
+  overflow:visible!important;
+}
+.iq-audio-play{
+  width:32px!important;
+  height:32px!important;
+  border:0!important;
+  background:var(--gold)!important;
+  color:#17243a!important;
+  font-size:12px!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.13)!important;
+}
+.iq-audio-content{gap:3px!important}
+.iq-audio-waveform{
+  height:25px!important;
+  gap:2px!important;
+  align-items:center!important;
+}
+.iq-audio-waveform span{
+  width:2px!important;
+  max-width:3px!important;
+  min-width:2px!important;
+  border-radius:3px!important;
+  background:rgba(176,194,214,.48)!important;
+}
+.iq-audio-waveform span.played{background:var(--gold-light)!important}
+.iq-audio-meta{font-size:8px!important;line-height:1!important}
+.iq-audio-title,.iq-audio-mark{display:none!important}
+body[data-iq-theme="white"] .iq-audio-player{background:rgba(20,37,60,.055)!important}
+body[data-iq-theme="white"] .iq-audio-play{background:#9b7a3d!important;color:#fff!important}
+
+/* Recording HUD: compact, live, and removed immediately on release. */
+.voice-recording-indicator{
+  min-height:42px!important;
+  margin:0 auto 7px!important;
+  padding:6px 11px!important;
+  display:none;
+  gap:9px!important;
+  border-radius:13px!important;
+  background:rgba(215,185,121,.09)!important;
+}
+.voice-recording-indicator.visible{display:flex!important}
+.voice-recording-indicator strong{font-size:10px!important}
+.recording-wave{height:30px!important;gap:3px!important}
+.recording-wave i{
+  width:3px!important;
+  min-height:4px;
+  height:6px;
+  border-radius:4px!important;
+  background:var(--gold-light)!important;
+  animation:none!important;
+  transition:height 55ms linear,opacity 55ms linear;
+}
+.recording-duration{font-variant-numeric:tabular-nums;font-size:9px!important;color:var(--text)!important}
+.recording-hint{font-size:8px!important;white-space:nowrap;color:var(--muted)!important}
+.voice-tool{touch-action:none;-webkit-user-select:none;user-select:none}
+.voice-tool.recording{color:var(--gold-light)!important;background:rgba(215,185,121,.2)!important;box-shadow:0 0 0 5px rgba(215,185,121,.08)}
+
+/* A more deliberate attachment control, matching the champagne composer. */
+#attachmentButton{
+  width:39px!important;
+  height:39px!important;
+  flex:0 0 39px!important;
+  border:1px solid rgba(215,185,121,.18)!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(215,185,121,.13),rgba(215,185,121,.035))!important;
+  color:var(--gold-light)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.04),0 3px 10px rgba(0,0,0,.08)!important;
+  transition:transform .16s ease,background .16s ease,border-color .16s ease!important;
+}
+#attachmentButton svg{width:20px!important;height:20px!important;stroke-width:1.8!important}
+#attachmentButton:active{transform:scale(.93);background:rgba(215,185,121,.22)!important}
+.attachment-sheet{border-top:1px solid rgba(215,185,121,.22)!important}
+.attachment-option{
+  border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018))!important;
+  border:1px solid rgba(215,185,121,.14)!important;
+}
+.attachment-icon{
+  width:48px!important;height:48px!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(215,185,121,.2),rgba(215,185,121,.06))!important;
+  color:var(--gold-light)!important;
+}
+@media(max-width:650px){
+  .iq-audio-player{width:min(230px,65vw)!important;min-height:44px!important;grid-template-columns:31px minmax(0,1fr)!important;gap:7px!important;padding:4px 5px!important}
+  .iq-audio-play{width:29px!important;height:29px!important}
+  .iq-audio-waveform{height:23px!important}
+  .message-bubble:has(.iq-audio-player),.message-row.sent .message-bubble:has(.iq-audio-player){max-width:min(270px,80%)!important}
+  .recording-hint{display:none}
+  #attachmentButton{width:35px!important;height:36px!important;flex-basis:35px!important}
+}
