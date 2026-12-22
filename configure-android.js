@@ -227,22 +227,56 @@ public class IqrPermissionsPlugin extends Plugin {
     }
 
     if (!mainActivity.includes("registerPlugin(IqrPermissionsPlugin.class)")) {
-        const onCreatePattern =
-            /(public\s+void\s+onCreate\s*\(\s*Bundle\s+\w+\s*\)\s*\{)/;
+        /*
+         * Capacitor may generate MainActivity as an empty BridgeActivity
+         * subclass. Support both that template and an existing onCreate().
+         */
 
-        if (!onCreatePattern.test(mainActivity)) {
-            fail(
-                "Could not locate MainActivity.onCreate(Bundle). " +
-                "The permissions plugin was generated but not registered."
+        if (!mainActivity.includes("import android.os.Bundle;")) {
+            const importAnchor = /^package\s+[A-Za-z0-9_.]+\s*;\s*/m;
+            if (!importAnchor.test(mainActivity)) {
+                fail("Could not locate the package declaration in MainActivity.java.");
+            }
+
+            mainActivity = mainActivity.replace(
+                importAnchor,
+                match => match + "\n\nimport android.os.Bundle;"
             );
         }
 
-        mainActivity = mainActivity.replace(
-            onCreatePattern,
-            match =>
-                match +
-                "\n        registerPlugin(IqrPermissionsPlugin.class);"
-        );
+        const onCreatePattern =
+            /((?:public|protected)\s+void\s+onCreate\s*\(\s*Bundle\s+\w+\s*\)\s*\{)/;
+
+        if (onCreatePattern.test(mainActivity)) {
+            mainActivity = mainActivity.replace(
+                onCreatePattern,
+                match =>
+                    match +
+                    "\n        registerPlugin(IqrPermissionsPlugin.class);"
+            );
+        } else {
+            const classPattern =
+                /class\s+MainActivity\s+extends\s+BridgeActivity\s*\{/;
+
+            if (!classPattern.test(mainActivity)) {
+                fail(
+                    "MainActivity.java is not the expected Capacitor " +
+                    "BridgeActivity class. Cannot safely add plugin registration."
+                );
+            }
+
+            const classMatch = mainActivity.match(classPattern);
+            const insertAt = classMatch.index + classMatch[0].length;
+
+            mainActivity =
+                mainActivity.slice(0, insertAt) +
+                "\n\n    @Override\n" +
+                "    public void onCreate(Bundle savedInstanceState) {\n" +
+                "        registerPlugin(IqrPermissionsPlugin.class);\n" +
+                "        super.onCreate(savedInstanceState);\n" +
+                "    }\n" +
+                mainActivity.slice(insertAt);
+        }
     }
 
     writeFile(mainActivityFile, mainActivity);
