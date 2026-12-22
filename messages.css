@@ -795,3 +795,45 @@ body[data-iq-theme="white"] .iq-audio-play{background:#9b7a3d!important;color:#f
     padding-bottom:max(8px,env(safe-area-inset-bottom));
   }
 }
+
+
+/* Fast message delivery: lightweight placeholders while R2 media loads independently. */
+.message-media-placeholder,
+.message-media-pending{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:118px;
+  min-height:42px;
+  padding:9px 12px;
+  border:1px solid rgba(215,185,121,.15);
+  border-radius:11px;
+  background:rgba(7,17,31,.16);
+  color:var(--muted,#aab6c7);
+  font-size:11px;
+  letter-spacing:.01em;
+}
+.message-media-placeholder::before{
+  content:"";
+  width:13px;
+  height:13px;
+  flex:0 0 13px;
+  border:2px solid rgba(215,185,121,.24);
+  border-top-color:var(--gold-light,#e4ca8e);
+  border-radius:50%;
+  animation:iqMediaSpin .7s linear infinite;
+}
+.message-media-pending::before{
+  content:"";
+  width:7px;height:7px;flex:0 0 7px;
+  border-radius:50%;
+  background:var(--gold-light,#e4ca8e);
+  box-shadow:0 0 0 4px rgba(215,185,121,.10);
+  animation:iqPendingPulse 1.1s ease-in-out infinite;
+}
+.message-row .message-time{font-variant-numeric:tabular-nums}
+@keyframes iqMediaSpin{to{transform:rotate(360deg)}}
+@keyframes iqPendingPulse{50%{opacity:.35;transform:scale(.82)}}
+@media(prefers-reduced-motion:reduce){
+  .message-media-placeholder::before,.message-media-pending::before{animation:none}
+}
