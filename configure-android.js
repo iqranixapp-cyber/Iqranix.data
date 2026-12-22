@@ -1,10 +1,10 @@
-
 /* ============================================================
    IQRANIX — ANDROID CONFIGURATION
    Firebase + Google Authentication + Adhan Resources
+   Native App Permissions Bridge
 
    Capacitor 8
-   Preserves existing notification configuration
+   Preserves existing notification and call configuration
 ============================================================ */
 
 "use strict";
@@ -31,6 +31,229 @@ function readFile(file, label) {
 function writeFile(file, content) {
     fs.writeFileSync(file, content, "utf8");
 }
+
+function addManifestPermission(manifest, permission) {
+    const escaped = permission.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(
+        `<uses-permission\\b[^>]*android:name="${escaped}"`,
+        "m"
+    );
+
+    if (pattern.test(manifest)) {
+        return manifest;
+    }
+
+    return manifest.replace(
+        /<manifest\b[^>]*>/,
+        match =>
+            match +
+            `\n    <uses-permission android:name="${permission}" />`
+    );
+}
+
+function configureNativePermissions() {
+    const manifestFile = path.join(
+        APP,
+        "src",
+        "main",
+        "AndroidManifest.xml"
+    );
+
+    let manifest = readFile(
+        manifestFile,
+        "AndroidManifest.xml"
+    );
+
+    const permissions = [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS"
+    ];
+
+    for (const permission of permissions) {
+        manifest = addManifestPermission(manifest, permission);
+    }
+
+    writeFile(manifestFile, manifest);
+
+    const javaRoot = path.join(
+        APP,
+        "src",
+        "main",
+        "java"
+    );
+
+    if (!fs.existsSync(javaRoot)) {
+        fail("Android Java source folder was not found.");
+    }
+
+    let mainActivityFile = null;
+
+    function findMainActivity(folder) {
+        for (const entry of fs.readdirSync(folder, {
+            withFileTypes: true
+        })) {
+            const fullPath = path.join(folder, entry.name);
+
+            if (entry.isDirectory()) {
+                const found = findMainActivity(fullPath);
+                if (found) return found;
+            } else if (entry.isFile() && entry.name === "MainActivity.java") {
+                return fullPath;
+            }
+        }
+
+        return null;
+    }
+
+    mainActivityFile = findMainActivity(javaRoot);
+
+    if (!mainActivityFile) {
+        fail(
+            "MainActivity.java was not found. " +
+            "The native permissions plugin cannot be registered."
+        );
+    }
+
+    let mainActivity = readFile(
+        mainActivityFile,
+        "MainActivity.java"
+    );
+
+    const packageMatch = mainActivity.match(
+        /^\s*package\s+([A-Za-z0-9_.]+)\s*;/m
+    );
+
+    if (!packageMatch) {
+        fail("Could not read the Java package from MainActivity.java.");
+    }
+
+    const packageName = packageMatch[1];
+    const packageDirectory = path.join(
+        javaRoot,
+        ...packageName.split(".")
+    );
+
+    const pluginFile = path.join(
+        packageDirectory,
+        "IqrPermissionsPlugin.java"
+    );
+
+    fs.mkdirSync(packageDirectory, { recursive: true });
+
+    const pluginSource = `package ${packageName};
+
+import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
+import android.provider.Settings;
+
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.JSObject;
+
+@CapacitorPlugin(
+    name = "IqrPermissions",
+    permissions = {
+        @Permission(
+            alias = "camera",
+            strings = { Manifest.permission.CAMERA }
+        ),
+        @Permission(
+            alias = "microphone",
+            strings = { Manifest.permission.RECORD_AUDIO }
+        ),
+        @Permission(
+            alias = "notifications",
+            strings = { Manifest.permission.POST_NOTIFICATIONS }
+        )
+    }
+)
+public class IqrPermissionsPlugin extends Plugin {
+
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        try {
+            Intent intent = new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            );
+
+            intent.setData(
+                Uri.fromParts(
+                    "package",
+                    getContext().getPackageName(),
+                    null
+                )
+            );
+
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+
+            JSObject result = new JSObject();
+            result.put("opened", true);
+            call.resolve(result);
+
+        } catch (Exception error) {
+            call.reject(
+                "Unable to open Android App Info settings.",
+                error
+            );
+        }
+    }
+}
+`;
+
+    writeFile(pluginFile, pluginSource);
+
+    const pluginImport =
+        `import ${packageName}.IqrPermissionsPlugin;`;
+
+    if (!mainActivity.includes(pluginImport)) {
+        const packageLine = /^\s*package\s+[A-Za-z0-9_.]+\s*;\s*/m;
+
+        if (!packageLine.test(mainActivity)) {
+            fail("Could not find the package declaration in MainActivity.java.");
+        }
+
+        mainActivity = mainActivity.replace(
+            packageLine,
+            match => match + "\n\n" + pluginImport
+        );
+    }
+
+    if (!mainActivity.includes("registerPlugin(IqrPermissionsPlugin.class)")) {
+        const onCreatePattern =
+            /(public\s+void\s+onCreate\s*\(\s*Bundle\s+\w+\s*\)\s*\{)/;
+
+        if (!onCreatePattern.test(mainActivity)) {
+            fail(
+                "Could not locate MainActivity.onCreate(Bundle). " +
+                "The permissions plugin was generated but not registered."
+            );
+        }
+
+        mainActivity = mainActivity.replace(
+            onCreatePattern,
+            match =>
+                match +
+                "\n        registerPlugin(IqrPermissionsPlugin.class);"
+        );
+    }
+
+    writeFile(mainActivityFile, mainActivity);
+
+    console.log("Native permissions manifest entries: CONFIGURED");
+    console.log("Native permissions plugin: GENERATED");
+    console.log("Native permissions plugin: REGISTERED");
+    console.log("Android App Info action: CONFIGURED");
+}
+
+/* ============================================================
+   MAIN CONFIGURATION
+============================================================ */
 
 try {
     console.log("Starting IQRANIX Android configuration...");
@@ -126,14 +349,11 @@ try {
         /rgcfaIncludeGoogle\s*=\s*(true|false)/;
 
     if (googleFlagPattern.test(variables)) {
-
         variables = variables.replace(
             googleFlagPattern,
             "rgcfaIncludeGoogle = true"
         );
-
     } else {
-
         const extMatch = variables.match(/ext\s*\{/);
 
         if (!extMatch) {
@@ -151,9 +371,7 @@ try {
 
     writeFile(variablesFile, variables);
 
-    if (
-        !/rgcfaIncludeGoogle\s*=\s*true/.test(variables)
-    ) {
+    if (!/rgcfaIncludeGoogle\s*=\s*true/.test(variables)) {
         fail("Failed to enable Google authentication dependency.");
     }
 
@@ -177,7 +395,6 @@ try {
         "com.google.gms:google-services";
 
     if (!rootGradle.includes(googleServicesDependency)) {
-
         const dependenciesMatch =
             rootGradle.match(/dependencies\s*\{/);
 
@@ -209,9 +426,7 @@ try {
         "android/app/build.gradle"
     );
 
-    if (
-        !appGradle.includes("com.google.gms.google-services")
-    ) {
+    if (!appGradle.includes("com.google.gms.google-services")) {
         appGradle +=
             "\n\n// IQRANIX Firebase Google Services\n" +
             "apply plugin: 'com.google.gms.google-services'\n";
@@ -255,15 +470,10 @@ try {
     const missing = [];
 
     for (const filename of recordings) {
-
         let source = null;
 
         for (const folder of possibleFolders) {
-
-            const candidate = path.join(
-                folder,
-                filename
-            );
+            const candidate = path.join(folder, filename);
 
             if (fs.existsSync(candidate)) {
                 source = candidate;
@@ -293,8 +503,8 @@ try {
     }
 
     /* ========================================================
-       6. ANDROID PERMISSIONS
-       PRESERVE EXISTING NOTIFICATION PERMISSIONS
+       6. EXISTING ANDROID PERMISSIONS
+       PRESERVE NOTIFICATION / ADHAN PERMISSIONS
     ======================================================== */
 
     const manifestFile = path.join(
@@ -309,7 +519,7 @@ try {
         "AndroidManifest.xml"
     );
 
-    const permissions = [
+    const existingPermissions = [
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
         "android.permission.POST_NOTIFICATIONS",
@@ -318,28 +528,20 @@ try {
         "android.permission.SCHEDULE_EXACT_ALARM"
     ];
 
-    for (const permission of permissions) {
-
-        const permissionPattern = new RegExp(
-            `<uses-permission[^>]*android:name="${permission.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`,
-            "m"
-        );
-
-        if (!permissionPattern.test(manifest)) {
-
-            manifest = manifest.replace(
-                /<manifest\b[^>]*>/,
-                match =>
-                    match +
-                    `\n    <uses-permission android:name="${permission}" />`
-            );
-        }
+    for (const permission of existingPermissions) {
+        manifest = addManifestPermission(manifest, permission);
     }
 
     writeFile(manifestFile, manifest);
 
     /* ========================================================
-       7. FINAL VALIDATION
+       7. NATIVE APP PERMISSIONS BRIDGE
+    ======================================================== */
+
+    configureNativePermissions();
+
+    /* ========================================================
+       8. FINAL VALIDATION
     ======================================================== */
 
     console.log("------------------------------------------");
@@ -354,11 +556,14 @@ try {
     console.log("Google Services: CONFIGURED");
     console.log("Adhan recordings: 9 INSTALLED");
     console.log("Notification permissions: PRESERVED");
+    console.log("Camera permission bridge: CONFIGURED");
+    console.log("Microphone permission bridge: CONFIGURED");
+    console.log("Notification permission bridge: CONFIGURED");
+    console.log("Android App Info action: CONFIGURED");
 
     console.log("------------------------------------------");
 
 } catch (error) {
-
     console.error("------------------------------------------");
     console.error("IQRANIX CONFIGURATION FAILED");
     console.error("------------------------------------------");
