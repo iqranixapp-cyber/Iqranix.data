@@ -49,6 +49,7 @@ const statusStyles = {
     denied: { label: "Not allowed", color: "#A33A3A", background: "#FBECEC" },
     prompt: { label: "Not yet requested", color: "#765A20", background: "#F8F1DF" },
     "prompt-with-rationale": { label: "Permission needed", color: "#765A20", background: "#F8F1DF" },
+    approximate: { label: "Allowed · approximate", color: "#137A55", background: "#E8F5EF" },
     unavailable: { label: "Status unavailable", color: "#596579", background: "#EEF1F5" },
     web: { label: "Android app only", color: "#596579", background: "#EEF1F5" },
     managed: { label: "System-managed", color: "#596579", background: "#EEF1F5" }
@@ -172,8 +173,9 @@ async function checkNativePermission(alias) {
 
 async function checkLocationPermission() {
     const result = await Geolocation.checkPermissions();
-    const value = result?.location || result?.coarseLocation;
-    return getPermissionState(value);
+    if (result?.location === "granted") return "granted";
+    if (result?.coarseLocation === "granted") return "approximate";
+    return getPermissionState(result?.location || result?.coarseLocation);
 }
 
 async function refreshPermissionStates() {
@@ -197,7 +199,7 @@ async function refreshPermissionStates() {
                 : await checkNativePermission(definition.alias);
 
             updateCard(definition, state, {
-                action: state === "granted"
+                action: state === "granted" || state === "approximate"
                     ? null
                     : {
                         label: "Allow",
