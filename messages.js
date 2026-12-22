@@ -385,6 +385,10 @@ async function loadUserProfile(user) {
         }
 
         state.profile = profileSnapshot.data();
+        if (IQ_THEMES.includes(state.profile.messagesTheme)) {
+            applyIqranixTheme(state.profile.messagesTheme);
+            try { localStorage.setItem(IQ_THEME_KEY, state.profile.messagesTheme); } catch {}
+        }
 
         if (!state.profile.username) {
             window.location.href = "create-username.html";
@@ -399,10 +403,70 @@ async function loadUserProfile(user) {
 
 
 /* =========================================================
+   PERSISTENT IQRANIX COLOUR THEMES
+========================================================= */
+const IQ_THEME_KEY = "iqranix_messages_colour_theme";
+const IQ_THEMES = ["midnight", "sapphire", "emerald"];
+
+function applyIqranixTheme(theme, persist = false) {
+    const selected = IQ_THEMES.includes(theme) ? theme : "midnight";
+    document.body.dataset.iqTheme = selected;
+    document.querySelectorAll("[data-theme-choice]").forEach(button => {
+        const active = button.dataset.themeChoice === selected;
+        button.classList.toggle("selected", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = selected === "sapphire" ? "#07152d" :
+        selected === "emerald" ? "#061713" : "#071326";
+
+    if (persist) {
+        try { localStorage.setItem(IQ_THEME_KEY, selected); } catch (error) {
+            console.warn("Unable to save IQRANIX colour preference locally:", error);
+        }
+        if (state.user) {
+            state.profile = { ...(state.profile || {}), messagesTheme: selected };
+            updateDoc(doc(db, "users", state.user.uid), {
+                messagesTheme: selected
+            }).catch(error => console.warn("Cloud theme preference could not be saved:", error));
+        }
+    }
+}
+
+function initializeIqranixThemePicker() {
+    let saved = "midnight";
+    try { saved = localStorage.getItem(IQ_THEME_KEY) || "midnight"; } catch {}
+    applyIqranixTheme(saved);
+
+    $("themePickerButton")?.addEventListener("click", () => {
+        const picker = $("themePicker");
+        if (!picker) return;
+        picker.hidden = !picker.hidden;
+        $("themePickerButton").setAttribute("aria-expanded", String(!picker.hidden));
+    });
+    document.querySelectorAll("[data-theme-choice]").forEach(button => {
+        button.addEventListener("click", () => {
+            applyIqranixTheme(button.dataset.themeChoice, true);
+            $("themePicker").hidden = true;
+            $("themePickerButton")?.setAttribute("aria-expanded", "false");
+        });
+    });
+    document.addEventListener("click", event => {
+        const picker = $("themePicker");
+        if (picker && !picker.hidden && !picker.contains(event.target) &&
+            !$("themePickerButton")?.contains(event.target)) {
+            picker.hidden = true;
+            $("themePickerButton")?.setAttribute("aria-expanded", "false");
+        }
+    });
+}
+
+/* =========================================================
    INITIALIZATION
 ========================================================= */
 
 function initializeApplication() {
+    initializeIqranixThemePicker();
     bindEvents();
 
     hide("conversationLoading");
@@ -962,125 +1026,73 @@ async function renderMessageContent(bubble, message, version) {
 function createCustomAudioPlayer(url, label) {
     const wrapper = document.createElement("div");
     wrapper.className = "iq-audio-player";
-
-    wrapper.style.cssText = `
-        width:min(245px,65vw);
-        display:flex;
-        align-items:center;
-        gap:10px;
-        padding:11px;
-        border-radius:13px;
-        background:#081a32;
-        border:1px solid rgba(216,182,110,.45);
-        color:#fff;
-        box-sizing:border-box;
-    `;
-
     const audio = document.createElement("audio");
     audio.src = url;
     audio.preload = "metadata";
 
     const play = document.createElement("button");
     play.type = "button";
+    play.className = "iq-audio-play";
     play.textContent = "▶";
     play.setAttribute("aria-label", "Play audio");
-    play.style.cssText = `
-        width:36px;height:36px;flex-shrink:0;
-        border:1px solid #d8b66e;border-radius:50%;
-        background:#10294a;color:#e8cc91;
-        cursor:pointer;font-size:14px;
-    `;
 
-    const middle = document.createElement("div");
-    middle.style.cssText = "min-width:0;flex:1;";
-
+    const content = document.createElement("div");
+    content.className = "iq-audio-content";
     const title = document.createElement("div");
+    title.className = "iq-audio-title";
     title.textContent = label;
-    title.style.cssText = `
-        font-size:12px;font-weight:600;
-        color:#f4e4c2;margin-bottom:6px;
-    `;
 
     const progress = document.createElement("input");
     progress.type = "range";
+    progress.className = "iq-audio-track";
     progress.min = "0";
     progress.max = "100";
     progress.value = "0";
     progress.setAttribute("aria-label", "Audio progress");
-    progress.style.cssText = `
-        display:block;width:100%;height:4px;
-        accent-color:#d8b66e;cursor:pointer;
-    `;
 
-    const time = document.createElement("div");
-    time.textContent = "0:00";
-    time.style.cssText = `
-        color:#aab7c9;font-size:10px;margin-top:4px;
-    `;
-
-    middle.append(title, progress, time);
-    wrapper.append(play, middle);
+    const meta = document.createElement("div");
+    meta.className = "iq-audio-meta";
+    const elapsed = document.createElement("span");
+    const duration = document.createElement("span");
+    elapsed.textContent = "0:00";
+    duration.textContent = "0:00";
+    meta.append(elapsed, duration);
+    content.append(title, progress, meta);
+    wrapper.append(play, content, audio);
 
     function timeLabel(seconds) {
         if (!Number.isFinite(seconds)) return "0:00";
-
-        const mins = Math.floor(seconds / 60);
-        const secs = Math.floor(seconds % 60);
-
-        return `${mins}:${String(secs).padStart(2, "0")}`;
+        return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
     }
-
     play.addEventListener("click", () => {
-        if (audio.paused) {
-            audio.play().catch(() => toast("Unable to play this audio."));
-        } else {
-            audio.pause();
-        }
+        if (audio.paused) audio.play().catch(() => toast("Unable to play this audio."));
+        else audio.pause();
     });
-
     audio.addEventListener("play", () => {
         play.textContent = "Ⅱ";
         play.setAttribute("aria-label", "Pause audio");
     });
-
     audio.addEventListener("pause", () => {
         play.textContent = "▶";
         play.setAttribute("aria-label", "Play audio");
     });
-
     audio.addEventListener("timeupdate", () => {
-        if (audio.duration) {
-            progress.value = String(
-                (audio.currentTime / audio.duration) * 100
-            );
-        }
-
-        time.textContent =
-            `${timeLabel(audio.currentTime)} / ${timeLabel(audio.duration)}`;
+        if (audio.duration) progress.value = String((audio.currentTime / audio.duration) * 100);
+        elapsed.textContent = timeLabel(audio.currentTime);
     });
-
     audio.addEventListener("loadedmetadata", () => {
-        time.textContent = `0:00 / ${timeLabel(audio.duration)}`;
+        duration.textContent = timeLabel(audio.duration);
     });
-
     audio.addEventListener("ended", () => {
         progress.value = "0";
         audio.currentTime = 0;
+        elapsed.textContent = "0:00";
     });
-
     progress.addEventListener("input", () => {
-        if (audio.duration) {
-            audio.currentTime =
-                (Number(progress.value) / 100) * audio.duration;
-        }
+        if (audio.duration) audio.currentTime = (Number(progress.value) / 100) * audio.duration;
     });
-
-    wrapper.appendChild(audio);
-    audio.style.display = "none";
-
     return wrapper;
 }
-
 
 /* =========================================================
    CLOUDFLARE R2
@@ -2311,20 +2323,53 @@ async function handleConversationOption(action) {
 function handleTabs(tab) {
     if (tab === "chats") {
         setText("listTitle", "Messages");
+        setText("conversationSectionLabel", "RECENT CONVERSATIONS");
         renderConversationList();
         return;
     }
-
     if (tab === "groups") {
         window.location.href = "group.html";
         return;
     }
-
-    if (tab === "calls") {
-        toast("Call history will be available when call-history records are added.");
+    if (tab === "blocked") {
+        setText("listTitle", "Blocked");
+        setText("conversationSectionLabel", "BLOCKED MEMBERS");
+        renderBlockedMembers();
     }
 }
 
+async function renderBlockedMembers() {
+    const container = $("conversationList");
+    if (!container || !state.user) return;
+    hide("conversationLoading");
+    hide("conversationEmpty");
+    container.innerHTML = "";
+    setText("conversationCount", "…");
+    try {
+        const snapshot = await getDocs(collection(db, "blocks", state.user.uid, "users"));
+        if (!document.querySelector('[data-tab="blocked"]')?.classList.contains("active")) return;
+        const people = await Promise.all(snapshot.docs.map(async item => {
+            const userSnapshot = await getDoc(doc(db, "users", item.id));
+            const profile = userSnapshot.exists() ? userSnapshot.data() : {};
+            return { name: getContactName(profile), photo: getContactPhoto(profile) };
+        }));
+        setText("conversationCount", people.length);
+        if (!people.length) {
+            container.innerHTML = '<div class="blocked-empty"><span>◎</span><strong>No blocked members</strong><small>Members you block will appear here.</small></div>';
+            return;
+        }
+        people.forEach(person => {
+            const row = document.createElement("div");
+            row.className = "conversation-item blocked-member-item";
+            row.innerHTML = `<div class="conversation-avatar">${person.photo ? `<img src="${escapeHTML(person.photo)}" alt="">` : `<span>${escapeHTML(initials(person.name))}</span>`}</div><div class="conversation-info"><div class="conversation-topline"><strong>${escapeHTML(person.name)}</strong><span>Blocked</span></div><div class="conversation-bottomline"><p>This member is blocked</p></div></div>`;
+            container.appendChild(row);
+        });
+    } catch (error) {
+        console.error("Blocked members error:", error);
+        setText("conversationCount", "0");
+        container.innerHTML = '<div class="blocked-empty"><strong>Unable to load blocked members</strong><small>Please check your connection and try again.</small></div>';
+    }
+}
 function bindTabButtons() {
     document.querySelectorAll("[data-tab]").forEach(button => {
         button.addEventListener("click", () => {
@@ -2534,14 +2579,6 @@ function bindEvents() {
     });
 
     // Call buttons and call controls are bound by messages-livekit.js.
-
-    $("profileButton")?.addEventListener("click", () => {
-        window.location.href = "profile.html";
-    });
-
-    $("notificationsButton")?.addEventListener("click", () => {
-        window.location.href = "notifications.html";
-    });
 
     $("searchFilterButton")?.addEventListener("click", () => {
         toast("Search currently filters conversation names.");
