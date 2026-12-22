@@ -2846,9 +2846,132 @@ onAuthStateChanged(auth, async user => {
     bindCallButtons();
     listenForIncomingCalls();
 
+    if (pendingNativeCallAction) {
+        const action = pendingNativeCallAction;
+        pendingNativeCallAction = null;
+        queueMicrotask(() => handleNativeCallAction(action));
+    }
+
     console.log(
         "IQRANIX LiveKit calling initialized. Build: 2026-12-19-reconnect-queue-v3"
     );
+});
+
+
+/* =========================================================
+   NATIVE ANDROID CALL ACTIONS
+
+   The native Android bridge dispatches the custom event
+   "iqranixNativeCallAction" with:
+   { callId: string, action: "answer" | "decline" }
+========================================================= */
+
+let pendingNativeCallAction = null;
+let nativeCallActionBusy = false;
+
+async function handleNativeCallAction(detail = {}) {
+    const callId = typeof detail.callId === "string"
+        ? detail.callId.trim()
+        : "";
+
+    const action = detail.action;
+
+    if (!callId || !["answer", "decline"].includes(action)) {
+        console.warn("[IQRANIX CALL] Invalid native call action.");
+        return false;
+    }
+
+    // Wait until Firebase authentication and the call listeners are ready.
+    if (!callState.user || !callState.initialized) {
+        pendingNativeCallAction = { callId, action };
+        return false;
+    }
+
+    if (nativeCallActionBusy) {
+        pendingNativeCallAction = { callId, action };
+        return false;
+    }
+
+    nativeCallActionBusy = true;
+
+    try {
+        if (callState.activeCallId) {
+            if (callState.activeCallId === callId) return true;
+            notify("You are already in another call.");
+            return false;
+        }
+
+        // A notification action can open the app before the Firestore
+        // invitation listener has populated the incoming-call queue.
+        if (callState.pendingIncomingCall?.id !== callId) {
+            const [callSnapshot, participantSnapshot] = await Promise.all([
+                getDoc(callRef(callId)),
+                getDoc(participantRef(callId, callState.user.uid))
+            ]);
+
+            if (!callSnapshot.exists() || !participantSnapshot.exists()) {
+                notify("This call invitation is no longer available.");
+                return false;
+            }
+
+            const call = {
+                id: callId,
+                ...callSnapshot.data()
+            };
+
+            const participant = participantSnapshot.data();
+
+            if (
+                !["waiting", "active"].includes(call.status) ||
+                !call.participantIds?.includes(callState.user.uid) ||
+                participant.status !== "invited"
+            ) {
+                notify("This call is no longer available.");
+                return false;
+            }
+
+            const hostSnapshot = await getDoc(
+                doc(db, "users", call.hostId)
+            );
+
+            const host = hostSnapshot.exists()
+                ? hostSnapshot.data()
+                : {};
+
+            callState.pendingIncomingCall = {
+                ...call,
+                hostName: getName(host),
+                hostProfile: host
+            };
+        }
+
+        if (action === "answer") {
+            await acceptIncomingCall();
+        } else {
+            await declineIncomingCall();
+        }
+
+        return true;
+
+    } catch (error) {
+        console.error("[IQRANIX CALL] Native action failed:", error);
+        notify(error?.message || "Unable to process the call action.");
+        return false;
+
+    } finally {
+        nativeCallActionBusy = false;
+
+        if (pendingNativeCallAction && callState.user && callState.initialized) {
+            const nextAction = pendingNativeCallAction;
+            pendingNativeCallAction = null;
+
+            queueMicrotask(() => handleNativeCallAction(nextAction));
+        }
+    }
+}
+
+window.addEventListener("iqranixNativeCallAction", event => {
+    handleNativeCallAction(event.detail || {});
 });
 
 
@@ -2860,6 +2983,9 @@ window.IQRANIXCalls = {
     startGroupCall,
     startPrivateCall,
     endCall,
+    acceptIncomingCall,
+    declineIncomingCall,
+    handleNativeCallAction,
 
     getActiveCall: () => callState.activeCall,
 
