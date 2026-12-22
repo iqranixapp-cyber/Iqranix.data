@@ -77,6 +77,9 @@ const state = {
     activeConversation: null,
 
     messages: [],
+    pendingMessages: [],
+    mediaCache: new Map(),
+    mediaLoads: new Map(),
 
     conversationUnsubscribe: null,
     messageUnsubscribe: null,
@@ -724,6 +727,8 @@ async function openConversation(conversationId) {
 
     state.messageUnsubscribe?.();
     state.messageUnsubscribe = null;
+    state.pendingMessages = [];
+    clearMessageMediaCache();
 
     show("messageLoading");
 
@@ -748,6 +753,11 @@ async function openConversation(conversationId) {
                     getTimestampValue(a.createdAt) -
                     getTimestampValue(b.createdAt)
                 );
+
+            const confirmedIds = new Set(state.messages.map(item => item.id));
+            state.pendingMessages = state.pendingMessages.filter(item =>
+                !item.serverId || !confirmedIds.has(item.serverId)
+            );
 
             renderMessages();
             hide("messageLoading");
@@ -775,10 +785,11 @@ function closeChatListener() {
     window.IQRANIX_ACTIVE_CONVERSATION_ID = null;
 
     state.messages = [];
+    state.pendingMessages = [];
     state.replyMessage = null;
 
     state.renderVersion++;
-    revokeObjectUrls();
+    clearMessageMediaCache();
 
     hide("activeChat");
     show("welcomeScreen");
@@ -857,85 +868,87 @@ async function pinMessage(message) {
    MESSAGE RENDERING
 ========================================================= */
 
-async function renderMessages() {
+function renderMessages() {
     const container = $("messageList");
     if (!container) return;
 
     const version = ++state.renderVersion;
+    const wasNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 180;
 
-    revokeObjectUrls();
-    container.innerHTML = "";
+    const confirmed = state.messages;
+    const confirmedIds = new Set(confirmed.map(message => message.id));
+    const combined = [
+        ...confirmed,
+        ...state.pendingMessages.filter(message =>
+            !message.serverId || !confirmedIds.has(message.serverId)
+        )
+    ];
 
-    const visibleMessages = state.messages.filter(message =>
+    const visibleMessages = combined.filter(message =>
         !message.recalled &&
         !(message.hiddenFor || []).includes(state.user.uid)
     );
+
+    container.innerHTML = "";
 
     for (const message of visibleMessages) {
         if (version !== state.renderVersion) return;
 
         const row = document.createElement("div");
         const sent = message.senderId === state.user.uid;
-
         row.className = `message-row ${sent ? "sent" : "received"}`;
         row.dataset.messageId = message.id;
 
         const bubble = document.createElement("div");
         bubble.className = "message-bubble";
 
-        await renderMessageContent(bubble, message, version);
-
-        if (version !== state.renderVersion) return;
-
-        const latest = state.messages.find(item => item.id === message.id);
-        if (!latest || latest.recalled) continue;
+        renderMessageContent(bubble, message, version);
 
         const time = document.createElement("span");
         time.className = "message-time";
-        time.textContent = formatTime(message.createdAt);
-
+        time.textContent = message.pending ? "Sending…" : formatTime(message.createdAt);
         if (message.edited) {
             const edited = document.createElement("small");
             edited.textContent = " · edited";
             time.appendChild(edited);
         }
-
         bubble.appendChild(time);
 
         const reactionList = document.createElement("div");
         reactionList.className = "message-reactions";
-
         if (message.reactions) {
             Object.entries(message.reactions).forEach(([uid, emoji]) => {
                 if (!emoji) return;
-
                 const reaction = document.createElement("span");
                 reaction.textContent = emoji;
                 reactionList.appendChild(reaction);
             });
         }
-
         bubble.appendChild(reactionList);
         row.appendChild(bubble);
 
         row.addEventListener("contextmenu", event => {
+            if (message.pending) return;
             event.preventDefault();
             openMessageMenu(message, event.clientX, event.clientY);
         });
-
         row.addEventListener("dblclick", () => {
-            showReactionPicker(message);
+            if (!message.pending) showReactionPicker(message);
         });
 
         container.appendChild(row);
     }
 
-    if (version === state.renderVersion) {
-        scrollToBottom();
+    if (wasNearBottom || visibleMessages.length <= 1) {
+        requestAnimationFrame(() => {
+            if (version === state.renderVersion) scrollToBottom();
+        });
     }
+
+    observeMessageMedia(container, version);
 }
 
-async function renderMessageContent(bubble, message, version) {
+function renderMessageContent(bubble, message, version) {
     if (message.replyTo) {
         const reply = document.createElement("div");
         reply.className = "message-reply-reference";
@@ -950,81 +963,157 @@ async function renderMessageContent(bubble, message, version) {
         return;
     }
 
+    if (message.pending && !message.mediaKey) {
+        const pending = document.createElement("div");
+        pending.className = "message-media-pending";
+        pending.textContent = message.pendingLabel || "Sending attachment…";
+        bubble.appendChild(pending);
+        return;
+    }
+
     if (!message.mediaKey) {
         const legacy = document.createElement("div");
-        legacy.textContent =
-            message.fileName || "Attachment unavailable";
+        legacy.textContent = message.fileName || "Attachment unavailable";
         bubble.appendChild(legacy);
         return;
     }
 
-    try {
-        const blob = await downloadR2Media(message);
+    const cachedUrl = state.mediaCache.get(message.id);
+    if (cachedUrl) {
+        appendLoadedMedia(bubble, message, cachedUrl);
+        return;
+    }
 
-        if (version !== state.renderVersion) return;
+    const placeholder = document.createElement("div");
+    placeholder.className = "message-media-placeholder";
+    placeholder.textContent = message.type === "image" ? "Loading image…" :
+        message.type === "video" ? "Loading video…" :
+        message.type === "voice" ? "Loading voice message…" : "Loading attachment…";
+    placeholder.dataset.mediaPlaceholder = message.id;
+    bubble.appendChild(placeholder);
 
-        const objectURL = URL.createObjectURL(blob);
-        state.objectUrls.push(objectURL);
+    // Actual transfer is deferred until the message approaches the viewport.
+}
 
-        if (message.type === "image") {
-            const image = document.createElement("img");
-            image.src = objectURL;
-            image.alt = message.fileName || "Shared image";
-            image.className = "message-image";
-            image.loading = "lazy";
-
-            image.style.display = "block";
-            image.style.width = "auto";
-            image.style.height = "auto";
-            image.style.maxWidth = "min(260px, 70vw)";
-            image.style.maxHeight = "320px";
-            image.style.objectFit = "contain";
-            image.style.borderRadius = "12px";
-
-            bubble.appendChild(image);
-
-        } else if (message.type === "video") {
-            const video = document.createElement("video");
-            video.src = objectURL;
-            video.controls = true;
-            video.playsInline = true;
-            video.className = "message-video";
-
-            video.style.display = "block";
-            video.style.width = "min(280px, 70vw)";
-            video.style.maxHeight = "320px";
-            video.style.objectFit = "contain";
-            video.style.borderRadius = "12px";
-
-            bubble.appendChild(video);
-
-        } else if (
-            message.type === "audio" ||
-            message.type === "voice"
-        ) {
-            bubble.appendChild(createCustomAudioPlayer(
-                objectURL,
-                message.type === "voice" ? "Voice message" : "Audio"
-            ));
-
-        } else {
-            const link = document.createElement("a");
-            link.href = objectURL;
-            link.download = message.fileName || "attachment";
-            link.textContent = `📄 ${message.fileName || "Download document"}`;
-            link.className = "message-document";
-            bubble.appendChild(link);
-        }
-
-    } catch (error) {
-        console.error("Media rendering error:", error);
-
-        const unavailable = document.createElement("div");
-        unavailable.textContent = "Unable to load this attachment.";
-        bubble.appendChild(unavailable);
+function appendLoadedMedia(bubble, message, objectURL) {
+    if (message.type === "image") {
+        const image = document.createElement("img");
+        image.src = objectURL;
+        image.alt = message.fileName || "Shared image";
+        image.className = "message-image";
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.style.display = "block";
+        image.style.width = "auto";
+        image.style.height = "auto";
+        image.style.maxWidth = "min(260px, 70vw)";
+        image.style.maxHeight = "320px";
+        image.style.objectFit = "contain";
+        image.style.borderRadius = "12px";
+        bubble.appendChild(image);
+    } else if (message.type === "video") {
+        const video = document.createElement("video");
+        video.src = objectURL;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.className = "message-video";
+        video.style.display = "block";
+        video.style.width = "min(280px, 70vw)";
+        video.style.maxHeight = "320px";
+        video.style.objectFit = "contain";
+        video.style.borderRadius = "12px";
+        bubble.appendChild(video);
+    } else if (message.type === "audio" || message.type === "voice") {
+        bubble.appendChild(createCustomAudioPlayer(
+            objectURL,
+            message.type === "voice" ? "Voice message" : "Audio"
+        ));
+    } else {
+        const link = document.createElement("a");
+        link.href = objectURL;
+        link.download = message.fileName || "attachment";
+        link.textContent = `📄 ${message.fileName || "Download document"}`;
+        link.className = "message-document";
+        bubble.appendChild(link);
     }
 }
 
+let messageMediaObserver = null;
+
+function observeMessageMedia(container, version) {
+    messageMediaObserver?.disconnect();
+
+    const placeholders = [...container.querySelectorAll("[data-media-placeholder]")];
+    if (!placeholders.length) return;
+
+    const startDownload = placeholder => {
+        const messageId = placeholder.dataset.mediaPlaceholder;
+        const message = [...state.messages, ...state.pendingMessages].find(item => item.id === messageId);
+        if (!message || !message.mediaKey) return;
+
+        if (state.mediaCache.has(messageId)) {
+            const bubble = placeholder.closest(".message-bubble");
+            placeholder.remove();
+            if (bubble) appendLoadedMedia(bubble, message, state.mediaCache.get(messageId));
+            return;
+        }
+
+        if (state.mediaLoads.has(messageId)) {
+            state.mediaLoads.get(messageId).then(url => {
+                if (!url || !placeholder.isConnected || version !== state.renderVersion) return;
+                placeholder.remove();
+                const bubble = placeholder.closest(".message-bubble");
+                if (bubble) appendLoadedMedia(bubble, message, url);
+            });
+            return;
+        }
+
+        const task = downloadR2Media(message)
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                state.objectUrls.push(url);
+                state.mediaCache.set(messageId, url);
+                return url;
+            })
+            .catch(error => {
+                console.warn("Media download:", error);
+                return null;
+            })
+            .finally(() => state.mediaLoads.delete(messageId));
+
+        state.mediaLoads.set(messageId, task);
+        task.then(url => {
+            if (!url || !placeholder.isConnected || version !== state.renderVersion) return;
+            const bubble = placeholder.closest(".message-bubble");
+            placeholder.remove();
+            if (bubble) appendLoadedMedia(bubble, message, url);
+        });
+    };
+
+    if ("IntersectionObserver" in window) {
+        messageMediaObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                messageMediaObserver.unobserve(entry.target);
+                startDownload(entry.target);
+            });
+        }, { root: container, rootMargin: "500px 0px" });
+
+        placeholders.forEach(item => messageMediaObserver.observe(item));
+    } else {
+        // Fallback for older WebViews: small batches, not a serial render lock.
+        placeholders.slice(-8).forEach(startDownload);
+    }
+}
+
+function clearMessageMediaCache() {
+    messageMediaObserver?.disconnect();
+    messageMediaObserver = null;
+    state.mediaLoads.clear();
+    state.mediaCache.clear();
+    revokeObjectUrls();
+}
 
 /* =========================================================
    CUSTOM AUDIO PLAYER
@@ -1204,7 +1293,6 @@ async function deleteR2Media(message) {
 async function sendTextMessage() {
     const input = $("messageInput");
     const text = input?.value.trim();
-
     if (!text) return;
 
     if (text.length > MAX_MESSAGE_LENGTH) {
@@ -1212,18 +1300,20 @@ async function sendTextMessage() {
         return;
     }
 
-    const sent = await sendMessage({
-        type: "text",
-        text
-    });
-
-    if (sent && input) {
+    // Clear the composer immediately; the optimistic bubble appears without waiting for Firestore.
+    if (input) {
         input.value = "";
+        input.style.height = "auto";
+    }
+
+    const sent = await sendMessage({ type: "text", text });
+    if (!sent && input && !input.value) {
+        input.value = text;
         input.style.height = "auto";
     }
 }
 
-async function sendMessage(data) {
+async function sendMessage(data, existingPendingId = null) {
     if (!state.activeConversationId || !state.activeContact) {
         toast("Open a conversation first.");
         return false;
@@ -1231,6 +1321,8 @@ async function sendMessage(data) {
 
     const conversationId = state.activeConversationId;
     const receiverId = state.activeContact.uid;
+    const pendingId = existingPendingId || `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    let pending = state.pendingMessages.find(item => item.id === pendingId);
 
     const messageData = {
         senderId: state.user.uid,
@@ -1238,7 +1330,8 @@ async function sendMessage(data) {
         conversationId,
         type: data.type,
         text: data.text || "",
-        createdAt: serverTimestamp(),
+        createdAt: new Date(),
+        pending: true,
         replyTo: state.replyMessage
             ? {
                 id: state.replyMessage.id,
@@ -1255,41 +1348,62 @@ async function sendMessage(data) {
         messageData.mimeType = data.mimeType || "";
     }
 
+    if (pending) {
+        Object.assign(pending, messageData, { pending: true });
+    } else {
+        pending = { id: pendingId, ...messageData };
+        state.pendingMessages.push(pending);
+    }
+
+    renderMessages();
+
     try {
+        const firestoreData = { ...messageData };
+        delete firestoreData.pending;
+
         const messageReference = await addDoc(
             collection(db, "conversations", conversationId, "messages"),
-            messageData
-        );
-
-        await updateDoc(
-            doc(db, "conversations", conversationId),
             {
-                lastMessage: getPreviewForMessage(data),
-                lastMessageAt: serverTimestamp(),
-                lastSenderId: state.user.uid,
-                [`unreadCounts.${receiverId}`]: increment(1)
+                ...firestoreData,
+                createdAt: serverTimestamp()
             }
         );
 
-        // Request push delivery only after the message and conversation
-        // preview have been saved successfully.
-        await requestMessageNotification(
-            conversationId,
-            messageReference.id
-        );
+        pending.serverId = messageReference.id;
+        pending.pending = false;
+
+        // Update preview and unread count without delaying the sender's UI.
+        updateDoc(doc(db, "conversations", conversationId), {
+            lastMessage: getPreviewForMessage(data),
+            lastMessageAt: serverTimestamp(),
+            lastSenderId: state.user.uid,
+            [`unreadCounts.${receiverId}`]: increment(1)
+        }).catch(error => console.warn("Conversation preview update:", error));
+
+        // Push delivery is deliberately fire-and-forget.
+        requestMessageNotification(conversationId, messageReference.id)
+            .catch(error => console.warn("Push request:", error));
 
         state.replyMessage = null;
         hide("replyPreview");
 
+        // Keep the local bubble until the listener confirms the saved document.
+        if (state.messages.some(item => item.id === messageReference.id)) {
+            state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
+        } else {
+            pending.id = `local-confirming-${messageReference.id}`;
+        }
+        renderMessages();
         return true;
 
     } catch (error) {
         console.error("Send message error:", error);
-        toast("Message could not be sent.");
+        state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
+        renderMessages();
+        toast("Message could not be sent. Please try again.");
         return false;
     }
 }
-
 
 /* =========================================================
    FILE ATTACHMENTS
@@ -1326,10 +1440,26 @@ async function sendAttachment(file, type) {
 
     const conversationId = state.activeConversationId;
     let uploadedKey = null;
+    const pendingId = `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const pendingLabel = type === "image" ? "Sending photo…" :
+        type === "video" ? "Sending video…" :
+        type === "voice" ? "Sending voice message…" :
+        type === "audio" ? "Sending audio…" : "Sending document…";
+
+    state.pendingMessages.push({
+        id: pendingId,
+        senderId: state.user.uid,
+        receiverId: state.activeContact?.uid,
+        conversationId,
+        type,
+        text: "",
+        pending: true,
+        pendingLabel,
+        createdAt: new Date()
+    });
+    renderMessages();
 
     try {
-        toast("Uploading attachment...");
-
         const result = await uploadToR2(file, conversationId);
         uploadedKey = result.key;
 
@@ -1339,7 +1469,7 @@ async function sendAttachment(file, type) {
             fileName: file.name,
             fileSize: file.size,
             mimeType: file.type
-        });
+        }, pendingId);
 
         if (!sent) {
             try {
@@ -1361,6 +1491,9 @@ async function sendAttachment(file, type) {
 
     } catch (error) {
         console.error("Attachment upload:", error);
+
+        state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
+        renderMessages();
 
         if (uploadedKey) {
             try {
