@@ -218,6 +218,13 @@ jobs:
         run: node configure-android.js
 
       # ==================================================
+      # NATIVE ANDROID CALL NOTIFICATIONS
+      # ==================================================
+
+      - name: Configure native IQRANIX call notifications
+        run: node configure-android-calls.js
+
+      # ==================================================
       # VERIFY ADHAN RECORDINGS
       # ==================================================
 
@@ -507,3 +514,4 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+ 
