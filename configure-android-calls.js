@@ -76,13 +76,6 @@ console.log("Android package:", packageName);
    ENSURE FIREBASE MESSAGING IS ON THE APP COMPILE CLASSPATH
 ========================================================= */
 
-/*
- * The Capawesome MessagingService extends FirebaseMessagingService.
- * Its Android library does not expose Firebase Messaging classes to
- * this generated app's Java compile classpath in this build. Add the
- * official Firebase Messaging SDK directly to :app.
- */
-
 const messagingDependency = "com.google.firebase:firebase-messaging:26.0.3";
 const isKotlinGradle = !fs.existsSync(gradleFile) && fs.existsSync(gradleKtsFile);
 
@@ -579,37 +572,50 @@ write(
 );
 
 /* =========================================================
-   REGISTER THE BRIDGE IN CAPACITOR MAIN ACTIVITY
+   REGISTER BOTH CUSTOM CAPACITOR PLUGINS
+   Do not overwrite the permissions plugin registration.
 ========================================================= */
 
-const javaFiles = [];
-function collectJavaFiles(directory) {
-    if (!fs.existsSync(directory)) return;
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-        const full = path.join(directory, entry.name);
-        if (entry.isDirectory()) collectJavaFiles(full);
-        else if (entry.isFile() && entry.name === "MainActivity.java") javaFiles.push(full);
-    }
-}
-collectJavaFiles(JAVA_ROOT);
+const mainActivityPath = path.join(
+    packageDirectory,
+    "MainActivity.java"
+);
 
-if (javaFiles.length !== 1) {
-    fail(`Expected exactly one MainActivity.java, found ${javaFiles.length}.`);
+if (!fs.existsSync(mainActivityPath)) {
+    fail(
+        "MainActivity.java was not found in the detected package folder."
+    );
 }
 
-const mainActivityPath = javaFiles[0];
+/*
+ * configure-android.js must run first and create this permissions plugin.
+ * Requiring it here prevents a successful build that silently drops
+ * the App Permissions native bridge.
+ */
 
-// Rewrite this tiny Capacitor entry point deterministically. Earlier versions
-// inserted text into the existing class and could leave a split class name.
+const permissionsPluginFile = path.join(
+    packageDirectory,
+    "IqrPermissionsPlugin.java"
+);
+
+if (!fs.existsSync(permissionsPluginFile)) {
+    fail(
+        "IqrPermissionsPlugin.java is missing. " +
+        "Run configure-android.js before configure-android-calls.js."
+    );
+}
+
 const mainActivity = `package ${packageName};
 
 import android.os.Bundle;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(IqrPermissionsPlugin.class);
         registerPlugin(IqranixCallBridgePlugin.class);
         super.onCreate(savedInstanceState);
     }
@@ -629,10 +635,6 @@ if (!manifest.includes('xmlns:tools="http://schemas.android.com/tools"')) {
         /<manifest\b/,
         '<manifest xmlns:tools="http://schemas.android.com/tools"'
     );
-}
-
-if (!manifest.includes("</application>")) {
-    fail("Could not find the application closing tag in AndroidManifest.xml.");
 }
 
 /*
@@ -673,30 +675,44 @@ if (!manifest.includes(`${packageName}.IqranixCallMessagingService`)) {
 const defaultMessageChannel = `        <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="iqranix_messages_v2" />\n`;
+
 if (!manifest.includes("com.google.firebase.messaging.default_notification_channel_id")) {
-    manifest = manifest.replace("</application>", defaultMessageChannel + "    </application>");
+    manifest = manifest.replace(
+        "</application>",
+        defaultMessageChannel + "    </application>"
+    );
 }
 
 write(MANIFEST, manifest);
 
 /* =========================================================
-   VERIFY GENERATED FILES
+   VERIFY GENERATED FILES AND BOTH PLUGIN REGISTRATIONS
 ========================================================= */
 
 const checks = [
     path.join(packageDirectory, "IqranixCallMessagingService.java"),
     path.join(packageDirectory, "IqranixCallActionReceiver.java"),
     path.join(packageDirectory, "IqranixCallBridgePlugin.java"),
+    path.join(packageDirectory, "IqrPermissionsPlugin.java"),
     mainActivityPath
 ];
 
 for (const file of checks) {
     if (!fs.existsSync(file)) {
-        fail(`Generated file missing: ${file}`);
+        fail(`Generated file missing: ${path.relative(ROOT, file)}`);
     }
 }
 
+const finalMainActivity = read(mainActivityPath);
 const finalManifest = read(MANIFEST);
+
+if (!finalMainActivity.includes("registerPlugin(IqrPermissionsPlugin.class)")) {
+    fail("App Permissions plugin registration is missing from MainActivity.");
+}
+
+if (!finalMainActivity.includes("registerPlugin(IqranixCallBridgePlugin.class)")) {
+    fail("Call bridge plugin registration is missing from MainActivity.");
+}
 
 if (!finalManifest.includes(`${packageName}.IqranixCallMessagingService`)) {
     fail("Custom Firebase Messaging service registration failed.");
@@ -708,15 +724,17 @@ if (!finalManifest.includes(`${packageName}.IqranixCallActionReceiver`)) {
 
 console.log("");
 console.log("==========================================");
-console.log(" IQRANIX NATIVE CALL CONFIGURATION READY");
+console.log(" IQRANIX NATIVE CONFIGURATION READY");
 console.log("==========================================");
 console.log("Package:", packageName);
 console.log("Firebase service: CREATED");
 console.log("Firebase Messaging SDK: VERIFIED");
 console.log("Answer/Decline receiver: CREATED");
-console.log("Capacitor call action bridge: REGISTERED");
+console.log("Call action bridge: REGISTERED");
+console.log("App Permissions bridge: PRESERVED + REGISTERED");
+console.log("MainActivity: BOTH CUSTOM PLUGINS REGISTERED");
 console.log("Android manifest: UPDATED");
 console.log("");
-console.log("Native actions can now be read by the Capacitor bridge.");
 console.log("messages-livekit.js must consume IqranixCallBridge.getPendingCallAction().");
+console.log("permissions.js must use the IqrPermissions native plugin.");
 console.log("");
