@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071B45">
+    <meta name="description" content="Manage IQRANIX app permissions.">
+    <title>App Permissions | IQRANIX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="permissions.css">
+</head>
+<body>
+    <main class="permissions-page">
+        <header class="topbar">
+            <a class="back-button" href="profile.html" aria-label="Back to profile">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"></path>
+                </svg>
+            </a>
+
+            <div class="topbar-heading">
+                <span class="eyebrow">ACCOUNT & SECURITY</span>
+                <h1>App Permissions</h1>
+            </div>
+
+            <div class="topbar-mark" aria-hidden="true">I</div>
+        </header>
+
+        <section class="intro-card">
+            <div class="intro-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 3 19 6v5c0 4.6-2.8 8.1-7 10-4.2-1.9-7-5.4-7-10V6l7-3Z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                </svg>
+            </div>
+            <div>
+                <p class="eyebrow">YOUR CONTROL</p>
+                <h2>Your privacy matters.</h2>
+                <p class="intro-copy">
+                    Choose which device features IQRANIX can use. You can review
+                    or change these permissions at any time in your Android settings.
+                </p>
+            </div>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <p class="eyebrow">DEVICE ACCESS</p>
+                <h2>Permission guide</h2>
+            </div>
+            <span class="secure-label">
+                <span class="secure-dot"></span>
+                Android managed
+            </span>
+        </section>
+
+        <section class="permission-list" aria-label="Permission information">
+            <article class="permission-item">
+                <div class="permission-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 7h3l1.5-2h5L16 7h3v12H5z"></path>
+                        <circle cx="12" cy="13" r="3.5"></circle>
+                    </svg>
+                </div>
+                <div class="permission-copy">
+                    <h3>Camera</h3>
+                    <p>Used when you take a profile photo, capture an image, or join a video call.</p>
+                </div>
+            </article>
+
+            <article class="permission-item">
+                <div class="permission-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+                        <path d="M6 11v1a6 6 0 0 0 12 0v-1M12 18v3m-3 0h6"></path>
+                    </svg>
+                </div>
+                <div class="permission-copy">
+                    <h3>Microphone</h3>
+                    <p>Used for voice messages and audio or video calls.</p>
+                </div>
+            </article>
+
+            <article class="permission-item">
+                <div class="permission-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                        <circle cx="12" cy="10" r="2.5"></circle>
+                    </svg>
+                </div>
+                <div class="permission-copy">
+                    <h3>Location</h3>
+                    <p>Used for location-based features, such as local prayer-time calculations when enabled.</p>
+                </div>
+            </article>
+
+            <article class="permission-item">
+                <div class="permission-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"></path>
+                    </svg>
+                </div>
+                <div class="permission-copy">
+                    <h3>Notifications</h3>
+                    <p>Used for call alerts, messages, and other notifications you allow.</p>
+                </div>
+            </article>
+
+            <article class="permission-item">
+                <div class="permission-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m7 7 10 10-5 4V3l5 4L7 17"></path>
+                    </svg>
+                </div>
+                <div class="permission-copy">
+                    <h3>Bluetooth & audio devices</h3>
+                    <p>Android may use Bluetooth access to connect or route call audio to supported devices.</p>
+                </div>
+            </article>
+
+            <article class="permission-item">
+                <div class="permission-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <circle cx="8.5" cy="9" r="1.5"></circle>
+                        <path d="m5 17 5-5 3 3 2-2 4 4"></path>
+                    </svg>
+                </div>
+                <div class="permission-copy">
+                    <h3>Photos & videos</h3>
+                    <p>Used when you choose media to share or set as your profile picture. Android's photo picker may not require broad media access.</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="settings-card">
+            <div class="settings-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"></path>
+                </svg>
+            </div>
+            <div class="settings-card-copy">
+                <h2>Manage permissions on Android</h2>
+                <p>
+                    Android is the source of truth for permission status. Open
+                    IQRANIX's App Info page to see what is currently allowed,
+                    then change any permission you choose.
+                </p>
+                <button type="button" class="settings-button" id="open-settings-button">
+                    <span>How to open Android settings</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </button>
+                <p class="settings-help" id="settings-help" hidden>
+                    On your Android device, long-press the IQRANIX app icon,
+                    tap App info, then tap Permissions. Select a permission
+                    to review or change it.
+                </p>
+            </div>
+        </section>
+
+        <p class="privacy-note">
+            IQRANIX asks for access when a feature needs it. You can deny
+            optional permissions and continue using other parts of the app.
+        </p>
+
+        <footer class="page-footer">
+            <span class="footer-mark">IQRANIX</span>
+            <span>Designed with purpose.</span>
+        </footer>
+    </main>
+
+    <script type="module" src="permissions.js"></script>
+</body>
+</html>
