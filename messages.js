@@ -1347,6 +1347,8 @@ async function sendAttachment(file, type) {
 
 function showVoiceRecordingWave() {
     const status = $("contactStatus");
+    $("voiceNoteButton")?.classList.add("recording");
+    $("recordVoiceButton")?.classList.add("recording");
     if (!status) return;
 
     status.innerHTML = `
@@ -1370,6 +1372,9 @@ function stopRecordingStream() {
         state.recordingStream.getTracks().forEach(track => track.stop());
         state.recordingStream = null;
     }
+
+    $("voiceNoteButton")?.classList.remove("recording");
+    $("recordVoiceButton")?.classList.remove("recording");
 }
 
 async function startVoiceRecording() {
@@ -1449,6 +1454,8 @@ function stopVoiceRecording() {
         state.recorder.stop();
     }
 
+    $("voiceNoteButton")?.classList.remove("recording");
+    $("recordVoiceButton")?.classList.remove("recording");
     setText("contactStatus", "Sending voice message...");
 }
 
@@ -2640,3 +2647,5 @@ if (document.readyState === "loading") {
 } else {
     setupVoiceWaveAnimation();
 }
+
+/* IQRANIX MESSAGES — paired with the complete redesigned messages.html/css. */
