@@ -520,10 +520,10 @@ function setupCommunityPageSwiping() {
 
     const IGNORE = [
         "a", "button", "input", "textarea", "select", "option", "label",
-        "video", "audio", "canvas", "iframe", "[contenteditable='true']",
+        "audio", "canvas", "iframe", "[contenteditable='true']",
         "[role='button']", "[data-no-community-swipe]", ".mobile-bottom-nav",
         ".story-list", ".stories-row", ".stories-container", ".story-carousel",
-        ".reels-feed", ".horizontal-scroll", ".swiper", ".carousel"
+        ".horizontal-scroll", ".swiper", ".carousel"
     ].join(",");
 
     const root = document.documentElement;
