@@ -542,30 +542,23 @@ if (javaFiles.length !== 1) {
 }
 
 const mainActivityPath = javaFiles[0];
-let mainActivity = read(mainActivityPath);
-const bridgeImport = `import ${packageName}.IqranixCallBridgePlugin;`;
 
-if (!mainActivity.includes(bridgeImport)) {
-    const packageLine = mainActivity.match(/^package\s+[^;]+;/m);
-    if (!packageLine) fail("Could not find the package declaration in MainActivity.java.");
-    mainActivity = mainActivity.replace(packageLine[0], packageLine[0] + "\n\n" + bridgeImport);
-}
+// Rewrite this tiny Capacitor entry point deterministically. Earlier versions
+// inserted text into the existing class and could leave a split class name.
+const mainActivity = `package ${packageName};
 
-const registerLine = "        registerPlugin(IqranixCallBridgePlugin.class);";
-if (!mainActivity.includes("registerPlugin(IqranixCallBridgePlugin.class)")) {
-    const onCreatePattern = /(public\s+void\s+onCreate\s*\([^)]*\)\s*\{)/;
-    if (onCreatePattern.test(mainActivity)) {
-        mainActivity = mainActivity.replace(onCreatePattern, `$1\n${registerLine}`);
-    } else {
-        const classClose = mainActivity.lastIndexOf("}");
-        if (classClose < 0) fail("Could not find the closing class brace in MainActivity.java.");
-        if (!mainActivity.includes("import android.os.Bundle;")) {
-            mainActivity = mainActivity.replace(bridgeImport, bridgeImport + "\nimport android.os.Bundle;");
-        }
-        const method = `\n\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n${registerLine}\n        super.onCreate(savedInstanceState);\n    }\n`;
-        mainActivity = mainActivity.slice(0, classClose) + method + mainActivity.slice(classClose);
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(IqranixCallBridgePlugin.class);
+        super.onCreate(savedInstanceState);
     }
 }
+`;
 
 write(mainActivityPath, mainActivity);
 
