@@ -26,9 +26,10 @@ import {
    Includes:
    - Lazy-loaded LiveKit 2.26.3
    - Lazy-loaded Krisp 0.4.6
-   - WebRTC acoustic echo cancellation (AEC)
-   - Browser noise suppression disabled to avoid competing with Krisp
-   - Krisp background noise reduction when supported
+   - WebRTC acoustic echo cancellation (AEC) on every supported capture path
+   - Krisp noise reduction when supported and successfully activated
+   - WebRTC/Android noise suppression fallback when Krisp is unavailable
+   - Android native communication audio mode, focus and speaker routing
    - Private-call decline handling
    - Group-call decline handling
    - Duplicate remote audio protection
@@ -54,10 +55,11 @@ const LIVEKIT_SDK_URL =
 const MAX_GROUP_PARTICIPANTS = 10;
 
 /*
-   IQRANIX microphone capture policy.
-   WebRTC AEC + the Android/browser native noise suppression and AGC
-   are requested at capture. Krisp is additionally enabled when supported.
-   Device/browser implementations decide which native effects are available.
+   IQRANIX audio policy:
+   - WebRTC AEC is always requested.
+   - WebRTC noise suppression is enabled when Krisp is unavailable.
+   - When Krisp is active, browser NS is disabled to avoid stacked filters.
+   - AGC stays enabled for consistent microphone level.
 */
 const IQRANIX_AUDIO_CAPTURE_DEFAULTS = Object.freeze({
     echoCancellation: true,
@@ -67,6 +69,108 @@ const IQRANIX_AUDIO_CAPTURE_DEFAULTS = Object.freeze({
 });
 
 const $ = id => document.getElementById(id);
+
+/* =========================================================
+   ANDROID NATIVE COMMUNICATION AUDIO
+   AudioManager controls VoIP routing/focus. WebRTC still owns
+   the microphone capture session and its AEC/NS processing.
+========================================================= */
+
+async function getIqrAudioPlugin() {
+    const capacitor = window.Capacitor;
+    if (!capacitor || capacitor.getPlatform?.() !== "android") return null;
+
+    if (callState.nativeAudioPlugin) return callState.nativeAudioPlugin;
+
+    if (capacitor.Plugins?.IqrAudio) {
+        callState.nativeAudioPlugin = capacitor.Plugins.IqrAudio;
+        return callState.nativeAudioPlugin;
+    }
+
+    try {
+        if (capacitor.isPluginAvailable && !capacitor.isPluginAvailable("IqrAudio")) {
+            return null;
+        }
+
+        // This static site is not bundled with bare npm imports. Load the
+        // Capacitor 8 bridge only inside the installed Android application.
+        const core = await import("https://cdn.jsdelivr.net/npm/@capacitor/core@8/+esm");
+        if (typeof core.registerPlugin !== "function") return null;
+
+        callState.nativeAudioPlugin = core.registerPlugin("IqrAudio");
+        return callState.nativeAudioPlugin;
+    } catch (error) {
+        console.warn("[IQRANIX AUDIO] Native audio bridge unavailable:", error);
+        return null;
+    }
+}
+
+async function startNativeCallAudio() {
+    const plugin = await getIqrAudioPlugin();
+    if (!plugin?.startCallAudio) return false;
+
+    try {
+        const result = await plugin.startCallAudio();
+        callState.nativeAudioActive = result?.active !== false;
+        console.log("[IQRANIX AUDIO] Android communication mode:", result);
+        return callState.nativeAudioActive;
+    } catch (error) {
+        callState.nativeAudioActive = false;
+        console.warn("[IQRANIX AUDIO] Could not activate Android call mode:", error);
+        return false;
+    }
+}
+
+async function setNativeSpeakerphone(enabled) {
+    const plugin = await getIqrAudioPlugin();
+    if (!plugin?.setSpeakerphone) return false;
+
+    try {
+        const result = await plugin.setSpeakerphone({ enabled: !!enabled });
+        return result?.success === true;
+    } catch (error) {
+        console.warn("[IQRANIX AUDIO] Android route selection failed:", error);
+        return false;
+    }
+}
+
+async function stopNativeCallAudio() {
+    const plugin = callState.nativeAudioPlugin;
+    callState.nativeAudioActive = false;
+    if (!plugin?.stopCallAudio) return;
+
+    try {
+        await plugin.stopCallAudio();
+    } catch (error) {
+        console.warn("[IQRANIX AUDIO] Android call audio cleanup:", error);
+    }
+}
+
+function getAudioCaptureOptions() {
+    return {
+        ...IQRANIX_AUDIO_CAPTURE_DEFAULTS,
+        // Krisp and WebRTC noise suppression should not process the same
+        // microphone signal simultaneously.
+        noiseSuppression: !callState.krispSupported
+    };
+}
+
+function logMicrophoneProcessing(track) {
+    const mediaTrack = track?.mediaStreamTrack;
+    const settings = mediaTrack?.getSettings?.() || {};
+    const constraints = mediaTrack?.getConstraints?.() || {};
+
+    console.info("[IQRANIX AUDIO] Capture diagnostics", {
+        platform: window.Capacitor?.getPlatform?.() || "web",
+        echoCancellation: settings.echoCancellation ?? constraints.echoCancellation ?? "unknown",
+        noiseSuppression: settings.noiseSuppression ?? constraints.noiseSuppression ?? "unknown",
+        autoGainControl: settings.autoGainControl ?? constraints.autoGainControl ?? "unknown",
+        krispActive: callState.krispEnabled,
+        sampleRate: settings.sampleRate ?? "unknown",
+        channelCount: settings.channelCount ?? "unknown"
+    });
+}
+
 
 
 /* =========================================================
@@ -169,7 +273,10 @@ const callState = {
 
     muted: false,
     cameraEnabled: true,
-    speakerEnabled: true,
+    speakerEnabled: false,
+    nativeAudioActive: false,
+    nativeAudioPlugin: null,
+    audioCaptureOptions: { ...IQRANIX_AUDIO_CAPTURE_DEFAULTS },
 
     audioElements: new Map(),
     audioTracks: new Map(),
@@ -383,6 +490,13 @@ async function enableKrispForTrack(track) {
 
             await processor.setEnabled(true);
 
+            if (typeof processor.isEnabled === "function") {
+                const enabled = await processor.isEnabled();
+                if (!enabled) {
+                    throw new Error("Krisp processor did not confirm its enabled state.");
+                }
+            }
+
             callState.krispProcessor = processor;
             callState.krispTrack = track;
             callState.krispEnabled = true;
@@ -422,7 +536,7 @@ async function enableKrispForTrack(track) {
                     await mediaTrack.applyConstraints({
                         echoCancellation: true,
                         noiseSuppression: true,
-                        autoGainControl: false
+                        autoGainControl: true
                     });
                 }
             } catch (fallbackError) {
@@ -1070,7 +1184,9 @@ async function joinCall(callId, call, role) {
 
     callState.muted = false;
     callState.cameraEnabled = true;
-    callState.speakerEnabled = true;
+    callState.speakerEnabled = false;
+    callState.nativeAudioActive = false;
+    callState.audioCaptureOptions = { ...IQRANIX_AUDIO_CAPTURE_DEFAULTS };
 
     callState.krispProcessor = null;
     callState.krispTrack = null;
@@ -1091,6 +1207,10 @@ async function joinCall(callId, call, role) {
     );
 
     setText("callParticipantCount", "1 participant");
+
+    // Put Android into its VoIP communication audio mode before WebRTC
+    // opens the microphone. On web, this safely becomes a no-op.
+    await startNativeCallAudio();
 
     // Load LiveKit only when entering a call.
     await loadLiveKitModule();
@@ -1116,9 +1236,9 @@ async function joinCall(callId, call, role) {
         callState.krispSupported
     );
 
-    // Use WebRTC AEC on every device. Keep browser noise suppression
-    // disabled because Krisp is the optional noise-reduction layer.
-    const audioCaptureDefaults = IQRANIX_AUDIO_CAPTURE_DEFAULTS;
+    // Keep WebRTC AEC enabled. Use Krisp OR WebRTC NS, never both.
+    callState.audioCaptureOptions = getAudioCaptureOptions();
+    const audioCaptureDefaults = callState.audioCaptureOptions;
 
     setText("callStatus", "Securing call access…");
 
@@ -1151,6 +1271,7 @@ async function joinCall(callId, call, role) {
             if (callState.krispSupported) {
                 await enableKrispForTrack(publication.track);
             }
+            logMicrophoneProcessing(publication.track);
         }
     );
 
@@ -1171,7 +1292,7 @@ async function joinCall(callId, call, role) {
 
     await room.localParticipant.setMicrophoneEnabled(
         true,
-        IQRANIX_AUDIO_CAPTURE_DEFAULTS
+        callState.audioCaptureOptions
     );
 
     const microphonePublication =
@@ -1183,8 +1304,17 @@ async function joinCall(callId, call, role) {
 
     if (microphoneTrack instanceof LocalAudioTrack) {
         if (callState.krispSupported) {
-            await enableKrispForTrack(microphoneTrack);
+            const krispStarted = await enableKrispForTrack(microphoneTrack);
+            if (!krispStarted) {
+                callState.audioCaptureOptions = {
+                    ...callState.audioCaptureOptions,
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                };
+            }
         }
+        logMicrophoneProcessing(microphoneTrack);
     } else {
         console.warn(
             "[IQRANIX AUDIO] Microphone track not found."
@@ -1259,8 +1389,8 @@ async function resumeRemoteAudio(room = callState.room) {
     for (const audio of callState.audioElements.values()) {
         if (!audio || !audio.isConnected) continue;
 
-        audio.muted = !callState.speakerEnabled;
-        audio.volume = callState.speakerEnabled ? 1 : 0;
+        audio.muted = false;
+        audio.volume = 1;
 
         try {
             await audio.play();
@@ -1587,7 +1717,7 @@ function attachRemoteTrack(track, participant) {
     audio.playsInline = true;
     audio.muted = false;
 
-    audio.volume = callState.speakerEnabled ? 1 : 0;
+    audio.volume = 1;
 
     audio.dataset.trackSid = key;
     audio.dataset.uid = uid;
@@ -2373,7 +2503,7 @@ async function toggleCallMute() {
 
         await room.localParticipant.setMicrophoneEnabled(
             !nextMuted,
-            IQRANIX_AUDIO_CAPTURE_DEFAULTS
+            callState.audioCaptureOptions || IQRANIX_AUDIO_CAPTURE_DEFAULTS
         );
 
         callState.muted = nextMuted;
@@ -2477,41 +2607,35 @@ async function toggleCallCamera() {
 async function toggleCallSpeaker() {
     const nextEnabled = !callState.speakerEnabled;
 
+    if (callState.nativeAudioActive) {
+        const routed = await setNativeSpeakerphone(nextEnabled);
+        if (!routed) {
+            notify("Could not change the phone audio route. Check the connected audio devices.");
+            return;
+        }
+    } else {
+        // Browsers do not expose a universal speaker/earpiece switch.
+        // Never fake this by muting the other participant.
+        notify("Use your device's audio output controls to switch speaker or headset.");
+        return;
+    }
+
     callState.speakerEnabled = nextEnabled;
 
-    callState.audioElements.forEach(audio => {
-        audio.muted = !nextEnabled;
-        audio.volume = nextEnabled ? 1 : 0;
-    });
+    const button = $("speakerCallButton");
+    button?.classList.toggle("active", nextEnabled);
+    button?.setAttribute("aria-pressed", String(nextEnabled));
 
-    if (callState.room && nextEnabled) {
-        const resumed = await resumeRemoteAudio(callState.room);
+    const label = button?.querySelector("strong");
+    if (label) label.textContent = nextEnabled ? "Phone speaker (on)" : "Phone speaker";
 
-        if (!resumed && !callState.room.canPlaybackAudio) {
-            notify(
-                "Tap again if your browser asks for audio permission, and check your device volume."
-            );
-        }
-    }
+    if (callState.room) await resumeRemoteAudio(callState.room);
+}
 
-    const label =
-        $("speakerCallButton")?.querySelector("span");
-
-    if (label) {
-        label.textContent = nextEnabled ? "Speaker" : "Muted";
-    }
-
-    const speakerButton = $("speakerCallButton");
-
-    speakerButton?.classList.toggle("active", !nextEnabled);
-    speakerButton?.setAttribute(
-        "aria-label",
-        nextEnabled ? "Mute call audio" : "Unmute call audio"
-    );
-    speakerButton?.setAttribute(
-        "aria-pressed",
-        String(!nextEnabled)
-    );
+async function selectBluetoothAudio() {
+    // Android owns Bluetooth communication routing. Do not force the
+    // earpiece here; the user can connect/select a headset in system UI.
+    notify("Connect or select your Bluetooth headset in Android audio settings. IQRANIX will use the system communication route.");
 }
 
 /* =========================================================
@@ -2654,6 +2778,8 @@ async function cleanupCall() {
         }
     }
 
+    await stopNativeCallAudio();
+
     for (const [key, audio] of [
         ...callState.audioElements.entries()
     ]) {
@@ -2719,7 +2845,8 @@ async function cleanupCall() {
 
     callState.muted = false;
     callState.cameraEnabled = true;
-    callState.speakerEnabled = true;
+    callState.speakerEnabled = false;
+    callState.audioCaptureOptions = { ...IQRANIX_AUDIO_CAPTURE_DEFAULTS };
 
 
     callState.declineHandledCallId = null;
@@ -2746,7 +2873,7 @@ function bindCallButtons() {
                     : event.target?.parentElement;
 
             const button = target?.closest(
-                "#voiceCallButton, #videoCallButton, #endCallButton, #muteCallButton, #speakerCallButton, #cameraCallButton, #acceptCallButton, #declineCallButton, #showCallParticipantsButton, #closeCallParticipants, #minimizeCallButton"
+                "#voiceCallButton, #videoCallButton, #endCallButton, #muteCallButton, #speakerCallButton, #bluetoothAudioButton, #callAudioMenuButton, #cameraCallButton, #acceptCallButton, #declineCallButton, #showCallParticipantsButton, #closeCallParticipants, #minimizeCallButton"
             );
 
             if (!button) return;
@@ -2772,8 +2899,21 @@ function bindCallButtons() {
                     break;
 
                 case "speakerCallButton":
+                    hide("callAudioMenu");
                     toggleCallSpeaker();
                     break;
+
+                case "bluetoothAudioButton":
+                    hide("callAudioMenu");
+                    selectBluetoothAudio();
+                    break;
+
+                case "callAudioMenuButton": {
+                    const menu = $("callAudioMenu");
+                    if (menu) menu.hidden = !menu.hidden;
+                    button.setAttribute("aria-expanded", String(menu ? !menu.hidden : false));
+                    break;
+                }
 
                 case "cameraCallButton":
                     toggleCallCamera();
