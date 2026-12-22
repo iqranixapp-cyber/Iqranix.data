@@ -499,30 +499,44 @@ function installAudioUnlock() {
 ========================================================= */
 
 function playRingtone(id) {
-    const audio = $(id);
+    let audio = $(id);
 
-    if (!audio || !audio.src) return;
+    // Create a player when the page does not contain a dedicated audio tag.
+    if (!audio) {
+        audio = document.createElement("audio");
+        audio.id = id;
+        audio.preload = "auto";
+        audio.setAttribute("playsinline", "");
+        audio.style.display = "none";
+        document.body.appendChild(audio);
+    }
+
+    const soundFiles = {
+        iqranixIncomingRingtone: "./iqranix-call-incoming.wav",
+        iqranixOutgoingRingback: "./iqranix-call-outgoing.wav"
+    };
+    const soundFile = soundFiles[id];
+    if (!soundFile) return;
+
+    // Always use the IQRANIX original sound, even if an older default source exists.
+    if (!audio.dataset.iqranixSound || audio.dataset.iqranixSound !== soundFile) {
+        audio.src = soundFile;
+        audio.dataset.iqranixSound = soundFile;
+        audio.load();
+    }
 
     try {
         audio.loop = true;
-        audio.volume = 0.8;
+        audio.volume = 0.78;
 
         const playback = audio.play();
-
         if (playback?.catch) {
             playback.catch(error => {
-                console.warn(
-                    "[IQRANIX AUDIO] Ringtone playback:",
-                    error
-                );
+                console.warn("[IQRANIX AUDIO] Ringtone playback:", error);
             });
         }
-
     } catch (error) {
-        console.warn(
-            "[IQRANIX AUDIO] Ringtone error:",
-            error
-        );
+        console.warn("[IQRANIX AUDIO] Ringtone error:", error);
     }
 }
 
