@@ -67,7 +67,9 @@ function configureNativePermissions() {
     const permissions = [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
     ];
 
     for (const permission of permissions) {
@@ -523,6 +525,8 @@ try {
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
         "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.WAKE_LOCK",
         "android.permission.SCHEDULE_EXACT_ALARM"
@@ -559,6 +563,7 @@ try {
     console.log("Camera permission bridge: CONFIGURED");
     console.log("Microphone permission bridge: CONFIGURED");
     console.log("Notification permission bridge: CONFIGURED");
+    console.log("Location permissions: CONFIGURED");
     console.log("Android App Info action: CONFIGURED");
 
     console.log("------------------------------------------");
