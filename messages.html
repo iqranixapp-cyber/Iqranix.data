@@ -29,6 +29,7 @@
             <button type="button" class="theme-choice" data-theme-choice="midnight"><i class="theme-swatch swatch-midnight"></i><span>Midnight Gold</span><b>✓</b></button>
             <button type="button" class="theme-choice" data-theme-choice="sapphire"><i class="theme-swatch swatch-sapphire"></i><span>Royal Sapphire</span><b>✓</b></button>
             <button type="button" class="theme-choice" data-theme-choice="emerald"><i class="theme-swatch swatch-emerald"></i><span>Deep Emerald</span><b>✓</b></button>
+            <button type="button" class="theme-choice" data-theme-choice="white"><i class="theme-swatch swatch-white"></i><span>Pure White</span><b>✓</b></button>
           </div>
         </div>
       </header>
@@ -222,6 +223,23 @@
     <div class="call-topbar">
       <div class="call-brand"><span class="brand-mark">I</span><span>IQRANIX <small id="callTypeLabel">PRIVATE AUDIO</small></span></div>
       <div class="call-live" id="callLiveIndicator"><i></i> LIVE</div>
+      <div class="call-audio-menu-wrap">
+        <button class="call-audio-menu-trigger" id="callAudioMenuButton" type="button" aria-label="Audio output options" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+        </button>
+        <div class="call-audio-menu" id="callAudioMenu" hidden>
+          <p>AUDIO OUTPUT</p>
+          <button type="button" id="speakerCallButton" class="call-audio-option">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>
+            <span><strong>Phone speaker</strong><small>Use the device speaker</small></span>
+          </button>
+          <button type="button" id="bluetoothAudioButton" class="call-audio-option">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>
+            <span><strong>Bluetooth / headset</strong><small>Choose an available audio device</small></span>
+          </button>
+          <small class="call-audio-note">Your phone may also manage call routing from its audio controls.</small>
+        </div>
+      </div>
       <button class="call-minimize" id="minimizeCallButton" type="button" aria-label="Minimize call" hidden tabindex="-1">⌄</button>
     </div>
     <div class="call-main-content">
@@ -245,7 +263,6 @@
       </div>
       <div class="call-controls">
         <button class="call-control secondary-call-control" id="muteCallButton" type="button" aria-label="Mute microphone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg><small>Mute</small></button>
-        <button class="call-control secondary-call-control" id="speakerCallButton" type="button" aria-label="Toggle speaker"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg><small>Speaker</small></button>
         <button class="call-control end-call-control" id="endCallButton" type="button" aria-label="End call"><svg viewBox="0 0 24 24"><path d="M4 15c4-4 12-4 16 0l-2 4-4-2v-2a10 10 0 0 0-4 0v2l-4 2-2-4Z"/></svg><small>End</small></button>
         <button class="call-control secondary-call-control" id="cameraCallButton" type="button" aria-label="Toggle camera"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><small>Camera</small></button>
         <button class="call-control secondary-call-control" id="showCallParticipantsButton" type="button" aria-label="Show participants"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 3.9V20"/></svg><small>People</small></button>
