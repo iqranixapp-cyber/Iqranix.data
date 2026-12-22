@@ -182,26 +182,40 @@ const packageDirectory = path.join(
 fs.mkdirSync(packageDirectory, { recursive: true });
 
 /* =========================================================
-   INSTALL ORIGINAL IQRANIX AUDIO ASSETS
+   IQRANIX ORIGINAL SOUND ASSETS + VECTOR ACTION ICONS
 ========================================================= */
 
-const RAW_DIRECTORY = path.join(APP, "src/main/res/raw");
-const AUDIO_ASSETS = [
-    ["iqranix-call-incoming.wav", "iqranix_call_incoming.wav"],
-    ["iqranix-call-outgoing.wav", "iqranix_call_outgoing.wav"],
-    ["iqranix-message-alert.wav", "iqranix_message_alert.wav"]
+const rawDirectory = path.join(APP, "src/main/res/raw");
+const drawableDirectory = path.join(APP, "src/main/res/drawable");
+fs.mkdirSync(rawDirectory, { recursive: true });
+fs.mkdirSync(drawableDirectory, { recursive: true });
+
+const soundAssets = [
+    ["iqranix-islamic-blend-incoming.wav", "iqranix_islamic_blend_incoming.wav"],
+    ["iqranix-islamic-blend-outgoing.wav", "iqranix_islamic_blend_outgoing.wav"],
+    ["iqranix-islamic-blend-message.wav", "iqranix_islamic_blend_message.wav"]
 ];
 
-fs.mkdirSync(RAW_DIRECTORY, { recursive: true });
-
-for (const [sourceName, resourceName] of AUDIO_ASSETS) {
+for (const [sourceName, resourceName] of soundAssets) {
     const sourcePath = path.join(ROOT, sourceName);
     if (!fs.existsSync(sourcePath)) {
-        fail(`Required original IQRANIX sound is missing from repository root: ${sourceName}`);
+        fail(`Missing sound asset at repository root: ${sourceName}`);
     }
-    fs.copyFileSync(sourcePath, path.join(RAW_DIRECTORY, resourceName));
-    console.log("Installed IQRANIX sound:", resourceName);
+    fs.copyFileSync(sourcePath, path.join(rawDirectory, resourceName));
+    console.log("Installed Android sound:", resourceName);
 }
+
+write(path.join(drawableDirectory, "ic_iqranix_call_answer.xml"), `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M6.62,10.79a15.05,15.05 0,0 0,6.59 6.59l2.2,-2.2a1,1 0,0 1,1.01 -0.24c1.12,0.37 2.33,0.56 3.58,0.56a1,1 0,0 1,1 1V20a1,1 0,0 1,-1 1C10.61,21 3,13.39 3,4a1,1 0,0 1,1 -1h3.5a1,1 0,0 1,1 1c0,1.25 0.19,2.46 0.56,3.58a1,1 0,0 1,-0.25 1.01z" />
+</vector>`);
+
+write(path.join(drawableDirectory, "ic_iqranix_call_decline.xml"), `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,9c-1.6,0 -3.15,0.25 -4.6,0.72v3.1c0,0.39 -0.23,0.74 -0.58,0.9l-2.7,1.23a1,1 0,0 1,-1.2 -0.23L1.1,13.7a1,1 0,0 1,-0.2 -1.08C2.8,8.15 7.02,5 12,5s9.2,3.15 11.1,7.62a1,1 0,0 1,-0.2 1.08l-1.82,2.02a1,1 0,0 1,-1.2 0.23l-2.7,-1.23a1,1 0,0 1,-0.58 -0.9v-3.1A14.8,14.8 0,0 0,12 9z" />
+</vector>`);
 
 /* =========================================================
    NATIVE FIREBASE CALL MESSAGING SERVICE
@@ -225,18 +239,21 @@ import io.capawesome.capacitorjs.plugins.firebase.messaging.MessagingService;
 
 public class IqranixCallMessagingService extends MessagingService {
 
-    private static final String CHANNEL_ID = "iqranix_calls_v3";
+    private static final String CHANNEL_ID = "iqranix_calls_v2";
     private static final String CHANNEL_NAME = "IQRANIX Calls";
 
     @Override
-    public void onMessageReceived(RemoteMessage remoteMessage) {
-
-        // Create channels before the Capacitor service can display a message.
-        NotificationManager channelManager =
+    public void onCreate() {
+        super.onCreate();
+        NotificationManager manager =
             (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (channelManager != null) {
-            createNotificationChannels(channelManager);
+        if (manager != null) {
+            createNotificationChannels(manager);
         }
+    }
+
+    @Override
+    public void onMessageReceived(RemoteMessage remoteMessage) {
 
         // Preserve the official Capacitor Firebase Messaging handling.
         super.onMessageReceived(remoteMessage);
@@ -290,7 +307,7 @@ public class IqranixCallMessagingService extends MessagingService {
             return;
         }
 
-        createNotificationChannel(manager);
+        createNotificationChannels(manager);
 
         Intent openIntent = getPackageManager()
             .getLaunchIntentForPackage(getPackageName());
@@ -333,14 +350,18 @@ public class IqranixCallMessagingService extends MessagingService {
                 .setOngoing(true)
                 .setContentIntent(contentIntent)
                 .addAction(
-                    android.R.drawable.sym_action_call,
-                    "Answer",
-                    answerIntent
+                    new NotificationCompat.Action.Builder(
+                        R.drawable.ic_iqranix_call_answer,
+                        "Answer call",
+                        answerIntent
+                    ).build()
                 )
                 .addAction(
-                    android.R.drawable.ic_menu_close_clear_cancel,
-                    "Decline",
-                    declineIntent
+                    new NotificationCompat.Action.Builder(
+                        R.drawable.ic_iqranix_call_decline,
+                        "Decline call",
+                        declineIntent
+                    ).build()
                 )
                 .build();
 
@@ -375,37 +396,37 @@ public class IqranixCallMessagingService extends MessagingService {
 
     private void createNotificationChannels(NotificationManager manager) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            android.media.AudioAttributes ringtoneAttributes =
+            android.media.AudioAttributes callAudio =
                 new android.media.AudioAttributes.Builder()
                     .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
 
-            android.net.Uri callSound = android.net.Uri.parse(
-                "android.resource://" + getPackageName() + "/" + R.raw.iqranix_call_incoming
-            );
-
-            NotificationChannel callChannel = new NotificationChannel(
+            NotificationChannel calls = new NotificationChannel(
                 CHANNEL_ID,
                 CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_HIGH
             );
-            callChannel.setDescription("Original IQRANIX incoming voice and video call sound");
-            callChannel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            callChannel.setSound(callSound, ringtoneAttributes);
-            manager.createNotificationChannel(callChannel);
-
-            android.net.Uri messageSound = android.net.Uri.parse(
-                "android.resource://" + getPackageName() + "/" + R.raw.iqranix_message_alert
+            calls.setDescription("Incoming IQRANIX voice and video calls");
+            calls.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            calls.setSound(
+                android.net.Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.iqranix_islamic_blend_incoming),
+                callAudio
             );
-            NotificationChannel messageChannel = new NotificationChannel(
+            manager.createNotificationChannel(calls);
+
+            NotificationChannel messages = new NotificationChannel(
                 "iqranix_messages_v2",
                 "IQRANIX Messages",
                 NotificationManager.IMPORTANCE_HIGH
             );
-            messageChannel.setDescription("Original IQRANIX message alert sound");
-            messageChannel.setSound(messageSound, ringtoneAttributes);
-            manager.createNotificationChannel(messageChannel);
+            messages.setDescription("New IQRANIX message notifications");
+            messages.setSound(
+                android.net.Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.iqranix_islamic_blend_message),
+                new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .build()
+            );
+            manager.createNotificationChannel(messages);
         }
     }
 }
@@ -649,6 +670,13 @@ if (!manifest.includes(`${packageName}.IqranixCallMessagingService`)) {
     );
 }
 
+const defaultMessageChannel = `        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="iqranix_messages_v2" />\n`;
+if (!manifest.includes("com.google.firebase.messaging.default_notification_channel_id")) {
+    manifest = manifest.replace("</application>", defaultMessageChannel + "    </application>");
+}
+
 write(MANIFEST, manifest);
 
 /* =========================================================
@@ -688,9 +716,6 @@ console.log("Firebase Messaging SDK: VERIFIED");
 console.log("Answer/Decline receiver: CREATED");
 console.log("Capacitor call action bridge: REGISTERED");
 console.log("Android manifest: UPDATED");
-console.log("IQRANIX call/message audio resources: INSTALLED");
-console.log("Call notification channel: iqranix_calls_v3");
-console.log("Message notification channel: iqranix_messages_v2 (Worker must target this ID)");
 console.log("");
 console.log("Native actions can now be read by the Capacitor bridge.");
 console.log("messages-livekit.js must consume IqranixCallBridge.getPendingCallAction().");
