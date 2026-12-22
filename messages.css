@@ -387,15 +387,164 @@ body[data-iq-theme="white"] .people-result-card{background:#f7f8fb;color:#182438
 body[data-iq-theme="white"] .people-result-copy small{color:#66748a}
 
 /* Chat viewport: the conversation stays fixed while only its message history scrolls. */
+/* Mobile: the inbox is a normal document and must remain page-scrollable.
+   Only an opened conversation locks the viewport and scrolls its message history. */
 @media(max-width:650px){
-  html,body{height:100%;min-height:100%;overflow:hidden}
-  .messaging-app{height:100dvh;min-height:0;overflow:hidden}
-  .messaging-app.chat-open .conversation-panel{height:100dvh;min-height:0;overflow:hidden}
-  .active-chat{height:100%;min-height:0;overflow:hidden}
-  .chat-area{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  .composer-area{flex:0 0 auto;padding-bottom:max(12px,env(safe-area-inset-bottom))}
-  .message-list{gap:13px}
-  .message-bubble{max-width:86%;min-width:0}
+  html,body{
+    width:100%;
+    height:auto;
+    min-height:100%;
+    overflow-x:hidden;
+    overflow-y:auto;
+  }
+  body{
+    position:relative;
+    overscroll-behavior-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .messaging-app{
+    display:block;
+    position:relative;
+    width:100%;
+    height:auto;
+    min-height:100dvh;
+    overflow:visible;
+  }
+  .inbox-panel{
+    position:relative;
+    inset:auto;
+    width:100%;
+    height:auto;
+    min-height:100dvh;
+    overflow:visible;
+  }
+  .conversation-list{
+    display:flex;
+    flex:0 0 auto;
+    flex-direction:column;
+    min-height:0;
+    height:auto;
+    overflow:visible;
+    padding-bottom:22px;
+  }
+  .conversation-panel{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:none;
+    width:100%;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+  }
+  .messaging-app.chat-open,
+  body.chat-open{
+    height:100dvh;
+    min-height:100dvh;
+    overflow:hidden;
+  }
+  html:has(body.chat-open){
+    height:100%;
+    overflow:hidden;
+  }
+  .messaging-app.chat-open .inbox-panel{display:none}
+  .messaging-app.chat-open .conversation-panel{
+    display:flex;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+  }
+  .active-chat{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    width:100%;
+    height:100%;
+    min-height:0;
+    overflow:hidden;
+  }
+  .chat-header{flex:0 0 66px}
+  .chat-area{
+    display:block;
+    flex:1 1 auto;
+    min-height:0;
+    height:auto;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding:14px 13px 18px;
+  }
+  .message-list{gap:8px}
+  .message-bubble{
+    max-width:86%;
+    min-width:0;
+    padding:9px 12px 7px;
+    border-radius:15px 15px 15px 5px;
+    font-size:14px;
+    line-height:1.48;
+    box-shadow:0 2px 7px rgba(0,0,0,.10);
+  }
+  .message-row.sent .message-bubble{
+    border-radius:15px 15px 5px 15px;
+  }
+  .message-time{
+    margin-top:3px;
+    font-size:9px;
+    letter-spacing:.01em;
+  }
+  .composer-area{
+    flex:0 0 auto;
+    padding:9px 10px max(12px,env(safe-area-inset-bottom));
+  }
+}
+
+/* Keep message content feeling like one conversation, not stacked cards. */
+.chat-area{
+  background-image:
+    radial-gradient(circle at 15% 20%,rgba(215,185,121,.035) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 80% 65%,rgba(215,185,121,.025) 0 1px,transparent 1.5px);
+  background-size:29px 29px,37px 37px;
+}
+.message-bubble{
+  border-color:rgba(215,185,121,.10);
+  box-shadow:0 2px 8px rgba(0,0,0,.10);
+}
+.message-row.sent .message-bubble{
+  background:linear-gradient(145deg,#203754,#1a2d47);
+  border-color:rgba(215,185,121,.24);
+}
+.message-row.received .message-bubble{
+  background:linear-gradient(145deg,#132840,#102238);
+}
+.message-time{
+  color:#9aa9ba;
+  font-size:9px;
+}
+.iq-audio-player{
+  background:rgba(5,16,31,.22) !important;
+  border:1px solid rgba(215,185,121,.14) !important;
+  box-shadow:none !important;
+}
+.message-bubble:has(.iq-audio-player),
+.message-row.sent .message-bubble:has(.iq-audio-player){
+  padding:6px !important;
+  background:linear-gradient(145deg,#203754,#1a2d47) !important;
+}
+.composer-shell{
+  border-radius:22px;
+  min-height:58px;
+  background:rgba(13,29,49,.96);
+}
+@media(max-width:650px){
+  .composer-shell{min-height:55px;border-radius:19px}
+  .message-bubble{max-width:88%;font-size:14px}
+  .chat-date-divider{margin-bottom:15px}
+  .iq-audio-player{
+    width:min(220px,64vw) !important;
+    min-height:56px !important;
+    border-radius:12px !important;
+  }
 }
 .conversation-panel:has(.active-chat:not([hidden])){min-height:0}
 .iq-audio-player{width:100%;max-width:310px;min-width:0;min-height:74px;grid-template-columns:42px minmax(0,1fr);padding:11px 12px;overflow:hidden}
