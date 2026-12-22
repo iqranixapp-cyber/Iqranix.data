@@ -462,6 +462,114 @@ write(
 );
 
 /* =========================================================
+   CAPACITOR NATIVE CALL ACTION BRIDGE
+========================================================= */
+
+const bridgeJava = `package ${packageName};
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "IqranixCallBridge")
+public class IqranixCallBridgePlugin extends Plugin {
+
+    @PluginMethod
+    public void getPendingCallAction(PluginCall call) {
+        SharedPreferences preferences = getContext().getSharedPreferences(
+            IqranixCallActionReceiver.PREFS,
+            Context.MODE_PRIVATE
+        );
+
+        String callId = preferences.getString("callId", null);
+        String action = preferences.getString("action", null);
+        long timestamp = preferences.getLong("timestamp", 0L);
+
+        JSObject result = new JSObject();
+        boolean valid = callId != null &&
+            !callId.trim().isEmpty() &&
+            ("answer".equals(action) || "decline".equals(action)) &&
+            timestamp > 0L &&
+            System.currentTimeMillis() - timestamp <= 120000L;
+
+        if (valid) {
+            result.put("pending", true);
+            result.put("callId", callId);
+            result.put("action", action);
+
+            // Consume once so a resume event cannot repeat the same action.
+            preferences.edit().clear().apply();
+        } else {
+            result.put("pending", false);
+
+            if (callId != null || action != null || timestamp != 0L) {
+                preferences.edit().clear().apply();
+            }
+        }
+
+        call.resolve(result);
+    }
+}
+`;
+
+write(
+    path.join(packageDirectory, "IqranixCallBridgePlugin.java"),
+    bridgeJava
+);
+
+/* =========================================================
+   REGISTER THE BRIDGE IN CAPACITOR MAIN ACTIVITY
+========================================================= */
+
+const javaFiles = [];
+function collectJavaFiles(directory) {
+    if (!fs.existsSync(directory)) return;
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        const full = path.join(directory, entry.name);
+        if (entry.isDirectory()) collectJavaFiles(full);
+        else if (entry.isFile() && entry.name === "MainActivity.java") javaFiles.push(full);
+    }
+}
+collectJavaFiles(JAVA_ROOT);
+
+if (javaFiles.length !== 1) {
+    fail(`Expected exactly one MainActivity.java, found ${javaFiles.length}.`);
+}
+
+const mainActivityPath = javaFiles[0];
+let mainActivity = read(mainActivityPath);
+const bridgeImport = `import ${packageName}.IqranixCallBridgePlugin;`;
+
+if (!mainActivity.includes(bridgeImport)) {
+    const packageLine = mainActivity.match(/^package\s+[^;]+;/m);
+    if (!packageLine) fail("Could not find the package declaration in MainActivity.java.");
+    mainActivity = mainActivity.replace(packageLine[0], packageLine[0] + "\n\n" + bridgeImport);
+}
+
+const registerLine = "        registerPlugin(IqranixCallBridgePlugin.class);";
+if (!mainActivity.includes("registerPlugin(IqranixCallBridgePlugin.class)")) {
+    const onCreatePattern = /(public\s+void\s+onCreate\s*\([^)]*\)\s*\{)/;
+    if (onCreatePattern.test(mainActivity)) {
+        mainActivity = mainActivity.replace(onCreatePattern, `$1\n${registerLine}`);
+    } else {
+        const classClose = mainActivity.lastIndexOf("}");
+        if (classClose < 0) fail("Could not find the closing class brace in MainActivity.java.");
+        if (!mainActivity.includes("import android.os.Bundle;")) {
+            mainActivity = mainActivity.replace(bridgeImport, bridgeImport + "\nimport android.os.Bundle;");
+        }
+        const method = `\n\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n${registerLine}\n        super.onCreate(savedInstanceState);\n    }\n`;
+        mainActivity = mainActivity.slice(0, classClose) + method + mainActivity.slice(classClose);
+    }
+}
+
+write(mainActivityPath, mainActivity);
+
+/* =========================================================
    UPDATE ANDROID MANIFEST
 ========================================================= */
 
@@ -521,7 +629,9 @@ write(MANIFEST, manifest);
 
 const checks = [
     path.join(packageDirectory, "IqranixCallMessagingService.java"),
-    path.join(packageDirectory, "IqranixCallActionReceiver.java")
+    path.join(packageDirectory, "IqranixCallActionReceiver.java"),
+    path.join(packageDirectory, "IqranixCallBridgePlugin.java"),
+    mainActivityPath
 ];
 
 for (const file of checks) {
@@ -548,8 +658,9 @@ console.log("Package:", packageName);
 console.log("Firebase service: CREATED");
 console.log("Firebase Messaging SDK: VERIFIED");
 console.log("Answer/Decline receiver: CREATED");
+console.log("Capacitor call action bridge: REGISTERED");
 console.log("Android manifest: UPDATED");
 console.log("");
-console.log("Next: connect the stored notification actions");
-console.log("to the existing IQRANIX LiveKit call functions.");
+console.log("Native actions can now be read by the Capacitor bridge.");
+console.log("messages-livekit.js must consume IqranixCallBridge.getPendingCallAction().");
 console.log("");
