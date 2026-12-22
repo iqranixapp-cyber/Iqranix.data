@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#07172F">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="A welcome and development notice from IQRANIX.">
+    <title>Welcome • IQRANIX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="developer-notice.css">
+    <script src="developer-notice.js" defer></script>
+</head>
+<body>
+    <main class="notice-shell">
+        <div class="ambient ambient-one"></div>
+        <div class="ambient ambient-two"></div>
+
+        <section class="notice-card" aria-labelledby="notice-title">
+            <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 64 64" role="img">
+                    <path d="M10 51V29L32 13l22 16v22H10Z"></path>
+                    <path d="M25 51V37a7 7 0 0 1 14 0v14"></path>
+                    <path d="M32 13V6M27 9h10"></path>
+                    <path d="M17 29h30"></path>
+                </svg>
+            </div>
+
+            <p class="eyebrow">WELCOME TO IQRANIX</p>
+            <p class="arabic-greeting" lang="ar" dir="rtl">السلام عليكم ورحمة الله وبركاته</p>
+            <h1 id="notice-title">Assalamu Alaikum</h1>
+            <p class="intro">Before you begin your journey with us, there is a little something we would like you to know.</p>
+
+            <div class="notice-divider"><span></span><i></i><span></span></div>
+
+            <div class="notice-copy">
+                <h2>A note from the developer</h2>
+                <p><strong>IQRANIX is still in its testing and development stage.</strong> Some features may not work perfectly yet, and you may occasionally come across bugs or unfinished areas.</p>
+                <p>If you experience a problem, we kindly encourage you to report it to us rather than abandon IQRANIX. Your feedback helps us identify issues, improve the experience and build a more useful platform for the Muslim community.</p>
+                <p>Before continuing, please take a moment to read our <a href="terms.html" target="_blank" rel="noopener">Terms and Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+            </div>
+
+            <form id="notice-form">
+                <label class="acknowledgement" for="notice-accepted">
+                    <input id="notice-accepted" name="notice-accepted" type="checkbox" required>
+                    <span class="custom-check" aria-hidden="true"></span>
+                    <span class="acknowledgement-text">I confirm that I have read the Terms and Conditions and Privacy Policy, and understand that IQRANIX is still in development.</span>
+                </label>
+
+                <p class="form-error" id="notice-error" role="alert" aria-live="polite"></p>
+
+                <button class="continue-button" id="continue-button" type="submit" disabled>
+                    <span>Continue to IQRANIX</span>
+                    <span class="button-arrow" aria-hidden="true">→</span>
+                </button>
+            </form>
+
+            <p class="closing">Jazakallah Khairan for being part of the IQRANIX community</p>
+            <p class="footer-mark">IQRANIX <span>•</span> YOUR ISLAMIC JOURNEY</p>
+        </section>
+    </main>
+</body>
+</html>
