@@ -2852,6 +2852,9 @@ onAuthStateChanged(auth, async user => {
         queueMicrotask(() => handleNativeCallAction(action));
     }
 
+    // Read a native Answer/Decline action saved before or during app launch.
+    await consumePendingNativeCallAction();
+
     console.log(
         "IQRANIX LiveKit calling initialized. Build: 2026-12-19-reconnect-queue-v3"
     );
@@ -2970,6 +2973,46 @@ async function handleNativeCallAction(detail = {}) {
     }
 }
 
+async function consumePendingNativeCallAction() {
+    const bridge = window.Capacitor?.Plugins?.IqranixCallBridge;
+
+    if (!bridge || typeof bridge.getPendingCallAction !== "function") {
+        return false;
+    }
+
+    try {
+        const result = await bridge.getPendingCallAction();
+
+        if (
+            result?.pending === true &&
+            typeof result.callId === "string" &&
+            ["answer", "decline"].includes(result.action)
+        ) {
+            await handleNativeCallAction({
+                callId: result.callId,
+                action: result.action
+            });
+            return true;
+        }
+
+    } catch (error) {
+        console.warn("[IQRANIX CALL] Native action bridge:", error);
+    }
+
+    return false;
+}
+
+// A notification action may be tapped while IQRANIX is already running.
+window.addEventListener("focus", () => {
+    consumePendingNativeCallAction();
+});
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        consumePendingNativeCallAction();
+    }
+});
+
 window.addEventListener("iqranixNativeCallAction", event => {
     handleNativeCallAction(event.detail || {});
 });
@@ -2986,6 +3029,7 @@ window.IQRANIXCalls = {
     acceptIncomingCall,
     declineIncomingCall,
     handleNativeCallAction,
+    consumePendingNativeCallAction,
 
     getActiveCall: () => callState.activeCall,
 
