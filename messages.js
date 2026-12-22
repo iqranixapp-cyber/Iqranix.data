@@ -91,6 +91,7 @@ const state = {
     recorderChunks: [],
     recordingStream: null,
     recordingStartedAt: 0,
+    voicePressHeld: false,
 
     peopleModal: null
 };
@@ -406,7 +407,7 @@ async function loadUserProfile(user) {
    PERSISTENT IQRANIX COLOUR THEMES
 ========================================================= */
 const IQ_THEME_KEY = "iqranix_messages_colour_theme";
-const IQ_THEMES = ["midnight", "sapphire", "emerald"];
+const IQ_THEMES = ["midnight", "sapphire", "emerald", "white"];
 
 function applyIqranixTheme(theme, persist = false) {
     const selected = IQ_THEMES.includes(theme) ? theme : "midnight";
@@ -418,7 +419,8 @@ function applyIqranixTheme(theme, persist = false) {
     });
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = selected === "sapphire" ? "#07152d" :
-        selected === "emerald" ? "#061713" : "#071326";
+        selected === "emerald" ? "#061713" :
+        selected === "white" ? "#f7f8fb" : "#071326";
 
     if (persist) {
         try { localStorage.setItem(IQ_THEME_KEY, selected); } catch (error) {
@@ -1451,7 +1453,9 @@ async function startVoiceRecording() {
 
         showVoiceRecordingWave();
 
-        toast("Recording started. Tap the microphone again to finish.");
+        if (!state.voicePressHeld && state.recorder.state !== "inactive") {
+            state.recorder.stop();
+        }
 
     } catch (error) {
         console.error(error);
@@ -1875,35 +1879,17 @@ function createPeopleModal() {
     modal.className = "overlay";
 
     modal.innerHTML = `
-        <section class="attachment-sheet people-sheet">
-            <div class="sheet-heading">
-                <h2>New conversation</h2>
-                <button type="button"
-                        class="icon-button"
-                        id="closePeopleModal">
-                    ✕
-                </button>
+        <section class="attachment-sheet people-sheet" role="dialog" aria-modal="true" aria-label="New conversation">
+            <div class="people-sheet-heading">
+                <div><p class="eyebrow">IQRANIX COMMUNITY</p><h2>New conversation</h2><span>Find someone to connect with.</span></div>
+                <button type="button" class="people-close-button" id="closePeopleModal" aria-label="Close">×</button>
             </div>
-
-            <input
-                id="peopleSearchInput"
-                type="search"
-                placeholder="Search usernames..."
-                autocomplete="off"
-                style="
-                    width:100%;
-                    padding:14px;
-                    border:1px solid rgba(216,182,110,.35);
-                    border-radius:12px;
-                    background:#020c1c;
-                    color:white;
-                    margin-bottom:15px;
-                "
-            >
-
-            <div id="peopleResults"
-                 style="max-height:55vh;overflow:auto;">
-            </div>
+            <label class="people-search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+                <input id="peopleSearchInput" type="search" placeholder="Search by name or username" autocomplete="off">
+            </label>
+            <div class="people-results-heading">SUGGESTED MEMBERS</div>
+            <div id="peopleResults" class="people-results"></div>
         </section>
     `;
 
@@ -1975,36 +1961,15 @@ function renderPeopleResults(search) {
         const button = document.createElement("button");
 
         button.type = "button";
-        button.style.cssText = `
-            width:100%;
-            display:flex;
-            align-items:center;
-            gap:12px;
-            padding:13px;
-            margin-bottom:7px;
-            border:1px solid rgba(216,182,110,.16);
-            border-radius:12px;
-            background:rgba(255,255,255,.035);
-            color:white;
-            text-align:left;
-        `;
+        button.className = "people-result-card";
 
         button.innerHTML = `
-            <span style="
-                width:42px;height:42px;border-radius:50%;
-                display:grid;place-items:center;
-                overflow:hidden;background:#18385f;
-                border:1px solid #d8b66e;
-            ">
-                ${safeAvatar(person)}
-            </span>
-
-            <span>
+            <span class="people-result-avatar">${safeAvatar(person)}</span>
+            <span class="people-result-copy">
                 <strong data-iqranix-user-uid="${escapeHTML(person.uid)}">${escapeHTML(getContactName(person))}</strong>
-                <small style="display:block;color:#9ba9c1;margin-top:4px">
-                    @${escapeHTML(person.username || "")}
-                </small>
+                <small>@${escapeHTML(person.username || "member")}</small>
             </span>
+            <span class="people-result-arrow" aria-hidden="true">↗</span>
         `;
 
         button.addEventListener("click", () => {
@@ -2509,13 +2474,42 @@ function bindEvents() {
         event.target.value = "";
     });
 
-    $("voiceNoteButton")?.addEventListener("click", () => {
-        if (state.recorder && state.recorder.state !== "inactive") {
-            stopVoiceRecording();
-        } else {
+    const voiceButton = $("voiceNoteButton");
+    if (voiceButton) {
+        const beginHold = event => {
+            if (event.type === "keydown" && ![" ", "Enter"].includes(event.key)) return;
+            if (event.type === "keydown" && event.repeat) return;
+            if (state.voicePressHeld) return;
+            event.preventDefault();
+            state.voicePressHeld = true;
+            if (event.type === "pointerdown" && voiceButton.setPointerCapture) {
+                try { voiceButton.setPointerCapture(event.pointerId); } catch {}
+            }
+            voiceButton.classList.add("recording");
+            setText("contactStatus", "Recording voice message… release to send");
             startVoiceRecording();
-        }
-    });
+        };
+
+        const finishHold = event => {
+            if (event.type === "keyup" && ![" ", "Enter"].includes(event.key)) return;
+            if (!state.voicePressHeld) return;
+            event.preventDefault();
+            state.voicePressHeld = false;
+            if (state.recorder && state.recorder.state !== "inactive") {
+                stopVoiceRecording();
+            } else {
+                setText("contactStatus", "Preparing voice message…");
+            }
+        };
+
+        voiceButton.addEventListener("pointerdown", beginHold);
+        voiceButton.addEventListener("pointerup", finishHold);
+        voiceButton.addEventListener("pointercancel", finishHold);
+        voiceButton.addEventListener("lostpointercapture", finishHold);
+        voiceButton.addEventListener("keydown", beginHold);
+        voiceButton.addEventListener("keyup", finishHold);
+        voiceButton.addEventListener("contextmenu", event => event.preventDefault());
+    }
 
     $("cancelReply")?.addEventListener("click", () => {
         state.replyMessage = null;
@@ -2575,6 +2569,51 @@ function bindEvents() {
 
         if (message) {
             state.selectedMessage = message;
+        }
+    });
+
+    // Call audio-output menu. Existing LiveKit speaker control remains bound by messages-livekit.js.
+    const callAudioMenu = $("callAudioMenu");
+    const callAudioMenuButton = $("callAudioMenuButton");
+    callAudioMenuButton?.addEventListener("click", () => {
+        if (!callAudioMenu) return;
+        callAudioMenu.hidden = !callAudioMenu.hidden;
+        callAudioMenuButton.setAttribute("aria-expanded", String(!callAudioMenu.hidden));
+    });
+
+    $("bluetoothAudioButton")?.addEventListener("click", async () => {
+        try {
+            if (!navigator.mediaDevices?.selectAudioOutput) {
+                toast("Connect your Bluetooth headset in your phone's Bluetooth settings, then choose it as the call audio device.");
+                return;
+            }
+            const device = await navigator.mediaDevices.selectAudioOutput();
+            const mediaElements = [
+                ...document.querySelectorAll("#callRemoteAudioContainer audio, #remoteVideo")
+            ];
+            let applied = 0;
+            for (const media of mediaElements) {
+                if (typeof media.setSinkId === "function") {
+                    await media.setSinkId(device.deviceId);
+                    applied++;
+                }
+            }
+            toast(applied ? `Audio output set to ${device.label || "selected device"}.` :
+                "This browser does not allow changing the call audio output directly. Use your phone's audio routing controls.");
+        } catch (error) {
+            if (error?.name !== "NotAllowedError") console.warn("Audio output selection:", error);
+            if (error?.name === "NotAllowedError") toast("Audio device selection was cancelled.");
+        }
+        if (callAudioMenu) callAudioMenu.hidden = true;
+        callAudioMenuButton?.setAttribute("aria-expanded", "false");
+    });
+
+    document.addEventListener("click", event => {
+        if (callAudioMenu && !callAudioMenu.hidden &&
+            !callAudioMenu.contains(event.target) &&
+            !callAudioMenuButton?.contains(event.target)) {
+            callAudioMenu.hidden = true;
+            callAudioMenuButton?.setAttribute("aria-expanded", "false");
         }
     });
 
