@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,6 +14,24 @@
     <meta name="color-scheme" content="dark">
 
     <title>Home • IQRANIX</title>
+
+    <!-- FIRST-VISIT DEVELOPER NOTICE GATE -->
+    <script>
+        (function () {
+            "use strict";
+
+            var acceptanceKey = "iqranix_developer_notice_accepted";
+
+            try {
+                if (localStorage.getItem(acceptanceKey) !== "true") {
+                    window.location.replace("developer-notice.html");
+                }
+            } catch (error) {
+                // Do not expose the app if the required first-visit check cannot run.
+                window.location.replace("developer-notice.html");
+            }
+        })();
+    </script>
 
     <!-- HERO IMAGE PRELOAD -->
     <link
@@ -561,8 +578,8 @@
     </div>
 
 </section>
-        
-                    
+
+
 
     </main>
 
