@@ -92,6 +92,9 @@ const state = {
     recordingStream: null,
     recordingStartedAt: 0,
     voicePressHeld: false,
+    voiceAudioContext: null,
+    voiceAnalyser: null,
+    voiceWaveFrame: 0,
 
     peopleModal: null
 };
@@ -1042,15 +1045,6 @@ function createCustomAudioPlayer(url, label) {
 
     const content = document.createElement("div");
     content.className = "iq-audio-content";
-    const top = document.createElement("div");
-    top.className = "iq-audio-topline";
-    const title = document.createElement("div");
-    title.className = "iq-audio-title";
-    title.textContent = label || "Voice message";
-    const mark = document.createElement("span");
-    mark.className = "iq-audio-mark";
-    mark.textContent = "VOICE";
-    top.append(title, mark);
 
     const waveform = document.createElement("button");
     waveform.type = "button";
@@ -1059,7 +1053,8 @@ function createCustomAudioPlayer(url, label) {
     waveform.setAttribute("aria-valuemin", "0");
     waveform.setAttribute("aria-valuemax", "100");
     waveform.setAttribute("aria-valuenow", "0");
-    const heights = [9,14,19,12,23,16,10,20,25,14,18,11,22,16,27,13,19,10,24,15,20,12,26,16,9,21,14,23,12,18,10,22,15,19];
+
+    const heights = [8,13,17,10,21,15,9,19,24,13,17,10,22,15,25,12,18,9,22,14,19,11,24,15,8,20,13,22,11,17,9,20,14,18];
     heights.forEach(height => {
         const bar = document.createElement("span");
         bar.style.setProperty("--bar-height", `${height}px`);
@@ -1073,11 +1068,13 @@ function createCustomAudioPlayer(url, label) {
     elapsed.textContent = "0:00";
     duration.textContent = "0:00";
     meta.append(elapsed, duration);
-    content.append(top, waveform, meta);
+
+    content.append(waveform, meta);
     wrapper.append(play, content, audio);
 
     const timeLabel = seconds => Number.isFinite(seconds)
         ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}` : "0:00";
+
     const update = () => {
         const ratio = audio.duration ? audio.currentTime / audio.duration : 0;
         const active = Math.round(ratio * heights.length);
@@ -1085,10 +1082,12 @@ function createCustomAudioPlayer(url, label) {
         waveform.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
         elapsed.textContent = timeLabel(audio.currentTime);
     };
+
     play.addEventListener("click", () => {
         if (audio.paused) audio.play().catch(() => toast("Unable to play this audio."));
         else audio.pause();
     });
+
     audio.addEventListener("play", () => {
         play.textContent = "Ⅱ";
         play.setAttribute("aria-label", "Pause voice message");
@@ -1102,6 +1101,7 @@ function createCustomAudioPlayer(url, label) {
     audio.addEventListener("timeupdate", update);
     audio.addEventListener("loadedmetadata", () => duration.textContent = timeLabel(audio.duration));
     audio.addEventListener("ended", () => { audio.currentTime = 0; update(); });
+
     waveform.addEventListener("click", event => {
         if (!audio.duration) return;
         const rect = waveform.getBoundingClientRect();
@@ -1115,6 +1115,7 @@ function createCustomAudioPlayer(url, label) {
             Math.max(0, Math.min(audio.duration, audio.currentTime + (event.key === "ArrowRight" ? 2 : -2)));
         update();
     });
+
     return wrapper;
 }
 
@@ -1381,122 +1382,217 @@ async function sendAttachment(file, type) {
    VOICE NOTES
 ========================================================= */
 
+function stopVoiceWaveAnimation() {
+    if (state.voiceWaveFrame) {
+        cancelAnimationFrame(state.voiceWaveFrame);
+        state.voiceWaveFrame = 0;
+    }
+    if (state.voiceAudioContext) {
+        const context = state.voiceAudioContext;
+        state.voiceAudioContext = null;
+        state.voiceAnalyser = null;
+        context.close().catch(() => {});
+    }
+}
+
+function resetVoiceRecordingUI(status = "Connected") {
+    stopVoiceWaveAnimation();
+    $("voiceNoteButton")?.classList.remove("recording");
+    $("recordVoiceButton")?.classList.remove("recording");
+    $("voiceRecordingIndicator")?.remove();
+    setText("contactStatus", status);
+}
+
 function showVoiceRecordingWave() {
-    const status = $("contactStatus");
-    $("voiceNoteButton")?.classList.add("recording");
-    $("recordVoiceButton")?.classList.add("recording");
+    const button = $("voiceNoteButton");
     const composer = document.querySelector(".composer-area");
-    if (composer && !$("voiceRecordingIndicator")) {
-        const indicator = document.createElement("div");
+    if (!composer) return;
+
+    let indicator = $("voiceRecordingIndicator");
+    if (!indicator) {
+        indicator = document.createElement("div");
         indicator.id = "voiceRecordingIndicator";
         indicator.className = "voice-recording-indicator";
+        indicator.setAttribute("role", "status");
         indicator.innerHTML = `
             <span class="recording-live-dot"></span>
-            <strong>Recording voice message</strong>
-            <span class="recording-wave" aria-hidden="true">${Array.from({length:22}, () => "<i></i>").join("")}</span>
-            <small>Release to send</small>
+            <strong>Recording</strong>
+            <span class="recording-wave" aria-label="Live audio waveform">${Array.from({length:28}, () => "<i></i>").join("")}</span>
+            <small class="recording-duration">0:00</small>
+            <small class="recording-hint">Release to send</small>
         `;
         composer.insertBefore(indicator, composer.firstChild);
     }
-    $("voiceRecordingIndicator")?.classList.add("visible");
-    if (status) status.innerHTML = `<span class="iq-live-recording"><span class="iq-wave"><span></span><span></span><span></span><span></span><span></span></span> Recording</span>`;
+
+    indicator.classList.add("visible");
+    button?.classList.add("recording");
+    $("recordVoiceButton")?.classList.add("recording");
+    setText("contactStatus", "Recording…");
+
+    const bars = [...indicator.querySelectorAll(".recording-wave i")];
+    const duration = indicator.querySelector(".recording-duration");
+    const startedAt = state.recordingStartedAt || Date.now();
+
+    const tick = () => {
+        if (!state.recorder || state.recorder.state !== "recording") return;
+
+        if (duration) {
+            const seconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+            duration.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        }
+
+        const analyser = state.voiceAnalyser;
+        if (analyser) {
+            const samples = new Uint8Array(analyser.fftSize);
+            analyser.getByteTimeDomainData(samples);
+            const step = Math.max(1, Math.floor(samples.length / bars.length));
+            bars.forEach((bar, index) => {
+                let energy = 0;
+                for (let j = index * step; j < Math.min(samples.length, (index + 1) * step); j++) {
+                    energy += Math.abs(samples[j] - 128);
+                }
+                const level = energy / step / 128;
+                const height = Math.max(4, Math.min(28, 4 + level * 90));
+                bar.style.height = `${height}px`;
+                bar.style.opacity = String(.48 + Math.min(.52, level));
+            });
+        }
+        state.voiceWaveFrame = requestAnimationFrame(tick);
+    };
+    stopVoiceWaveAnimation();
+    tick();
 }
 
 function stopRecordingStream() {
+    stopVoiceWaveAnimation();
     if (state.recordingStream) {
         state.recordingStream.getTracks().forEach(track => track.stop());
         state.recordingStream = null;
     }
-
     $("voiceNoteButton")?.classList.remove("recording");
     $("recordVoiceButton")?.classList.remove("recording");
-    $("voiceRecordingIndicator")?.classList.remove("visible");
 }
 
 async function startVoiceRecording() {
-    if (!navigator.mediaDevices?.getUserMedia) {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        resetVoiceRecordingUI("Connected");
         toast("Voice recording is not supported here.");
         return;
     }
 
     try {
-        state.recordingStream =
-            await navigator.mediaDevices.getUserMedia({
-                audio: true
-            });
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+            }
+        });
 
+        // The user may have released while the microphone permission prompt was open.
+        if (!state.voicePressHeld) {
+            stream.getTracks().forEach(track => track.stop());
+            resetVoiceRecordingUI("Connected");
+            return;
+        }
+
+        state.recordingStream = stream;
         state.recorderChunks = [];
 
         const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
             ? { mimeType: "audio/webm;codecs=opus" }
             : undefined;
 
-        state.recorder = new MediaRecorder(
-            state.recordingStream,
-            options
-        );
+        const recorder = new MediaRecorder(stream, options);
+        state.recorder = recorder;
 
-        state.recorder.ondataavailable = event => {
-            if (event.data.size > 0) {
-                state.recorderChunks.push(event.data);
-            }
+        recorder.ondataavailable = event => {
+            if (event.data?.size > 0) state.recorderChunks.push(event.data);
         };
 
-        state.recorder.onstop = async () => {
-            const blob = new Blob(
-                state.recorderChunks,
-                {
-                    type: state.recorder.mimeType || "audio/webm"
-                }
-            );
+        recorder.onerror = event => {
+            console.error("Voice recorder error:", event.error || event);
+            resetVoiceRecordingUI("Connected");
+            stopRecordingStream();
+            toast("Voice recording encountered a problem.");
+        };
+
+        recorder.onstop = async () => {
+            const blob = new Blob(state.recorderChunks, {
+                type: recorder.mimeType || "audio/webm"
+            });
 
             stopRecordingStream();
 
-            if (!blob.size) {
-                setText("contactStatus", "Connected");
-                return;
-            }
-
-            const file = new File(
-                [blob],
-                `voice-${Date.now()}.webm`,
-                { type: blob.type }
-            );
-
             try {
+                if (!blob.size) return;
+
+                const file = new File(
+                    [blob],
+                    `voice-${Date.now()}.webm`,
+                    { type: blob.type }
+                );
                 await sendAttachment(file, "voice");
             } finally {
-                setText("contactStatus", "Connected");
+                state.recorderChunks = [];
+                state.recorder = null;
+                resetVoiceRecordingUI("Connected");
             }
         };
 
-        state.recorder.start();
+        recorder.start(120);
         state.recordingStartedAt = Date.now();
+
+        // Use the live microphone signal to drive the waveform where Web Audio is available.
+        try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+                const context = new AudioContextClass();
+                const source = context.createMediaStreamSource(stream);
+                const analyser = context.createAnalyser();
+                analyser.fftSize = 256;
+                analyser.smoothingTimeConstant = 0.72;
+                source.connect(analyser);
+                state.voiceAudioContext = context;
+                state.voiceAnalyser = analyser;
+            }
+        } catch (audioError) {
+            console.warn("Live waveform analyser unavailable:", audioError);
+        }
 
         showVoiceRecordingWave();
 
-        if (!state.voicePressHeld && state.recorder.state !== "inactive") {
-            state.recorder.stop();
+        // Covers a very quick release while getUserMedia/MediaRecorder was initializing.
+        if (!state.voicePressHeld && recorder.state === "recording") {
+            stopVoiceRecording();
         }
 
     } catch (error) {
         console.error(error);
         stopRecordingStream();
-        setText("contactStatus", "Connected");
+        state.recorder = null;
+        resetVoiceRecordingUI("Connected");
         toast("Microphone permission was not granted.");
     }
 }
 
 function stopVoiceRecording() {
-    if (state.recorder && state.recorder.state !== "inactive") {
-        state.recorder.stop();
-    }
+    state.voicePressHeld = false;
 
+    // Remove the recording UI immediately on release, not after the upload completes.
+    $("voiceRecordingIndicator")?.remove();
     $("voiceNoteButton")?.classList.remove("recording");
     $("recordVoiceButton")?.classList.remove("recording");
-    setText("contactStatus", "Sending voice message...");
-}
+    setText("contactStatus", "Sending voice message…");
+    stopVoiceWaveAnimation();
 
+    if (state.recorder && state.recorder.state !== "inactive") {
+        state.recorder.stop();
+    } else {
+        stopRecordingStream();
+        resetVoiceRecordingUI("Connected");
+    }
+}
 
 /* =========================================================
    REPLY
@@ -2517,11 +2613,7 @@ function bindEvents() {
             if (!state.voicePressHeld) return;
             event.preventDefault();
             state.voicePressHeld = false;
-            if (state.recorder && state.recorder.state !== "inactive") {
-                stopVoiceRecording();
-            } else {
-                setText("contactStatus", "Preparing voice message…");
-            }
+            stopVoiceRecording();
         };
 
         voiceButton.addEventListener("pointerdown", beginHold);
@@ -2667,7 +2759,15 @@ function bindEvents() {
         }
     });
 
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && state.voicePressHeld) {
+            state.voicePressHeld = false;
+            stopVoiceRecording();
+        }
+    });
+
     window.addEventListener("beforeunload", () => {
+        stopVoiceWaveAnimation();
         state.conversationUnsubscribe?.();
         state.messageUnsubscribe?.();
 
