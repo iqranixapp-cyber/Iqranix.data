@@ -1,510 +1,573 @@
-
 name: IQRANIX Android Build
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-      - master
+workflow_dispatch:
+push:
+branches:
+- main
+- master
 
 permissions:
-  contents: read
+contents: read
 
 concurrency:
-  group: iqranix-android-build
-  cancel-in-progress: false
+group: iqranix-android-build
+cancel-in-progress: false
 
 jobs:
-  build-android:
-    name: Build IQRANIX Android
-    runs-on: ubuntu-latest
+build-android:
+name: Build IQRANIX Android
+runs-on: ubuntu-latest
 
-    steps:
+steps:
 
-      # ==================================================
-      # CHECKOUT
-      # ==================================================
+  # ==================================================
+  # CHECKOUT
+  # ==================================================
 
-      - name: Checkout repository
-        uses: actions/checkout@v6
+  - name: Checkout repository
+    uses: actions/checkout@v6
 
-      # ==================================================
-      # NODE.JS
-      # ==================================================
+  # ==================================================
+  # NODE.JS
+  # ==================================================
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: npm
+  - name: Set up Node.js
+    uses: actions/setup-node@v6
+    with:
+      node-version: 22
+      cache: npm
 
-      # ==================================================
-      # JAVA
-      # ==================================================
+  # ==================================================
+  # JAVA
+  # ==================================================
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
+  - name: Set up Java
+    uses: actions/setup-java@v5
+    with:
+      distribution: temurin
+      java-version: 21
 
-      # ==================================================
-      # GRADLE
-      # ==================================================
+  # ==================================================
+  # GRADLE
+  # ==================================================
 
-      - name: Cache Gradle dependencies
-        uses: gradle/actions/setup-gradle@v4
+  - name: Cache Gradle dependencies
+    uses: gradle/actions/setup-gradle@v4
 
-      # ==================================================
-      # RESTORE EXISTING SIGNING KEY
-      # ==================================================
+  # ==================================================
+  # RESTORE EXISTING SIGNING KEY
+  # ==================================================
 
-      - name: Restore Android debug signing key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: iqranix-android-debug-keystore-v1
+  - name: Restore Android debug signing key
+    uses: actions/cache@v4
+    with:
+      path: ~/.android/debug.keystore
+      key: iqranix-android-debug-keystore-v1
 
-      - name: Create Android debug signing key if missing
-        shell: bash
-        run: |
-          set -e
+  - name: Create Android debug signing key if missing
+    shell: bash
+    run: |
+      set -e
 
-          mkdir -p "$HOME/.android"
+      mkdir -p "$HOME/.android"
 
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            echo "ERROR: Existing IQRANIX signing key was not restored."
-            echo "Stopping to protect the existing signing identity."
-            exit 1
-          fi
+      if [ ! -f "$HOME/.android/debug.keystore" ]; then
+        echo "ERROR: Existing IQRANIX signing key was not restored."
+        echo "Stopping to protect the existing signing identity."
+        exit 1
+      fi
 
-          echo "Existing IQRANIX signing key restored."
+      echo "Existing IQRANIX signing key restored."
 
-      # ==================================================
-      # DISPLAY ORIGINAL SIGNING KEY
-      # ==================================================
+  # ==================================================
+  # DISPLAY ORIGINAL SIGNING KEY
+  # ==================================================
 
-      - name: Display original Android signing fingerprints
-        shell: bash
-        run: |
-          set -e
+  - name: Display original Android signing fingerprints
+    shell: bash
+    run: |
+      set -e
 
-          keytool -list -v \
-            -keystore "$HOME/.android/debug.keystore" \
-            -storepass android
+      keytool -list -v \
+        -keystore "$HOME/.android/debug.keystore" \
+        -storepass android
 
-      # ==================================================
-      # CONFIGURE GRADLE SIGNING KEY
-      # ==================================================
+  # ==================================================
+  # CONFIGURE GRADLE SIGNING KEY
+  # ==================================================
 
-      - name: Configure Gradle debug signing key
-        shell: bash
-        run: |
-          set -e
+  - name: Configure Gradle debug signing key
+    shell: bash
+    run: |
+      set -e
 
-          SOURCE_KEY="$HOME/.android/debug.keystore"
-          GRADLE_KEY="$HOME/.config/.android/debug.keystore"
+      SOURCE_KEY="$HOME/.android/debug.keystore"
+      GRADLE_KEY="$HOME/.config/.android/debug.keystore"
 
-          test -f "$SOURCE_KEY"
+      test -f "$SOURCE_KEY"
 
-          mkdir -p "$HOME/.config/.android"
+      mkdir -p "$HOME/.config/.android"
 
-          cp "$SOURCE_KEY" "$GRADLE_KEY"
+      cp "$SOURCE_KEY" "$GRADLE_KEY"
 
-          echo "Checking existing signing aliases..."
+      echo "Checking existing signing aliases..."
 
-          if keytool -list \
-            -keystore "$GRADLE_KEY" \
-            -storepass android \
-            -alias AndroidDebugKey >/dev/null 2>&1; then
+      if keytool -list \
+        -keystore "$GRADLE_KEY" \
+        -storepass android \
+        -alias AndroidDebugKey >/dev/null 2>&1; then
 
-            echo "AndroidDebugKey already exists. Reusing it."
+        echo "AndroidDebugKey already exists. Reusing it."
 
-          elif keytool -list \
-            -keystore "$GRADLE_KEY" \
-            -storepass android \
-            -alias androiddebugkey >/dev/null 2>&1; then
+      elif keytool -list \
+        -keystore "$GRADLE_KEY" \
+        -storepass android \
+        -alias androiddebugkey >/dev/null 2>&1; then
 
-            echo "Renaming androiddebugkey to AndroidDebugKey."
+        echo "Renaming androiddebugkey to AndroidDebugKey."
 
-            keytool -changealias \
-              -keystore "$GRADLE_KEY" \
-              -storepass android \
-              -alias androiddebugkey \
-              -destalias AndroidDebugKey \
-              -keypass android
-
-          else
-            echo "ERROR: Expected signing alias not found."
-
-            keytool -list \
-              -keystore "$GRADLE_KEY" \
-              -storepass android
-
-            exit 1
-          fi
-
-          echo "Verifying Gradle signing key..."
-
-          keytool -list -v \
-            -keystore "$GRADLE_KEY" \
-            -storepass android \
-            -alias AndroidDebugKey
-
-      # ==================================================
-      # ANDROID SDK
-      # ==================================================
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager \
-            "platforms;android-36" \
-            "build-tools;36.0.0"
-
-      # ==================================================
-      # INSTALL DEPENDENCIES
-      # ==================================================
-
-      - name: Install project dependencies
-        run: npm install
-
-      # ==================================================
-      # BUILD KRISP
-      # ==================================================
-
-      - name: Build Krisp bundle
-        run: npm run build:krisp
-
-      # ==================================================
-      # BUILD WEBSITE
-      # ==================================================
-
-      - name: Prepare IQRANIX website and Android login
-        run: npm run build
-
-      # ==================================================
-      # GENERATE ANDROID PROJECT
-      # ==================================================
-
-      - name: Create Android project
-        run: npx cap add android
-
-      # ==================================================
-      # ANDROID BRANDING
-      # ==================================================
-
-      - name: Generate IQRANIX Android branding
-        run: |
-          npx capacitor-assets generate --android \
-            --assetPath resources \
-            --iconBackgroundColor "#07172F" \
-            --splashBackgroundColor "#07172F"
-
-      # ==================================================
-      # SYNCHRONIZE CAPACITOR
-      # ==================================================
-
-      - name: Synchronize Capacitor plugins
-        run: npx cap sync android
-
-      # ==================================================
-      # FIREBASE AND ADHAN CONFIGURATION
-      # ==================================================
-
-      - name: Configure Firebase and native Adhan resources
-        run: node configure-android.js
-
-      # ==================================================
-      # VERIFY ADHAN RECORDINGS
-      # ==================================================
-
-      - name: Verify Adhan recordings
-        shell: bash
-        run: |
-          set -e
-
-          for file in \
-            istanbul.mp3 \
-            abdulbasit.mp3 \
-            aqsa.mp3 \
-            dubai.mp3 \
-            egypt.mp3 \
-            fajr.mp3 \
-            madinah.mp3 \
-            makkah.mp3 \
-            pakistan.mp3
-          do
-            test -f "android/app/src/main/res/raw/$file" || {
-              echo "ERROR: Missing Adhan recording: $file"
-              exit 1
-            }
-          done
-
-          echo "All nine Adhan recordings verified."
-
-      # ==================================================
-      # VERIFY GOOGLE AUTHENTICATION
-      # ==================================================
-
-      - name: Verify Google authentication configuration
-        working-directory: android
-        shell: bash
-        run: |
-          set -e
-
-          grep -Eq \
-            'rgcfaIncludeGoogle[[:space:]]*=[[:space:]]*true' \
-            variables.gradle
-
-          test -f app/google-services.json
-
-          node <<'NODE'
-          const fs = require("fs");
-
-          const config = JSON.parse(
-            fs.readFileSync("app/google-services.json", "utf8")
-          );
-
-          const client = (config.client || []).find(
-            item =>
-              item.client_info?.android_client_info?.package_name ===
-              "com.iqranix.app"
-          );
-
-          if (!client) {
-            throw new Error("Android package registration not found.");
-          }
-
-          const androidClients = (client.oauth_client || []).filter(
-            item => item.client_type === 1
-          );
-
-          const webClients = (client.oauth_client || []).filter(
-            item => item.client_type === 3
-          );
-
-          if (!androidClients.length) {
-            throw new Error("Android OAuth client missing.");
-          }
-
-          if (!webClients.length) {
-            throw new Error("Web OAuth client missing.");
-          }
-
-          console.log("Package name: VERIFIED");
-          console.log("Android OAuth clients:", androidClients.length);
-          console.log("Web OAuth client: FOUND");
-          console.log("Firebase configuration: VERIFIED");
-          NODE
-
-      # ==================================================
-      # DIAGNOSE GRADLE SIGNING CONFIGURATION
-      # ==================================================
-
-      - name: Diagnose Gradle debug signing configuration
-        working-directory: android
-        shell: bash
-        run: |
-          set -e
-
-          echo "IQRANIX GRADLE SIGNING REPORT"
-
-          ./gradlew :app:signingReport --no-daemon
-
-          echo "GRADLE EXPECTED KEY"
-
-          test -f "$HOME/.config/.android/debug.keystore"
-
-          keytool -list -v \
-            -keystore "$HOME/.config/.android/debug.keystore" \
-            -storepass android \
-            -alias AndroidDebugKey
-
-      # ==================================================
-      # BUILD DEBUG APK
-      # ==================================================
-
-      - name: Build Android APK
-        working-directory: android
-        shell: bash
-        run: |
-          set -e
-
-          chmod +x gradlew
-
-          ./gradlew assembleDebug --no-daemon
-
-          echo "IQRANIX Android build completed."
-
-      # ==================================================
-      # VERIFY GENERATED FIREBASE OAUTH RESOURCES
-      # ==================================================
-
-      - name: Verify generated Firebase OAuth resources
-        working-directory: android
-        shell: bash
-        run: |
-          set -e
-
-          VALUES_FILE=""
-
-          while IFS= read -r file; do
-            if grep -q 'name="default_web_client_id"' "$file"; then
-              VALUES_FILE="$file"
-              break
-            fi
-          done < <(
-            find app/build/generated/res \
-              -type f \
-              -name values.xml
-          )
-
-          if [ -z "$VALUES_FILE" ]; then
-            echo "ERROR: default_web_client_id was not generated."
-            find app/build/generated/res -type f || true
-            exit 1
-          fi
+        keytool -changealias \
+          -keystore "$GRADLE_KEY" \
+          -storepass android \
+          -alias androiddebugkey \
+          -destalias AndroidDebugKey \
+          -keypass android
+
+      else
+        echo "ERROR: Expected signing alias not found."
+
+        keytool -list \
+          -keystore "$GRADLE_KEY" \
+          -storepass android
+
+        exit 1
+      fi
+
+      echo "Verifying Gradle signing key..."
+
+      keytool -list -v \
+        -keystore "$GRADLE_KEY" \
+        -storepass android \
+        -alias AndroidDebugKey
+
+  # ==================================================
+  # ANDROID SDK
+  # ==================================================
+
+  - name: Set up Android SDK
+    uses: android-actions/setup-android@v4
+
+  - name: Install Android SDK packages
+    run: |
+      sdkmanager \
+        "platforms;android-36" \
+        "build-tools;36.0.0"
+
+  # ==================================================
+  # INSTALL DEPENDENCIES
+  # ==================================================
+
+  - name: Install project dependencies
+    run: npm install
+
+  # ==================================================
+  # BUILD KRISP
+  # ==================================================
+
+  - name: Build Krisp bundle
+    run: npm run build:krisp
+
+  # ==================================================
+  # BUILD WEBSITE
+  # ==================================================
+
+  - name: Prepare IQRANIX website and Android login
+    run: npm run build
+
+  # ==================================================
+  # GENERATE ANDROID PROJECT
+  # ==================================================
+
+  - name: Create Android project
+    run: npx cap add android
+
+  # ==================================================
+  # ANDROID BRANDING
+  # ==================================================
+
+  - name: Generate IQRANIX Android branding
+    run: |
+      npx capacitor-assets generate --android \
+        --assetPath resources \
+        --iconBackgroundColor "#07172F" \
+        --splashBackgroundColor "#07172F"
+
+  # ==================================================
+  # SYNCHRONIZE CAPACITOR
+  # ==================================================
+
+  - name: Synchronize Capacitor plugins
+    run: npx cap sync android
+
+  # ==================================================
+  # FIREBASE AND ADHAN CONFIGURATION
+  # ==================================================
+
+  - name: Configure Firebase and native Adhan resources
+    run: node configure-android.js
+
+  # ==================================================
+  # VERIFY ADHAN RECORDINGS
+  # ==================================================
+
+  - name: Verify Adhan recordings
+    shell: bash
+    run: |
+      set -e
+
+      for file in \
+        istanbul.mp3 \
+        abdulbasit.mp3 \
+        aqsa.mp3 \
+        dubai.mp3 \
+        egypt.mp3 \
+        fajr.mp3 \
+        madinah.mp3 \
+        makkah.mp3 \
+        pakistan.mp3
+      do
+        test -f "android/app/src/main/res/raw/$file" || {
+          echo "ERROR: Missing Adhan recording: $file"
+          exit 1
+        }
+      done
+
+      echo "All nine Adhan recordings verified."
+
+  # ==================================================
+  # VERIFY GOOGLE AUTHENTICATION
+  # ==================================================
+
+  - name: Verify Google authentication configuration
+    working-directory: android
+    shell: bash
+    run: |
+      set -e
+
+      grep -Eq \
+        'rgcfaIncludeGoogle[[:space:]]*=[[:space:]]*true' \
+        variables.gradle
 
-          export VALUES_FILE
-
-          node <<'NODE'
-          const fs = require("fs");
-
-          const json = JSON.parse(
-            fs.readFileSync("app/google-services.json", "utf8")
-          );
-
-          const client = (json.client || []).find(
-            item =>
-              item.client_info?.android_client_info?.package_name ===
-              "com.iqranix.app"
-          );
-
-          if (!client) {
-            throw new Error("Firebase Android client not found.");
-          }
-
-          const webClient = (client.oauth_client || []).find(
-            item => item.client_type === 3
-          );
-
-          if (!webClient) {
-            throw new Error("Web OAuth client missing.");
-          }
-
-          const xml = fs.readFileSync(
-            process.env.VALUES_FILE,
-            "utf8"
-          );
-
-          function getString(name) {
-            const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-            const pattern = new RegExp(
-              `<string\\s+name="${escaped}"[^>]*>([^<]+)<\\/string>`
-            );
-
-            const match = xml.match(pattern);
-
-            return match ? match[1].trim() : null;
-          }
-
-          const generatedWebId = getString("default_web_client_id");
-          const generatedAppId = getString("google_app_id");
-
-          if (generatedWebId !== webClient.client_id) {
-            throw new Error("Generated Web OAuth ID mismatch.");
-          }
-
-          if (generatedAppId !== client.client_info.mobilesdk_app_id) {
-            throw new Error("Generated Firebase App ID mismatch.");
-          }
-
-          console.log("Generated Web OAuth ID: MATCH");
-          console.log("Generated Firebase App ID: MATCH");
-          NODE
-
-      # ==================================================
-      # VERIFY ACTUAL APK SIGNATURE
-      # ==================================================
-
-      - name: Verify actual APK signing certificate
-        shell: bash
-        run: |
-          set -e
-
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-
-          test -f "$APK"
-          test -f "$APKSIGNER"
-
-          echo "IQRANIX ACTUAL APK SIGNING CERTIFICATE"
-
-          "$APKSIGNER" verify --print-certs "$APK" \
-            | tee /tmp/iqranix-apk-certificate.txt
-
-          APK_SHA1=$(
-            grep -i 'certificate SHA-1 digest:' \
-              /tmp/iqranix-apk-certificate.txt \
-              | head -1 \
-              | awk -F': ' '{print $2}' \
-              | tr -d ':' \
-              | tr '[:upper:]' '[:lower:]'
-          )
-
-          test -n "$APK_SHA1"
-
-          echo "Actual APK SHA-1: $APK_SHA1"
-
-          export APK_SHA1
-
-          node <<'NODE'
-          const fs = require("fs");
-
-          const config = JSON.parse(
-            fs.readFileSync(
-              "android/app/google-services.json",
-              "utf8"
-            )
-          );
-
-          const client = (config.client || []).find(
-            item =>
-              item.client_info?.android_client_info?.package_name ===
-              "com.iqranix.app"
-          );
-
-          const fingerprints = (client?.oauth_client || [])
-            .filter(item => item.client_type === 1)
-            .map(item =>
-              String(item.android_info?.certificate_hash || "")
-                .replace(/:/g, "")
-                .toLowerCase()
-            );
-
-          if (!fingerprints.includes(process.env.APK_SHA1)) {
-            console.error("ERROR: APK SHA-1 does not match Firebase.");
-            console.error("APK SHA-1:", process.env.APK_SHA1);
-            console.error("Registered fingerprints:", fingerprints);
-            process.exit(1);
-          }
-
-          console.log("APK SHA-1 MATCHES FIREBASE.");
-          NODE
-
-      # ==================================================
-      # UPLOAD APK
-      # ==================================================
-
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: IQRANIX-Android-Debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+      test -f app/google-services.json
+
+      node <<'NODE'
+      const fs = require("fs");
+
+      const config = JSON.parse(
+        fs.readFileSync("app/google-services.json", "utf8")
+      );
+
+      const client = (config.client || []).find(
+        item =>
+          item.client_info?.android_client_info?.package_name ===
+          "com.iqranix.app"
+      );
+
+      if (!client) {
+        throw new Error("Android package registration not found.");
+      }
+
+      const androidClients = (client.oauth_client || []).filter(
+        item => item.client_type === 1
+      );
+
+      const webClients = (client.oauth_client || []).filter(
+        item => item.client_type === 3
+      );
+
+      if (!androidClients.length) {
+        throw new Error("Android OAuth client missing.");
+      }
+
+      if (!webClients.length) {
+        throw new Error("Web OAuth client missing.");
+      }
+
+      console.log("Package name: VERIFIED");
+      console.log("Android OAuth clients:", androidClients.length);
+      console.log("Web OAuth client: FOUND");
+      console.log("Firebase configuration: VERIFIED");
+      NODE
+
+  # ==================================================
+  # DIAGNOSE GRADLE SIGNING CONFIGURATION
+  # ==================================================
+
+  - name: Diagnose Gradle debug signing configuration
+    working-directory: android
+    shell: bash
+    run: |
+      set -e
+
+      echo "IQRANIX GRADLE SIGNING REPORT"
+
+      ./gradlew :app:signingReport --no-daemon
+
+      echo "GRADLE EXPECTED KEY"
+
+      test -f "$HOME/.config/.android/debug.keystore"
+
+      keytool -list -v \
+        -keystore "$HOME/.config/.android/debug.keystore" \
+        -storepass android \
+        -alias AndroidDebugKey
+
+  # ==================================================
+  # BUILD DEBUG APK
+  # ==================================================
+
+  - name: Build Android APK
+    working-directory: android
+    shell: bash
+    run: |
+      set -e
+
+      chmod +x gradlew
+
+      ./gradlew assembleDebug --no-daemon
+
+      echo "IQRANIX Android build completed."
+
+  # ==================================================
+  # INSPECT FIREBASE MESSAGING SERVICE
+  # ==================================================
+
+  - name: Inspect merged Android FCM services
+    working-directory: android
+    shell: bash
+    run: |
+      set -e
+
+      echo "SEARCHING MERGED ANDROID MANIFESTS..."
+
+      python3 <<'PY'
+      import os
+      import xml.etree.ElementTree as ET
+
+      ACTION = "com.google.firebase.MESSAGING_EVENT"
+      ANDROID = "{http://schemas.android.com/apk/res/android}"
+
+      found = False
+
+      for root, dirs, files in os.walk("app/build/intermediates"):
+          if "AndroidManifest.xml" not in files:
+              continue
+
+          if "merged_manifest" not in root:
+              continue
+
+          manifest = os.path.join(root, "AndroidManifest.xml")
+
+          try:
+              tree = ET.parse(manifest)
+              application = tree.getroot().find("application")
+
+              if application is None:
+                  continue
+
+              for service in application.findall("service"):
+                  for intent_filter in service.findall("intent-filter"):
+                      for action in intent_filter.findall("action"):
+                          if action.get(ANDROID + "name") == ACTION:
+                              found = True
+                              print("--------------------------------")
+                              print("FCM SERVICE FOUND")
+                              print("Manifest:", manifest)
+                              print("Class:", service.get(ANDROID + "name"))
+                              print("Exported:", service.get(ANDROID + "exported"))
+                              print("--------------------------------")
+
+          except Exception as error:
+              print("Could not inspect:", manifest, error)
+
+      if not found:
+          print("WARNING: No merged FCM messaging service found.")
+          print("Inspect the manifest merger report.")
+      PY
+
+      echo "MANIFEST MERGER REPORT"
+
+      find app/build/outputs/logs \
+        -name '*manifest*' \
+        -type f \
+        -print 2>/dev/null || true
+
+  # ==================================================
+  # VERIFY GENERATED FIREBASE OAUTH RESOURCES
+  # ==================================================
+
+  - name: Verify generated Firebase OAuth resources
+    working-directory: android
+    shell: bash
+    run: |
+      set -e
+
+      VALUES_FILE=""
+
+      while IFS= read -r file; do
+        if grep -q 'name="default_web_client_id"' "$file"; then
+          VALUES_FILE="$file"
+          break
+        fi
+      done < <(
+        find app/build/generated/res \
+          -type f \
+          -name values.xml
+      )
+
+      if [ -z "$VALUES_FILE" ]; then
+        echo "ERROR: default_web_client_id was not generated."
+        find app/build/generated/res -type f || true
+        exit 1
+      fi
+
+      export VALUES_FILE
+
+      node <<'NODE'
+      const fs = require("fs");
+
+      const json = JSON.parse(
+        fs.readFileSync("app/google-services.json", "utf8")
+      );
+
+      const client = (json.client || []).find(
+        item =>
+          item.client_info?.android_client_info?.package_name ===
+          "com.iqranix.app"
+      );
+
+      if (!client) {
+        throw new Error("Firebase Android client not found.");
+      }
+
+      const webClient = (client.oauth_client || []).find(
+        item => item.client_type === 3
+      );
+
+      if (!webClient) {
+        throw new Error("Web OAuth client missing.");
+      }
+
+      const xml = fs.readFileSync(
+        process.env.VALUES_FILE,
+        "utf8"
+      );
+
+      function getString(name) {
+        const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+        const pattern = new RegExp(
+          `<string\\s+name="${escaped}"[^>]*>([^<]+)<\\/string>`
+        );
+
+        const match = xml.match(pattern);
+
+        return match ? match[1].trim() : null;
+      }
+
+      const generatedWebId = getString("default_web_client_id");
+      const generatedAppId = getString("google_app_id");
+
+      if (generatedWebId !== webClient.client_id) {
+        throw new Error("Generated Web OAuth ID mismatch.");
+      }
+
+      if (generatedAppId !== client.client_info.mobilesdk_app_id) {
+        throw new Error("Generated Firebase App ID mismatch.");
+      }
+
+      console.log("Generated Web OAuth ID: MATCH");
+      console.log("Generated Firebase App ID: MATCH");
+      NODE
+
+  # ==================================================
+  # VERIFY ACTUAL APK SIGNATURE
+  # ==================================================
+
+  - name: Verify actual APK signing certificate
+    shell: bash
+    run: |
+      set -e
+
+      APK="android/app/build/outputs/apk/debug/app-debug.apk"
+      APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+
+      test -f "$APK"
+      test -f "$APKSIGNER"
+
+      echo "IQRANIX ACTUAL APK SIGNING CERTIFICATE"
+
+      "$APKSIGNER" verify --print-certs "$APK" \
+        | tee /tmp/iqranix-apk-certificate.txt
+
+      APK_SHA1=$(
+        grep -i 'certificate SHA-1 digest:' \
+          /tmp/iqranix-apk-certificate.txt \
+          | head -1 \
+          | awk -F': ' '{print $2}' \
+          | tr -d ':' \
+          | tr '[:upper:]' '[:lower:]'
+      )
+
+      test -n "$APK_SHA1"
+
+      echo "Actual APK SHA-1: $APK_SHA1"
+
+      export APK_SHA1
+
+      node <<'NODE'
+      const fs = require("fs");
+
+      const config = JSON.parse(
+        fs.readFileSync(
+          "android/app/google-services.json",
+          "utf8"
+        )
+      );
+
+      const client = (config.client || []).find(
+        item =>
+          item.client_info?.android_client_info?.package_name ===
+          "com.iqranix.app"
+      );
+
+      const fingerprints = (client?.oauth_client || [])
+        .filter(item => item.client_type === 1)
+        .map(item =>
+          String(item.android_info?.certificate_hash || "")
+            .replace(/:/g, "")
+            .toLowerCase()
+        );
+
+      if (!fingerprints.includes(process.env.APK_SHA1)) {
+        console.error("ERROR: APK SHA-1 does not match Firebase.");
+        console.error("APK SHA-1:", process.env.APK_SHA1);
+        console.error("Registered fingerprints:", fingerprints);
+        process.exit(1);
+      }
+
+      console.log("APK SHA-1 MATCHES FIREBASE.");
+      NODE
+
+  # ==================================================
+  # UPLOAD APK
+  # ==================================================
+
+  - name: Upload Android APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: IQRANIX-Android-Debug
+      path: android/app/build/outputs/apk/debug/app-debug.apk
+      if-no-files-found: error
+      retention-days: 14
