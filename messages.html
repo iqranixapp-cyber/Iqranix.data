@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#061329">
+<meta name="theme-color" content="#071B45">
 <meta name="description" content="IQRANIX Messages — A private space to connect with the Ummah.">
 <title>Messages | IQRANIX</title>
 
@@ -16,7 +15,6 @@
 </head>
 
 <body>
-
 <div class="messaging-app" id="messagingApp">
 
     <!-- CONVERSATION SIDEBAR -->
@@ -24,7 +22,12 @@
 
         <header class="brand-header">
             <div class="brand">
-                <div class="brand-emblem">☪</div>
+                <div class="brand-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="img" aria-label="IQRANIX emblem">
+                        <path d="M15.8 2.8a9.3 9.3 0 1 0 5.4 16.9A10.2 10.2 0 1 1 15.8 2.8Z"/>
+                        <path d="m18.3 3.2.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/>
+                    </svg>
+                </div>
                 <div>
                     <div class="brand-name">IQRANIX</div>
                     <div class="brand-subtitle">PRIVATE CONNECTIONS</div>
@@ -33,18 +36,11 @@
 
             <div class="header-tools">
                 <button class="icon-button" id="notificationsButton" aria-label="Notifications" title="Notifications">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                        <path d="M10 21h4"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
                     <span class="notification-dot" id="notificationDot"></span>
                 </button>
-
                 <button class="icon-button" id="profileButton" aria-label="Profile" title="Profile">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="8" r="4"/>
-                        <path d="M4 21a8 8 0 0 1 16 0"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
                 </button>
             </div>
         </header>
@@ -52,98 +48,61 @@
         <!-- SEARCH -->
         <section class="search-area">
             <div class="search-box">
-                <svg viewBox="0 0 24 24">
-                    <circle cx="11" cy="11" r="7"/>
-                    <path d="m16 16 5 5"/>
-                </svg>
-
-                <input id="conversationSearch" type="search"
-                    placeholder="Search conversations..."
-                    autocomplete="off" aria-label="Search conversations">
-
-                <button class="icon-button search-filter-button"
-                    id="searchFilterButton" aria-label="Search filters">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M4 6h16M7 12h10m-7 6h4"/>
-                        <circle cx="8" cy="6" r="2"/>
-                        <circle cx="15" cy="12" r="2"/>
-                        <circle cx="12" cy="18" r="2"/>
-                    </svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+                <input id="conversationSearch" type="search" placeholder="Search chats and groups..." autocomplete="off" aria-label="Search chats and groups">
+                <button class="icon-button search-filter-button" id="searchFilterButton" aria-label="Search filters">
+                    <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
                 </button>
             </div>
         </section>
 
-        <!-- SIDEBAR TABS -->
+        <!-- PRIMARY MESSAGES SECTIONS: CHATS, GROUPS, BLOCKED -->
         <nav class="chat-tabs" aria-label="Messages sections">
-
-            <button class="tab-button active" id="chatsTab" data-tab="chats">
-                <svg viewBox="0 0 24 24">
-                    <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>
-                </svg>
+            <button class="tab-button active" id="chatsTab" data-tab="chats" type="button" aria-current="page">
+                <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
                 <span>Chats</span>
             </button>
-
-            <button class="tab-button" id="groupsTab" data-tab="groups">
-                <svg viewBox="0 0 24 24">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>
-                </svg>
+            <button class="tab-button" id="groupsTab" data-tab="groups" type="button">
+                <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
                 <span>Groups</span>
             </button>
-
-            <button class="tab-button" id="callsTab" data-tab="calls">
-                <svg viewBox="0 0 24 24">
-                    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.7L7.1 10.3a16 16 0 0 0 6 6l1.9-1.9a2 2 0 0 1 1.7-.6l3 .5a2 2 0 0 1 1.7 2z"/>
-                </svg>
-                <span>Calls</span>
+            <button class="tab-button" id="blockedTab" data-tab="blocked" type="button" aria-label="Blocked accounts">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                <span>Blocked</span>
             </button>
-
         </nav>
 
-        <!-- CONVERSATION FILTERS -->
+        <!-- LIST TOOLBAR -->
         <div class="list-toolbar" id="listToolbar">
             <div class="list-heading">
                 <span id="listTitle">Messages</span>
                 <span class="list-count" id="conversationCount">0</span>
             </div>
-
-            <button class="text-action" id="newMessageButton">
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 5v14M5 12h14"/>
-                </svg>
-                New
+            <button class="text-action" id="newMessageButton" type="button">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <span>New</span>
             </button>
         </div>
 
-        <!-- DYNAMIC CONVERSATION LIST -->
-        <section class="conversation-list" id="conversationList" aria-label="Conversation list">
-
+        <!-- DYNAMIC LIST -->
+        <section class="conversation-list" id="conversationList" aria-label="Chats, groups and blocked accounts">
             <div class="list-loading" id="conversationLoading">
                 <div class="loading-spinner"></div>
                 <span>Preparing your conversations...</span>
             </div>
-
             <div class="empty-state" id="conversationEmpty" hidden>
                 <div class="empty-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
                 </div>
                 <h3>Your conversations await</h3>
                 <p>Connect with someone and start a conversation.</p>
-                <button class="primary-action" id="startConversationButton">
-                    Start a conversation
-                </button>
+                <button class="primary-action" id="startConversationButton" type="button">Start a conversation</button>
             </div>
-
         </section>
     </aside>
 
     <!-- MAIN CHAT PANEL -->
     <main class="chat-panel" id="chatPanel">
-
-        <!-- INITIAL EMPTY VIEW -->
         <section class="welcome-screen" id="welcomeScreen">
             <div class="welcome-emblem"><span>☪</span></div>
             <div class="welcome-brand">IQRANIX MESSAGES</div>
@@ -155,131 +114,63 @@
 
         <!-- ACTIVE CONVERSATION -->
         <section class="active-chat" id="activeChat" hidden>
-
-            <!-- CHAT HEADER -->
             <header class="chat-header">
                 <div class="chat-contact">
-
-                    <button class="icon-button back-button" id="backToConversations" aria-label="Back to conversations">
+                    <button class="icon-button back-button" id="backToConversations" aria-label="Back to conversations" type="button">
                         <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
                     </button>
-
                     <div class="contact-avatar" id="contactAvatar">
                         <span id="contactInitial">?</span>
                         <img id="contactPhoto" alt="" hidden>
                     </div>
-
                     <div class="contact-details">
                         <div class="contact-name" id="contactName">Conversation</div>
                         <div class="contact-status" id="contactStatus">Connecting...</div>
                     </div>
                 </div>
-
                 <div class="call-controls">
-
-                    <button class="icon-button" id="voiceCallButton" aria-label="Start voice call" title="Voice call">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.7L7.1 10.3a16 16 0 0 0 6 6l1.9-1.9a2 2 0 0 1 1.7-.6l3 .5a2 2 0 0 1 1.7 2z"/>
-                        </svg>
+                    <button class="icon-button" id="voiceCallButton" aria-label="Start voice call" title="Voice call" type="button">
+                        <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.7L7.1 10.3a16 16 0 0 0 6 6l1.9-1.9a2 2 0 0 1 1.7-.6l3 .5a2 2 0 0 1 1.7 2z"/></svg>
                     </button>
-
-                    <button class="icon-button" id="videoCallButton" aria-label="Start video call" title="Video call">
-                        <svg viewBox="0 0 24 24">
-                            <rect x="3" y="6" width="13" height="12" rx="2"/>
-                            <path d="m16 10 5-3v10l-5-3"/>
-                        </svg>
+                    <button class="icon-button" id="videoCallButton" aria-label="Start video call" title="Video call" type="button">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
                     </button>
-
-                    <button class="icon-button" id="chatMoreButton" aria-label="Conversation options" title="More options">
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="12" cy="5" r="1"/>
-                            <circle cx="12" cy="12" r="1"/>
-                            <circle cx="12" cy="19" r="1"/>
-                        </svg>
+                    <button class="icon-button" id="chatMoreButton" aria-label="Conversation options" title="More options" type="button">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                     </button>
                 </div>
             </header>
 
-            <!-- PINNED MESSAGE STRIP -->
             <div class="pinned-message" id="pinnedMessage" hidden>
-                <div class="pinned-indicator">
-                    <svg viewBox="0 0 24 24"><path d="m16 3 5 5-5 5M21 8H9a6 6 0 0 0-6 6v7"/></svg>
-                </div>
-                <div class="pinned-content">
-                    <span>Pinned message</span>
-                    <p id="pinnedMessageText"></p>
-                </div>
-                <button class="icon-button" id="closePinnedMessage" aria-label="Close pinned message">
-                    <svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
-                </button>
+                <div class="pinned-indicator"><svg viewBox="0 0 24 24"><path d="m16 3 5 5-5 5M21 8H9a6 6 0 0 0-6 6v7"/></svg></div>
+                <div class="pinned-content"><span>Pinned message</span><p id="pinnedMessageText"></p></div>
+                <button class="icon-button" id="closePinnedMessage" aria-label="Close pinned message" type="button"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
             </div>
 
-            <!-- MESSAGE HISTORY -->
             <section class="chat-area" id="chatArea" aria-label="Messages">
-                <div class="message-loading" id="messageLoading" hidden>
-                    <div class="loading-spinner"></div>
-                </div>
+                <div class="message-loading" id="messageLoading" hidden><div class="loading-spinner"></div></div>
                 <div class="message-list" id="messageList"></div>
                 <div class="chat-scroll-anchor" id="chatScrollAnchor"></div>
             </section>
 
-            <!-- REPLY PREVIEW -->
             <div class="reply-preview" id="replyPreview" hidden>
-                <div class="reply-preview-content">
-                    <span>Replying to</span>
-                    <strong id="replySender"></strong>
-                    <p id="replyText"></p>
-                </div>
-                <button class="icon-button" id="cancelReply" aria-label="Cancel reply">
-                    <svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
-                </button>
+                <div class="reply-preview-content"><span>Replying to</span><strong id="replySender"></strong><p id="replyText"></p></div>
+                <button class="icon-button" id="cancelReply" aria-label="Cancel reply" type="button"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
             </div>
 
-            <!-- ATTACHMENT PREVIEW -->
             <div class="attachment-preview" id="attachmentPreview" hidden>
                 <div class="attachment-preview-content" id="attachmentPreviewContent"></div>
-                <button class="icon-button" id="removeAttachment" aria-label="Remove attachment">
-                    <svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
-                </button>
+                <button class="icon-button" id="removeAttachment" aria-label="Remove attachment" type="button"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
             </div>
 
-            <!-- MESSAGE COMPOSER -->
             <footer class="composer">
                 <div class="composer-tools">
-                    <button class="icon-button" id="attachmentButton" aria-label="Attachments" title="Attach media">
-                        <svg viewBox="0 0 24 24">
-                            <path d="m21.4 11.1-8.9 8.9a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>
-                        </svg>
-                    </button>
-
-                    <button class="icon-button emoji-button" id="emojiButton" aria-label="Emoji" title="Emoji">
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>
-                        </svg>
-                    </button>
+                    <button class="icon-button" id="attachmentButton" aria-label="Attachments" title="Attach media" type="button"><svg viewBox="0 0 24 24"><path d="m21.4 11.1-8.9 8.9a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
+                    <button class="icon-button emoji-button" id="emojiButton" aria-label="Emoji" title="Emoji" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
                 </div>
-
-                <div class="message-input-wrap">
-                    <textarea class="message-input" id="messageInput" rows="1"
-                        placeholder="Write a message..." aria-label="Write a message" maxlength="10000"></textarea>
-                </div>
-
-                <div class="composer-tools">
-                    <button class="icon-button" id="voiceNoteButton" aria-label="Record voice message" title="Voice message">
-                        <svg viewBox="0 0 24 24">
-                            <rect x="9" y="2" width="6" height="13" rx="3"/>
-                            <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <button class="send-button" id="sendMessageButton" aria-label="Send message">
-                    <svg viewBox="0 0 24 24">
-                        <path d="m22 2-7 20-4-9-9-4 20-7z"/>
-                        <path d="M22 2 11 13"/>
-                    </svg>
-                </button>
+                <div class="message-input-wrap"><textarea class="message-input" id="messageInput" rows="1" placeholder="Write a message..." aria-label="Write a message" maxlength="10000"></textarea></div>
+                <div class="composer-tools"><button class="icon-button" id="voiceNoteButton" aria-label="Record voice message" title="Voice message" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button></div>
+                <button class="send-button" id="sendMessageButton" aria-label="Send message" type="button"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg></button>
             </footer>
         </section>
     </main>
@@ -289,160 +180,48 @@
 <div class="overlay" id="attachmentOverlay" hidden>
     <section class="attachment-sheet" id="attachmentSheet">
         <div class="sheet-handle"></div>
-        <div class="sheet-heading">
-            <h2>Share something</h2>
-            <button class="icon-button" id="closeAttachmentSheet" aria-label="Close attachments">
-                <svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
-            </button>
-        </div>
-
+        <div class="sheet-heading"><h2>Share something</h2><button class="icon-button" id="closeAttachmentSheet" aria-label="Close attachments" type="button"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
         <div class="attachment-options">
-            <button class="attachment-option" id="selectImageButton">
-                <span class="attachment-icon image-icon">
-                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-                </span>
-                <span>Photos</span>
-            </button>
-
-            <button class="attachment-option" id="selectVideoButton">
-                <span class="attachment-icon video-icon">
-                    <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
-                </span>
-                <span>Videos</span>
-            </button>
-
-            <button class="attachment-option" id="selectDocumentButton">
-                <span class="attachment-icon document-icon">
-                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
-                </span>
-                <span>Documents</span>
-            </button>
-
-            <button class="attachment-option" id="selectAudioButton">
-                <span class="attachment-icon audio-icon">
-                    <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                </span>
-                <span>Audio</span>
-            </button>
+            <button class="attachment-option" id="selectImageButton" type="button"><span class="attachment-icon image-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span>Photos</span></button>
+            <button class="attachment-option" id="selectVideoButton" type="button"><span class="attachment-icon video-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span>Videos</span></button>
+            <button class="attachment-option" id="selectDocumentButton" type="button"><span class="attachment-icon document-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span>Documents</span></button>
+            <button class="attachment-option" id="selectAudioButton" type="button"><span class="attachment-icon audio-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span>Audio</span></button>
         </div>
     </section>
 </div>
 
-<!-- FILE INPUTS -->
 <input type="file" id="imageInput" accept="image/*" hidden>
 <input type="file" id="videoInput" accept="video/*" hidden>
 <input type="file" id="documentInput" accept=".pdf,.txt,.doc,.docx" hidden>
 <input type="file" id="audioInput" accept="audio/*" hidden>
 
-<!-- LIVEKIT CALL INTERFACE -->
+<!-- LIVEKIT CALL INTERFACE: CALLS REMAIN AVAILABLE INSIDE CHATS -->
 <div class="call-overlay" id="callOverlay" hidden>
     <section class="call-screen" id="callScreen">
-
         <div class="call-topbar">
-            <span class="call-encryption">
-                <svg viewBox="0 0 24 24">
-                    <rect x="4" y="10" width="16" height="11" rx="2"/>
-                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
-                </svg>
-                PRIVATE CONNECTION
-            </span>
-
-            <div class="call-topbar-actions">
-                <span class="call-type-label" id="callTypeLabel">VOICE CALL</span>
-                <button class="icon-button" id="minimizeCallButton" aria-label="Minimize call">
-                    <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
-                </button>
-            </div>
+            <span class="call-encryption"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>PRIVATE CONNECTION</span>
+            <div class="call-topbar-actions"><span class="call-type-label" id="callTypeLabel">VOICE CALL</span><button class="icon-button" id="minimizeCallButton" aria-label="Minimize call" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
         </div>
-
         <div class="call-participant">
-            <div class="call-avatar" id="callAvatar">?</div>
-            <h2 id="callParticipantName">Contact</h2>
-            <p id="callStatus">Connecting...</p>
-            <div class="call-duration" id="callDuration">00:00</div>
+            <div class="call-avatar" id="callAvatar">?</div><h2 id="callParticipantName">Contact</h2><p id="callStatus">Connecting...</p><div class="call-duration" id="callDuration">00:00</div>
         </div>
-
-        <!-- LIVEKIT REMOTE AND LOCAL PARTICIPANT MEDIA -->
         <section class="call-media-area" id="callMediaArea" aria-label="Call participants">
-
-            <div class="call-participants-grid" id="callParticipantsGrid">
-                <!-- LiveKit participant video tiles will be inserted here. -->
-            </div>
-
-            <div class="call-media-audio" id="callRemoteAudioContainer">
-                <!-- LiveKit remote audio tracks will be attached here. -->
-            </div>
-
-            <!-- Kept as compatibility targets until the JavaScript migration is complete. -->
-            <div class="remote-video-wrap" id="remoteVideoWrap" hidden>
-                <video id="remoteVideo" autoplay playsinline></video>
-            </div>
-
-            <div class="local-video-wrap" id="localVideoWrap" hidden>
-                <video id="localVideo" autoplay muted playsinline></video>
-            </div>
+            <div class="call-participants-grid" id="callParticipantsGrid"></div>
+            <div class="call-media-audio" id="callRemoteAudioContainer"></div>
+            <div class="remote-video-wrap" id="remoteVideoWrap" hidden><video id="remoteVideo" autoplay playsinline></video></div>
+            <div class="local-video-wrap" id="localVideoWrap" hidden><video id="localVideo" autoplay muted playsinline></video></div>
         </section>
-
-        <div class="call-participant-summary">
-            <span id="callParticipantCount">1 participant</span>
-            <span class="call-live-indicator" id="callLiveIndicator">Connecting</span>
-        </div>
-
-        <!-- HOST PARTICIPANT MANAGEMENT -->
+        <div class="call-participant-summary"><span id="callParticipantCount">1 participant</span><span class="call-live-indicator" id="callLiveIndicator">Connecting</span></div>
         <section class="call-participant-management" id="callParticipantManagement" hidden>
-            <div class="call-participant-management-heading">
-                <strong>Participants</strong>
-                <button type="button" class="icon-button" id="closeCallParticipants" aria-label="Close participants">
-                    <svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div id="callParticipantList" class="call-participant-list">
-                <!-- Participant list and host controls will be inserted here. -->
-            </div>
+            <div class="call-participant-management-heading"><strong>Participants</strong><button type="button" class="icon-button" id="closeCallParticipants" aria-label="Close participants"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+            <div id="callParticipantList" class="call-participant-list"></div>
         </section>
-
         <div class="call-controls-panel">
-
-            <button class="call-action" id="muteCallButton" aria-label="Mute microphone">
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
-                    <path d="M19 10a7 7 0 0 1-14 0M12 17v5m-4 0h8"/>
-                </svg>
-                <span>Mute</span>
-            </button>
-
-            <button class="call-action" id="speakerCallButton" aria-label="Toggle speaker">
-                <svg viewBox="0 0 24 24">
-                    <path d="M11 5 6 9H2v6h4l5 4z"/>
-                    <path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>
-                </svg>
-                <span>Speaker</span>
-            </button>
-
-            <button class="call-action end-call-button" id="endCallButton" aria-label="End call">
-                <svg viewBox="0 0 24 24">
-                    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.7L7.1 10.3a16 16 0 0 0 6 6l1.9-1.9a2 2 0 0 1 1.7-.6l3 .5a2 2 0 0 1 1.7 2z"/>
-                </svg>
-                <span>End</span>
-            </button>
-
-            <button class="call-action" id="cameraCallButton" aria-label="Toggle camera">
-                <svg viewBox="0 0 24 24">
-                    <rect x="3" y="6" width="13" height="12" rx="2"/>
-                    <path d="m16 10 5-3v10l-5-3"/>
-                </svg>
-                <span>Camera</span>
-            </button>
-
-            <button class="call-action" id="showCallParticipantsButton" aria-label="Show participants">
-                <svg viewBox="0 0 24 24">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>
-                </svg>
-                <span>People</span>
-            </button>
-
+            <button class="call-action" id="muteCallButton" aria-label="Mute microphone" type="button"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10a7 7 0 0 1-14 0M12 17v5m-4 0h8"/></svg><span>Mute</span></button>
+            <button class="call-action" id="speakerCallButton" aria-label="Toggle speaker" type="button"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg><span>Speaker</span></button>
+            <button class="call-action end-call-button" id="endCallButton" aria-label="End call" type="button"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.7L7.1 10.3a16 16 0 0 0 6 6l1.9-1.9a2 2 0 0 1 1.7-.6l3 .5a2 2 0 0 1 1.7 2z"/></svg><span>End</span></button>
+            <button class="call-action" id="cameraCallButton" aria-label="Toggle camera" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Camera</span></button>
+            <button class="call-action" id="showCallParticipantsButton" aria-label="Show participants" type="button"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>People</span></button>
         </div>
     </section>
 </div>
@@ -450,85 +229,26 @@
 <!-- INCOMING CALL -->
 <div class="incoming-call-overlay" id="incomingCallOverlay" hidden>
     <section class="incoming-call-card">
-        <div class="incoming-call-emblem">☪</div>
-        <p class="incoming-call-label">INCOMING CONNECTION</p>
-        <h2 id="incomingCallerName">Someone is calling</h2>
-        <p id="incomingCallType">Voice call</p>
-
-        <div class="incoming-call-actions">
-            <button id="declineCallButton" class="decline-call-button" type="button">Decline</button>
-            <button id="acceptCallButton" class="accept-call-button" type="button">Answer</button>
-        </div>
+        <div class="incoming-call-emblem">☪</div><p class="incoming-call-label">INCOMING CONNECTION</p><h2 id="incomingCallerName">Someone is calling</h2><p id="incomingCallType">Voice call</p>
+        <div class="incoming-call-actions"><button id="declineCallButton" class="decline-call-button" type="button">Decline</button><button id="acceptCallButton" class="accept-call-button" type="button">Answer</button></div>
     </section>
 </div>
 
-<!-- IQRANIX CALL AUDIO -->
 <audio id="iqranixIncomingRingtone" preload="auto" loop></audio>
 <audio id="iqranixOutgoingRingback" preload="auto" loop></audio>
 
-<!-- CONVERSATION OPTIONS SHEET -->
+<!-- CONVERSATION OPTIONS -->
 <div class="conversation-options-overlay" id="conversationOptionsOverlay" hidden>
-    <section class="conversation-options-sheet" id="conversationOptionsSheet"
-        role="dialog" aria-modal="true" aria-labelledby="conversationOptionsTitle">
-
+    <section class="conversation-options-sheet" id="conversationOptionsSheet" role="dialog" aria-modal="true" aria-labelledby="conversationOptionsTitle">
         <div class="conversation-options-handle"></div>
-
-        <div class="conversation-options-header">
-            <div>
-                <span class="conversation-options-eyebrow">CHAT SETTINGS</span>
-                <h2 id="conversationOptionsTitle">Conversation options</h2>
-            </div>
-
-            <button class="icon-button" id="closeConversationOptions" type="button" aria-label="Close options">
-                <svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
-            </button>
-        </div>
-
+        <div class="conversation-options-header"><div><span class="conversation-options-eyebrow">CHAT SETTINGS</span><h2 id="conversationOptionsTitle">Conversation options</h2></div><button class="icon-button" id="closeConversationOptions" type="button" aria-label="Close options"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
         <div class="conversation-options-list">
-
-            <button class="conversation-option" type="button" data-conversation-action="pin" id="pinConversationOption">
-                <span class="conversation-option-icon">
-                    <svg viewBox="0 0 24 24"><path d="m16 3 5 5-5 5M21 8H9a6 6 0 0 0-6 6v7"/></svg>
-                </span>
-                <span class="conversation-option-text">
-                    <strong id="pinConversationLabel">Pin conversation</strong>
-                    <small>Keep this chat easy to find</small>
-                </span>
-                <span class="conversation-option-arrow">›</span>
-            </button>
-
-            <button class="conversation-option" type="button" data-conversation-action="mute" id="muteConversationOption">
-                <span class="conversation-option-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                        <path d="M10 21h4"/>
-                    </svg>
-                </span>
-                <span class="conversation-option-text">
-                    <strong id="muteConversationLabel">Mute notifications</strong>
-                    <small>Control alerts from this conversation</small>
-                </span>
-                <span class="conversation-option-arrow">›</span>
-            </button>
-
+            <button class="conversation-option" type="button" data-conversation-action="pin" id="pinConversationOption"><span class="conversation-option-icon"><svg viewBox="0 0 24 24"><path d="m16 3 5 5-5 5M21 8H9a6 6 0 0 0-6 6v7"/></svg></span><span class="conversation-option-text"><strong id="pinConversationLabel">Pin conversation</strong><small>Keep this chat easy to find</small></span><span class="conversation-option-arrow">›</span></button>
+            <button class="conversation-option" type="button" data-conversation-action="mute" id="muteConversationOption"><span class="conversation-option-icon"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="conversation-option-text"><strong id="muteConversationLabel">Mute notifications</strong><small>Control alerts from this conversation</small></span><span class="conversation-option-arrow">›</span></button>
             <div class="conversation-options-divider"></div>
-
-            <button class="conversation-option danger-option" type="button" data-conversation-action="hide" id="hideConversationOption">
-                <span class="conversation-option-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
-                        <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.5 5 9 7a10.8 10.8 0 0 1-2.1 3.5M6.2 6.2C3.9 7.7 2.4 10.1 2 12c.5 2 4 7 10 7 1.1 0 2.1-.2 3-.5"/>
-                    </svg>
-                </span>
-                <span class="conversation-option-text">
-                    <strong>Hide conversation</strong>
-                    <small>Remove this chat from your conversation list</small>
-                </span>
-                <span class="conversation-option-arrow">›</span>
-            </button>
-
+            <button class="conversation-option danger-option" type="button" data-conversation-action="hide" id="hideConversationOption"><span class="conversation-option-icon"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.5 5 9 7a10.8 10.8 0 0 1-2.1 3.5M6.2 6.2C3.9 7.7 2.4 10.1 2 12c.5 2 4 7 10 7 1.1 0 2.1-.2 3-.5"/></svg></span><span class="conversation-option-text"><strong>Hide conversation</strong><small>Remove this chat from your conversation list</small></span><span class="conversation-option-arrow">›</span></button>
+            <button class="conversation-option danger-option" type="button" data-conversation-action="block" id="blockConversationOption"><span class="conversation-option-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></span><span class="conversation-option-text"><strong id="blockConversationLabel">Block account</strong><small>Prevent this account from contacting you</small></span><span class="conversation-option-arrow">›</span></button>
         </div>
-
         <p class="conversation-options-footer">IQRANIX · PRIVATE CONNECTIONS</p>
     </section>
 </div>
@@ -536,21 +256,18 @@
 <!-- MESSAGE CONTEXT MENU -->
 <div class="context-menu" id="messageOptions" hidden>
     <div class="options-heading">Message options</div>
-    <button class="option-item" data-action="reply"><span>Reply</span></button>
-    <button class="option-item" data-action="copy"><span>Copy</span></button>
-    <button class="option-item" data-action="forward"><span>Forward</span></button>
-    <button class="option-item" data-action="pin"><span>Pin</span></button>
-    <button class="option-item" data-action="edit"><span>Edit</span></button>
-    <button class="option-item" data-action="recall"><span>Recall for everyone</span></button>
-    <button class="option-item danger" data-action="delete"><span>Delete for me</span></button>
+    <button class="option-item" data-action="reply" type="button"><span>Reply</span></button>
+    <button class="option-item" data-action="copy" type="button"><span>Copy</span></button>
+    <button class="option-item" data-action="forward" type="button"><span>Forward</span></button>
+    <button class="option-item" data-action="pin" type="button"><span>Pin</span></button>
+    <button class="option-item" data-action="edit" type="button"><span>Edit</span></button>
+    <button class="option-item" data-action="recall" type="button"><span>Recall for everyone</span></button>
+    <button class="option-item danger" data-action="delete" type="button"><span>Delete for me</span></button>
 </div>
 
-<!-- TOAST NOTIFICATIONS -->
 <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-<!-- APPLICATION JAVASCRIPT -->
 <script type="module" src="messages-livekit.js"></script>
 <script type="module" src="messages.js"></script>
-
 </body>
 </html>
