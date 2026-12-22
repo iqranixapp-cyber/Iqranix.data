@@ -69,7 +69,8 @@ function configureNativePermissions() {
         "android.permission.RECORD_AUDIO",
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION"
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
     ];
 
     for (const permission of permissions) {
@@ -210,21 +211,242 @@ public class IqrPermissionsPlugin extends Plugin {
 
     writeFile(pluginFile, pluginSource);
 
+    /* ========================================================
+       NATIVE VOIP AUDIO ROUTING PLUGIN
+       AudioManager mode/focus + speaker/earpiece selection.
+       WebRTC remains responsible for microphone AEC/NS.
+    ======================================================== */
+
+    const audioPluginFile = path.join(
+        packageDirectory,
+        "IqrAudioPlugin.java"
+    );
+
+    const audioPluginSource = `package ${packageName};
+
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.AudioDeviceInfo;
+import android.os.Build;
+
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import java.util.List;
+
+@CapacitorPlugin(name = "IqrAudio")
+public class IqrAudioPlugin extends Plugin {
+
+    private AudioManager audioManager;
+    private int previousAudioMode = AudioManager.MODE_NORMAL;
+    private boolean callAudioActive = false;
+    private AudioFocusRequest audioFocusRequest;
+
+    private final AudioManager.OnAudioFocusChangeListener focusListener =
+        focusChange -> {
+            // WebRTC/LiveKit manages stream recovery. We intentionally do not
+            // stop or mute the microphone on transient focus changes.
+        };
+
+    private AudioManager getAudioManager() {
+        if (audioManager == null) {
+            audioManager = (AudioManager) getContext()
+                .getSystemService(Context.AUDIO_SERVICE);
+        }
+        return audioManager;
+    }
+
+    @PluginMethod
+    public void startCallAudio(PluginCall call) {
+        try {
+            AudioManager manager = getAudioManager();
+            if (manager == null) {
+                call.reject("Android audio service is unavailable.");
+                return;
+            }
+
+            if (!callAudioActive) {
+                previousAudioMode = manager.getMode();
+            }
+
+            manager.setMode(AudioManager.MODE_IN_COMMUNICATION);
+
+            int focusResult;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                AudioAttributes attributes = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build();
+
+                audioFocusRequest = new AudioFocusRequest.Builder(
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+                )
+                    .setAudioAttributes(attributes)
+                    .setOnAudioFocusChangeListener(focusListener)
+                    .setAcceptsDelayedFocusGain(false)
+                    .build();
+
+                focusResult = manager.requestAudioFocus(audioFocusRequest);
+            } else {
+                focusResult = manager.requestAudioFocus(
+                    focusListener,
+                    AudioManager.STREAM_VOICE_CALL,
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+                );
+            }
+
+            callAudioActive = true;
+
+            JSObject result = new JSObject();
+            result.put("active", true);
+            result.put("mode", "MODE_IN_COMMUNICATION");
+            result.put(
+                "audioFocusGranted",
+                focusResult == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            );
+            call.resolve(result);
+
+        } catch (Exception error) {
+            call.reject("Could not prepare Android call audio.", error);
+        }
+    }
+
+    @PluginMethod
+    public void setSpeakerphone(PluginCall call) {
+        try {
+            AudioManager manager = getAudioManager();
+            if (manager == null) {
+                call.reject("Android audio service is unavailable.");
+                return;
+            }
+
+            boolean enabled = call.getBoolean("enabled", false);
+            manager.setMode(AudioManager.MODE_IN_COMMUNICATION);
+
+            boolean success = true;
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                AudioDeviceInfo target = null;
+                int wantedType = enabled
+                    ? AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+                    : AudioDeviceInfo.TYPE_BUILTIN_EARPIECE;
+
+                List<AudioDeviceInfo> devices =
+                    manager.getAvailableCommunicationDevices();
+
+                for (AudioDeviceInfo device : devices) {
+                    if (device.isSink() && device.getType() == wantedType) {
+                        target = device;
+                        break;
+                    }
+                }
+
+                if (target != null) {
+                    success = manager.setCommunicationDevice(target);
+                } else if (!enabled) {
+                    // Some tablets and devices have no earpiece. Clearing the
+                    // explicit route lets Android select its normal route.
+                    manager.clearCommunicationDevice();
+                    success = true;
+                } else {
+                    success = false;
+                }
+            } else {
+                manager.setSpeakerphoneOn(enabled);
+            }
+
+            JSObject result = new JSObject();
+            result.put("success", success);
+            result.put("route", enabled ? "speaker" : "earpiece");
+            call.resolve(result);
+
+        } catch (Exception error) {
+            call.reject("Could not change Android call audio route.", error);
+        }
+    }
+
+    @PluginMethod
+    public void stopCallAudio(PluginCall call) {
+        try {
+            AudioManager manager = getAudioManager();
+
+            if (manager != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    manager.clearCommunicationDevice();
+                } else {
+                    manager.setSpeakerphoneOn(false);
+                }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    if (audioFocusRequest != null) {
+                        manager.abandonAudioFocusRequest(audioFocusRequest);
+                        audioFocusRequest = null;
+                    }
+                } else {
+                    manager.abandonAudioFocus(focusListener);
+                }
+
+                if (callAudioActive) {
+                    manager.setMode(previousAudioMode);
+                }
+            }
+
+            callAudioActive = false;
+
+            JSObject result = new JSObject();
+            result.put("active", false);
+            result.put("restored", true);
+            call.resolve(result);
+
+        } catch (Exception error) {
+            callAudioActive = false;
+            call.reject("Could not restore Android audio after the call.", error);
+        }
+    }
+}
+`;
+
+    writeFile(audioPluginFile, audioPluginSource);
+
     const pluginImport =
         `import ${packageName}.IqrPermissionsPlugin;`;
 
-    if (!mainActivity.includes(pluginImport)) {
-        const packageLine = /^\s*package\s+[A-Za-z0-9_.]+\s*;\s*/m;
+    const audioPluginImport =
+        `import ${packageName}.IqrAudioPlugin;`;
 
-        if (!packageLine.test(mainActivity)) {
-            fail("Could not find the package declaration in MainActivity.java.");
+    function ensureJavaImport(importLine) {
+        if (mainActivity.includes(importLine)) return;
+
+        const imports = [...mainActivity.matchAll(/^import\s+[^;]+;\s*$/gm)];
+        if (imports.length > 0) {
+            const lastImport = imports[imports.length - 1];
+            const insertAt = lastImport.index + lastImport[0].trimEnd().length;
+            mainActivity =
+                mainActivity.slice(0, insertAt) +
+                "\n" + importLine +
+                mainActivity.slice(insertAt);
+            return;
         }
 
-        mainActivity = mainActivity.replace(
-            packageLine,
-            match => match + "\n\n" + pluginImport
-        );
+        const packageMatch = mainActivity.match(/^\s*package\s+[A-Za-z0-9_.]+\s*;/m);
+        if (!packageMatch) {
+            fail("Could not locate the Java package declaration in MainActivity.java.");
+        }
+
+        const insertAt = packageMatch.index + packageMatch[0].length;
+        mainActivity =
+            mainActivity.slice(0, insertAt) +
+            "\n\n" + importLine +
+            mainActivity.slice(insertAt);
     }
+
+    ensureJavaImport(pluginImport);
+    ensureJavaImport(audioPluginImport);
 
     if (!mainActivity.includes("registerPlugin(IqrPermissionsPlugin.class)")) {
         /*
@@ -240,7 +462,7 @@ public class IqrPermissionsPlugin extends Plugin {
 
             mainActivity = mainActivity.replace(
                 importAnchor,
-                match => match + "\n\nimport android.os.Bundle;"
+                match => match.trimEnd() + "\n\nimport android.os.Bundle;\n"
             );
         }
 
@@ -276,6 +498,31 @@ public class IqrPermissionsPlugin extends Plugin {
                 "        super.onCreate(savedInstanceState);\n" +
                 "    }\n" +
                 mainActivity.slice(insertAt);
+        }
+    }
+
+    if (!mainActivity.includes("registerPlugin(IqrAudioPlugin.class)")) {
+        const permissionRegistration =
+            "registerPlugin(IqrPermissionsPlugin.class);";
+
+        if (mainActivity.includes(permissionRegistration)) {
+            mainActivity = mainActivity.replace(
+                permissionRegistration,
+                permissionRegistration +
+                "\n        registerPlugin(IqrAudioPlugin.class);"
+            );
+        } else {
+            const onCreatePattern =
+                /((?:public|protected)\s+void\s+onCreate\s*\(\s*Bundle\s+\w+\s*\)\s*\{)/;
+
+            if (!onCreatePattern.test(mainActivity)) {
+                fail("Could not register IqrAudioPlugin in MainActivity.");
+            }
+
+            mainActivity = mainActivity.replace(
+                onCreatePattern,
+                match => match + "\n        registerPlugin(IqrAudioPlugin.class);"
+            );
         }
     }
 
@@ -596,6 +843,7 @@ try {
     console.log("Notification permissions: PRESERVED");
     console.log("Camera permission bridge: CONFIGURED");
     console.log("Microphone permission bridge: CONFIGURED");
+    console.log("Android VoIP audio mode / speaker routing: CONFIGURED");
     console.log("Notification permission bridge: CONFIGURED");
     console.log("Location permissions: CONFIGURED");
     console.log("Android App Info action: CONFIGURED");
