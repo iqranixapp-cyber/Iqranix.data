@@ -8,11 +8,9 @@
    - Royal Sapphire and Champagne Gold identity
    - Compact five-item bottom navigation
    - Signed-in member avatar
-   - Global IQRANIX verification system
    - Prevents reloading the current page
    - Remembers Community entry for this tab session
    - Android/browser Back returns to index.html
-   - Community page swipe navigation
 ===================================================== */
 
 "use strict";
@@ -30,38 +28,6 @@ import {
 
 
 /* =====================================================
-   GLOBAL VERIFICATION SYSTEM
-===================================================== */
-
-// Starts the shared live verification system.
-// It detects identity elements carrying data-iqranix-user-uid.
-import "./verification.js";
-
-
-/* =====================================================
-   GLOBAL VERIFICATION STYLES
-===================================================== */
-
-(function loadIqranixVerificationStyles() {
-
-    const stylesheetId = "iqranix-global-verification-css";
-
-    if (document.getElementById(stylesheetId)) {
-        return;
-    }
-
-    const stylesheet = document.createElement("link");
-
-    stylesheet.id = stylesheetId;
-    stylesheet.rel = "stylesheet";
-    stylesheet.href = "./verification.css";
-
-    document.head.appendChild(stylesheet);
-
-})();
-
-
-/* =====================================================
    CONFIGURATION
 ===================================================== */
 
@@ -74,8 +40,7 @@ const COMMUNITY_PAGES = [
     "account.html",
     "search.html",
     "reels.html",
-    "messages.html",
-    "saved.html"
+    "messages.html"
 ];
 
 
@@ -332,13 +297,13 @@ const navigationItems = [
 
     {
         page: "reels.html",
-        label: "Lamhaat",
+        label: "Reels",
         icon: ICONS.reels
     },
 
     {
         page: "messages.html",
-        label: "Chats",
+        label: "Messages",
         icon: ICONS.messages
     }
 
@@ -516,16 +481,17 @@ async function loadMemberAvatar(user) {
 }
 
 
+
 /* =====================================================
-   HIGH-RESPONSIVENESS COMMUNITY PAGE SWIPING
+   INSTAGRAM-STYLE COMMUNITY PAGE SWIPING
 
-   Swipe left  = next Community page
-   Swipe right = previous Community page
+   Left swipe  -> next Community destination
+   Right swipe -> previous destination
+   Right swipe on Community Home -> official IQRANIX Home
 
-   The gesture is deliberately ignored when it begins
-   on controls, links, editable fields, videos, or a
-   horizontally scrollable component. Vertical scrolling
-   remains native and is never intercepted.
+   Uses a short distance / velocity threshold. It never
+   prevents native vertical scrolling and ignores controls
+   and horizontal carousels such as Stories.
 ===================================================== */
 
 const COMMUNITY_SWIPE_ORDER = [
@@ -537,159 +503,139 @@ const COMMUNITY_SWIPE_ORDER = [
 ];
 
 function setupCommunityPageSwiping() {
+    if (!COMMUNITY_SWIPE_ORDER.includes(currentPage)) return;
 
-    if (!COMMUNITY_SWIPE_ORDER.includes(currentPage)) {
-        return;
-    }
+    const index = COMMUNITY_SWIPE_ORDER.indexOf(currentPage);
+    const previousPage = index > 0
+        ? COMMUNITY_SWIPE_ORDER[index - 1]
+        : MAIN_APP_PAGE;
+    const nextPage = index < COMMUNITY_SWIPE_ORDER.length - 1
+        ? COMMUNITY_SWIPE_ORDER[index + 1]
+        : null;
+
+    // Warm the adjacent document cache where the browser permits it.
+    [previousPage, nextPage].filter(Boolean).forEach(page => {
+        if (document.querySelector(`link[rel="prefetch"][href="${page}"]`)) return;
+        const hint = document.createElement("link");
+        hint.rel = "prefetch";
+        hint.href = page;
+        hint.as = "document";
+        document.head.appendChild(hint);
+    });
+
+    const IGNORE = [
+        "a", "button", "input", "textarea", "select", "option",
+        "label", "video", "audio", "canvas", "iframe",
+        "[contenteditable='true']", "[role='button']",
+        "[data-no-community-swipe]",
+        ".mobile-bottom-nav", ".story-list", ".stories-row",
+        ".stories-container", ".story-carousel", ".reels-feed",
+        ".horizontal-scroll", ".swiper", ".carousel"
+    ].join(",");
+
+    const MIN_DISTANCE = 46;
+    const FAST_DISTANCE = 30;
+    const FAST_VELOCITY = 0.48; // px per millisecond
+    const MAX_DURATION = 650;
+    const MAX_VERTICAL_RATIO = 0.85;
 
     let startX = 0;
     let startY = 0;
-    let startTime = 0;
-    let trackingTouch = false;
+    let startAt = 0;
+    let tracking = false;
+    let locked = false;
 
-    const MIN_SWIPE_DISTANCE = 78;
-    const MAX_VERTICAL_DRIFT = 65;
-    const MAX_SWIPE_TIME = 700;
+    function isIgnoredStart(target) {
+        if (!(target instanceof Element)) return true;
+        if (target.closest(IGNORE)) return true;
 
-    const ignoredSelector = [
-        "a",
-        "button",
-        "input",
-        "textarea",
-        "select",
-        "label",
-        "video",
-        "audio",
-        "[contenteditable='true']",
-        "[data-no-community-swipe]",
-        ".mobile-bottom-nav",
-        ".saved-filters",
-        ".story-list",
-        ".stories-row"
-    ].join(",");
-
-    function beganOnIgnoredElement(target) {
-
-        if (!(target instanceof Element)) {
-            return true;
+        // Do not take over a horizontally scrollable component.
+        for (let node = target; node && node !== document.body; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            const horizontal = /(auto|scroll)/.test(style.overflowX);
+            if (horizontal && node.scrollWidth > node.clientWidth + 12) return true;
         }
-
-        if (target.closest(ignoredSelector)) {
-            return true;
-        }
-
-        let element = target;
-
-        while (element && element !== document.body) {
-
-            const style = window.getComputedStyle(element);
-            const overflowX = style.overflowX;
-
-            const canScrollHorizontally =
-                (overflowX === "auto" || overflowX === "scroll") &&
-                element.scrollWidth > element.clientWidth + 8;
-
-            if (canScrollHorizontally) {
-                return true;
-            }
-
-            element = element.parentElement;
-
-        }
-
         return false;
+    }
 
+    function begin(x, y, target, touches) {
+        if (locked || touches !== 1 || isIgnoredStart(target)) {
+            tracking = false;
+            return;
+        }
+        startX = x;
+        startY = y;
+        startAt = performance.now();
+        tracking = true;
     }
 
     document.addEventListener("touchstart", event => {
-
         if (event.touches.length !== 1) {
-            trackingTouch = false;
+            tracking = false;
             return;
         }
-
         const touch = event.touches[0];
-
-        if (beganOnIgnoredElement(event.target)) {
-            trackingTouch = false;
-            return;
-        }
-
-        startX = touch.clientX;
-        startY = touch.clientY;
-        startTime = Date.now();
-        trackingTouch = true;
-
+        begin(touch.clientX, touch.clientY, event.target, event.touches.length);
     }, { passive: true });
 
     document.addEventListener("touchmove", event => {
-
-        if (!trackingTouch || event.touches.length !== 1) {
-            trackingTouch = false;
+        if (!tracking || event.touches.length !== 1) {
+            tracking = false;
             return;
         }
-
         const touch = event.touches[0];
-        const deltaX = touch.clientX - startX;
-        const deltaY = touch.clientY - startY;
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
 
-        // If the movement is clearly vertical, stop tracking it.
-        if (Math.abs(deltaY) > Math.abs(deltaX) * 1.15) {
-            trackingTouch = false;
+        // Release the gesture immediately when it is a vertical scroll.
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.05) {
+            tracking = false;
         }
-
     }, { passive: true });
 
     document.addEventListener("touchend", event => {
-
-        if (!trackingTouch || !event.changedTouches.length) {
-            trackingTouch = false;
+        if (!tracking || !event.changedTouches.length || locked) {
+            tracking = false;
             return;
         }
-
-        trackingTouch = false;
+        tracking = false;
 
         const touch = event.changedTouches[0];
-        const deltaX = touch.clientX - startX;
-        const deltaY = touch.clientY - startY;
-        const elapsed = Date.now() - startTime;
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+        const elapsed = performance.now() - startAt;
+        const distance = Math.abs(dx);
+        const velocity = distance / Math.max(elapsed, 1);
 
-        if (elapsed > MAX_SWIPE_TIME) return;
-        if (Math.abs(deltaX) < MIN_SWIPE_DISTANCE) return;
-        if (Math.abs(deltaY) > MAX_VERTICAL_DRIFT) return;
-        if (Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+        if (elapsed > MAX_DURATION) return;
+        if (Math.abs(dy) > 54) return;
+        if (Math.abs(dy) > distance * MAX_VERTICAL_RATIO) return;
 
-        const currentIndex = COMMUNITY_SWIPE_ORDER.indexOf(currentPage);
+        const intentionalFastSwipe =
+            distance >= FAST_DISTANCE && velocity >= FAST_VELOCITY;
+        if (distance < MIN_DISTANCE && !intentionalFastSwipe) return;
 
-        if (currentIndex < 0) return;
+        const destination = dx < 0 ? nextPage : previousPage;
+        if (!destination) return;
 
-        const direction = deltaX < 0 ? 1 : -1;
-        const nextIndex = currentIndex + direction;
-
-        if (
-            nextIndex < 0 ||
-            nextIndex >= COMMUNITY_SWIPE_ORDER.length
-        ) {
-            return;
-        }
-
+        locked = true;
         markCommunityEntered();
 
-        window.location.href =
-            COMMUNITY_SWIPE_ORDER[nextIndex];
-
+        // Native page navigation preserves each page's own app lifecycle.
+        window.location.assign(destination);
     }, { passive: true });
 
     document.addEventListener("touchcancel", () => {
-
-        trackingTouch = false;
-
+        tracking = false;
     }, { passive: true });
 
+    window.addEventListener("pageshow", () => {
+        locked = false;
+        tracking = false;
+    });
 }
 
 setupCommunityPageSwiping();
-
 
 /* =====================================================
    AUTHENTICATION STATE
