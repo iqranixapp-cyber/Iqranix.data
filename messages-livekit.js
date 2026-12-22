@@ -55,13 +55,13 @@ const MAX_GROUP_PARTICIPANTS = 10;
 
 /*
    IQRANIX microphone capture policy.
-   WebRTC handles acoustic echo cancellation (AEC).
-   Browser noise suppression stays OFF so it does not compete
-   with the optional Krisp processor.
+   WebRTC AEC + the Android/browser native noise suppression and AGC
+   are requested at capture. Krisp is additionally enabled when supported.
+   Device/browser implementations decide which native effects are available.
 */
 const IQRANIX_AUDIO_CAPTURE_DEFAULTS = Object.freeze({
     echoCancellation: true,
-    noiseSuppression: false,
+    noiseSuppression: true,
     autoGainControl: true,
     channelCount: 1
 });
@@ -498,59 +498,63 @@ function installAudioUnlock() {
    RINGTONES
 ========================================================= */
 
-function playRingtone(id) {
-    let audio = $(id);
+const IQRANIX_SOUND_FILES = Object.freeze({
+    incoming: "./iqranix-islamic-blend-incoming.wav",
+    outgoing: "./iqranix-islamic-blend-outgoing.wav",
+    message: "./iqranix-islamic-blend-message.wav"
+});
 
-    // Create a player when the page does not contain a dedicated audio tag.
+function getIqraniXSound(id, file) {
+    let audio = $(id);
     if (!audio) {
         audio = document.createElement("audio");
         audio.id = id;
         audio.preload = "auto";
-        audio.setAttribute("playsinline", "");
+        audio.playsInline = true;
+        audio.src = file;
+        audio.setAttribute("aria-hidden", "true");
         audio.style.display = "none";
         document.body.appendChild(audio);
+    } else if (!audio.src || !audio.src.endsWith(file.replace(/^\.\//, ""))) {
+        audio.src = file;
     }
+    return audio;
+}
 
-    const soundFiles = {
-        iqranixIncomingRingtone: "./iqranix-call-incoming.wav",
-        iqranixOutgoingRingback: "./iqranix-call-outgoing.wav"
-    };
-    const soundFile = soundFiles[id];
-    if (!soundFile) return;
-
-    // Always use the IQRANIX original sound, even if an older default source exists.
-    if (!audio.dataset.iqranixSound || audio.dataset.iqranixSound !== soundFile) {
-        audio.src = soundFile;
-        audio.dataset.iqranixSound = soundFile;
-        audio.load();
-    }
-
+function playRingtone(id, file) {
+    const audio = getIqraniXSound(id, file);
     try {
         audio.loop = true;
-        audio.volume = 0.78;
-
+        audio.volume = 0.82;
         const playback = audio.play();
-        if (playback?.catch) {
-            playback.catch(error => {
-                console.warn("[IQRANIX AUDIO] Ringtone playback:", error);
-            });
-        }
+        if (playback?.catch) playback.catch(error => {
+            console.warn("[IQRANIX AUDIO] Ringtone playback:", error);
+        });
     } catch (error) {
         console.warn("[IQRANIX AUDIO] Ringtone error:", error);
     }
 }
 
-
 function startIncomingRingtone() {
     stopRingtones();
-    playRingtone("iqranixIncomingRingtone");
+    playRingtone("iqranixIncomingRingtone", IQRANIX_SOUND_FILES.incoming);
 }
-
 
 function startOutgoingRingback() {
-    playRingtone("iqranixOutgoingRingback");
+    stopRingtones();
+    playRingtone("iqranixOutgoingRingback", IQRANIX_SOUND_FILES.outgoing);
 }
 
+function playIqraniXMessageAlert() {
+    const audio = getIqraniXSound("iqranixMessageAlert", IQRANIX_SOUND_FILES.message);
+    audio.loop = false;
+    audio.volume = 0.72;
+    audio.currentTime = 0;
+    return audio.play().catch(error => {
+        console.warn("[IQRANIX AUDIO] Message alert playback:", error);
+        return false;
+    });
+}
 
 function stopRingtones() {
     [
@@ -558,12 +562,8 @@ function stopRingtones() {
         $("iqranixOutgoingRingback")
     ].forEach(audio => {
         if (!audio) return;
-
         audio.pause();
-
-        try {
-            audio.currentTime = 0;
-        } catch {}
+        try { audio.currentTime = 0; } catch {}
     });
 }
 
@@ -3044,6 +3044,7 @@ window.IQRANIXCalls = {
     declineIncomingCall,
     handleNativeCallAction,
     consumePendingNativeCallAction,
+    playMessageAlert: playIqraniXMessageAlert,
 
     getActiveCall: () => callState.activeCall,
 
