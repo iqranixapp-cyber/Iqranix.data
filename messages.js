@@ -712,6 +712,7 @@ async function openConversation(conversationId) {
 
     if (isMobile()) {
         $("messagingApp")?.classList.add("chat-open");
+        document.body.classList.add("chat-open");
     }
 
     renderPinnedMessage(conversation);
@@ -780,6 +781,7 @@ function closeChatListener() {
     show("welcomeScreen");
 
     $("messagingApp")?.classList.remove("chat-open");
+    document.body.classList.remove("chat-open");
 
     hide("replyPreview");
     hide("attachmentPreview");
@@ -1036,21 +1038,33 @@ function createCustomAudioPlayer(url, label) {
     play.type = "button";
     play.className = "iq-audio-play";
     play.textContent = "▶";
-    play.setAttribute("aria-label", "Play audio");
+    play.setAttribute("aria-label", "Play voice message");
 
     const content = document.createElement("div");
     content.className = "iq-audio-content";
+    const top = document.createElement("div");
+    top.className = "iq-audio-topline";
     const title = document.createElement("div");
     title.className = "iq-audio-title";
-    title.textContent = label;
+    title.textContent = label || "Voice message";
+    const mark = document.createElement("span");
+    mark.className = "iq-audio-mark";
+    mark.textContent = "VOICE";
+    top.append(title, mark);
 
-    const progress = document.createElement("input");
-    progress.type = "range";
-    progress.className = "iq-audio-track";
-    progress.min = "0";
-    progress.max = "100";
-    progress.value = "0";
-    progress.setAttribute("aria-label", "Audio progress");
+    const waveform = document.createElement("button");
+    waveform.type = "button";
+    waveform.className = "iq-audio-waveform";
+    waveform.setAttribute("aria-label", "Seek within voice message");
+    waveform.setAttribute("aria-valuemin", "0");
+    waveform.setAttribute("aria-valuemax", "100");
+    waveform.setAttribute("aria-valuenow", "0");
+    const heights = [9,14,19,12,23,16,10,20,25,14,18,11,22,16,27,13,19,10,24,15,20,12,26,16,9,21,14,23,12,18,10,22,15,19];
+    heights.forEach(height => {
+        const bar = document.createElement("span");
+        bar.style.setProperty("--bar-height", `${height}px`);
+        waveform.appendChild(bar);
+    });
 
     const meta = document.createElement("div");
     meta.className = "iq-audio-meta";
@@ -1059,39 +1073,47 @@ function createCustomAudioPlayer(url, label) {
     elapsed.textContent = "0:00";
     duration.textContent = "0:00";
     meta.append(elapsed, duration);
-    content.append(title, progress, meta);
+    content.append(top, waveform, meta);
     wrapper.append(play, content, audio);
 
-    function timeLabel(seconds) {
-        if (!Number.isFinite(seconds)) return "0:00";
-        return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
-    }
+    const timeLabel = seconds => Number.isFinite(seconds)
+        ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}` : "0:00";
+    const update = () => {
+        const ratio = audio.duration ? audio.currentTime / audio.duration : 0;
+        const active = Math.round(ratio * heights.length);
+        [...waveform.children].forEach((bar, index) => bar.classList.toggle("played", index < active));
+        waveform.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+        elapsed.textContent = timeLabel(audio.currentTime);
+    };
     play.addEventListener("click", () => {
         if (audio.paused) audio.play().catch(() => toast("Unable to play this audio."));
         else audio.pause();
     });
     audio.addEventListener("play", () => {
         play.textContent = "Ⅱ";
-        play.setAttribute("aria-label", "Pause audio");
+        play.setAttribute("aria-label", "Pause voice message");
+        wrapper.classList.add("playing");
     });
     audio.addEventListener("pause", () => {
         play.textContent = "▶";
-        play.setAttribute("aria-label", "Play audio");
+        play.setAttribute("aria-label", "Play voice message");
+        wrapper.classList.remove("playing");
     });
-    audio.addEventListener("timeupdate", () => {
-        if (audio.duration) progress.value = String((audio.currentTime / audio.duration) * 100);
-        elapsed.textContent = timeLabel(audio.currentTime);
+    audio.addEventListener("timeupdate", update);
+    audio.addEventListener("loadedmetadata", () => duration.textContent = timeLabel(audio.duration));
+    audio.addEventListener("ended", () => { audio.currentTime = 0; update(); });
+    waveform.addEventListener("click", event => {
+        if (!audio.duration) return;
+        const rect = waveform.getBoundingClientRect();
+        audio.currentTime = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * audio.duration;
+        update();
     });
-    audio.addEventListener("loadedmetadata", () => {
-        duration.textContent = timeLabel(audio.duration);
-    });
-    audio.addEventListener("ended", () => {
-        progress.value = "0";
-        audio.currentTime = 0;
-        elapsed.textContent = "0:00";
-    });
-    progress.addEventListener("input", () => {
-        if (audio.duration) audio.currentTime = (Number(progress.value) / 100) * audio.duration;
+    waveform.addEventListener("keydown", event => {
+        if (!audio.duration || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        audio.currentTime = event.key === "Home" ? 0 : event.key === "End" ? audio.duration :
+            Math.max(0, Math.min(audio.duration, audio.currentTime + (event.key === "ArrowRight" ? 2 : -2)));
+        update();
     });
     return wrapper;
 }
@@ -1363,22 +1385,21 @@ function showVoiceRecordingWave() {
     const status = $("contactStatus");
     $("voiceNoteButton")?.classList.add("recording");
     $("recordVoiceButton")?.classList.add("recording");
-    if (!status) return;
-
-    status.innerHTML = `
-        <span class="iq-live-recording">
-            <span>Recording</span>
-            <span class="iq-wave">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-            </span>
-        </span>
-    `;
+    const composer = document.querySelector(".composer-area");
+    if (composer && !$("voiceRecordingIndicator")) {
+        const indicator = document.createElement("div");
+        indicator.id = "voiceRecordingIndicator";
+        indicator.className = "voice-recording-indicator";
+        indicator.innerHTML = `
+            <span class="recording-live-dot"></span>
+            <strong>Recording voice message</strong>
+            <span class="recording-wave" aria-hidden="true">${Array.from({length:22}, () => "<i></i>").join("")}</span>
+            <small>Release to send</small>
+        `;
+        composer.insertBefore(indicator, composer.firstChild);
+    }
+    $("voiceRecordingIndicator")?.classList.add("visible");
+    if (status) status.innerHTML = `<span class="iq-live-recording"><span class="iq-wave"><span></span><span></span><span></span><span></span><span></span></span> Recording</span>`;
 }
 
 function stopRecordingStream() {
@@ -1389,6 +1410,7 @@ function stopRecordingStream() {
 
     $("voiceNoteButton")?.classList.remove("recording");
     $("recordVoiceButton")?.classList.remove("recording");
+    $("voiceRecordingIndicator")?.classList.remove("visible");
 }
 
 async function startVoiceRecording() {
