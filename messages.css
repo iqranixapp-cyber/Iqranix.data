@@ -765,3 +765,33 @@ body[data-iq-theme="white"] .iq-audio-play{background:#9b7a3d!important;color:#f
   .recording-hint{display:none}
   #attachmentButton{width:35px!important;height:36px!important;flex-basis:35px!important}
 }
+
+
+/* Community navigation clearance on the Messages page. */
+:root{
+  --messages-community-nav-height:calc(58px + env(safe-area-inset-bottom,0px));
+}
+.messaging-app{
+  padding-bottom:var(--messages-community-nav-height);
+}
+#communityNavMount{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:2147482000;
+  height:var(--messages-community-nav-height);
+  pointer-events:none;
+}
+#communityNavMount .mobile-bottom-nav{pointer-events:auto}
+@media(max-width:650px){
+  .messaging-app{padding-bottom:var(--messages-community-nav-height)}
+  .messaging-app.chat-open .conversation-panel{
+    bottom:var(--messages-community-nav-height);
+    height:calc(100dvh - var(--messages-community-nav-height));
+  }
+  .messaging-app.chat-open .active-chat{height:100%;min-height:0}
+  .messaging-app.chat-open .composer-area{
+    padding-bottom:max(8px,env(safe-area-inset-bottom));
+  }
+}
