@@ -483,15 +483,14 @@ async function loadMemberAvatar(user) {
 
 
 /* =====================================================
-   INSTAGRAM-STYLE COMMUNITY PAGE SWIPING
+   IQRANIX — FINGER-TRACKED FAST COMMUNITY SWIPING
 
-   Left swipe  -> next Community destination
-   Right swipe -> previous destination
-   Right swipe on Community Home -> official IQRANIX Home
-
-   Uses a short distance / velocity threshold. It never
-   prevents native vertical scrolling and ignores controls
-   and horizontal carousels such as Stories.
+   - The current page follows the finger 1:1 after horizontal intent.
+   - A quick flick commits with a short 145–190ms exit.
+   - A slow/short drag springs back smoothly.
+   - Vertical scrolling stays native; controls and horizontal feeds
+     are excluded so Stories/Reels interactions are not hijacked.
+   - Adjacent documents are prefetched to reduce navigation wait.
 ===================================================== */
 
 const COMMUNITY_SWIPE_ORDER = [
@@ -506,14 +505,10 @@ function setupCommunityPageSwiping() {
     if (!COMMUNITY_SWIPE_ORDER.includes(currentPage)) return;
 
     const index = COMMUNITY_SWIPE_ORDER.indexOf(currentPage);
-    const previousPage = index > 0
-        ? COMMUNITY_SWIPE_ORDER[index - 1]
-        : MAIN_APP_PAGE;
+    const previousPage = index > 0 ? COMMUNITY_SWIPE_ORDER[index - 1] : MAIN_APP_PAGE;
     const nextPage = index < COMMUNITY_SWIPE_ORDER.length - 1
-        ? COMMUNITY_SWIPE_ORDER[index + 1]
-        : null;
+        ? COMMUNITY_SWIPE_ORDER[index + 1] : null;
 
-    // Warm the adjacent document cache where the browser permits it.
     [previousPage, nextPage].filter(Boolean).forEach(page => {
         if (document.querySelector(`link[rel="prefetch"][href="${page}"]`)) return;
         const hint = document.createElement("link");
@@ -524,114 +519,181 @@ function setupCommunityPageSwiping() {
     });
 
     const IGNORE = [
-        "a", "button", "input", "textarea", "select", "option",
-        "label", "video", "audio", "canvas", "iframe",
-        "[contenteditable='true']", "[role='button']",
-        "[data-no-community-swipe]",
-        ".mobile-bottom-nav", ".story-list", ".stories-row",
-        ".stories-container", ".story-carousel", ".reels-feed",
-        ".horizontal-scroll", ".swiper", ".carousel"
+        "a", "button", "input", "textarea", "select", "option", "label",
+        "video", "audio", "canvas", "iframe", "[contenteditable='true']",
+        "[role='button']", "[data-no-community-swipe]", ".mobile-bottom-nav",
+        ".story-list", ".stories-row", ".stories-container", ".story-carousel",
+        ".reels-feed", ".horizontal-scroll", ".swiper", ".carousel"
     ].join(",");
 
-    const MIN_DISTANCE = 46;
-    const FAST_DISTANCE = 30;
-    const FAST_VELOCITY = 0.48; // px per millisecond
-    const MAX_DURATION = 650;
-    const MAX_VERTICAL_RATIO = 0.85;
+    const root = document.documentElement;
+    const page = document.body;
+    if (!page) return;
 
+    // Preserve native vertical panning while reserving horizontal gestures here.
+    root.style.touchAction = "pan-y";
+    page.style.willChange = "transform";
+    page.style.backfaceVisibility = "hidden";
+    page.style.transformOrigin = "center center";
+
+    const MIN_COMMIT_DISTANCE = 34;
+    const FLICK_VELOCITY = 0.34; // px/ms
+    const MAX_GESTURE_MS = 900;
+    const EDGE_RESISTANCE = 0.22;
+    const EXIT_MS = 155;
+    const SPRING_MS = 185;
+
+    let tracking = false;
+    let horizontalIntent = false;
+    let locked = false;
     let startX = 0;
     let startY = 0;
-    let startAt = 0;
-    let tracking = false;
-    let locked = false;
+    let lastX = 0;
+    let lastTime = 0;
+    let startTime = 0;
+    let velocityX = 0;
+    let activePointerId = null;
 
-    function isIgnoredStart(target) {
-        if (!(target instanceof Element)) return true;
-        if (target.closest(IGNORE)) return true;
-
-        // Do not take over a horizontally scrollable component.
+    function ignored(target) {
+        if (!(target instanceof Element) || target.closest(IGNORE)) return true;
         for (let node = target; node && node !== document.body; node = node.parentElement) {
             const style = getComputedStyle(node);
-            const horizontal = /(auto|scroll)/.test(style.overflowX);
-            if (horizontal && node.scrollWidth > node.clientWidth + 12) return true;
+            if (/(auto|scroll)/.test(style.overflowX) && node.scrollWidth > node.clientWidth + 12) return true;
         }
         return false;
     }
 
-    function begin(x, y, target, touches) {
-        if (locked || touches !== 1 || isIgnoredStart(target)) {
-            tracking = false;
-            return;
-        }
-        startX = x;
-        startY = y;
-        startAt = performance.now();
-        tracking = true;
+    function destinationFor(dx) {
+        return dx < 0 ? nextPage : previousPage;
     }
 
-    document.addEventListener("touchstart", event => {
-        if (event.touches.length !== 1) {
-            tracking = false;
+    function paint(dx) {
+        page.style.transition = "none";
+        page.style.transform = `translate3d(${dx}px,0,0)`;
+    }
+
+    function springBack() {
+        page.style.transition = `transform ${SPRING_MS}ms cubic-bezier(.18,.82,.22,1)`;
+        page.style.transform = "translate3d(0,0,0)";
+        window.setTimeout(() => {
+            if (!locked) page.style.transition = "";
+        }, SPRING_MS + 25);
+    }
+
+    function commit(dx, destination) {
+        if (!destination) {
+            springBack();
             return;
         }
-        const touch = event.touches[0];
-        begin(touch.clientX, touch.clientY, event.target, event.touches.length);
-    }, { passive: true });
-
-    document.addEventListener("touchmove", event => {
-        if (!tracking || event.touches.length !== 1) {
-            tracking = false;
-            return;
-        }
-        const touch = event.touches[0];
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
-
-        // Release the gesture immediately when it is a vertical scroll.
-        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.05) {
-            tracking = false;
-        }
-    }, { passive: true });
-
-    document.addEventListener("touchend", event => {
-        if (!tracking || !event.changedTouches.length || locked) {
-            tracking = false;
-            return;
-        }
-        tracking = false;
-
-        const touch = event.changedTouches[0];
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
-        const elapsed = performance.now() - startAt;
-        const distance = Math.abs(dx);
-        const velocity = distance / Math.max(elapsed, 1);
-
-        if (elapsed > MAX_DURATION) return;
-        if (Math.abs(dy) > 54) return;
-        if (Math.abs(dy) > distance * MAX_VERTICAL_RATIO) return;
-
-        const intentionalFastSwipe =
-            distance >= FAST_DISTANCE && velocity >= FAST_VELOCITY;
-        if (distance < MIN_DISTANCE && !intentionalFastSwipe) return;
-
-        const destination = dx < 0 ? nextPage : previousPage;
-        if (!destination) return;
-
         locked = true;
         markCommunityEntered();
+        const sign = dx < 0 ? -1 : 1;
+        const travel = Math.max(window.innerWidth * 1.04, Math.abs(dx) + 80);
+        const duration = Math.max(135, Math.min(EXIT_MS + 35, EXIT_MS - Math.abs(velocityX) * 18));
+        page.style.transition = `transform ${duration}ms cubic-bezier(.22,.78,.18,1)`;
+        page.style.transform = `translate3d(${sign * travel}px,0,0)`;
+        window.setTimeout(() => window.location.assign(destination), duration + 12);
+    }
 
-        // Native page navigation preserves each page's own app lifecycle.
-        window.location.assign(destination);
-    }, { passive: true });
+    function begin(x, y, target, pointerId = null) {
+        if (locked || ignored(target)) return;
+        tracking = true;
+        horizontalIntent = false;
+        activePointerId = pointerId;
+        startX = lastX = x;
+        startY = y;
+        startTime = lastTime = performance.now();
+        velocityX = 0;
+    }
 
-    document.addEventListener("touchcancel", () => {
+    function move(x, y, event) {
+        if (!tracking || locked) return;
+        const dx = x - startX;
+        const dy = y - startY;
+        if (!horizontalIntent) {
+            if (Math.abs(dy) > 9 && Math.abs(dy) > Math.abs(dx) * 1.08) {
+                tracking = false;
+                return;
+            }
+            if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy) * 1.18) return;
+            horizontalIntent = true;
+        }
+        if (event && event.cancelable) event.preventDefault();
+        const now = performance.now();
+        const dt = Math.max(1, now - lastTime);
+        velocityX = (x - lastX) / dt;
+        lastX = x;
+        lastTime = now;
+
+        const hasDestination = Boolean(destinationFor(dx));
+        const resisted = hasDestination ? dx : dx * EDGE_RESISTANCE;
+        paint(resisted);
+    }
+
+    function finish(x, y) {
+        if (!tracking || locked) { tracking = false; return; }
         tracking = false;
-    }, { passive: true });
+        if (!horizontalIntent) return;
+        const dx = x - startX;
+        const dy = y - startY;
+        const elapsed = performance.now() - startTime;
+        if (elapsed > MAX_GESTURE_MS || Math.abs(dy) > Math.abs(dx) * 0.9) {
+            springBack();
+            return;
+        }
+        const flick = Math.abs(velocityX) >= FLICK_VELOCITY && Math.abs(dx) >= 22;
+        const enoughTravel = Math.abs(dx) >= Math.max(MIN_COMMIT_DISTANCE, window.innerWidth * 0.12);
+        if (flick || enoughTravel) commit(dx, destinationFor(dx));
+        else springBack();
+    }
+
+    // Pointer events cover modern Android browsers/WebViews and mouse testing.
+    if (window.PointerEvent) {
+        document.addEventListener("pointerdown", event => {
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            begin(event.clientX, event.clientY, event.target, event.pointerId);
+        }, { passive: true });
+        document.addEventListener("pointermove", event => {
+            if (!tracking || (activePointerId !== null && event.pointerId !== activePointerId)) return;
+            move(event.clientX, event.clientY, event);
+        }, { passive: false });
+        document.addEventListener("pointerup", event => {
+            if (activePointerId !== null && event.pointerId !== activePointerId) return;
+            finish(event.clientX, event.clientY);
+            activePointerId = null;
+        }, { passive: true });
+        document.addEventListener("pointercancel", () => {
+            tracking = false;
+            activePointerId = null;
+            if (!locked && horizontalIntent) springBack();
+        }, { passive: true });
+    } else {
+        document.addEventListener("touchstart", event => {
+            if (event.touches.length !== 1) { tracking = false; return; }
+            const t = event.touches[0];
+            begin(t.clientX, t.clientY, event.target);
+        }, { passive: true });
+        document.addEventListener("touchmove", event => {
+            if (!tracking || event.touches.length !== 1) return;
+            const t = event.touches[0];
+            move(t.clientX, t.clientY, event);
+        }, { passive: false });
+        document.addEventListener("touchend", event => {
+            const t = event.changedTouches[0];
+            if (t) finish(t.clientX, t.clientY);
+        }, { passive: true });
+        document.addEventListener("touchcancel", () => {
+            tracking = false;
+            if (!locked && horizontalIntent) springBack();
+        }, { passive: true });
+    }
 
     window.addEventListener("pageshow", () => {
         locked = false;
         tracking = false;
+        horizontalIntent = false;
+        page.style.transition = "";
+        page.style.transform = "";
     });
 }
 
