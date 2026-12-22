@@ -73,6 +73,70 @@ if (packageName !== "com.iqranix.app") {
 console.log("Android package:", packageName);
 
 /* =========================================================
+   ENSURE FIREBASE MESSAGING IS ON THE APP COMPILE CLASSPATH
+========================================================= */
+
+/*
+ * The Capawesome MessagingService extends FirebaseMessagingService.
+ * Its Android library does not expose Firebase Messaging classes to
+ * this generated app's Java compile classpath in this build. Add the
+ * official Firebase Messaging SDK directly to :app.
+ */
+
+const messagingDependency = "com.google.firebase:firebase-messaging:26.0.3";
+const isKotlinGradle = !fs.existsSync(gradleFile) && fs.existsSync(gradleKtsFile);
+
+function findDependenciesBlock(source) {
+    const match = /\bdependencies\s*\{/g.exec(source);
+    if (!match) return null;
+
+    const openBrace = source.indexOf("{", match.index);
+    let depth = 0;
+
+    for (let i = openBrace; i < source.length; i++) {
+        if (source[i] === "{") depth++;
+        else if (source[i] === "}") {
+            depth--;
+            if (depth === 0) {
+                return {
+                    insertAt: openBrace + 1,
+                    body: source.slice(openBrace + 1, i)
+                };
+            }
+        }
+    }
+
+    return null;
+}
+
+const dependencyBlock = findDependenciesBlock(gradle);
+
+if (!dependencyBlock) {
+    fail("Could not locate the app dependencies block in the Gradle file.");
+}
+
+if (!dependencyBlock.body.includes("com.google.firebase:firebase-messaging")) {
+    const dependencyLine = isKotlinGradle
+        ? `\\n    implementation("${messagingDependency}")\\n`
+        : `\\n    implementation "${messagingDependency}"\\n`;
+
+    gradle =
+        gradle.slice(0, dependencyBlock.insertAt) +
+        dependencyLine +
+        gradle.slice(dependencyBlock.insertAt);
+
+    fs.writeFileSync(
+        fs.existsSync(gradleFile) ? gradleFile : gradleKtsFile,
+        gradle,
+        "utf8"
+    );
+
+    console.log("Added Firebase Messaging dependency:", messagingDependency);
+} else {
+    console.log("Firebase Messaging dependency already exists.");
+}
+
+/* =========================================================
    VERIFY FIREBASE MESSAGING PLUGIN
 ========================================================= */
 
@@ -482,6 +546,7 @@ console.log(" IQRANIX NATIVE CALL CONFIGURATION READY");
 console.log("==========================================");
 console.log("Package:", packageName);
 console.log("Firebase service: CREATED");
+console.log("Firebase Messaging SDK: VERIFIED");
 console.log("Answer/Decline receiver: CREATED");
 console.log("Android manifest: UPDATED");
 console.log("");
