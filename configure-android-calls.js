@@ -117,8 +117,8 @@ if (!dependencyBlock) {
 
 if (!dependencyBlock.body.includes("com.google.firebase:firebase-messaging")) {
     const dependencyLine = isKotlinGradle
-        ? `\\n    implementation("${messagingDependency}")\\n`
-        : `\\n    implementation "${messagingDependency}"\\n`;
+        ? `\n    implementation("${messagingDependency}")\n`
+        : `\n    implementation "${messagingDependency}"\n`;
 
     gradle =
         gradle.slice(0, dependencyBlock.insertAt) +
