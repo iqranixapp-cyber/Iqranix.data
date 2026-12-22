@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./messages.css">
+  <link rel="stylesheet" href="./community-nav.css">
 </head>
 <body>
   <main class="messaging-app" id="messagingApp">
@@ -163,6 +164,8 @@
     </section>
   </main>
 
+  <div id="communityNavMount"></div>
+
   <input id="imageInput" type="file" accept="image/*" hidden>
   <input id="videoInput" type="file" accept="video/*" hidden>
   <input id="documentInput" type="file" accept=".pdf,.txt,.doc,.docx" hidden>
@@ -274,5 +277,6 @@
 
   <script type="module" src="./messages.js"></script>
   <script type="module" src="./messages-livekit.js"></script>
+  <script type="module" src="./community-nav.js"></script>
 </body>
 </html>
