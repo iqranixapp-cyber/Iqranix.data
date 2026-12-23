@@ -1,10 +1,15 @@
 /* ============================================================
    IQRANIX — PREMIUM ISLAMIC NOTIFICATIONS ENGINE
-   Complete JavaScript replacement
+   COMPLETE REPLACEMENT
 
    Calculation: AlAdhan method 3 / Asr school 0
    Firebase: SDK 12.17.1
-   Native notifications: IqranixNativeNotifications bridge
+   Native reminders: Capacitor Local Notifications
+   Full Adhan playback: IqrAdhan Android native service
+
+   Full selected Adhan recordings are scheduled separately from
+   silent reminder notifications. Android exact-alarm permission
+   and device background policies still apply.
    ============================================================ */
 
 import { auth, db } from "./firebase-config.js";
@@ -17,7 +22,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
     const SETTINGS_KEY = "iqranixNotificationSettings";
     const SCHEDULE_KEY = "iqranixPrayerSchedule";
     const ADHAN_PATH = "resources/adhan/";
-    const CHANNEL_ID = "iqranix-prayer-reminders";
+    const CHANNEL_ID = "iqranix-prayer-reminders-silent";
     const FIRST_NOTIFICATION_ID = 910000;
     const TEST_NOTIFICATION_ID = 900001;
     const METHOD = 3;
@@ -51,15 +56,18 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
     };
 
     const $ = id => document.getElementById(id);
-    const status = (id, message) => { const el = $(id); if (el) el.textContent = message; };
-    const safeJson = value => { try { return JSON.parse(value); } catch { return null; } };
+    const status = (id, message) => {
+        const el = $(id);
+        if (el) el.textContent = message;
+    };
+    const safeJson = value => {
+        try { return JSON.parse(value); } catch { return null; }
+    };
 
     let settings = structuredClone(DEFAULT_SETTINGS);
     let currentUser = null;
     let saveTimer = null;
     let scheduleBusy = false;
-    let lastSchedule = null;
-    let authResolved = false;
 
     function mergeSettings(raw) {
         const source = raw && typeof raw === "object" ? raw : {};
@@ -82,8 +90,11 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
     }
 
     function writeLocalSettings() {
-        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
-        catch (error) { console.warn("[IQRANIX Notifications] Local settings could not be saved.", error); }
+        try {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        } catch (error) {
+            console.warn("[IQRANIX Notifications] Local settings could not be saved.", error);
+        }
     }
 
     function renderSettings() {
@@ -139,6 +150,10 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             window.Capacitor?.Plugins?.LocalNotification;
     }
 
+    function getFullAdhanPlugin() {
+        return window.IqranixFullAdhan || null;
+    }
+
     async function nativeCall(method, args) {
         const plugin = getNativePlugin();
         if (!plugin || typeof plugin[method] !== "function") {
@@ -147,8 +162,17 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         return plugin[method](args);
     }
 
+    async function cancelFullAdhan() {
+        const fullAdhan = getFullAdhanPlugin();
+        if (!fullAdhan || typeof fullAdhan.cancelAll !== "function") return false;
+        await fullAdhan.cancelAll();
+        return true;
+    }
+
     function isNativeApp() {
-        return !!(window.Capacitor?.isNativePlatform?.() || window.IqranixNativeNotifications);
+        return !!(window.Capacitor?.isNativePlatform?.() ||
+            window.IqranixNativeNotifications ||
+            window.IqranixFullAdhan);
     }
 
     async function checkPermission() {
@@ -157,19 +181,24 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                 const result = await nativeCall("checkPermissions");
                 const display = result?.display || result?.receive || result?.notifications;
                 const granted = display === "granted" || display === true || result?.granted === true;
-                status("notification-status", granted ? "Notifications are allowed on this device." : "Notification permission is not enabled yet.");
-                $("notification-permission-button").textContent = granted ? "Enabled" : "Enable";
+                status("notification-status", granted
+                    ? "Notifications are allowed on this device."
+                    : "Notification permission is not enabled yet.");
+                const button = $("notification-permission-button");
+                if (button) button.textContent = granted ? "Enabled" : "Enable";
                 return granted;
             } catch (error) {
                 status("notification-status", "Native permission status is unavailable. Try enabling notifications in Android settings.");
-                $("notification-permission-button").textContent = "Check";
+                const button = $("notification-permission-button");
+                if (button) button.textContent = "Check";
                 return false;
             }
         }
 
         if (!("Notification" in window)) {
             status("notification-status", "This browser does not support notifications.");
-            $("notification-permission-button").textContent = "Unavailable";
+            const button = $("notification-permission-button");
+            if (button) button.textContent = "Unavailable";
             return false;
         }
         const granted = Notification.permission === "granted";
@@ -177,31 +206,39 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             granted ? "Browser notifications are allowed." :
             Notification.permission === "denied" ? "Notifications are blocked in browser settings." :
             "Allow notifications to receive reminders while this page is available.");
-        $("notification-permission-button").textContent = granted ? "Enabled" : "Enable";
+        const button = $("notification-permission-button");
+        if (button) button.textContent = granted ? "Enabled" : "Enable";
         return granted;
     }
 
     async function requestPermission() {
         const button = $("notification-permission-button");
-        button.disabled = true;
+        if (button) button.disabled = true;
         try {
             if (isNativeApp()) {
                 let result;
-                try { result = await nativeCall("requestPermissions"); }
-                catch { result = await nativeCall("requestPermissions", { permissions: ["receive"] }); }
+                try {
+                    result = await nativeCall("requestPermissions");
+                } catch {
+                    result = await nativeCall("requestPermissions", { permissions: ["receive"] });
+                }
                 const granted = result?.display === "granted" || result?.receive === "granted" ||
                     result?.granted === true || result?.display === true;
-                status("notification-status", granted ? "Notifications are allowed on this device." : "Permission was not granted. Check Android app settings.");
+                status("notification-status", granted
+                    ? "Notifications are allowed on this device."
+                    : "Permission was not granted. Check Android app settings.");
             } else if ("Notification" in window) {
                 const permission = await Notification.requestPermission();
-                status("notification-status", permission === "granted" ? "Browser notifications are allowed." : "Notification permission was not granted.");
+                status("notification-status", permission === "granted"
+                    ? "Browser notifications are allowed."
+                    : "Notification permission was not granted.");
             } else {
                 status("notification-status", "This browser does not support notifications.");
             }
         } catch (error) {
             status("notification-status", error.message || "Could not request notification permission.");
         } finally {
-            button.disabled = false;
+            if (button) button.disabled = false;
             await checkPermission();
         }
     }
@@ -210,7 +247,10 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         if (!value || typeof value !== "string") return null;
         const match = value.match(/(\d{1,2}):(\d{2})/);
         if (!match) return null;
-        const result = new Date(date.getFullYear(), date.getMonth(), date.getDate(), Number(match[1]), Number(match[2]), 0, 0);
+        const result = new Date(
+            date.getFullYear(), date.getMonth(), date.getDate(),
+            Number(match[1]), Number(match[2]), 0, 0
+        );
         return Number.isNaN(result.getTime()) ? null : result;
     }
 
@@ -252,16 +292,22 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
     }
 
     async function fetchAlAdhanSchedule(date, latitude, longitude) {
-        const timestamp = Math.floor(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12).getTime() / 1000);
+        const timestamp = Math.floor(
+            new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12).getTime() / 1000
+        );
         const url = `https://api.aladhan.com/v1/timings/${timestamp}?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&method=${METHOD}&school=${SCHOOL}`;
         const response = await fetch(url, { cache: "no-store" });
         if (!response.ok) throw new Error(`Prayer time service returned ${response.status}.`);
         const json = await response.json();
-        if (json.code !== 200 || !json.data?.timings) throw new Error("Prayer time service returned an invalid schedule.");
+        if (json.code !== 200 || !json.data?.timings) {
+            throw new Error("Prayer time service returned an invalid schedule.");
+        }
         return {
             date: dateKey(date),
             timings: Object.fromEntries(PRAYERS.map(prayer => [prayer.key, json.data.timings[prayer.timeKey]])),
-            latitude, longitude, source: "AlAdhan Method 3 / Asr School 0"
+            latitude,
+            longitude,
+            source: "AlAdhan Method 3 / Asr School 0"
         };
     }
 
@@ -282,8 +328,11 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
 
     function findNextPrayer() {
         const now = new Date();
-        const events = getUpcomingEvents().filter(event => event.at > now).sort((a, b) => a.at - b.at);
+        const events = getUpcomingEvents()
+            .filter(event => event.at > now)
+            .sort((a, b) => a.at - b.at);
         if (events.length) return events[0];
+
         const schedule = getAvailableSchedule();
         if (schedule) {
             const tomorrow = new Date();
@@ -310,7 +359,8 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         }
         status("next-prayer-name", next.label);
         status("next-prayer-time", formatTime(next.at));
-        status("scheduler-status", `${next.date === dateKey(new Date()) ? "Today" : "Tomorrow"} • ${next.label} is next. Reminders are scheduled only when native notification support is available.`);
+        status("scheduler-status",
+            `${next.date === dateKey(new Date()) ? "Today" : "Tomorrow"} • ${next.label} is next. Android scheduling depends on device permissions and battery settings.`);
     }
 
     function makeNotificationEvents(todaySchedule, tomorrowSchedule) {
@@ -327,12 +377,16 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                 events.push({
                     id: FIRST_NOTIFICATION_ID + dayIndex * 10 + prayer.id,
                     title: `${prayer.label} prayer`,
-                    body: prayer.label === "Fajr" ? "A gentle reminder: it is time for Fajr." :
-                        `A gentle reminder: it is time for ${prayer.label}.`,
+                    body: prayer.label === "Fajr"
+                        ? "A gentle reminder: it is time for Fajr."
+                        : `A gentle reminder: it is time for ${prayer.label}.`,
                     schedule: { at },
                     channelId: CHANNEL_ID,
-                    sound: settings.adhanEnabled ? "adhan" : undefined,
-                    extra: { iqranix: true, prayer: prayer.key, selectedAdhan: settings.selectedAdhan }
+                    extra: {
+                        iqranix: true,
+                        prayer: prayer.key,
+                        selectedAdhan: settings.selectedAdhan
+                    }
                 });
             });
         });
@@ -341,18 +395,20 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
 
     async function ensureNativeChannel() {
         const plugin = getNativePlugin();
-        if (plugin && typeof plugin.createChannel === "function") {
-            try {
-                await plugin.createChannel({
-                    id: CHANNEL_ID,
-                    name: "IQRANIX Prayer Reminders",
-                    description: "Reminders for the five daily prayers",
-                    importance: 4,
-                    visibility: 1
-                });
-            } catch (error) {
-                console.warn("[IQRANIX Notifications] Channel setup:", error);
-            }
+        if (!plugin || typeof plugin.createChannel !== "function") return;
+        try {
+            await plugin.createChannel({
+                id: CHANNEL_ID,
+                name: "IQRANIX Prayer Reminders (Silent)",
+                description: "Silent reminder notifications. The selected full Adhan is played separately.",
+                importance: 2,
+                visibility: 1,
+                sound: null,
+                vibration: false,
+                lights: false
+            });
+        } catch (error) {
+            console.warn("[IQRANIX Notifications] Silent channel setup:", error);
         }
     }
 
@@ -363,7 +419,9 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             const pending = await plugin.getPending();
             const list = pending?.notifications || pending || [];
             const ids = Array.isArray(list)
-                ? list.map(item => item.id).filter(id => Number(id) >= FIRST_NOTIFICATION_ID && Number(id) < FIRST_NOTIFICATION_ID + 20)
+                ? list.map(item => item.id).filter(id =>
+                    Number(id) >= FIRST_NOTIFICATION_ID && Number(id) < FIRST_NOTIFICATION_ID + 20
+                )
                 : [];
             if (ids.length && typeof plugin.cancel === "function") {
                 await plugin.cancel({ notifications: ids.map(id => ({ id })) });
@@ -373,15 +431,48 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         }
     }
 
+    async function scheduleFullAdhan(events) {
+        const fullAdhan = getFullAdhanPlugin();
+        if (!settings.adhanEnabled) {
+            await cancelFullAdhan();
+            return { scheduled: 0, disabled: true };
+        }
+        if (!fullAdhan || typeof fullAdhan.schedulePrayer !== "function") {
+            return { scheduled: 0, unavailable: true };
+        }
+
+        const permission = await fullAdhan.exactAlarmPermission();
+        if (permission?.allowed !== true) {
+            await cancelFullAdhan();
+            return { scheduled: 0, permissionRequired: true };
+        }
+
+        await cancelFullAdhan();
+        let scheduled = 0;
+        for (const event of events) {
+            if (event.at.getTime() <= Date.now()) continue;
+            await fullAdhan.schedulePrayer({
+                prayer: event.key,
+                adhan: settings.selectedAdhan,
+                at: event.at.getTime()
+            });
+            scheduled += 1;
+        }
+        return { scheduled };
+    }
+
     async function scheduleNativeReminders() {
         if (!settings.notificationsEnabled) {
             await cancelExistingAndroidNotifications();
-            status("scheduler-status", "Prayer reminders are turned off.");
+            await cancelFullAdhan();
+            status("scheduler-status", "Prayer reminders and full Adhan playback are turned off.");
             return;
         }
+
         const plugin = getNativePlugin();
         if (!plugin || typeof plugin.schedule !== "function") {
-            status("scheduler-status", "Settings are saved, but native background scheduling is not connected in this build.");
+            await cancelFullAdhan().catch(() => {});
+            status("scheduler-status", "Settings are saved, but native background scheduling is not connected in this app build.");
             return;
         }
 
@@ -412,13 +503,40 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         await cancelExistingAndroidNotifications();
 
         if (!events.length) {
+            await cancelFullAdhan();
             status("scheduler-status", "No future prayer reminders are due to be scheduled.");
             return;
         }
 
         try {
+            // Reminder cards are silent; full Adhan audio is handled by the native service.
             await plugin.schedule({ notifications: events });
-            status("scheduler-status", `${events.length} prayer reminder${events.length === 1 ? "" : "s"} submitted to Android. Delivery remains subject to device permissions and battery settings.`);
+
+            let adhanResult = { scheduled: 0, disabled: true };
+            try {
+                adhanResult = await scheduleFullAdhan(events);
+            } catch (error) {
+                console.error("[IQRANIX Notifications] Full Adhan scheduling failed:", error);
+                await cancelFullAdhan().catch(() => {});
+                adhanResult = { scheduled: 0, error: error.message || "unknown error" };
+            }
+
+            if (settings.adhanEnabled && adhanResult.permissionRequired) {
+                status("scheduler-status",
+                    `${events.length} silent reminders scheduled. To enable full Adhan playback, allow IQRANIX exact alarms in Android Settings → Apps → Special app access → Alarms & reminders.`);
+            } else if (settings.adhanEnabled && adhanResult.unavailable) {
+                status("scheduler-status",
+                    `${events.length} silent reminders scheduled. Full Adhan playback is not connected in this installed app build yet.`);
+            } else if (settings.adhanEnabled && adhanResult.error) {
+                status("scheduler-status",
+                    `${events.length} silent reminders scheduled, but full Adhan setup failed: ${adhanResult.error}`);
+            } else if (settings.adhanEnabled) {
+                status("scheduler-status",
+                    `${events.length} silent reminders and ${adhanResult.scheduled} full Adhan playback alarm${adhanResult.scheduled === 1 ? "" : "s"} scheduled. Android delivery remains subject to permissions and device battery policies.`);
+            } else {
+                status("scheduler-status",
+                    `${events.length} silent prayer reminders scheduled. Full Adhan playback is turned off.`);
+            }
         } catch (error) {
             console.error("[IQRANIX Notifications] Native scheduling failed:", error);
             status("scheduler-status", `Android could not schedule reminders: ${error.message || "unknown error"}`);
@@ -430,8 +548,12 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         scheduleBusy = true;
         try {
             updateNextPrayer();
-            if (isNativeApp()) await scheduleNativeReminders();
-            else status("scheduler-status", "Browser reminders can be tested here, but reliable background scheduling requires the IQRANIX Android notification bridge.");
+            if (isNativeApp()) {
+                await scheduleNativeReminders();
+            } else {
+                status("scheduler-status",
+                    "Browser reminders can be tested here, but background prayer scheduling and full Adhan playback require the IQRANIX Android app.");
+            }
         } catch (error) {
             console.error("[IQRANIX Notifications] Scheduler refresh failed:", error);
             status("scheduler-status", error.message || "Could not refresh the prayer reminder schedule.");
@@ -445,18 +567,22 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         const file = ADHANS[key];
         const audio = $("adhan-audio");
         if (!file || !audio) return;
+
         if (!audio.paused) {
             audio.pause();
             audio.currentTime = 0;
             status("adhan-preview-status", "Preview stopped.");
-            $("preview-adhan").innerHTML = "<span aria-hidden=\"true\">▶</span> Preview Adhan";
+            const button = $("preview-adhan");
+            if (button) button.innerHTML = "<span aria-hidden=\"true\">▶</span> Preview Adhan";
             return;
         }
+
         audio.src = new URL(`${ADHAN_PATH}${file}`, document.baseURI).href;
         audio.load();
         audio.play().then(() => {
             status("adhan-preview-status", `Playing ${key === "aqsa" ? "Al-Aqsa" : key} Adhan preview.`);
-            $("preview-adhan").innerHTML = "<span aria-hidden=\"true\">Ⅱ</span> Stop Preview";
+            const button = $("preview-adhan");
+            if (button) button.innerHTML = "<span aria-hidden=\"true\">Ⅱ</span> Stop Preview";
         }).catch(error => {
             console.warn("[IQRANIX Notifications] Audio preview failed:", error);
             status("adhan-preview-status", "Could not play this audio. Check that the MP3 exists in resources/adhan/.");
@@ -469,13 +595,15 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
 
     async function sendTestNotification() {
         const button = $("test-notification-button");
-        button.disabled = true;
+        if (button) button.disabled = true;
         showTestResult("Checking notification permission...");
         try {
             if (isNativeApp()) {
                 const permission = await checkPermission();
                 if (!permission) throw new Error("Allow notifications first, then try the test again.");
                 const plugin = getNativePlugin();
+                if (!plugin) throw new Error("The Android notification plugin is unavailable.");
+                await ensureNativeChannel();
                 await plugin.schedule({
                     notifications: [{
                         id: TEST_NOTIFICATION_ID,
@@ -485,7 +613,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                         channelId: CHANNEL_ID
                     }]
                 });
-                showTestResult("Test notification submitted. It should arrive shortly if Android permits it.");
+                showTestResult("Silent test notification submitted. It should arrive shortly if Android permits it.");
             } else {
                 if (!("Notification" in window)) throw new Error("This browser does not support notifications.");
                 if (Notification.permission !== "granted") throw new Error("Enable browser notifications first.");
@@ -498,16 +626,17 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         } catch (error) {
             showTestResult(error.message || "The test notification could not be sent.");
         } finally {
-            button.disabled = false;
+            if (button) button.disabled = false;
         }
     }
 
     async function saveSettings() {
         const button = $("save-notification-settings");
-        button.disabled = true;
+        if (button) button.disabled = true;
         status("save-status", "Saving your preferences...");
         collectSettings();
         writeLocalSettings();
+
         try {
             if (currentUser) {
                 await saveCloudSettings();
@@ -520,7 +649,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             console.error("[IQRANIX Notifications] Cloud save failed:", error);
             status("save-status", "Saved on this device. Cloud sync is temporarily unavailable; your local settings are preserved.");
         } finally {
-            button.disabled = false;
+            if (button) button.disabled = false;
         }
     }
 
@@ -531,8 +660,12 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         clearTimeout(saveTimer);
         saveTimer = setTimeout(async () => {
             if (currentUser) {
-                try { await saveCloudSettings(); status("save-status", "Preferences synced to your IQRANIX account."); }
-                catch { status("save-status", "Local changes saved. Cloud sync will retry when available."); }
+                try {
+                    await saveCloudSettings();
+                    status("save-status", "Preferences synced to your IQRANIX account.");
+                } catch {
+                    status("save-status", "Local changes saved. Cloud sync will retry when available.");
+                }
             }
             await refreshScheduleAndScheduler();
         }, 900);
@@ -547,15 +680,19 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         ["prayer-notifications-toggle", "adhan-toggle", "adhan-select"].forEach(id => {
             $(id)?.addEventListener("change", scheduleAutosave);
         });
-        document.querySelectorAll(".prayer-toggle").forEach(input => input.addEventListener("change", scheduleAutosave));
+        document.querySelectorAll(".prayer-toggle").forEach(input => {
+            input.addEventListener("change", scheduleAutosave);
+        });
 
         $("adhan-audio")?.addEventListener("ended", () => {
             status("adhan-preview-status", "Preview finished.");
-            $("preview-adhan").innerHTML = "<span aria-hidden=\"true\">▶</span> Preview Adhan";
+            const button = $("preview-adhan");
+            if (button) button.innerHTML = "<span aria-hidden=\"true\">▶</span> Preview Adhan";
         });
         $("adhan-audio")?.addEventListener("error", () => {
             status("adhan-preview-status", "Audio file could not be loaded. Verify the MP3 filename and resources/adhan/ path.");
-            $("preview-adhan").innerHTML = "<span aria-hidden=\"true\">▶</span> Preview Adhan";
+            const button = $("preview-adhan");
+            if (button) button.innerHTML = "<span aria-hidden=\"true\">▶</span> Preview Adhan";
         });
 
         window.addEventListener("iqranixNativeNotificationsReady", refreshScheduleAndScheduler);
@@ -576,11 +713,12 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
 
         onAuthStateChanged(auth, async user => {
             currentUser = user || null;
-            authResolved = true;
             if (currentUser) {
                 const cloudLoaded = await loadCloudSettings();
                 if (!cloudLoaded) {
-                    try { await saveCloudSettings(); } catch (error) {
+                    try {
+                        await saveCloudSettings();
+                    } catch (error) {
                         console.warn("[IQRANIX Notifications] Initial cloud sync deferred.", error);
                     }
                 }
@@ -607,6 +745,20 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         refresh: refreshScheduleAndScheduler,
         save: saveSettings,
         previewAdhan,
-        checkPermission
+        checkPermission,
+        openExactAlarmSettings: async () => {
+            const fullAdhan = getFullAdhanPlugin();
+            if (!fullAdhan || typeof fullAdhan.openExactAlarmSettings !== "function") {
+                throw new Error("Exact-alarm settings are available in the IQRANIX Android app.");
+            }
+            return fullAdhan.openExactAlarmSettings();
+        },
+        exactAlarmPermission: async () => {
+            const fullAdhan = getFullAdhanPlugin();
+            if (!fullAdhan || typeof fullAdhan.exactAlarmPermission !== "function") {
+                return { available: false, allowed: false };
+            }
+            return fullAdhan.exactAlarmPermission();
+        }
     };
 })();
