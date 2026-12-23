@@ -318,6 +318,16 @@ const mount = document.getElementById(
     "communityNavMount"
 );
 
+/*
+   IMPORTANT: Keep the navigation outside <body>.
+   The swipe engine applies will-change/transform to body, which can
+   turn fixed descendants into body-relative elements on Android.
+   Mounting directly under <html> keeps the bar viewport-fixed.
+*/
+if (mount && mount.parentElement !== document.documentElement) {
+    document.documentElement.appendChild(mount);
+}
+
 if (mount) {
 
     markCommunityEntered();
