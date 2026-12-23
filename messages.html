@@ -13,107 +13,117 @@
   <link rel="stylesheet" href="./messages.css">
   <link rel="stylesheet" href="./messages-premium.css">
   <link rel="stylesheet" href="./messages-experience.css">
+  <link rel="stylesheet" href="./messages-quality.css">
   <link rel="stylesheet" href="./community-nav.css">
 </head>
 <body>
-  <main class="messaging-app" id="messagingApp">
-    <aside class="inbox-panel" id="inboxPanel">
-      <header class="inbox-header">
-        <a class="brand-lockup" href="index.html" aria-label="IQRANIX home">
-          <span class="brand-mark">I</span>
-          <span class="brand-copy"><strong>IQRANIX</strong><small>MESSAGES</small></span>
-        </a>
-        <div class="header-actions theme-actions">
-          <button class="theme-picker-trigger" id="themePickerButton" type="button" aria-label="Choose IQRANIX colours" aria-expanded="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="10.5" cy="6.8" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
-            <span>Colours</span>
-          </button>
-          <div class="theme-picker" id="themePicker" hidden role="group" aria-label="IQRANIX colour themes">
-            <p>YOUR IQRANIX COLOUR</p>
-            <button type="button" class="theme-choice" data-theme-choice="midnight"><i class="theme-swatch swatch-midnight"></i><span>Midnight Gold</span><b>✓</b></button>
-            <button type="button" class="theme-choice" data-theme-choice="sapphire"><i class="theme-swatch swatch-sapphire"></i><span>Royal Sapphire</span><b>✓</b></button>
-            <button type="button" class="theme-choice" data-theme-choice="emerald"><i class="theme-swatch swatch-emerald"></i><span>Deep Emerald</span><b>✓</b></button>
-            <button type="button" class="theme-choice" data-theme-choice="white"><i class="theme-swatch swatch-white"></i><span>Pure White</span><b>✓</b></button>
-          </div>
+<main class="messaging-app" id="messagingApp">
+  <aside class="inbox-panel" id="inboxPanel">
+    <header class="inbox-header">
+      <a class="brand-lockup" href="index.html" aria-label="IQRANIX home">
+        <span class="brand-mark">I</span>
+        <span class="brand-copy"><strong>IQRANIX</strong><small>MESSAGES</small></span>
+      </a>
+      <div class="header-actions theme-actions">
+        <button class="theme-picker-trigger" id="themePickerButton" type="button" aria-label="Choose IQRANIX colours" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="10.5" cy="6.8" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Colours</span>
+        </button>
+        <div class="theme-picker" id="themePicker" hidden role="group" aria-label="IQRANIX colour themes">
+          <p>YOUR IQRANIX COLOUR</p>
+          <button type="button" class="theme-choice" data-theme-choice="midnight"><i class="theme-swatch swatch-midnight"></i><span>Midnight Gold</span><b>✓</b></button>
+          <button type="button" class="theme-choice" data-theme-choice="sapphire"><i class="theme-swatch swatch-sapphire"></i><span>Royal Sapphire</span><b>✓</b></button>
+          <button type="button" class="theme-choice" data-theme-choice="emerald"><i class="theme-swatch swatch-emerald"></i><span>Deep Emerald</span><b>✓</b></button>
+          <button type="button" class="theme-choice" data-theme-choice="white"><i class="theme-swatch swatch-white"></i><span>Soft Ivory</span><b>✓</b></button>
+        </div>
+      </div>
+    </header>
+    <section class="inbox-intro">
+      <div><p class="eyebrow">YOUR PRIVATE SPACE</p><h1 id="listTitle">Messages<span class="title-period">.</span></h1><p class="intro-subtitle">Connection, with purpose.</p></div>
+      <button class="new-message-button" id="newMessageButton" type="button" aria-label="Start a new conversation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </section>
+    <nav class="message-tabs" aria-label="Message sections">
+      <button class="message-tab active" type="button" data-tab="chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3.3A7.5 7.5 0 1 1 20 11.5Z"/></svg>Chats</button>
+      <button class="message-tab" type="button" data-tab="groups"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 3.9V20"/></svg>Groups</button>
+      <button class="message-tab" type="button" data-tab="blocked"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>Blocked</button>
+    </nav>
+    <div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="conversationSearch" type="search" placeholder="Search conversations" autocomplete="off" aria-label="Search conversations"><button id="searchFilterButton" type="button" aria-label="Search options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/></svg></button></div>
+    <div class="list-meta"><span id="conversationSectionLabel">RECENT CONVERSATIONS</span><span id="conversationCount">0</span></div>
+    <div class="conversation-list" id="conversationList" aria-live="polite"></div>
+    <div class="list-state" id="conversationLoading"><span class="loader-ring"></span><span>Loading your conversations</span></div>
+    <div class="list-state empty-state" id="conversationEmpty" hidden><span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3.3A7.5 7.5 0 1 1 20 11.5Z"/></svg></span><strong>Your space is quiet</strong><p>Start a thoughtful conversation with someone in the IQRANIX community.</p><button class="text-action" id="startConversationButton" type="button">Start a conversation <span>↗</span></button></div>
+    <footer class="inbox-footer"><span class="footer-seal">✦</span><span>Private conversations. Meaningful connection.</span></footer>
+  </aside>
+
+  <section class="conversation-panel">
+    <section class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div><div class="welcome-emblem"><span>I</span></div><p class="eyebrow">A SPACE TO CONNECT</p><h2>Connection,<br><em>with purpose.</em></h2><p class="welcome-copy">Your conversations belong here. Choose a chat to continue, or begin a new one with the IQRANIX community.</p><button class="primary-action" id="startConversationButtonFallback" type="button" onclick="document.getElementById('startConversationButton')?.click()">Begin a conversation <span>↗</span></button><div class="welcome-footnote"><span></span> A considered space for meaningful exchange <span></span></div>
+    </section>
+
+    <section class="active-chat" id="activeChat" hidden>
+      <header class="chat-header">
+        <button class="back-button icon-button" id="backToConversations" type="button" aria-label="Back to conversations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg></button>
+        <div class="contact-avatar" id="contactAvatar"><img id="contactPhoto" alt="" hidden><span id="contactInitial">U</span><i class="presence-dot" aria-hidden="true"></i></div>
+        <div class="contact-heading"><strong id="contactName">Contact</strong><span class="contact-status"><i></i><span id="contactStatus">Available</span></span></div>
+        <div class="chat-header-actions">
+          <button class="icon-button call-action" id="voiceCallButton" type="button" aria-label="Start audio call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-6-6l2-2-2-5Z"/></svg></button>
+          <button class="icon-button call-action" id="videoCallButton" type="button" aria-label="Start video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></button>
+          <button class="icon-button" id="chatMoreButton" type="button" aria-label="Conversation options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
         </div>
       </header>
-      <section class="inbox-intro">
-        <div><p class="eyebrow">YOUR PRIVATE SPACE</p><h1 id="listTitle">Messages<span class="title-period">.</span></h1><p class="intro-subtitle">Connection, with purpose.</p></div>
-        <button class="new-message-button" id="newMessageButton" type="button" aria-label="Start a new conversation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-      </section>
-      <nav class="message-tabs" aria-label="Message sections">
-        <button class="message-tab active" type="button" data-tab="chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3.3A7.5 7.5 0 1 1 20 11.5Z"/></svg>Chats</button>
-        <button class="message-tab" type="button" data-tab="groups"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 3.9V20"/></svg>Groups</button>
-        <button class="message-tab" type="button" data-tab="blocked"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>Blocked</button>
-      </nav>
-      <div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="conversationSearch" type="search" placeholder="Search conversations" autocomplete="off" aria-label="Search conversations"><button id="searchFilterButton" type="button" aria-label="Search options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/></svg></button></div>
-      <div class="list-meta"><span id="conversationSectionLabel">RECENT CONVERSATIONS</span><span id="conversationCount">0</span></div>
-      <div class="conversation-list" id="conversationList" aria-live="polite"></div>
-      <div class="list-state" id="conversationLoading"><span class="loader-ring"></span><span>Loading your conversations</span></div>
-      <div class="list-state empty-state" id="conversationEmpty" hidden><span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3.3A7.5 7.5 0 1 1 20 11.5Z"/></svg></span><strong>Your space is quiet</strong><p>Start a thoughtful conversation with someone in the IQRANIX community.</p><button class="text-action" id="startConversationButton" type="button">Start a conversation <span>↗</span></button></div>
-      <footer class="inbox-footer"><span class="footer-seal">✦</span><span>Private conversations. Meaningful connection.</span></footer>
-    </aside>
-
-    <section class="conversation-panel">
-      <section class="welcome-screen" id="welcomeScreen"><div class="welcome-ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div><div class="welcome-emblem"><span>I</span></div><p class="eyebrow">A SPACE TO CONNECT</p><h2>Connection,<br><em>with purpose.</em></h2><p class="welcome-copy">Your conversations belong here. Choose a chat to continue, or begin a new one with the IQRANIX community.</p><button class="primary-action" id="startConversationButtonFallback" type="button" onclick="document.getElementById('startConversationButton')?.click()">Begin a conversation <span>↗</span></button><div class="welcome-footnote"><span></span> A considered space for meaningful exchange <span></span></div></section>
-
-      <section class="active-chat" id="activeChat" hidden>
-        <header class="chat-header">
-          <button class="back-button icon-button" id="backToConversations" type="button" aria-label="Back to conversations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg></button>
-          <div class="contact-avatar" id="contactAvatar"><img id="contactPhoto" alt="" hidden><span id="contactInitial">U</span><i class="presence-dot" aria-hidden="true"></i></div>
-          <div class="contact-heading"><strong id="contactName">Contact</strong><span class="contact-status"><i></i><span id="contactStatus">Available</span></span></div>
-          <div class="chat-header-actions">
-            <button class="icon-button call-action" id="voiceCallButton" type="button" aria-label="Start audio call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-6-6l2-2-2-5Z"/></svg></button>
-            <button class="icon-button call-action" id="videoCallButton" type="button" aria-label="Start video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></button>
-            <button class="icon-button" id="chatMoreButton" type="button" aria-label="Conversation options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
-          </div>
-        </header>
-        <div class="pinned-message" id="pinnedMessage" hidden><span class="pin-symbol">⌑</span><div><small>PINNED MESSAGE</small><p id="pinnedMessageText"></p></div><button id="closePinnedMessage" type="button" aria-label="Dismiss pinned message">×</button></div>
-        <div class="chat-area" id="chatArea"><div class="chat-date-divider"><span>YOUR CONVERSATION</span></div><div class="message-loading" id="messageLoading" hidden><span class="loader-ring"></span></div><div class="message-list" id="messageList" aria-live="polite"></div></div>
-        <div class="reply-preview" id="replyPreview" hidden><div class="reply-accent"></div><div class="reply-copy"><small id="replySender">Replying</small><span id="replyText"></span></div><button id="cancelReply" type="button" aria-label="Cancel reply">×</button></div>
-        <div class="attachment-preview" id="attachmentPreview" hidden></div>
-        <footer class="composer-area"><div class="composer-shell">
-          <button class="composer-tool" id="attachmentButton" type="button" aria-label="Attach a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 12.5 7.2-7.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a6 6 0 0 1-8.5-8.5l9-9"/></svg></button>
-          <textarea id="messageInput" rows="1" maxlength="2000" placeholder="Write a message..." aria-label="Write a message"></textarea>
-          <button class="composer-tool voice-tool" id="voiceNoteButton" type="button" aria-label="Record a voice message"><svg id="recordVoiceButton" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button>
-          <button class="send-button" id="sendMessageButton" type="button" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.6-7.2L3 10.2 21 3Z"/><path d="M10.2 13.8 15 9"/></svg></button>
-        </div><div class="composer-caption"><span>ENTER TO SEND</span><span>SHIFT + ENTER FOR A NEW LINE</span></div></footer>
-      </section>
+      <div class="pinned-message" id="pinnedMessage" hidden><span class="pin-symbol">⌑</span><div><small>PINNED MESSAGE</small><p id="pinnedMessageText"></p></div><button id="closePinnedMessage" type="button" aria-label="Dismiss pinned message">×</button></div>
+      <div class="chat-area" id="chatArea"><div class="chat-date-divider"><span>YOUR CONVERSATION</span></div><div class="message-loading" id="messageLoading" hidden><span class="loader-ring"></span></div><div class="message-list" id="messageList" aria-live="polite"></div></div>
+      <div class="reply-preview" id="replyPreview" hidden><div class="reply-accent"></div><div class="reply-copy"><small id="replySender">Replying</small><span id="replyText"></span></div><button id="cancelReply" type="button" aria-label="Cancel reply">×</button></div>
+      <div class="attachment-preview" id="attachmentPreview" hidden></div>
+      <footer class="composer-area"><div class="composer-shell">
+        <button class="composer-tool composer-plus" id="attachmentButton" type="button" aria-label="Add attachment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <textarea id="messageInput" rows="1" maxlength="2000" placeholder="Write a message..." aria-label="Write a message"></textarea>
+        <button class="composer-tool voice-tool" id="voiceNoteButton" type="button" aria-label="Record a voice message"><svg id="recordVoiceButton" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button>
+        <button class="send-button" id="sendMessageButton" type="button" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.6-7.2L3 10.2 21 3Z"/><path d="M10.2 13.8 15 9"/></svg></button>
+      </div><div class="composer-caption"><span>ENTER TO SEND</span><span>SHIFT + ENTER FOR A NEW LINE</span></div></footer>
     </section>
-  </main>
+  </section>
+</main>
 
-  <div id="communityNavMount"></div>
-  <input id="imageInput" type="file" accept="image/*" hidden><input id="videoInput" type="file" accept="video/*" hidden><input id="documentInput" type="file" accept=".pdf,.txt,.doc,.docx" hidden><input id="audioInput" type="file" accept="audio/*" hidden>
+<div id="communityNavMount"></div>
+<input id="imageInput" type="file" accept="image/*" hidden><input id="videoInput" type="file" accept="video/*" hidden><input id="documentInput" type="file" accept=".pdf,.txt,.doc,.docx" hidden><input id="audioInput" type="file" accept="audio/*" hidden>
 
-  <div class="overlay" id="attachmentOverlay" hidden><section class="bottom-sheet attachment-sheet" role="dialog" aria-modal="true" aria-labelledby="attachmentTitle"><div class="sheet-handle"></div><div class="sheet-heading"><div><p class="eyebrow">SHARE SOMETHING</p><h2 id="attachmentTitle">Attachments</h2></div><button class="icon-button" id="closeAttachmentSheet" type="button" aria-label="Close attachments">×</button></div><div class="attachment-grid">
-    <button class="attachment-option" id="selectImageButton" type="button"><span class="attachment-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span><strong>Photo</strong><small>Images up to 15 MB</small></button>
-    <button class="attachment-option" id="selectVideoButton" type="button"><span class="attachment-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><strong>Video</strong><small>Videos up to 50 MB</small></button>
-    <button class="attachment-option" id="selectDocumentButton" type="button"><span class="attachment-icon"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5M9 14h7m-7 3h7"/></svg></span><strong>Document</strong><small>PDF, DOC, DOCX, TXT</small></button>
-    <button class="attachment-option" id="selectAudioButton" type="button"><span class="attachment-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><strong>Audio</strong><small>Audio up to 20 MB</small></button>
-  </div></section></div>
+<div class="overlay" id="attachmentOverlay" hidden><section class="bottom-sheet attachment-sheet" role="dialog" aria-modal="true" aria-labelledby="attachmentTitle"><div class="sheet-handle"></div><div class="sheet-heading"><div><p class="eyebrow">SHARE SOMETHING</p><h2 id="attachmentTitle">Attachments</h2></div><button class="icon-button" id="closeAttachmentSheet" type="button" aria-label="Close attachments">×</button></div><div class="attachment-grid">
+  <button class="attachment-option" id="selectImageButton" type="button"><span class="attachment-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span><strong>Photo</strong><small>Images up to 15 MB</small></button>
+  <button class="attachment-option" id="selectVideoButton" type="button"><span class="attachment-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><strong>Video</strong><small>Videos up to 50 MB</small></button>
+  <button class="attachment-option" id="selectDocumentButton" type="button"><span class="attachment-icon"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5M9 14h7m-7 3h7"/></svg></span><strong>Document</strong><small>PDF, DOC, DOCX, TXT</small></button>
+  <button class="attachment-option" id="selectAudioButton" type="button"><span class="attachment-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><strong>Audio</strong><small>Audio up to 20 MB</small></button>
+</div></section></div>
 
-  <div class="overlay" id="conversationOptionsOverlay" hidden><section class="bottom-sheet options-sheet" id="conversationOptionsSheet" role="dialog" aria-modal="true" aria-label="Conversation options"><div class="sheet-handle"></div><div class="sheet-heading"><div><p class="eyebrow">MANAGE CHAT</p><h2>Conversation</h2></div><button class="icon-button" id="closeConversationOptions" type="button" aria-label="Close options">×</button></div>
-    <button class="option-row" type="button" data-conversation-action="pin"><span class="option-icon">⌑</span><span id="pinConversationLabel">Pin conversation</span><b>›</b></button><button class="option-row" type="button" data-conversation-action="mute"><span class="option-icon">◖</span><span id="muteConversationLabel">Mute notifications</span><b>›</b></button><button class="option-row danger-option" type="button" data-conversation-action="hide"><span class="option-icon">⌑</span><span>Hide conversation</span><b>›</b></button>
-  </section></div>
+<div class="overlay" id="conversationOptionsOverlay" hidden><section class="bottom-sheet options-sheet" id="conversationOptionsSheet" role="dialog" aria-modal="true" aria-label="Conversation options"><div class="sheet-handle"></div><div class="sheet-heading"><div><p class="eyebrow">MANAGE CHAT</p><h2>Conversation</h2></div><button class="icon-button" id="closeConversationOptions" type="button" aria-label="Close options">×</button></div>
+  <button class="option-row" type="button" data-conversation-action="pin"><span class="option-icon">⌑</span><span id="pinConversationLabel">Pin conversation</span><b>›</b></button><button class="option-row" type="button" data-conversation-action="mute"><span class="option-icon">◖</span><span id="muteConversationLabel">Mute notifications</span><b>›</b></button><button class="option-row danger-option" type="button" data-conversation-action="hide"><span class="option-icon">⌑</span><span>Hide conversation</span><b>›</b></button>
+</section></div>
 
-  <div class="message-context-menu" id="messageOptions" hidden><button type="button" data-action="reply">Reply</button><button type="button" data-action="copy">Copy text</button><button type="button" data-action="forward">Forward</button><button type="button" data-action="pin">Pin message</button><button type="button" data-action="edit">Edit message</button><button type="button" data-action="recall">Recall for everyone</button><button type="button" data-action="delete">Hide for me</button></div>
+<div class="message-context-menu" id="messageOptions" hidden><button type="button" data-action="reply">Reply</button><button type="button" data-action="copy">Copy text</button><button type="button" data-action="forward">Forward</button><button type="button" data-action="pin">Pin message</button><button type="button" data-action="edit">Edit message</button><button type="button" data-action="recall">Recall for everyone</button><button type="button" data-action="delete">Hide for me</button></div>
 
-  <div class="call-overlay incoming-call-overlay" id="incomingCallOverlay" hidden><div class="call-glow"></div><section class="incoming-call-card"><div class="call-brand"><span class="brand-mark">I</span><span>IQRANIX <small>SECURE CALL</small></span></div><div class="incoming-orbit"><div class="incoming-avatar" id="incomingCallerAvatar"><span>IQ</span></div><i></i><i></i><i></i></div><p class="eyebrow">INCOMING <span id="incomingCallType">AUDIO</span> CALL</p><h2 id="incomingCallerName">IQRANIX Member</h2><p class="call-subtitle">A private connection is calling.</p><div class="incoming-actions"><button class="call-control decline-control" id="declineCallButton" type="button" aria-label="Decline call"><svg viewBox="0 0 24 24"><path d="M4 15c4-4 12-4 16 0l-2 4-4-2v-2a10 10 0 0 0-4 0v2l-4 2-2-4Z"/></svg></button><button class="call-control accept-control" id="acceptCallButton" type="button" aria-label="Accept call"><svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-6-6l2-2-2-5Z"/></svg></button></div><div class="call-action-labels"><span>Decline</span><span>Answer</span></div></section></div>
+<div class="call-overlay incoming-call-overlay" id="incomingCallOverlay" hidden><div class="call-glow"></div><section class="incoming-call-card"><div class="call-brand"><span class="brand-mark">I</span><span>IQRANIX <small>SECURE CALL</small></span></div><div class="incoming-orbit"><div class="incoming-avatar" id="incomingCallerAvatar"><span>IQ</span></div><i></i><i></i><i></i></div><p class="eyebrow">INCOMING <span id="incomingCallType">AUDIO</span> CALL</p><h2 id="incomingCallerName">IQRANIX Member</h2><p class="call-subtitle">A private connection is calling.</p><div class="incoming-actions"><button class="call-control decline-control" id="declineCallButton" type="button" aria-label="Decline call"><svg viewBox="0 0 24 24"><path d="M4 15c4-4 12-4 16 0l-2 4-4-2v-2a10 10 0 0 0-4 0v2l-4 2-2-4Z"/></svg></button><button class="call-control accept-control" id="acceptCallButton" type="button" aria-label="Accept call"><svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-6-6l2-2-2-5Z"/></svg></button></div><div class="call-action-labels"><span>Decline</span><span>Answer</span></div></section></div>
 
-  <div class="call-overlay active-call-overlay" id="callOverlay" hidden>
-    <div class="call-topbar"><div class="call-brand"><span class="brand-mark">I</span><span>IQRANIX <small id="callTypeLabel">PRIVATE AUDIO</small></span></div><div class="call-live" id="callLiveIndicator"><i></i> LIVE</div>
-      <div class="call-audio-menu-wrap"><button class="call-audio-menu-trigger" id="callAudioMenuButton" type="button" aria-label="Audio output options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button><div class="call-audio-menu" id="callAudioMenu" hidden><p>AUDIO OUTPUT</p><button type="button" id="speakerCallButton" class="call-audio-option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg><span><strong>Phone speaker</strong><small>Use the device speaker</small></span></button><button type="button" id="bluetoothAudioButton" class="call-audio-option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg><span><strong>Bluetooth / headset</strong><small>Choose an available audio device</small></span></button><small class="call-audio-note">Your phone may also manage call routing from its audio controls.</small></div></div>
-      <button class="call-minimize" id="minimizeCallButton" type="button" aria-label="Minimize call" hidden tabindex="-1">⌄</button>
-    </div>
-    <div class="call-main-content"><div class="call-stage"><div class="call-stage-aura"></div><div class="call-feature-avatar" id="callAvatar"><span>IQ</span></div><div class="call-feature-name" id="callParticipantName">Connecting…</div><div class="call-status" id="callStatus">Establishing secure connection</div><div class="call-duration" id="callDuration">00:00</div><div class="call-participant-count" id="callParticipantCount">1 participant</div></div><div class="call-participants-grid" id="callParticipantsGrid"></div><div class="call-remote-audio-container" id="callRemoteAudioContainer"></div><video id="localVideo" class="local-call-video" autoplay muted playsinline hidden></video><video id="remoteVideo" class="remote-call-video" autoplay playsinline hidden></video></div>
-    <div class="call-bottom-panel"><div class="call-participant-management" id="callParticipantManagement" hidden><div class="participant-management-heading"><strong>Participants</strong><button id="closeCallParticipants" type="button" aria-label="Close participants">×</button></div><div id="callParticipantList"></div></div><div class="call-controls"><button class="call-control secondary-call-control" id="muteCallButton" type="button" aria-label="Mute microphone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg><small>Mute</small></button><button class="call-control end-call-control" id="endCallButton" type="button" aria-label="End call"><svg viewBox="0 0 24 24"><path d="M4 15c4-4 12-4 16 0l-2 4-4-2v-2a10 10 0 0 0-4 0v2l-4 2-2-4Z"/></svg><small>End</small></button><button class="call-control secondary-call-control" id="cameraCallButton" type="button" aria-label="Toggle camera"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><small>Camera</small></button><button class="call-control secondary-call-control" id="showCallParticipantsButton" type="button" aria-label="Show participants"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 3.9V20"/></svg><small>People</small></button></div></div>
+<div class="call-overlay active-call-overlay" id="callOverlay" hidden>
+  <div class="call-topbar"><div class="call-brand"><span class="brand-mark">I</span><span>IQRANIX <small id="callTypeLabel">PRIVATE AUDIO</small></span></div><div class="call-live" id="callLiveIndicator"><i></i> LIVE</div>
+    <div class="call-audio-menu-wrap"><button class="call-audio-menu-trigger" id="callAudioMenuButton" type="button" aria-label="More call options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button><div class="call-audio-menu" id="callAudioMenu" hidden><p>AUDIO OUTPUT</p><button type="button" id="speakerCallButton" class="call-audio-option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg><span><strong>Phone speaker</strong><small>Use the device speaker</small></span></button><button type="button" id="bluetoothAudioButton" class="call-audio-option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg><span><strong>Bluetooth / headset</strong><small>Choose an available audio device</small></span></button><small class="call-audio-note">Connected headsets are routed by Android's call audio system.</small></div></div>
+    <button class="call-minimize" id="minimizeCallButton" type="button" aria-label="Minimize call" hidden tabindex="-1">⌄</button>
   </div>
+  <div class="call-main-content">
+    <div class="call-stage"><div class="call-stage-aura"></div><div class="call-feature-avatar" id="callAvatar"><span>IQ</span></div><div class="call-feature-name" id="callParticipantName">Connecting…</div><div class="call-status" id="callStatus">Establishing secure connection</div><div class="call-duration" id="callDuration">00:00</div><div class="call-participant-count" id="callParticipantCount">1 participant</div></div>
+    <div class="call-participants-grid" id="callParticipantsGrid"></div><div class="call-remote-audio-container" id="callRemoteAudioContainer"></div>
+    <video id="localVideo" class="local-call-video" autoplay muted playsinline hidden></video><video id="remoteVideo" class="remote-call-video" autoplay playsinline hidden></video>
+  </div>
+  <div class="call-bottom-panel"><div class="call-participant-management" id="callParticipantManagement" hidden><div class="participant-management-heading"><strong>Participants</strong><button id="closeCallParticipants" type="button" aria-label="Close participants">×</button></div><div id="callParticipantList"></div></div>
+    <div class="call-controls"><button class="call-control secondary-call-control" id="muteCallButton" type="button" aria-label="Mute microphone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg><small>Mute</small></button><button class="call-control end-call-control" id="endCallButton" type="button" aria-label="End call"><svg viewBox="0 0 24 24"><path d="M4 15c4-4 12-4 16 0l-2 4-4-2v-2a10 10 0 0 0-4 0v2l-4 2-2-4Z"/></svg><small>End</small></button><button class="call-control secondary-call-control" id="cameraCallButton" type="button" aria-label="Toggle camera"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><small>Camera</small></button><button class="call-control secondary-call-control" id="showCallParticipantsButton" type="button" aria-label="Show participants"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 3.9V20"/></svg><small>People</small></button></div>
+  </div>
+</div>
 
-  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-  <script type="module" src="./messages.js"></script>
-  <script type="module" src="./messages-livekit.js"></script>
-  <script type="module" src="./messages-call-enhancements.js"></script>
-  <script type="module" src="./community-nav.js"></script>
-  <script src="./messages-experience.js" defer></script>
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+<script type="module" src="./messages.js"></script>
+<script type="module" src="./messages-device-audio.js"></script>
+<script type="module" src="./messages-livekit.js"></script>
+<script type="module" src="./messages-call-enhancements.js"></script>
+<script type="module" src="./messages-quality.js"></script>
+<script type="module" src="./community-nav.js"></script>
+<script src="./messages-experience.js" defer></script>
 </body>
 </html>
