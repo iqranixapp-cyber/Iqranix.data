@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#07172F">
+
+    <meta name="description"
+        content="Explore Islamic history through an extensive collection of historical eras, Muslim scholars, civilizations, personalities and authentic historical references.">
+
+    <title>Islamic History | IQRANIX</title>
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- ICONS -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- HISTORY STYLESHEET -->
+    <link rel="stylesheet" href="history.css">
+
+    <!-- FIREBASE / AUTH CAN BE CONNECTED LATER -->
+</head>
+
+<body>
+
+    <!-- ==================================================
+         PAGE LOADER
+    =================================================== -->
+
+    <div id="historyLoader" class="history-loader">
+        <div class="loader-emblem">
+            <i class="fa-solid fa-book-open"></i>
+        </div>
+
+        <div class="loader-brand">IQRANIX</div>
+
+        <div class="loader-subtitle">
+            DISCOVER THE LEGACY OF ISLAM
+        </div>
+
+        <div class="loader-line"></div>
+    </div>
+
+
+    <!-- ==================================================
+         MAIN APPLICATION
+    =================================================== -->
+
+    <div class="history-app" id="historyApp">
+
+        <!-- TOP NAVIGATION -->
+
+        <header class="history-header">
+
+            <button class="header-back"
+                id="historyBack"
+                aria-label="Go back">
+
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+            <a href="index.html" class="history-brand">
+
+                <div class="brand-symbol">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+
+                <div class="brand-text">
+                    <span class="brand-name">IQRANIX</span>
+                    <span class="brand-section">ISLAMIC HISTORY</span>
+                </div>
+
+            </a>
+
+            <div class="header-actions">
+
+                <button class="header-icon"
+                    id="historySearchToggle"
+                    aria-label="Search history">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+
+                <button class="header-icon"
+                    id="historyBookmarks"
+                    aria-label="Bookmarks">
+
+                    <i class="fa-regular fa-bookmark"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- SEARCH PANEL -->
+
+        <section class="history-search-panel"
+            id="historySearchPanel"
+            hidden>
+
+            <div class="search-input-wrap">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input
+                    type="search"
+                    id="historySearchInput"
+                    placeholder="Search scholars, events, civilizations..."
+                    autocomplete="off">
+
+                <button id="historySearchClear"
+                    aria-label="Clear search">
+
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+            <div id="historySearchResults"
+                class="history-search-results">
+
+            </div>
+
+        </section>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="history-main" id="historyMain">
+
+            <!-- HOME VIEW -->
+
+            <section class="history-view active"
+                id="historyHome">
+
+                <!-- HERO -->
+
+                <section class="history-hero">
+
+                    <div class="hero-background"></div>
+
+                    <div class="hero-content">
+
+                        <div class="hero-eyebrow">
+                            <span></span>
+                            A JOURNEY THROUGH TIME
+                            <span></span>
+                        </div>
+
+                        <div class="hero-arabic">
+                            التاريخ الإسلامي
+                        </div>
+
+                        <h1>
+                            Discover the<br>
+                            <span>Legacy of Islam</span>
+                        </h1>
+
+                        <p>
+                            Explore the remarkable history of Islam,
+                            its people, civilizations, scholarship
+                            and the events that shaped the Muslim world.
+                        </p>
+
+                        <button class="hero-button"
+                            id="exploreHistoryBtn">
+
+                            EXPLORE HISTORY
+
+                            <i class="fa-solid fa-arrow-right"></i>
+
+                        </button>
+
+                    </div>
+
+                    <div class="hero-bottom-decoration">
+
+                        <span>KNOWLEDGE</span>
+
+                        <div></div>
+
+                        <span>HERITAGE</span>
+
+                        <div></div>
+
+                        <span>LEGACY</span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- INTRODUCTION -->
+
+                <section class="history-introduction">
+
+                    <div class="section-eyebrow">
+                        THE HISTORICAL JOURNEY
+                    </div>
+
+                    <h2>
+                        Understanding Our<br>
+                        <span>Shared Heritage</span>
+                    </h2>
+
+                    <p>
+                        Islamic history is a vast and interconnected
+                        story of faith, knowledge, civilization,
+                        scholarship, exploration and human achievement.
+
+                        Discover the people, institutions and
+                        historical developments that shaped Muslim
+                        societies across continents and generations.
+                    </p>
+
+                </section>
+
+
+                <!-- QUICK DISCOVERY -->
+
+                <section class="quick-discovery">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <div class="section-eyebrow">
+                                EXPLORE
+                            </div>
+
+                            <h2>Discover History</h2>
+                        </div>
+
+                        <span class="heading-decoration">
+                            01 — 09
+                        </span>
+
+                    </div>
+
+
+                    <div class="discovery-grid">
+
+                        <button class="discovery-card"
+                            data-category="scholars">
+
+                            <div class="discovery-icon">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+
+                            <div>
+                                <h3>Great Scholars</h3>
+                                <p>Muslim minds and contributions</p>
+                            </div>
+
+                            <i class="fa-solid fa-arrow-right card-arrow"></i>
+
+                        </button>
+
+
+                        <button class="discovery-card"
+                            data-category="africa">
+
+                            <div class="discovery-icon">
+                                <i class="fa-solid fa-earth-africa"></i>
+                            </div>
+
+                            <div>
+                                <h3>Islam in Africa</h3>
+                                <p>Our African Islamic heritage</p>
+                            </div>
+
+                            <i class="fa-solid fa-arrow-right card-arrow"></i>
+
+                        </button>
+
+
+                        <button class="discovery-card"
+                            data-category="modern">
+
+                            <div class="discovery-icon">
+                                <i class="fa-solid fa-globe"></i>
+                            </div>
+
+                            <div>
+                                <h3>Modern History</h3>
+                                <p>Islam in the contemporary world</p>
+                            </div>
+
+                            <i class="fa-solid fa-arrow-right card-arrow"></i>
+
+                        </button>
+
+
+                        <button class="discovery-card"
+                            data-category="civilizations">
+
+                            <div class="discovery-icon">
+                                <i class="fa-solid fa-landmark"></i>
+                            </div>
+
+                            <div>
+                                <h3>Civilizations</h3>
+                                <p>Empires, cities and societies</p>
+                            </div>
+
+                            <i class="fa-solid fa-arrow-right card-arrow"></i>
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- MAIN TABLE OF CONTENTS -->
+
+                <section class="history-categories"
+                    id="historyCategories">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <div class="section-eyebrow">
+                                THE KNOWLEDGE LIBRARY
+                            </div>
+
+                            <h2>Explore Islamic History</h2>
+
+                            <p class="section-description">
+                                Nine major collections. Countless
+                                historical discoveries.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="category-list">
+
+
+                        <!-- CATEGORY 01 -->
+
+                        <button class="category-card"
+                            data-category="prophets">
+
+                            <div class="category-number">01</div>
+
+                            <div class="category-icon">
+                                <i class="fa-solid fa-book-quran"></i>
+                            </div>
+
+                            <div class="category-information">
+
+                                <span class="category-label">
+                                    EARLY HISTORY
+                                </span>
+
+                                <h3>Before Islam and the Prophets</h3>
+
+                                <p>
+                                    The ancient world, Arabia,
+                                    Prophet Ibrahim عليه السلام,
+                                    Prophet Ismail عليه السلام
+                                    and the earlier Prophets.
+                                </p>
+
+                                <span class="category-explore">
+                                    EXPLORE COLLECTION
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="category-arrow">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                        </button>
+
+
+                        <!-- CATEGORY 02 -->
+
+                        <button class="category-card"
+                            data-category="prophet-muhammad">
+
+                            <div class="category-number">02</div>
+
+                            <div class="category-icon">
+                                <i class="fa-solid fa-kaaba"></i>
+                            </div>
+
+                            <div class="category-information">
+
+                                <span class="category-label">
+                                    THE PROPHETIC ERA
+                                </span>
+
+                                <h3>The Life of Prophet Muhammad ﷺ</h3>
+
+                                <p>
+                                    His birth, upbringing, first revelation,
+                                    Prophethood, Hijrah, Madinan society,
+                                    major events and final years.
+                                </p>
+
+                                <span class="category-explore">
+                                    EXPLORE COLLECTION
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="category-arrow">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                        </button>
+
+
+                        <!-- CATEGORY 03 -->
+
+                        <button class="category-card"
+                            data-category="caliphs">
+
+                            <div class="category-number">03</div>
+
+                            <div class="category-icon">
+                                <i class="fa-solid fa-mosque"></i>
+                            </div>
+
+                            <div class="category-information">
+
+                                <span class="category-label">
+                                    THE EARLY CALIPHATE
+                                </span>
+
+                                <h3>The Rightly Guided Caliphs</h3>
+
+                                <p>
+                                    Abu Bakr, Umar, Uthman and Ali
+                                    رضي الله عنهم, their leadership,
+                                    contributions and historical legacy.
+                                </p>
+
+                                <span class="category-explore">
+                                    EXPLORE COLLECTION
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="category-arrow">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                        </button>
+
+
+                        <!-- CATEGORY 04 -->
+
+                        <button class="category-card"
+                            data-category="umayyads">
+
+                            <div class="category-number">04</div>
+
+                            <div class="category-icon">
+                                <i class="fa-solid fa-building-columns"></i>
+                            </div>
+
+                            <div class="category-information">
+
+                                <span class="category-label">
+                                    DYNASTIES
+                                </span>
+
+                                <h3>The Umayyad Caliphate</h3>
+
+                                <p>
+                                    The establishment of Umayyad rule,
+                                    its administration, expansion,
+                                    important personalities and legacy.
+                                </p>
+
+                                <span class="category-explore">
+                                    EXPLORE COLLECTION
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="category-arrow">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                        </button>
+
+
+                        <!-- CATEGORY 05 -->
+
+                        <button class="category-card"
+                            data-category="abbasids">
+
+                            <div class="category-number">05</div>
+
+                            <div class="category-icon">
+                                <i class="fa-solid fa-atom"></i>
+                            </div>
+
+                            <div class="category-information">
+
+                                <span class="category-label">
+                                    KNOWLEDGE AND CIVILIZATION
+                                </span>
+
+                                <h3>The Abbasid Golden Age</h3>
+
+                                <p>
+                                    Baghdad, scholarship, mathematics,
+                                    medicine, astronomy, translation
+                                    and intellectual achievements.
+                                </p>
+
+                                <span class="category-explore">
+                                    EXPLORE COLLECTION
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="category-arrow">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                        </button>
+
+
+                        <!-- CATEGORY 06 -->
+
+                        <button class="category-card"
+                            data-category="civilizations">
+
+                            <div class="category-number">06</div>
+
+                            <div class="category-icon">
+                                <i class="fa-solid fa-earth-asia"></i>
+                            </div>
+
+                            <div class="category-information">
+
+                                <span class="category-label">
+                                    GLOBAL ISLAMIC HISTORY
+                                </span>
+
+                                <h3>Islamic Civilizations Around the World</h3>
+
+                                <p>
+                                    Al-Andalus, North Africa, Persia,
+                                    the Ottoman Empire, Central Asia,
+                                    India and Southeast Asia.
+                                </p>
+
+                                <span class="category-explore">
+                                    EXPLORE COLLECTION
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="category-arrow">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                        </button>
+
+
+                        <!-- CATEGORY 07 -->
+
+                        <button class="category-card"
+                            data-category="scholars">
+
+                            <div class="category-number">07</div>
+
+                            <div class="category-icon">
+                                <i class="fa-solid fa-scroll"></i>
+                            </div>
+
+                            <div class="category-information">
+
+                                <span class="category-label">
+                                    PEOPLE AND KNOWLEDGE
+                                </span>
+
+                                <h3>Great Muslim Scholars and Personalities</h3>
+
+                                <p>
+                                    Imams, hadith scholars, historians,
+                                    scientists, physicians, mathematicians,
+                                    explorers, educators and influential
+                                    Muslim women.
+                                </p>
+
+                                <span class="category-explore">
+                                    EXPLORE COLLECTION
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="category-arrow">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                        </button>
+
+
+                        <!-- CATEGORY 08 -->
+
+                        <button class="category-card"
+                            data-category="africa">
+
+                            <div class="category-number">08</div>
+
+                            <div class="category-icon">
+                                <i class="fa-solid fa-earth-africa"></i>
+                            </div>
+
+                            <div class="category-information">
+
+                                <span class="category-label">
+                                    AFRICAN HERITAGE
+                                </span>
+
+                                <h3>Islam in Africa and the Swahili Coast</h3>
+
+                                <p>
+                                    The spread of Islam in Africa,
+                                    historic trade networks, Muslim
+                                    scholarship, East African coastal
+                                    civilizations and the development
+                                    of Islam in the Swahili region.
+                                </p>
+
+                                <span class="category-explore">
+                                    EXPLORE COLLECTION
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="category-arrow">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                        </button>
+
+
+                        <!-- CATEGORY 09 -->
+
+                        <button class="category-card"
+                            data-category="modern">
+
+                            <div class="category-number">09</div>
+
+                            <div class="category-icon">
+                                <i class="fa-solid fa-earth-americas"></i>
+                            </div>
+
+                            <div class="category-information">
+
+                                <span class="category-label">
+                                    RECENT CENTURIES
+                                </span>
+
+                                <h3>Modern Islamic History</h3>
+
+                                <p>
+                                    Colonialism, reform movements,
+                                    independence, modern Muslim societies
+                                    and the contemporary Muslim world.
+                                </p>
+
+                                <span class="category-explore">
+                                    EXPLORE COLLECTION
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="category-arrow">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                        </button>
+
+
+                    </div>
+
+                </section>
+
+
+                <!-- REFERENCE LIBRARY -->
+
+                <section class="history-reference-preview">
+
+                    <div class="reference-decoration">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+
+                    <div class="section-eyebrow">
+                        HISTORICAL INTEGRITY
+                    </div>
+
+                    <h2>
+                        Knowledge<br>
+                        <span>Rooted in Sources</span>
+                    </h2>
+
+                    <p>
+                        Explore classical Islamic books, scholarly
+                        publications, historical manuscripts and
+                        reputable academic research.
+                    </p>
+
+                    <button id="openReferenceLibrary"
+                        class="reference-button">
+
+                        EXPLORE THE LIBRARY
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </button>
+
+                </section>
+
+
+            </section>
+
+
+            <!-- ==================================================
+                 CATEGORY DETAIL VIEW
+            =================================================== -->
+
+            <section class="history-view"
+                id="historyCategoryView">
+
+                <div class="detail-navigation">
+
+                    <button id="categoryBackBtn"
+                        class="text-back-button">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+                        ALL HISTORY
+                    </button>
+
+                    <div class="detail-breadcrumb"
+                        id="categoryBreadcrumb">
+
+                        HISTORY / COLLECTION
+
+                    </div>
+
+                </div>
+
+
+                <div class="category-detail-hero"
+                    id="categoryDetailHero">
+
+                    <div class="detail-hero-content">
+
+                        <span id="detailCategoryNumber">
+                            COLLECTION 01
+                        </span>
+
+                        <h1 id="detailCategoryTitle">
+                            Historical Collection
+                        </h1>
+
+                        <p id="detailCategoryDescription"></p>
+
+                    </div>
+
+                </div>
+
+
+                <section class="category-detail-content">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <div class="section-eyebrow">
+                                EXPLORE THE SUBJECT
+                            </div>
+
+                            <h2>Topics and Discoveries</h2>
+                        </div>
+
+                    </div>
+
+
+                    <div id="historySubcategories"
+                        class="subcategory-list">
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- ==================================================
+                 SUBCATEGORY / TOPIC VIEW
+            =================================================== -->
+
+            <section class="history-view"
+                id="historyTopicView">
+
+                <div class="detail-navigation">
+
+                    <button id="topicBackBtn"
+                        class="text-back-button">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+                        BACK TO COLLECTION
+                    </button>
+
+                    <div class="detail-breadcrumb"
+                        id="topicBreadcrumb">
+
+                    </div>
+
+                </div>
+
+
+                <section class="topic-header">
+
+                    <div class="section-eyebrow">
+                        HISTORICAL TOPICS
+                    </div>
+
+                    <h1 id="topicTitle"></h1>
+
+                    <p id="topicDescription"></p>
+
+                </section>
+
+
+                <div class="topic-list"
+                    id="historyTopicList">
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================================
+                 ARTICLE READER
+            =================================================== -->
+
+            <section class="history-view"
+                id="historyArticleView">
+
+                <div class="article-navigation">
+
+                    <button id="articleBackBtn"
+                        class="text-back-button">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+                        BACK
+                    </button>
+
+                    <button id="articleBookmarkBtn"
+                        class="header-icon"
+                        aria-label="Bookmark article">
+
+                        <i class="fa-regular fa-bookmark"></i>
+
+                    </button>
+
+                </div>
+
+
+                <article class="history-article">
+
+                    <header class="article-header">
+
+                        <div class="article-category-label"
+                            id="articleCategoryLabel">
+
+                        </div>
+
+                        <h1 id="articleTitle"></h1>
+
+                        <p id="articleSubtitle"></p>
+
+                        <div class="article-meta">
+
+                            <span id="articleDate"></span>
+
+                            <span>•</span>
+
+                            <span id="articleReadingTime"></span>
+
+                        </div>
+
+                    </header>
+
+
+                    <div class="article-cover"
+                        id="articleCover">
+
+                    </div>
+
+
+                    <div class="article-layout">
+
+                        <aside class="article-table-of-contents">
+
+                            <div class="toc-title">
+                                IN THIS ARTICLE
+                            </div>
+
+                            <nav id="articleContentsNav">
+
+                            </nav>
+
+                        </aside>
+
+
+                        <div class="article-body"
+                            id="articleBody">
+
+                            <!-- DETAILED HISTORICAL CONTENT -->
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SOURCES -->
+
+                    <section class="article-sources">
+
+                        <div class="section-eyebrow">
+                            RESEARCH AND VERIFICATION
+                        </div>
+
+                        <h2>Sources & Further Reading</h2>
+
+                        <p>
+                            Explore the historical works and
+                            academic references used in this article.
+                        </p>
+
+                        <div id="articleSourcesList">
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- RELATED ARTICLES -->
+
+                    <section class="related-articles">
+
+                        <h2>Continue Discovering</h2>
+
+                        <div id="relatedArticlesList">
+
+                        </div>
+
+                    </section>
+
+
+                </article>
+
+            </section>
+
+
+            <!-- ==================================================
+                 REFERENCE LIBRARY VIEW
+            =================================================== -->
+
+            <section class="history-view"
+                id="historyLibraryView">
+
+                <div class="detail-navigation">
+
+                    <button id="libraryBackBtn"
+                        class="text-back-button">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+                        BACK TO HISTORY
+                    </button>
+
+                </div>
+
+
+                <div class="library-header">
+
+                    <div class="section-eyebrow">
+                        THE REFERENCE COLLECTION
+                    </div>
+
+                    <h1>
+                        The Historical<br>
+                        <span>Library</span>
+                    </h1>
+
+                    <p>
+                        Classical Islamic literature, academic
+                        publications, manuscripts and trusted
+                        research collections.
+                    </p>
+
+                </div>
+
+
+                <div class="library-filter"
+                    id="libraryFilters">
+
+                    <button class="library-filter-button active"
+                        data-filter="all">
+
+                        All Sources
+
+                    </button>
+
+                    <button class="library-filter-button"
+                        data-filter="classical">
+
+                        Classical Books
+
+                    </button>
+
+                    <button class="library-filter-button"
+                        data-filter="academic">
+
+                        Academic Research
+
+                    </button>
+
+                    <button class="library-filter-button"
+                        data-filter="digital">
+
+                        Digital Libraries
+
+                    </button>
+
+                    <button class="library-filter-button"
+                        data-filter="publishers">
+
+                        Publishers
+
+                    </button>
+
+                </div>
+
+
+                <div id="historyLibraryContent"
+                    class="history-library-content">
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================================
+                 BOOKMARKS VIEW
+            =================================================== -->
+
+            <section class="history-view"
+                id="historyBookmarksView">
+
+                <div class="detail-navigation">
+
+                    <button id="bookmarksBackBtn"
+                        class="text-back-button">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+                        BACK TO HISTORY
+
+                    </button>
+
+                </div>
+
+
+                <div class="bookmarks-header">
+
+                    <div class="section-eyebrow">
+                        YOUR PERSONAL LIBRARY
+                    </div>
+
+                    <h1>Saved Discoveries</h1>
+
+                    <p>
+                        Return to the historical articles
+                        you have bookmarked.
+                    </p>
+
+                </div>
+
+
+                <div id="savedHistoryArticles"
+                    class="saved-articles-list">
+
+                </div>
+
+            </section>
+
+
+        </main>
+
+
+        <!-- ==================================================
+             FOOTER
+        =================================================== -->
+
+        <footer class="history-footer">
+
+            <div class="footer-brand">
+
+                <div class="brand-symbol">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+
+                <div>
+                    <div class="brand-name">IQRANIX</div>
+                    <div class="brand-section">
+                        ISLAMIC HISTORY
+                    </div>
+                </div>
+
+            </div>
+
+
+            <p class="footer-message">
+                Preserving knowledge. Exploring heritage.
+                Discovering the history of Islam.
+            </p>
+
+
+            <div class="footer-divider"></div>
+
+
+            <div class="footer-bottom">
+
+                <span>
+                    © <span id="historyYear"></span> IQRANIX
+                </span>
+
+                <span>
+                    A JOURNEY THROUGH ISLAMIC HISTORY
+                </span>
+
+            </div>
+
+        </footer>
+
+
+        <!-- MOBILE BOTTOM ACTION BAR -->
+
+        <nav class="history-mobile-actions">
+
+            <button id="mobileHomeBtn"
+                class="mobile-action active">
+
+                <i class="fa-solid fa-house"></i>
+
+                <span>Home</span>
+
+            </button>
+
+
+            <button id="mobileExploreBtn"
+                class="mobile-action">
+
+                <i class="fa-solid fa-compass"></i>
+
+                <span>Explore</span>
+
+            </button>
+
+
+            <button id="mobileLibraryBtn"
+                class="mobile-action">
+
+                <i class="fa-solid fa-book-open"></i>
+
+                <span>Library</span>
+
+            </button>
+
+
+            <button id="mobileSavedBtn"
+                class="mobile-action">
+
+                <i class="fa-regular fa-bookmark"></i>
+
+                <span>Saved</span>
+
+            </button>
+
+        </nav>
+
+
+        <!-- TOAST NOTIFICATIONS -->
+
+        <div class="history-toast"
+            id="historyToast"
+            role="status"
+            aria-live="polite">
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ==================================================
+         JAVASCRIPT
+    =================================================== -->
+
+    <script src="history-data.js"></script>
+    <script src="history.js"></script>
+
+</body>
+</html>
