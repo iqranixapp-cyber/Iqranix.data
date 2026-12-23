@@ -1,157 +1,79 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#071a14">
-
+    <meta name="description" content="Manage your IQRANIX prayer reminders and Adhan preferences.">
     <title>Notifications | IQRANIX</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="notifications.css">
 </head>
-
 <body>
-
 <div class="notifications-page">
-
-    <!-- TOP NAVIGATION -->
     <header class="topbar">
-        <a href="index.html" class="back-button" aria-label="Go back">
-            <span>←</span>
-        </a>
-
-        <div class="topbar-title">
-            <span class="topbar-eyebrow">IQRANIX</span>
-            <h1>Notifications</h1>
-        </div>
-
-        <div class="topbar-icon">✦</div>
+        <a href="index.html" class="back-button" aria-label="Return to IQRANIX home"><span aria-hidden="true">←</span></a>
+        <div class="topbar-title"><span class="topbar-eyebrow">IQRANIX</span><h1>Notifications</h1></div>
+        <div class="topbar-icon" aria-hidden="true">✦</div>
     </header>
 
-
     <main>
-
-        <!-- HERO -->
         <section class="hero-section">
-            <div class="hero-decoration">✦</div>
-
+            <div class="hero-decoration" aria-hidden="true">✦</div>
             <div class="hero-content">
                 <span class="hero-label">STAY CONNECTED TO YOUR IBADAH</span>
-
                 <h2>Never Miss<br>a Prayer.</h2>
-
-                <p>
-                    Gentle reminders to help you stay connected
-                    with your daily prayers and remember Allah
-                    throughout your day.
-                </p>
+                <p>Gentle reminders to help you stay connected with your daily prayers and remember Allah throughout your day.</p>
             </div>
-
-            <div class="hero-symbol">☪</div>
+            <div class="hero-symbol" aria-hidden="true">☪</div>
         </section>
 
-
-        <!-- PERMISSION STATUS -->
-        <section class="permission-card">
-            <div class="permission-icon">♧</div>
-
+        <section class="permission-card" aria-labelledby="permission-heading">
+            <div class="permission-icon" aria-hidden="true">♧</div>
             <div class="permission-content">
-                <h3>Notification Permission</h3>
-
-                <p id="notification-status" aria-live="polite">
-                    Checking notification permission...
-                </p>
+                <h3 id="permission-heading">Notification Permission</h3>
+                <p id="notification-status" aria-live="polite">Checking notification permission...</p>
             </div>
-
-            <button
-                type="button"
-                id="notification-permission-button"
-                class="permission-button">
-                Enable
-            </button>
+            <button type="button" id="notification-permission-button" class="permission-button">Enable</button>
         </section>
 
-
-        <!-- MASTER SETTINGS -->
         <section class="settings-section">
-
             <div class="section-heading">
-                <div>
-                    <span class="section-eyebrow">YOUR PREFERENCES</span>
-                    <h2>Prayer Notifications</h2>
-                </div>
-
-                <span class="section-icon">✦</span>
+                <div><span class="section-eyebrow">YOUR PREFERENCES</span><h2>Prayer Notifications</h2></div>
+                <span class="section-icon" aria-hidden="true">✦</span>
             </div>
-
-
             <div class="setting-card">
                 <div class="setting-information">
-                    <div class="setting-icon">◷</div>
-
-                    <div>
-                        <h3>Prayer Reminders</h3>
-                        <p>Receive reminders for the five daily prayers.</p>
-                    </div>
+                    <div class="setting-icon" aria-hidden="true">◷</div>
+                    <div><h3>Prayer Reminders</h3><p>Receive reminders for the five daily prayers.</p></div>
                 </div>
-
-                <label class="switch">
-                    <input
-                        type="checkbox"
-                        id="prayer-notifications-toggle"
-                        checked>
+                <label class="switch" aria-label="Enable prayer reminders">
+                    <input type="checkbox" id="prayer-notifications-toggle" checked>
                     <span class="switch-slider"></span>
                 </label>
             </div>
-
-
             <div class="setting-card">
                 <div class="setting-information">
-                    <div class="setting-icon">♫</div>
-
-                    <div>
-                        <h3>Adhan Notifications</h3>
-                        <p>Enable Adhan alerts at your selected prayers.</p>
-                    </div>
+                    <div class="setting-icon" aria-hidden="true">♫</div>
+                    <div><h3>Adhan Notifications</h3><p>Enable Adhan alerts at your selected prayers.</p></div>
                 </div>
-
-                <label class="switch">
-                    <input
-                        type="checkbox"
-                        id="adhan-toggle"
-                        checked>
+                <label class="switch" aria-label="Enable Adhan preference">
+                    <input type="checkbox" id="adhan-toggle" checked>
                     <span class="switch-slider"></span>
                 </label>
             </div>
-
         </section>
 
-
-        <!-- ADHAN SETTINGS -->
         <section class="adhan-section">
-
             <div class="section-heading">
-                <div>
-                    <span class="section-eyebrow">PERSONALISE YOUR EXPERIENCE</span>
-                    <h2>Choose Your Adhan</h2>
-                </div>
-
-                <span class="section-icon">♫</span>
+                <div><span class="section-eyebrow">PERSONALISE YOUR EXPERIENCE</span><h2>Choose Your Adhan</h2></div>
+                <span class="section-icon" aria-hidden="true">♫</span>
             </div>
-
-
             <div class="adhan-card">
-
-                <label for="adhan-select" class="field-label">
-                    Adhan Recitation
-                </label>
-
+                <label for="adhan-select" class="field-label">Adhan Recitation</label>
                 <select id="adhan-select">
                     <option value="istanbul">Istanbul</option>
                     <option value="abdulbasit">Abdulbasit</option>
@@ -163,240 +85,57 @@
                     <option value="makkah">Makkah</option>
                     <option value="pakistan">Pakistan</option>
                 </select>
-
-                <button
-                    type="button"
-                    id="preview-adhan"
-                    class="preview-button">
-                    <span>▶</span>
-                    Preview Adhan
-                </button>
-
-                <p id="adhan-preview-status" class="audio-status" aria-live="polite">
-                    Select a recitation and preview its audio.
-                </p>
-
+                <button type="button" id="preview-adhan" class="preview-button"><span aria-hidden="true">▶</span> Preview Adhan</button>
+                <p id="adhan-preview-status" class="audio-status" aria-live="polite">Select a recitation and preview its audio.</p>
                 <audio id="adhan-audio" preload="none"></audio>
-
             </div>
-
         </section>
 
-
-        <!-- INDIVIDUAL PRAYER SETTINGS -->
         <section class="prayer-section">
-
-            <div class="section-heading">
-                <div>
-                    <span class="section-eyebrow">DAILY SALAH</span>
-                    <h2>Prayer Reminders</h2>
-                </div>
-            </div>
-
-
+            <div class="section-heading"><div><span class="section-eyebrow">DAILY SALAH</span><h2>Prayer Reminders</h2></div></div>
             <div class="prayer-list">
-
-                <article class="prayer-card">
-                    <div class="prayer-card-main">
-                        <div class="prayer-symbol">☀</div>
-
-                        <div>
-                            <h3>Fajr</h3>
-                            <p>The beginning of a blessed day.</p>
-                        </div>
-                    </div>
-
-                    <label class="switch">
-                        <input type="checkbox" class="prayer-toggle"
-                            data-prayer="fajr" checked>
-                        <span class="switch-slider"></span>
-                    </label>
-                </article>
-
-
-                <article class="prayer-card">
-                    <div class="prayer-card-main">
-                        <div class="prayer-symbol">☼</div>
-
-                        <div>
-                            <h3>Dhuhr</h3>
-                            <p>Remember Allah in the middle of your day.</p>
-                        </div>
-                    </div>
-
-                    <label class="switch">
-                        <input type="checkbox" class="prayer-toggle"
-                            data-prayer="dhuhr" checked>
-                        <span class="switch-slider"></span>
-                    </label>
-                </article>
-
-
-                <article class="prayer-card">
-                    <div class="prayer-card-main">
-                        <div class="prayer-symbol">◉</div>
-
-                        <div>
-                            <h3>Asr</h3>
-                            <p>Make time for your afternoon prayer.</p>
-                        </div>
-                    </div>
-
-                    <label class="switch">
-                        <input type="checkbox" class="prayer-toggle"
-                            data-prayer="asr" checked>
-                        <span class="switch-slider"></span>
-                    </label>
-                </article>
-
-
-                <article class="prayer-card">
-                    <div class="prayer-card-main">
-                        <div class="prayer-symbol">◒</div>
-
-                        <div>
-                            <h3>Maghrib</h3>
-                            <p>Welcome the evening with remembrance.</p>
-                        </div>
-                    </div>
-
-                    <label class="switch">
-                        <input type="checkbox" class="prayer-toggle"
-                            data-prayer="maghrib" checked>
-                        <span class="switch-slider"></span>
-                    </label>
-                </article>
-
-
-                <article class="prayer-card">
-                    <div class="prayer-card-main">
-                        <div class="prayer-symbol">☾</div>
-
-                        <div>
-                            <h3>Isha</h3>
-                            <p>End your day with worship and gratitude.</p>
-                        </div>
-                    </div>
-
-                    <label class="switch">
-                        <input type="checkbox" class="prayer-toggle"
-                            data-prayer="isha" checked>
-                        <span class="switch-slider"></span>
-                    </label>
-                </article>
-
+                <article class="prayer-card"><div class="prayer-card-main"><div class="prayer-symbol" aria-hidden="true">☀</div><div><h3>Fajr</h3><p>The beginning of a blessed day.</p></div></div><label class="switch" aria-label="Fajr reminder"><input type="checkbox" class="prayer-toggle" data-prayer="fajr" checked><span class="switch-slider"></span></label></article>
+                <article class="prayer-card"><div class="prayer-card-main"><div class="prayer-symbol" aria-hidden="true">☼</div><div><h3>Dhuhr</h3><p>Remember Allah in the middle of your day.</p></div></div><label class="switch" aria-label="Dhuhr reminder"><input type="checkbox" class="prayer-toggle" data-prayer="dhuhr" checked><span class="switch-slider"></span></label></article>
+                <article class="prayer-card"><div class="prayer-card-main"><div class="prayer-symbol" aria-hidden="true">◉</div><div><h3>Asr</h3><p>Make time for your afternoon prayer.</p></div></div><label class="switch" aria-label="Asr reminder"><input type="checkbox" class="prayer-toggle" data-prayer="asr" checked><span class="switch-slider"></span></label></article>
+                <article class="prayer-card"><div class="prayer-card-main"><div class="prayer-symbol" aria-hidden="true">◒</div><div><h3>Maghrib</h3><p>Welcome the evening with remembrance.</p></div></div><label class="switch" aria-label="Maghrib reminder"><input type="checkbox" class="prayer-toggle" data-prayer="maghrib" checked><span class="switch-slider"></span></label></article>
+                <article class="prayer-card"><div class="prayer-card-main"><div class="prayer-symbol" aria-hidden="true">☾</div><div><h3>Isha</h3><p>End your day with worship and gratitude.</p></div></div><label class="switch" aria-label="Isha reminder"><input type="checkbox" class="prayer-toggle" data-prayer="isha" checked><span class="switch-slider"></span></label></article>
             </div>
-
         </section>
 
-
-        <!-- NEXT PRAYER -->
         <section class="next-prayer-card">
-
-            <div class="next-prayer-top">
-                <span class="next-prayer-label">COMING UP NEXT</span>
-                <span class="next-prayer-decoration">✦</span>
-            </div>
-
+            <div class="next-prayer-top"><span class="next-prayer-label">COMING UP NEXT</span><span class="next-prayer-decoration" aria-hidden="true">✦</span></div>
             <h2 id="next-prayer-name">Loading...</h2>
-
             <p id="next-prayer-time">--:--</p>
-
             <div class="scheduler-divider"></div>
-
-            <div class="scheduler-information">
-                <span class="scheduler-dot"></span>
-
-                <p id="scheduler-status" aria-live="polite">
-                    Waiting for prayer schedule...
-                </p>
-            </div>
-
+            <div class="scheduler-information"><span class="scheduler-dot" aria-hidden="true"></span><p id="scheduler-status" aria-live="polite">Waiting for prayer schedule...</p></div>
         </section>
 
-
-        <!-- TEST NOTIFICATION -->
         <section class="test-section">
-
-            <div class="section-heading">
-                <div>
-                    <span class="section-eyebrow">CHECK YOUR SETUP</span>
-                    <h2>Test Notifications</h2>
-                </div>
-            </div>
-
+            <div class="section-heading"><div><span class="section-eyebrow">CHECK YOUR SETUP</span><h2>Test Notifications</h2></div></div>
             <div class="test-card">
-                <p>
-                    Send a test notification to check whether
-                    notifications are enabled on this device.
-                </p>
-
-                <button
-                    type="button"
-                    id="test-notification-button"
-                    class="test-button">
-                    Send Test Notification
-                </button>
-
+                <p>Send a test notification to check whether notifications are enabled on this device.</p>
+                <button type="button" id="test-notification-button" class="test-button">Send Test Notification</button>
                 <p id="test-notification-status" aria-live="polite"></p>
             </div>
-
         </section>
 
-
-        <!-- SAVE SETTINGS -->
         <section class="save-container">
-
-            <button
-                type="button"
-                id="save-notification-settings"
-                class="save-button">
-                Save Notification Settings
-            </button>
-
-            <p id="save-status" aria-live="polite">
-                Your preferences will be saved to your IQRANIX account.
-            </p>
-
+            <button type="button" id="save-notification-settings" class="save-button">Save Notification Settings</button>
+            <p id="save-status" aria-live="polite">Your preferences will be saved to your IQRANIX account.</p>
         </section>
 
-
-        <!-- INFORMATION -->
         <section class="info-box">
-
-            <div class="info-icon">ⓘ</div>
-
+            <div class="info-icon" aria-hidden="true">ⓘ</div>
             <div>
                 <h3>A gentle reminder</h3>
-
-                <p>
-                    Prayer times are based on your detected location
-                    and the unified IQRANIX prayer-time calculation
-                    system. Keep location access enabled so your
-                    prayer schedule can stay updated.
-                </p>
-
-                <p>
-                    Device notification permissions and battery
-                    settings may affect delivery of reminders.
-                </p>
+                <p>Prayer times use the IQRANIX prayer-time calculation system (AlAdhan Method 3, Asr School 0) and your available location-based prayer schedule. Keep location access enabled so your schedule can stay updated.</p>
+                <p>Device notification permissions, battery optimisation and Android background restrictions may affect delivery. Adhan preview plays the selected audio here; scheduled notification sounds depend on the installed Android notification bridge and its channel configuration.</p>
             </div>
-
         </section>
-
     </main>
 
-
-    <footer class="page-footer">
-        <span>☪</span>
-        <p>May Allah accept your worship.</p>
-        <small>IQRANIX — Islamic Companion</small>
-    </footer>
-
+    <footer class="page-footer"><span aria-hidden="true">☪</span><p>May Allah accept your worship.</p><small>IQRANIX — Islamic Companion</small></footer>
 </div>
-
-
 <script type="module" src="notifications.js"></script>
-
 </body>
 </html>
