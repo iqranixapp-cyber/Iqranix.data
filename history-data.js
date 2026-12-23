@@ -1075,3 +1075,255 @@ window.IQRANIX_HISTORY = {
     ],
     related: ["arrival-and-building-madinah", "early-madinan-practices", "uhud-and-the-trench"]
 },
+/* ============================================================
+   IQRANIX — ISLAMIC HISTORY DATA
+   PART 04 — TESTS, TREATIES AND THE RETURN TO MAKKAH
+
+   APPEND INSTRUCTIONS:
+   Append this entire file directly after Part 03.
+   Do not add another window.IQRANIX_HISTORY assignment.
+   This segment contains article objects only.
+   It intentionally ends with a comma for Part 05.
+============================================================ */
+
+{
+    id: "uhud-and-the-trench",
+    topicId: "badr-uhud-khandaq",
+    categoryId: "prophetic-era",
+    subcategoryId: "prophetic-events",
+    categoryLabel: "The Prophetic Era",
+    title: "The Battle of Uhud: Lessons, Loss and the Defence of Madinah",
+    subtitle: "The second major confrontation with Quraysh",
+    dateLabel: "3 AH / 625 CE",
+    readingTime: "25 min read",
+    summary: "An extended account of Uhud, its background after Badr, the Qur'anic reflection in Surah Al Imran and the way Muslim memory understands the battle's difficult outcome.",
+    content: `
+      <h2>After Badr: a conflict not yet settled</h2>
+      <p>The Muslim victory at Badr in 2 AH / 624 CE changed the balance of power in western Arabia, but it did not end the conflict between the community of Madinah and Quraysh. For Quraysh, Badr had brought the loss of important leaders and a serious challenge to its standing. For the Muslims, the victory strengthened their position but also brought new responsibilities and continuing security concerns.</p>
+      <p>In 3 AH / 625 CE, a Quraysh force advanced toward Madinah. Muslim historical sources describe the community debating how to respond. One view favoured remaining within the settlement and defending it from a protected position; another favoured meeting the approaching force outside the city. The traditional narrative says that Muhammad proceeded with the force that went out toward Mount Uhud, north of Madinah.</p>
+      <p>This account comes primarily from sira, hadith and later historical works. The Qur'an refers to the events and their lessons, especially in Surah Al Imran, but it does not provide a continuous military chronology. Readers should therefore distinguish the Qur'anic reflection from the more detailed narrative preserved in later sources.</p>
+
+      <h2>The position at Uhud</h2>
+      <p>The Muslim force took a position near Mount Uhud. Traditional accounts describe archers being placed at a strategic position with instructions to remain there. Their task was to help protect the Muslim force from a possible movement around its flank. The reports emphasize that maintaining discipline and following instructions were important to the plan.</p>
+      <p>During the encounter, the Muslim position initially appeared favourable. Later reports say that some archers left their assigned position, believing the battle had reached its conclusion or that the spoils were being gathered. The situation changed, and the Muslim force faced a renewed attack. The details of individual movements and the precise sequence differ across accounts, so a concise historical explanation should not pretend that every reported moment is equally certain.</p>
+
+      <h2>A severe setback</h2>
+      <p>The battle resulted in a serious Muslim setback and the death of a number of companions, including Hamzah ibn Abd al-Muttalib, the Prophet's uncle. Muhammad himself was injured according to the traditional narrative. The experience was painful for the community, especially because Badr had recently been remembered as a major victory.</p>
+      <p>It is important not to describe Uhud simply as a complete defeat that erased the Muslim community's position. The Quraysh force did not establish lasting control over Madinah, and the political and military contest continued. Uhud was a costly and consequential encounter, but it did not end the existence of the Madinan community.</p>
+
+      <h2>Surah Al Imran and the meaning of Uhud</h2>
+      <p>Qur'an 3:121–180 is closely associated in Muslim interpretation with the events of Uhud and the lessons drawn from them. The passage addresses obedience, steadfastness, fear, loss, consultation and the moral dangers of disagreement. It also reminds believers that earlier messengers and their followers faced hardship, and that faith should not be measured only by immediate worldly success.</p>
+      <p>Qur'an 3:152 is often discussed in connection with the change in the battle's fortunes and the failure to maintain the assigned position. The passage should be read within its wider context. It is not merely a tactical note; it is part of a moral and spiritual address to a community processing a painful experience.</p>
+      <p>The Qur'an also rejects the idea that those who die in God's cause are simply absent or forgotten (3:169–171). These verses became central to Muslim reflection on martyrdom. Their theological meaning should be explained respectfully and without turning the historical account into a glorification of violence.</p>
+
+      <h2>Grief, accountability and recovery</h2>
+      <p>The loss at Uhud required the community to confront grief and disappointment. The Qur'anic response does not deny the pain. It addresses the believers directly, asks them to reflect on their choices and encourages them not to collapse into despair. This combination of accountability and reassurance is one of the distinctive features of the Qur'anic treatment of the event.</p>
+      <p>Muslim tradition remembers the burial of those who died at Uhud and the continuing importance of the site in the religious memory of Madinah. The cemetery and mountain became part of the landscape of remembrance. Later generations visited the area and connected it with the sacrifices of the first community.</p>
+
+      <h2>Historical interpretation</h2>
+      <p>Modern historians examine Uhud in relation to the changing balance between Quraysh and Madinah, the political consequences of Badr and the development of the early Muslim community. The traditional sources provide detailed accounts but were transmitted and compiled after the event. Differences in reported numbers, speeches and exact sequences should be acknowledged rather than silently harmonized.</p>
+      <p>Uhud is important not only because of its military outcome, but because it reveals the internal challenges of a growing community: leadership, consultation, discipline, grief, collective responsibility and the interpretation of setbacks. The Qur'anic treatment makes those themes central to the event's lasting significance.</p>
+
+      <h2>Key points</h2>
+      <ul>
+        <li>Uhud took place in 3 AH / 625 CE, after the Battle of Badr.</li>
+        <li>The encounter ended in a serious setback for the Muslims, but did not end the Madinan community.</li>
+        <li>Hamzah ibn Abd al-Muttalib was among those killed.</li>
+        <li>Surah Al Imran, especially 3:121–180, is central to the Qur'anic reflection on Uhud.</li>
+        <li>The event became a lasting lesson about obedience, consultation, perseverance and communal responsibility.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah Al Imran", author: "The Qur'an", publisher: "Qur'anic text", note: "Read 3:121–180 for the Qur'anic address associated with Uhud, including 3:152 and 3:169–171.", url: "https://quran.com/3" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional sira account of the Battle of Uhud.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VII: The Foundation of the Community", author: "Al-Tabari; translated by W. Montgomery Watt and M. V. McDonald", publisher: "State University of New York Press", note: "Classical historical reports relating to the early Madinan period.", url: "https://sunypress.edu/" },
+      { title: "Muhammad at Medina", author: "W. Montgomery Watt", publisher: "Oxford University Press, 1956", note: "A classic modern study of the Madinan period; compare with more recent scholarship.", url: "https://global.oup.com/academic/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Modern source-critical approach to reconstructing Muhammad's life and early Islam.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["badr-background-and-battle", "battle-of-trench", "treaty-of-hudaybiyyah"]
+},
+
+{
+    id: "battle-of-trench",
+    topicId: "badr-uhud-khandaq",
+    categoryId: "prophetic-era",
+    subcategoryId: "prophetic-events",
+    categoryLabel: "The Prophetic Era",
+    title: "The Battle of the Trench: The Siege of Madinah",
+    subtitle: "The Confederates, the defensive trench and the survival of the city",
+    dateLabel: "5 AH / 627 CE",
+    readingTime: "25 min read",
+    summary: "A detailed account of the confederate campaign against Madinah, the defensive strategy traditionally associated with Salman al-Farisi and the Qur'anic account in Surah al-Ahzab.",
+    content: `
+      <h2>The situation before the siege</h2>
+      <p>By 5 AH / 627 CE, the conflict between the Muslims of Madinah and their opponents had continued through Badr and Uhud. The Muslim community remained established in Madinah, while regional alliances and rivalries continued to shift. Muslim historical sources describe a coalition of groups gathering to attack the city. The Qur'an refers to the attacking coalition as al-Ahzab, the confederates, and Surah 33 bears that name.</p>
+      <p>The campaign is commonly called the Battle of the Trench (Ghazwat al-Khandaq) because the Muslim defenders are traditionally reported to have used a trench as part of the city's defence. It is also called the Battle of the Confederates because of the coalition assembled against Madinah. These names refer to the same major episode.</p>
+
+      <h2>A defensive strategy</h2>
+      <p>According to the traditional narrative, Salman al-Farisi suggested digging a trench in a vulnerable approach to Madinah. The tactic is often described as unfamiliar in the immediate Hijazi context and associated in later accounts with military practices Salman had encountered elsewhere. The story illustrates how the early Muslim community could adopt practical knowledge from people with different backgrounds.</p>
+      <p>The trench was a defensive obstacle, not a guarantee of safety. Its purpose was to make a direct assault more difficult and to protect parts of the settlement that were exposed. Traditional reports describe the work as a collective effort in which the Prophet and companions participated. The popular details of particular conversations and individual acts should be attributed to the narrative sources in which they appear.</p>
+
+      <h2>The confederate siege</h2>
+      <p>The coalition placed Madinah under severe pressure. The Qur'anic description in 33:9–27 recalls the danger, fear and testing experienced by the believers. The passage emphasizes God's support, the different responses within the community and the moral significance of remaining steadfast. It is a theological account of the crisis rather than a complete military diary.</p>
+      <p>The siege created uncertainty and strained the community. A city under threat had to manage defence, supplies, morale and internal security. The traditional sources describe a difficult period in which the defenders were required to remain alert. Later retellings sometimes add dramatic detail; readers should distinguish reports with clear source references from embellishments.</p>
+
+      <h2>Internal tensions and the Qur'anic account</h2>
+      <p>Surah al-Ahzab discusses not only the external coalition but also internal anxiety and the conduct of different groups in Madinah. Qur'an 33:10–11 describes the moment of fear and testing. Other verses address those who spread discouragement and those who remained committed. The passage therefore presents the siege as a test of trust, integrity and communal cohesion.</p>
+      <p>The historical relationships among the groups in Madinah were complex. Later Muslim narratives describe tensions involving particular Jewish clans and agreements. These events are historically and religiously sensitive and should not be generalized to Jewish people as a whole, either in the seventh century or today. Claims about particular episodes must be tied to their sources and treated with care.</p>
+
+      <h2>The end of the siege</h2>
+      <p>The coalition eventually withdrew without taking Madinah. Traditional accounts attribute the withdrawal to a combination of difficult conditions, the failure of the siege to achieve its objectives and disruption among the confederates. Some reports describe severe weather and a loss of coordination. The exact weight of each factor is difficult to measure from the surviving narrative sources.</p>
+      <p>The outcome strengthened the position of the Madinan community. The city had survived a major coalition attack, and the ability of Quraysh and its allies to impose their will on Madinah had been challenged. The political situation in western Arabia continued to change, leading eventually to negotiations at Hudaybiyyah.</p>
+
+      <h2>After the siege</h2>
+      <p>The aftermath included further serious events involving agreements and security within the region. Traditional Muslim sources narrate the episode involving Banu Qurayzah after the confederate siege. It is a highly consequential and debated subject in the study of early Islamic history. Numbers, procedures, chronology and the relationship between different reports require careful examination. A short overview should not repeat disputed figures as unquestioned facts or use the episode to make claims about an entire religious community.</p>
+      <p>Readers seeking to study this aftermath should compare the Qur'anic passage in Surah al-Ahzab, the relevant hadith reports and the sira narratives, while consulting modern academic studies that assess the transmission and historical context. The Qur'an's brief reference does not itself supply all the details found in later accounts.</p>
+
+      <h2>Historical significance</h2>
+      <p>The Battle of the Trench is remembered as a turning point because the confederate campaign failed to capture Madinah. It demonstrates the importance of defensive planning, alliances, shared labour and community resilience. The episode also shows that the early Muslim community was operating within a wider political environment in which coalitions and negotiations mattered.</p>
+      <p>For Muslim readers, Surah al-Ahzab provides the central spiritual reflection: hardship can test a community, reveal the sincerity of its members and deepen reliance upon God. Historical study adds the regional and political context needed to understand why the siege occurred and why its outcome mattered.</p>
+
+      <h2>Key points</h2>
+      <ul>
+        <li>The Battle of the Trench is conventionally dated to 5 AH / 627 CE.</li>
+        <li>A coalition of opponents attempted to besiege Madinah.</li>
+        <li>The trench is traditionally associated with the suggestion of Salman al-Farisi.</li>
+        <li>Surah al-Ahzab (Qur'an 33) is the central Qur'anic source for the crisis.</li>
+        <li>The coalition withdrew without capturing Madinah.</li>
+        <li>Events connected with the aftermath require careful source comparison and should not be generalized to whole communities.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Ahzab", author: "The Qur'an", publisher: "Qur'anic text", note: "Especially 33:9–27 for the confederate siege and the testing of the Madinan community.", url: "https://quran.com/33" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional sira narrative of the confederate campaign and the trench.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VIII: The Victory of Islam", author: "Al-Tabari; translated by Michael Fishbein", publisher: "State University of New York Press", note: "Classical historical reports for the later Madinan period.", url: "https://sunypress.edu/" },
+      { title: "Muhammad at Medina", author: "W. Montgomery Watt", publisher: "Oxford University Press, 1956", note: "Modern historical study of the Madinan community and its conflicts.", url: "https://global.oup.com/academic/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Modern critical study of early Islamic historical sources.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["uhud-and-the-trench", "treaty-of-hudaybiyyah", "arrival-and-building-madinah"]
+},
+
+{
+    id: "treaty-of-hudaybiyyah",
+    topicId: "hudaybiyyah",
+    categoryId: "prophetic-era",
+    subcategoryId: "prophetic-events",
+    categoryLabel: "The Prophetic Era",
+    title: "The Treaty of Hudaybiyyah: Negotiation and a Turning Point",
+    subtitle: "A truce that opened a new phase in the history of Islam",
+    dateLabel: "6 AH / 628 CE",
+    readingTime: "26 min read",
+    summary: "A detailed examination of the Muslims' journey toward Makkah, the negotiations at Hudaybiyyah, the treaty's terms as preserved in Muslim sources and its longer political and religious significance.",
+    content: `
+      <h2>The journey toward the Sacred Mosque</h2>
+      <p>In 6 AH / 628 CE, Muhammad and a group of companions set out from Madinah intending to perform the lesser pilgrimage (umrah) at Makkah. Muslim sources describe the group as travelling in a state of pilgrimage and not setting out as an army prepared for battle. Quraysh prevented them from entering the city, and negotiations took place at Hudaybiyyah, an area outside Makkah.</p>
+      <p>The journey had religious meaning because the Muslims wished to visit the Sacred Mosque. It also had political significance because the community from Madinah was seeking recognition of its ability to approach Makkah and participate in pilgrimage. The refusal to allow entry created a tense situation in which both sides had to decide whether to continue toward confrontation or reach an agreement.</p>
+
+      <h2>The pledge and the negotiations</h2>
+      <p>Traditional reports describe an episode in which news circulated that Uthman ibn Affan, who had been sent to Makkah as an envoy, had been killed. The companions then made a pledge of loyalty under a tree. Qur'an 48:18 refers to God's approval of the believers who pledged allegiance under the tree. The event is known as Bay'at al-Ridwan.</p>
+      <p>The report of Uthman's supposed death is part of the traditional narrative; the Qur'anic verse confirms the pledge but does not narrate every detail of the negotiations. The pledge demonstrated the seriousness with which the companions regarded the situation and their commitment to stand together.</p>
+
+      <h2>The treaty's terms</h2>
+      <p>The treaty is preserved in the sira and hadith traditions. Its commonly reported provisions included a truce between the two sides for a specified period, the Muslims' return to Madinah that year without completing the intended visit, and permission to return in a later year for pilgrimage. Reports also describe clauses concerning people who moved between the two communities. The wording and interpretation of individual clauses should be studied in the transmitted reports rather than reduced to a single simplified list.</p>
+      <p>Some companions found the terms difficult because they appeared to involve concessions by the Muslims. The traditional narrative emphasizes Muhammad's decision to accept the agreement and the importance of keeping the treaty. The episode became a major example in Muslim discussions of patience, leadership, diplomacy and the long-term consequences of negotiation.</p>
+
+      <h2>Surah al-Fath</h2>
+      <p>Surah al-Fath (Qur'an 48) is closely associated in Muslim tradition with Hudaybiyyah. Its opening verse describes a “clear victory” (fath mubin). Many classical commentators understand this as referring to the treaty and its consequences, even though the immediate terms had disappointed some companions. The surah also refers to the pledge under the tree and addresses the relationship between the believers and those who remained behind.</p>
+      <p>The interpretation of “clear victory” is important. The treaty reduced immediate conflict and created conditions in which communication, travel and alliances could develop. The Qur'anic framing encourages readers to consider outcomes beyond the immediate appearance of a concession.</p>
+
+      <h2>What changed after the treaty?</h2>
+      <p>The truce allowed a period of relative stability in which people could travel and hear the Muslim message with fewer immediate military disruptions. Muslim historical accounts describe an increase in contacts and conversions during this period. The treaty also gave the Madinan community a form of recognition as a negotiating party. These changes helped prepare the way for later developments, including the events leading to the Conquest of Makkah.</p>
+      <p>It would be too simple to say that the treaty alone caused the later expansion of Islam. The growth of the community had multiple causes, including preaching, personal relationships, alliances, political change and the existing religious networks of Arabia. Hudaybiyyah was an important turning point within this wider process.</p>
+
+      <h2>The treaty and its breach</h2>
+      <p>The traditional narrative says that an alliance connected with Quraysh attacked a group allied with the Muslims, creating a breach of the agreement. The Banu Khuza'ah are commonly identified as allies of Muhammad, while Banu Bakr were allied with Quraysh. The incident became the immediate context for the Muslim march toward Makkah in 8 AH / 630 CE.</p>
+      <p>The details of responsibility, the sequence of events and the diplomatic exchanges are preserved in later reports. A careful account should explain the alliances as described by the sources and avoid presenting the conflict as a timeless dispute between entire peoples.</p>
+
+      <h2>Why Hudaybiyyah matters</h2>
+      <p>Hudaybiyyah is significant because it demonstrates that the early Muslim community used negotiation as well as armed defence in a period of conflict. It also shows the importance of keeping agreements and considering long-term consequences. The treaty's legacy in Muslim thought is not limited to diplomacy: it is also associated with trust in God when immediate outcomes appear difficult.</p>
+      <p>Historical analysis should keep the religious meaning and the political context in view at the same time. The Qur'an provides the central scriptural reflection, while hadith and sira preserve the treaty narrative and its details.</p>
+
+      <h2>Key points</h2>
+      <ul>
+        <li>Hudaybiyyah took place in 6 AH / 628 CE.</li>
+        <li>The Muslims intended to perform umrah but were prevented from entering Makkah that year.</li>
+        <li>The pledge under the tree is mentioned in Qur'an 48:18.</li>
+        <li>Surah al-Fath is traditionally associated with the treaty and its consequences.</li>
+        <li>The truce created space for diplomacy, travel and wider contact.</li>
+        <li>A later breach of the treaty became the immediate context for the Conquest of Makkah.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Fath", author: "The Qur'an", publisher: "Qur'anic text", note: "Especially 48:1–18, including the reference to the pledge under the tree in 48:18.", url: "https://quran.com/48" },
+      { title: "Sahih al-Bukhari", author: "Muhammad ibn Isma'il al-Bukhari", publisher: "Hadith collection", note: "Reports on Hudaybiyyah, the pledge and the treaty; consult the relevant chapters and edition-specific numbering.", url: "https://sunnah.com/bukhari" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional account of the journey, negotiations and treaty.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VIII: The Victory of Islam", author: "Al-Tabari; translated by Michael Fishbein", publisher: "State University of New York Press", note: "Classical historical reports for the treaty and later events.", url: "https://sunypress.edu/" },
+      { title: "Muhammad at Medina", author: "W. Montgomery Watt", publisher: "Oxford University Press, 1956", note: "Modern historical discussion of the treaty and its significance.", url: "https://global.oup.com/academic/" }
+    ],
+    related: ["battle-of-trench", "conquest-of-makkah", "uhud-and-the-trench"]
+},
+
+{
+    id: "conquest-of-makkah",
+    topicId: "conquest-makkah",
+    categoryId: "prophetic-era",
+    subcategoryId: "prophetic-events",
+    categoryLabel: "The Prophetic Era",
+    title: "The Conquest of Makkah: Return to the Sacred City",
+    subtitle: "The end of the Quraysh conflict and the transformation of the Hijaz",
+    dateLabel: "8 AH / 630 CE",
+    readingTime: "27 min read",
+    summary: "A detailed, careful account of the events leading to the Conquest of Makkah, the entry into the city, the sanctuary's religious significance and the consequences for Arabia.",
+    content: `
+      <h2>From Hudaybiyyah to renewed crisis</h2>
+      <p>The Treaty of Hudaybiyyah in 6 AH / 628 CE established a truce between the Muslims of Madinah and Quraysh. The agreement also operated through alliances with other groups. Muslim historical sources report that an attack involving Banu Bakr against Banu Khuza'ah, who were allied with Muhammad, became a major breach of the treaty. The affected group sought assistance, and the crisis led to renewed negotiations.</p>
+      <p>The sources differ in their detailed presentation of responsibility and the diplomatic exchanges that followed. The broad traditional account identifies the breach of the Hudaybiyyah agreement as the immediate context for the Muslim movement toward Makkah in 8 AH / 630 CE. A responsible history should describe this as a particular sequence of alliances and events, not as an inherited conflict between entire ethnic or religious communities.</p>
+
+      <h2>The march toward Makkah</h2>
+      <p>Muslim historical accounts describe Muhammad leading a large force from Madinah toward Makkah. The scale of the force is often given in traditional sources, but exact figures should be attributed to the report being used. The movement was a major political and military undertaking, and the leadership sought to avoid a prolonged confrontation within the city.</p>
+      <p>The traditional narrative describes efforts to limit resistance and communicate assurances of safety. Reports mention different places and circumstances in which protection was offered. The details should be checked against the relevant sira and hadith texts rather than condensed into an oversimplified claim that every person experienced the same circumstances.</p>
+
+      <h2>Entry into the city</h2>
+      <p>The Muslim force entered Makkah in 8 AH. The traditional sources describe limited resistance in some areas and a largely successful entry into the city. The event marked the end of Quraysh's position as the principal opposing power to the Madinan community. It also brought the Sacred Mosque and the Ka'bah under the authority of the Muslim community.</p>
+      <p>Qur'an 110, Surah al-Nasr, is traditionally connected by many Muslim commentators with the victory and the entry of people into Islam in groups. The surah calls for glorifying God and seeking forgiveness when divine help and victory arrive. It is a concise spiritual reflection rather than a detailed account of the city's capture.</p>
+
+      <h2>The Ka'bah and the sanctuary</h2>
+      <p>The Ka'bah had a central place in Arabian religious life before Islam and became the focal point of Muslim prayer and pilgrimage. The Qur'an associates the sanctuary with Ibrahim and Isma'il (2:125–129; 3:96–97). The traditional account of the Conquest describes the removal of idols from the sanctuary and the restoration of worship directed to one God.</p>
+      <p>When discussing the sanctuary, it is important to distinguish the Qur'anic account of Ibrahim and Isma'il from later historical narratives about the Ka'bah's pre-Islamic custodianship and the events of 630 CE. The Qur'an gives the sanctuary a theological history; sira and hadith sources provide the narrative of the Conquest.</p>
+
+      <h2>Amnesty and the question of reconciliation</h2>
+      <p>Muslim memory often emphasizes the Prophet's response to former opponents and the granting of broad safety. Reports describe people being given protection and the avoidance of widespread retaliation. The exact wording and scope of individual amnesty reports vary, and some popular quotations are not equally well established. They should not be presented as verbatim statements unless a reliable source and wording are supplied.</p>
+      <p>The episode is often cited in Muslim ethical teaching as an example of restraint and reconciliation after a period of conflict. It is important, however, to explain the historical circumstances rather than turn the event into a slogan detached from the source record. The traditional accounts include particular exceptions and individual cases, so the phrase “general amnesty” should not be taken to mean that every circumstance was identical.</p>
+
+      <h2>Consequences for Arabia</h2>
+      <p>The Conquest changed the political landscape of the Hijaz. Makkah's religious importance and Quraysh's former regional standing meant that the event had consequences beyond the city itself. Groups across Arabia increasingly engaged with the Muslim community through diplomacy, alliances and acceptance of Islam. The following period is sometimes called the Year of Delegations (Am al-Wufud), especially in later Muslim historical writing.</p>
+      <p>The expansion of Muslim influence did not happen in one moment or through one mechanism. Religious conviction, diplomacy, existing tribal relationships, security considerations and the changing balance of power all played roles. Regional communities had distinct histories and responded in different ways.</p>
+
+      <h2>The Conquest in the wider Prophetic mission</h2>
+      <p>The Conquest of Makkah is one of the major turning points in the traditional biography of Muhammad. It brought the city from which the early Muslims had migrated under the authority of the community now based in Madinah. It also reshaped the relationship between the sanctuary, pilgrimage and the emerging Muslim polity.</p>
+      <p>For Muslim readers, the event is associated with the fulfilment of a long period of hardship, the return to the Sacred Mosque and the importance of gratitude and forgiveness. Surah al-Nasr directs attention away from personal triumph and toward praise of God and repentance. This spiritual emphasis is central to the way the event is remembered.</p>
+
+      <h2>Historical method and disputed details</h2>
+      <p>The Qur'an refers to divine help and victory but does not provide a full chronology of the Conquest. The detailed narrative comes from sira, hadith and historical compilations written and transmitted in later generations. Scholars compare the accounts and examine differences in dates, numbers, speeches and individual incidents. Where reports disagree, a careful article should identify the uncertainty rather than manufacture a single precise reconstruction.</p>
+      <p>The conventional date of 8 AH / 630 CE is widely accepted in the traditional chronology. The exact modern-calendar conversion of individual days should be treated more cautiously. The event's broad place in the sequence after Hudaybiyyah is much more secure than every detail of the later narrative.</p>
+
+      <h2>Key points</h2>
+      <ul>
+        <li>The Conquest of Makkah took place in 8 AH / 630 CE in the conventional chronology.</li>
+        <li>The breach of the Hudaybiyyah truce is the immediate context in the traditional account.</li>
+        <li>The entry into Makkah transformed the political and religious situation in the Hijaz.</li>
+        <li>The Ka'bah and Sacred Mosque became the centre of the Muslim community's pilgrimage life.</li>
+        <li>Muslim memory emphasizes reconciliation and restraint, while individual reports about amnesty should be checked carefully.</li>
+        <li>Surah al-Nasr offers a spiritual reflection on victory, gratitude and seeking forgiveness.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Nasr", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 110; traditionally associated with the completion of the Prophet's mission and the victory at Makkah.", url: "https://quran.com/110" },
+      { title: "The Qur'an: Surah al-Fath", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 48 provides the context of Hudaybiyyah and the opening for the later events.", url: "https://quran.com/48" },
+      { title: "The Qur'an: Surah al-Baqarah", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 2:125–129 on Ibrahim, Isma'il and the sanctuary.", url: "https://quran.com/2" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional narrative of the breach of Hudaybiyyah and the Conquest of Makkah.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VIII: The Victory of Islam", author: "Al-Tabari; translated by Michael Fishbein", publisher: "State University of New York Press", note: "Classical reports on the later Madinan period and the Conquest.", url: "https://sunypress.edu/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Modern source-critical approach to Muhammad's life and the early Islamic community.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["treaty-of-hudaybiyyah", "battle-of-trench", "farewell-pilgrimage"]
+},
