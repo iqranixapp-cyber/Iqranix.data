@@ -1,4 +1,3 @@
-
 name: IQRANIX Android Build
 
 'on':
@@ -223,6 +222,13 @@ jobs:
 
       - name: Configure native IQRANIX call notifications
         run: node configure-android-calls.js
+
+      # ==================================================
+      # NATIVE FULL ADHAN PLAYBACK
+      # ==================================================
+
+      - name: Configure native full Adhan playback
+        run: node configure-android-adhan.js
 
       # ==================================================
       # VERIFY ADHAN RECORDINGS
@@ -514,4 +520,3 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
- 
