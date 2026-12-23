@@ -1,0 +1,175 @@
+/* ============================================================
+   IQRANIX MESSAGES — INBOX / VOICE NOTE REPAIR
+   Load after messages-quality.css.
+============================================================ */
+
+/* The app viewport is fixed; the inbox list gets the scroll. */
+html,
+body {
+  height: 100%;
+  min-height: 100%;
+  overscroll-behavior: none;
+}
+
+.messaging-app {
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+.inbox-panel {
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+.conversation-list {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  touch-action: pan-y !important;
+  scrollbar-width: thin;
+  padding-bottom: 16px !important;
+}
+
+.inbox-footer {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+/* Give the colour picker a dependable touch target and keep its
+   dropdown above the scrollable inbox and conversation rows. */
+.inbox-header {
+  position: relative !important;
+  z-index: 30 !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+
+.theme-actions {
+  position: relative !important;
+  z-index: 45 !important;
+  flex: 0 0 auto !important;
+  pointer-events: auto !important;
+}
+
+.theme-picker-trigger {
+  position: relative !important;
+  z-index: 46 !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 12px !important;
+  touch-action: manipulation !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+.theme-picker {
+  position: absolute !important;
+  z-index: 60 !important;
+  pointer-events: auto !important;
+  max-height: min(60dvh, 340px) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.theme-choice {
+  min-height: 44px !important;
+  touch-action: manipulation !important;
+}
+
+/* Voice notes use a compact inline loading state, never a large
+   media preview card. */
+.message-media-placeholder.iqx-voice-loading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: min(250px, 68vw) !important;
+  min-width: 0 !important;
+  min-height: 54px !important;
+  height: auto !important;
+  padding: 10px 13px !important;
+  border-radius: 15px !important;
+  background: rgba(9, 25, 44, .34) !important;
+  color: #d5deea !important;
+  font-size: 12px !important;
+  text-align: center !important;
+}
+
+.message-media-placeholder.iqx-media-failed {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  width: min(250px, 68vw) !important;
+  min-width: 0 !important;
+  min-height: 66px !important;
+  padding: 10px 12px !important;
+  border: 1px solid rgba(216, 185, 121, .24) !important;
+  border-radius: 14px !important;
+  background: rgba(9, 25, 44, .58) !important;
+  color: #d5deea !important;
+  font-size: 11px !important;
+  text-align: center !important;
+}
+
+.iqx-media-retry {
+  min-height: 32px !important;
+  padding: 5px 13px !important;
+  border: 1px solid rgba(216, 185, 121, .45) !important;
+  border-radius: 999px !important;
+  background: rgba(216, 185, 121, .14) !important;
+  color: #f0dba9 !important;
+  font: inherit !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+}
+
+.message-row .message-bubble:has(.iq-audio-player) {
+  min-width: 0 !important;
+  max-width: min(300px, 84%) !important;
+}
+
+.iq-audio-player {
+  width: min(260px, 68vw) !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* Android keyboard: keep the app viewport stable and let only the
+   conversation history move while the composer remains anchored. */
+@media (max-width: 650px) {
+  .messaging-app,
+  .inbox-panel {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+  }
+
+  .conversation-list {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  html.iqx-chat-open .conversation-list {
+    overflow: hidden !important;
+  }
+
+  html.iqx-chat-open .chat-area {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
