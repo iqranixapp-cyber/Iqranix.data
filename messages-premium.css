@@ -1,0 +1,662 @@
+/* ============================================================
+   IQRANIX — PREMIUM CALL + CONVERSATION EXPERIENCE
+   Additive stylesheet. Loaded after messages.css.
+   Midnight Navy / Champagne Gold identity.
+============================================================ */
+
+:root {
+  --iq-call-bg: #071326;
+  --iq-call-panel: rgba(18, 25, 33, .94);
+  --iq-call-panel-soft: rgba(255,255,255,.065);
+  --iq-call-gold: #d8b979;
+  --iq-call-gold-light: #f0dba9;
+  --iq-call-muted: #aab5c5;
+  --iq-call-red: #e90046;
+}
+
+.call-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9990 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100svh !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left)) !important;
+  background:
+    radial-gradient(ellipse at 50% 36%, rgba(216,185,121,.13), transparent 39%),
+    radial-gradient(ellipse at 50% 100%, rgba(33,57,83,.28), transparent 48%),
+    #071326 !important;
+  color: #f8f5ee !important;
+  isolation: isolate;
+}
+
+.call-overlay[hidden],
+.call-overlay [hidden] {
+  display: none !important;
+}
+
+.active-call-overlay {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+.active-call-overlay[hidden] {
+  display: none !important;
+}
+
+.call-topbar {
+  position: relative !important;
+  z-index: 5;
+  flex: 0 0 auto !important;
+  min-height: 54px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 2px 2px 10px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.call-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0;
+  color: #fff !important;
+  letter-spacing: .13em !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.call-brand .brand-mark {
+  width: 34px !important;
+  height: 34px !important;
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 34px !important;
+  border: 1px solid rgba(216,185,121,.55) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(145deg, rgba(216,185,121,.2), rgba(216,185,121,.04)) !important;
+  color: var(--iq-call-gold-light) !important;
+  font-family: "Playfair Display",serif !important;
+  font-size: 19px !important;
+}
+
+.call-brand small {
+  display: block !important;
+  margin-top: 3px !important;
+  color: var(--iq-call-gold) !important;
+  font-size: 8px !important;
+  letter-spacing: .16em !important;
+}
+
+.call-live {
+  margin-left: auto !important;
+  padding: 7px 10px !important;
+  border: 1px solid rgba(216,185,121,.22) !important;
+  border-radius: 99px !important;
+  background: rgba(216,185,121,.08) !important;
+  color: var(--iq-call-gold-light) !important;
+  font-size: 9px !important;
+  letter-spacing: .12em !important;
+}
+
+.call-live i {
+  background: var(--iq-call-gold) !important;
+  box-shadow: 0 0 0 4px rgba(216,185,121,.12) !important;
+}
+
+.call-audio-menu-wrap {
+  position: relative !important;
+  display: contents !important;
+}
+
+.call-audio-menu-trigger {
+  width: 54px !important;
+  height: 54px !important;
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 54px !important;
+  border: 1px solid rgba(255,255,255,.07) !important;
+  border-radius: 50% !important;
+  background: #1a2229 !important;
+  color: #fff !important;
+}
+
+.call-audio-menu-trigger svg {
+  width: 22px !important;
+  height: 22px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+.call-main-content {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  padding: 4px 0 12px !important;
+}
+
+.call-stage {
+  position: relative !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 16px 8px !important;
+  text-align: center !important;
+}
+
+.call-stage-aura {
+  width: min(72vw, 330px) !important;
+  height: min(72vw, 330px) !important;
+  max-height: 42vh !important;
+  border: 1px solid rgba(216,185,121,.18) !important;
+  background:
+    radial-gradient(circle, rgba(216,185,121,.13), rgba(216,185,121,.035) 52%, transparent 72%) !important;
+  box-shadow: 0 0 80px rgba(216,185,121,.08) !important;
+}
+
+.call-feature-avatar {
+  width: clamp(142px, 39vw, 220px) !important;
+  height: clamp(142px, 39vw, 220px) !important;
+  flex: 0 0 auto !important;
+  border: 1px solid rgba(240,219,169,.42) !important;
+  border-radius: 50% !important;
+  background:
+    linear-gradient(145deg, #e9dfc7, #c8b994) !important;
+  color: #74582b !important;
+  box-shadow:
+    0 0 0 9px rgba(216,185,121,.055),
+    0 18px 65px rgba(0,0,0,.24) !important;
+  font-family: "Playfair Display",serif !important;
+  font-size: clamp(42px, 11vw, 64px) !important;
+}
+
+.call-feature-name {
+  margin-top: 14px !important;
+  color: #fff !important;
+  font-family: "DM Sans",sans-serif !important;
+  font-size: clamp(20px, 5.5vw, 27px) !important;
+  font-weight: 600 !important;
+  letter-spacing: -.025em !important;
+}
+
+.call-status {
+  color: #b7c0ce !important;
+  font-size: 13px !important;
+}
+
+.call-duration {
+  margin-top: 3px !important;
+  color: var(--iq-call-gold-light) !important;
+  font-size: 13px !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: .1em !important;
+}
+
+.call-participant-count {
+  color: #8794a7 !important;
+  font-size: 11px !important;
+}
+
+.call-bottom-panel {
+  position: relative !important;
+  z-index: 8 !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  padding: 12px 0 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.call-controls {
+  position: relative !important;
+  width: min(100%, 540px) !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  padding: 13px clamp(9px, 3vw, 18px) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  gap: clamp(5px, 2.1vw, 15px) !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 38px !important;
+  background: rgba(19,24,29,.96) !important;
+  box-shadow: 0 18px 55px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.035) !important;
+  backdrop-filter: blur(24px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(130%) !important;
+}
+
+.call-controls > .call-control,
+.call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger {
+  position: relative !important;
+  width: clamp(48px, 14vw, 66px) !important;
+  height: clamp(48px, 14vw, 66px) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 66px !important;
+  max-height: 66px !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  border: 1px solid rgba(255,255,255,.025) !important;
+  border-radius: 50% !important;
+  background: #20282e !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  touch-action: manipulation;
+}
+
+.call-controls > .call-control svg,
+.call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger svg {
+  width: clamp(21px, 6vw, 27px) !important;
+  height: clamp(21px, 6vw, 27px) !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+.call-controls > .call-control small,
+.call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger small {
+  display: none !important;
+}
+
+.call-controls .end-call-control {
+  background: var(--iq-call-red) !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,.09) !important;
+  box-shadow: 0 8px 24px rgba(233,0,70,.23) !important;
+}
+
+.call-controls .end-call-control svg {
+  transform: rotate(135deg) !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+.call-controls #speakerCallButton.active,
+.call-controls #muteCallButton.active,
+.call-controls #cameraCallButton.active {
+  background: #f4f0e8 !important;
+  color: #17202a !important;
+}
+
+.call-controls #cameraCallButton[aria-pressed="false"] {
+  opacity: .62 !important;
+}
+
+.call-audio-menu {
+  position: absolute !important;
+  right: 0 !important;
+  bottom: calc(100% + 14px) !important;
+  top: auto !important;
+  z-index: 30 !important;
+  width: min(290px, calc(100vw - 36px)) !important;
+  padding: 12px !important;
+  border: 1px solid rgba(216,185,121,.2) !important;
+  border-radius: 20px !important;
+  background: #111c2a !important;
+  color: #f6f2e9 !important;
+  box-shadow: 0 20px 55px rgba(0,0,0,.4) !important;
+}
+
+.call-audio-menu > p {
+  color: var(--iq-call-gold) !important;
+  letter-spacing: .14em !important;
+}
+
+.call-audio-option {
+  min-height: 56px !important;
+  border-radius: 13px !important;
+}
+
+.call-audio-option svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+
+.call-audio-option strong {
+  color: #fff !important;
+}
+
+.call-audio-option small,
+.call-audio-note {
+  color: #aab5c5 !important;
+}
+
+.call-participant-management {
+  max-height: 34vh !important;
+  overflow: auto !important;
+  margin-bottom: 12px !important;
+  border: 1px solid rgba(216,185,121,.2) !important;
+  border-radius: 20px !important;
+  background: #111c2a !important;
+}
+
+.incoming-call-overlay {
+  align-items: center !important;
+  justify-content: center !important;
+  padding:
+    max(22px, env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right))
+    max(22px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left)) !important;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(216,185,121,.14), transparent 42%),
+    #071326 !important;
+}
+
+.incoming-call-card {
+  width: min(100%, 430px) !important;
+  padding: clamp(25px, 7vw, 42px) clamp(20px, 6vw, 34px) !important;
+  border: 1px solid rgba(216,185,121,.18) !important;
+  border-radius: 32px !important;
+  background: rgba(17,27,41,.86) !important;
+  box-shadow: 0 28px 90px rgba(0,0,0,.35) !important;
+  backdrop-filter: blur(20px) !important;
+}
+
+.incoming-call-card h2 {
+  color: #fff !important;
+  font-size: clamp(24px, 6vw, 31px) !important;
+}
+
+.incoming-call-card .call-subtitle {
+  color: #aab5c5 !important;
+}
+
+.incoming-actions {
+  gap: clamp(30px, 14vw, 72px) !important;
+  margin-top: 32px !important;
+}
+
+.incoming-actions .call-control {
+  width: clamp(62px, 18vw, 76px) !important;
+  height: clamp(62px, 18vw, 76px) !important;
+  border: 0 !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.24) !important;
+}
+
+.incoming-actions .decline-control {
+  background: #e90046 !important;
+}
+
+.incoming-actions .accept-control {
+  background: #0a986b !important;
+}
+
+.local-call-video {
+  position: absolute !important;
+  z-index: 4 !important;
+  top: 12px !important;
+  right: 10px !important;
+  width: clamp(88px, 26vw, 132px) !important;
+  height: clamp(124px, 35vw, 180px) !important;
+  border: 1px solid rgba(216,185,121,.45) !important;
+  border-radius: 18px !important;
+  object-fit: cover !important;
+  background: #111 !important;
+}
+
+.remote-call-video {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  background: #050a11 !important;
+}
+
+.active-call-overlay:has(.remote-call-video:not([hidden])) .call-stage {
+  z-index: 2 !important;
+  justify-content: flex-end !important;
+  padding-bottom: 18px !important;
+  background: linear-gradient(transparent 48%, rgba(0,0,0,.45)) !important;
+}
+
+.active-call-overlay:has(.remote-call-video:not([hidden])) .call-feature-avatar {
+  display: none !important;
+}
+
+.active-call-overlay:has(.remote-call-video:not([hidden])) .call-main-content {
+  background: #050a11 !important;
+}
+
+.call-remote-audio-container {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+/* Conversation search: quiet, precise and compact. */
+.search-wrap {
+  min-height: 46px !important;
+  height: 46px !important;
+  margin: 0 18px 18px !important;
+  padding: 0 15px !important;
+  gap: 11px !important;
+  border: 1px solid rgba(216,185,121,.13) !important;
+  border-radius: 15px !important;
+  background: rgba(4,12,23,.48) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.025) !important;
+  transition: border-color .18s, background .18s, box-shadow .18s !important;
+}
+
+.search-wrap:focus-within {
+  border-color: rgba(216,185,121,.48) !important;
+  background: rgba(4,12,23,.72) !important;
+  box-shadow: 0 0 0 3px rgba(216,185,121,.07) !important;
+}
+
+.search-wrap > svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: #b7a27c !important;
+  stroke-width: 1.8 !important;
+}
+
+.search-wrap input {
+  font-size: 13px !important;
+  letter-spacing: .005em !important;
+}
+
+.search-wrap input::placeholder {
+  color: #8c98a9 !important;
+}
+
+.search-wrap button {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+}
+
+.search-wrap button:hover {
+  background: rgba(216,185,121,.09) !important;
+  color: var(--iq-call-gold-light) !important;
+}
+
+/* Voice notes become inline audio messages rather than mini cards. */
+.iq-audio-player {
+  width: min(300px, 72vw) !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 3px 0 !important;
+  grid-template-columns: 38px minmax(0,1fr) !important;
+  gap: 10px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.iq-audio-play {
+  width: 36px !important;
+  height: 36px !important;
+  border: 0 !important;
+  background: rgba(216,185,121,.14) !important;
+  color: var(--iq-call-gold-light) !important;
+  font-size: 14px !important;
+}
+
+.iq-audio-content {
+  gap: 4px !important;
+}
+
+.iq-audio-waveform {
+  min-width: 0 !important;
+  height: 28px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 2px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.iq-audio-waveform span {
+  width: 3px !important;
+  min-width: 2px !important;
+  max-width: 4px !important;
+  height: var(--bar-height, 12px) !important;
+  border-radius: 5px !important;
+  background: rgba(216,185,121,.42) !important;
+}
+
+.iq-audio-waveform span.played {
+  background: var(--iq-call-gold-light) !important;
+}
+
+.iq-audio-meta {
+  color: inherit !important;
+  opacity: .68 !important;
+  font-size: 9px !important;
+}
+
+.message-row.sent .iq-audio-play {
+  background: rgba(7,19,38,.12) !important;
+  color: #735a2f !important;
+}
+
+.message-row.sent .iq-audio-waveform span {
+  background: rgba(115,90,47,.3) !important;
+}
+
+.message-row.sent .iq-audio-waveform span.played {
+  background: #8b6c36 !important;
+}
+
+.composer-shell {
+  min-height: 54px !important;
+  border-radius: 20px !important;
+  border-color: rgba(216,185,121,.2) !important;
+  box-shadow: 0 9px 28px rgba(0,0,0,.12) !important;
+}
+
+.composer-tool,
+.send-button {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 14px !important;
+}
+
+.composer-tool svg,
+.send-button svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.8 !important;
+}
+
+@media (max-width: 390px) {
+  .call-overlay {
+    padding-left: max(10px, env(safe-area-inset-left)) !important;
+    padding-right: max(10px, env(safe-area-inset-right)) !important;
+  }
+  .call-controls {
+    gap: 5px !important;
+    padding: 10px 7px !important;
+    border-radius: 32px !important;
+  }
+  .call-controls > .call-control,
+  .call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger {
+    width: clamp(46px, 13.4vw, 54px) !important;
+    height: clamp(46px, 13.4vw, 54px) !important;
+  }
+}
+
+@media (max-height: 650px) {
+  .call-topbar {
+    min-height: 42px !important;
+    padding-bottom: 2px !important;
+  }
+  .call-brand .brand-mark {
+    width: 29px !important;
+    height: 29px !important;
+    flex-basis: 29px !important;
+  }
+  .call-main-content {
+    padding: 0 !important;
+  }
+  .call-stage {
+    gap: 4px !important;
+    padding: 4px !important;
+  }
+  .call-feature-avatar {
+    width: clamp(104px, 27vh, 150px) !important;
+    height: clamp(104px, 27vh, 150px) !important;
+  }
+  .call-feature-name {
+    margin-top: 4px !important;
+    font-size: 19px !important;
+  }
+  .call-bottom-panel {
+    padding-top: 5px !important;
+  }
+  .call-controls {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+  }
+  .call-controls > .call-control,
+  .call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger {
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-overlay *,
+  .search-wrap,
+  .iq-audio-player * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
