@@ -1,0 +1,282 @@
+/* IQRANIX MESSAGES — QUALITY PASS 2026-12 */
+:root {
+  --iqx-surface: #0d1d33;
+  --iqx-surface-raised: #142944;
+  --iqx-ink: #e7edf5;
+  --iqx-ink-soft: #bac6d5;
+  --iqx-gold: #d8b979;
+  --iqx-border: rgba(216,185,121,.19);
+}
+html, body { overscroll-behavior: none; }
+body { background: #071326 !important; color: var(--iqx-ink); }
+.messaging-app {
+  min-height: 100svh !important;
+  height: 100svh !important;
+  overflow: hidden !important;
+}
+.conversation-panel, .active-chat { min-height: 0 !important; }
+.active-chat {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chat-header {
+  flex: 0 0 auto !important;
+  background: rgba(10,25,45,.97) !important;
+  border-bottom: 1px solid var(--iqx-border) !important;
+  min-height: 68px !important;
+}
+.contact-heading strong { color: #f3f5f8 !important; }
+.contact-status, .contact-status span { color: #b8c4d2 !important; }
+.contact-status i { background: var(--iqx-gold) !important; }
+.chat-area {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(ellipse at 15% 8%, rgba(216,185,121,.055), transparent 40%),
+    #0a192c !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(216,185,121,.3) transparent;
+}
+.message-list { padding: 14px clamp(12px,3vw,26px) 24px !important; }
+.message-bubble {
+  max-width: min(88%, 620px) !important;
+  background: #172c46 !important;
+  border: 1px solid rgba(197,211,228,.13) !important;
+  color: #edf2f8 !important;
+  box-shadow: 0 7px 22px rgba(0,0,0,.13) !important;
+}
+.message-row.sent .message-bubble {
+  background: linear-gradient(145deg,#e8d8b4,#d8c49b) !important;
+  color: #182438 !important;
+  border-color: rgba(216,185,121,.48) !important;
+}
+.message-time { color: #aab8c8 !important; }
+.message-row.sent .message-time { color: #6c5a3d !important; }
+.message-date-stamp {
+  display: flex;
+  justify-content: center;
+  margin: 17px auto 15px;
+  width: fit-content;
+  padding: 6px 12px;
+  border: 1px solid rgba(216,185,121,.17);
+  border-radius: 99px;
+  background: rgba(18,39,63,.92);
+  color: #c9d2de;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .035em;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12);
+}
+.message-row .message-video {
+  display: block !important;
+  width: min(360px, 78vw) !important;
+  max-width: 100% !important;
+  max-height: min(62vh, 520px) !important;
+  aspect-ratio: auto;
+  object-fit: contain !important;
+  background: #030914 !important;
+  border: 1px solid rgba(216,185,121,.23) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 9px 28px rgba(0,0,0,.2);
+}
+.message-media-placeholder {
+  min-width: min(260px,68vw) !important;
+  min-height: 150px !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg,#1b304a,#10223a) !important;
+  border: 1px solid rgba(216,185,121,.18) !important;
+  color: #c4cfdd !important;
+}
+.iq-audio-player {
+  width: min(330px, 76vw) !important;
+  padding: 8px 10px !important;
+  border-radius: 15px !important;
+  background: rgba(7,19,38,.24) !important;
+  grid-template-columns: 42px minmax(0,1fr) !important;
+  gap: 11px !important;
+}
+.iq-audio-play {
+  width: 40px !important;
+  height: 40px !important;
+  border: 1px solid rgba(216,185,121,.32) !important;
+  border-radius: 50% !important;
+  background: #d8b979 !important;
+  color: #132238 !important;
+}
+.iq-audio-waveform { height: 34px !important; touch-action: pan-y; }
+.iq-audio-waveform span { min-width: 2px !important; border-radius: 4px !important; }
+.iq-audio-meta { font-size: 10px !important; color: #c3cedb !important; }
+.message-row.sent .iq-audio-meta { color: #5d513c !important; }
+.composer-area {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 12 !important;
+  padding: 10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) !important;
+  background: rgba(7,19,38,.98) !important;
+  border-top: 1px solid rgba(216,185,121,.17) !important;
+}
+.composer-shell {
+  min-height: 62px !important;
+  border: 1px solid rgba(216,185,121,.26) !important;
+  border-radius: 30px !important;
+  background: #122741 !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22) !important;
+  padding: 5px 6px !important;
+}
+.composer-plus {
+  width: 46px !important;
+  height: 46px !important;
+  flex: 0 0 46px !important;
+  border: 1px solid rgba(216,185,121,.5) !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg,#263b55,#13263e) !important;
+  color: #f0dba9 !important;
+}
+.composer-plus svg { width: 23px !important; height: 23px !important; stroke-width: 2.4 !important; }
+.composer-shell textarea {
+  min-width: 0 !important;
+  max-height: 120px !important;
+  color: #f2f5f9 !important;
+  caret-color: var(--iqx-gold) !important;
+}
+.composer-shell textarea::placeholder { color: #9eacbe !important; }
+.composer-tool, .send-button { touch-action: manipulation; }
+.send-button {
+  width: 46px !important;
+  height: 46px !important;
+  flex: 0 0 46px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg,#f0dba9,#c8a765) !important;
+  color: #10213a !important;
+}
+.composer-caption { color: #8393a8 !important; }
+.conversation-topline > span { display: none !important; }
+.conversation-item {
+  min-height: 78px !important;
+  border-bottom: 1px solid rgba(216,185,121,.075) !important;
+}
+.conversation-topline strong { color: #edf1f6 !important; }
+.conversation-bottomline p { color: #aebaca !important; }
+.unread-count {
+  display: inline-grid !important;
+  place-items: center !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  padding: 0 5px !important;
+  border-radius: 50px !important;
+  background: #d8b979 !important;
+  color: #102039 !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 8px rgba(216,185,121,.18);
+}
+.inbox-panel { background: linear-gradient(180deg,#0c1d33,#09172a) !important; }
+.conversation-list { scrollbar-width: thin; scrollbar-color: rgba(216,185,121,.22) transparent; }
+.search-wrap { background: #10233b !important; }
+.search-wrap input { color: #eef2f7 !important; }
+.search-wrap input::placeholder { color: #93a2b5 !important; }
+.list-meta, .inbox-footer { color: #9eacbe !important; }
+
+/* Keep the bottom navigation outside the keyboard/chat viewport. */
+html.iqx-chat-open #communityNavMount,
+html.iqx-chat-open .community-bottom-nav,
+html.iqx-chat-open .community-nav,
+html.iqx-chat-open .bottom-nav,
+body.chat-open #communityNavMount,
+body.chat-open .community-bottom-nav,
+body.chat-open .community-nav,
+body.chat-open .bottom-nav {
+  display: none !important;
+}
+html.iqx-chat-open, html.iqx-chat-open body {
+  height: 100% !important;
+  overflow: hidden !important;
+}
+html.iqx-chat-open .messaging-app {
+  height: 100dvh !important;
+  min-height: 0 !important;
+}
+html.iqx-chat-open .active-chat {
+  height: 100dvh !important;
+  min-height: 0 !important;
+}
+html.iqx-chat-open .chat-area { min-height: 0 !important; }
+html.iqx-chat-open .composer-area { padding-bottom: max(8px,env(safe-area-inset-bottom)) !important; }
+
+/* WhatsApp-inspired video stage: remote feed fills the stage; self-view is draggable PiP. */
+#callOverlay.iqx-video-call .call-main-content { position: relative !important; display:block !important; padding:0 !important; background:#030914 !important; }
+#callOverlay.iqx-video-call .call-stage { position:absolute !important; inset:0 !important; z-index:1 !important; pointer-events:none !important; justify-content:flex-end !important; padding:0 16px 16px !important; background:linear-gradient(transparent 60%,rgba(0,0,0,.52)) !important; }
+#callOverlay.iqx-video-call .call-stage-aura,
+#callOverlay.iqx-video-call .call-feature-avatar { display:none !important; }
+#callOverlay.iqx-video-call .call-feature-name,
+#callOverlay.iqx-video-call .call-status,
+#callOverlay.iqx-video-call .call-duration,
+#callOverlay.iqx-video-call .call-participant-count { position:relative !important; z-index:3 !important; text-shadow:0 2px 8px #000 !important; }
+#callOverlay.iqx-video-call .call-participants-grid { position:absolute !important; inset:0 !important; z-index:2 !important; width:100% !important; height:100% !important; }
+#callOverlay.iqx-video-call .livekit-participant-tile { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-width:none !important; max-height:none !important; border:0 !important; border-radius:0 !important; background:#030914 !important; overflow:hidden !important; }
+#callOverlay.iqx-video-call .livekit-participant-tile:not(.iqx-local-tile) .remote-call-video { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:cover !important; border-radius:0 !important; }
+#callOverlay.iqx-video-call .livekit-participant-tile:not(.iqx-local-tile) .participant-avatar,
+#callOverlay.iqx-video-call .livekit-participant-tile:not(.iqx-local-tile) .participant-name { display:none !important; }
+#callOverlay.iqx-video-call .livekit-participant-tile.iqx-local-tile {
+  inset:auto 16px 18px auto !important;
+  width:clamp(104px,28vw,144px) !important;
+  height:clamp(148px,38vw,196px) !important;
+  z-index:8 !important;
+  border:2px solid rgba(240,219,169,.85) !important;
+  border-radius:18px !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.4) !important;
+  overflow:hidden !important;
+  touch-action:none !important;
+  cursor:grab !important;
+}
+#callOverlay.iqx-video-call .iqx-local-tile .local-call-video { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:cover !important; border-radius:16px !important; }
+#callOverlay.iqx-video-call .iqx-local-tile .participant-avatar,
+#callOverlay.iqx-video-call .iqx-local-tile .participant-name { display:none !important; }
+#callOverlay.iqx-video-call .call-bottom-panel { position:relative !important; z-index:12 !important; }
+#callOverlay.iqx-video-call .call-controls { background:rgba(14,22,31,.96) !important; }
+
+/* Audio-only call: clear participant identity, no fake video/photo tile. */
+#callOverlay:not(.iqx-video-call) .call-participants-grid { display:none !important; }
+.call-audio-menu { background:#12243a !important; border-color:rgba(216,185,121,.26) !important; }
+.call-audio-option { color:#f1f4f8 !important; }
+.call-audio-option small, .call-audio-note { color:#b6c2d0 !important; }
+
+@media (max-width:650px) {
+  .messaging-app { display:block !important; }
+  .inbox-panel { min-height:100svh !important; height:100svh !important; }
+  .conversation-panel { min-height:0 !important; height:100svh !important; }
+  .active-chat { height:100svh !important; }
+  .chat-header { padding-top:max(6px,env(safe-area-inset-top)) !important; }
+  .message-bubble { max-width:90% !important; }
+  .message-row .message-video { width:min(360px,78vw) !important; max-height:55svh !important; }
+  .composer-caption { display:none !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .message-bubble, .composer-shell, .conversation-item, .call-controls * { transition:none !important; animation:none !important; }
+}
+
+/* In group video calls keep one large active speaker and compact secondary feeds. */
+#callOverlay.iqx-video-call .livekit-participant-tile.iqx-secondary-remote {
+  inset: 14px auto auto 14px !important;
+  width: clamp(92px,24vw,128px) !important;
+  height: clamp(130px,31vw,170px) !important;
+  z-index: 7 !important;
+  border: 1px solid rgba(240,219,169,.72) !important;
+  border-radius: 15px !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.34) !important;
+}
+#callOverlay.iqx-video-call .iqx-secondary-remote .remote-call-video {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  border-radius:14px !important;
+}
