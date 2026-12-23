@@ -1,0 +1,437 @@
+/* ============================================================
+   IQRANIX — CHAT & CALL EXPERIENCE REFINEMENT
+   Add after messages-premium.css.
+   Keeps messages.css and messages.js intact.
+============================================================ */
+
+:root {
+  --iqx-gold: #d8b979;
+  --iqx-gold-light: #f0dba9;
+  --iqx-navy: #071326;
+  --iqx-panel: #101f34;
+  --iqx-nav-height: 58px;
+}
+
+/* The community navigation is moved directly under <html> by
+   community-nav.js. Hide it during a conversation and all calls. */
+html.iqx-chat-open #communityNavMount,
+html.iqx-call-open #communityNavMount {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* An open chat owns the complete app viewport. Only the message
+   history scrolls; the header and composer remain in place. */
+@media (max-width: 650px) {
+  html.iqx-chat-open,
+  html.iqx-chat-open body {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  html.iqx-chat-open .messaging-app,
+  html.iqx-chat-open .messaging-app.chat-open {
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html.iqx-chat-open .messaging-app.chat-open .conversation-panel {
+    position: fixed !important;
+    inset: 0 !important;
+    bottom: 0 !important;
+    z-index: 80 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    overflow: hidden !important;
+    background: var(--bg, #071326) !important;
+  }
+
+  html.iqx-chat-open .active-chat {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  html.iqx-chat-open .chat-header {
+    flex: 0 0 64px !important;
+    min-height: 64px !important;
+  }
+
+  html.iqx-chat-open .chat-area {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  html.iqx-chat-open .composer-area {
+    position: relative !important;
+    z-index: 4 !important;
+    flex: 0 0 auto !important;
+    padding: 9px 12px max(10px, env(safe-area-inset-bottom, 0px)) !important;
+    background: linear-gradient(180deg, #0b1a2d, #071326) !important;
+  }
+
+  html.iqx-chat-open .composer-caption {
+    display: none !important;
+  }
+}
+
+/* The attachment action becomes one clear, premium plus button.
+   The original ID and click handler are preserved. */
+#attachmentButton {
+  position: relative !important;
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  display: grid !important;
+  place-items: center !important;
+  align-self: center !important;
+  border: 1px solid rgba(216,185,121,.24) !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, rgba(216,185,121,.16), rgba(216,185,121,.055)) !important;
+  color: var(--iqx-gold-light) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 4px 14px rgba(0,0,0,.16) !important;
+}
+
+#attachmentButton svg {
+  display: none !important;
+}
+
+#attachmentButton::before {
+  content: "+" !important;
+  display: block !important;
+  margin-top: -2px !important;
+  color: currentColor !important;
+  font-family: "DM Sans", sans-serif !important;
+  font-size: 31px !important;
+  font-weight: 300 !important;
+  line-height: 1 !important;
+}
+
+#attachmentButton:active {
+  transform: scale(.94) !important;
+  background: rgba(216,185,121,.22) !important;
+}
+
+/* Composer: a calmer, single-line-first layout. */
+.composer-shell {
+  min-height: 58px !important;
+  padding: 6px 7px !important;
+  gap: 7px !important;
+  border: 1px solid rgba(216,185,121,.22) !important;
+  border-radius: 29px !important;
+  background: linear-gradient(145deg, #11243d, #0b1a2e) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.19), inset 0 1px rgba(255,255,255,.035) !important;
+}
+
+#messageInput {
+  min-width: 0 !important;
+  min-height: 42px !important;
+  max-height: 112px !important;
+  padding: 11px 3px 9px !important;
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+#messageInput::placeholder {
+  color: #8795a8 !important;
+}
+
+#voiceNoteButton {
+  width: 39px !important;
+  height: 42px !important;
+  flex: 0 0 39px !important;
+  align-self: center !important;
+  border-radius: 50% !important;
+  color: #c7d0dc !important;
+}
+
+#voiceNoteButton svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+
+.send-button {
+  width: 43px !important;
+  height: 43px !important;
+  flex: 0 0 43px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, #f0dba9, #c5a568) !important;
+  color: #172338 !important;
+  box-shadow: 0 5px 15px rgba(0,0,0,.2) !important;
+}
+
+/* Search: quieter outline, consistent rounded geometry. */
+.search-wrap {
+  min-height: 48px !important;
+  border: 1px solid rgba(216,185,121,.18) !important;
+  border-radius: 25px !important;
+  background: linear-gradient(145deg, #11243d, #0c1b30) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.025) !important;
+}
+
+.search-wrap input {
+  min-width: 0 !important;
+  font-size: 13px !important;
+}
+
+.search-wrap > svg {
+  color: #b7a071 !important;
+}
+
+/* Voice messages are compact audio bubbles, not nested cards. */
+.iq-audio-player {
+  width: min(260px, 68vw) !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 48px !important;
+  grid-template-columns: 34px minmax(0,1fr) !important;
+  gap: 9px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.iq-audio-play {
+  width: 32px !important;
+  height: 32px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(216,185,121,.16) !important;
+  color: var(--iqx-gold-light) !important;
+  font-size: 13px !important;
+}
+
+.iq-audio-content {
+  min-width: 0 !important;
+  gap: 2px !important;
+}
+
+.iq-audio-waveform {
+  height: 26px !important;
+  min-width: 0 !important;
+  gap: 2px !important;
+}
+
+.iq-audio-waveform span {
+  width: 2px !important;
+  min-width: 2px !important;
+  max-width: 3px !important;
+  border-radius: 4px !important;
+}
+
+.iq-audio-meta {
+  display: flex !important;
+  justify-content: space-between !important;
+  font-size: 9px !important;
+  line-height: 1 !important;
+}
+
+/* Keep the parent message bubble restrained around voice notes. */
+.message-row .message-bubble:has(.iq-audio-player) {
+  min-width: 0 !important;
+  padding: 9px 11px !important;
+}
+
+.message-row.sent .message-bubble:has(.iq-audio-player) {
+  background: linear-gradient(145deg, #243b59, #1a2d47) !important;
+}
+
+.message-row.received .message-bubble:has(.iq-audio-player) {
+  background: linear-gradient(145deg, #132840, #102238) !important;
+}
+
+/* Calls must cover every page layer, including the navigation mount.
+   This fixes the dock being hidden behind the global bottom bar. */
+html.iqx-call-open .call-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483001 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100svh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  padding:
+    max(12px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    max(12px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px)) !important;
+}
+
+html.iqx-call-open .call-overlay[hidden] {
+  display: none !important;
+}
+
+html.iqx-call-open .active-call-overlay {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+html.iqx-call-open .call-topbar {
+  flex: 0 0 auto !important;
+  min-height: 48px !important;
+}
+
+html.iqx-call-open .call-main-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 4px 0 8px !important;
+}
+
+html.iqx-call-open .call-stage {
+  min-height: 0 !important;
+  padding: 8px 4px !important;
+  gap: 7px !important;
+}
+
+html.iqx-call-open .call-feature-avatar {
+  width: clamp(112px, 31vw, 188px) !important;
+  height: clamp(112px, 31vw, 188px) !important;
+  max-width: 42vw !important;
+  max-height: 30vh !important;
+}
+
+html.iqx-call-open .call-bottom-panel {
+  position: relative !important;
+  z-index: 10 !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  padding: 7px 0 max(5px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+html.iqx-call-open .call-controls {
+  width: min(100%, 520px) !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  padding: 10px clamp(7px, 2vw, 14px) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: clamp(4px, 1.5vw, 12px) !important;
+  justify-items: center !important;
+  align-items: center !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 38px !important;
+  background: rgba(18,24,30,.96) !important;
+  box-shadow: 0 16px 44px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.04) !important;
+  backdrop-filter: blur(22px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+}
+
+html.iqx-call-open .call-controls > .call-control,
+html.iqx-call-open .call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger {
+  width: clamp(45px, 13.5vw, 62px) !important;
+  height: clamp(45px, 13.5vw, 62px) !important;
+  max-width: 62px !important;
+  max-height: 62px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+}
+
+html.iqx-call-open .call-controls > .call-control svg,
+html.iqx-call-open .call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger svg {
+  width: clamp(20px, 6vw, 26px) !important;
+  height: clamp(20px, 6vw, 26px) !important;
+}
+
+html.iqx-call-open .call-controls > .call-control small,
+html.iqx-call-open .call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger small {
+  display: none !important;
+}
+
+html.iqx-call-open .call-controls .end-call-control {
+  background: #e90046 !important;
+  color: #fff !important;
+}
+
+html.iqx-call-open .call-audio-menu {
+  z-index: 2147483002 !important;
+  bottom: calc(100% + 12px) !important;
+}
+
+html.iqx-call-open .call-participant-management {
+  z-index: 2147483002 !important;
+  bottom: calc(100% + 12px) !important;
+}
+
+@media (max-width: 360px) {
+  html.iqx-call-open .call-overlay {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  html.iqx-call-open .call-controls {
+    gap: 3px !important;
+    padding-inline: 5px !important;
+  }
+
+  html.iqx-call-open .call-controls > .call-control,
+  html.iqx-call-open .call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger {
+    width: 45px !important;
+    height: 45px !important;
+  }
+}
+
+@media (max-height: 620px) {
+  html.iqx-call-open .call-topbar {
+    min-height: 40px !important;
+  }
+
+  html.iqx-call-open .call-feature-avatar {
+    width: clamp(92px, 24vh, 132px) !important;
+    height: clamp(92px, 24vh, 132px) !important;
+  }
+
+  html.iqx-call-open .call-feature-name {
+    margin-top: 4px !important;
+    font-size: 18px !important;
+  }
+
+  html.iqx-call-open .call-controls {
+    padding-block: 7px !important;
+  }
+
+  html.iqx-call-open .call-controls > .call-control,
+  html.iqx-call-open .call-controls > .call-audio-menu-wrap > .call-audio-menu-trigger {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+/* Avoid decorative movement when the user requests reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .iq-audio-player *,
+  .call-overlay * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
