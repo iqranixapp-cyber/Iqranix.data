@@ -394,3 +394,431 @@ window.IQRANIX_HISTORY = {
             ],
             related: ["arabia-before-islam-overview", "mecca-kaaba-before-islam"]
         },
+/* ============================================================
+   IQRANIX — ISLAMIC HISTORY DATA
+   PART 02 — THE MAKkan YEARS: FROM THE FIRST REVELATION
+   THROUGH THE HIJRAH PREPARATIONS
+
+   APPEND INSTRUCTIONS:
+   Append this entire file directly after Part 01.
+   Do not create a second window.IQRANIX_HISTORY assignment.
+   This segment contains article objects only.
+   It intentionally ends with a comma for Part 03.
+============================================================ */
+
+{
+    id: "prophetic-lineage-context",
+    topicId: "prophetic-lineage",
+    categoryId: "prophetic-era",
+    subcategoryId: "early-life",
+    categoryLabel: "The Prophetic Era",
+    title: "The Lineage and Family Background of Prophet Muhammad",
+    subtitle: "Banu Hashim, Quraysh and the social setting of Makkah",
+    dateLabel: "Late sixth century CE",
+    readingTime: "12 min read",
+    summary: "An introduction to the Prophet's family background and the clan structures of Makkah, distinguishing the Islamic biographical tradition from what can be independently established about late antique Arabia.",
+    content: `
+      <h2>Quraysh and Makkah</h2>
+      <p>Prophet Muhammad ibn Abdullah was born into Quraysh, the leading tribal confederation associated with Makkah in the Islamic historical tradition. Within Quraysh, his family belonged to Banu Hashim, a clan named after Hashim ibn Abd Manaf. Tribal affiliation shaped social identity, alliances, protection and public responsibility in much of Arabian society. It should not, however, be treated as a simple system in which every member of a clan possessed equal wealth or influence.</p>
+      <p>The Qur'anic chapter known as Quraysh (Qur'an 106) refers to the security and journeys associated with Quraysh. Muslim exegetes traditionally connect this passage with the community's seasonal journeys and the sanctuary at Makkah. The precise economic scale and organization of Makkah in the decades before Islam remain subjects of historical discussion. The Qur'anic passage is important evidence for the religious memory of Quraysh, but it does not provide a detailed commercial history.</p>
+
+      <h2>The Prophet's family</h2>
+      <p>In the standard sira account, Muhammad's father was Abdullah ibn Abd al-Muttalib and his mother was Aminah bint Wahb. His grandfather, Abd al-Muttalib, is remembered in the Islamic tradition as an important figure connected with the sanctuary. His uncle Abu Talib later became his guardian and provided clan protection during the Makkan period. These family relationships are central to the traditional biography.</p>
+      <p>Muslim genealogical works preserve a lineage tracing the Prophet through Isma'il to Ibrahim. The religious significance of this lineage is clear within Islamic tradition. The farther-back genealogical links are not all independently verifiable by modern historical methods, and published accounts should distinguish the traditional genealogy from what contemporary historians can document.</p>
+
+      <h2>Why clan protection mattered</h2>
+      <p>In the social setting described by early Muslim sources, a person's clan could provide protection when disputes arose. Muhammad's position as a member of Banu Hashim helped explain why opposition to his message did not immediately result in his expulsion or killing. Abu Talib's protection was especially significant, even though the sira sources describe Abu Talib as not accepting Islam.</p>
+      <p>This context helps explain the political and social pressures of the Makkan period. It should not be reduced to a claim that all Quraysh acted together or that every member of Banu Hashim supported the new religious movement. The sources describe disagreements, individual choices and changing alliances.</p>
+
+      <h2>Historical method</h2>
+      <p>The principal narrative sources for the Prophet's family and early life were compiled after the events they describe. Ibn Ishaq's sira, preserved through later transmitters and editors, is foundational for the traditional narrative. Hadith collections preserve reports with their own transmission histories. The Qur'an is the earliest Islamic textual source, but it is not a continuous biography. Modern historians compare these bodies of evidence and remain careful about claims that cannot be independently confirmed.</p>
+      <h2>Key points</h2>
+      <ul>
+        <li>Muhammad is traditionally identified as belonging to Banu Hashim of Quraysh.</li>
+        <li>His father is named Abdullah and his mother Aminah in the standard Muslim biography.</li>
+        <li>His uncle Abu Talib is described as his guardian and protector during the Makkan years.</li>
+        <li>Traditional genealogy and independently verifiable historical evidence are not identical categories.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah Quraysh", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 106; read alongside classical tafsir for the traditional interpretation of Quraysh's journeys and security.", url: "https://quran.com/106" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "A foundational early sira compilation, preserved through later transmission.", url: "https://global.oup.com/academic/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Modern study of the evidence and methods used to investigate Muhammad's life.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["birth-childhood-prophet-muhammad", "late-antique-arabia-context"]
+},
+
+{
+    id: "life-before-revelation",
+    topicId: "life-before-revelation",
+    categoryId: "prophetic-era",
+    subcategoryId: "early-life",
+    categoryLabel: "The Prophetic Era",
+    title: "Muhammad's Life Before the First Revelation",
+    subtitle: "Work, reputation, family life and the years before prophethood",
+    dateLabel: "Before c. 610 CE",
+    readingTime: "13 min read",
+    summary: "What the early Muslim biographical tradition reports about Muhammad's life before the Qur'anic revelation, with attention to the limits of the surviving evidence.",
+    content: `
+      <h2>Growing up in Makkah</h2>
+      <p>The standard Muslim biography reports that Muhammad experienced the loss of his father before his birth or during his earliest infancy, and that his mother Aminah died when he was still a child. He was then cared for by his grandfather Abd al-Muttalib and, after his grandfather's death, by his uncle Abu Talib. Details of his childhood are preserved primarily in sira and later biographical literature.</p>
+      <p>Traditional accounts also describe a period of nursing outside Makkah, in the care of Halimah al-Sa'diyyah. These reports became an important part of Muslim devotional biography. As with many childhood narratives from antiquity, the details cannot all be independently checked against contemporary records.</p>
+
+      <h2>Work and public reputation</h2>
+      <p>Muslim biographical sources describe Muhammad as engaging in trade and travelling in commercial contexts. They also remember him by the honorific al-Amin, commonly translated as “the trustworthy.” This reputation is presented in the sira as part of the explanation for why people entrusted him with responsibilities and why his later message was taken seriously by some of his contemporaries.</p>
+      <p>These accounts should be read as part of the early Muslim memory of the Prophet. The surviving sources do not provide a modern employment record or a detailed day-by-day account of his activities. It is therefore better to describe the broad traditional account than to invent precise itineraries, business arrangements or conversations.</p>
+
+      <h2>Marriage to Khadijah</h2>
+      <p>The standard sira narrative says that Muhammad married Khadijah bint Khuwaylid before the beginning of revelation. Khadijah is remembered as a respected businesswoman and as the first person to affirm his prophethood. The marriage is commonly dated to the period when Muhammad was about 25 years old.</p>
+      <p>Many popular biographies state that Khadijah was 40 at the time of the marriage. That age is widely repeated in the traditional narrative, but other reports and modern discussions have questioned the precision of the figure. A careful historical account should present 40 as the commonly reported traditional age rather than as an uncontested fact.</p>
+      <p>The sources describe their household as having children, including daughters remembered by name in Islamic tradition. The exact reconstruction of family chronology varies among reports. Khadijah's support is central to the Muslim account of the earliest period of revelation.</p>
+
+      <h2>Reflection and retreat</h2>
+      <p>In the traditional account, Muhammad sometimes withdrew for worship and reflection at the cave of Hira, in the hills near Makkah. The first revelation is associated with this setting. The narrative should not be embellished with unsupported details about the exact frequency, duration or content of every retreat.</p>
+
+      <h2>What can be said with confidence?</h2>
+      <p>The broad outline of the pre-revelation life is well established within Muslim tradition: Muhammad belonged to Quraysh, experienced early family losses, was cared for by relatives, married Khadijah and was associated with Hira before revelation. The detailed narrative depends mainly on later preserved reports. Modern historical study evaluates those reports rather than treating every detail as equally certain.</p>
+      <h2>Key points</h2>
+      <ul>
+        <li>The sira tradition describes Muhammad's early care by his grandfather and uncle.</li>
+        <li>He is remembered in Muslim sources as al-Amin, the trustworthy.</li>
+        <li>His marriage to Khadijah preceded the beginning of revelation.</li>
+        <li>Khadijah's reported age at marriage is not uniformly agreed upon in historical discussion.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional narrative for Muhammad's early life, marriage and the beginning of revelation.", url: "https://global.oup.com/academic/" },
+      { title: "Muhammad: His Life Based on the Earliest Sources", author: "Martin Lings", publisher: "Islamic Texts Society, 1983", note: "A readable traditional biography; use alongside academic studies when assessing chronology.", url: "https://its.org.uk/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Critical modern discussion of early Islamic historical evidence.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["prophetic-lineage-context", "first-revelation-hira"]
+},
+
+{
+    id: "first-revelation-hira",
+    topicId: "first-revelation",
+    categoryId: "prophetic-era",
+    subcategoryId: "makkan-period",
+    categoryLabel: "The Prophetic Era",
+    title: "The First Revelation at the Cave of Hira",
+    subtitle: "The beginning of the Qur'anic message",
+    dateLabel: "Conventionally c. 610 CE",
+    readingTime: "15 min read",
+    summary: "The traditional Muslim account of the first revelation, the opening verses of Surah al-Alaq and the beginning of Muhammad's mission.",
+    content: `
+      <h2>The setting in the traditional account</h2>
+      <p>Muslim sources place the beginning of revelation during Muhammad's retreats at the cave of Hira, near Makkah. The event is conventionally dated to around 610 CE, when Muhammad was approximately 40 years old according to the standard chronology. The exact calendar date is not established with certainty by contemporary documentation.</p>
+      <p>The best-known account is preserved in Sahih al-Bukhari's Book of the Beginning of Revelation. It describes the angel Jibril (Gabriel) commanding Muhammad to recite, followed by the opening verses traditionally identified with Qur'an 96:1–5. The report also describes Muhammad returning to Khadijah, who comforted and supported him.</p>
+
+      <h2>“Read” or “Recite”</h2>
+      <p>The first word in Qur'an 96:1 is commonly translated as “Read” or “Recite.” The Arabic verb <em>iqra'</em> carries the sense of recitation or reading aloud. The passage connects recitation with the name of God, creation and divine teaching. Its opening verses have consequently held a central place in Muslim reflection on knowledge, revelation and human responsibility.</p>
+      <p>Muslim tradition commonly identifies these verses as the first revealed passage. Discussions of the precise sequence of the earliest revelations exist in classical and modern scholarship. It is therefore accurate to say that Qur'an 96:1–5 is traditionally regarded as the first revelation, while recognizing that reconstruction of the earliest sequence involves transmitted reports.</p>
+
+      <h2>Khadijah's response</h2>
+      <p>In the traditional narrative, Khadijah reassured Muhammad and took him to her relative Waraqah ibn Nawfal, who is described as knowledgeable in earlier scripture. The report presents Waraqah as interpreting the experience in relation to the messenger who had come to earlier prophets. This episode is preserved in hadith and sira literature and is a major element of the Muslim account of the beginning of prophethood.</p>
+
+      <h2>The first revealed passage</h2>
+      <p>Qur'an 96:1–5 emphasizes the Lord who created, the creation of the human being, the command to recite, and God's teaching through the pen. The passage does not provide a full narrative of the cave experience; that narrative is supplied by hadith and biographical reports. Keeping these genres distinct helps readers understand how the historical memory is constructed.</p>
+      <blockquote><p>“Read in the name of your Lord who created.” — Qur'an 96:1, translated meaning.</p></blockquote>
+
+      <h2>From private experience to public message</h2>
+      <p>The beginning of revelation was followed, in the traditional account, by a period before public preaching became more visible. The Qur'an itself records the message's central themes across many chapters: worship of one God, accountability, care for the vulnerable, moral reform and the reality of the Hereafter. The Makkan revelations are not all arranged in chronological order in the present Qur'anic compilation.</p>
+
+      <h2>Historical care</h2>
+      <p>The Qur'an is the earliest foundational text of the Muslim community. The detailed account of the first encounter is preserved in hadith and sira sources compiled later. Historians examine the transmission and context of those reports. A balanced presentation can explain the Muslim belief and traditional narrative without pretending that every chronological detail is independently documented.</p>
+      <h2>Key points</h2>
+      <ul>
+        <li>The first revelation is conventionally dated to around 610 CE.</li>
+        <li>The traditional account associates the event with the cave of Hira.</li>
+        <li>Qur'an 96:1–5 is traditionally identified as the first revealed passage.</li>
+        <li>Sahih al-Bukhari preserves a major report about the beginning of revelation.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Alaq", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 96:1–5; the passage traditionally associated with the first revelation.", url: "https://quran.com/96" },
+      { title: "Sahih al-Bukhari: Book of the Beginning of Revelation", author: "Muhammad ibn Isma'il al-Bukhari", publisher: "Hadith collection", note: "Includes the report of the first revelation and Khadijah's response; numbering differs by edition.", url: "https://sunnah.com/bukhari" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Early sira account of the beginning of the prophetic mission.", url: "https://global.oup.com/academic/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Modern analysis of the sources for Muhammad's life and the early community.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["life-before-revelation", "earliest-muslims"]
+},
+
+{
+    id: "earliest-muslims",
+    topicId: "early-muslims",
+    categoryId: "prophetic-era",
+    subcategoryId: "makkan-period",
+    categoryLabel: "The Prophetic Era",
+    title: "The Earliest Muslims and the First Community",
+    subtitle: "The first believers and the formation of a new religious community",
+    dateLabel: "c. 610–613 CE",
+    readingTime: "14 min read",
+    summary: "An overview of the first people remembered as accepting Islam and the early community's formation, while noting that traditional lists do not always agree on exact order.",
+    content: `
+      <h2>A small community</h2>
+      <p>In the Muslim biographical tradition, the first followers of Muhammad formed a small community in Makkah. The earliest believers are remembered as coming from different social positions and family backgrounds. The message challenged established religious practices and called people to worship one God, live ethically and prepare for accountability before God.</p>
+      <p>Traditional sources often identify Khadijah bint Khuwaylid as the first person to believe in Muhammad's message. Abu Bakr, Ali ibn Abi Talib and Zayd ibn Harithah are also prominently remembered among the earliest Muslims. Reports differ in how they classify and order the first converts, partly because authors distinguish between the first woman, first adult man, first youth and first freed person or formerly enslaved person.</p>
+
+      <h2>Why lists differ</h2>
+      <p>It is common to find simplified lists that declare one person “the first Muslim” without explaining the category being used. Early Muslim authors sometimes preserve different formulations. A careful account should state the traditional distinctions rather than force all reports into a single uncontested sequence.</p>
+      <p>The earliest community also included people whose names are less familiar to general readers. Bilal ibn Rabah, for example, became a highly respected companion and is remembered in Islamic tradition for his steadfastness. Other early believers experienced social pressure because their family or patronage networks did not provide the same protection available to powerful clan members.</p>
+
+      <h2>Core teachings</h2>
+      <p>The Qur'anic message in the Makkan period repeatedly calls people to tawhid, the oneness of God. It rejects the worship of idols, warns against injustice and arrogance, and emphasizes care for orphans, the poor and those in need. Surahs such as al-Ma'un (107), al-Humazah (104), al-Takathur (102) and al-Layl (92) are among the passages commonly discussed in relation to the ethical and spiritual themes of early revelation, although exact chronological ordering of individual surahs is debated.</p>
+      <p>The early Muslims did not initially possess a state or a large public institution. Their community was built through belief, worship, recitation, teaching and personal bonds. The Qur'an's developing message gave the group a shared religious language and a moral framework.</p>
+
+      <h2>Learning and transmission</h2>
+      <p>Revelation was recited, memorized and taught. The early community's relationship with the Qur'an was both devotional and communal. Later Muslim scholarship developed elaborate disciplines for preserving and interpreting the text, including recitation, exegesis, hadith criticism and jurisprudence. Those later institutions should not be projected unchanged onto the earliest Makkan years.</p>
+
+      <h2>Historical sources</h2>
+      <p>The names and stories of early converts are primarily preserved in sira, tabaqat and hadith literature. These works are indispensable for understanding Muslim historical memory, but their reports vary in detail and transmission. The Qur'an offers direct evidence for the message and for the existence of an early believing community, while usually not naming individual converts in narrative form.</p>
+      <h2>Key points</h2>
+      <ul>
+        <li>Khadijah is traditionally regarded as the first person to believe.</li>
+        <li>Abu Bakr, Ali and Zayd are prominent in accounts of the earliest believers.</li>
+        <li>Lists differ because sources use different categories and preserve varied reports.</li>
+        <li>The early community formed around worship, recitation, teaching and ethical reform.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Ma'un", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 107; a concise passage on worship, neglect of the vulnerable and social responsibility.", url: "https://quran.com/107" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional sira accounts of the first believers and early preaching.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VI: Muhammad at Mecca", author: "Al-Tabari; translated by W. Montgomery Watt and M. V. McDonald", publisher: "State University of New York Press, 1988", note: "Classical historical reports concerning the Makkan period.", url: "https://sunypress.edu/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Modern source-critical approach to early Islamic history.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["first-revelation-hira", "makkan-opposition-and-persecution"]
+},
+
+{
+    id: "makkan-opposition-and-persecution",
+    topicId: "makkan-opposition",
+    categoryId: "prophetic-era",
+    subcategoryId: "makkan-period",
+    categoryLabel: "The Prophetic Era",
+    title: "Opposition to the Message in Makkah",
+    subtitle: "Religious disagreement, social pressure and the struggle for protection",
+    dateLabel: "c. 613–622 CE",
+    readingTime: "16 min read",
+    summary: "Why sections of Makkan society opposed the new message and how early Muslims experienced pressure, without reducing the period to a single motive or a uniform response.",
+    content: `
+      <h2>Public preaching</h2>
+      <p>Muslim sources describe an initial period of more private teaching followed by public proclamation. The Qur'anic message challenged the worship of multiple deities and called people to exclusive devotion to God. It also criticized injustice, exploitation, pride in wealth and neglect of the poor. These teachings had religious, moral and social implications.</p>
+      <p>Opposition was not necessarily identical among all Quraysh or all residents of Makkah. Some individuals rejected the message, some offered protection, some later accepted Islam, and others maintained family ties across the emerging religious divide. The sources describe a changing and internally varied society.</p>
+
+      <h2>Religious and social concerns</h2>
+      <p>The Qur'an presents opponents as disputing the message, rejecting resurrection and resisting the call to abandon inherited forms of worship. Muslim historians also describe concerns about ancestral authority, prestige, leadership and the status of the sanctuary. Modern historians discuss these explanations with care because the surviving narrative sources were preserved within the Muslim community and do not provide a full archive of opposing voices.</p>
+      <p>It is too simple to claim that opposition was only economic, only political or only theological. The available sources point to a combination of religious conviction, social identity, leadership interests and disagreement about the message's implications.</p>
+
+      <h2>Pressure on vulnerable believers</h2>
+      <p>Early Muslim accounts remember that some believers without strong clan protection faced intimidation and abuse. Bilal ibn Rabah is one of the best-known examples in the devotional and historical tradition. The Qur'an also speaks broadly of believers who were oppressed and of the duty to remain steadfast. Specific individual narratives should be attributed to their source rather than presented as if every detail appears in the Qur'an.</p>
+      <p>Muslim tradition remembers the community's response through patience, mutual support and continued worship. The early believers did not all experience the same circumstances; social position and family protection mattered.</p>
+
+      <h2>Qur'anic themes</h2>
+      <p>Makkan revelations repeatedly address the denial of resurrection, the moral consequences of wealth and power, the signs of creation and the fate of earlier communities. Surah al-Masad (111) is traditionally connected with opposition from Abu Lahab, while other passages address opponents without naming them. The Qur'an's own wording should be consulted directly rather than relying only on later narrative summaries.</p>
+
+      <h2>Abu Talib and clan protection</h2>
+      <p>The sira tradition describes Abu Talib as continuing to protect Muhammad despite pressure from other Quraysh leaders. The protection of Banu Hashim became a significant part of the story of the Makkan years. The sources also describe a boycott directed against Banu Hashim and their allies. The precise chronology and details of the boycott are reconstructed from later reports and should be treated with appropriate source awareness.</p>
+
+      <h2>Reading the evidence</h2>
+      <p>The Qur'an gives the earliest direct evidence for the disputes and hostility faced by the believers, but it does not narrate every incident. Sira and hadith works provide detailed stories, written down and transmitted later. Historians compare these sources and distinguish broad patterns from details that remain uncertain.</p>
+      <h2>Key points</h2>
+      <ul>
+        <li>Opposition arose from overlapping religious, social and leadership disagreements.</li>
+        <li>Some early believers lacked strong clan protection and faced severe pressure.</li>
+        <li>Abu Talib's protection is central to the traditional account.</li>
+        <li>Not all Makkans responded in the same way, and opposition changed over time.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Masad", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 111; traditionally associated with Abu Lahab and opposition to the Prophet.", url: "https://quran.com/111" },
+      { title: "The Qur'an: Surah al-An'am", author: "The Qur'an", publisher: "Qur'anic text", note: "See, among other passages, Qur'an 6:33–34 on rejection and the experience of earlier messengers.", url: "https://quran.com/6" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional accounts of public preaching, opposition and clan protection.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VI: Muhammad at Mecca", author: "Al-Tabari; translated by W. Montgomery Watt and M. V. McDonald", publisher: "State University of New York Press, 1988", note: "Classical historical reports on the Makkan community.", url: "https://sunypress.edu/" }
+    ],
+    related: ["earliest-muslims", "abyssinia-migration"]
+},
+
+{
+    id: "abyssinia-migration",
+    topicId: "abyssinia-migration",
+    categoryId: "prophetic-era",
+    subcategoryId: "makkan-period",
+    categoryLabel: "The Prophetic Era",
+    title: "The Migration of Early Muslims to Abyssinia",
+    subtitle: "Seeking safety across the Red Sea in the Christian kingdom of Aksum",
+    dateLabel: "Traditionally placed in the 610s CE",
+    readingTime: "15 min read",
+    summary: "The Muslim tradition's account of migration to Abyssinia, the protection associated with its ruler and the importance of early Muslim connections with the wider Red Sea world.",
+    content: `
+      <h2>Why leave Makkah?</h2>
+      <p>Muslim biographical sources report that some early believers left Makkah because of the pressure they faced. They travelled across the Red Sea to Abyssinia, a name used in Arabic sources for the region associated with the Christian kingdom of Aksum. The migration is commonly described as an early example of the community seeking protection beyond the immediate reach of its opponents.</p>
+      <p>The traditional narrative describes more than one movement or group of migrants. The exact dates, numbers and sequence vary among reports. It is safer to refer to migrations traditionally placed in the 610s CE than to present a single exact date as certain.</p>
+
+      <h2>The ruler of Abyssinia</h2>
+      <p>The ruler is commonly called the Negus, or al-Najashi in Arabic sources. Muslim accounts remember him as a just ruler who gave the migrants protection. The name “Negus” is a royal title rather than necessarily a personal name. Later Muslim narratives identify the ruler with a Christian monarch who treated the migrants fairly.</p>
+      <p>The political history of Aksum belongs to the wider history of the Red Sea and Horn of Africa. Aksum was a major Christian kingdom with long-standing links to Arabia, the eastern Mediterranean and the Indian Ocean trading world. Its exact political circumstances at the time of the migration are not fully reconstructed in the Muslim narrative, and the identification of the ruler in later accounts requires historical care.</p>
+
+      <h2>The account of Ja'far ibn Abi Talib</h2>
+      <p>In the sira tradition, Ja'far ibn Abi Talib speaks on behalf of the migrants before the Negus. His speech explains the community's former religious practices, the Prophet's message and the moral changes associated with Islam. The report is important in Muslim memory as an account of how the early Muslims explained their faith in a Christian court.</p>
+      <p>The detailed wording of the speech is transmitted in later historical literature. It should be introduced as a traditional report, not as a verbatim transcript preserved from a contemporary court record.</p>
+
+      <h2>Christian-Muslim connections</h2>
+      <p>The migration highlights the fact that early Islam emerged in a connected late antique world. Arabia was not isolated from Christian, Jewish and other religious communities. The Red Sea linked western Arabia with the Horn of Africa, Egypt and wider Mediterranean networks. Aksum's Christian identity is part of the historical setting, while the Muslim account emphasizes the protection offered to the migrants.</p>
+
+      <h2>What the Qur'an says</h2>
+      <p>The Qur'an does not narrate the Abyssinian migration as a named episode. Some Muslim exegetical traditions connect particular verses about people who recognize the truth with individuals from Christian communities, but those interpretations should not be confused with an explicit Qur'anic account of the migration. The historical narrative primarily comes from sira and related reports.</p>
+
+      <h2>Significance</h2>
+      <p>The migration is remembered for the principle that believers could seek safety under a ruler outside their own religious community. It also demonstrates the importance of the Red Sea as a corridor of movement and contact. The episode belongs both to the religious history of the first Muslims and to the broader history of late antique Africa and Arabia.</p>
+      <h2>Key points</h2>
+      <ul>
+        <li>Early Muslims are traditionally reported to have migrated to Abyssinia to seek protection.</li>
+        <li>Abyssinia is associated with the Christian kingdom of Aksum.</li>
+        <li>The ruler is remembered by the title Negus, rendered in Arabic sources as al-Najashi.</li>
+        <li>The episode is preserved mainly in sira and historical reports, not as a direct Qur'anic narrative.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional account of the migration to Abyssinia and the audience with the Negus.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VI: Muhammad at Mecca", author: "Al-Tabari; translated by W. Montgomery Watt and M. V. McDonald", publisher: "State University of New York Press, 1988", note: "Classical reports on the early Muslim community and migration.", url: "https://sunypress.edu/" },
+      { title: "The Oxford Handbook of Late Antiquity", author: "Edited by Scott Fitzgerald Johnson", publisher: "Oxford University Press, 2012", note: "Academic context for the religious and political world of late antiquity.", url: "https://global.oup.com/academic/" },
+      { title: "Aksum", author: "Encyclopaedia Britannica", publisher: "Britannica", note: "Background on the ancient kingdom and its Christian history.", url: "https://www.britannica.com/place/Aksum-ancient-kingdom-Africa" }
+    ],
+    related: ["makkan-opposition-and-persecution", "year-of-sorrow"]
+},
+
+{
+    id: "year-of-sorrow",
+    topicId: "makkan-opposition",
+    categoryId: "prophetic-era",
+    subcategoryId: "makkan-period",
+    categoryLabel: "The Prophetic Era",
+    title: "The Year of Sorrow: Khadijah and Abu Talib",
+    subtitle: "Loss, protection and the changing circumstances of the Makkan mission",
+    dateLabel: "Traditionally c. 619 CE",
+    readingTime: "12 min read",
+    summary: "The traditional account of the deaths of Khadijah and Abu Talib and why later Muslim biography remembers this period as a year of grief.",
+    content: `
+      <h2>Two major losses</h2>
+      <p>Muslim biographical tradition reports that Khadijah bint Khuwaylid and Abu Talib died during the same general period in the Makkan mission. Later Muslim writers refer to this time as the “Year of Sorrow” (Am al-Huzn). The label expresses the importance of both relationships in the Prophet's life and in the early community's circumstances.</p>
+      <p>The date is commonly placed around 619 CE, but the chronology is reconstructed from sira reports rather than a contemporary dated register. Accounts can differ over the precise sequence and interval between the deaths. The label should therefore be understood as a traditional chronological designation.</p>
+
+      <h2>Khadijah's support</h2>
+      <p>Khadijah is remembered as the Prophet's first wife and the first person to affirm his prophethood. The traditional sources describe her as providing emotional, practical and material support during the earliest years of revelation. Her role is foundational in Muslim memory, not simply because of her marriage but because of her place in the formation of the first believing household.</p>
+      <p>After her death, the Prophet's household and the early community entered a new stage. Later Muslim accounts remember her with deep respect and preserve reports about the lasting significance of her companionship.</p>
+
+      <h2>Abu Talib's protection</h2>
+      <p>Abu Talib, the Prophet's uncle and guardian, is described in the sira as providing clan protection during years of opposition. The traditional account says that he did not accept Islam, while continuing to defend his nephew. His death weakened an important layer of social protection for Muhammad in Makkah.</p>
+      <p>Reports about Abu Talib's final religious status are discussed in hadith and theology. A historical article should explain the traditional positions carefully and avoid turning a complex religious discussion into a casual assertion.</p>
+
+      <h2>Consequences for the mission</h2>
+      <p>The loss of Khadijah and Abu Talib changed the personal and social circumstances of the Prophet's mission. The traditional narrative describes intensified pressure and the search for support beyond Makkah, including the journey to Ta'if. This does not mean that every subsequent event can be explained by the deaths alone; the mission's wider social and political context also mattered.</p>
+
+      <h2>Remembering the period</h2>
+      <p>The “Year of Sorrow” is a later name used to summarize a painful period in the sira. It is not a phrase used by the Qur'an as a formal chronological label. Its value lies in highlighting the significance of Khadijah and Abu Talib in the remembered story of the early Muslim community.</p>
+      <h2>Key points</h2>
+      <ul>
+        <li>Khadijah and Abu Talib are traditionally reported to have died in the same general period.</li>
+        <li>The period is commonly called the Year of Sorrow in Muslim biography.</li>
+        <li>The conventional date is around 619 CE, though exact chronology is uncertain.</li>
+        <li>Khadijah's support and Abu Talib's protection were different but both highly significant.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional narrative for the deaths of Khadijah and Abu Talib and the events that followed.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VI: Muhammad at Mecca", author: "Al-Tabari; translated by W. Montgomery Watt and M. V. McDonald", publisher: "State University of New York Press, 1988", note: "Classical reports on the final Makkan years.", url: "https://sunypress.edu/" },
+      { title: "Muhammad: His Life Based on the Earliest Sources", author: "Martin Lings", publisher: "Islamic Texts Society, 1983", note: "Traditional biography that presents the Year of Sorrow narrative.", url: "https://its.org.uk/" }
+    ],
+    related: ["life-before-revelation", "abyssinia-migration", "hijrah-to-madinah"]
+},
+
+{
+    id: "journey-to-taif",
+    topicId: "makkan-opposition",
+    categoryId: "prophetic-era",
+    subcategoryId: "makkan-period",
+    categoryLabel: "The Prophetic Era",
+    title: "The Journey to Ta'if",
+    subtitle: "Seeking support beyond Makkah",
+    dateLabel: "Traditionally placed in the late Makkan period",
+    readingTime: "13 min read",
+    summary: "The traditional account of Muhammad's journey to Ta'if, the search for protection and the episode's place in the wider Makkan mission.",
+    content: `
+      <h2>A search for support</h2>
+      <p>Muslim sira sources describe Muhammad travelling to Ta'if, a settlement in the mountainous region southeast of Makkah, during a difficult phase of the Makkan mission. The traditional narrative presents the journey as an attempt to find a receptive audience and a source of protection after the loss of important support in Makkah.</p>
+      <p>The exact date and detailed itinerary are not securely established. Many biographies place the journey after the deaths of Khadijah and Abu Talib, but the chronology depends on the sequence preserved in later narrative sources.</p>
+
+      <h2>The response in Ta'if</h2>
+      <p>The traditional account says that leaders in Ta'if did not accept the message and that Muhammad faced hostility. The story is often presented in Muslim devotional literature as an example of patience, restraint and reliance upon God. The detailed descriptions of the encounter are transmitted in sira and hadith-related literature and should be attributed to those sources.</p>
+      <p>Ta'if was not simply an isolated village. It was a settled agricultural and social centre in the Hijaz, with its own leading families and regional relationships. The journey therefore reflects an effort to engage a community beyond Makkah, not merely a symbolic excursion.</p>
+
+      <h2>Religious meaning and later memory</h2>
+      <p>Muslim teachers often draw ethical lessons from the Ta'if narrative, including perseverance in the face of rejection and avoiding revenge. Those lessons belong to later reflection on the reported episode. Readers should distinguish the historical narrative as preserved in sources from later devotional retellings that may add dramatic detail.</p>
+
+      <h2>What followed?</h2>
+      <p>The mission continued in Makkah, where contacts with people from Yathrib (later Madinah) became increasingly important in the traditional account. The pledges at al-Aqabah and the eventual Hijrah would create a new setting for the Muslim community. Ta'if was one part of a wider search for a secure environment in which the message could be heard.</p>
+      <h2>Key points</h2>
+      <ul>
+        <li>The journey to Ta'if is preserved in the Muslim biographical tradition.</li>
+        <li>It is commonly placed in the later Makkan period, though its exact date is uncertain.</li>
+        <li>The episode is remembered for patience and continued commitment to the mission.</li>
+        <li>Later contacts with Yathrib helped prepare the way for the Hijrah.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional account of the journey to Ta'if and the later Makkan mission.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VI: Muhammad at Mecca", author: "Al-Tabari; translated by W. Montgomery Watt and M. V. McDonald", publisher: "State University of New York Press, 1988", note: "Classical historical reports for the Makkan period.", url: "https://sunypress.edu/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Modern discussion of the historical sources for Muhammad's life.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["year-of-sorrow", "hijrah-to-madinah"]
+},
+
+{
+    id: "hijrah-to-madinah",
+    topicId: "hijrah",
+    categoryId: "prophetic-era",
+    subcategoryId: "hijrah-madinah",
+    categoryLabel: "The Prophetic Era",
+    title: "The Hijrah: Migration from Makkah to Madinah",
+    subtitle: "A turning point in the history of the early Muslim community",
+    dateLabel: "622 CE",
+    readingTime: "17 min read",
+    summary: "The migration to Yathrib, later known as Madinat al-Nabi, and the transformation of the early Muslim community from a vulnerable movement into an organized community.",
+    content: `
+      <h2>Yathrib and the new opportunity</h2>
+      <p>Yathrib was an oasis settlement north of Makkah, inhabited by Arab groups and Jewish communities. The traditional Muslim narrative describes contacts between Muhammad and visitors from Yathrib during the pilgrimage seasons. Some people from the oasis accepted Islam and later pledged support. These developments prepared the way for the migration.</p>
+      <p>The name Madinah, meaning “the city,” became closely associated with the Prophet's new home. The older name Yathrib continued to appear in historical and religious sources. The Hijrah is conventionally dated to 622 CE and became the starting point for the Islamic calendar under the caliph Umar ibn al-Khattab, although the calendar system was organized later than the migration itself.</p>
+
+      <h2>The pledges of al-Aqabah</h2>
+      <p>Muslim sira sources describe pledges made by people from Yathrib at al-Aqabah near Makkah. The reports distinguish between an earlier pledge focused on faith and conduct and a later pledge that included a commitment to protect Muhammad. These accounts are central to the traditional explanation of why migration became possible.</p>
+      <p>The detailed wording and exact chronology are preserved in later reports. The pledges should be presented as the traditional account rather than as surviving signed documents.</p>
+
+      <h2>The migration</h2>
+      <p>The Hijrah was not a single mass movement in which everyone travelled at once. Muslim sources describe believers leaving in groups, followed by Muhammad's own departure with Abu Bakr. The traditional narrative says that they travelled by a route that included a period of concealment in the cave of Thawr before continuing north. The Qur'an refers to the episode of the cave in Qur'an 9:40 without naming the cave in that verse.</p>
+      <p>The migration was a major transition. It involved leaving homes, property and familiar networks to establish a community in a new environment. The Qur'an praises those who migrated for God's cause and those who gave them support, while also addressing the obligations and challenges of the new community.</p>
+
+      <h2>Arrival in Madinah</h2>
+      <p>In the traditional account, Muhammad arrived first at Quba, near Yathrib, and then entered the settlement. The community welcomed the migrants, who became known as the Muhajirun (emigrants). The local supporters became known as the Ansar (helpers). These terms became foundational in Muslim memory of the early Madinan community.</p>
+      <p>The Prophet's Mosque became a central place of worship and community life. The early Madinan period also involved agreements, alliances and disputes among the city's different groups. Later sources preserve documents and narratives associated with the organization of the community, though scholars debate the dating, composition and interpretation of particular texts.</p>
+
+      <h2>Why the Hijrah matters</h2>
+      <p>The Hijrah marks a turning point in Islamic history. It is not simply a journey between two cities: it represents the establishment of a community able to organize worship, social relations and collective responsibilities in a new setting. The Islamic calendar's Hijri era commemorates this transformation.</p>
+      <p>For Muslims, the Hijrah also carries spiritual meaning: migration for faith, sacrifice, trust in God and the creation of bonds between those who migrate and those who welcome them. Historical and devotional interpretations can be read together while keeping their different purposes clear.</p>
+
+      <h2>Key points</h2>
+      <ul>
+        <li>The Hijrah from Makkah to Yathrib is conventionally dated to 622 CE.</li>
+        <li>Contacts and pledges with people from Yathrib helped prepare the migration.</li>
+        <li>The migrants are remembered as the Muhajirun and their hosts as the Ansar.</li>
+        <li>The Hijrah later became the epoch from which the Islamic calendar counts years.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Tawbah", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 9:40 refers to the cave episode during the migration.", url: "https://quran.com/9/40" },
+      { title: "The Qur'an: Surah al-Hashr", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 59:8–9 discusses the emigrants and the helpers of Madinah.", url: "https://quran.com/59" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional account of the pledges, migration and arrival in Madinah.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VII: The Foundation of the Community", author: "Al-Tabari; translated by W. Montgomery Watt and M. V. McDonald", publisher: "State University of New York Press", note: "Classical historical reports on the migration and early Madinan community.", url: "https://sunypress.edu/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Modern historical analysis of the evidence for Muhammad's career and early Islam.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["journey-to-taif", "year-of-sorrow"]
+},
