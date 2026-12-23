@@ -1327,3 +1327,200 @@ window.IQRANIX_HISTORY = {
     ],
     related: ["treaty-of-hudaybiyyah", "battle-of-trench", "farewell-pilgrimage"]
 },
+{
+  id: "hunayn-and-the-aftermath",
+  topicId: "conquest-makkah",
+  categoryId: "prophetic-era",
+  subcategoryId: "prophetic-events",
+  categoryLabel: "The Prophetic Era",
+  title: "Hunayn and the Consolidation of Arabia",
+  subtitle: "The expedition after the Conquest of Makkah, the lessons of confidence, and the return to a changing Arabian landscape",
+  dateLabel: "8 AH / 630 CE",
+  readingTime: "22 min",
+  summary: "The events of Hunayn followed the Conquest of Makkah and involved a major encounter with the Hawazin and Thaqif confederations. The Qur'an preserves a direct reflection on the opening phase of the encounter, especially the danger of relying on numbers rather than on God. The episode also raises important questions about the political and social transition taking place in western Arabia.",
+  content: `
+    <h2>1. Arabia after the Conquest of Makkah</h2>
+    <p>The Conquest of Makkah in 8 AH (630 CE) transformed the political setting of western Arabia. The sanctuary had come under Muslim authority, Quraysh's organised opposition had ended, and communities across the region were reassessing their relationships with Madinah. The change did not mean that every neighbouring group immediately accepted the new order. Some groups feared that the growing influence of the Muslims would threaten their independence, alliances, or position in regional trade and security.</p>
+    <p>Among the groups named in the traditional accounts are Hawazin and Thaqif. Hawazin was a confederation associated with the region east and south-east of Makkah, while Thaqif was centred on al-Ta'if. These were not single, simple political units: tribal alliances could contain several branches and could shift according to circumstance. The sources describe preparations for a confrontation after the Conquest of Makkah. The exact sequence of deliberations and the motives attributed to individual leaders are reported through later narrative traditions and should be read with normal source-critical care.</p>
+    <h2>2. The expedition to Hunayn</h2>
+    <p>The Muslim force set out from Makkah towards the valley of Hunayn. Traditional accounts give a large figure for the force, often described as including the Muslims who had migrated to Madinah, the Ansar, and people who had recently entered Islam after the Conquest. Such figures are part of the transmitted narrative and should not be treated as independently verified modern census data.</p>
+    <p>The Qur'an itself refers to the moment when the community took confidence from its numbers but found that numbers alone did not secure success. Qur'an 9:25 states that the day of Hunayn reminded the believers that the abundance of their numbers had not benefited them when they became overconfident. The verse then describes the earth, despite its breadth, seeming constricted to them, followed by their turning away before God granted reassurance and support to His Messenger and the believers.</p>
+    <p>The Qur'anic account is concise and theological. The detailed descriptions of the valley, the opening confusion, the regrouping, and the conduct of particular individuals are mainly found in sira and hadith reports. These later narratives add historical texture, but their details should not be confused with the wording of the Qur'an.</p>
+    <h2>3. The Qur'anic lesson of Hunayn</h2>
+    <p>Hunayn is especially important because the Qur'an directly interprets the event as a lesson about reliance on God. The verse does not teach that preparation, organisation, or numerical strength are useless. Rather, it challenges the assumption that visible strength guarantees an outcome. It calls the community away from pride and towards humility, discipline, and trust in God.</p>
+    <p>This lesson is relevant beyond the battlefield. Communities can become overconfident because of wealth, influence, membership, technology, or reputation. The Qur'anic reflection warns that outward resources should not become a substitute for sound judgement, moral responsibility, or reliance on God.</p>
+    <h2>4. The conclusion of the encounter</h2>
+    <p>The traditional accounts describe the Muslims regrouping and the opposing force withdrawing. They also describe the collection of captured property and the later distribution of its proceeds. The details of the encounter are preserved in several strands of early Muslim historical writing, including sira and maghazi material, as well as hadith collections. A careful account should distinguish the broad outline shared by the sources from specific speeches, dramatic scenes, and exact numbers that may vary between reports.</p>
+    <p>The aftermath was not limited to Hunayn itself. The accounts connect it to the subsequent campaign at al-Ta'if and to negotiations with groups whose political position had changed after the defeat. The sequence illustrates how military events, diplomacy, tribal relationships, and the spread of Islam were intertwined in the late Prophetic period.</p>
+    <h2>5. Distribution and reconciliation</h2>
+    <p>Reports about the distribution of the captured property describe a policy that gave substantial allocations to some leaders and groups whose loyalty was new or uncertain. In later Islamic terminology, such recipients are often discussed under the category of <em>al-mu'allafatu qulubuhum</em>, those whose hearts were to be reconciled or strengthened. Qur'an 9:60 lists this category among the recipients of zakah, although the precise relationship between that verse and the distribution after Hunayn requires careful legal and historical discussion.</p>
+    <p>The reports also describe questions raised by some members of the Ansar, who wondered about the distribution. The traditional account presents the Prophet as addressing their concerns and affirming their standing in the community. Historians should be cautious about treating every reported speech as a verbatim transcript, but the episode became an important part of Muslim discussions about leadership, reconciliation, communal loyalty, and the different needs of a rapidly expanding community.</p>
+    <h2>6. Why Hunayn matters</h2>
+    <ul>
+      <li><strong>Qur'anic reflection:</strong> Qur'an 9:25–27 preserves a direct moral interpretation of the event.</li>
+      <li><strong>Community transition:</strong> The Muslim community was incorporating people and groups whose experiences and loyalties differed.</li>
+      <li><strong>Leadership and reconciliation:</strong> The aftermath became a case study in balancing fairness, social cohesion, and political realities.</li>
+      <li><strong>Historical method:</strong> The event shows why Qur'anic references, hadith reports, and later narrative accounts should be identified separately.</li>
+    </ul>
+    <h2>7. Sources and further reading</h2>
+    <p><strong>Primary and classical sources:</strong> The Qur'an, especially 9:25–27 and 9:60; Ibn Ishaq's biography of Muhammad as preserved in Ibn Hisham; al-Tabari, <em>Ta'rikh al-rusul wa-l-muluk</em>; and relevant reports in Sahih al-Bukhari and Sahih Muslim concerning Hunayn and the distribution of property.</p>
+    <p><strong>Modern scholarship:</strong> W. Montgomery Watt, <em>Muhammad at Medina</em> (Oxford University Press, 1956); Fred M. Donner, <em>Muhammad and the Believers: At the Origins of Islam</em> (Harvard University Press, 2010); Sean W. Anthony, <em>Muhammad and the Empires of Faith</em> (University of California Press, 2020). These works offer differing approaches to the early community and the historical sources.</p>
+    <p><strong>Reading note:</strong> Traditional dates place Hunayn in Shawwal 8 AH, usually corresponding to 630 CE. Exact day-by-day chronology and some narrative details vary across reports.</p>
+  `,
+  sources: [
+    { title: "The Qur'an, 9:25–27 and 9:60", author: "Qur'an", publisher: "Qur'anic text", note: "The Qur'anic reflection on Hunayn and the category of recipients whose hearts are to be reconciled.", url: "https://quran.com/9/25-27" },
+    { title: "Muhammad at Medina", author: "W. Montgomery Watt", publisher: "Oxford University Press, 1956", note: "A modern historical study of the Madinan period." },
+    { title: "Muhammad and the Believers", author: "Fred M. Donner", publisher: "Harvard University Press, 2010", note: "A study of the early community and its historical setting.", url: "https://www.hup.harvard.edu/books/9780674064140" },
+    { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "A source-critical study of the historical Muhammad.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+  ],
+  related: ["conquest-of-makkah", "battle-of-trench", "treaty-of-hudaybiyyah"]
+},
+{
+  id: "tabuk-expedition",
+  topicId: "prophetic-campaigns",
+  categoryId: "prophetic-era",
+  subcategoryId: "prophetic-events",
+  categoryLabel: "The Prophetic Era",
+  title: "The Expedition of Tabuk",
+  subtitle: "The difficult northern expedition, the community's test of commitment, and the Qur'anic account of those who stayed behind",
+  dateLabel: "9 AH / 630–631 CE",
+  readingTime: "24 min",
+  summary: "The expedition to Tabuk took place during a period of intense regional change. Muslim sources describe it as a demanding mobilisation in difficult conditions, with no major battle reported at the destination. The Qur'an uses the episode to discuss sincerity, excuses, repentance, and the responsibilities of a community facing hardship.",
+  content: `
+    <h2>1. A northern frontier in a changing region</h2>
+    <p>By 9 AH, the Muslim community in Madinah had become an influential power in western Arabia. The northern frontier connected Arabia with territories under Byzantine authority and with Arab groups whose alliances were shaped by local interests and imperial politics. The traditional Muslim sources report concern about a possible threat in the north and describe the decision to mobilise an expedition towards Tabuk.</p>
+    <p>The wider setting should not be simplified into a permanent religious war between two uniform blocs. The Byzantine Empire governed a diverse population, and Arab communities in the borderlands had varied political, economic, and religious relationships. The sources preserve the Muslim community's perception of a possible northern danger, but modern historians continue to examine how much of the expedition was prompted by immediate intelligence, strategic signalling, regional diplomacy, or a combination of these factors.</p>
+    <h2>2. The hardship of mobilisation</h2>
+    <p>Unlike earlier expeditions that could be undertaken nearer to Madinah, Tabuk required a long journey through difficult terrain. The traditional accounts describe heat, limited resources, and the strain of preparing mounts and provisions. The expedition is often associated with the term <em>Jaysh al-'Usrah</em>, the army of hardship, reflecting the demanding conditions remembered in Muslim tradition.</p>
+    <p>Qur'an 9:38–41 challenges believers who hesitated when called to go forth. The passage contrasts attachment to immediate worldly comfort with the responsibility of responding to a serious communal call. Qur'an 9:91–92, however, also recognises that people who genuinely lacked the means to participate were not blameworthy when they were sincere. Reading these passages together is important: the Qur'anic message is not a simplistic demand that every person ignore every limitation. It distinguishes unwillingness from genuine inability.</p>
+    <h2>3. The expedition reaches Tabuk</h2>
+    <p>The Muslim force travelled north and reached Tabuk. The traditional accounts do not describe a major pitched battle there. Instead, they report a period of presence, contact, and agreements with some local communities and leaders. This is one reason the expedition is historically significant even without a large battle narrative: it demonstrated the ability of the Madinan community to mobilise over a long distance and engage with the northern borderlands.</p>
+    <p>Reports about particular agreements and named leaders are preserved in later historical literature. Their wording, dates, and political implications should be checked against the individual source rather than repeated as though every detail were equally secure. A careful summary can state that the expedition was followed by diplomatic contacts without assuming that all the reported arrangements had the same form or long-term effect.</p>
+    <h2>4. The Qur'an and the people who remained behind</h2>
+    <p>Much of the Qur'anic material associated with Tabuk appears in Surah al-Tawbah. The passage discusses those who failed to join the expedition, those who offered excuses, and those whose sincerity was tested. It also refers to three believers who remained behind and whose situation was resolved after a period of public separation and eventual acceptance of their repentance (Qur'an 9:118).</p>
+    <p>The traditional hadith account identifies the three as Ka'b ibn Malik, Murarah ibn al-Rabi', and Hilal ibn Umayyah. Ka'b's account, preserved in Sahih al-Bukhari and other collections, is especially important for its emphasis on truthful admission rather than inventing an excuse. The Qur'an itself gives the central moral point: repentance, patience, and reliance on God. The more detailed chronology and dialogue come from hadith and biographical reports.</p>
+    <h2>5. The story of Ka'b ibn Malik</h2>
+    <p>Ka'b ibn Malik's report describes how he had the means to prepare but delayed until the expedition had departed. When the Prophet returned, Ka'b chose not to fabricate a justification. His account presents the painful consequences of his delay, the period in which the three men were instructed to keep apart from the wider community, and the eventual announcement that their repentance had been accepted.</p>
+    <p>This narrative has long been read as an ethical lesson about honesty. It also shows that the early community used communal accountability and reconciliation in a way that could be emotionally difficult. The account should be presented with care: it is not a licence for public humiliation, nor a reason to assume that every person who cannot meet an obligation is insincere. The Qur'anic passage itself recognises real incapacity and places repentance within divine mercy.</p>
+    <h2>6. The return to Madinah</h2>
+    <p>After the expedition, the Muslims returned to Madinah. The Qur'anic treatment of the event continued to shape how the community understood commitment, hypocrisy, sincerity, and repentance. The episode also forms part of the background to the later Prophetic period, when the community was receiving delegations and responding to new relationships across Arabia.</p>
+    <h2>7. Historical significance</h2>
+    <ul>
+      <li><strong>Regional diplomacy:</strong> Tabuk extended the community's attention towards the northern Arabian frontier.</li>
+      <li><strong>Qur'anic ethics:</strong> Surah al-Tawbah discusses responsibility, genuine inability, repentance, and sincerity.</li>
+      <li><strong>Historical restraint:</strong> The absence of a major battle in the traditional account should not be filled with invented military detail.</li>
+      <li><strong>Community formation:</strong> The expedition tested logistics, leadership, trust, and the social meaning of shared obligations.</li>
+    </ul>
+    <h2>8. Sources and further reading</h2>
+    <p><strong>Primary sources:</strong> Qur'an 9:38–41, 9:91–92, and 9:117–118; Sahih al-Bukhari, the account of Ka'b ibn Malik and the expedition of Tabuk; Ibn Hisham's recension of Ibn Ishaq; and al-Tabari's historical chronicle.</p>
+    <p><strong>Modern scholarship:</strong> W. Montgomery Watt, <em>Muhammad at Medina</em> (Oxford University Press, 1956); Fred M. Donner, <em>The Early Islamic Conquests</em> (Princeton University Press, 1981); and Sean W. Anthony, <em>Muhammad and the Empires of Faith</em> (University of California Press, 2020).</p>
+    <p><strong>Chronology note:</strong> The expedition is conventionally dated to Rajab 9 AH, often placed in 630 or 631 CE depending on calendar conversion. Modern CE equivalents are approximate because the early Islamic lunar calendar and retrospective date calculations do not always align exactly.</p>
+  `,
+  sources: [
+    { title: "The Qur'an, Surah al-Tawbah", author: "Qur'an", publisher: "Qur'anic text", note: "Especially 9:38–41, 9:91–92, and 9:117–118.", url: "https://quran.com/9" },
+    { title: "Sahih al-Bukhari: The account of Ka'b ibn Malik", author: "Muhammad al-Bukhari", publisher: "Hadith collection", note: "A detailed transmitted account associated with Tabuk and repentance.", url: "https://sunnah.com/bukhari" },
+    { title: "The Early Islamic Conquests", author: "Fred M. Donner", publisher: "Princeton University Press, 1981", note: "Context for the early Islamic polity and regional expansion." },
+    { title: "Muhammad at Medina", author: "W. Montgomery Watt", publisher: "Oxford University Press, 1956", note: "A modern study of the later Madinan period." }
+  ],
+  related: ["hunayn-and-the-aftermath", "treaty-of-hudaybiyyah", "conquest-of-makkah"]
+},
+{
+  id: "farewell-pilgrimage",
+  topicId: "farewell-pilgrimage",
+  categoryId: "prophetic-era",
+  subcategoryId: "prophetic-events",
+  categoryLabel: "The Prophetic Era",
+  title: "The Farewell Pilgrimage",
+  subtitle: "The pilgrimage of 10 AH, the rites of Hajj, and the Prophet's public teachings",
+  dateLabel: "Dhu al-Hijjah 10 AH / 632 CE",
+  readingTime: "27 min",
+  summary: "The Farewell Pilgrimage was the Prophet Muhammad's final Hajj. Its rites, sermons, and reported statements became central to Muslim understandings of worship, human dignity, social responsibility, and the completion of the Prophetic mission. The sources preserve several versions of the sermon, so quotations and wording must be handled carefully.",
+  content: `
+    <h2>1. The journey to Makkah</h2>
+    <p>In 10 AH (632 CE), Muhammad travelled from Madinah to Makkah to perform Hajj. Muslim tradition remembers this pilgrimage as <em>Hajjat al-Wada'</em>, the Farewell Pilgrimage, because it was his final pilgrimage and took place only months before his death. The event is exceptionally important in Islamic ritual history because the Prophet's performance of Hajj became a practical model for later Muslim pilgrims.</p>
+    <p>The Qur'an had already established the religious importance of the Ka'bah and pilgrimage. Qur'an 3:97 describes pilgrimage to the House as a duty for those able to make the journey. Qur'an 2:196–203 discusses key rules and practices of Hajj, while 22:26–29 connects the sanctuary with worship and pilgrimage. The Farewell Pilgrimage brought the community's ritual practice into a public setting under the Prophet's direct guidance.</p>
+    <h2>2. The route and the rites</h2>
+    <p>Reports in Sahih Muslim and other hadith collections describe the Prophet's journey, the state of ihram, the talbiyah, arrival in Makkah, and the performance of the rites. The accounts describe tawaf around the Ka'bah, sa'i between al-Safa and al-Marwah, the stay at 'Arafah, the movement to Muzdalifah, and the rites at Mina. These reports are foundational for later Muslim legal discussions about Hajj.</p>
+    <p>Muslim legal schools sometimes differ over the classification of particular actions: whether an act is an essential pillar, an obligation, or a recommended practice; how to reconcile reports that describe different forms of the Prophet's Hajj; and how to apply the transmitted model to circumstances faced by pilgrims. These differences are part of the history of Islamic jurisprudence and should not be mistaken for disagreement about the central obligation of Hajj.</p>
+    <h2>3. 'Arafah and the public address</h2>
+    <p>The Prophet's address at 'Arafah is among the most remembered elements of the pilgrimage. Reports preserve teachings about the sanctity of life and property, the ending of pre-Islamic practices of vengeance and usury, the fulfilment of trusts, and responsibilities within family and community life. Different hadith routes preserve different portions and wordings. Therefore, popular versions of the Farewell Sermon should not automatically be treated as one single verbatim transcript delivered in precisely the same wording in one uninterrupted speech.</p>
+    <p>One widely transmitted report in Sahih Muslim records the Prophet's statement that the blood, property, and honour of people are sacred, in a manner comparable to the sanctity of the day, month, and place. Other reports preserve teachings about the treatment of women, the abandonment of usury, and the responsibility to convey what one has heard. The broad themes are central to Muslim ethical memory, while exact wording should be traced to the particular hadith source cited.</p>
+    <h2>4. Equality and human dignity</h2>
+    <p>The Farewell Pilgrimage is often associated with teachings that challenged tribal arrogance and inherited status. The Prophet's message called people to moral accountability before God rather than pride in lineage or wealth. The Qur'an states that humanity was created from male and female and made into peoples and tribes so that people may know one another, and that the most honoured before God are the most mindful of Him (Qur'an 49:13).</p>
+    <p>It is important to distinguish the Qur'anic verse from later paraphrases that are sometimes presented as direct quotations from the Farewell Sermon. The ethical relationship is clear: the Qur'an rejects superiority based simply on ancestry, and the Prophetic teachings reinforce a community built around faith, responsibility, and justice.</p>
+    <h2>5. The completion of the religion</h2>
+    <p>Qur'an 5:3 includes the statement that the religion had been perfected, God's favour completed, and Islam approved as the religion. Islamic tradition connects the verse with the period of the Farewell Pilgrimage, and reports commonly associate its revelation with the day of 'Arafah. The precise circumstances of revelation are discussed in tafsir and hadith literature, and the verse's significance should be understood through its Qur'anic context as well as the transmitted reports.</p>
+    <p>The idea of completion does not mean that later Muslims would never face new questions. Rather, Muslim scholarship developed methods for interpreting revelation and applying foundational principles to changing circumstances. The Farewell Pilgrimage therefore became a point of reference for worship and ethical teaching, while the legal tradition continued to reason from the Qur'an and Sunnah.</p>
+    <h2>6. The pilgrimage as a model</h2>
+    <p>Later generations learned the rites of Hajj through transmitted descriptions of the Prophet's actions and instructions. The famous hadith instruction to take the rites from the Prophet is cited in the context of pilgrimage practice. The result was a shared ritual framework across Muslim societies, even where jurists differed over details and practical accommodations.</p>
+    <p>Hajj also brought together Muslims from different regions and backgrounds. Its central rites expressed unity in worship while reminding pilgrims that the community was geographically and culturally diverse. Over centuries, pilgrimage routes helped connect scholarship, commerce, family networks, and the movement of ideas across Africa, Asia, Europe, and the wider Muslim world.</p>
+    <h2>7. Why the Farewell Pilgrimage matters</h2>
+    <ul>
+      <li><strong>Ritual authority:</strong> The Prophet's Hajj became a major reference for the practice and law of pilgrimage.</li>
+      <li><strong>Ethical teaching:</strong> Reports preserve guidance on dignity, justice, trusts, family responsibilities, and the rejection of exploitation.</li>
+      <li><strong>Qur'anic context:</strong> Verses on Hajj and the completion of religion are central to the event's interpretation.</li>
+      <li><strong>Source criticism:</strong> The Farewell Sermon survives in multiple reports; exact quotations should be attributed rather than blended into an invented transcript.</li>
+    </ul>
+    <h2>8. Sources and further reading</h2>
+    <p><strong>Primary sources:</strong> Qur'an 2:196–203, 3:97, 5:3, 22:26–29, and 49:13; Sahih Muslim, Book of Hajj; Sahih al-Bukhari, chapters on Hajj; and the early sira traditions preserved by Ibn Hisham.</p>
+    <p><strong>Modern scholarship:</strong> F. E. Peters, <em>The Hajj: The Muslim Pilgrimage to Mecca and the Holy Places</em> (Princeton University Press, 1994); M. J. Kister, studies on early Islamic pilgrimage and ritual; and Jonathan E. Brockopp (ed.), <em>The Cambridge Companion to Muhammad</em> (Cambridge University Press, 2010).</p>
+    <p><strong>Dating note:</strong> The Farewell Pilgrimage took place in 10 AH, conventionally corresponding to 632 CE. The exact Gregorian dates depend on calendar conversion.</p>
+  `,
+  sources: [
+    { title: "The Qur'an, 2:196–203; 3:97; 5:3; 22:26–29; 49:13", author: "Qur'an", publisher: "Qur'anic text", note: "Foundational passages on pilgrimage, completion of religion, and human dignity.", url: "https://quran.com" },
+    { title: "Sahih Muslim, Book of Hajj", author: "Muslim ibn al-Hajjaj", publisher: "Hadith collection", note: "Reports describing the Prophet's pilgrimage and related teachings.", url: "https://sunnah.com/muslim" },
+    { title: "The Hajj: The Muslim Pilgrimage to Mecca and the Holy Places", author: "F. E. Peters", publisher: "Princeton University Press, 1994", note: "A historical study of the pilgrimage and its development." },
+    { title: "The Cambridge Companion to Muhammad", author: "Edited by Jonathan E. Brockopp", publisher: "Cambridge University Press, 2010", note: "Academic essays on the Prophet's life, sources, and historical setting." }
+  ],
+  related: ["treaty-of-hudaybiyyah", "conquest-of-makkah", "passing-of-prophet-muhammad"]
+},
+{
+  id: "passing-of-prophet-muhammad",
+  topicId: "passing-prophet",
+  categoryId: "prophetic-era",
+  subcategoryId: "prophetic-legacy",
+  categoryLabel: "The Prophetic Era",
+  title: "The Prophet's Final Illness and Passing",
+  subtitle: "The final days in Madinah, the community's grief, and the beginning of a new chapter",
+  dateLabel: "11 AH / 632 CE",
+  readingTime: "26 min",
+  summary: "The Prophet Muhammad's final illness and death in Madinah marked the end of the Prophetic period and raised immediate questions about leadership and the continuity of the Muslim community. The Qur'an, hadith, and early historical narratives each contribute different kinds of evidence, and their accounts should be carefully distinguished.",
+  content: `
+    <h2>1. The final period in Madinah</h2>
+    <p>After the Farewell Pilgrimage, Muhammad returned to Madinah. The traditional sources describe a period in which delegations continued to arrive and the community's relationships across Arabia were changing rapidly. The Prophet's final illness took place in this setting, when the Muslim community had become much larger and more connected than it had been at the beginning of the mission.</p>
+    <p>Muslim historical writing places the illness in the final months of 10 AH and the beginning of 11 AH. Reports describe the Prophet seeking permission from his wives to remain in the apartment of 'A'ishah during the illness. Hadith collections preserve accounts of his final public appearances, his instructions concerning prayer, and the appointment of Abu Bakr to lead the congregational prayer when he was unable to do so.</p>
+    <h2>2. The Qur'anic reminder of human mortality</h2>
+    <p>The Qur'an repeatedly teaches that every human being is mortal and that the Messenger himself is not exempt from death. Qur'an 3:144 states that Muhammad is only a messenger and that messengers passed away before him. Qur'an 39:30 says that the Prophet will die and that others will die. These verses became especially significant in the community's response to his passing.</p>
+    <p>The Qur'an does not provide a day-by-day account of the final illness. That narrative is preserved in hadith and early biographical sources. Keeping this distinction clear helps readers understand what the scripture itself says and what later transmitted historical accounts add.</p>
+    <h2>3. The final public guidance</h2>
+    <p>Several hadith reports preserve the Prophet's concern for prayer and the responsibilities of the community. Reports also describe his final instructions concerning the treatment of those under people's care and the importance of maintaining the obligations of worship. The wording differs among narrations, so individual statements should be cited to their hadith source rather than combined into a single reconstructed speech.</p>
+    <p>Traditional accounts describe Abu Bakr leading the prayer during the Prophet's illness. This later became an important element in discussions of the early community's leadership, though the event itself should not be treated as a complete and explicit constitutional appointment to every later political office. The question of succession involved religious, social, and political considerations that became more visible after the Prophet's death.</p>
+    <h2>4. The day of his passing</h2>
+    <p>The Prophet Muhammad died in Madinah in 11 AH, conventionally dated to 632 CE. The commonly accepted date in Sunni historical tradition is 12 Rabi' al-Awwal, though early chronological reports and modern historical reconstructions have discussed alternative calculations. It is therefore best to state the year with confidence while noting that the exact calendar date is not equally certain across all historical approaches.</p>
+    <p>Reports describe the grief experienced by the people of Madinah. The community had lost its Prophet, teacher, judge, and political leader. The event was both a deeply personal loss for his family and companions and a turning point in the history of the emerging Muslim polity.</p>
+    <h2>5. Abu Bakr's address and Qur'an 3:144</h2>
+    <p>One of the most famous reports about the immediate aftermath describes Abu Bakr addressing the community. He reminded the people that whoever worshipped Muhammad should know that Muhammad had died, while whoever worshipped God should know that God is Living and does not die. He then recited Qur'an 3:144.</p>
+    <p>The report is preserved in Sahih al-Bukhari. Its importance lies in the way it directs the community back to the central principle of Islamic belief: worship belongs to God alone, and the death of a Messenger does not end the truth of the message. The verse also helped the community face the reality that the Prophetic mission had reached its earthly conclusion.</p>
+    <h2>6. Burial and the Prophet's household</h2>
+    <p>Traditional reports state that the Prophet was buried in the room of 'A'ishah, where he had died. The burial location later became part of the area incorporated into the Prophet's Mosque as the mosque expanded over subsequent centuries. The history of the mosque's architecture and the development of the burial chamber should be distinguished from the original circumstances of the burial in 11 AH.</p>
+    <p>The Prophet's family continued to hold a central place in Muslim memory. His wives, children, descendants through Fatimah, and close relatives became important figures in the religious and social history of the community. Their later experiences differed, and the history of the Prophet's household should be studied through individual biographies and the wider political developments of the first Islamic century.</p>
+    <h2>7. The question of leadership</h2>
+    <p>The Prophet's death created an immediate question: how would the community organise leadership now that revelation had ended and the Messenger was no longer present? A meeting at the Saqifah of Banu Sa'idah is described in early historical accounts, where leading figures among the Ansar and Muhajirun discussed leadership. Abu Bakr was subsequently recognised as the first caliph by those who participated in the initial pledge, with wider recognition developing through the events that followed.</p>
+    <p>The reports about Saqifah are important but complex. Sunni and Shi'i traditions interpret the events, the status of Ali ibn Abi Talib, and the question of rightful succession differently. Even within historical scholarship, the precise sequence, participants, speeches, and degree of prior consultation are subjects of debate. A responsible history should explain these differences without caricaturing either tradition or pretending that later disagreements did not exist.</p>
+    <h2>8. The end of the Prophetic era, not the end of the message</h2>
+    <p>For Muslims, Muhammad's death marked the end of prophethood and revelation, not the end of Islam. The Qur'an remained the community's scripture, and the Prophet's Sunnah continued to be transmitted through the memories and reports of his companions and later generations. The early caliphate faced the task of preserving communal unity, administering a growing polity, and applying the teachings of Islam to new circumstances.</p>
+    <p>The final illness and passing are therefore both a biographical subject and a major historical transition. They invite reflection on mortality, leadership, the limits of human authority, and the enduring role of revelation after the Messenger's death.</p>
+    <h2>9. Sources and further reading</h2>
+    <p><strong>Primary sources:</strong> Qur'an 3:144 and 39:30; Sahih al-Bukhari, reports on the Prophet's final illness and Abu Bakr's address; Sahih Muslim, reports concerning the final illness; Ibn Hisham's recension of Ibn Ishaq; and al-Tabari's account of the events following the Prophet's death.</p>
+    <p><strong>Modern scholarship:</strong> Sean W. Anthony, <em>Muhammad and the Empires of Faith</em> (University of California Press, 2020); Fred M. Donner, <em>Muhammad and the Believers</em> (Harvard University Press, 2010); Wilferd Madelung, <em>The Succession to Muhammad</em> (Cambridge University Press, 1997), which presents a particular historical interpretation of the succession question and should be read alongside scholarship representing other approaches.</p>
+    <p><strong>Historical note:</strong> The year 632 CE is widely accepted for the Prophet's death. The exact Gregorian equivalent of a Hijri date is a conversion and should be treated as approximate. Accounts of succession are interpreted differently in Sunni, Shi'i, and academic historical traditions.</p>
+  `,
+  sources: [
+    { title: "The Qur'an, 3:144 and 39:30", author: "Qur'an", publisher: "Qur'anic text", note: "Verses on the mortality of the Messenger and the permanence of God.", url: "https://quran.com/3/144" },
+    { title: "Sahih al-Bukhari: The Prophet's final illness and Abu Bakr's address", author: "Muhammad al-Bukhari", publisher: "Hadith collection", note: "Transmitted accounts of the final illness and the community's response.", url: "https://sunnah.com/bukhari" },
+    { title: "The Succession to Muhammad", author: "Wilferd Madelung", publisher: "Cambridge University Press, 1997", note: "A major study of early succession debates; read alongside differing interpretations." },
+    { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "A source-critical study of the historical Muhammad.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" },
+    { title: "Muhammad and the Believers", author: "Fred M. Donner", publisher: "Harvard University Press, 2010", note: "A study of the early community and its transformation after the Prophetic period.", url: "https://www.hup.harvard.edu/books/9780674064140" }
+  ],
+  related: ["farewell-pilgrimage", "arrival-and-building-madinah", "constitution-of-madinah"]
+},
