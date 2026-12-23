@@ -822,3 +822,256 @@ window.IQRANIX_HISTORY = {
     ],
     related: ["journey-to-taif", "year-of-sorrow"]
 },
+/* ============================================================
+   IQRANIX — ISLAMIC HISTORY DATA
+   PART 03 — BUILDING THE MADINAN COMMUNITY
+
+   APPEND INSTRUCTIONS:
+   Append this entire file directly after Part 02.
+   Do not add another window.IQRANIX_HISTORY assignment.
+   This segment contains article objects only.
+   It intentionally ends with a comma for Part 04.
+============================================================ */
+
+{
+    id: "arrival-and-building-madinah",
+    topicId: "madinah-community",
+    categoryId: "prophetic-era",
+    subcategoryId: "hijrah-madinah",
+    categoryLabel: "The Prophetic Era",
+    title: "Building the First Muslim Community in Madinah",
+    subtitle: "The mosque, the Muhajirun, the Ansar and a new civic life",
+    dateLabel: "From 622 CE",
+    readingTime: "22 min read",
+    summary: "A detailed account of the early community in Madinah: its places of worship, bonds between migrants and hosts, social responsibilities and the challenges of organizing a diverse oasis settlement.",
+    content: `
+      <h2>From migration to community-building</h2>
+      <p>The Hijrah of 622 CE changed the circumstances of the early Muslims. In Makkah, believers had formed a religious community without controlling a secure public territory. In Yathrib, later known as Madinah, they entered a settlement with established clans, agricultural livelihoods, religious communities and local political relationships. The task was not simply to establish a place to pray. It was to build a community capable of worship, mutual support, dispute resolution and collective responsibility.</p>
+      <p>The Qur'an describes the emigrants (Muhajirun) as those who left their homes and possessions for God's cause, and praises the helpers (Ansar) who welcomed them. Qur'an 59:8–9 is especially important for understanding the moral ideals associated with migration and hospitality. These verses should be read in their Qur'anic context, while the detailed stories of individual households come mainly from later historical reports.</p>
+
+      <h2>The Prophet's Mosque</h2>
+      <p>Muslim historical tradition identifies the Prophet's Mosque (al-Masjid al-Nabawi) as a central institution of the new community. It served as a place of prayer and Qur'anic recitation, but its early role was broader than that of a modern building used only for formal worship. It was a gathering place where the community could meet, learn, receive visitors and discuss common concerns.</p>
+      <p>The mosque's original form was modest in comparison with the monumental structures that later Muslim rulers built. Over centuries, successive caliphs, sultans and modern authorities expanded and renovated it. The present building is therefore the result of a long architectural history, not a preserved, unchanged structure from the seventh century. When describing the first mosque, it is important not to project the dimensions or decorative features of later expansions back onto the earliest period.</p>
+      <p>The mosque also became associated with the Prophet's household and with the early teaching of Islam. The people known as Ahl al-Suffah are described in traditional sources as companions who stayed in a sheltered area of the mosque and devoted themselves to learning and worship. The exact composition and daily arrangements of this group are matters for source-based study; popular retellings sometimes simplify a more varied historical picture.</p>
+
+      <h2>The Muhajirun and the Ansar</h2>
+      <p>The migrants from Makkah had left homes, property, trade relationships and familiar support networks. The Ansar, the Muslims of Madinah who welcomed them, became central to the community's survival. The Qur'an praises their generosity and their willingness to place the needs of others before their own (Qur'an 59:9). This ideal of solidarity became a lasting ethical theme in Muslim thought.</p>
+      <p>Traditional sources describe the Prophet establishing bonds of brotherhood (mu'akhah) between selected migrants and helpers. These bonds are remembered as a practical means of support and integration. The details and scope of the arrangements are discussed by historians, and reports do not always describe them in exactly the same way. The central historical point is that the new community needed deliberate ways to address the economic and social consequences of migration.</p>
+      <p>The relationship between the two groups should not be romanticized as if all practical difficulties disappeared. People had different resources, family obligations and expectations. The Qur'an's repeated emphasis on charity, fairness, patience and fulfilling agreements shows that community-building required ongoing moral effort.</p>
+
+      <h2>A diverse oasis society</h2>
+      <p>Madinah was not an empty settlement waiting for the Muslims to arrive. It had a complex population and a history of competition, alliances and local leadership. Arab groups, including the Aws and Khazraj, were prominent in the traditional account. Jewish clans and other residents were also part of the oasis's social and economic life. Agriculture, date cultivation, craft production and regional exchange shaped the settlement.</p>
+      <p>The arrival of the Muslims therefore introduced a new religious and political actor into an already diverse society. Relations among the inhabitants included cooperation, agreements, disagreement and conflict. A responsible history avoids describing every Jewish resident or every Arab clan as holding one uniform position. Individuals and groups acted in different ways over time.</p>
+
+      <h2>Agreements and shared responsibilities</h2>
+      <p>One important text associated with the formation of the Madinan community is commonly called the Constitution of Madinah or the Sahifah. It is preserved in early Islamic historical literature and is often discussed as an agreement setting out obligations among groups in the city. Scholars debate its precise dating, the relationship between its clauses and whether it represents one document or a collection of related agreements assembled in transmission.</p>
+      <p>The text is significant because it reflects attempts to regulate security, mutual obligations, dispute settlement and relations among distinct groups. It should not be casually equated with a modern national constitution: the social structures, political concepts and documentary conventions of seventh-century Arabia were different. Its historical importance lies in the way it records an effort to establish an ordered political community through agreed responsibilities.</p>
+
+      <h2>Worship and daily life</h2>
+      <p>The Madinan period saw the development of communal practices that became central to Muslim life. The call to prayer (adhan) is traditionally associated with this period. Fasting in Ramadan, zakat obligations and other communal regulations also took shape through Qur'anic revelation and prophetic teaching. The precise chronology of individual legal rulings is reconstructed from Qur'anic passages, hadith and later legal literature, and not every ruling can be assigned a secure year.</p>
+      <p>The change of qiblah is another important event remembered in the early Madinan period. Qur'an 2:142–150 addresses the change in direction of prayer. The passage presents the qiblah as a matter of obedience to God and as a marker of the community's religious orientation. The historical and theological significance of the passage is best understood by reading the verses themselves alongside classical tafsir.</p>
+
+      <h2>Learning, leadership and dispute resolution</h2>
+      <p>The Prophet's role in Madinah included teaching revelation, leading prayer, guiding the community and addressing disputes. The Qur'an repeatedly instructs believers to act justly, honour agreements, avoid slander and reconcile disputes. These principles mattered in a society where kinship, property, security and religious identity could overlap.</p>
+      <p>Later Muslim legal schools developed extensive doctrines from the Qur'an, hadith and juristic reasoning. Those mature legal systems should not be projected in full onto the earliest community. The first Madinan years were a formative period in which revelation and prophetic practice provided guidance for new circumstances.</p>
+
+      <h2>Why the Madinan foundation matters</h2>
+      <p>The early Madinan community became a reference point for Muslim discussions of worship, leadership, solidarity, public ethics and relations among communities. Its history is also a reminder that religious communities are built through institutions and responsibilities, not belief alone. The mosque, bonds of support, agreements and practices of consultation all contributed to the community's development.</p>
+      <p>For historical accuracy, readers should distinguish between the Qur'an, which provides the earliest foundational text, and later sira and hadith reports that narrate specific events. The broad transformation after the Hijrah is central to Islamic history; the fine details of particular agreements and dates require careful source criticism.</p>
+
+      <h2>Key points</h2>
+      <ul>
+        <li>The Hijrah created a new setting for the organization of Muslim communal life.</li>
+        <li>The Prophet's Mosque served as a centre for worship, learning and community activity.</li>
+        <li>The Muhajirun and Ansar became enduring symbols of migration and hospitality.</li>
+        <li>Madinah was already a diverse oasis settlement with established communities and alliances.</li>
+        <li>The Sahifah, often called the Constitution of Madinah, is important but its textual history and interpretation are debated.</li>
+        <li>Qur'anic guidance shaped worship, social ethics and the responsibilities of the new community.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Hashr", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 59:8–9 on the emigrants and the helpers of Madinah.", url: "https://quran.com/59" },
+      { title: "The Qur'an: Surah al-Baqarah", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 2:142–150 on the change of qiblah.", url: "https://quran.com/2" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional narrative of the Hijrah and the early Madinan community.", url: "https://global.oup.com/academic/" },
+      { title: "The Constitution of Medina", author: "Text preserved in early Islamic historical tradition; modern studies vary in reconstruction", publisher: "Primary-source text discussed in academic scholarship", note: "Consult critical translations and scholarship; questions remain about the document's composition and dating.", url: "https://www.google.com/search?q=Constitution+of+Medina+academic+translation+study" },
+      { title: "Muhammad at Medina", author: "W. Montgomery Watt", publisher: "Oxford University Press, 1956", note: "A major modern historical study of the Madinan period; read critically alongside more recent scholarship.", url: "https://global.oup.com/academic/" },
+      { title: "The Cambridge Companion to the Qur'an", author: "Edited by Jane Dammen McAuliffe", publisher: "Cambridge University Press, 2006", note: "Academic context for Qur'anic interpretation and the early Muslim community.", url: "https://www.cambridge.org/" }
+    ],
+    related: ["hijrah-to-madinah", "early-madinan-practices", "constitution-of-madinah"]
+},
+
+{
+    id: "constitution-of-madinah",
+    topicId: "madinah-community",
+    categoryId: "prophetic-era",
+    subcategoryId: "hijrah-madinah",
+    categoryLabel: "The Prophetic Era",
+    title: "The Sahifah of Madinah: Agreements and Political Community",
+    subtitle: "A close look at the document often called the Constitution of Madinah",
+    dateLabel: "Traditionally associated with the early Madinan period",
+    readingTime: "20 min read",
+    summary: "An extended introduction to the Sahifah, its reported clauses, its historical setting and the scholarly debates surrounding its composition and interpretation.",
+    content: `
+      <h2>What is the Sahifah?</h2>
+      <p>The document commonly called the Constitution of Madinah is known in scholarship by terms such as the Sahifah (document or written agreement). It is preserved in the sira tradition, especially in the material associated with Ibn Ishaq as transmitted by later compilers. The text is commonly understood as recording agreements among groups in Madinah after the Hijrah.</p>
+      <p>The popular English title “Constitution of Madinah” is useful as a short label, but it can create misleading expectations. A seventh-century Arabian agreement was not a modern constitution in the sense of a single codified document establishing a state with modern institutions, citizenship categories and a separation of powers. The title is a modern scholarly convention, not necessarily the original name used by the participants.</p>
+
+      <h2>The social setting</h2>
+      <p>Yathrib was an oasis with a history of local alliances and conflict. The Aws and Khazraj are prominent in the Muslim historical account, alongside Jewish groups and other inhabitants. The arrival of the Muhajirun added another community whose members needed security and a place within the social order. An agreement could address mutual defence, responsibility for wrongdoing, the settlement of disputes and the obligations of participating groups.</p>
+      <p>It is important not to describe the city as a homogeneous population. The sources refer to multiple groups and relationships, and historians continue to examine the identity and status of the parties named in the document. The text should be studied in its own wording rather than reduced to a modern slogan.</p>
+
+      <h2>What themes appear in the text?</h2>
+      <p>Translations of the Sahifah commonly identify several themes: the formation of a community of believers, the recognition of distinct groups, shared responsibilities for security, rules relating to blood-money and ransom, restrictions on assisting wrongdoers, and a process for referring serious disputes to God and Muhammad. The precise translation of some clauses and the relationship among different sections have been debated.</p>
+      <p>The document's treatment of Jewish groups is especially important and must be described carefully. Some clauses refer to Jewish groups as part of a wider political arrangement while recognizing their religion. The wording, the groups included and the relationship between the clauses are subjects of scholarly analysis. It would be inaccurate to claim that the text describes every Jewish person in the region in exactly the same way or that it eliminates later conflict.</p>
+
+      <h2>One document or a collection?</h2>
+      <p>A major question in modern scholarship is whether the Sahifah was written as one document at one moment or whether it preserves several related agreements made at different times. Some scholars argue that its clauses show signs of distinct layers or separate arrangements. Others emphasize the coherence of the text as transmitted. Since no original seventh-century manuscript survives, researchers compare the transmitted wording, structure and historical context.</p>
+      <p>This debate does not make the document historically useless. It means that claims about its exact date, drafting process and original physical form should be qualified. A responsible account can explain what the transmitted text says while being open about the limits of the evidence.</p>
+
+      <h2>Political significance</h2>
+      <p>The Sahifah is significant because it reflects an attempt to organize a plural and politically complex settlement through explicit obligations. It links the security of groups with duties and restrictions, and it identifies a mechanism for addressing serious disputes. The document is therefore relevant to the history of political authority, community formation and intergroup relations in early Islam.</p>
+      <p>Modern writers sometimes present the Sahifah as a direct blueprint for contemporary constitutional government or as proof of a fully developed modern model of religious pluralism. Such claims go beyond what the source alone can establish. Historical comparison can be useful, but it must acknowledge differences between seventh-century social structures and modern legal-political systems.</p>
+
+      <h2>How to read the source responsibly</h2>
+      <p>Readers should compare more than one translation where possible and consult the Arabic text or a scholarly edition. They should identify which clauses are being discussed, note translation differences and distinguish the document from later narratives about events in Madinah. It is also useful to read modern studies that debate its structure rather than relying only on popular summaries.</p>
+      <p>The Sahifah belongs to the history of the early Muslim community, but it is not the only evidence for Madinah's social organization. Qur'anic passages, hadith reports and later historical accounts offer additional perspectives, each with its own genre and transmission history.</p>
+
+      <h2>Key points</h2>
+      <ul>
+        <li>Sahifah means a written document or record; “Constitution of Madinah” is a common modern label.</li>
+        <li>The transmitted text is associated with agreements among groups in early Madinah.</li>
+        <li>Its themes include mutual responsibility, security, dispute settlement and group obligations.</li>
+        <li>Scholars debate whether the text is one agreement or a compilation of related agreements.</li>
+        <li>It should not be equated uncritically with a modern constitution.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Contains the early transmitted text associated with the Madinan agreement.", url: "https://global.oup.com/academic/" },
+      { title: "Muhammad at Medina", author: "W. Montgomery Watt", publisher: "Oxford University Press, 1956", note: "A classic study that discusses the early community and the document; compare with later scholarship.", url: "https://global.oup.com/academic/" },
+      { title: "The Constitution of Medina: A Sociolegal Interpretation of Muhammad's Acts of Foundation of the Umma", author: "R. B. Serjeant", publisher: "Journal of the Economic and Social History of the Orient, 1978", note: "Influential detailed analysis of the document's structure and clauses.", url: "https://www.jstor.org/" },
+      { title: "The 'Constitution of Medina': Translation and Commentary", author: "Michael Lecker", publisher: "In scholarship on early Islamic history", note: "Consult Lecker's work for a specialist discussion of the text and its historical context.", url: "https://www.google.com/search?q=Michael+Lecker+Constitution+of+Medina+translation+commentary" }
+    ],
+    related: ["arrival-and-building-madinah", "hijrah-to-madinah"]
+},
+
+{
+    id: "early-madinan-practices",
+    topicId: "early-madinan-years",
+    categoryId: "prophetic-era",
+    subcategoryId: "hijrah-madinah",
+    categoryLabel: "The Prophetic Era",
+    title: "Worship and Social Life in the Early Madinan Years",
+    subtitle: "Prayer, fasting, charity, the qiblah and the rhythms of a growing community",
+    dateLabel: "622–624 CE and the formative Madinan period",
+    readingTime: "21 min read",
+    summary: "A detailed account of the religious practices and social obligations that shaped the early Madinan community, with careful attention to the chronology of Qur'anic revelation and later legal development.",
+    content: `
+      <h2>A community shaped by revelation</h2>
+      <p>The Madinan period was a formative stage in the development of Muslim communal life. Revelation continued, responding to new circumstances and addressing worship, family relations, economic responsibilities, public conduct and relations among communities. The Qur'an was not revealed as a single legal code delivered all at once. Its passages came over time, and the community learned and applied guidance in changing situations.</p>
+      <p>For this reason, a historical account should avoid assigning every later Muslim practice to one exact year unless the evidence supports it. Qur'anic passages, hadith reports and later legal works preserve different kinds of information. The mature rules taught in later jurisprudence developed through generations of interpretation and should not be confused with the earliest stage of community formation.</p>
+
+      <h2>The qiblah</h2>
+      <p>Qur'an 2:142–150 addresses the change in the direction of prayer. Muslim tradition understands the early community to have initially prayed toward Jerusalem before the qiblah was directed toward the Sacred Mosque in Makkah. The Qur'anic passage itself discusses the change and its meaning as a test of obedience and a marker of the community's orientation.</p>
+      <p>The change did not mean that earlier prophets or communities were rejected as having no connection with divine guidance. The Qur'an presents a continuous prophetic history while establishing the distinct direction of Muslim prayer. Readers should consult the verses and classical tafsir rather than rely on simplified explanations that turn the event into a purely political gesture.</p>
+
+      <h2>The call to prayer</h2>
+      <p>The adhan became the public call that marked the times of communal prayer. Hadith and sira reports preserve accounts of how the call was established in Madinah. The familiar wording of the adhan is a central feature of Muslim worship around the world today. The historical reports about its introduction should be distinguished from the Qur'an, which commands prayer but does not provide the full wording of the adhan.</p>
+      <p>The call to prayer also helped organize shared time in the settlement. It announced worship across the community and connected individual devotion with collective religious life. Its continued use is one of the clearest examples of a practice whose early Madinan history remains visible in contemporary Muslim life.</p>
+
+      <h2>Fasting in Ramadan</h2>
+      <p>Qur'an 2:183–187 contains the central Qur'anic passage on fasting. It describes fasting as prescribed for believers and connects it with God-consciousness, while providing guidance concerning the month of Ramadan and practical matters relating to the fast. The passage also refers to the Qur'an's revelation in Ramadan (2:185).</p>
+      <p>Muslim tradition places the establishment of obligatory Ramadan fasting in the Madinan period. The exact chronology of the first complete observance is discussed through historical reports. The Qur'anic text is the primary source for the obligation and its broad principles; hadith and jurisprudence explain many practical details.</p>
+
+      <h2>Zakat and care for others</h2>
+      <p>The Qur'an repeatedly commands prayer and giving, and Madinan revelation addresses forms of obligatory and voluntary charity. Zakat became a defining institution of Muslim communal responsibility. It is not simply a private act of generosity: in Islamic law it has categories, conditions and rules developed through Qur'an, Sunnah and juristic interpretation.</p>
+      <p>At the same time, Qur'anic ethics extend beyond formal zakat. The text praises feeding the needy, supporting orphans, helping travellers and avoiding the hoarding or misuse of wealth. The early community's circumstances made mutual support especially important because migrants had left their homes and economic networks.</p>
+
+      <h2>Prayer and communal discipline</h2>
+      <p>Daily prayer joined personal worship with the public rhythm of the community. Congregational prayer reinforced shared identity and gave people regular opportunities to hear recitation and teaching. The mosque's role as a gathering place helped connect worship with education and community affairs.</p>
+      <p>Muslim legal traditions later developed detailed discussions of prayer times, conditions, purification, congregation and leadership. These subjects should be studied through recognized legal sources. A history article can outline the emergence of communal practices without attempting to replace a fiqh manual.</p>
+
+      <h2>Family and social responsibilities</h2>
+      <p>Madinan revelation addressed marriage, divorce, inheritance, orphan care, contracts, debt, modesty and the treatment of vulnerable people. These passages emerged in a society with existing family customs and social structures. The Qur'an affirmed some practices, modified others and introduced obligations intended to establish justice and responsibility.</p>
+      <p>Interpretation of these passages developed over time. Contemporary readers should avoid extracting a single verse from its context or assuming that every later legal disagreement was already settled in the earliest community. The history of Islamic law is a longer story involving hadith transmission, juristic reasoning and the formation of legal schools.</p>
+
+      <h2>Religious identity and continuity</h2>
+      <p>The Madinan community understood itself within the wider history of revelation. The Qur'an refers to Ibrahim, Musa, Isa and other prophets, and presents the message of Islam as a call to worship the one God. The change of qiblah and the development of communal practices did not erase this continuity; they gave the Muslim community a distinctive form of worship and collective responsibility.</p>
+
+      <h2>Key points</h2>
+      <ul>
+        <li>Madinan revelation addressed the needs of a growing community.</li>
+        <li>Qur'an 2:142–150 discusses the change of qiblah.</li>
+        <li>Qur'an 2:183–187 provides the central Qur'anic passage on Ramadan fasting.</li>
+        <li>The adhan is known through hadith and historical reports, not as a full formula in the Qur'an.</li>
+        <li>Zakat and wider charity connected worship with social responsibility.</li>
+        <li>Later legal schools elaborated details that should not all be projected onto the earliest years.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Baqarah", author: "The Qur'an", publisher: "Qur'anic text", note: "Especially 2:142–150 on the qiblah and 2:183–187 on fasting.", url: "https://quran.com/2" },
+      { title: "The Qur'an: Surah al-Tawbah", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 9:60 identifies categories for the distribution of zakat.", url: "https://quran.com/9/60" },
+      { title: "Sahih al-Bukhari", author: "Muhammad ibn Isma'il al-Bukhari", publisher: "Hadith collection", note: "Reports on prayer, fasting, charity and the early Muslim community; consult relevant chapters and hadith grading.", url: "https://sunnah.com/bukhari" },
+      { title: "Sahih Muslim", author: "Muslim ibn al-Hajjaj", publisher: "Hadith collection", note: "A major hadith collection with reports relevant to worship and the Prophet's practice.", url: "https://sunnah.com/muslim" },
+      { title: "The Cambridge Companion to the Qur'an", author: "Edited by Jane Dammen McAuliffe", publisher: "Cambridge University Press, 2006", note: "Academic essays on the Qur'an's historical context, interpretation and themes.", url: "https://www.cambridge.org/" }
+    ],
+    related: ["arrival-and-building-madinah", "constitution-of-madinah", "hijrah-to-madinah"]
+},
+
+{
+    id: "badr-background-and-battle",
+    topicId: "badr-uhud-khandaq",
+    categoryId: "prophetic-era",
+    subcategoryId: "prophetic-events",
+    categoryLabel: "The Prophetic Era",
+    title: "The Battle of Badr: Context, Events and Historical Significance",
+    subtitle: "The first major armed encounter between the Muslims of Madinah and Quraysh",
+    dateLabel: "2 AH / 624 CE",
+    readingTime: "24 min read",
+    summary: "A source-conscious overview of the Battle of Badr, the circumstances that led to the encounter, the Qur'anic references and its lasting place in Muslim historical memory.",
+    content: `
+      <h2>The setting after the Hijrah</h2>
+      <p>After the migration to Madinah, relations between the Muslims and the Quraysh of Makkah remained tense. The migrants had left property and livelihoods behind, and the new community faced questions of security and survival. The wider conflict involved caravan routes, alliances, memories of persecution and the political transformation created by the Hijrah. It should not be reduced to one isolated incident.</p>
+      <p>The Battle of Badr took place in 2 AH, conventionally dated to 624 CE, near the wells of Badr southwest of Madinah. It became the first major military confrontation between the Madinan Muslims and a force associated with Quraysh. The Qur'an refers to the event as the Day of Furqan (the criterion) in 8:41 and discusses the encounter in Surah al-Anfal.</p>
+
+      <h2>From caravan tension to battle</h2>
+      <p>Traditional historical accounts connect the events leading to Badr with a Quraysh caravan returning from Syria and the Muslim community's attempt to intercept it. The caravan's leader, Abu Sufyan, changed its route and sought assistance from Makkah. A force then left Makkah, and the situation developed into a confrontation near Badr. The surviving accounts differ in detail, and modern historians examine how the caravan episode fits within the broader conflict.</p>
+      <p>It is important to recognize the limits of the sources. The Qur'an offers theological reflection and references to the event, while detailed narratives are preserved in sira, hadith and historical compilations. These later accounts are valuable but should not be treated as identical to a contemporary military report.</p>
+
+      <h2>The Qur'anic account</h2>
+      <p>Surah al-Anfal is the principal Qur'anic chapter associated with Badr. It discusses disagreement over the distribution of spoils, obedience, unity, reliance upon God and the moral responsibilities of the believers. Qur'an 3:123 also refers to God's support at Badr when the Muslims were in a position of weakness.</p>
+      <p>The Qur'an's purpose is not to provide a neutral battle chronicle. It interprets the event through faith, ethics and accountability. Its references should therefore be read as scripture and theological reflection, not forced into the format of a modern chronological report.</p>
+
+      <h2>The encounter and its outcome</h2>
+      <p>Muslim historical sources describe the Muslim force as substantially smaller than the Quraysh force. The encounter ended in a Muslim victory, with important Quraysh leaders among those killed and others taken captive. Exact figures for participants and casualties vary across transmitted accounts. When quoting numbers, readers should identify the source and edition rather than presenting every figure as certain.</p>
+      <p>The battle had consequences beyond the immediate battlefield. It altered the standing of the Muslim community and affected political relationships in western Arabia. It also intensified the conflict with Quraysh, rather than bringing it to a close.</p>
+
+      <h2>Captives and ethical questions</h2>
+      <p>Reports about the treatment of captives after Badr became important in later Muslim discussions of warfare, ransom, consultation and public responsibility. Qur'an 8:67–70 addresses the question of captives and the choices made after the encounter. The passage has been studied by Muslim exegetes and historians in relation to the decisions of the early community.</p>
+      <p>It is not appropriate to turn the episode into a simplified claim that all captives received one identical treatment. The reports describe different outcomes and later legal discussions developed rules for prisoners of war in changing historical contexts. The Qur'anic passage and the historical reports should be read carefully.</p>
+
+      <h2>Why Badr became a landmark</h2>
+      <p>For Muslims, Badr became a symbol of divine support, perseverance and the responsibility to remain united. The Qur'an connects the event with faith and moral discipline, not merely military success. In later Muslim memory, the participants at Badr held a particularly honoured place.</p>
+      <p>From a historical perspective, Badr marked a major shift in the position of the Madinan community. It showed that the new community had become a significant regional force. It also contributed to the cycle of conflict that included Uhud and the Battle of the Trench.</p>
+
+      <h2>Historical caution</h2>
+      <p>Dates are conventionally given as 17 Ramadan 2 AH, corresponding to March 624 CE in common conversions, but calendar conversion and the exact date in the early reports require care. The broad date of 2 AH / 624 CE is more secure than every precise modern calendar rendering. Numbers and speeches in later narratives should be attributed to their sources.</p>
+
+      <h2>Key points</h2>
+      <ul>
+        <li>Badr took place in 2 AH / 624 CE and was the first major battle involving the Madinan Muslim community and Quraysh.</li>
+        <li>Surah al-Anfal is the central Qur'anic chapter associated with the event.</li>
+        <li>The encounter had major political consequences and intensified the conflict with Quraysh.</li>
+        <li>Reports about captives and spoils became important in later Islamic legal and ethical discussions.</li>
+        <li>Exact figures and some narrative details vary among historical reports.</li>
+      </ul>
+    `,
+    sources: [
+      { title: "The Qur'an: Surah al-Anfal", author: "The Qur'an", publisher: "Qur'anic text", note: "The principal Qur'anic chapter associated with Badr; especially 8:1–19 and 8:41–70.", url: "https://quran.com/8" },
+      { title: "The Qur'an: Surah Al Imran", author: "The Qur'an", publisher: "Qur'anic text", note: "Qur'an 3:123 refers to divine support at Badr.", url: "https://quran.com/3/123" },
+      { title: "The Life of Muhammad", author: "Ibn Ishaq; translated by A. Guillaume", publisher: "Oxford University Press, 1955", note: "Traditional narrative of the Battle of Badr.", url: "https://global.oup.com/academic/" },
+      { title: "The History of al-Tabari, Volume VII: The Foundation of the Community", author: "Al-Tabari; translated by W. Montgomery Watt and M. V. McDonald", publisher: "State University of New York Press", note: "Classical historical reports concerning the early Madinan period and Badr.", url: "https://sunypress.edu/" },
+      { title: "Muhammad at Medina", author: "W. Montgomery Watt", publisher: "Oxford University Press, 1956", note: "Modern historical analysis of the Madinan period and the early conflicts.", url: "https://global.oup.com/academic/" },
+      { title: "Muhammad and the Empires of Faith", author: "Sean W. Anthony", publisher: "University of California Press, 2020", note: "Modern source-critical context for the study of Muhammad's life.", url: "https://www.ucpress.edu/books/muhammad-and-the-empires-of-faith/hardcover" }
+    ],
+    related: ["arrival-and-building-madinah", "early-madinan-practices", "uhud-and-the-trench"]
+},
