@@ -8,8 +8,10 @@
   <title>Messages | IQRANIX</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./messages.css">
+  <link rel="stylesheet" href="./messages-premium.css">
   <link rel="stylesheet" href="./community-nav.css">
 </head>
 <body>
@@ -204,7 +206,6 @@
     <button type="button" data-action="delete">Hide for me</button>
   </div>
 
-  <!-- Incoming call interface: IDs are consumed by messages-livekit.js. -->
   <div class="call-overlay incoming-call-overlay" id="incomingCallOverlay" hidden>
     <div class="call-glow"></div>
     <section class="incoming-call-card">
@@ -221,7 +222,6 @@
     </section>
   </div>
 
-  <!-- Active call interface -->
   <div class="call-overlay active-call-overlay" id="callOverlay" hidden>
     <div class="call-topbar">
       <div class="call-brand"><span class="brand-mark">I</span><span>IQRANIX <small id="callTypeLabel">PRIVATE AUDIO</small></span></div>
@@ -277,6 +277,7 @@
 
   <script type="module" src="./messages.js"></script>
   <script type="module" src="./messages-livekit.js"></script>
+  <script type="module" src="./messages-call-enhancements.js"></script>
   <script type="module" src="./community-nav.js"></script>
 </body>
 </html>
