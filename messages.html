@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./messages-premium.css">
   <link rel="stylesheet" href="./messages-experience.css">
   <link rel="stylesheet" href="./messages-quality.css">
+  <link rel="stylesheet" href="./messages-viewport-fix.css">
   <link rel="stylesheet" href="./community-nav.css">
 </head>
 <body>
@@ -118,6 +119,10 @@
 </div>
 
 <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<!-- Must load before messages.js so the viewport compatibility layer
+     is active before the messaging module creates its observers. -->
+<script src="./messages-viewport-fix.js"></script>
 <script type="module" src="./messages.js"></script>
 <script type="module" src="./messages-device-audio.js"></script>
 <script type="module" src="./messages-livekit.js"></script>
