@@ -101,6 +101,8 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         if ($("prayer-notifications-toggle")) $("prayer-notifications-toggle").checked = settings.notificationsEnabled;
         if ($("adhan-toggle")) $("adhan-toggle").checked = settings.adhanEnabled;
         if ($("adhan-select")) $("adhan-select").value = settings.selectedAdhan;
+        const stopAdhanButton = $("stop-adhan-button");
+        if (stopAdhanButton) stopAdhanButton.hidden = !settings.adhanEnabled;
         document.querySelectorAll(".prayer-toggle").forEach(input => {
             input.checked = settings.prayers[input.dataset.prayer] !== false;
         });
@@ -766,6 +768,23 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         $("preview-adhan")?.addEventListener("click", previewAdhan);
         $("test-notification-button")?.addEventListener("click", sendTestNotification);
         $("save-notification-settings")?.addEventListener("click", saveSettings);
+        $("stop-adhan-button")?.addEventListener("click", async () => {
+            const button = $("stop-adhan-button");
+            if (button) button.disabled = true;
+            try {
+                const fullAdhan = getFullAdhanPlugin();
+                if (!fullAdhan?.stop) {
+                    throw new Error("The Adhan stop control is unavailable in this app build.");
+                }
+                await fullAdhan.stop();
+                status("scheduler-status", "The currently playing Adhan has been stopped.");
+                if (button) button.hidden = true;
+            } catch (error) {
+                status("scheduler-status", error.message || "Could not stop the Adhan.");
+            } finally {
+                if (button) button.disabled = false;
+            }
+        });
         $("exact-alarm-button")?.addEventListener("click", async () => {
             const button = $("exact-alarm-button");
             if (button) button.disabled = true;
