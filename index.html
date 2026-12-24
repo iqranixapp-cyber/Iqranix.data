@@ -212,6 +212,8 @@
         <section class="hero-section">
 
             <div class="hero-background"></div>
+            <video class="hero-cinematic-video" id="home-hero-video" muted playsinline autoplay loop preload="none" aria-hidden="true"></video>
+            <div class="hero-shade"></div>
             <div class="hero-shade"></div>
 
             <div class="hero-top">
@@ -603,6 +605,71 @@
 </section>
 
 
+    
+    <!-- ==================================================
+         IQRANIX UTILITIES
+    ================================================== -->
+    <section class="home-discovery-section utilities-section content-section" aria-labelledby="utilities-title">
+        <div class="section-heading">
+            <h2 id="utilities-title"><i class="fa-solid fa-toolbox"></i> IQRANIX Utilities</h2>
+            <a href="utilities.html">See more <i class="fa-solid fa-chevron-right"></i></a>
+        </div>
+        <p class="category-intro">Thoughtful tools for Muslim life, wherever you are.</p>
+        <div class="discovery-card-grid">
+            <a href="halal-scanner.html" class="discovery-card utility-halal-card">
+                <span>Halal Barcode Scanner</span>
+            </a>
+            <a href="islamic-inheritance.html" class="discovery-card utility-inheritance-card">
+                <span>Islamic Inheritance Calculator</span>
+            </a>
+            <a href="quran-recognition.html" class="discovery-card utility-quran-card">
+                <span>Quran Recognition</span>
+            </a>
+            <a href="islamic-finance-checker.html" class="discovery-card utility-finance-card">
+                <span>Islamic Finance Checker</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ==================================================
+         IQRANIX DISCOVER
+    ================================================== -->
+    <section class="home-discovery-section discover-section content-section" aria-labelledby="discover-title">
+        <div class="section-heading">
+            <h2 id="discover-title"><i class="fa-regular fa-compass"></i> Discover</h2>
+            <a href="discover.html">See more <i class="fa-solid fa-chevron-right"></i></a>
+        </div>
+        <p class="category-intro">Explore the stories, heritage and beauty of the Muslim world.</p>
+        <div class="discovery-card-grid">
+            <a href="islamic-names.html" class="discovery-card discover-names-card">
+                <span>Islamic Names</span>
+            </a>
+            <a href="islamic-history.html" class="discovery-card discover-history-card">
+                <span>Islamic History</span>
+            </a>
+            <a href="ringtones.html" class="discovery-card discover-ringtones-card">
+                <span>Ringtones</span>
+            </a>
+            <a href="civilisations.html" class="discovery-card discover-civilisations-card">
+                <span>Civilisations</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ==================================================
+         SUPPORT IQRANIX — LAST HOME CATEGORY
+    ================================================== -->
+    <section class="support-iqranix-section content-section" aria-labelledby="support-iqranix-title">
+        <a href="support-iqranix.html" class="support-iqranix-card">
+            <span class="support-icon"><i class="fa-solid fa-heart"></i></span>
+            <span class="support-copy">
+                <strong id="support-iqranix-title">Support IQRANIX</strong>
+                <small>Help us grow a meaningful digital companion for the Ummah.</small>
+            </span>
+            <span class="support-action">Learn more <i class="fa-solid fa-chevron-right"></i></span>
+        </a>
+    </section>
+
 
     </main>
 
@@ -662,6 +729,33 @@
 
     </nav>
 
+
+
+    <!-- Time-of-day cinematic hero. Video files can be added later without changing the page. -->
+    <script>
+        (function () {
+            "use strict";
+            var video = document.getElementById("home-hero-video");
+            if (!video) return;
+            var hour = new Date().getHours();
+            var period = hour >= 5 && hour < 11 ? "dawn"
+                : hour >= 11 && hour < 16 ? "day"
+                : hour >= 16 && hour < 19 ? "sunset" : "night";
+            var sources = {
+                dawn: "home-hero-dawn.mp4",
+                day: "home-hero-day.mp4",
+                sunset: "home-hero-sunset.mp4",
+                night: "home-hero-night.mp4"
+            };
+            video.addEventListener("error", function () {
+                video.style.display = "none";
+            });
+            video.src = sources[period];
+            video.load();
+            var play = video.play();
+            if (play && typeof play.catch === "function") play.catch(function () {});
+        })();
+    </script>
 
     <!-- HOME JAVASCRIPT -->
     <script type="module" src="home.js"></script>
