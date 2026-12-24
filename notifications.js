@@ -274,7 +274,9 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             timings: result,
             latitude: Number.isFinite(latitude) ? latitude : null,
             longitude: Number.isFinite(longitude) ? longitude : null,
-            tomorrowTimings: raw.tomorrowTimings && typeof raw.tomorrowTimings === "object" ? raw.tomorrowTimings : null,
+            tomorrowTimings: raw.tomorrowTimings && typeof raw.tomorrowTimings === "object"
+                ? Object.fromEntries(PRAYERS.map(prayer => [prayer.key, raw.tomorrowTimings[prayer.timeKey] ?? raw.tomorrowTimings[prayer.key]]).filter(([, value]) => typeof value === "string"))
+                : null,
             source: raw.source || "IQRANIX shared prayer schedule"
         };
     }
@@ -552,6 +554,9 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                 adhanResult = { scheduled: 0, error: error.message || "unknown error" };
             }
 
+            const exactAlarmButton = $("exact-alarm-button");
+            if (exactAlarmButton) exactAlarmButton.hidden = !(settings.adhanEnabled && adhanResult.permissionRequired);
+
             if (settings.adhanEnabled && adhanResult.permissionRequired) {
                 status("scheduler-status",
                     `${events.length} silent reminders scheduled. To enable full Adhan playback, allow IQRANIX exact alarms in Android Settings → Apps → Special app access → Alarms & reminders.`);
@@ -711,6 +716,20 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         $("preview-adhan")?.addEventListener("click", previewAdhan);
         $("test-notification-button")?.addEventListener("click", sendTestNotification);
         $("save-notification-settings")?.addEventListener("click", saveSettings);
+        $("exact-alarm-button")?.addEventListener("click", async () => {
+            const button = $("exact-alarm-button");
+            if (button) button.disabled = true;
+            try {
+                const fullAdhan = getFullAdhanPlugin();
+                if (!fullAdhan?.openExactAlarmSettings) throw new Error("Open Android Settings → Apps → IQRANIX → Alarms & reminders to allow exact alarms.");
+                await fullAdhan.openExactAlarmSettings();
+                status("scheduler-status", "Android alarm settings opened. Enable exact alarms for IQRANIX, then return here.");
+            } catch (error) {
+                status("scheduler-status", error.message || "Could not open exact-alarm settings.");
+            } finally {
+                if (button) button.disabled = false;
+            }
+        });
 
         ["prayer-notifications-toggle", "adhan-toggle", "adhan-select"].forEach(id => {
             $(id)?.addEventListener("change", scheduleAutosave);
