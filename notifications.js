@@ -411,6 +411,8 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                 if (!at || at <= now) return;
                 events.push({
                     id: FIRST_NOTIFICATION_ID + dayIndex * 10 + prayer.id,
+                    key: prayer.key,
+                    at,
                     title: `${prayer.label} prayer`,
                     body: prayer.label === "Fajr"
                         ? "A gentle reminder: it is time for Fajr."
@@ -485,11 +487,18 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         await cancelFullAdhan();
         let scheduled = 0;
         for (const event of events) {
-            if (event.at.getTime() <= Date.now()) continue;
+            // Keep the event contract explicit: makeNotificationEvents supplies
+            // both the prayer key and a Date instance as "at".
+            const prayerTime = event?.at instanceof Date ? event.at : null;
+            if (!event?.key || !prayerTime || Number.isNaN(prayerTime.getTime())) {
+                console.warn("[IQRANIX Notifications] Skipping an invalid full-Adhan event.", event);
+                continue;
+            }
+            if (prayerTime.getTime() <= Date.now()) continue;
             await fullAdhan.schedulePrayer({
                 prayer: event.key,
                 adhan: settings.selectedAdhan,
-                at: event.at.getTime()
+                at: prayerTime.getTime()
             });
             scheduled += 1;
         }
