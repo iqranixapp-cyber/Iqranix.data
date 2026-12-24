@@ -766,8 +766,10 @@ function listenToGroupMessages(groupId) {
     groupState.messageUnsubscribe = onSnapshot(
         messagesQuery,
         snapshot => {
-            hide($("groupMessagesLoading"));
+            // Ignore a late snapshot from a group that is no longer open.
+            if (groupState.currentGroupId !== groupId) return;
 
+            hide($("groupMessagesLoading"));
             container.replaceChildren();
 
             snapshot.docs.forEach(messageDoc => {
@@ -1034,23 +1036,21 @@ async function sendGroupAttachment(file) {
 
         uploadedKey = await uploadGroupFile(file, groupId);
         const type = isImage ? "image" : "video";
+        const messageRef = doc(collection(db, "groups", groupId, "messages"));
 
-        await addDoc(
-            collection(db, "groups", groupId, "messages"),
-            {
-                senderId: groupState.user.uid,
-                senderName: getCurrentUserName(),
-                senderUsername: getCurrentUsername(),
-                senderPhoto: getCurrentPhoto(),
-                type,
-                text: "",
-                mediaKey: uploadedKey,
-                fileName: file.name,
-                fileSize: file.size,
-                mimeType: file.type,
-                createdAt: serverTimestamp()
-            }
-        );
+        await setDoc(messageRef, {
+            senderId: groupState.user.uid,
+            senderName: getCurrentUserName(),
+            senderUsername: getCurrentUsername(),
+            senderPhoto: getCurrentPhoto(),
+            type,
+            text: "",
+            mediaKey: uploadedKey,
+            fileName: file.name,
+            fileSize: file.size,
+            mimeType: file.type,
+            createdAt: serverTimestamp()
+        });
         messageSaved = true;
 
         await updateDoc(
@@ -1070,10 +1070,22 @@ async function sendGroupAttachment(file) {
 
         // Remove an uploaded object only when its Firestore message was not saved.
         if (uploadedKey && !messageSaved) {
+            // Do not delete media if Firestore committed the message but the
+            // acknowledgement was lost during a connection interruption.
+            let confirmedUnreferenced = false;
             try {
-                await deleteGroupMedia(groupId, uploadedKey);
-            } catch (cleanupError) {
-                console.error("Group media cleanup error:", cleanupError);
+                const latestMessage = await getDoc(messageRef);
+                confirmedUnreferenced = !latestMessage.exists();
+            } catch (verificationError) {
+                console.warn("Could not verify group message reference; leaving the R2 object untouched.", verificationError);
+            }
+
+            if (confirmedUnreferenced) {
+                try {
+                    await deleteGroupMedia(groupId, uploadedKey);
+                } catch (cleanupError) {
+                    console.error("Group media cleanup error:", cleanupError);
+                }
             }
         }
 
@@ -1442,6 +1454,16 @@ async function createGroup() {
         return;
     }
 
+    const photoFile = $("groupPhotoInput")?.files?.[0] || null;
+    if (photoFile && !photoFile.type.startsWith("image/")) {
+        notify("Please choose an image for the group photo.");
+        return;
+    }
+    if (photoFile && photoFile.size > MAX_GROUP_PHOTO_SIZE) {
+        notify("Group photos must be 8 MB or smaller.");
+        return;
+    }
+
     const selectedIds = groupState.selectedMembers.map(
         user => user.uid
     );
@@ -1492,7 +1514,6 @@ async function createGroup() {
 
         // Step 2: Upload the optional photo only after membership exists.
         let photoUploadFailed = false;
-        const photoFile = $("groupPhotoInput")?.files?.[0];
 
         if (photoFile) {
             let uploadedPhotoKey = "";
@@ -1518,10 +1539,24 @@ async function createGroup() {
                 // Avoid leaving an unreferenced R2 object if the Firestore
                 // photoKey update failed after the upload succeeded.
                 if (uploadedPhotoKey) {
+                    // A timed-out Firestore write may still have committed.
+                    // Delete only after confirming the key is not referenced.
+                    let confirmedUnreferenced = false;
                     try {
-                        await deleteGroupMedia(groupRef.id, uploadedPhotoKey);
-                    } catch (cleanupError) {
-                        console.error("Group photo cleanup error:", cleanupError);
+                        const latestGroup = await getDoc(groupRef);
+                        confirmedUnreferenced =
+                            latestGroup.exists() &&
+                            latestGroup.data().photoKey !== uploadedPhotoKey;
+                    } catch (verificationError) {
+                        console.warn("Could not verify group photo reference; leaving the R2 object untouched.", verificationError);
+                    }
+
+                    if (confirmedUnreferenced) {
+                        try {
+                            await deleteGroupMedia(groupRef.id, uploadedPhotoKey);
+                        } catch (cleanupError) {
+                            console.error("Group photo cleanup error:", cleanupError);
+                        }
                     }
                 }
             }
