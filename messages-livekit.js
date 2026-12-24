@@ -1969,7 +1969,7 @@ function listenToActiveCall(callId) {
 
             callState.activeCall = updated;
 
-            if (updated.status === "ended") {
+            if (["ended", "cancelled"].includes(updated.status)) {
                 stopRingtones();
 
                 if (updated.endReason === "declined") {
@@ -1981,6 +1981,9 @@ function listenToActiveCall(callId) {
                     updated.endReason === "connection_failed"
                 ) {
                     notify("The call could not connect.");
+
+                } else if (updated.status === "cancelled") {
+                    notify("The call invitation was cancelled.");
 
                 } else {
                     notify("The call has ended.");
@@ -2269,7 +2272,7 @@ function listenForIncomingCalls() {
                 found.add(call.id);
 
                 if (
-                    call.status === "ended" ||
+                    ["ended", "cancelled"].includes(call.status) ||
                     !call.participantIds?.includes(
                         callState.user.uid
                     )
@@ -2382,9 +2385,7 @@ function watchInvitation(call) {
                     !latestCall.participantIds?.includes(callState.user.uid)
                 ) {
                     callState.incomingQueue.delete(call.id);
-                    if (latestCall.status === "ended") {
-                        stopInvitationWatcher(call.id);
-                    }
+                    stopInvitationWatcher(call.id);
                     processIncomingQueue();
                     return;
                 }
