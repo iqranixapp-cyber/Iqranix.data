@@ -745,6 +745,51 @@ function backToGroups() {
 
 
 /* ============================================================
+   RETURN TO MESSAGES — EDGE SWIPE
+   A right-swipe beginning at the left screen edge returns to the
+   main Messages page. Vertical scrolling and controls are ignored.
+============================================================ */
+function bindGroupBackSwipe() {
+    let start = null;
+
+    document.addEventListener("touchstart", event => {
+        if (event.touches.length !== 1) {
+            start = null;
+            return;
+        }
+
+        const touch = event.touches[0];
+        const target = event.target instanceof Element ? event.target : null;
+        if (touch.clientX > 34 || target?.closest("input, textarea, select, button, a, [role='dialog']")) {
+            start = null;
+            return;
+        }
+
+        start = { x: touch.clientX, y: touch.clientY };
+    }, { passive: true });
+
+    document.addEventListener("touchend", event => {
+        if (!start || event.changedTouches.length !== 1) {
+            start = null;
+            return;
+        }
+
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - start.x;
+        const dy = Math.abs(touch.clientY - start.y);
+        start = null;
+
+        if (dx < 105 || dy > 65) return;
+        if ($("callOverlay") && !$("callOverlay").hidden) return;
+        if ($("incomingCallOverlay") && !$("incomingCallOverlay").hidden) return;
+
+        window.location.assign("./messages.html");
+    }, { passive: true });
+
+    document.addEventListener("touchcancel", () => { start = null; }, { passive: true });
+}
+
+/* ============================================================
    GROUP MESSAGE LISTENER
 ============================================================ */
 
@@ -2650,6 +2695,7 @@ function bindAllEvents() {
     groupState.bound = true;
 
     bindGroupSearch();
+    bindGroupBackSwipe();
     bindGroupListEvents();
     bindCreateGroupEvents();
     bindGroupDetailsControls();
