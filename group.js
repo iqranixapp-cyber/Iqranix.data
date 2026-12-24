@@ -332,43 +332,75 @@ async function getAuthToken() {
    CLOUDFLARE R2 UPLOAD
 ============================================================ */
 
-async function uploadGroupFile(file, groupId) {
-    if (!file) {
-        throw new Error("No file selected.");
+async function fetchGroupMediaWorker(url, options = {}, timeoutMs = 120000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+        return await fetch(url, {
+            ...options,
+            cache: "no-store",
+            signal: controller.signal
+        });
+    } catch (error) {
+        if (error?.name === "AbortError") {
+            throw new Error("The media server took too long to respond. Please try again.");
+        }
+        throw new Error("Could not reach the media server. Check your connection and try again.");
+    } finally {
+        clearTimeout(timeoutId);
     }
+}
+
+async function readGroupMediaWorkerResponse(response) {
+    try {
+        return await response.json();
+    } catch {
+        throw new Error(`The media server returned an invalid response (HTTP ${response.status}).`);
+    }
+}
+
+async function uploadGroupFile(file, groupId) {
+    if (!file) throw new Error("No file selected.");
+    if (!groupId) throw new Error("The group identifier is missing.");
 
     const token = await getAuthToken();
-
     const formData = new FormData();
-
     formData.append("file", file);
+    // The Worker keeps this legacy field name for both direct and group media.
     formData.append("conversationId", groupId);
 
-    const response = await fetch(`${R2_WORKER_URL}/upload`, {
+    const response = await fetchGroupMediaWorker(`${R2_WORKER_URL}/upload`, {
         method: "POST",
-        headers: {
-            Authorization: `Bearer ${token}`
-        },
+        headers: { Authorization: `Bearer ${token}` },
         body: formData
     });
 
-    let result = {};
-
-    try {
-        result = await response.json();
-    } catch {
-        throw new Error("The media server returned an invalid response.");
+    const result = await readGroupMediaWorkerResponse(response);
+    if (!response.ok || result.success !== true || !result.key) {
+        throw new Error(result.error || result.message || `Unable to upload this file (HTTP ${response.status}).`);
     }
-
-    if (!response.ok || !result.success || !result.key) {
-        throw new Error(
-            result.error ||
-            result.message ||
-            "Unable to upload this file."
-        );
-    }
-
     return result.key;
+}
+
+async function deleteGroupMedia(groupId, mediaKey) {
+    if (!groupId || !mediaKey) return false;
+
+    const token = await getAuthToken();
+    const response = await fetchGroupMediaWorker(`${R2_WORKER_URL}/delete`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ conversationId: groupId, key: mediaKey })
+    });
+
+    const result = await readGroupMediaWorkerResponse(response);
+    if (!response.ok || result.success === false) {
+        throw new Error(result.error || `Unable to remove uploaded media (HTTP ${response.status}).`);
+    }
+    return true;
 }
 
 
@@ -399,13 +431,11 @@ async function downloadGroupMedia(groupId, mediaKey) {
             key: mediaKey
         });
 
-        const response = await fetch(
+        const response = await fetchGroupMediaWorker(
             `${R2_WORKER_URL}/download?${params.toString()}`,
             {
                 method: "GET",
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                headers: { Authorization: `Bearer ${token}` }
             }
         );
 
@@ -679,8 +709,15 @@ async function openGroupConversation(groupId) {
 
     if (group.photoKey && image) {
         downloadGroupMedia(groupId, group.photoKey)
-            .then(url => setAvatarContent(image, group.name, url))
-            .catch(() => {});
+            .then(url => {
+                // A slow image response must not overwrite the avatar after
+                // the user has opened a different group.
+                if (groupState.currentGroupId !== groupId || !image.isConnected) return;
+                setAvatarContent(image, group.name, url);
+            })
+            .catch(error => {
+                console.warn("Group photo could not be loaded:", error);
+            });
     }
 
     listenToGroupMessages(groupId);
@@ -737,7 +774,7 @@ function listenToGroupMessages(groupId) {
                 renderGroupMessage({
                     id: messageDoc.id,
                     ...messageDoc.data()
-                });
+                }, groupId);
             });
 
             container.scrollTop = container.scrollHeight;
@@ -757,7 +794,7 @@ function listenToGroupMessages(groupId) {
    RENDER GROUP MESSAGE
 ============================================================ */
 
-function renderGroupMessage(message) {
+function renderGroupMessage(message, groupId = groupState.currentGroupId) {
     const container = $("groupMessages");
 
     if (!container) return;
@@ -823,7 +860,7 @@ function renderGroupMessage(message) {
             (message.type === "image" || message.type === "video") &&
             message.mediaKey
         ) {
-            renderMessageMedia(bubble, message);
+            renderMessageMedia(bubble, message, groupId);
         }
     }
 
@@ -848,7 +885,7 @@ function renderGroupMessage(message) {
    MESSAGE MEDIA
 ============================================================ */
 
-async function renderMessageMedia(bubble, message) {
+async function renderMessageMedia(bubble, message, groupId) {
     const loading = document.createElement("div");
 
     loading.className = "group-message-media-loading";
@@ -858,7 +895,7 @@ async function renderMessageMedia(bubble, message) {
 
     try {
         const url = await downloadGroupMedia(
-            groupState.currentGroupId,
+            groupId,
             message.mediaKey
         );
 
@@ -989,11 +1026,13 @@ async function sendGroupAttachment(file) {
 
     const groupId = groupState.currentGroupId;
 
+    let uploadedKey = "";
+    let messageSaved = false;
+
     try {
         notify("Uploading media…");
 
-        const mediaKey = await uploadGroupFile(file, groupId);
-
+        uploadedKey = await uploadGroupFile(file, groupId);
         const type = isImage ? "image" : "video";
 
         await addDoc(
@@ -1003,18 +1042,16 @@ async function sendGroupAttachment(file) {
                 senderName: getCurrentUserName(),
                 senderUsername: getCurrentUsername(),
                 senderPhoto: getCurrentPhoto(),
-
                 type,
                 text: "",
-
-                mediaKey,
+                mediaKey: uploadedKey,
                 fileName: file.name,
                 fileSize: file.size,
                 mimeType: file.type,
-
                 createdAt: serverTimestamp()
             }
         );
+        messageSaved = true;
 
         await updateDoc(
             doc(db, "groups", groupId),
@@ -1030,6 +1067,15 @@ async function sendGroupAttachment(file) {
 
     } catch (error) {
         console.error("Attachment upload error:", error);
+
+        // Remove an uploaded object only when its Firestore message was not saved.
+        if (uploadedKey && !messageSaved) {
+            try {
+                await deleteGroupMedia(groupId, uploadedKey);
+            } catch (cleanupError) {
+                console.error("Group media cleanup error:", cleanupError);
+            }
+        }
 
         notify(error.message || "Unable to send this attachment.");
     }
@@ -1449,21 +1495,35 @@ async function createGroup() {
         const photoFile = $("groupPhotoInput")?.files?.[0];
 
         if (photoFile) {
+            let uploadedPhotoKey = "";
+
             try {
-                const photoKey = await uploadGroupFile(
+                uploadedPhotoKey = await uploadGroupFile(
                     photoFile,
                     groupRef.id
                 );
 
                 // Step 3: Save the uploaded object key on the group.
                 await updateDoc(groupRef, {
-                    photoKey,
+                    photoKey: uploadedPhotoKey,
                     updatedAt: serverTimestamp()
                 });
+
+                uploadedPhotoKey = "";
 
             } catch (photoError) {
                 photoUploadFailed = true;
                 console.error("Group photo upload error:", photoError);
+
+                // Avoid leaving an unreferenced R2 object if the Firestore
+                // photoKey update failed after the upload succeeded.
+                if (uploadedPhotoKey) {
+                    try {
+                        await deleteGroupMedia(groupRef.id, uploadedPhotoKey);
+                    } catch (cleanupError) {
+                        console.error("Group photo cleanup error:", cleanupError);
+                    }
+                }
             }
         }
 
