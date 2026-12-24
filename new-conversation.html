@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071326">
+  <meta name="description" content="Find an IQRANIX member and begin a private conversation.">
+  <title>New Conversation | IQRANIX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./new-conversation.css">
+  <link rel="stylesheet" href="./community-nav.css">
+</head>
+<body>
+  <main class="new-conversation-app">
+    <header class="new-conversation-header">
+      <a class="nc-back" href="./messages.html" aria-label="Back to messages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <a class="nc-brand" href="./index.html" aria-label="IQRANIX home">
+        <span class="nc-brand-mark">I</span>
+        <span><strong>IQRANIX</strong><small>PRIVATE MESSAGES</small></span>
+      </a>
+      <span class="nc-header-spacer" aria-hidden="true"></span>
+    </header>
+
+    <section class="nc-content" aria-labelledby="ncTitle">
+      <div class="nc-intro">
+        <p class="nc-eyebrow">IQRANIX COMMUNITY</p>
+        <h1 id="ncTitle">New conversation<span>.</span></h1>
+        <p>Find a member and start a thoughtful, private conversation.</p>
+      </div>
+
+      <label class="nc-search" for="memberSearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input id="memberSearch" type="search" placeholder="Search by name or username" autocomplete="off" spellcheck="false">
+        <button id="clearMemberSearch" type="button" aria-label="Clear search" hidden>×</button>
+      </label>
+
+      <div class="nc-results-heading">
+        <span id="resultsLabel">SUGGESTED MEMBERS</span>
+        <span id="resultsCount"></span>
+      </div>
+      <div class="nc-results" id="memberResults" aria-live="polite" aria-busy="true">
+        <div class="nc-state"><span class="nc-spinner"></span><span>Loading IQRANIX members…</span></div>
+      </div>
+      <p class="nc-footnote"><span>✦</span> Private conversations. Meaningful connection.</p>
+    </section>
+  </main>
+
+  <div id="communityNavMount"></div>
+  <script type="module" src="./new-conversation.js"></script>
+  <script type="module" src="./community-nav.js"></script>
+</body>
+</html>

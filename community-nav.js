@@ -182,7 +182,10 @@ function createNavigationLink(item) {
 
     link.title = item.label;
 
-    if (currentPage === item.page) {
+    const isCurrentPage = currentPage === item.page ||
+        (currentPage === "new-conversation.html" && item.page === "messages.html");
+
+    if (isCurrentPage) {
 
         link.classList.add("active");
 
