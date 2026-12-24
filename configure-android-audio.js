@@ -234,13 +234,13 @@ if (!audioPlugin.includes("private AudioDeviceCallback audioDeviceCallback;")) {
   );
 }
 
-const oldFocusListener = \`    private final AudioManager.OnAudioFocusChangeListener focusListener =
+const oldFocusListener = `    private final AudioManager.OnAudioFocusChangeListener focusListener =
         focusChange -> {
             // WebRTC/LiveKit manages stream recovery. We intentionally do not
             // stop or mute the microphone on transient focus changes.
-        };\`;
+        };`;
 
-const newFocusListener = \`    private final AudioManager.OnAudioFocusChangeListener focusListener =
+const newFocusListener = `    private final AudioManager.OnAudioFocusChangeListener focusListener =
         focusChange -> {
             if (!callAudioActive) return;
 
@@ -254,7 +254,7 @@ const newFocusListener = \`    private final AudioManager.OnAudioFocusChangeList
             payload.put("change", focusChange);
             payload.put("label", label);
             notifyListeners("audioFocusChanged", payload);
-        };\`;
+        };`;
 
 if (audioPlugin.includes(oldFocusListener)) {
   audioPlugin = audioPlugin.replace(oldFocusListener, newFocusListener);
@@ -262,7 +262,7 @@ if (audioPlugin.includes(oldFocusListener)) {
   fail("Could not safely install native audio-focus event reporting.");
 }
 
-const audioRouteHelpers = \`
+const audioRouteHelpers = `
     private String audioRouteType(int type) {
         if (type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
             type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
@@ -371,15 +371,15 @@ const audioRouteHelpers = \`
     public void getAudioRoutes(PluginCall call) {
         call.resolve(buildAudioRoutes());
     }
-\`;
+`;
 
-const audioManagerAnchor = \`    private AudioManager getAudioManager() {
+const audioManagerAnchor = `    private AudioManager getAudioManager() {
         if (audioManager == null) {
             audioManager = (AudioManager) getContext()
                 .getSystemService(Context.AUDIO_SERVICE);
         }
         return audioManager;
-    }\`;
+    }`;
 
 if (!audioPlugin.includes("private JSObject buildAudioRoutes()")) {
   if (!audioPlugin.includes(audioManagerAnchor)) {
@@ -407,18 +407,18 @@ if (audioPlugin.includes('result.put("route", enabled ? "speaker" : "system");\n
   );
 }
 
-const stopMethodAnchor = \`    public void stopCallAudio(PluginCall call) {
+const stopMethodAnchor = `    public void stopCallAudio(PluginCall call) {
         try {
-            AudioManager manager = getAudioManager();\`;
+            AudioManager manager = getAudioManager();`;
 
 if (audioPlugin.includes(stopMethodAnchor) &&
     !audioPlugin.includes("public void stopCallAudio(PluginCall call) {\n        try {\n            stopAudioDeviceMonitoring();")) {
   audioPlugin = audioPlugin.replace(
     stopMethodAnchor,
-    \`    public void stopCallAudio(PluginCall call) {
+    `    public void stopCallAudio(PluginCall call) {
         try {
             stopAudioDeviceMonitoring();
-            AudioManager manager = getAudioManager();\`
+            AudioManager manager = getAudioManager();`
   );
 }
 
