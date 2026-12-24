@@ -162,10 +162,8 @@ async function getIqrAudioPlugin() {
     }
 
     try {
-        if (capacitor.isPluginAvailable && !capacitor.isPluginAvailable("IqrAudio")) {
-            return null;
-        }
-
+        // Register the JS proxy explicitly. Checking isPluginAvailable before
+        // registerPlugin can report false for a valid custom native plugin.
         const core = await import("https://cdn.jsdelivr.net/npm/@capacitor/core@8/+esm");
         if (typeof core.registerPlugin !== "function") return null;
 
@@ -2767,23 +2765,48 @@ async function toggleCallSpeaker() {
 }
 
 async function selectBluetoothAudio() {
-    // Clearing the forced speaker route allows Android to select a connected
-    // Bluetooth or wired communication device automatically.
-    const routed = await setNativeSpeakerphone(false);
-    if (!routed) {
-        notify("Android could not restore system audio routing. Check your call audio settings.");
+    const plugin = await getIqrAudioPlugin();
+    if (!plugin) {
+        notify("Android audio routing is unavailable on this device.");
         return;
     }
 
-    const info = callState.audioRouteInfo || await refreshNativeAudioRoutes();
-    const route = String(info?.currentRoute || "system").toLowerCase();
+    try {
+        let result = null;
 
-    if (route === "bluetooth") {
-        notify("Bluetooth headset audio is active.");
-    } else if (route === "wired") {
-        notify("Wired headset audio is active.");
-    } else {
-        notify("Speaker override cleared. Android will use its available call audio route.");
+        // Prefer an actual Android communication Bluetooth device. If none
+        // is connected, try a wired headset before returning to system audio.
+        if (plugin.selectAudioRoute) {
+            result = await plugin.selectAudioRoute({ route: "bluetooth" });
+            if (result?.success !== true) {
+                result = await plugin.selectAudioRoute({ route: "wired" });
+            }
+        }
+
+        if (result?.success !== true) {
+            result = await plugin.setSpeakerphone({ enabled: false });
+        }
+
+        if (result?.success !== true) {
+            notify("No Bluetooth or wired call-audio device is available. Check Android Bluetooth or headset settings.");
+            return;
+        }
+
+        const info = await refreshNativeAudioRoutes();
+        const route = String(info?.currentRoute || "system").toLowerCase();
+
+        if (route === "bluetooth") {
+            notify("Bluetooth headset audio is active.");
+        } else if (route === "wired") {
+            notify("Wired headset audio is active.");
+        } else if (route === "earpiece") {
+            notify("No headset route was selected. Phone earpiece audio is active.");
+        } else {
+            notify("Android is managing the available call-audio route.");
+        }
+    } catch (error) {
+        console.warn("[IQRANIX AUDIO] Headset route selection failed:", error);
+        notify("Could not select the headset route. Check Android call audio settings.");
     }
 }
 
@@ -3382,6 +3405,14 @@ window.IQRANIXCalls = {
 ========================================================= */
 
 window.addEventListener("beforeunload", () => {
+    callState.nativeAudioListenerHandles.forEach(handle => {
+        try {
+            handle?.remove?.();
+        } catch {}
+    });
+    callState.nativeAudioListenerHandles = [];
+    callState.nativeAudioListenersAttached = false;
+
     callState.incomingListener?.();
     callState.callListener?.();
     callState.participantListener?.();
