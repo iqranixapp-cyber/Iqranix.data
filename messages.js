@@ -1212,76 +1212,105 @@ function createCustomAudioPlayer(url, label) {
    CLOUDFLARE R2
 ========================================================= */
 
-async function uploadToR2(file, conversationId) {
-    const token = await state.user.getIdToken();
+async function fetchMessageMediaWorker(url, options = {}, timeoutMs = 120000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
+    try {
+        return await fetch(url, {
+            ...options,
+            cache: "no-store",
+            signal: controller.signal
+        });
+    } catch (error) {
+        if (error?.name === "AbortError") {
+            throw new Error("The media server took too long to respond. Please try again.");
+        }
+        throw new Error("Could not reach the media server. Check your connection and try again.");
+    } finally {
+        clearTimeout(timeoutId);
+    }
+}
+
+async function readMessageMediaWorkerResponse(response) {
+    try {
+        return await response.json();
+    } catch {
+        throw new Error(`The media server returned an invalid response (HTTP ${response.status}).`);
+    }
+}
+
+async function uploadToR2(file, conversationId) {
+    if (!state.user) throw new Error("Please sign in again before uploading media.");
+    if (!conversationId) throw new Error("The conversation identifier is missing.");
+
+    const token = await state.user.getIdToken();
     const formData = new FormData();
     formData.append("file", file);
+    // Keep the Worker-compatible field name used by existing R2 objects.
     formData.append("conversationId", conversationId);
 
-    const response = await fetch(
-        `${MEDIA_WORKER_URL}/upload`,
-        {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
-            body: formData
-        }
-    );
+    const response = await fetchMessageMediaWorker(`${MEDIA_WORKER_URL}/upload`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+    });
 
-    const result = await response.json();
-
-    if (!response.ok || !result.success || !result.key) {
-        throw new Error(result.error || "Media upload failed.");
+    const result = await readMessageMediaWorkerResponse(response);
+    if (!response.ok || result.success !== true || !result.key) {
+        throw new Error(result.error || `Media upload failed (HTTP ${response.status}).`);
     }
-
     return result;
 }
 
 async function downloadR2Media(message) {
+    if (!state.user) throw new Error("Please sign in again to view this attachment.");
+    if (!message?.mediaKey) throw new Error("The attachment key is missing.");
+
     const token = await state.user.getIdToken();
+    const conversationId = message.conversationId || state.activeConversationId;
+    if (!conversationId) throw new Error("The conversation identifier is missing.");
 
-    const url =
-        `${MEDIA_WORKER_URL}/download` +
-        `?conversationId=${encodeURIComponent(message.conversationId || state.activeConversationId)}` +
-        `&key=${encodeURIComponent(message.mediaKey)}`;
-
-    const response = await fetch(url, {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+    const params = new URLSearchParams({
+        conversationId,
+        key: message.mediaKey
     });
 
-    if (!response.ok) {
-        throw new Error("Media download failed.");
-    }
+    const response = await fetchMessageMediaWorker(
+        `${MEDIA_WORKER_URL}/download?${params.toString()}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+    );
 
+    if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || `Media download failed (HTTP ${response.status}).`);
+    }
     return response.blob();
 }
 
 async function deleteR2Media(message) {
-    if (!message.mediaKey) return;
+    if (!message?.mediaKey) return;
+    if (!state.user) throw new Error("Please sign in again before deleting media.");
 
     const token = await state.user.getIdToken();
+    const conversationId = message.conversationId || state.activeConversationId;
+    if (!conversationId) throw new Error("The conversation identifier is missing.");
 
-    const response = await fetch(
-        `${MEDIA_WORKER_URL}/delete`,
-        {
-            method: "DELETE",
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                conversationId: message.conversationId || state.activeConversationId,
-                key: message.mediaKey
-            })
-        }
-    );
+    const response = await fetchMessageMediaWorker(`${MEDIA_WORKER_URL}/delete`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            conversationId,
+            key: message.mediaKey
+        })
+    });
 
-    if (!response.ok) {
-        throw new Error("Unable to delete media from storage.");
+    const result = await readMessageMediaWorkerResponse(response);
+    if (!response.ok || result.success === false) {
+        throw new Error(result.error || `Unable to delete media (HTTP ${response.status}).`);
     }
 }
 
