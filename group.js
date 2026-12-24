@@ -59,6 +59,7 @@ const MAX_GROUP_MEMBERS = 100;
 const MAX_GROUP_CALL_PARTICIPANTS = 10;
 
 const MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024;
+const MAX_GROUP_AUDIO_SIZE = 20 * 1024 * 1024;
 const MAX_GROUP_PHOTO_SIZE = 8 * 1024 * 1024;
 
 const MAX_MESSAGES = 150;
@@ -166,6 +167,11 @@ const groupState = {
 
     addingMembersMode: false,
     activeCall: false,
+    voicePressHeld: false,
+    voiceRecorder: null,
+    voiceStream: null,
+    voiceChunks: [],
+    voiceGroupId: null,
 
     bound: false,
     initialized: false
@@ -904,7 +910,7 @@ function renderGroupMessage(message, groupId = groupState.currentGroupId) {
         }
 
         if (
-            (message.type === "image" || message.type === "video") &&
+            (message.type === "image" || message.type === "video" || message.type === "audio" || message.type === "voice") &&
             message.mediaKey
         ) {
             renderMessageMedia(bubble, message, groupId);
@@ -962,6 +968,20 @@ async function renderMessageMedia(bubble, message, groupId) {
                 image,
                 bubble.querySelector(".group-message-meta")
             );
+
+        } else if (message.type === "audio" || message.type === "voice") {
+            const player = document.createElement("div");
+            player.className = "group-voice-player";
+            const label = document.createElement("strong");
+            label.textContent = message.type === "voice" ? "Voice message" : (message.fileName || "Audio message");
+            const audio = document.createElement("audio");
+            audio.className = "group-message-audio";
+            audio.src = url;
+            audio.controls = true;
+            audio.preload = "metadata";
+            audio.setAttribute("aria-label", label.textContent);
+            player.append(label, audio);
+            bubble.insertBefore(player, bubble.querySelector(".group-message-meta"));
 
         } else {
             const video = document.createElement("video");
@@ -1050,7 +1070,7 @@ async function sendGroupMessage() {
    SEND GROUP ATTACHMENT
 ============================================================ */
 
-async function sendGroupAttachment(file) {
+async function sendGroupAttachment(file, forcedType = null) {
     if (!file || !groupState.currentGroup) return;
 
     if (!isGroupMember()) {
@@ -1065,9 +1085,15 @@ async function sendGroupAttachment(file) {
 
     const isImage = file.type.startsWith("image/");
     const isVideo = file.type.startsWith("video/");
+    const isAudio = file.type.startsWith("audio/") || forcedType === "voice";
 
-    if (!isImage && !isVideo) {
-        notify("Please select an image or video.");
+    if (!isImage && !isVideo && !isAudio) {
+        notify("Please select an image, video or audio file.");
+        return;
+    }
+
+    if (isAudio && file.size > MAX_GROUP_AUDIO_SIZE) {
+        notify("Voice and audio messages must be 20 MB or smaller.");
         return;
     }
 
@@ -1081,7 +1107,7 @@ async function sendGroupAttachment(file) {
         notify("Uploading media…");
 
         uploadedKey = await uploadGroupFile(file, groupId);
-        const type = isImage ? "image" : "video";
+        const type = forcedType || (isImage ? "image" : isVideo ? "video" : "audio");
         messageRef = doc(collection(db, "groups", groupId, "messages"));
 
         await setDoc(messageRef, {
@@ -1102,7 +1128,7 @@ async function sendGroupAttachment(file) {
         await updateDoc(
             doc(db, "groups", groupId),
             {
-                lastMessage: isImage ? "Photo" : "Video",
+                lastMessage: type === "voice" ? "Voice message" : type === "audio" ? "Audio" : isImage ? "Photo" : "Video",
                 lastMessageAt: serverTimestamp(),
                 lastSenderId: groupState.user.uid,
                 updatedAt: serverTimestamp()
@@ -2620,6 +2646,126 @@ function bindGroupDetailsControls() {
 
 
 /* ============================================================
+   GROUP VOICE NOTES — PRESS AND HOLD TO RECORD
+============================================================ */
+function stopGroupVoiceStream() {
+    if (groupState.voiceStream) {
+        groupState.voiceStream.getTracks().forEach(track => track.stop());
+        groupState.voiceStream = null;
+    }
+    $("groupVoiceBtn")?.classList.remove("recording");
+}
+
+async function startGroupVoiceRecording() {
+    const groupId = groupState.currentGroupId;
+    if (!groupId || !isGroupMember()) {
+        groupState.voicePressHeld = false;
+        notify("Open a group you belong to before recording.");
+        return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        groupState.voicePressHeld = false;
+        notify("Voice recording is not supported on this device.");
+        return;
+    }
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        if (!groupState.voicePressHeld || groupState.currentGroupId !== groupId) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+        }
+
+        groupState.voiceStream = stream;
+        groupState.voiceChunks = [];
+        groupState.voiceGroupId = groupId;
+        const mimeType = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"]
+            .find(type => MediaRecorder.isTypeSupported?.(type));
+        const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+        groupState.voiceRecorder = recorder;
+        $("groupVoiceBtn")?.classList.add("recording");
+        notify("Recording voice note — release to send.", 5000);
+
+        recorder.ondataavailable = event => {
+            if (event.data?.size) groupState.voiceChunks.push(event.data);
+        };
+        recorder.onerror = event => {
+            console.error("Group voice recorder error:", event.error || event);
+            groupState.voicePressHeld = false;
+            stopGroupVoiceStream();
+            groupState.voiceRecorder = null;
+            notify("Voice recording could not continue.");
+        };
+        recorder.onstop = async () => {
+            const blob = new Blob(groupState.voiceChunks, { type: recorder.mimeType || "audio/webm" });
+            const targetGroupId = groupState.voiceGroupId;
+            groupState.voiceChunks = [];
+            groupState.voiceRecorder = null;
+            stopGroupVoiceStream();
+            groupState.voiceGroupId = null;
+
+            if (!blob.size || !targetGroupId || groupState.currentGroupId !== targetGroupId) return;
+            const extension = blob.type.includes("mp4") ? "m4a" : "webm";
+            const file = new File([blob], `group-voice-${Date.now()}.${extension}`, { type: blob.type });
+            await sendGroupAttachment(file, "voice");
+        };
+        recorder.start(150);
+    } catch (error) {
+        console.error("Group voice recording error:", error);
+        groupState.voicePressHeld = false;
+        stopGroupVoiceStream();
+        groupState.voiceRecorder = null;
+        notify(error?.name === "NotAllowedError" ? "Microphone permission was not granted." : "Unable to start voice recording.");
+    }
+}
+
+function stopGroupVoiceRecording() {
+    groupState.voicePressHeld = false;
+    const recorder = groupState.voiceRecorder;
+    if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+    } else {
+        stopGroupVoiceStream();
+        groupState.voiceRecorder = null;
+    }
+}
+
+function bindGroupVoiceButton() {
+    const button = $("groupVoiceBtn");
+    if (!button || button.dataset.voiceBound === "true") return;
+    button.dataset.voiceBound = "true";
+
+    const begin = event => {
+        if (event.type === "keydown" && ![" ", "Enter"].includes(event.key)) return;
+        if (event.type === "keydown" && event.repeat) return;
+        if (groupState.voicePressHeld) return;
+        event.preventDefault();
+        groupState.voicePressHeld = true;
+        if (event.type === "pointerdown") {
+            try { button.setPointerCapture(event.pointerId); } catch {}
+        }
+        startGroupVoiceRecording();
+    };
+    const finish = event => {
+        if (event.type === "keyup" && ![" ", "Enter"].includes(event.key)) return;
+        if (!groupState.voicePressHeld) return;
+        event.preventDefault();
+        stopGroupVoiceRecording();
+    };
+
+    button.addEventListener("pointerdown", begin);
+    button.addEventListener("pointerup", finish);
+    button.addEventListener("pointercancel", finish);
+    button.addEventListener("lostpointercapture", finish);
+    button.addEventListener("keydown", begin);
+    button.addEventListener("keyup", finish);
+    button.addEventListener("contextmenu", event => event.preventDefault());
+    button.title = "Press and hold to record a voice note";
+}
+
+/* ============================================================
    CHAT EVENTS
 ============================================================ */
 
@@ -2633,6 +2779,8 @@ function bindChatEvents() {
         "click",
         sendGroupMessage
     );
+
+    bindGroupVoiceButton();
 
     $("groupMessageInput")?.addEventListener(
         "keydown",
@@ -2773,6 +2921,11 @@ onAuthStateChanged(auth, async user => {
 ============================================================ */
 
 window.addEventListener("beforeunload", () => {
+    groupState.voicePressHeld = false;
+    if (groupState.voiceRecorder && groupState.voiceRecorder.state !== "inactive") {
+        try { groupState.voiceRecorder.stop(); } catch {}
+    }
+    stopGroupVoiceStream();
     groupState.groupUnsubscribe?.();
     groupState.messageUnsubscribe?.();
 
