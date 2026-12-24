@@ -1420,21 +1420,12 @@ async function createGroup() {
     try {
         const groupRef = doc(collection(db, "groups"));
 
-        let photoKey = "";
-
-        const photoFile = $("groupPhotoInput")?.files?.[0];
-
-        if (photoFile) {
-            photoKey = await uploadGroupFile(
-                photoFile,
-                groupRef.id
-            );
-        }
-
         const groupData = {
             name,
 
-            photoKey,
+            // Create the membership document before uploading media.
+            // The Media Worker validates group membership at upload time.
+            photoKey: "",
 
             createdBy: groupState.user.uid,
 
@@ -1450,7 +1441,31 @@ async function createGroup() {
             lastSenderId: groupState.user.uid
         };
 
+        // Step 1: Persist the group and its members first.
         await setDoc(groupRef, groupData);
+
+        // Step 2: Upload the optional photo only after membership exists.
+        let photoUploadFailed = false;
+        const photoFile = $("groupPhotoInput")?.files?.[0];
+
+        if (photoFile) {
+            try {
+                const photoKey = await uploadGroupFile(
+                    photoFile,
+                    groupRef.id
+                );
+
+                // Step 3: Save the uploaded object key on the group.
+                await updateDoc(groupRef, {
+                    photoKey,
+                    updatedAt: serverTimestamp()
+                });
+
+            } catch (photoError) {
+                photoUploadFailed = true;
+                console.error("Group photo upload error:", photoError);
+            }
+        }
 
         await addDoc(
             collection(db, "groups", groupRef.id, "messages"),
@@ -1468,7 +1483,11 @@ async function createGroup() {
 
         closeCreateGroupModal();
 
-        notify("Group created successfully.");
+        if (photoUploadFailed) {
+            notify("Group created, but its photo could not be uploaded. You can add it later.");
+        } else {
+            notify("Group created successfully.");
+        }
 
     } catch (error) {
         console.error("Create group error:", error);
@@ -1482,7 +1501,6 @@ async function createGroup() {
         }
     }
 }
-
 
 /* ============================================================
    GROUP PHOTO PREVIEW
