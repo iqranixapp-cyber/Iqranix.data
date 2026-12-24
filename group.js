@@ -858,8 +858,8 @@ function renderGroupMessage(message, groupId = groupState.currentGroupId) {
     const wrapper = document.createElement("div");
 
     wrapper.className = ownMessage
-        ? "group-message own-message"
-        : "group-message";
+        ? "group-message group-message-wrapper own-message"
+        : "group-message group-message-wrapper";
 
     wrapper.dataset.messageId = message.id;
 
