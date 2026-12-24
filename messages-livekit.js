@@ -1300,24 +1300,26 @@ async function joinCall(callId, call, role) {
     // opens the microphone. On web, this safely becomes a no-op.
     await startNativeCallAudio();
 
-    // Load LiveKit only when entering a call.
+    // Load LiveKit and request the short-lived room credential immediately.
+    // Krisp initialization runs in parallel and is optional; it must not delay
+    // the token request or prevent the call from connecting.
     await loadLiveKitModule();
 
-    // Krisp failure must not prevent the call from connecting.
-    try {
-        await loadKrispModule();
+    const credentialsPromise = requestLiveKitToken(callId);
 
-        callState.krispSupported =
-            isKrispNoiseFilterSupported();
+    const krispPromise = (async () => {
+        try {
+            await loadKrispModule();
+            callState.krispSupported = isKrispNoiseFilterSupported();
+        } catch (error) {
+            callState.krispSupported = false;
+            console.warn("[IQRANIX AUDIO] Krisp unavailable:", error);
+        }
+    })();
 
-    } catch (error) {
-        callState.krispSupported = false;
-
-        console.warn(
-            "[IQRANIX AUDIO] Krisp unavailable:",
-            error
-        );
-    }
+    setText("callStatus", "Securing call access…");
+    const credentials = await credentialsPromise;
+    await krispPromise;
 
     console.log(
         "[IQRANIX AUDIO] Krisp supported:",
@@ -1327,13 +1329,6 @@ async function joinCall(callId, call, role) {
     // Keep WebRTC AEC enabled. Use Krisp OR WebRTC NS, never both.
     callState.audioCaptureOptions = getAudioCaptureOptions();
     const audioCaptureDefaults = callState.audioCaptureOptions;
-
-    setText("callStatus", "Securing call access…");
-
-    // Always obtain credentials locally before room.connect().
-    // This declaration is intentionally inside joinCall so both
-    // outgoing and incoming call paths use the same token flow.
-    const credentials = await requestLiveKitToken(callId);
 
     const room = new Room({
         adaptiveStream: true,
@@ -2285,12 +2280,24 @@ function listenForIncomingCalls() {
                 found.add(call.id);
 
                 if (
-                    ["ended", "cancelled"].includes(call.status) ||
-                    !call.participantIds?.includes(
-                        callState.user.uid
-                    )
+                    ["ended", "cancelled", "rejected", "missed"].includes(call.status) ||
+                    !["waiting", "active"].includes(call.status) ||
+                    !call.participantIds?.includes(callState.user.uid)
                 ) {
+                    callState.incomingQueue.delete(call.id);
+
+                    if (callState.pendingIncomingCall?.id === call.id) {
+                        callState.pendingIncomingCall = null;
+                        hide("incomingCallOverlay");
+                        stopRingtones();
+                    }
+
+                    if (callState.incomingLookupId === call.id) {
+                        callState.incomingLookupId = null;
+                    }
+
                     stopInvitationWatcher(call.id);
+                    processIncomingQueue();
                     return;
                 }
 
