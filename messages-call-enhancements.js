@@ -220,13 +220,18 @@ function watchParticipantInvitation(call, uid) {
     }
 
     const participant = snapshot.data();
-    if (["declined", "left", "removed", "missed", "ended"].includes(participant.status)) {
-      clearStaleIncomingUi(call.id);
-      stopParticipantWatcher(call.id);
+    if (participant.status !== "invited") {
+      // Remove the persistent Android incoming-call notification as soon as
+      // this invitation is accepted or otherwise reaches a terminal state.
+      if ([
+        "joined", "declined", "left", "removed", "missed", "ended"
+      ].includes(participant.status)) {
+        clearStaleIncomingUi(call.id);
+        cancelNativeCallNotification(call.id);
+        stopParticipantWatcher(call.id);
+      }
       return;
     }
-
-    if (participant.status !== "invited") return;
 
     // Only private two-person calls expire automatically. Group invitations
     // remain joinable while the group call is active.
