@@ -291,6 +291,13 @@ public class IqranixCallMessagingService extends MessagingService {
             callerName = "IQRANIX user";
         }
 
+        // Drop stale call pushes instead of surfacing invitations that arrived
+        // long after the caller stopped ringing.
+        long sentAt = remoteMessage.getSentTime();
+        if (sentAt > 0L && System.currentTimeMillis() - sentAt > 45000L) {
+            return;
+        }
+
         String callType = data.get("callType");
 
         if (callType == null || callType.trim().isEmpty()) {
@@ -424,6 +431,7 @@ public class IqranixCallMessagingService extends MessagingService {
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(false)
                 .setOngoing(true)
+                .setTimeoutAfter(45000L)
                 .setContentIntent(contentIntent)
                 .addAction(
                     new NotificationCompat.Action.Builder(
