@@ -233,3 +233,19 @@ html, body, .groups-app { background:var(--surface) !important; }
   .group-message-wrapper { max-width:89%; }
 }
 @media (prefers-reduced-motion:reduce) { .messages-return-link,.group-call-btn { transition:none !important; } }
+
+.group-voice-player {
+  width:min(280px,70vw); max-width:100%; display:flex; flex-direction:column; gap:7px;
+  padding:9px 10px; border:1px solid #e8e2d6; border-radius:14px;
+  background:#f6f3ec; color:#263247;
+}
+.group-voice-player strong { color:#80643a; font-size:10px; font-weight:800; }
+.group-message-audio { display:block; width:100%; height:36px; max-width:250px; }
+.group-voice-player audio { accent-color:#a4864e; }
+#groupVoiceBtn.recording {
+  color:#a94c4c !important; background:rgba(190,82,82,.11);
+  border-radius:13px; box-shadow:0 0 0 4px rgba(190,82,82,.07);
+  animation:groupVoicePulse 1.1s ease-in-out infinite;
+}
+@keyframes groupVoicePulse { 50% { transform:scale(1.06); } }
+@media(prefers-reduced-motion:reduce) { #groupVoiceBtn.recording { animation:none; } }
