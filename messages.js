@@ -99,7 +99,6 @@ const state = {
     voiceAnalyser: null,
     voiceWaveFrame: 0,
 
-    peopleModal: null
 };
 
 
@@ -2151,113 +2150,9 @@ async function forwardMessage(message) {
    PEOPLE SEARCH
 ========================================================= */
 
-function createPeopleModal() {
-    if (state.peopleModal) return state.peopleModal;
-
-    const modal = document.createElement("div");
-    modal.id = "peopleModal";
-    modal.className = "overlay";
-
-    modal.innerHTML = `
-        <section class="attachment-sheet people-sheet" role="dialog" aria-modal="true" aria-label="New conversation">
-            <div class="people-sheet-heading">
-                <div><p class="eyebrow">IQRANIX COMMUNITY</p><h2>New conversation</h2><span>Find someone to connect with.</span></div>
-                <button type="button" class="people-close-button" id="closePeopleModal" aria-label="Close">×</button>
-            </div>
-            <label class="people-search-box">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-                <input id="peopleSearchInput" type="search" placeholder="Search by name or username" autocomplete="off">
-            </label>
-            <div class="people-results-heading">SUGGESTED MEMBERS</div>
-            <div id="peopleResults" class="people-results"></div>
-        </section>
-    `;
-
-    document.body.appendChild(modal);
-    state.peopleModal = modal;
-
-    $("closePeopleModal").addEventListener("click", () => {
-        modal.remove();
-        state.peopleModal = null;
-    });
-
-    $("peopleSearchInput").addEventListener("input", event => {
-        renderPeopleResults(event.target.value);
-    });
-
-    return modal;
-}
-
 async function openPeopleSearch() {
-    createPeopleModal();
-
-    $("peopleSearchInput").value = "";
-    $("peopleResults").innerHTML =
-        `<p style="color:#9ba9c1;padding:15px">Loading people...</p>`;
-
-    try {
-        const snapshot = await getDocs(
-            query(collection(db, "users"), limit(100))
-        );
-
-        state.people = snapshot.docs
-            .map(item => ({
-                uid: item.id,
-                ...item.data()
-            }))
-            .filter(person => person.uid !== state.user.uid);
-
-        renderPeopleResults("");
-
-    } catch (error) {
-        console.error(error);
-        $("peopleResults").textContent = "Unable to load people.";
-    }
-}
-
-function renderPeopleResults(search) {
-    const container = $("peopleResults");
-    if (!container) return;
-
-    const term = search.toLowerCase().replace(/^@/, "").trim();
-
-    const results = state.people.filter(person => {
-        const username = (person.username || "").toLowerCase();
-        const name = getContactName(person).toLowerCase();
-
-        return !term ||
-            username.includes(term) ||
-            name.includes(term);
-    });
-
-    container.innerHTML = "";
-
-    if (!results.length) {
-        container.textContent = "No matching users found.";
-        return;
-    }
-
-    results.forEach(person => {
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.className = "people-result-card";
-
-        button.innerHTML = `
-            <span class="people-result-avatar">${safeAvatar(person)}</span>
-            <span class="people-result-copy">
-                <strong data-iqranix-user-uid="${escapeHTML(person.uid)}">${escapeHTML(getContactName(person))}</strong>
-                <small>@${escapeHTML(person.username || "member")}</small>
-            </span>
-            <span class="people-result-arrow" aria-hidden="true">↗</span>
-        `;
-
-        button.addEventListener("click", () => {
-            startConversation(person);
-        });
-
-        container.appendChild(button);
-    });
+    // New conversations now use a dedicated full-page member finder.
+    window.location.href = "./new-conversation.html";
 }
 
 
@@ -2347,9 +2242,6 @@ async function startConversation(person) {
         } else {
             state.conversations[index] = conversation;
         }
-
-        state.peopleModal?.remove();
-        state.peopleModal = null;
 
         const opened = await openConversation(conversationId);
 
