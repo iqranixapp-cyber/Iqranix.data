@@ -1,4 +1,4 @@
-import { auth, db } from "./firebase-config.js";
+import { app, auth, db } from "./firebase-config.js";
 
 import {
     onAuthStateChanged
@@ -871,6 +871,10 @@ async function requestLiveKitToken(callId) {
     }
 
     const firebaseToken = await callState.user.getIdToken(true);
+    const firebaseProjectId = app?.options?.projectId;
+    if (!firebaseProjectId) {
+        throw new Error("The Firebase project ID is missing from the app configuration.");
+    }
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 18000);
 
@@ -887,7 +891,7 @@ async function requestLiveKitToken(callId) {
                 "Content-Type": "application/json",
                 Accept: "application/json"
             },
-            body: JSON.stringify({ callId })
+            body: JSON.stringify({ callId, projectId: firebaseProjectId })
         });
 
         rawResponse = await response.text();
