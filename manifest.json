@@ -34,11 +34,11 @@
     {
       "name": "Prayer Times",
       "short_name": "Prayer Times",
-      "url": "prayer-times.html",
+      "url": "prayer.html",
       "icons": [
         {
-          "src": "icon-192x192.png",
-          "sizes": "192x192",
+          "src": "icon-512×512.png",
+          "sizes": "512x512",
           "type": "image/png"
         }
       ]
@@ -49,8 +49,8 @@
       "url": "quran.html",
       "icons": [
         {
-          "src": "icon-192x192.png",
-          "sizes": "192x192",
+          "src": "icon-512×512.png",
+          "sizes": "512x512",
           "type": "image/png"
         }
       ]
@@ -61,8 +61,8 @@
       "url": "tasbih.html",
       "icons": [
         {
-          "src": "icon-192x192.png",
-          "sizes": "192x192",
+          "src": "icon-512×512.png",
+          "sizes": "512x512",
           "type": "image/png"
         }
       ]
@@ -73,8 +73,8 @@
       "url": "duas.html",
       "icons": [
         {
-          "src": "icon-192x192.png",
-          "sizes": "192x192",
+          "src": "icon-512×512.png",
+          "sizes": "512x512",
           "type": "image/png"
         }
       ]
@@ -89,16 +89,6 @@
       "url": "/Iqranix.data/?protocol=%s"
     }
   ],
-  "share_target": {
-    "action": "/Iqranix.data/share-target.html",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  },
   "related_applications": [],
   "scope_extensions": [
     {
