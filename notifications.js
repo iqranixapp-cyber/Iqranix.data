@@ -101,6 +101,8 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         if ($("prayer-notifications-toggle")) $("prayer-notifications-toggle").checked = settings.notificationsEnabled;
         if ($("adhan-toggle")) $("adhan-toggle").checked = settings.adhanEnabled;
         if ($("adhan-select")) $("adhan-select").value = settings.selectedAdhan;
+        const stopAdhanButton = $("stop-adhan-button");
+        if (stopAdhanButton) stopAdhanButton.hidden = !settings.adhanEnabled;
         document.querySelectorAll(".prayer-toggle").forEach(input => {
             input.checked = settings.prayers[input.dataset.prayer] !== false;
         });
