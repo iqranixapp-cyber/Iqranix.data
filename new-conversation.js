@@ -53,6 +53,7 @@ function renderMembers(search = "") {
   results.setAttribute("aria-busy", "false");
   if (!matches.length) {
     showState("No members found", term ? "Try another name or username." : "There are no suggested members to display yet.");
+    count.textContent = "0";
     return;
   }
   const fragment = document.createDocumentFragment();
@@ -69,7 +70,7 @@ function renderMembers(search = "") {
       image.loading = "lazy";
       image.referrerPolicy = "no-referrer";
       image.src = photo;
-      image.onerror = () => { avatar.textContent = initials(displayName(member)); };
+      image.onerror = () => { avatar.replaceChildren(); avatar.textContent = initials(displayName(member)); };
       avatar.appendChild(image);
     } else {
       avatar.textContent = initials(displayName(member));
