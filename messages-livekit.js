@@ -76,14 +76,84 @@ const $ = id => document.getElementById(id);
    the microphone capture session and its AEC/NS processing.
 ========================================================= */
 
+function updateNativeAudioRouteInfo(info) {
+    if (!info || typeof info !== "object") return;
+
+    callState.audioRouteInfo = info;
+    const route = String(info.currentRoute || "system").toLowerCase();
+    callState.speakerEnabled = route === "speaker";
+
+    const button = $("speakerCallButton");
+    button?.classList.toggle("active", callState.speakerEnabled);
+    button?.setAttribute("aria-pressed", String(callState.speakerEnabled));
+
+    const note = document.querySelector(".call-audio-note");
+    if (note) {
+        const labels = {
+            bluetooth: "Bluetooth audio is connected and managed by Android.",
+            wired: "A wired headset is connected and managed by Android.",
+            speaker: "Phone speaker is active.",
+            earpiece: "Phone earpiece is active.",
+            system: "Android is managing the current call audio route."
+        };
+        note.textContent = labels[route] || labels.system;
+    }
+}
+
+function attachNativeAudioListeners(plugin) {
+    if (!plugin?.addListener || callState.nativeAudioListenersAttached) return;
+
+    callState.nativeAudioListenersAttached = true;
+
+    Promise.resolve(plugin.addListener("audioDevicesChanged", info => {
+        updateNativeAudioRouteInfo(info);
+    })).then(handle => {
+        if (handle) callState.nativeAudioListenerHandles.push(handle);
+    }).catch(error => {
+        callState.nativeAudioListenersAttached = false;
+        console.warn("[IQRANIX AUDIO] Device-route listener unavailable:", error);
+    });
+
+    Promise.resolve(plugin.addListener("audioFocusChanged", info => {
+        const change = Number(info?.change);
+        callState.nativeAudioFocusLost = change < 0;
+
+        if (change === 1 && callState.room && !callState.cleaningUp) {
+            recoverActiveCallAudio("audio-focus-restored");
+        }
+    })).then(handle => {
+        if (handle) callState.nativeAudioListenerHandles.push(handle);
+    }).catch(error => {
+        console.warn("[IQRANIX AUDIO] Audio-focus listener unavailable:", error);
+    });
+}
+
+async function refreshNativeAudioRoutes() {
+    const plugin = await getIqrAudioPlugin();
+    if (!plugin?.getAudioRoutes) return null;
+
+    try {
+        const info = await plugin.getAudioRoutes();
+        updateNativeAudioRouteInfo(info);
+        return info;
+    } catch (error) {
+        console.warn("[IQRANIX AUDIO] Could not read audio routes:", error);
+        return null;
+    }
+}
+
 async function getIqrAudioPlugin() {
     const capacitor = window.Capacitor;
     if (!capacitor || capacitor.getPlatform?.() !== "android") return null;
 
-    if (callState.nativeAudioPlugin) return callState.nativeAudioPlugin;
+    if (callState.nativeAudioPlugin) {
+        attachNativeAudioListeners(callState.nativeAudioPlugin);
+        return callState.nativeAudioPlugin;
+    }
 
     if (capacitor.Plugins?.IqrAudio) {
         callState.nativeAudioPlugin = capacitor.Plugins.IqrAudio;
+        attachNativeAudioListeners(callState.nativeAudioPlugin);
         return callState.nativeAudioPlugin;
     }
 
@@ -92,12 +162,11 @@ async function getIqrAudioPlugin() {
             return null;
         }
 
-        // This static site is not bundled with bare npm imports. Load the
-        // Capacitor 8 bridge only inside the installed Android application.
         const core = await import("https://cdn.jsdelivr.net/npm/@capacitor/core@8/+esm");
         if (typeof core.registerPlugin !== "function") return null;
 
         callState.nativeAudioPlugin = core.registerPlugin("IqrAudio");
+        attachNativeAudioListeners(callState.nativeAudioPlugin);
         return callState.nativeAudioPlugin;
     } catch (error) {
         console.warn("[IQRANIX AUDIO] Native audio bridge unavailable:", error);
@@ -111,8 +180,10 @@ async function startNativeCallAudio() {
 
     try {
         const result = await plugin.startCallAudio();
-        callState.nativeAudioActive = result?.active !== false;
+        callState.nativeAudioActive =
+            result?.active === true && result?.audioFocusGranted !== false;
         console.log("[IQRANIX AUDIO] Android communication mode:", result);
+        await refreshNativeAudioRoutes();
         return callState.nativeAudioActive;
     } catch (error) {
         callState.nativeAudioActive = false;
@@ -127,7 +198,11 @@ async function setNativeSpeakerphone(enabled) {
 
     try {
         const result = await plugin.setSpeakerphone({ enabled: !!enabled });
-        return result?.success === true;
+        if (result?.success === true) {
+            await refreshNativeAudioRoutes();
+            return true;
+        }
+        return false;
     } catch (error) {
         console.warn("[IQRANIX AUDIO] Android route selection failed:", error);
         return false;
@@ -277,6 +352,11 @@ const callState = {
     nativeAudioActive: false,
     nativeAudioPlugin: null,
     audioCaptureOptions: { ...IQRANIX_AUDIO_CAPTURE_DEFAULTS },
+    audioRouteInfo: null,
+    nativeAudioListenersAttached: false,
+    nativeAudioListenerHandles: [],
+    nativeAudioFocusLost: false,
+    audioResumePromise: null,
 
     audioElements: new Map(),
     audioTracks: new Map(),
@@ -1403,6 +1483,47 @@ async function resumeRemoteAudio(room = callState.room) {
     return played || room.canPlaybackAudio === true;
 }
 
+async function recoverActiveCallAudio(reason = "resume") {
+    const room = callState.room;
+    if (!room || room !== callState.room || callState.cleaningUp) return false;
+    if (callState.audioResumePromise) return callState.audioResumePromise;
+
+    const recovery = (async () => {
+        if (window.Capacitor?.getPlatform?.() === "android") {
+            await startNativeCallAudio();
+        }
+
+        try {
+            await room.startAudio();
+        } catch (error) {
+            console.warn("[IQRANIX AUDIO] Audio unlock during recovery:", error);
+        }
+
+        const played = await resumeRemoteAudio(room);
+        if (room !== callState.room || callState.cleaningUp) return false;
+
+        callState.nativeAudioFocusLost = false;
+        await refreshNativeAudioRoutes();
+
+        if (room.remoteParticipants.size > 0) {
+            setText("callStatus", "Connected");
+        }
+
+        console.info("[IQRANIX AUDIO] Active call audio recovery:", reason);
+        return played || room.canPlaybackAudio === true;
+    })();
+
+    callState.audioResumePromise = recovery;
+
+    try {
+        return await recovery;
+    } finally {
+        if (callState.audioResumePromise === recovery) {
+            callState.audioResumePromise = null;
+        }
+    }
+}
+
 
 /* =========================================================
    LIVEKIT EVENTS
@@ -1480,7 +1601,7 @@ function bindRoomEvents(room) {
             stopRingtones();
         }
 
-        await resumeRemoteAudio(room);
+        await recoverActiveCallAudio("livekit-reconnected");
         notify("Call connection restored.");
     });
 
@@ -2622,20 +2743,40 @@ async function toggleCallSpeaker() {
 
     callState.speakerEnabled = nextEnabled;
 
+    const routeIsSpeaker = callState.audioRouteInfo
+        ? callState.audioRouteInfo.currentRoute === "speaker"
+        : nextEnabled;
+    callState.speakerEnabled = routeIsSpeaker;
+
     const button = $("speakerCallButton");
-    button?.classList.toggle("active", nextEnabled);
-    button?.setAttribute("aria-pressed", String(nextEnabled));
+    button?.classList.toggle("active", routeIsSpeaker);
+    button?.setAttribute("aria-pressed", String(routeIsSpeaker));
 
-    const label = button?.querySelector("strong");
-    if (label) label.textContent = nextEnabled ? "Phone speaker (on)" : "Phone speaker";
+    const label = button?.querySelector("small") || button?.querySelector("strong");
+    if (label) label.textContent = routeIsSpeaker ? "Speaker on" : "Speaker";
 
-    if (callState.room) await resumeRemoteAudio(callState.room);
+    if (callState.room) await recoverActiveCallAudio("speaker-route-changed");
 }
 
 async function selectBluetoothAudio() {
-    // Android owns Bluetooth communication routing. Do not force the
-    // earpiece here; the user can connect/select a headset in system UI.
-    notify("Connect or select your Bluetooth headset in Android audio settings. IQRANIX will use the system communication route.");
+    // Clearing the forced speaker route allows Android to select a connected
+    // Bluetooth or wired communication device automatically.
+    const routed = await setNativeSpeakerphone(false);
+    if (!routed) {
+        notify("Android could not restore system audio routing. Check your call audio settings.");
+        return;
+    }
+
+    const info = callState.audioRouteInfo || await refreshNativeAudioRoutes();
+    const route = String(info?.currentRoute || "system").toLowerCase();
+
+    if (route === "bluetooth") {
+        notify("Bluetooth headset audio is active.");
+    } else if (route === "wired") {
+        notify("Wired headset audio is active.");
+    } else {
+        notify("Speaker override cleared. Android will use its available call audio route.");
+    }
 }
 
 /* =========================================================
@@ -3010,7 +3151,7 @@ onAuthStateChanged(auth, async user => {
     await consumePendingNativeCallAction();
 
     console.log(
-        "IQRANIX LiveKit calling initialized. Build: 2026-12-19-reconnect-queue-v3"
+        "IQRANIX LiveKit calling initialized. Build: 2026-12-24-phase3-audio-recovery-v1"
     );
 });
 
@@ -3169,6 +3310,42 @@ document.addEventListener("visibilitychange", () => {
 
 window.addEventListener("iqranixNativeCallAction", event => {
     handleNativeCallAction(event.detail || {});
+});
+
+/* Keep an established LiveKit room alive while the WebView moves between
+   foreground/background states. On return, recover audio playback and
+   reassert Android communication mode without changing the user's mute state. */
+function requestCallAudioRecovery(reason) {
+    if (document.visibilityState === "hidden" || !callState.room) return;
+    window.setTimeout(() => {
+        if (document.visibilityState === "visible") {
+            recoverActiveCallAudio(reason);
+        }
+    }, 250);
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        requestCallAudioRecovery("webview-visible");
+    }
+});
+
+window.addEventListener("focus", () => {
+    requestCallAudioRecovery("window-focus");
+});
+
+window.addEventListener("pageshow", () => {
+    requestCallAudioRecovery("page-show");
+});
+
+window.addEventListener("online", () => {
+    requestCallAudioRecovery("network-restored");
+});
+
+window.addEventListener("offline", () => {
+    if (callState.room) {
+        setText("callStatus", "Network interrupted. Waiting to reconnect…");
+    }
 });
 
 
