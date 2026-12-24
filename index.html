@@ -57,6 +57,29 @@
 
     <!-- HOME STYLES -->
     <link rel="stylesheet" href="home.css">
+
+    <!-- GitHub Pages PWA: keep the Pages-only scope out of Capacitor's https://localhost origin. -->
+    <script>
+        (function () {
+            "use strict";
+            if (window.location.hostname !== "iqranixapp-cyber.github.io") return;
+
+            var manifest = document.createElement("link");
+            manifest.rel = "manifest";
+            manifest.href = "./manifest.json";
+            document.head.appendChild(manifest);
+
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", function () {
+                    navigator.serviceWorker.register("./sw.js", { scope: "./" })
+                        .catch(function (error) {
+                            console.warn("[IQRANIX] PWA service worker registration failed:", error);
+                        });
+                });
+            }
+        })();
+    </script>
+
 </head>
 
 <body>
