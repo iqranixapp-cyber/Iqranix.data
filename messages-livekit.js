@@ -2174,27 +2174,10 @@ async function removeCallParticipant(uid, previousStatus) {
 
     const id = callState.activeCallId;
 
-    const batch = writeBatch(db);
-
-    batch.update(
-        participantRef(id, uid),
-        {
-            status: "removed",
-            removedAt: serverTimestamp()
-        }
-    );
-
-    batch.update(
-        callRef(id),
-        {
-            participantIds: arrayRemove(uid),
-            updatedAt: serverTimestamp()
-        }
-    );
-
     try {
-        await batch.commit();
-
+        // Remove an already-connected participant from LiveKit first.
+        // The Worker authorizes this request against the current Firestore
+        // participant list, so do not remove that list entry beforehand.
         if (previousStatus === "joined") {
             const firebaseToken =
                 await callState.user.getIdToken();
@@ -2203,12 +2186,12 @@ async function removeCallParticipant(uid, previousStatus) {
                 `${LIVEKIT_WORKER_URL}/remove`,
                 {
                     method: "POST",
-
+                    cache: "no-store",
                     headers: {
                         Authorization: `Bearer ${firebaseToken}`,
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        Accept: "application/json"
                     },
-
                     body: JSON.stringify({
                         callId: id,
                         participantId: uid
@@ -2216,7 +2199,7 @@ async function removeCallParticipant(uid, previousStatus) {
                 }
             );
 
-            const result = await response.json();
+            const result = await response.json().catch(() => ({}));
 
             if (!response.ok || !result.success) {
                 console.error(
@@ -2225,12 +2208,34 @@ async function removeCallParticipant(uid, previousStatus) {
                 );
 
                 notify(
-                    "Participant was removed from the invitation list, but room removal needs checking."
+                    result.error ||
+                    "LiveKit could not remove this participant. Their call record was left unchanged."
                 );
 
                 return;
             }
         }
+
+        // Update Firestore only after the LiveKit removal succeeds.
+        const batch = writeBatch(db);
+
+        batch.update(
+            participantRef(id, uid),
+            {
+                status: "removed",
+                removedAt: serverTimestamp()
+            }
+        );
+
+        batch.update(
+            callRef(id),
+            {
+                participantIds: arrayRemove(uid),
+                updatedAt: serverTimestamp()
+            }
+        );
+
+        await batch.commit();
 
         notify("Participant removed.");
 
@@ -2240,7 +2245,11 @@ async function removeCallParticipant(uid, previousStatus) {
             error
         );
 
-        notify("Unable to remove participant.");
+        notify(
+            previousStatus === "joined"
+                ? "The removal could not be fully completed. Refresh the call and check the participant list."
+                : "Unable to remove participant."
+        );
     }
 }
 
