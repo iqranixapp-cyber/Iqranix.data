@@ -2309,9 +2309,23 @@ function listenForIncomingCalls() {
 
             for (const [id] of callState.invitationWatchers) {
                 if (!found.has(id)) {
+                    callState.incomingQueue.delete(id);
+
+                    if (callState.pendingIncomingCall?.id === id) {
+                        callState.pendingIncomingCall = null;
+                        hide("incomingCallOverlay");
+                        stopRingtones();
+                    }
+
+                    if (callState.incomingLookupId === id) {
+                        callState.incomingLookupId = null;
+                    }
+
                     stopInvitationWatcher(id);
                 }
             }
+
+            processIncomingQueue();
         },
 
         error => {
