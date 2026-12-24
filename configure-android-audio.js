@@ -367,6 +367,86 @@ const audioRouteHelpers = `
         audioDeviceCallback = null;
     }
 
+    private boolean matchesAudioRoute(int type, String route) {
+        if ("bluetooth".equals(route)) {
+            return type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                 type == AudioDeviceInfo.TYPE_BLE_HEADSET);
+        }
+        if ("wired".equals(route)) {
+            return type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+                type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+                type == AudioDeviceInfo.TYPE_USB_HEADSET;
+        }
+        if ("earpiece".equals(route)) {
+            return type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE;
+        }
+        if ("speaker".equals(route)) {
+            return type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER;
+        }
+        return false;
+    }
+
+    @PluginMethod
+    public void selectAudioRoute(PluginCall call) {
+        String requestedRoute = call.getString("route", "system");
+        if (!"bluetooth".equals(requestedRoute) &&
+            !"wired".equals(requestedRoute) &&
+            !"earpiece".equals(requestedRoute) &&
+            !"speaker".equals(requestedRoute) &&
+            !"system".equals(requestedRoute)) {
+            call.reject("Unsupported audio route.");
+            return;
+        }
+
+        try {
+            AudioManager manager = getAudioManager();
+            if (manager == null) {
+                call.reject("Android audio service is unavailable.");
+                return;
+            }
+
+            manager.setMode(AudioManager.MODE_IN_COMMUNICATION);
+            boolean success = false;
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if ("system".equals(requestedRoute)) {
+                    manager.clearCommunicationDevice();
+                    success = true;
+                } else {
+                    AudioDeviceInfo target = null;
+                    for (AudioDeviceInfo device : manager.getAvailableCommunicationDevices()) {
+                        if (device.isSink() &&
+                            matchesAudioRoute(device.getType(), requestedRoute)) {
+                            target = device;
+                            break;
+                        }
+                    }
+                    success = target != null &&
+                        manager.setCommunicationDevice(target);
+                }
+            } else {
+                // Before Android 12, the platform owns Bluetooth/wired routing.
+                // Only the speaker override is directly selectable here.
+                if ("speaker".equals(requestedRoute)) {
+                    manager.setSpeakerphoneOn(true);
+                } else {
+                    manager.setSpeakerphoneOn(false);
+                }
+                success = true;
+            }
+
+            JSObject result = new JSObject();
+            result.put("success", success);
+            result.put("requestedRoute", requestedRoute);
+            call.resolve(result);
+            publishAudioRoutes();
+        } catch (Exception error) {
+            call.reject("Could not select the Android call audio route.", error);
+        }
+    }
+
     @PluginMethod
     public void getAudioRoutes(PluginCall call) {
         call.resolve(buildAudioRoutes());
@@ -529,6 +609,9 @@ if (!audioPlugin.includes("Android did not grant communication audio focus.")) {
 }
 if (!audioPlugin.includes("public void getAudioRoutes(PluginCall call)")) {
   fail("Native audio-route query is missing.");
+}
+if (!audioPlugin.includes("public void selectAudioRoute(PluginCall call)")) {
+  fail("Native explicit audio-route selection is missing.");
 }
 if (!audioPlugin.includes('notifyListeners("audioDevicesChanged"')) {
   fail("Native audio-device change notifications are missing.");

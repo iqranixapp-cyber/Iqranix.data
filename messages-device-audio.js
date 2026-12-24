@@ -29,9 +29,19 @@ async function routeToSystemHeadset() {
   const plugin = await getNativeAudioPlugin();
   if (plugin?.setSpeakerphone) {
     try {
-      // Clearing the forced speaker route lets Android select a connected
-      // Bluetooth headset, wired headset, or its normal earpiece route.
-      const result = await plugin.setSpeakerphone({enabled:false});
+      // Prefer a connected Bluetooth communication device, then a wired
+      // headset. Fall back to Android's normal call route when neither exists.
+      let result = null;
+      if (plugin.selectAudioRoute) {
+        result = await plugin.selectAudioRoute({route:"bluetooth"});
+        if (result?.success !== true) {
+          result = await plugin.selectAudioRoute({route:"wired"});
+        }
+      }
+      if (result?.success !== true) {
+        result = await plugin.setSpeakerphone({enabled:false});
+      }
+
       if (result?.success === true) {
         let route = "system";
         try {
@@ -46,7 +56,7 @@ async function routeToSystemHeadset() {
           wired: "Wired headset audio is active.",
           earpiece: "Phone earpiece audio is active.",
           speaker: "Phone speaker is active.",
-          system: "Speaker override cleared. Android is managing call audio."
+          system: "Android is managing the current call audio route."
         };
         toast(routeMessages[route] || routeMessages.system);
         return;
