@@ -100,3 +100,53 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 @media(max-width:380px){.groups-view{padding-left:13px;padding-right:13px}.groups-heading-copy h1{font-size:28px}.group-chat-header{gap:8px;padding:0 9px}.group-chat-identity img{width:40px;height:40px}.group-call-btn{width:36px;height:36px}.livekit-call-header{padding:0 10px;gap:8px}.livekit-brand-mark{width:35px;height:35px}.livekit-call-main{padding:11px 9px 7px}.livekit-control-row{gap:5px}.livekit-control{width:19vw}.livekit-control-icon{width:47px;height:47px;border-radius:16px}.livekit-control small{font-size:9px}.livekit-security-note{font-size:9px}.livekit-video-stage{gap:7px}.livekit-video-stage .livekit-local-tile{width:105px;height:135px}}
 @media(max-height:650px){.livekit-call-header{height:55px;min-height:55px}.livekit-call-main{gap:7px;padding-top:8px}.livekit-call-stage-heading h2{font-size:16px}.livekit-video-stage{min-height:125px}.livekit-video-tile,.livekit-video-tile video{min-height:125px}.livekit-bottom-panel{padding-top:8px}.livekit-control-icon{width:45px;height:45px}.livekit-control{gap:4px}.livekit-security-note{margin-top:7px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* ============================================================
+   PHASE 4 — GROUP CHAT MOBILE FINISHING
+   Keep the composer clear of Android safe areas and prevent
+   mobile browsers from zooming inputs when they receive focus.
+============================================================ */
+@media (max-width: 650px) {
+  .group-chat-view {
+    height: 100dvh;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .group-chat-header {
+    height: calc(76px + var(--safe-top));
+    min-height: calc(76px + var(--safe-top));
+    padding-top: var(--safe-top);
+    flex: 0 0 auto;
+  }
+
+  .group-messages {
+    min-height: 0;
+    padding-bottom: max(18px, var(--safe-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .group-composer {
+    flex: 0 0 auto;
+    padding-bottom: calc(10px + var(--safe-bottom));
+  }
+
+  .group-message-input-wrap textarea,
+  .groups-search-box input,
+  .member-search-box input {
+    font-size: 16px;
+  }
+
+  .group-message-wrapper {
+    max-width: min(88%, 600px);
+  }
+}
+
+.group-message-bubble,
+.group-list-card,
+.group-modal,
+.group-chat-header,
+.group-composer {
+  -webkit-tap-highlight-color: transparent;
+}
