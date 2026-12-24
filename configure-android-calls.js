@@ -258,6 +258,20 @@ public class IqranixCallMessagingService extends MessagingService {
         java.util.Map<String, String> data = remoteMessage.getData();
         String type = data.get("type");
 
+        // Data-only private and group message pushes need an explicit Android
+        // notification; Firebase will not display these payloads automatically.
+        if (
+            "message".equals(type) ||
+            "private_message".equals(type) ||
+            "new_message".equals(type) ||
+            "group_message".equals(type) ||
+            "group".equals(type) ||
+            (data.containsKey("conversationId") && !"call".equals(type) && !"incoming_call".equals(type))
+        ) {
+            showMessageNotification(data, "group_message".equals(type) || "group".equals(type));
+            return;
+        }
+
         if (
             !"incoming_call".equals(type) &&
             !"call".equals(type)
@@ -284,6 +298,75 @@ public class IqranixCallMessagingService extends MessagingService {
         }
 
         showIncomingCallNotification(callId, callerName, callType);
+    }
+
+    private void showMessageNotification(
+        java.util.Map<String, String> data,
+        boolean groupMessage
+    ) {
+        NotificationManager manager =
+            (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+
+        if (manager == null) return;
+
+        createNotificationChannels(manager);
+
+        String conversationId = data.get("conversationId");
+        String groupId = data.get("groupId");
+        String senderName = data.get("senderName");
+        if (senderName == null || senderName.trim().isEmpty()) {
+            senderName = data.get("title");
+        }
+        if (senderName == null || senderName.trim().isEmpty()) {
+            senderName = groupMessage ? "IQRANIX Group" : "IQRANIX message";
+        }
+
+        String body = data.get("messageText");
+        if (body == null || body.trim().isEmpty()) body = data.get("preview");
+        if (body == null || body.trim().isEmpty()) body = data.get("body");
+        if (body == null || body.trim().isEmpty()) body = "You have a new message.";
+
+        Intent openIntent = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        if (openIntent == null) return;
+
+        if (groupMessage && groupId != null) {
+            openIntent.putExtra("iqranix_group_id", groupId);
+            openIntent.putExtra("iqranix_notification_type", "group_message");
+        } else if (conversationId != null) {
+            openIntent.putExtra("iqranix_conversation_id", conversationId);
+            openIntent.putExtra("iqranix_notification_type", "message");
+        }
+
+        openIntent.addFlags(
+            Intent.FLAG_ACTIVITY_CLEAR_TOP |
+            Intent.FLAG_ACTIVITY_SINGLE_TOP |
+            Intent.FLAG_ACTIVITY_NEW_TASK
+        );
+
+        PendingIntent contentIntent = PendingIntent.getActivity(
+            this,
+            ("message:" + (conversationId != null ? conversationId : groupId)).hashCode(),
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        String channelId = "iqranix_messages_v2";
+        int notificationId = ("message:" + (conversationId != null ? conversationId : groupId)).hashCode();
+
+        Notification notification =
+            new NotificationCompat.Builder(this, channelId)
+                .setSmallIcon(getApplicationInfo().icon)
+                .setContentTitle(senderName)
+                .setContentText(body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setContentIntent(contentIntent)
+                .build();
+
+        manager.notify(notificationId, notification);
     }
 
     private void showIncomingCallNotification(
