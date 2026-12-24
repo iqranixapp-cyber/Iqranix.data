@@ -735,6 +735,10 @@ async function openGroupConversation(groupId) {
 ============================================================ */
 
 function backToGroups() {
+    if (groupState.voicePressHeld || groupState.voiceRecorder || groupState.voiceStream) {
+        stopGroupVoiceRecording();
+    }
+
     if (groupState.messageUnsubscribe) {
         groupState.messageUnsubscribe();
         groupState.messageUnsubscribe = null;
@@ -2922,6 +2926,8 @@ onAuthStateChanged(auth, async user => {
 
 window.addEventListener("beforeunload", () => {
     groupState.voicePressHeld = false;
+    groupState.voiceGroupId = null;
+    groupState.voiceChunks = [];
     if (groupState.voiceRecorder && groupState.voiceRecorder.state !== "inactive") {
         try { groupState.voiceRecorder.stop(); } catch {}
     }
