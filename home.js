@@ -339,12 +339,24 @@ function applyTheme(theme) {
         elements.themeToggle.innerHTML = light
             ? '<i class="fa-solid fa-sun"></i>'
             : '<i class="fa-solid fa-moon"></i>';
+
+        elements.themeToggle.setAttribute(
+            "aria-label",
+            light ? "Switch to dark theme" : "Switch to daylight theme"
+        );
+        elements.themeToggle.setAttribute("aria-pressed", String(light));
+        elements.themeToggle.title = light
+            ? "Switch to dark theme"
+            : "Switch to daylight theme";
     }
+
+    document.documentElement.style.colorScheme = light ? "light" : "dark";
 }
 
-const savedTheme = safeStorageGet("iqranixHomeTheme") || "dark";
+const savedTheme = safeStorageGet("iqranixHomeTheme");
+const initialTheme = savedTheme === "light" ? "light" : "dark";
 
-applyTheme(savedTheme);
+applyTheme(initialTheme);
 
 elements.themeToggle?.addEventListener("click", () => {
     const nextTheme = document.body.classList.contains("light-theme")
@@ -354,66 +366,11 @@ elements.themeToggle?.addEventListener("click", () => {
     try {
         localStorage.setItem("iqranixHomeTheme", nextTheme);
     } catch {
-        // Continue if storage is unavailable.
+        // Theme still changes for this session if storage is unavailable.
     }
 
     applyTheme(nextTheme);
 });
-
-
-/* ============================================================
-   LIGHT THEME STYLES
-============================================================ */
-
-const lightThemeStyles = document.createElement("style");
-
-lightThemeStyles.textContent = `
-    body.light-theme {
-        background: #f1eee6;
-        color: #17243a;
-    }
-
-    body.light-theme .topbar,
-    body.light-theme .bottom-nav,
-    body.light-theme .side-menu {
-        background: rgba(247, 244, 235, 0.98);
-        color: #17243a;
-    }
-
-    body.light-theme .brand-copy strong,
-    body.light-theme .section-heading h2,
-    body.light-theme .welcome-copy h1 {
-        color: #24334a;
-    }
-
-    body.light-theme .brand-copy small,
-    body.light-theme .section-heading > a {
-        color: #536176;
-    }
-
-    body.light-theme .worship-section,
-    body.light-theme .worship-card {
-        background: linear-gradient(145deg, #fffdf7, #e8e1d2);
-    }
-
-    body.light-theme .worship-card strong {
-        color: #17243a;
-    }
-
-    body.light-theme .bottom-nav {
-        border-color: rgba(169, 130, 62, 0.5);
-    }
-
-    body.light-theme .nav-item {
-        color: #596579;
-    }
-
-    body.light-theme .nav-item.active {
-        color: #99712e;
-    }
-`;
-
-document.head.appendChild(lightThemeStyles);
 
 
 /* ============================================================

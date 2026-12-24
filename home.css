@@ -1546,3 +1546,312 @@ a:focus-visible {
     font-weight: 700;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
 }
+
+
+/* =========================================================
+   IQRANIX — DAYLIGHT / HIGH-VISIBILITY HOME THEME
+   Warm ivory surfaces, deep sapphire text and accessible contrast.
+   The dark royal-sapphire theme remains the default.
+========================================================= */
+
+html:has(body.light-theme) {
+    background: #F4F1E8;
+}
+
+body.light-theme {
+    --day-bg: #F4F1E8;
+    --day-surface: #FFFEFA;
+    --day-surface-soft: #F0EBDD;
+    --day-navy: #102B59;
+    --day-navy-deep: #07172F;
+    --day-text: #17243A;
+    --day-muted: #45546B;
+    --day-gold: #805B19;
+    --day-border: rgba(16, 43, 89, 0.20);
+    background: var(--day-bg);
+    color: var(--day-text);
+}
+
+body.light-theme .topbar {
+    background: rgba(255, 254, 250, 0.99);
+    border-bottom: 1px solid var(--day-border);
+    box-shadow: 0 3px 14px rgba(16, 43, 89, 0.08);
+}
+
+body.light-theme .header-icon {
+    color: var(--day-navy);
+    background: #F5F0E3;
+    border-color: rgba(128, 91, 25, 0.42);
+}
+
+body.light-theme .brand-mark,
+body.light-theme .brand-copy strong {
+    color: var(--day-navy);
+}
+
+body.light-theme .brand-copy small {
+    color: var(--day-muted);
+}
+
+body.light-theme .side-menu {
+    background: var(--day-surface);
+    color: var(--day-text);
+    border-right-color: var(--day-border);
+    box-shadow: 15px 0 45px rgba(16, 43, 89, 0.18);
+}
+
+body.light-theme .menu-brand,
+body.light-theme .menu-close {
+    color: var(--day-navy);
+}
+
+body.light-theme .menu-close,
+body.light-theme .side-menu > a {
+    border-color: var(--day-border);
+}
+
+body.light-theme .side-menu > a {
+    color: var(--day-text);
+}
+
+body.light-theme .side-menu > a i,
+body.light-theme .menu-brand i {
+    color: var(--day-gold);
+}
+
+body.light-theme .side-menu > a:hover,
+body.light-theme .side-menu > a:active {
+    background: #F0EBDD;
+}
+
+body.light-theme .hero-section {
+    background: #F4F1E8;
+    border-bottom-color: rgba(16, 43, 89, 0.18);
+}
+
+body.light-theme .hero-background {
+    opacity: 0.16;
+}
+
+body.light-theme .hero-shade {
+    background: linear-gradient(
+        90deg,
+        rgba(248, 246, 239, 0.98) 0%,
+        rgba(248, 246, 239, 0.94) 55%,
+        rgba(248, 246, 239, 0.84) 100%
+    );
+}
+
+body.light-theme .greeting,
+body.light-theme .welcome-copy h2,
+body.light-theme .prayer-mosque,
+body.light-theme .next-prayer-name {
+    color: #805B19;
+}
+
+body.light-theme .welcome-copy h1,
+body.light-theme .prayer-countdown {
+    color: #102B59;
+}
+
+body.light-theme .welcome-message {
+    color: #34445D;
+    font-weight: 500;
+}
+
+body.light-theme .prayer-widget {
+    filter: drop-shadow(0 5px 14px rgba(16, 43, 89, 0.13));
+}
+
+body.light-theme .ring-track {
+    stroke: rgba(16, 43, 89, 0.22);
+}
+
+body.light-theme .ring-progress {
+    stroke: #9A7027;
+    filter: none;
+}
+
+body.light-theme .prayer-widget-content {
+    width: 78%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgba(128, 91, 25, 0.28);
+    background: rgba(255, 254, 250, 0.94);
+    box-shadow: 0 3px 14px rgba(16, 43, 89, 0.08);
+    gap: 4px;
+}
+
+body.light-theme .prayer-label,
+body.light-theme .next-prayer-time,
+body.light-theme .location-status {
+    color: #45546B;
+}
+
+body.light-theme .date-pill {
+    background: rgba(255, 254, 250, 0.97);
+    border-color: rgba(128, 91, 25, 0.36);
+    box-shadow: 0 3px 12px rgba(16, 43, 89, 0.07);
+}
+
+body.light-theme .date-pill > i,
+body.light-theme .location-status::before {
+    color: #805B19;
+}
+
+body.light-theme .date-pill strong {
+    color: #17243A;
+}
+
+body.light-theme .date-pill span {
+    color: #45546B;
+}
+
+body.light-theme .gold-button,
+body.light-theme .banner-action {
+    background: linear-gradient(120deg, #F0DDAF, #D9B96F);
+    color: #17243A;
+    box-shadow: 0 3px 12px rgba(128, 91, 25, 0.15);
+}
+
+body.light-theme .section-heading h2 {
+    color: #102B59;
+}
+
+body.light-theme .section-heading h2 i,
+body.light-theme .section-heading > a i {
+    color: #805B19;
+}
+
+body.light-theme .section-heading > a {
+    color: #45546B;
+}
+
+body.light-theme .worship-section {
+    background: linear-gradient(145deg, #FFFEFA, #F0EBDD);
+    border-color: rgba(128, 91, 25, 0.34);
+    box-shadow: 0 7px 24px rgba(16, 43, 89, 0.10);
+}
+
+body.light-theme .worship-section .section-heading h2 {
+    color: #102B59;
+}
+
+body.light-theme .worship-card {
+    background: linear-gradient(150deg, #FFFFFF, #F0EBDD);
+    border-color: rgba(16, 43, 89, 0.19);
+    box-shadow: inset 0 1px 8px rgba(16, 43, 89, 0.035);
+}
+
+body.light-theme .worship-card strong {
+    color: #17243A;
+}
+
+body.light-theme .worship-card small {
+    color: #45546B;
+}
+
+body.light-theme .feature-banner,
+body.light-theme .inspiration-banner {
+    background: #FFFEFA;
+    border-color: rgba(128, 91, 25, 0.42);
+    box-shadow: 0 7px 22px rgba(16, 43, 89, 0.10);
+}
+
+body.light-theme .banner-image,
+body.light-theme .inspiration-image {
+    opacity: 0.14;
+}
+
+body.light-theme .feature-banner::after {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 254, 250, 0.20),
+        rgba(255, 254, 250, 0.94) 42%,
+        rgba(255, 254, 250, 0.98)
+    );
+}
+
+body.light-theme .banner-content h2,
+body.light-theme .inspiration-content h2 {
+    color: #102B59;
+}
+
+body.light-theme .banner-content p,
+body.light-theme .inspiration-content p {
+    color: #263750;
+}
+
+body.light-theme .eyebrow,
+body.light-theme .inspiration-link i {
+    color: #805B19;
+}
+
+body.light-theme .inspiration-content small {
+    color: #45546B;
+}
+
+body.light-theme .inspiration-link {
+    color: #102B59;
+    border-color: rgba(128, 91, 25, 0.42);
+    background: rgba(255, 254, 250, 0.88);
+}
+
+body.light-theme .community-section .section-heading h2,
+body.light-theme .kids-section .section-heading h2 {
+    color: #102B59;
+}
+
+body.light-theme .community-section .section-heading h2 i {
+    color: #805B19;
+}
+
+body.light-theme .bottom-nav {
+    background: rgba(255, 254, 250, 0.99);
+    border-color: rgba(128, 91, 25, 0.38);
+    box-shadow: 0 -5px 22px rgba(16, 43, 89, 0.12);
+    backdrop-filter: none;
+}
+
+body.light-theme .nav-item {
+    color: #45546B;
+}
+
+body.light-theme .nav-item.active {
+    color: #805B19;
+}
+
+body.light-theme .nav-item.active i {
+    filter: none;
+}
+
+body.light-theme button:focus-visible,
+body.light-theme a:focus-visible {
+    outline-color: #805B19;
+}
+
+@media (max-width: 380px) {
+    body.light-theme .prayer-widget-content {
+        width: 79%;
+        gap: 3px;
+    }
+}
+
+@media (prefers-contrast: more) {
+    body.light-theme .welcome-message,
+    body.light-theme .prayer-label,
+    body.light-theme .next-prayer-time,
+    body.light-theme .location-status,
+    body.light-theme .date-pill span,
+    body.light-theme .section-heading > a,
+    body.light-theme .worship-card small,
+    body.light-theme .inspiration-content small {
+        color: #263750;
+    }
+
+    body.light-theme .header-icon,
+    body.light-theme .worship-card,
+    body.light-theme .date-pill {
+        border-width: 2px;
+    }
+}
