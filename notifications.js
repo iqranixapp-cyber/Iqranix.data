@@ -274,6 +274,9 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             timings: result,
             latitude: Number.isFinite(latitude) ? latitude : null,
             longitude: Number.isFinite(longitude) ? longitude : null,
+            tomorrowTimings: raw.tomorrowTimings && typeof raw.tomorrowTimings === "object"
+                ? Object.fromEntries(PRAYERS.map(prayer => [prayer.key, raw.tomorrowTimings[prayer.timeKey] ?? raw.tomorrowTimings[prayer.key]]).filter(([, value]) => typeof value === "string"))
+                : null,
             source: raw.source || "IQRANIX shared prayer schedule"
         };
     }
@@ -311,6 +314,37 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         };
     }
 
+    async function ensurePrayerSchedule() {
+        const existing = getAvailableSchedule();
+        if (existing) return existing;
+        if (!navigator.geolocation) throw new Error("Location services are unavailable. Open IQRANIX Home to load prayer times.");
+
+        const position = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+                enableHighAccuracy: true, timeout: 20000, maximumAge: 300000
+            });
+        });
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        const todayDate = new Date();
+        const tomorrowDate = new Date(todayDate);
+        tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+        const results = await Promise.allSettled([
+            fetchAlAdhanSchedule(todayDate, latitude, longitude),
+            fetchAlAdhanSchedule(tomorrowDate, latitude, longitude)
+        ]);
+        if (results[0].status !== "fulfilled") {
+            throw results[0].reason || new Error("Today’s prayer schedule could not be loaded.");
+        }
+        const today = results[0].value;
+        const tomorrow = results[1].status === "fulfilled" ? results[1].value : null;
+        const payload = { ...today, tomorrowTimings: tomorrow?.timings || null };
+        try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(payload)); }
+        catch (error) { console.warn("[IQRANIX Notifications] Local prayer schedule could not be cached.", error); }
+        window.dispatchEvent(new CustomEvent("iqranixPrayerScheduleUpdated", { detail: payload }));
+        return normalizeSchedule(payload);
+    }
+
     function getUpcomingEvents() {
         const schedule = getAvailableSchedule();
         if (!schedule) return [];
@@ -337,8 +371,9 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         if (schedule) {
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowTimes = schedule.tomorrowTimings || schedule.timings;
             for (const prayer of PRAYERS) {
-                const at = parsePrayerTime(schedule.timings[prayer.key], tomorrow);
+                const at = parsePrayerTime(tomorrowTimes[prayer.key], tomorrow);
                 if (at) return { ...prayer, at, date: dateKey(tomorrow) };
             }
         }
@@ -476,10 +511,13 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             return;
         }
 
-        const current = getAvailableSchedule();
+        let current = getAvailableSchedule();
         if (!current) {
-            status("scheduler-status", "Waiting for the IQRANIX Home prayer schedule and location.");
-            return;
+            try { current = await ensurePrayerSchedule(); }
+            catch (error) {
+                status("scheduler-status", error.message || "Waiting for your location-based prayer schedule.");
+                return;
+            }
         }
 
         let today = current;
@@ -521,6 +559,9 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                 adhanResult = { scheduled: 0, error: error.message || "unknown error" };
             }
 
+            const exactAlarmButton = $("exact-alarm-button");
+            if (exactAlarmButton) exactAlarmButton.hidden = !(settings.adhanEnabled && adhanResult.permissionRequired);
+
             if (settings.adhanEnabled && adhanResult.permissionRequired) {
                 status("scheduler-status",
                     `${events.length} silent reminders scheduled. To enable full Adhan playback, allow IQRANIX exact alarms in Android Settings → Apps → Special app access → Alarms & reminders.`);
@@ -547,7 +588,14 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         if (scheduleBusy) return;
         scheduleBusy = true;
         try {
+            if (!getAvailableSchedule()) {
+                try { await ensurePrayerSchedule(); }
+                catch (error) {
+                    status("scheduler-status", error.message || "Waiting for your location-based prayer schedule.");
+                }
+            }
             updateNextPrayer();
+            if (!getAvailableSchedule()) return;
             if (isNativeApp()) {
                 await scheduleNativeReminders();
             } else {
@@ -676,6 +724,20 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         $("preview-adhan")?.addEventListener("click", previewAdhan);
         $("test-notification-button")?.addEventListener("click", sendTestNotification);
         $("save-notification-settings")?.addEventListener("click", saveSettings);
+        $("exact-alarm-button")?.addEventListener("click", async () => {
+            const button = $("exact-alarm-button");
+            if (button) button.disabled = true;
+            try {
+                const fullAdhan = getFullAdhanPlugin();
+                if (!fullAdhan?.openExactAlarmSettings) throw new Error("Open Android Settings → Apps → IQRANIX → Alarms & reminders to allow exact alarms.");
+                await fullAdhan.openExactAlarmSettings();
+                status("scheduler-status", "Android alarm settings opened. Enable exact alarms for IQRANIX, then return here.");
+            } catch (error) {
+                status("scheduler-status", error.message || "Could not open exact-alarm settings.");
+            } finally {
+                if (button) button.disabled = false;
+            }
+        });
 
         ["prayer-notifications-toggle", "adhan-toggle", "adhan-select"].forEach(id => {
             $(id)?.addEventListener("change", scheduleAutosave);
@@ -695,7 +757,14 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             if (button) button.innerHTML = "<span aria-hidden=\"true\">▶</span> Preview Adhan";
         });
 
-        window.addEventListener("iqranixNativeNotificationsReady", refreshScheduleAndScheduler);
+        window.addEventListener("iqranixNativeNotificationsReady", async () => {
+            await checkPermission();
+            await refreshScheduleAndScheduler();
+        });
+        window.addEventListener("iqranixPrayerScheduleUpdated", () => {
+            updateNextPrayer();
+            refreshScheduleAndScheduler();
+        });
         window.addEventListener("storage", event => {
             if (event.key === SCHEDULE_KEY) {
                 updateNextPrayer();

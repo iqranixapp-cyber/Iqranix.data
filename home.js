@@ -529,10 +529,13 @@ function zonedTimeToDate(
 ============================================================ */
 
 async function fetchPrayerSchedule(date) {
-    const dateString = formatApiDate(date);
+    // Use the timestamp endpoint, matching the stable AlAdhan request
+    // pattern used by the dedicated Prayer page.
+    const localNoon = new Date(date.year, date.month - 1, date.day, 12, 0, 0, 0);
+    const timestamp = Math.floor(localNoon.getTime() / 1000);
 
     const url = new URL(
-        `${PRAYER_API}/timings/${dateString}`
+        `${PRAYER_API}/timings/${timestamp}`
     );
 
     url.searchParams.set("latitude", userCoordinates.latitude);
@@ -609,6 +612,31 @@ function createPrayerEvents(schedule, date) {
 
 
 /* ============================================================
+   SHARE THE HOME SCHEDULE WITH NOTIFICATIONS
+============================================================ */
+
+function publishPrayerSchedule(todaySchedule, tomorrowSchedule, today) {
+    const payload = {
+        date: `${today.year}-${formatTwoDigits(today.month)}-${formatTwoDigits(today.day)}`,
+        timings: todaySchedule.timings,
+        tomorrowTimings: tomorrowSchedule?.timings || null,
+        latitude: userCoordinates.latitude,
+        longitude: userCoordinates.longitude,
+        source: "IQRANIX Home · AlAdhan Method 3 / Asr School 0"
+    };
+
+    try {
+        localStorage.setItem("iqranixPrayerSchedule", JSON.stringify(payload));
+    } catch (error) {
+        console.warn("IQRANIX could not share the prayer schedule locally:", error);
+    }
+
+    window.iqranixPrayerData = payload;
+    window.dispatchEvent(new CustomEvent("iqranixPrayerScheduleUpdated", { detail: payload }));
+}
+
+
+/* ============================================================
    LOAD YESTERDAY, TODAY AND TOMORROW
 ============================================================ */
 
@@ -628,39 +656,39 @@ async function loadPrayerTimes() {
             const yesterday = addDays(today, -1);
             const tomorrow = addDays(today, 1);
 
-            const [
-                yesterdaySchedule,
-                todaySchedule,
-                tomorrowSchedule
-            ] = await Promise.all([
+            // Today is essential. A failed adjacent-day request must not
+            // blank the complete prayer system when today loaded correctly.
+            const results = await Promise.allSettled([
                 fetchPrayerSchedule(yesterday),
                 fetchPrayerSchedule(today),
                 fetchPrayerSchedule(tomorrow)
             ]);
 
+            if (results[1].status !== "fulfilled") {
+                throw results[1].reason || new Error("Today’s prayer schedule is unavailable.");
+            }
+
+            const yesterdaySchedule = results[0].status === "fulfilled" ? results[0].value : null;
+            const todaySchedule = results[1].value;
+            const tomorrowSchedule = results[2].status === "fulfilled" ? results[2].value : null;
+
             prayerSchedules.yesterday = yesterdaySchedule;
             prayerSchedules.today = todaySchedule;
             prayerSchedules.tomorrow = tomorrowSchedule;
+            publishPrayerSchedule(todaySchedule, tomorrowSchedule, today);
 
             /*
                Yesterday's prayers are included so the
                correct message appears before Fajr too.
             */
 
-            const yesterdayEvents = createPrayerEvents(
-                yesterdaySchedule,
-                yesterday
-            );
-
-            const todayEvents = createPrayerEvents(
-                todaySchedule,
-                today
-            );
-
-            const tomorrowEvents = createPrayerEvents(
-                tomorrowSchedule,
-                tomorrow
-            );
+            const yesterdayEvents = yesterdaySchedule
+                ? createPrayerEvents(yesterdaySchedule, yesterday)
+                : [];
+            const todayEvents = createPrayerEvents(todaySchedule, today);
+            const tomorrowEvents = tomorrowSchedule
+                ? createPrayerEvents(tomorrowSchedule, tomorrow)
+                : [];
 
             prayerEvents = [
                 ...yesterdayEvents,
