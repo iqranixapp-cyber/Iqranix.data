@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--nc-bg:#050f1e;--nc-panel:#0b1b30;--nc-panel-soft:#10243d;--nc-line:rgba(216,185,121,.17);--nc-gold:#d8b979;--nc-gold-light:#f0dba9;--nc-text:#f4f1e9;--nc-muted:#9baabd;--nc-nav:calc(58px + env(safe-area-inset-bottom,0px);font-family:"DM Sans",sans-serif}
+:root{color-scheme:dark;--nc-bg:#050f1e;--nc-panel:#0b1b30;--nc-panel-soft:#10243d;--nc-line:rgba(216,185,121,.17);--nc-gold:#d8b979;--nc-gold-light:#f0dba9;--nc-text:#f4f1e9;--nc-muted:#9baabd;font-family:"DM Sans",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;width:100%;background:var(--nc-bg);color:var(--nc-text)}
 body{min-height:100dvh;overflow-x:hidden;background:radial-gradient(ellipse at 50% -10%,rgba(49,73,104,.3),transparent 48%),var(--nc-bg);-webkit-font-smoothing:antialiased}
