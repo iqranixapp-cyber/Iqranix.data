@@ -118,6 +118,10 @@ function attachNativeAudioListeners(plugin) {
         const change = Number(info?.change);
         callState.nativeAudioFocusLost = change < 0;
 
+        if (change < 0 && callState.room) {
+            setText("callStatus", "Audio focus interrupted. Waiting for system audio…");
+        }
+
         if (change === 1 && callState.room && !callState.cleaningUp) {
             recoverActiveCallAudio("audio-focus-restored");
         }
@@ -175,6 +179,8 @@ async function getIqrAudioPlugin() {
 }
 
 async function startNativeCallAudio() {
+    if (callState.nativeAudioActive) return true;
+
     const plugin = await getIqrAudioPlugin();
     if (!plugin?.startCallAudio) return false;
 
@@ -1489,7 +1495,10 @@ async function recoverActiveCallAudio(reason = "resume") {
     if (callState.audioResumePromise) return callState.audioResumePromise;
 
     const recovery = (async () => {
-        if (window.Capacitor?.getPlatform?.() === "android") {
+        if (
+            window.Capacitor?.getPlatform?.() === "android" &&
+            !callState.nativeAudioActive
+        ) {
             await startNativeCallAudio();
         }
 
@@ -1502,7 +1511,6 @@ async function recoverActiveCallAudio(reason = "resume") {
         const played = await resumeRemoteAudio(room);
         if (room !== callState.room || callState.cleaningUp) return false;
 
-        callState.nativeAudioFocusLost = false;
         await refreshNativeAudioRoutes();
 
         if (room.remoteParticipants.size > 0) {
