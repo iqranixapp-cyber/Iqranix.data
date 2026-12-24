@@ -7,7 +7,7 @@
 =========================================================
 */
 
-const VERSION = "iqranix-v1.0.0";
+const VERSION = "iqranix-v1.0.1";
 
 const STATIC_CACHE = VERSION + "-static";
 const RUNTIME_CACHE = VERSION + "-runtime";
@@ -24,8 +24,14 @@ const APP_SHELL = [
     APP_ROOT,
     OFFLINE_PAGE,
     APP_ROOT + "manifest.json",
-    APP_ROOT + "icon-192x192.png",
-    APP_ROOT + "icon-512x512.png"
+    APP_ROOT + "icon-512×512.png",
+    APP_ROOT + "new-conversation.html",
+    APP_ROOT + "new-conversation.css",
+    APP_ROOT + "new-conversation.js",
+    APP_ROOT + "community-nav.css",
+    APP_ROOT + "community-nav.js",
+    APP_ROOT + "firebase-config.js",
+    APP_ROOT + "login.html"
 ];
 
 
