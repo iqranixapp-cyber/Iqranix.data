@@ -391,9 +391,9 @@ async function loadUserProfile(user) {
         }
 
         state.profile = profileSnapshot.data();
-        if (IQ_THEMES.includes(state.profile.messagesTheme)) {
-            applyIqranixTheme(state.profile.messagesTheme);
-            try { localStorage.setItem(IQ_THEME_KEY, state.profile.messagesTheme); } catch {}
+        if (IQ_THEMES.includes(state.profile.messagesThemeV2)) {
+            applyIqranixTheme(state.profile.messagesThemeV2);
+            try { localStorage.setItem(IQ_THEME_KEY, state.profile.messagesThemeV2); } catch {}
         }
 
         if (!state.profile.username) {
@@ -411,11 +411,11 @@ async function loadUserProfile(user) {
 /* =========================================================
    PERSISTENT IQRANIX COLOUR THEMES
 ========================================================= */
-const IQ_THEME_KEY = "iqranix_messages_colour_theme";
+const IQ_THEME_KEY = "iqranix_messages_colour_theme_v2";
 const IQ_THEMES = ["midnight", "sapphire", "emerald", "white"];
 
 function applyIqranixTheme(theme, persist = false) {
-    const selected = IQ_THEMES.includes(theme) ? theme : "midnight";
+    const selected = IQ_THEMES.includes(theme) ? theme : "white";
     document.body.dataset.iqTheme = selected;
     document.querySelectorAll("[data-theme-choice]").forEach(button => {
         const active = button.dataset.themeChoice === selected;
@@ -432,17 +432,17 @@ function applyIqranixTheme(theme, persist = false) {
             console.warn("Unable to save IQRANIX colour preference locally:", error);
         }
         if (state.user) {
-            state.profile = { ...(state.profile || {}), messagesTheme: selected };
+            state.profile = { ...(state.profile || {}), messagesThemeV2: selected };
             updateDoc(doc(db, "users", state.user.uid), {
-                messagesTheme: selected
+                messagesThemeV2: selected
             }).catch(error => console.warn("Cloud theme preference could not be saved:", error));
         }
     }
 }
 
 function initializeIqranixThemePicker() {
-    let saved = "midnight";
-    try { saved = localStorage.getItem(IQ_THEME_KEY) || "midnight"; } catch {}
+    let saved = "white";
+    try { saved = localStorage.getItem(IQ_THEME_KEY) || "white"; } catch {}
     applyIqranixTheme(saved);
 
     $("themePickerButton")?.addEventListener("click", () => {
@@ -1134,10 +1134,16 @@ function createCustomAudioPlayer(url, label) {
     const content = document.createElement("div");
     content.className = "iq-audio-content";
 
+    const title = document.createElement("span");
+    title.className = "iq-audio-title";
+    title.textContent = label || "Audio message";
+
     const waveform = document.createElement("button");
     waveform.type = "button";
     waveform.className = "iq-audio-waveform";
-    waveform.setAttribute("aria-label", "Seek within voice message");
+    waveform.setAttribute("role", "slider");
+    waveform.tabIndex = 0;
+    waveform.setAttribute("aria-label", `Seek within ${label || "audio message"}`);
     waveform.setAttribute("aria-valuemin", "0");
     waveform.setAttribute("aria-valuemax", "100");
     waveform.setAttribute("aria-valuenow", "0");
@@ -1157,7 +1163,7 @@ function createCustomAudioPlayer(url, label) {
     duration.textContent = "0:00";
     meta.append(elapsed, duration);
 
-    content.append(waveform, meta);
+    content.append(title, waveform, meta);
     wrapper.append(play, content, audio);
 
     const timeLabel = seconds => Number.isFinite(seconds)
@@ -1172,8 +1178,12 @@ function createCustomAudioPlayer(url, label) {
     };
 
     play.addEventListener("click", () => {
-        if (audio.paused) audio.play().catch(() => toast("Unable to play this audio."));
-        else audio.pause();
+        if (audio.paused) {
+            document.querySelectorAll(".iq-audio-player audio").forEach(other => {
+                if (other !== audio) other.pause();
+            });
+            audio.play().catch(() => toast("Unable to play this audio."));
+        } else audio.pause();
     });
 
     audio.addEventListener("play", () => {
@@ -1187,6 +1197,12 @@ function createCustomAudioPlayer(url, label) {
         wrapper.classList.remove("playing");
     });
     audio.addEventListener("timeupdate", update);
+    audio.addEventListener("error", () => {
+        wrapper.classList.add("audio-error");
+        play.disabled = true;
+        play.setAttribute("aria-label", "Audio unavailable");
+        title.textContent = "Audio unavailable";
+    });
     audio.addEventListener("loadedmetadata", () => duration.textContent = timeLabel(audio.duration));
     audio.addEventListener("ended", () => { audio.currentTime = 0; update(); });
 
