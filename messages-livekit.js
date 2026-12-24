@@ -1319,7 +1319,6 @@ async function joinCall(callId, call, role) {
 
     setText("callStatus", "Securing call access…");
     const credentials = await credentialsPromise;
-    await krispPromise;
 
     console.log(
         "[IQRANIX AUDIO] Krisp supported:",
@@ -1368,6 +1367,10 @@ async function joinCall(callId, call, role) {
             error?.message || "LiveKit could not connect this device to the call."
         );
     }
+
+    // Optional audio enhancement may finish while the room is connecting.
+    // Wait for it only immediately before publishing the microphone track.
+    await krispPromise;
 
     if (call.type === "video") {
         await room.localParticipant.setCameraEnabled(true);
