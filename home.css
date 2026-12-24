@@ -1855,3 +1855,137 @@ body.light-theme a:focus-visible {
         border-width: 2px;
     }
 }
+
+
+/* =========================================================
+   IQRANIX UTILITIES + DISCOVER — IMAGE-READY HOME CARDS
+   Add the named image files to the repository root whenever
+   they are ready; the cards will display them automatically.
+========================================================= */
+.home-discovery-section {
+    padding-top: 14px;
+    padding-bottom: 22px;
+}
+.category-intro {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+    margin: -5px 0 12px;
+}
+.discovery-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+.discovery-card {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    min-height: 112px;
+    padding: 9px 5px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid rgba(232, 204, 145, 0.35);
+    border-radius: 14px;
+    background-color: #142F5C;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    box-shadow: 0 7px 20px rgba(0,0,0,.24);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.discovery-card:active { transform: scale(.96); }
+.discovery-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7,23,47,.03) 12%, rgba(7,23,47,.28) 48%, rgba(7,23,47,.94) 100%);
+}
+.discovery-card span {
+    position: relative;
+    z-index: 1;
+    color: #fff;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-shadow: 0 2px 8px rgba(0,0,0,.75);
+}
+.utility-halal-card { background-image: url("utility-halal-scanner.webp"); }
+.utility-inheritance-card { background-image: url("utility-inheritance.webp"); }
+.utility-quran-card { background-image: url("utility-quran-recognition.webp"); }
+.utility-finance-card { background-image: url("utility-islamic-finance.webp"); }
+.discover-names-card { background-image: url("discover-islamic-names.webp"); }
+.discover-history-card { background-image: url("discover-islamic-history.webp"); }
+.discover-ringtones-card { background-image: url("discover-ringtones.webp"); }
+.discover-civilisations-card { background-image: url("discover-civilisations.webp"); }
+
+.support-iqranix-section { padding: 5px 17px 32px; }
+.support-iqranix-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid rgba(232,204,145,.48);
+    border-radius: 17px;
+    background: linear-gradient(135deg, #17345F, #091A35 75%);
+    box-shadow: var(--shadow);
+}
+.support-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #07172F;
+    background: linear-gradient(135deg, #F5E3B9, #D5B16C);
+    font-size: 17px;
+}
+.support-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.support-copy strong { color: var(--gold-light); font-family: "Playfair Display",serif; font-size: 17px; }
+.support-copy small { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.support-action { flex: 0 0 auto; color: var(--gold-light); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.support-action i { margin-left: 3px; }
+
+.hero-cinematic-video {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 43%;
+}
+.hero-background { transition: opacity .35s ease; }
+.hero-cinematic-video:not([src=""]) + .hero-shade { pointer-events: none; }
+
+body.light-theme .category-intro { color: #45546B; }
+body.light-theme .discovery-card { border-color: rgba(128,91,25,.38); }
+body.light-theme .support-iqranix-card { background: linear-gradient(135deg,#FFFEFA,#F0EBDD); }
+body.light-theme .support-copy strong,
+body.light-theme .support-action { color: #102B59; }
+body.light-theme .support-copy small { color: #45546B; }
+
+@media (max-width: 380px) {
+    .discovery-card-grid { gap: 6px; }
+    .discovery-card { min-height: 94px; padding: 7px 3px; border-radius: 12px; }
+    .discovery-card span { font-size: 9px; }
+    .support-iqranix-card { padding: 13px; gap: 9px; }
+    .support-copy strong { font-size: 15px; }
+    .support-action { font-size: 9px; }
+}
+@media (min-width: 650px) {
+    .discovery-card-grid { gap: 13px; }
+    .discovery-card { min-height: 155px; border-radius: 18px; padding: 13px; }
+    .discovery-card span { font-size: 14px; }
+    .support-iqranix-section { padding-left: 30px; padding-right: 30px; }
+    .support-iqranix-card { padding: 20px 23px; }
+    .support-copy strong { font-size: 21px; }
+    .support-copy small { font-size: 12px; }
+    .support-action { font-size: 12px; }
+}
