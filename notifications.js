@@ -329,11 +329,16 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         const todayDate = new Date();
         const tomorrowDate = new Date(todayDate);
         tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-        const [today, tomorrow] = await Promise.all([
+        const results = await Promise.allSettled([
             fetchAlAdhanSchedule(todayDate, latitude, longitude),
             fetchAlAdhanSchedule(tomorrowDate, latitude, longitude)
         ]);
-        const payload = { ...today, tomorrowTimings: tomorrow.timings };
+        if (results[0].status !== "fulfilled") {
+            throw results[0].reason || new Error("Today’s prayer schedule could not be loaded.");
+        }
+        const today = results[0].value;
+        const tomorrow = results[1].status === "fulfilled" ? results[1].value : null;
+        const payload = { ...today, tomorrowTimings: tomorrow?.timings || null };
         try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(payload)); }
         catch (error) { console.warn("[IQRANIX Notifications] Local prayer schedule could not be cached.", error); }
         window.dispatchEvent(new CustomEvent("iqranixPrayerScheduleUpdated", { detail: payload }));
@@ -585,9 +590,12 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         try {
             if (!getAvailableSchedule()) {
                 try { await ensurePrayerSchedule(); }
-                catch (error) { status("scheduler-status", error.message || "Waiting for your location-based prayer schedule."); }
+                catch (error) {
+                    status("scheduler-status", error.message || "Waiting for your location-based prayer schedule.");
+                }
             }
             updateNextPrayer();
+            if (!getAvailableSchedule()) return;
             if (isNativeApp()) {
                 await scheduleNativeReminders();
             } else {
@@ -749,7 +757,10 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             if (button) button.innerHTML = "<span aria-hidden=\"true\">▶</span> Preview Adhan";
         });
 
-        window.addEventListener("iqranixNativeNotificationsReady", refreshScheduleAndScheduler);
+        window.addEventListener("iqranixNativeNotificationsReady", async () => {
+            await checkPermission();
+            await refreshScheduleAndScheduler();
+        });
         window.addEventListener("iqranixPrayerScheduleUpdated", () => {
             updateNextPrayer();
             refreshScheduleAndScheduler();
