@@ -2531,3 +2531,130 @@ body {
     overflow: visible !important;
   }
 }
+
+
+/* ==========================================================
+   IQRANIX MESSAGES — SOFT IVORY DEFAULT FINISH
+========================================================== */
+body[data-iq-theme="white"] { background:#f4f3ef !important; color:#202b3b; }
+body[data-iq-theme="white"] .messaging-app { background:#f4f3ef !important; }
+body[data-iq-theme="white"] .inbox-panel {
+  background:linear-gradient(180deg,#fbfaf7,#f4f2ed) !important; border-right-color:#e7e3da !important;
+}
+body[data-iq-theme="white"] .inbox-header, body[data-iq-theme="white"] .chat-header {
+  background:rgba(251,250,247,.96) !important; border-color:#e8e4db !important;
+}
+body[data-iq-theme="white"] .brand-lockup, body[data-iq-theme="white"] .contact-heading>strong,
+body[data-iq-theme="white"] .inbox-intro h1, body[data-iq-theme="white"] .conversation-topline strong {
+  color:#1c2b40 !important;
+}
+body[data-iq-theme="white"] .brand-copy small, body[data-iq-theme="white"] .intro-subtitle,
+body[data-iq-theme="white"] .conversation-bottomline p, body[data-iq-theme="white"] .contact-status,
+body[data-iq-theme="white"] .list-meta, body[data-iq-theme="white"] .inbox-footer { color:#7a8492 !important; }
+body[data-iq-theme="white"] .brand-mark {
+  background:#f1eadb !important; color:#8d6d36 !important; border-color:#d9c89e !important; box-shadow:none !important;
+}
+body[data-iq-theme="white"] .theme-picker-trigger, body[data-iq-theme="white"] .new-message-button {
+  background:#f2eee5 !important; color:#8d6d36 !important; border-color:#e3dac8 !important;
+}
+body[data-iq-theme="white"] .message-tab { color:#788393 !important; }
+body[data-iq-theme="white"] .message-tab.active {
+  color:#72582e !important; background:#eee7d8 !important; border-color:#e3d8c2 !important;
+}
+body[data-iq-theme="white"] .search-wrap {
+  background:#efeee9 !important; border-color:#e4e1d9 !important; box-shadow:none !important;
+}
+body[data-iq-theme="white"] .search-wrap input { color:#263247 !important; }
+body[data-iq-theme="white"] .conversation-item { border-color:transparent !important; }
+body[data-iq-theme="white"] .conversation-item:hover, body[data-iq-theme="white"] .conversation-item.active {
+  background:#eeece5 !important; border-color:#e5dfd2 !important;
+}
+body[data-iq-theme="white"] .conversation-panel { background:#f3f1eb !important; }
+body[data-iq-theme="white"] .welcome-screen {
+  background:radial-gradient(ellipse at 50% 40%,rgba(224,215,194,.32),transparent 58%) !important;
+}
+body[data-iq-theme="white"] .welcome-screen h2, body[data-iq-theme="white"] .welcome-copy { color:#253247 !important; }
+body[data-iq-theme="white"] .chat-area {
+  background-color:#f1efe9 !important;
+  background-image:radial-gradient(rgba(125,110,82,.045) .7px,transparent .7px) !important;
+  background-size:22px 22px !important;
+}
+body[data-iq-theme="white"] .message-row.received .message-bubble {
+  background:#fffefa !important; border:1px solid #e9e5dc !important; color:#263247 !important;
+  box-shadow:0 2px 7px rgba(36,43,52,.045) !important;
+}
+body[data-iq-theme="white"] .message-row.sent .message-bubble {
+  background:#eee5d2 !important; border:1px solid #e5dac3 !important; color:#263247 !important;
+  box-shadow:0 2px 7px rgba(36,43,52,.04) !important;
+}
+body[data-iq-theme="white"] .message-time { color:#8b8e91 !important; }
+body[data-iq-theme="white"] .message-row.sent .message-time { color:#81745f !important; }
+body[data-iq-theme="white"] .composer-area { background:#fbfaf7 !important; border-top-color:#e6e2d9 !important; }
+body[data-iq-theme="white"] .composer-shell {
+  background:#f0eee8 !important; border-color:#e4dfd4 !important; box-shadow:0 4px 14px rgba(36,43,52,.045) !important;
+}
+body[data-iq-theme="white"] #messageInput { color:#263247 !important; }
+body[data-iq-theme="white"] .composer-tool { color:#89734c !important; }
+body[data-iq-theme="white"] .send-button {
+  background:linear-gradient(145deg,#e5d4a7,#c8a969) !important; color:#1c2b40 !important;
+  border-color:#d2bc88 !important; box-shadow:0 4px 12px rgba(155,122,61,.16) !important;
+}
+body[data-iq-theme="white"] .reply-preview, body[data-iq-theme="white"] .attachment-preview {
+  background:#f8f6f1 !important; border-color:#e7e1d6 !important;
+}
+body[data-iq-theme="white"] .message-context-menu, body[data-iq-theme="white"] .bottom-sheet {
+  background:#fbfaf7 !important; color:#263247 !important; border-color:#e6e1d7 !important;
+}
+body[data-iq-theme="white"] .option-row { color:#263247 !important; }
+body[data-iq-theme="white"] .option-row:hover { background:#f1eee7 !important; }
+
+/* Voice notes: compact, labelled, tactile player with a readable waveform. */
+.iq-audio-player {
+  width:min(300px,76vw) !important; min-width:0 !important; max-width:100% !important;
+  grid-template-columns:42px minmax(0,1fr) !important; gap:10px !important;
+  padding:10px 12px !important; border-radius:17px !important;
+  box-shadow:0 4px 13px rgba(26,36,50,.08) !important;
+}
+.iq-audio-content {
+  min-width:0 !important; display:grid !important; grid-template-rows:auto 24px auto !important; gap:4px !important;
+}
+.iq-audio-title {
+  display:block !important; overflow:hidden !important; color:var(--gold-light) !important;
+  font-size:10px !important; line-height:1.2 !important; font-weight:700 !important;
+  text-overflow:ellipsis !important; white-space:nowrap !important;
+}
+.iq-audio-play {
+  width:40px !important; height:40px !important; border-radius:50% !important; font-size:13px !important;
+  box-shadow:0 3px 8px rgba(0,0,0,.08) !important;
+}
+.iq-audio-waveform {
+  width:100% !important; min-width:0 !important; height:25px !important; display:flex !important;
+  align-items:center !important; justify-content:space-between !important; gap:2px !important;
+  padding:0 !important; border:0 !important; background:transparent !important; cursor:pointer !important;
+  touch-action:pan-y !important;
+}
+.iq-audio-waveform span {
+  flex:1 1 0 !important; max-width:4px !important; min-width:2px !important;
+  height:var(--bar-height,12px) !important; border-radius:4px !important;
+  background:currentColor !important; opacity:.34 !important; transition:opacity .15s ease,background .15s ease !important;
+}
+.iq-audio-waveform span.played { opacity:1 !important; }
+.iq-audio-meta {
+  display:flex !important; justify-content:space-between !important; color:var(--muted) !important;
+  font-size:9px !important; font-variant-numeric:tabular-nums !important;
+}
+.iq-audio-player.audio-error { opacity:.72; }
+.iq-audio-player.audio-error .iq-audio-play { cursor:not-allowed !important; }
+body[data-iq-theme="white"] .iq-audio-player {
+  background:#fffefa !important; border-color:#e6e0d4 !important; color:#8a7043 !important;
+}
+body[data-iq-theme="white"] .iq-audio-title { color:#796039 !important; }
+body[data-iq-theme="white"] .iq-audio-play {
+  background:#e8ddc7 !important; border-color:#d6c49e !important; color:#69522c !important;
+}
+body[data-iq-theme="white"] .iq-audio-waveform span { background:#9a8256 !important; }
+body[data-iq-theme="white"] .iq-audio-meta { color:#7d8793 !important; }
+@media (max-width:650px) {
+  .iq-audio-player { width:min(270px,72vw) !important; grid-template-columns:38px minmax(0,1fr) !important; gap:8px !important; padding:8px 9px !important; }
+  .iq-audio-play { width:36px !important; height:36px !important; }
+}
