@@ -876,7 +876,10 @@
     </main>
 
 
+    <!-- Load the shared LiveKit engine before group.js binds group-call actions. -->
+    <script type="module" src="messages-livekit.js"></script>
+    <script type="module" src="messages-call-enhancements.js"></script>
     <script type="module" src="group.js"></script>
-<script type="module" src="group-push-notifications.js"></script>
+    <script type="module" src="group-push-notifications.js"></script>
 </body>
 </html>

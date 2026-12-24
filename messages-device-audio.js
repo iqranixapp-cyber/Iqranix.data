@@ -33,7 +33,22 @@ async function routeToSystemHeadset() {
       // Bluetooth headset, wired headset, or its normal earpiece route.
       const result = await plugin.setSpeakerphone({enabled:false});
       if (result?.success === true) {
-        toast("Phone speaker off. Android will use your connected Bluetooth or wired headset when available.");
+        let route = "system";
+        try {
+          const info = await plugin.getAudioRoutes?.();
+          route = String(info?.currentRoute || "system").toLowerCase();
+        } catch (error) {
+          console.warn("[IQRANIX] Could not read the active audio route:",error);
+        }
+
+        const routeMessages = {
+          bluetooth: "Bluetooth headset audio is active.",
+          wired: "Wired headset audio is active.",
+          earpiece: "Phone earpiece audio is active.",
+          speaker: "Phone speaker is active.",
+          system: "Speaker override cleared. Android is managing call audio."
+        };
+        toast(routeMessages[route] || routeMessages.system);
         return;
       }
       toast("Android could not change the audio route. Check your connected headset and call audio settings.");

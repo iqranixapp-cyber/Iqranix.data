@@ -203,6 +203,233 @@ audioPlugin = audioPlugin.replace(
 );
 write(audioPluginPath, audioPlugin);
 
+
+/* ============================================================
+   3B. REPORT AUDIO FOCUS AND AVAILABLE COMMUNICATION ROUTES
+   Keep Android as the source of truth for Bluetooth and wired
+   communication routing. The WebView only displays this state.
+============================================================ */
+
+if (!audioPlugin.includes("import android.media.AudioDeviceCallback;")) {
+  nativePluginImportAnchor();
+}
+
+function nativePluginImportAnchor() {
+  const anchor = "import android.media.AudioManager;";
+  if (!audioPlugin.includes(anchor)) fail("Could not add Android audio route imports.");
+  audioPlugin = audioPlugin.replace(
+    anchor,
+    anchor +
+      "\nimport android.media.AudioDeviceCallback;" +
+      "\nimport android.os.Handler;" +
+      "\nimport android.os.Looper;" +
+      "\nimport com.getcapacitor.JSArray;"
+  );
+}
+
+if (!audioPlugin.includes("private AudioDeviceCallback audioDeviceCallback;")) {
+  audioPlugin = audioPlugin.replace(
+    "private AudioFocusRequest audioFocusRequest;",
+    "private AudioFocusRequest audioFocusRequest;\n    private AudioDeviceCallback audioDeviceCallback;"
+  );
+}
+
+const oldFocusListener = `    private final AudioManager.OnAudioFocusChangeListener focusListener =
+        focusChange -> {
+            // WebRTC/LiveKit manages stream recovery. We intentionally do not
+            // stop or mute the microphone on transient focus changes.
+        };`;
+
+const newFocusListener = `    private final AudioManager.OnAudioFocusChangeListener focusListener =
+        focusChange -> {
+            if (!callAudioActive) return;
+
+            String label = "unknown";
+            if (focusChange == AudioManager.AUDIOFOCUS_GAIN) label = "gain";
+            else if (focusChange == AudioManager.AUDIOFOCUS_LOSS) label = "loss";
+            else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) label = "loss_transient";
+            else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) label = "loss_transient_can_duck";
+
+            JSObject payload = new JSObject();
+            payload.put("change", focusChange);
+            payload.put("label", label);
+            notifyListeners("audioFocusChanged", payload);
+        };`;
+
+if (audioPlugin.includes(oldFocusListener)) {
+  audioPlugin = audioPlugin.replace(oldFocusListener, newFocusListener);
+} else if (!audioPlugin.includes('notifyListeners("audioFocusChanged"')) {
+  fail("Could not safely install native audio-focus event reporting.");
+}
+
+const audioRouteHelpers = `
+    private String audioRouteType(int type) {
+        if (type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+            type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+             type == AudioDeviceInfo.TYPE_BLE_HEADSET)) {
+            return "bluetooth";
+        }
+        if (type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+            type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+            type == AudioDeviceInfo.TYPE_USB_HEADSET) {
+            return "wired";
+        }
+        if (type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return "speaker";
+        if (type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) return "earpiece";
+        return "system";
+    }
+
+    private void addAudioRoute(JSArray available, AudioDeviceInfo device) {
+        if (device == null || !device.isSink()) return;
+
+        JSObject item = new JSObject();
+        item.put("id", device.getId());
+        item.put("type", audioRouteType(device.getType()));
+        item.put("label", String.valueOf(device.getProductName()));
+        available.put(item);
+    }
+
+    private JSObject buildAudioRoutes() {
+        JSObject result = new JSObject();
+        JSArray available = new JSArray();
+        AudioManager manager = getAudioManager();
+
+        if (manager == null) {
+            result.put("currentRoute", "system");
+            result.put("available", available);
+            result.put("speakerEnabled", false);
+            return result;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            for (AudioDeviceInfo device : manager.getAvailableCommunicationDevices()) {
+                addAudioRoute(available, device);
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            for (AudioDeviceInfo device : manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                addAudioRoute(available, device);
+            }
+        }
+
+        String currentRoute = "system";
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            AudioDeviceInfo current = manager.getCommunicationDevice();
+            if (current != null) currentRoute = audioRouteType(current.getType());
+        } else if (manager.isSpeakerphoneOn()) {
+            currentRoute = "speaker";
+        }
+
+        result.put("currentRoute", currentRoute);
+        result.put("available", available);
+        result.put("speakerEnabled", "speaker".equals(currentRoute));
+        return result;
+    }
+
+    private void publishAudioRoutes() {
+        if (callAudioActive) {
+            notifyListeners("audioDevicesChanged", buildAudioRoutes());
+        }
+    }
+
+    private void startAudioDeviceMonitoring() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+            audioDeviceCallback != null) return;
+
+        AudioManager manager = getAudioManager();
+        if (manager == null) return;
+
+        audioDeviceCallback = new AudioDeviceCallback() {
+            @Override
+            public void onAudioDevicesAdded(AudioDeviceInfo[] addedDevices) {
+                publishAudioRoutes();
+            }
+
+            @Override
+            public void onAudioDevicesRemoved(AudioDeviceInfo[] removedDevices) {
+                publishAudioRoutes();
+            }
+        };
+
+        manager.registerAudioDeviceCallback(
+            audioDeviceCallback,
+            new Handler(Looper.getMainLooper())
+        );
+    }
+
+    private void stopAudioDeviceMonitoring() {
+        if (audioDeviceCallback == null) return;
+
+        AudioManager manager = getAudioManager();
+        if (manager != null) {
+            manager.unregisterAudioDeviceCallback(audioDeviceCallback);
+        }
+        audioDeviceCallback = null;
+    }
+
+    @PluginMethod
+    public void getAudioRoutes(PluginCall call) {
+        call.resolve(buildAudioRoutes());
+    }
+`;
+
+const audioManagerAnchor = `    private AudioManager getAudioManager() {
+        if (audioManager == null) {
+            audioManager = (AudioManager) getContext()
+                .getSystemService(Context.AUDIO_SERVICE);
+        }
+        return audioManager;
+    }`;
+
+if (!audioPlugin.includes("private JSObject buildAudioRoutes()")) {
+  if (!audioPlugin.includes(audioManagerAnchor)) {
+    fail("Could not safely locate the native AudioManager helper.");
+  }
+  audioPlugin = audioPlugin.replace(
+    audioManagerAnchor,
+    audioManagerAnchor + "\n" + audioRouteHelpers
+  );
+}
+
+if (audioPlugin.includes('result.put("audioFocusGranted", true);\n            call.resolve(result);')) {
+  audioPlugin = audioPlugin.replace(
+    'result.put("audioFocusGranted", true);\n            call.resolve(result);',
+    'result.put("audioFocusGranted", true);\n            startAudioDeviceMonitoring();\n            publishAudioRoutes();\n            call.resolve(result);'
+  );
+} else if (!audioPlugin.includes("startAudioDeviceMonitoring();")) {
+  fail("Could not start native audio route monitoring.");
+}
+
+if (audioPlugin.includes('result.put("route", enabled ? "speaker" : "system");\n            call.resolve(result);')) {
+  audioPlugin = audioPlugin.replace(
+    'result.put("route", enabled ? "speaker" : "system");\n            call.resolve(result);',
+    'result.put("route", enabled ? "speaker" : "system");\n            publishAudioRoutes();\n            call.resolve(result);'
+  );
+}
+
+const stopMethodAnchor = `    public void stopCallAudio(PluginCall call) {
+        try {
+            AudioManager manager = getAudioManager();`;
+
+if (audioPlugin.includes(stopMethodAnchor) &&
+    !audioPlugin.includes("public void stopCallAudio(PluginCall call) {\n        try {\n            stopAudioDeviceMonitoring();")) {
+  audioPlugin = audioPlugin.replace(
+    stopMethodAnchor,
+    `    public void stopCallAudio(PluginCall call) {
+        try {
+            stopAudioDeviceMonitoring();
+            AudioManager manager = getAudioManager();`
+  );
+}
+
+write(audioPluginPath, audioPlugin);
+
+if (!audioPlugin.includes('notifyListeners("audioFocusChanged"') ||
+    !audioPlugin.includes('notifyListeners("audioDevicesChanged"') ||
+    !audioPlugin.includes("public void getAudioRoutes(PluginCall call)")) {
+  fail("Native audio focus and route reporting could not be verified.");
+}
+
 /* ============================================================
    4. RESTORE NATIVE AUDIO PLUGIN REGISTRATION
    configure-android-calls.js rewrites MainActivity after the
@@ -299,6 +526,15 @@ if (!mainActivity.includes("registerPlugin(IqranixCallBridgePlugin.class)")) {
 }
 if (!audioPlugin.includes("Android did not grant communication audio focus.")) {
   fail("Native audio-focus verification was not applied.");
+}
+if (!audioPlugin.includes("public void getAudioRoutes(PluginCall call)")) {
+  fail("Native audio-route query is missing.");
+}
+if (!audioPlugin.includes('notifyListeners("audioDevicesChanged"')) {
+  fail("Native audio-device change notifications are missing.");
+}
+if (!audioPlugin.includes('notifyListeners("audioFocusChanged"')) {
+  fail("Native audio-focus change notifications are missing.");
 }
 if (!callBridge.includes("cancelIncomingCallNotification")) {
   fail("Native call-notification cancellation is missing.");
