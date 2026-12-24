@@ -1030,13 +1030,14 @@ async function sendGroupAttachment(file) {
 
     let uploadedKey = "";
     let messageSaved = false;
+    let messageRef = null;
 
     try {
         notify("Uploading media…");
 
         uploadedKey = await uploadGroupFile(file, groupId);
         const type = isImage ? "image" : "video";
-        const messageRef = doc(collection(db, "groups", groupId, "messages"));
+        messageRef = doc(collection(db, "groups", groupId, "messages"));
 
         await setDoc(messageRef, {
             senderId: groupState.user.uid,
