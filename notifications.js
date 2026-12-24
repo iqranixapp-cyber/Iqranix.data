@@ -13,7 +13,7 @@
    ============================================================ */
 
 import { auth, db } from "./firebase-config.js";
-import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 (() => {
@@ -106,10 +106,26 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         });
     }
 
+    function describeCloudError(error) {
+        const rawCode = typeof error?.code === "string" ? error.code : "unknown";
+        const code = rawCode.replace(/^firestore\//, "");
+        const messages = {
+            "permission-denied": "Firestore denied this account's settings write.",
+            "unauthenticated": "Your sign-in session is no longer valid.",
+            "unavailable": "Firebase is temporarily unreachable. Check the connection.",
+            "deadline-exceeded": "Firebase did not respond in time.",
+            "failed-precondition": "The Firebase project is not ready for this write.",
+            "not-found": "The target account document could not be found.",
+            "resource-exhausted": "Firebase temporarily rejected the request due to quota or rate limits."
+        };
+        return { code, message: messages[code] || (error?.message || "An unexpected Firebase error occurred.") };
+    }
+
     async function loadCloudSettings() {
-        if (!currentUser) return false;
+        const user = auth.currentUser;
+        if (!user) return false;
         try {
-            const snapshot = await getDoc(doc(db, "users", currentUser.uid));
+            const snapshot = await getDoc(doc(db, "users", user.uid));
             const data = snapshot.exists() ? snapshot.data() : {};
             if (data.notificationSettings && typeof data.notificationSettings === "object") {
                 settings = mergeSettings(data.notificationSettings);
@@ -118,19 +134,28 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                 return true;
             }
         } catch (error) {
-            console.warn("[IQRANIX Notifications] Cloud settings unavailable; using local settings.", error);
+            const detail = describeCloudError(error);
+            console.warn(`[IQRANIX Notifications] Cloud settings read failed (${detail.code}); local settings retained.`, error);
         }
         return false;
     }
 
     async function saveCloudSettings() {
-        if (!currentUser) return false;
-        await setDoc(doc(db, "users", currentUser.uid), {
-            notificationSettings: {
-                ...settings,
-                updatedAt: new Date().toISOString()
-            }
-        }, { merge: true });
+        // Use the live Firebase auth state; the page observer can briefly lag.
+        const user = auth.currentUser;
+        if (!user) {
+            const error = new Error("Sign in again before syncing notification settings.");
+            error.code = "unauthenticated";
+            throw error;
+        }
+
+        const userRef = doc(db, "users", user.uid);
+        const cloudSettings = {
+            ...mergeSettings(settings),
+            updatedAt: serverTimestamp()
+        };
+
+        await setDoc(userRef, { notificationSettings: cloudSettings }, { merge: true });
         return true;
     }
 
@@ -695,16 +720,22 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         writeLocalSettings();
 
         try {
-            if (currentUser) {
+            if (auth.currentUser) {
                 await saveCloudSettings();
                 status("save-status", "Preferences saved to this device and your IQRANIX account.");
             } else {
                 status("save-status", "Saved on this device. Sign in to sync these preferences to your IQRANIX account.");
             }
+        } catch (error) {
+            const detail = describeCloudError(error);
+            console.error(`[IQRANIX Notifications] Cloud save failed (${detail.code}):`, error);
+            status("save-status", `Saved on this device. Cloud sync failed (${detail.code}): ${detail.message}`);
+        }
+
+        try {
             await refreshScheduleAndScheduler();
         } catch (error) {
-            console.error("[IQRANIX Notifications] Cloud save failed:", error);
-            status("save-status", "Saved on this device. Cloud sync is temporarily unavailable; your local settings are preserved.");
+            console.error("[IQRANIX Notifications] Prayer scheduler refresh failed after saving settings:", error);
         } finally {
             if (button) button.disabled = false;
         }
@@ -716,12 +747,14 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         status("save-status", "Changes saved on this device. Select Save to sync with your IQRANIX account.");
         clearTimeout(saveTimer);
         saveTimer = setTimeout(async () => {
-            if (currentUser) {
+            if (auth.currentUser) {
                 try {
                     await saveCloudSettings();
                     status("save-status", "Preferences synced to your IQRANIX account.");
-                } catch {
-                    status("save-status", "Local changes saved. Cloud sync will retry when available.");
+                } catch (error) {
+                    const detail = describeCloudError(error);
+                    console.error(`[IQRANIX Notifications] Automatic cloud sync failed (${detail.code}):`, error);
+                    status("save-status", `Local changes are safe. Cloud sync failed (${detail.code}): ${detail.message}`);
                 }
             }
             await refreshScheduleAndScheduler();
@@ -797,7 +830,9 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                     try {
                         await saveCloudSettings();
                     } catch (error) {
-                        console.warn("[IQRANIX Notifications] Initial cloud sync deferred.", error);
+                        const detail = describeCloudError(error);
+                        console.warn(`[IQRANIX Notifications] Initial cloud sync failed (${detail.code}); local settings retained.`, error);
+                        status("save-status", `Saved on this device. Initial cloud sync failed (${detail.code}): ${detail.message}`);
                     }
                 }
             }
