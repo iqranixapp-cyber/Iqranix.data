@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#071a14">
+    <meta name="theme-color" content="#07172F">
     <meta name="description" content="Manage your IQRANIX prayer reminders and Adhan preferences.">
     <title>Notifications | IQRANIX</title>
 
@@ -15,7 +15,7 @@
 <body>
 <div class="notifications-page">
     <header class="topbar">
-        <a href="index.html" class="back-button" aria-label="Return to IQRANIX home"><span aria-hidden="true">←</span></a>
+        <a href="index.html" class="back-button" aria-label="Return to IQRANIX home" title="Back to Home"><span class="back-arrow" aria-hidden="true">←</span><span class="back-label">Home</span></a>
         <div class="topbar-title"><span class="topbar-eyebrow">IQRANIX</span><h1>Notifications</h1></div>
         <div class="topbar-icon" aria-hidden="true">✦</div>
     </header>
@@ -107,7 +107,8 @@
             <h2 id="next-prayer-name">Loading...</h2>
             <p id="next-prayer-time">--:--</p>
             <div class="scheduler-divider"></div>
-            <div class="scheduler-information"><span class="scheduler-dot" aria-hidden="true"></span><p id="scheduler-status" aria-live="polite">Waiting for prayer schedule...</p></div>
+            <div class="scheduler-information"><span class="scheduler-dot" aria-hidden="true"></span><p id="scheduler-status" aria-live="polite">Loading your location-based prayer schedule...</p></div>
+            <button type="button" id="exact-alarm-button" class="exact-alarm-button" hidden>Enable Exact Alarms</button>
         </section>
 
         <section class="test-section">
