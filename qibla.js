@@ -5,7 +5,7 @@ const EARTH_RADIUS_KM = 6371.0088;
 let latitude = null, longitude = null, altitude = 0, gpsAccuracy = null;
 let qiblaBearing = null, headingTrue = null, headingMagnetic = null, declination = null;
 let compassStarted = false, nativeCompass = false, locationWatchId = null;
-let lastHeading = null, smoothHeading = null, orientationSeen = false, arStream = null;
+let lastHeading = null, smoothHeading = null, orientationSeen = false;
 
 const $ = id => document.getElementById(id);
 const normalize = angle => ((angle % 360) + 360) % 360;
@@ -190,8 +190,6 @@ function renderCompass() {
     const delta = angleDiff(qiblaBearing, headingTrue);
     $("qiblaPointer").style.transform = "rotate(" + delta + "deg)";
     $("turnValue").textContent = Math.abs(delta) < 1 ? "Aligned" : (delta > 0 ? "Right " : "Left ") + Math.round(Math.abs(delta)) + "°";
-    $("arHeading").textContent = "Heading " + headingTrue.toFixed(1) + "° • Qibla " + qiblaBearing.toFixed(1) + "°";
-    $("arDifference").textContent = Math.abs(delta) <= 5 ? "Facing the Qibla" : "Turn " + (delta > 0 ? "right " : "left ") + Math.round(Math.abs(delta)) + "°";
     if (Math.abs(delta) <= 3) setStatus("good", "Qibla aligned", "Your phone is pointing toward the calculated Qibla direction.");
     else if (Math.abs(delta) <= 8) setStatus("good", "Almost aligned", "Make a small adjustment to face the Qibla.");
     else setStatus("warning", "Turn toward the Qibla", "Turn " + (delta > 0 ? "right " : "left ") + Math.round(Math.abs(delta)) + "°.");
@@ -201,26 +199,6 @@ function calibrateCompass() {
     lastHeading = null; smoothHeading = null;
     $("accuracyText").textContent = "Move away from magnets and metal, then follow your phone manufacturer's figure-eight calibration guidance. IQRANIX cannot directly recalibrate the hardware sensor.";
     setStatus("warning", "Calibration guidance", "Move away from magnetic interference and follow the device's compass calibration prompt if shown.");
-}
-
-async function openAr() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setStatus("warning", "Camera unavailable", "This browser does not support camera preview. Use Compass mode instead."); return;
-    }
-    try {
-        arStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-        $("arVideo").srcObject = arStream;
-        $("arView").hidden = false;
-        $("arButton").classList.add("active"); $("compassMode").classList.remove("active");
-    } catch (error) {
-        setStatus("warning", "Camera permission unavailable", "Allow camera access to use the optional AR view. Your camera is not recorded or uploaded.");
-    }
-}
-
-function closeAr() {
-    if (arStream) { arStream.getTracks().forEach(track => track.stop()); arStream = null; }
-    $("arVideo").srcObject = null; $("arView").hidden = true;
-    $("arButton").classList.remove("active"); $("compassMode").classList.add("active");
 }
 
 function closeInfo() { $("infoModal").hidden = true; }
@@ -234,11 +212,7 @@ function setup() {
     $("refreshLocation").addEventListener("click", () => { requestLocation(); startLocationWatch(); });
     $("enableLocation").addEventListener("click", () => { requestLocation(); startLocationWatch(); });
     $("enableCompass").addEventListener("click", startCompass);
-    $("calibrateButton").addEventListener("click", calibrateCompass);
-    $("arButton").addEventListener("click", openAr);
-    $("closeAr").addEventListener("click", closeAr);
-    $("compassMode").addEventListener("click", closeAr);
-    document.addEventListener("visibilitychange", () => { if (document.hidden && arStream) closeAr(); });
+    $("calibrateButton").addEventListener("click", () => location.assign("qibla-calibration.html"));
     requestLocation(); startLocationWatch();
     if (window.Capacitor?.isNativePlatform?.()) {
         setStatus("warning", "Finding location for compass", "Android sensor fusion will start after your coordinates are available.");
