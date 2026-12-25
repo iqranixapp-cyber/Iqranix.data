@@ -87,6 +87,8 @@ const state = {
 
     selectedMessage: null,
     replyMessage: null,
+    pendingAttachmentContext: null,
+    recordingContext: null,
 
     objectUrls: [],
     renderVersion: 0,
@@ -876,6 +878,8 @@ async function openConversation(conversationId) {
 
 function closeChatListener() {
     state.messageUnsubscribe?.();
+    state.pendingAttachmentContext = null;
+    hide("attachmentOverlay");
     state.messageUnsubscribe = null;
     if (state.messageSyncTimeout) {
         window.clearTimeout(state.messageSyncTimeout);
@@ -1060,13 +1064,55 @@ function renderMessages() {
     observeMessageMedia(container, version);
 }
 
+function getReplySummary(message = {}) {
+    if (message.text) return String(message.text);
+    if (message.type === "image") return message.fileName ? `Photo · ${message.fileName}` : "Photo";
+    if (message.type === "video") return message.fileName ? `Video · ${message.fileName}` : "Video";
+    if (message.type === "voice") return "Voice message";
+    if (message.type === "audio") return message.fileName ? `Audio · ${message.fileName}` : "Audio";
+    if (message.type === "document") return message.fileName || "Document";
+    return message.fileName || "Attachment";
+}
+
+function snapshotReplyMessage(message) {
+    if (!message) return null;
+    return {
+        id: message.id || "",
+        conversationId: message.conversationId || state.activeConversationId || "",
+        text: message.text || "",
+        senderId: message.senderId || "",
+        type: message.type || "text",
+        fileName: message.fileName || "",
+        mediaKey: message.mediaKey || "",
+        mimeType: message.mimeType || ""
+    };
+}
+
+function captureMessageContext() {
+    if (!state.activeConversationId || !state.activeContact?.uid) return null;
+    return {
+        conversationId: state.activeConversationId,
+        receiverId: state.activeContact.uid,
+        replyTo: snapshotReplyMessage(state.replyMessage)
+    };
+}
+
+function renderReplyReference(container, replyTo) {
+    if (!replyTo) return;
+    const reference = document.createElement("div");
+    reference.className = "message-reply-reference";
+    const sender = document.createElement("strong");
+    sender.textContent = replyTo.senderId === state.user?.uid
+        ? "You"
+        : (state.activeContact?.displayName || "Reply");
+    const detail = document.createElement("span");
+    detail.textContent = getReplySummary(replyTo);
+    reference.append(sender, detail);
+    container.appendChild(reference);
+}
+
 function renderMessageContent(bubble, message, version) {
-    if (message.replyTo) {
-        const reply = document.createElement("div");
-        reply.className = "message-reply-reference";
-        reply.textContent = message.replyTo.text || "Replied message";
-        bubble.appendChild(reply);
-    }
+    if (message.replyTo) renderReplyReference(bubble, message.replyTo);
 
     if (message.type === "text") {
         const text = document.createElement("div");
@@ -1499,6 +1545,7 @@ async function sendTextMessage() {
     const input = $("messageInput");
     const text = input?.value.trim();
     if (!text) return;
+    const context = captureMessageContext();
 
     if (text.length > MAX_MESSAGE_LENGTH) {
         toast(`Messages are limited to ${MAX_MESSAGE_LENGTH} characters.`);
@@ -1511,23 +1558,28 @@ async function sendTextMessage() {
         input.style.height = "auto";
     }
 
-    const sent = await sendMessage({ type: "text", text });
+    const sent = await sendMessage({ type: "text", text }, null, context);
     if (!sent && input && !input.value) {
         input.value = text;
         input.style.height = "auto";
     }
 }
 
-async function sendMessage(data, existingPendingId = null) {
-    if (!state.activeConversationId || !state.activeContact) {
+async function sendMessage(data, existingPendingId = null, context = null) {
+    const target = arguments.length >= 3 ? context : captureMessageContext();
+    if (!target?.conversationId || !target?.receiverId) {
         toast("Open a conversation first.");
         return false;
     }
 
-    const conversationId = state.activeConversationId;
-    const receiverId = state.activeContact.uid;
+    const conversationId = target.conversationId;
+    const receiverId = target.receiverId;
+    const replySnapshot = target.replyTo || null;
+    const isVisibleConversation = state.activeConversationId === conversationId;
     const pendingId = existingPendingId || `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    let pending = state.pendingMessages.find(item => item.id === pendingId);
+    let pending = isVisibleConversation
+        ? state.pendingMessages.find(item => item.id === pendingId)
+        : null;
 
     const messageData = {
         senderId: state.user.uid,
@@ -1537,13 +1589,7 @@ async function sendMessage(data, existingPendingId = null) {
         text: data.text || "",
         createdAt: new Date(),
         pending: true,
-        replyTo: state.replyMessage
-            ? {
-                id: state.replyMessage.id,
-                text: state.replyMessage.text || "",
-                senderId: state.replyMessage.senderId
-            }
-            : null
+        replyTo: replySnapshot
     };
 
     if (data.mediaKey) {
@@ -1553,14 +1599,15 @@ async function sendMessage(data, existingPendingId = null) {
         messageData.mimeType = data.mimeType || "";
     }
 
-    if (pending) {
-        Object.assign(pending, messageData, { pending: true });
-    } else {
-        pending = { id: pendingId, ...messageData };
-        state.pendingMessages.push(pending);
+    if (isVisibleConversation) {
+        if (pending) {
+            Object.assign(pending, messageData, { pending: true });
+        } else {
+            pending = { id: pendingId, ...messageData };
+            state.pendingMessages.push(pending);
+        }
+        renderMessages();
     }
-
-    renderMessages();
 
     try {
         const firestoreData = { ...messageData };
@@ -1574,10 +1621,12 @@ async function sendMessage(data, existingPendingId = null) {
             }
         );
 
-        pending.serverId = messageReference.id;
-        pending.pending = false;
+        const conversationStillVisible = state.activeConversationId === conversationId;
+        if (conversationStillVisible && pending) {
+            pending.serverId = messageReference.id;
+            pending.pending = false;
+        }
 
-        // Update preview and unread count without delaying the sender's UI.
         updateDoc(doc(db, "conversations", conversationId), {
             lastMessage: getPreviewForMessage(data),
             lastMessageAt: serverTimestamp(),
@@ -1585,27 +1634,34 @@ async function sendMessage(data, existingPendingId = null) {
             [`unreadCounts.${receiverId}`]: increment(1)
         }).catch(error => console.warn("Conversation preview update:", error));
 
-        // Push delivery is deliberately fire-and-forget.
         requestMessageNotification(conversationId, messageReference.id)
             .catch(error => console.warn("Push request:", error));
 
-        state.replyMessage = null;
-        hide("replyPreview");
-
-        // Keep the local bubble until the listener confirms the saved document.
-        if (state.messages.some(item => item.id === messageReference.id)) {
-            state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
-        } else {
-            pending.id = `local-confirming-${messageReference.id}`;
+        if (
+            state.activeConversationId === conversationId &&
+            state.replyMessage?.id === replySnapshot?.id
+        ) {
+            state.replyMessage = null;
+            hide("replyPreview");
         }
-        renderMessages();
+
+        if (conversationStillVisible) {
+            if (state.messages.some(item => item.id === messageReference.id)) {
+                state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
+            } else if (pending) {
+                pending.id = `local-confirming-${messageReference.id}`;
+            }
+            renderMessages();
+        }
         return true;
 
     } catch (error) {
         console.error("Send message error:", error);
-        state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
-        renderMessages();
-        toast("Message could not be sent. Please try again.");
+        if (state.activeConversationId === conversationId) {
+            state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
+            renderMessages();
+        }
+        toast(error.message || "Message could not be sent. Please try again.");
         return false;
     }
 }
@@ -1614,11 +1670,16 @@ async function sendMessage(data, existingPendingId = null) {
    FILE ATTACHMENTS
 ========================================================= */
 
-async function sendAttachment(file, type) {
+async function sendAttachment(file, type, context = null) {
     if (!file) return;
 
-    if (!state.activeConversationId) {
-        toast("Open a conversation first.");
+    const target = arguments.length >= 3 ? context : captureMessageContext();
+    if (!target?.conversationId || !target?.receiverId) {
+        toast("Reopen the conversation before choosing an attachment.");
+        return;
+    }
+    if (state.activeConversationId !== target.conversationId) {
+        toast("That conversation is no longer open. Reopen it before sending the attachment.");
         return;
     }
 
@@ -1643,7 +1704,7 @@ async function sendAttachment(file, type) {
         return;
     }
 
-    const conversationId = state.activeConversationId;
+    const conversationId = target.conversationId;
     let uploadedKey = null;
     const pendingId = `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const pendingLabel = type === "image" ? "Sending photo…" :
@@ -1654,7 +1715,7 @@ async function sendAttachment(file, type) {
     state.pendingMessages.push({
         id: pendingId,
         senderId: state.user.uid,
-        receiverId: state.activeContact?.uid,
+        receiverId: target.receiverId,
         conversationId,
         type,
         text: "",
@@ -1674,7 +1735,7 @@ async function sendAttachment(file, type) {
             fileName: file.name,
             fileSize: file.size,
             mimeType: file.type
-        }, pendingId);
+        }, pendingId, target);
 
         if (!sent) {
             try {
@@ -1689,8 +1750,10 @@ async function sendAttachment(file, type) {
             return;
         }
 
-        hide("attachmentOverlay");
-        hide("attachmentPreview");
+        if (state.activeConversationId === conversationId) {
+            hide("attachmentOverlay");
+            hide("attachmentPreview");
+        }
 
         toast("Attachment sent.");
 
@@ -1812,6 +1875,12 @@ function stopRecordingStream() {
 }
 
 async function startVoiceRecording() {
+    state.recordingContext = captureMessageContext();
+    if (!state.recordingContext) {
+        resetVoiceRecordingUI("Connected");
+        toast("Open a conversation before recording a voice message.");
+        return;
+    }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
         resetVoiceRecordingUI("Connected");
         toast("Voice recording is not supported here.");
@@ -1870,7 +1939,9 @@ async function startVoiceRecording() {
                     `voice-${Date.now()}.webm`,
                     { type: blob.type }
                 );
-                await sendAttachment(file, "voice");
+                const recordingContext = state.recordingContext;
+                state.recordingContext = null;
+                await sendAttachment(file, "voice", recordingContext);
             } finally {
                 state.recorderChunks = [];
                 state.recorder = null;
@@ -1909,6 +1980,7 @@ async function startVoiceRecording() {
         console.error(error);
         stopRecordingStream();
         state.recorder = null;
+        state.recordingContext = null;
         resetVoiceRecordingUI("Connected");
         toast("Microphone permission was not granted.");
     }
@@ -1937,7 +2009,7 @@ function stopVoiceRecording() {
 ========================================================= */
 
 function replyToMessage(message) {
-    state.replyMessage = message;
+    state.replyMessage = snapshotReplyMessage(message);
 
     setText(
         "replySender",
@@ -1946,17 +2018,13 @@ function replyToMessage(message) {
             : state.activeContact?.displayName || "Contact"
     );
 
-    setText(
-        "replyText",
-        message.text || message.fileName || "Attachment"
-    );
+    setText("replyText", getReplySummary(message));
 
     show("replyPreview");
     hide("messageOptions");
 
     $("messageInput")?.focus();
 }
-
 
 /* =========================================================
    MESSAGE MENU
@@ -2794,6 +2862,10 @@ function bindTabButtons() {
 ========================================================= */
 
 function openAttachmentMenu() {
+    if (!captureMessageContext()) {
+        toast("Open a conversation before adding an attachment.");
+        return;
+    }
     show("attachmentOverlay");
 }
 
@@ -2802,8 +2874,21 @@ function closeAttachmentMenu() {
 }
 
 function openFilePicker(inputId) {
+    const input = $(inputId);
+    const context = captureMessageContext();
+    if (!input || !context) {
+        closeAttachmentMenu();
+        toast("The conversation is no longer available. Reopen it and try again.");
+        return;
+    }
+
+    state.pendingAttachmentContext = context;
+    input.value = "";
+
+    // Invoke the native picker synchronously inside the user's tap so Android
+    // WebView does not discard the file-selection gesture.
+    input.click();
     closeAttachmentMenu();
-    $(inputId)?.click();
 }
 
 
@@ -2894,23 +2979,51 @@ function bindEvents() {
     );
 
     $("imageInput")?.addEventListener("change", event => {
-        sendAttachment(event.target.files[0], "image");
+        const context = state.pendingAttachmentContext;
+        state.pendingAttachmentContext = null;
+        const file = event.target.files?.[0] || null;
         event.target.value = "";
+        if (file) sendAttachment(file, "image", context);
+    });
+
+    $("imageInput")?.addEventListener("cancel", () => {
+        state.pendingAttachmentContext = null;
     });
 
     $("videoInput")?.addEventListener("change", event => {
-        sendAttachment(event.target.files[0], "video");
+        const context = state.pendingAttachmentContext;
+        state.pendingAttachmentContext = null;
+        const file = event.target.files?.[0] || null;
         event.target.value = "";
+        if (file) sendAttachment(file, "video", context);
+    });
+
+    $("videoInput")?.addEventListener("cancel", () => {
+        state.pendingAttachmentContext = null;
     });
 
     $("documentInput")?.addEventListener("change", event => {
-        sendAttachment(event.target.files[0], "document");
+        const context = state.pendingAttachmentContext;
+        state.pendingAttachmentContext = null;
+        const file = event.target.files?.[0] || null;
         event.target.value = "";
+        if (file) sendAttachment(file, "document", context);
+    });
+
+    $("documentInput")?.addEventListener("cancel", () => {
+        state.pendingAttachmentContext = null;
     });
 
     $("audioInput")?.addEventListener("change", event => {
-        sendAttachment(event.target.files[0], "audio");
+        const context = state.pendingAttachmentContext;
+        state.pendingAttachmentContext = null;
+        const file = event.target.files?.[0] || null;
         event.target.value = "";
+        if (file) sendAttachment(file, "audio", context);
+    });
+
+    $("audioInput")?.addEventListener("cancel", () => {
+        state.pendingAttachmentContext = null;
     });
 
     const voiceButton = $("voiceNoteButton");
