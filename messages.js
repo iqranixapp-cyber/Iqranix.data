@@ -417,7 +417,7 @@ const IQ_THEME_KEY = "iqranix_messages_colour_theme_v2";
 const IQ_THEMES = ["midnight", "sapphire", "emerald", "white"];
 
 function applyIqranixTheme(theme, persist = false) {
-    const selected = IQ_THEMES.includes(theme) ? theme : "white";
+    const selected = "white";
     document.body.dataset.iqTheme = selected;
     document.querySelectorAll("[data-theme-choice]").forEach(button => {
         const active = button.dataset.themeChoice === selected;
