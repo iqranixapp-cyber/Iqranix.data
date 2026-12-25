@@ -310,19 +310,6 @@ a:focus-visible {
         );
 }
 
-.hero-shade {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-
-    background: linear-gradient(
-        90deg,
-        rgba(7, 23, 47, 0.94) 0%,
-        rgba(7, 23, 47, 0.76) 48%,
-        rgba(7, 23, 47, 0.38) 100%
-    );
-}
-
 .hero-top {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 190px;
@@ -1633,15 +1620,6 @@ body.light-theme .hero-background {
     opacity: 0.16;
 }
 
-body.light-theme .hero-shade {
-    background: linear-gradient(
-        90deg,
-        rgba(248, 246, 239, 0.98) 0%,
-        rgba(248, 246, 239, 0.94) 55%,
-        rgba(248, 246, 239, 0.84) 100%
-    );
-}
-
 body.light-theme .greeting,
 body.light-theme .welcome-copy h2,
 body.light-theme .prayer-mosque,
@@ -1962,8 +1940,6 @@ body.light-theme a:focus-visible {
     object-position: center 43%;
 }
 .hero-background { transition: opacity .35s ease; }
-.hero-cinematic-video:not([src=""]) + .hero-shade { pointer-events: none; }
-
 body.light-theme .category-intro { color: #45546B; }
 body.light-theme .discovery-card { border-color: rgba(128,91,25,.38); }
 body.light-theme .support-iqranix-card { background: linear-gradient(135deg,#FFFEFA,#F0EBDD); }
