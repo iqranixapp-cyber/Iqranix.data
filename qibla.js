@@ -167,7 +167,19 @@ function onAbsoluteOrientation(event) {
 }
 
 function onFallbackOrientation(event) {
-    if (orientationSeen || event.absolute !== true) return;
+    if (orientationSeen) return;
+    // Safari exposes a dedicated compass heading on supported iPhones/iPads.
+    if (typeof event.webkitCompassHeading === "number" && Number.isFinite(event.webkitCompassHeading)) {
+        orientationSeen = true;
+        headingTrue = circularSmooth(normalize(event.webkitCompassHeading));
+        $("sensorAccuracy").textContent = "System reported";
+        $("sensorSource").textContent = "iOS compass heading";
+        $("northReference").textContent = "System";
+        $("accuracyText").textContent = "Using the compass heading supplied by iOS. The system provides no numeric accuracy estimate to this page.";
+        renderCompass();
+        return;
+    }
+    if (event.absolute !== true) return;
     onAbsoluteOrientation(event);
 }
 
