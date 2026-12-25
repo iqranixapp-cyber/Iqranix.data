@@ -78,6 +78,7 @@ const state = {
     activeConversation: null,
 
     messages: [],
+    messageCache: new Map(),
     pendingMessages: [],
     mediaCache: new Map(),
     mediaLoads: new Map(),
@@ -684,7 +685,37 @@ function renderConversationList() {
             </div>
         `;
 
-        item.addEventListener("click", () => {
+        let pressTimer = null;
+        let longPressTriggered = false;
+        const cancelLongPress = () => {
+            if (pressTimer) window.clearTimeout(pressTimer);
+            pressTimer = null;
+        };
+        item.addEventListener("pointerdown", event => {
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            longPressTriggered = false;
+            cancelLongPress();
+            pressTimer = window.setTimeout(() => {
+                longPressTriggered = true;
+                showInboxConversationOptions(conversation.id);
+            }, 560);
+        });
+        item.addEventListener("pointerup", cancelLongPress);
+        item.addEventListener("pointerleave", cancelLongPress);
+        item.addEventListener("pointercancel", cancelLongPress);
+        item.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            cancelLongPress();
+            longPressTriggered = true;
+            showInboxConversationOptions(conversation.id);
+        });
+        item.addEventListener("click", event => {
+            if (longPressTriggered) {
+                event.preventDefault();
+                event.stopPropagation();
+                longPressTriggered = false;
+                return;
+            }
             openConversation(conversation.id);
         });
 
@@ -786,12 +817,19 @@ async function openConversation(conversationId) {
     // Never leave the previous conversation's messages on screen while
     // the next Firestore snapshot is being established.
     state.renderVersion++;
-    state.messages = [];
     state.pendingMessages = [];
-    $("messageList")?.replaceChildren();
     clearMessageMediaCache();
 
-    show("messageLoading");
+    const cachedMessages = state.messageCache.get(conversationId);
+    state.messages = cachedMessages ? cachedMessages.slice() : [];
+    $("messageList")?.replaceChildren();
+
+    if (cachedMessages) {
+        renderMessages();
+        hide("messageLoading");
+    } else {
+        show("messageLoading");
+    }
 
     state.messageSyncTimeout = window.setTimeout(() => {
         if (state.activeConversationId !== conversationId) return;
@@ -834,6 +872,7 @@ async function openConversation(conversationId) {
                     ...item.data()
                 }))
                 .reverse();
+            state.messageCache.set(conversationId, state.messages.slice());
 
             const confirmedIds = new Set(state.messages.map(item => item.id));
             state.pendingMessages = state.pendingMessages.filter(item =>
@@ -1118,6 +1157,17 @@ function renderMessageContent(bubble, message, version) {
         const text = document.createElement("div");
         text.textContent = message.text || "";
         bubble.appendChild(text);
+        return;
+    }
+
+    if (message.previewUrl) {
+        appendLoadedMedia(bubble, message, message.previewUrl);
+        if (message.pending) {
+            const status = document.createElement("div");
+            status.className = "message-media-pending";
+            status.textContent = message.pendingLabel || "Sending attachment…";
+            bubble.appendChild(status);
+        }
         return;
     }
 
@@ -1589,7 +1639,8 @@ async function sendMessage(data, existingPendingId = null, context = null) {
         text: data.text || "",
         createdAt: new Date(),
         pending: true,
-        replyTo: replySnapshot
+        replyTo: replySnapshot,
+        previewUrl: data.previewUrl || pending?.previewUrl || ""
     };
 
     if (data.mediaKey) {
@@ -1612,6 +1663,7 @@ async function sendMessage(data, existingPendingId = null, context = null) {
     try {
         const firestoreData = { ...messageData };
         delete firestoreData.pending;
+        delete firestoreData.previewUrl;
 
         const messageReference = await addDoc(
             collection(db, "conversations", conversationId, "messages"),
@@ -1622,6 +1674,11 @@ async function sendMessage(data, existingPendingId = null, context = null) {
         );
 
         const conversationStillVisible = state.activeConversationId === conversationId;
+        const localPreviewUrl = data.previewUrl || pending?.previewUrl || "";
+        if (localPreviewUrl) {
+            // Keep the local media visible while the Firestore listener catches up.
+            state.mediaCache.set(messageReference.id, localPreviewUrl);
+        }
         if (conversationStillVisible && pending) {
             pending.serverId = messageReference.id;
             pending.pending = false;
@@ -1649,7 +1706,9 @@ async function sendMessage(data, existingPendingId = null, context = null) {
             if (state.messages.some(item => item.id === messageReference.id)) {
                 state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
             } else if (pending) {
-                pending.id = `local-confirming-${messageReference.id}`;
+                pending.serverId = messageReference.id;
+                pending.id = pendingId;
+                pending.pending = false;
             }
             renderMessages();
         }
@@ -1711,6 +1770,8 @@ async function sendAttachment(file, type, context = null) {
         type === "video" ? "Sending video…" :
         type === "voice" ? "Sending voice message…" :
         type === "audio" ? "Sending audio…" : "Sending document…";
+    const previewUrl = URL.createObjectURL(file);
+    state.objectUrls.push(previewUrl);
 
     state.pendingMessages.push({
         id: pendingId,
@@ -1721,6 +1782,10 @@ async function sendAttachment(file, type, context = null) {
         text: "",
         pending: true,
         pendingLabel,
+        previewUrl,
+        fileName: file.name,
+        fileSize: file.size,
+        mimeType: file.type,
         createdAt: new Date()
     });
     renderMessages();
@@ -1734,7 +1799,8 @@ async function sendAttachment(file, type, context = null) {
             mediaKey: result.key,
             fileName: file.name,
             fileSize: file.size,
-            mimeType: file.type
+            mimeType: file.type,
+            previewUrl
         }, pendingId, target);
 
         if (!sent) {
@@ -1762,6 +1828,10 @@ async function sendAttachment(file, type, context = null) {
 
         state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
         renderMessages();
+
+        const previewIndex = state.objectUrls.indexOf(previewUrl);
+        if (previewIndex >= 0) state.objectUrls.splice(previewIndex, 1);
+        URL.revokeObjectURL(previewUrl);
 
         if (uploadedKey) {
             try {
@@ -2652,6 +2722,22 @@ async function openConversationFromUrl() {
    CONVERSATION OPTIONS SHEET
 ========================================================= */
 
+function showInboxConversationOptions(conversationId) {
+    const conversation = state.conversations.find(item => item.id === conversationId);
+    if (!conversation) return;
+    state.activeConversationId = conversationId;
+    state.activeConversation = conversation;
+    const otherUid = getOtherParticipant(conversation);
+    state.activeContact = {
+        uid: otherUid,
+        displayName: conversation.participantNames?.[otherUid] ||
+            conversation.participantUsernames?.[otherUid] || "User",
+        username: conversation.participantUsernames?.[otherUid] || "",
+        photoURL: conversation.participantPhotos?.[otherUid] || ""
+    };
+    showConversationOptions();
+}
+
 function showConversationOptions() {
     if (!state.activeConversationId || !state.activeConversation) {
         toast("Open a conversation first.");
@@ -2758,9 +2844,11 @@ async function handleConversationOption(action) {
             return;
         }
 
-        if (action === "hide") {
+        if (action === "hide" || action === "delete") {
             const confirmed = confirm(
-                "Hide this conversation from your messages list?"
+                action === "delete"
+                    ? "Delete this chat from your inbox? The other participant will still have their copy."
+                    : "Hide this conversation from your messages list?"
             );
 
             if (!confirmed) return;
@@ -2770,9 +2858,35 @@ async function handleConversationOption(action) {
             });
 
             hideConversationOptions();
-            toast("Conversation hidden.");
-            closeChatListener();
+            state.conversations = state.conversations.filter(item => item.id !== conversationId);
+            renderConversationList();
+            toast(action === "delete" ? "Chat deleted from your inbox." : "Conversation hidden.");
+            if (state.activeConversationId === conversationId) closeChatListener();
 
+            return;
+        }
+
+        if (action === "block") {
+            const otherUid = getOtherParticipant(conversation);
+            if (!otherUid) throw new Error("The other participant could not be identified.");
+            const confirmed = confirm(
+                "Block this user? Their conversation will be hidden from your inbox."
+            );
+            if (!confirmed) return;
+
+            await setDoc(doc(db, "blocks", uid, "users", otherUid), {
+                uid: otherUid,
+                createdAt: serverTimestamp()
+            });
+            await updateDoc(conversationRef, {
+                hiddenBy: arrayUnion(uid)
+            });
+
+            hideConversationOptions();
+            state.conversations = state.conversations.filter(item => item.id !== conversationId);
+            renderConversationList();
+            toast("User blocked.");
+            if (state.activeConversationId === conversationId) closeChatListener();
             return;
         }
 
