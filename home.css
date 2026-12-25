@@ -300,14 +300,7 @@ a:focus-visible {
     position: absolute;
     z-index: -2;
     inset: 0;
-
-    background:
-        url("home-hero.webp") center 43% / cover no-repeat,
-        radial-gradient(
-            circle at 75% 45%,
-            #31558B,
-            #07172F 65%
-        );
+    background: #07172F;
 }
 
 .hero-top {
@@ -1616,10 +1609,6 @@ body.light-theme .hero-section {
     border-bottom-color: rgba(16, 43, 89, 0.18);
 }
 
-body.light-theme .hero-background {
-    opacity: 0.16;
-}
-
 body.light-theme .greeting,
 body.light-theme .welcome-copy h2,
 body.light-theme .prayer-mosque,
@@ -1932,14 +1921,13 @@ body.light-theme a:focus-visible {
 
 .hero-cinematic-video {
     position: absolute;
-    z-index: -2;
+    z-index: -1;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center 43%;
 }
-.hero-background { transition: opacity .35s ease; }
 body.light-theme .category-intro { color: #45546B; }
 body.light-theme .discovery-card { border-color: rgba(128,91,25,.38); }
 body.light-theme .support-iqranix-card { background: linear-gradient(135deg,#FFFEFA,#F0EBDD); }
