@@ -617,6 +617,7 @@ function renderConversationList() {
         const item = document.createElement("button");
         item.type = "button";
         item.className = "conversation-item";
+        if (conversation.id === state.activeConversationId) item.classList.add("active");
         item.dataset.conversationId = conversation.id;
 
         item.innerHTML = `
@@ -673,6 +674,12 @@ async function openConversation(conversationId) {
 
     state.activeConversationId = conversationId;
     state.activeConversation = conversation;
+
+    document.querySelectorAll(".conversation-item").forEach(item => {
+        item.classList.toggle("active", item.dataset.conversationId === conversationId);
+        if (item.dataset.conversationId === conversationId) item.setAttribute("aria-current", "true");
+        else item.removeAttribute("aria-current");
+    });
 
     const name =
         conversation.participantNames?.[otherUid] ||
