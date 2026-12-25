@@ -236,7 +236,7 @@ function getOtherParticipant(conversation) {
 }
 
 function isMobile() {
-    return window.matchMedia("(max-width: 650px)").matches;
+    return window.matchMedia("(max-width: 899px)").matches;
 }
 
 function scrollToBottom() {
