@@ -237,18 +237,23 @@ function selectRingtone(number) {
 
     selectedRingtoneNumber = number;
 
+    let preferenceSaved = true;
     try {
         localStorage.setItem(RINGTONE_STORAGE_KEY, String(number));
     } catch (error) {
+        preferenceSaved = false;
         console.warn("[IQRANIX] Could not save ringtone preference locally:", error);
-        setAudioStatus("Ringtone selected for this session, but this browser could not save the preference.", "fa-circle-info");
     }
 
     updateSelectedUI(number);
     showSelectedRingtone("Ringtone " + number);
     stopPreview();
 
-    setAudioStatus("Ringtone " + number + " selected on this device.", "fa-circle-check");
+    if (preferenceSaved) {
+        setAudioStatus("Ringtone " + number + " selected and saved on this device.", "fa-circle-check");
+    } else {
+        setAudioStatus("Ringtone " + number + " selected for this session, but browser storage is unavailable.", "fa-circle-info");
+    }
 }
 
 function updateSelectedUI(number) {
