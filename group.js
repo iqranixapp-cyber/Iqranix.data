@@ -852,8 +852,21 @@ function listenToGroupMessages(groupId) {
             console.error("Group messages error:", error);
 
             hide($("groupMessagesLoading"));
+            if (groupState.currentGroupId !== groupId) return;
 
-            notify("Unable to load group messages.");
+            container.querySelectorAll(".group-message").forEach(node => node.remove());
+            const stateNote = document.createElement("div");
+            stateNote.className = "group-message group-empty-note group-retry-note";
+            stateNote.innerHTML = "<span>↻</span><strong>Messages could not sync</strong><small>Check your connection and try again.</small>";
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "group-retry-button";
+            retry.textContent = "Try again";
+            retry.addEventListener("click", () => listenToGroupMessages(groupId));
+            stateNote.appendChild(retry);
+            container.appendChild(stateNote);
+
+            notify("Unable to sync group messages. You can try again.");
         }
     );
 }
