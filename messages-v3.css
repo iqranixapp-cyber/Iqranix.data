@@ -878,3 +878,126 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* IQRANIX — gentle hadith reminder for blocked-message attempts */
+.reconciliation-reminder-overlay {
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(7, 18, 38, .62);
+  backdrop-filter: blur(9px);
+}
+.reconciliation-reminder-overlay[hidden] { display: none !important; }
+.reconciliation-reminder-card {
+  position: relative;
+  width: min(100%, 510px);
+  max-height: min(88dvh, 780px);
+  overflow-y: auto;
+  padding: 30px 27px 25px;
+  border: 1px solid rgba(201, 164, 92, .42);
+  border-radius: 25px;
+  background: linear-gradient(160deg, #fff 0%, #fbfaf7 100%);
+  color: #14233b;
+  box-shadow: 0 24px 80px rgba(3, 12, 28, .28);
+  text-align: center;
+}
+.reconciliation-reminder-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f2f4;
+  color: #344158;
+  font-size: 25px;
+  cursor: pointer;
+}
+.reconciliation-reminder-emblem {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 13px;
+  border: 1px solid rgba(201, 164, 92, .55);
+  border-radius: 50%;
+  color: #a77e37;
+  background: #fbf5e8;
+  font-size: 21px;
+}
+.reconciliation-reminder-eyebrow,
+.reconciliation-hadith-label {
+  margin: 0;
+  color: #9a783f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.reconciliation-reminder-card h2 {
+  margin: 9px 0 10px;
+  color: #10213b;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(25px, 6vw, 31px);
+  font-weight: 600;
+}
+.reconciliation-reminder-intro {
+  max-width: 410px;
+  margin: 0 auto 19px;
+  color: #5d6675;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.reconciliation-hadith {
+  padding: 19px 17px;
+  border: 1px solid rgba(201, 164, 92, .35);
+  border-radius: 17px;
+  background: #fbf7ee;
+  text-align: center;
+}
+.reconciliation-hadith-arabic {
+  margin: 14px 0;
+  color: #14233b;
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: clamp(20px, 5.3vw, 25px);
+  line-height: 1.9;
+}
+.reconciliation-hadith-translation {
+  margin: 0;
+  color: #344158;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.reconciliation-hadith-source {
+  margin: 12px 0 0;
+  color: #8a6c37;
+  font-size: 11px;
+  font-weight: 700;
+}
+.reconciliation-boundary-note {
+  margin: 16px 3px 18px;
+  color: #6c7480;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.reconciliation-reminder-button {
+  width: 100%;
+  min-height: 47px;
+  border: 0;
+  border-radius: 13px;
+  background: #10213b;
+  color: #f5e4bd;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.reconciliation-reminder-open { overflow: hidden; }
+@media (max-width: 480px) {
+  .reconciliation-reminder-overlay { padding: 10px; }
+  .reconciliation-reminder-card { padding: 27px 17px 19px; border-radius: 21px; }
+  .reconciliation-hadith { padding: 16px 12px; }
+}
