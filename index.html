@@ -33,14 +33,7 @@
         })();
     </script>
 
-    <!-- HERO IMAGE PRELOAD -->
-    <link
-        rel="preload"
-        as="image"
-        href="home-hero.webp"
-        fetchpriority="high">
-
-    <!-- CONNECTION OPTIMIZATION -->
+<!-- CONNECTION OPTIMIZATION -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -212,7 +205,7 @@
         <section class="hero-section">
 
             <div class="hero-background"></div>
-            <video class="hero-cinematic-video" id="home-hero-video" muted playsinline autoplay loop preload="none" aria-hidden="true"></video>
+            <video class="hero-cinematic-video" id="home-hero-video" muted playsinline autoplay loop preload="auto" aria-hidden="true"></video>
 <div class="hero-top">
 
                 <div class="welcome-copy">
@@ -728,29 +721,79 @@
 
 
 
-    <!-- Time-of-day cinematic hero. Video files can be added later without changing the page. -->
+<!-- HOME JAVASCRIPT -->
+    <script type="module" src="home.js"></script>
+
+    <!-- Time-of-day cinematic hero: loop each clip and switch at the next time window. -->
     <script>
         (function () {
             "use strict";
             var video = document.getElementById("home-hero-video");
             if (!video) return;
-            var hour = new Date().getHours();
-            var period = hour >= 5 && hour < 11 ? "dawn"
-                : hour >= 11 && hour < 16 ? "day"
-                : hour >= 16 && hour < 19 ? "sunset" : "night";
-            var sources = {
-                dawn: "home-hero-dawn.mp4",
-                day: "home-hero-day.mp4",
-                sunset: "home-hero-sunset.mp4",
-                night: "home-hero-night.mp4"
-            };
+
+            var periods = [
+                { name: "dawn", start: 5, end: 11, file: "home-hero-dawn.mp4" },
+                { name: "day", start: 11, end: 16, file: "home-hero-day.mp4" },
+                { name: "sunset", start: 16, end: 19, file: "home-hero-sunset.mp4" },
+                { name: "night", start: 19, end: 29, file: "home-hero-night.mp4" }
+            ];
+            var activePeriod = "";
+
+            video.muted = true;
+            video.defaultMuted = true;
+            video.autoplay = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.preload = "auto";
+
+            function currentPeriod() {
+                var hour = new Date().getHours();
+                for (var i = 0; i < periods.length; i++) {
+                    if (hour >= periods[i].start && hour < periods[i].end) return periods[i];
+                }
+                return periods[3];
+            }
+
+            function playVideo() {
+                var attempt = video.play();
+                if (attempt && typeof attempt.catch === "function") {
+                    attempt.catch(function (error) {
+                        console.info("[IQRANIX] Hero video playback waiting for browser permission:", error);
+                    });
+                }
+            }
+
+            function selectVideo(force) {
+                var period = currentPeriod();
+                if (!force && period.name === activePeriod) return;
+                activePeriod = period.name;
+                video.pause();
+                video.src = "./" + period.file + "?v=20261225-2";
+                video.load();
+                playVideo();
+            }
+
+            video.addEventListener("canplay", playVideo);
             video.addEventListener("error", function () {
-                video.style.display = "none";
+                console.error("[IQRANIX] Hero video failed to load:", video.currentSrc, video.error);
             });
-            video.src = sources[period];
-            video.load();
-            var play = video.play();
-            if (play && typeof play.catch === "function") play.catch(function () {});
+
+            selectVideo(true);
+            window.setInterval(function () {
+                selectVideo(false);
+                if (document.visibilityState === "visible" && video.paused) playVideo();
+            }, 60000);
+
+            document.addEventListener("visibilitychange", function () {
+                if (document.visibilityState === "visible") {
+                    selectVideo(false);
+                    playVideo();
+                }
+            });
+            window.addEventListener("pageshow", function () {
+                selectVideo(false);
+                playVideo();
+            });
         })();
     </script>
 
