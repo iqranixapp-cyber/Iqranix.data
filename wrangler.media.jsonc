@@ -11,12 +11,10 @@
       "enabled": true
     }
   },
-  // IMPORTANT:
-  // Add the existing R2 bucket binding before deploying this Worker:
-  // "r2_buckets": [
-  //   {
-  //     "binding": "MESSAGES_BUCKET",
-  //     "bucket_name": "YOUR_EXISTING_R2_BUCKET_NAME"
-  //   }
-  // ]
+  "r2_buckets": [
+    {
+      "binding": "MESSAGES_BUCKET",
+      "bucket_name": "__IQRANIX_R2_BUCKET_NAME__"
+    }
+  ]
 }
