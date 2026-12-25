@@ -556,6 +556,7 @@ function renderConversationList() {
     const container = $("conversationList");
     if (!container) return;
 
+    container.dataset.loaded = state.conversationsLoaded ? "true" : "false";
     hide("conversationLoading");
 
     const search = (
