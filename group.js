@@ -578,11 +578,22 @@ function renderGroups() {
     });
 
     if (!filtered.length) {
-        renderGroupsEmptyState();
+        const empty = $("groupsEmptyState");
+
+        if (search && groupState.groups.length) {
+            show(empty);
+            setText($("groupsEmptyTitle"), "No matching groups");
+            setText($("groupsEmptyDescription"), "Try another group name or clear your search.");
+            hide($("emptyCreateGroupBtn"));
+        } else {
+            show($("emptyCreateGroupBtn"));
+            renderGroupsEmptyState();
+        }
         return;
     }
 
     hide($("groupsEmptyState"));
+    show($("emptyCreateGroupBtn"));
 
     filtered.forEach(group => {
         const card = document.createElement("button");
@@ -2533,13 +2544,20 @@ function groupCallControlNotice() {
 ============================================================ */
 
 function bindGroupSearch() {
-    $("groupSearchInput")?.addEventListener("input", renderGroups);
+    $("groupSearchInput")?.addEventListener("input", event => {
+        const hasQuery = !!event.target.value.trim();
+        const clearButton = $("clearGroupSearch");
+        if (clearButton) clearButton.hidden = !hasQuery;
+        renderGroups();
+    });
 
     $("clearGroupSearch")?.addEventListener("click", () => {
         const input = $("groupSearchInput");
 
         if (input) {
             input.value = "";
+            const clearButton = $("clearGroupSearch");
+            if (clearButton) clearButton.hidden = true;
             renderGroups();
             input.focus();
         }
