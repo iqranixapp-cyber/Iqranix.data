@@ -248,11 +248,7 @@ function selectRingtone(number) {
     showSelectedRingtone("Ringtone " + number);
     stopPreview();
 
-    if (!document.getElementById("audioStatus")?.classList.contains("visible")) {
-        setAudioStatus("Ringtone " + number + " selected on this device.", "fa-circle-check");
-    } else {
-        setAudioStatus("Ringtone " + number + " selected on this device.", "fa-circle-check");
-    }
+    setAudioStatus("Ringtone " + number + " selected on this device.", "fa-circle-check");
 }
 
 function updateSelectedUI(number) {
