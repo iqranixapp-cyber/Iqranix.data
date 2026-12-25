@@ -1588,6 +1588,55 @@ async function deleteR2Media(message) {
 
 
 /* =========================================================
+   GENTLE RECONCILIATION REMINDER
+   Block checks are advisory in the UI; Firestore rules remain
+   the authority that prevents prohibited message writes.
+========================================================= */
+
+async function checkConversationBlock(receiverUid) {
+    if (!state.user || !receiverUid || receiverUid === state.user.uid) return false;
+
+    const ownBlockRef = doc(db, "blocks", state.user.uid, "users", receiverUid);
+    const incomingBlockRef = doc(db, "blocks", receiverUid, "users", state.user.uid);
+
+    const results = await Promise.all([
+        getDoc(ownBlockRef).catch(error => {
+            console.warn("Could not read own block status:", error);
+            return null;
+        }),
+        getDoc(incomingBlockRef).catch(error => {
+            console.warn("Could not read incoming block status:", error);
+            return null;
+        })
+    ]);
+
+    return results.some(snapshot => snapshot?.exists?.() === true);
+}
+
+function showReconciliationReminder() {
+    const overlay = $("reconciliationReminderOverlay");
+    if (!overlay) {
+        toast("This conversation is unavailable. Please respect the other person's boundaries.");
+        return;
+    }
+
+    overlay.hidden = false;
+    document.body.classList.add("reconciliation-reminder-open");
+    $("closeReconciliationReminder")?.focus();
+}
+
+function closeReconciliationReminder() {
+    const overlay = $("reconciliationReminderOverlay");
+    if (overlay) overlay.hidden = true;
+    document.body.classList.remove("reconciliation-reminder-open");
+}
+
+function isPermissionDenied(error) {
+    return error?.code === "permission-denied" ||
+        /Missing or insufficient permissions/i.test(error?.message || "");
+}
+
+/* =========================================================
    SEND MESSAGE
 ========================================================= */
 
@@ -1625,6 +1674,16 @@ async function sendMessage(data, existingPendingId = null, context = null) {
     const conversationId = target.conversationId;
     const receiverId = target.receiverId;
     const replySnapshot = target.replyTo || null;
+
+    try {
+        if (await checkConversationBlock(receiverId)) {
+            showReconciliationReminder();
+            return false;
+        }
+    } catch (blockCheckError) {
+        console.warn("Block preflight check unavailable; Firestore rules will enforce delivery:", blockCheckError);
+    }
+
     const isVisibleConversation = state.activeConversationId === conversationId;
     const pendingId = existingPendingId || `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     let pending = isVisibleConversation
@@ -1720,7 +1779,12 @@ async function sendMessage(data, existingPendingId = null, context = null) {
             state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
             renderMessages();
         }
-        toast(error.message || "Message could not be sent. Please try again.");
+        if (isPermissionDenied(error)) {
+            showReconciliationReminder();
+            toast("This message could not be delivered. Please respect the other person's boundaries.");
+        } else {
+            toast(error.message || "Message could not be sent. Please try again.");
+        }
         return false;
     }
 }
@@ -1740,6 +1804,15 @@ async function sendAttachment(file, type, context = null) {
     if (state.activeConversationId !== target.conversationId) {
         toast("That conversation is no longer open. Reopen it before sending the attachment.");
         return;
+    }
+
+    try {
+        if (await checkConversationBlock(target.receiverId)) {
+            showReconciliationReminder();
+            return;
+        }
+    } catch (blockCheckError) {
+        console.warn("Block preflight check unavailable; Firestore rules will enforce delivery:", blockCheckError);
     }
 
     let maximum = MAX_DOCUMENT_SIZE;
@@ -1847,7 +1920,12 @@ async function sendAttachment(file, type, context = null) {
             }
         }
 
-        toast(error.message || "Attachment upload failed.");
+        if (isPermissionDenied(error)) {
+            showReconciliationReminder();
+            toast("This attachment could not be delivered. Please respect the other person's boundaries.");
+        } else {
+            toast(error.message || "Attachment upload failed.");
+        }
     }
 }
 
@@ -3015,6 +3093,19 @@ function openFilePicker(inputId) {
 
 function bindEvents() {
     bindTabButtons();
+
+    $("closeReconciliationReminder")?.addEventListener("click", closeReconciliationReminder);
+    $("dismissReconciliationReminder")?.addEventListener("click", closeReconciliationReminder);
+    $("reconciliationReminderOverlay")?.addEventListener("click", event => {
+        if (event.target === $("reconciliationReminderOverlay")) {
+            closeReconciliationReminder();
+        }
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !$("reconciliationReminderOverlay")?.hidden) {
+            closeReconciliationReminder();
+        }
+    });
 
     $("sendMessageButton")?.addEventListener(
         "click",
