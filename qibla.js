@@ -4,7 +4,7 @@ const KAABA = { lat: 21.422487, lon: 39.826206 };
 const EARTH_RADIUS_KM = 6371.0088;
 let latitude = null, longitude = null, altitude = 0, gpsAccuracy = null;
 let qiblaBearing = null, headingTrue = null, headingMagnetic = null, declination = null;
-let compassStarted = false, nativeCompass = false, locationWatchId = null;
+let compassStarted = false, compassStarting = false, nativeCompass = false, locationWatchId = null;
 let lastHeading = null, smoothHeading = null, orientationSeen = false;
 
 const $ = id => document.getElementById(id);
@@ -86,10 +86,12 @@ function startLocationWatch() {
 }
 
 async function startCompass() {
-    if (compassStarted) return;
+    if (compassStarted || compassStarting) return;
+    compassStarting = true;
     if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
         try {
             if (latitude === null) {
+                compassStarting = false;
                 setStatus("warning", "Location needed", "Allow location access first. The Android compass will start as soon as coordinates are available.");
                 return;
             }
@@ -97,7 +99,7 @@ async function startCompass() {
             if (plugin) {
                 await plugin.addListener("heading", onNativeHeading);
                 await plugin.start({ latitude, longitude, altitude });
-                nativeCompass = true; compassStarted = true;
+                nativeCompass = true; compassStarted = true; compassStarting = false;
                 $("enableCompass").hidden = true;
                 $("sensorSource").textContent = "Android sensor fusion";
                 setStatus("warning", "Compass starting", "Waiting for the Android rotation-vector sensor.");
@@ -106,6 +108,7 @@ async function startCompass() {
         } catch (error) { console.warn("Native compass unavailable; trying browser sensor.", error); }
     }
     if (typeof DeviceOrientationEvent === "undefined") {
+        compassStarting = false;
         setStatus("warning", "Compass unavailable", "This device or browser does not expose a compass sensor. The numeric Qibla bearing is still available.");
         $("sensorAccuracy").textContent = "Unavailable"; $("sensorSource").textContent = "No orientation sensor";
         return;
@@ -116,12 +119,12 @@ async function startCompass() {
             if (permission !== "granted") throw new Error("Motion permission was not granted.");
         } catch (error) {
             setStatus("warning", "Compass permission needed", "Allow motion and orientation access, then try again.");
-            $("enableCompass").hidden = false; return;
+            $("enableCompass").hidden = false; compassStarting = false; return;
         }
     }
     window.addEventListener("deviceorientationabsolute", onAbsoluteOrientation, true);
     window.addEventListener("deviceorientation", onFallbackOrientation, true);
-    compassStarted = true; $("enableCompass").hidden = true;
+    compassStarted = true; compassStarting = false; $("enableCompass").hidden = true;
     $("sensorSource").textContent = "Browser orientation sensor";
     setStatus("warning", "Compass starting", "Waiting for a reliable absolute heading.");
     setTimeout(() => {
