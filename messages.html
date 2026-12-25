@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f4f0">
+  <meta name="theme-color" content="#f6f4ef">
   <meta name="description" content="Private, purposeful conversations with IQRANIX.">
   <title>Messages | IQRANIX</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,8 +11,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./messages.css">
-  <link rel="stylesheet" href="./messages-premium.css?v=20261225-1">
-  <link rel="stylesheet" href="./messages-redesign.css?v=20261225-2">
+  <link rel="stylesheet" href="./messages-v3.css?v=20261225-3">
   <link rel="stylesheet" href="./community-nav.css">
 </head>
 <body>
@@ -47,9 +46,11 @@
     </nav>
     <div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="conversationSearch" type="search" placeholder="Search conversations" autocomplete="off" aria-label="Search conversations"><button id="searchFilterButton" type="button" aria-label="Search options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/></svg></button></div>
     <div class="list-meta"><span id="conversationSectionLabel">RECENT CONVERSATIONS</span><span id="conversationCount">0</span></div>
-    <div class="conversation-list" id="conversationList" aria-live="polite"></div>
-    <div class="list-state" id="conversationLoading"><span class="loader-ring"></span><span>Loading your conversations</span></div>
-    <div class="list-state empty-state" id="conversationEmpty" hidden><span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3.3A7.5 7.5 0 1 1 20 11.5Z"/></svg></span><strong>Your space is quiet</strong><p>Start a thoughtful conversation with someone in the IQRANIX community.</p><button class="text-action" id="startConversationButton" type="button">Start a conversation <span>↗</span></button></div>
+    <div class="conversation-list-wrap">
+      <div class="conversation-list" id="conversationList" aria-live="polite"></div>
+      <div class="list-state" id="conversationLoading" hidden><span class="sync-dot" aria-hidden="true"></span><span>Syncing conversations</span></div>
+      <div class="list-state empty-state" id="conversationEmpty" hidden><span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3.3A7.5 7.5 0 1 1 20 11.5Z"/></svg></span><strong>Your space is quiet</strong><p>Start a thoughtful conversation with someone in the IQRANIX community.</p><button class="text-action" id="startConversationButton" type="button">Start a conversation <span>↗</span></button></div>
+    </div>
     <footer class="inbox-footer"><span class="footer-seal">✦</span><span>Private conversations. Meaningful connection.</span></footer>
   </aside>
 
