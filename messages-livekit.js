@@ -1262,6 +1262,23 @@ async function joinCall(callId, call, role) {
         throw new Error("Another call is already connected.");
     }
 
+    // Re-read the authoritative call record immediately before joining.
+    // This prevents stale notification taps or delayed listeners from
+    // connecting a participant to a call that has already ended.
+    const latestSnapshot = await getDoc(callRef(callId));
+    if (!latestSnapshot.exists()) {
+        throw new Error("This call is no longer available.");
+    }
+    const latestCall = latestSnapshot.data();
+    if (["ended", "cancelled"].includes(latestCall.status)) {
+        throw new Error("This call has already ended.");
+    }
+    if (!Array.isArray(latestCall.participantIds) ||
+        !latestCall.participantIds.includes(callState.user?.uid)) {
+        throw new Error("You are no longer invited to this call.");
+    }
+    call = { ...(call || {}), ...latestCall };
+
     callState.activeCallId = callId;
     callState.activeCall = call;
     callState.activeCallRole = role;
@@ -2028,14 +2045,33 @@ async function handleParticipantStatuses(documents) {
 
     if (!callId || !call || !isHost()) return;
 
-    const declinedParticipants = documents.filter(item => {
-        const participant = item.data();
+    const otherParticipants = documents.filter(item => item.id !== callState.user.uid);
 
-        return (
-            item.id !== callState.user.uid &&
-            participant.status === "declined"
+    if (isPrivateCall(call)) {
+        const departed = otherParticipants.find(item =>
+            ["left", "removed"].includes(item.data()?.status)
         );
-    });
+        if (departed && callState.declineHandledCallId !== callId) {
+            callState.declineHandledCallId = callId;
+            stopRingtones();
+            try {
+                await updateDoc(callRef(callId), {
+                    status: "ended",
+                    endReason: "participant_left",
+                    endedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+            } catch (error) {
+                console.error("Private call departure finalization:", error);
+            }
+            await cleanupCall();
+            return;
+        }
+    }
+
+    const declinedParticipants = otherParticipants.filter(item =>
+        item.data()?.status === "declined"
+    );
 
     if (!declinedParticipants.length) return;
 
@@ -2900,8 +2936,10 @@ async function endCall() {
                 endedAt: serverTimestamp(),
                 updatedAt: serverTimestamp()
             });
-
         } else {
+            // The non-host leaves their participant record. The host's
+            // participant listener converts a private-call departure into
+            // a terminal call state for every connected device.
             await updateDoc(
                 participantRef(id, callState.user.uid),
                 {
@@ -2910,12 +2948,9 @@ async function endCall() {
                 }
             );
         }
-
     } catch (error) {
-        console.error(
-            "End call update:",
-            error
-        );
+        console.error("End call update:", error);
+        notify("Your device left the call, but the server could not confirm the final call state.");
     }
 
     await cleanupCall();
