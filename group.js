@@ -814,7 +814,7 @@ function listenToGroupMessages(groupId) {
 
     const messagesQuery = query(
         collection(db, "groups", groupId, "messages"),
-        orderBy("createdAt", "asc"),
+        orderBy("createdAt", "desc"),
         limit(MAX_MESSAGES)
     );
 
