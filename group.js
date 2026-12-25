@@ -808,9 +808,14 @@ function listenToGroupMessages(groupId) {
 
     if (!container) return;
 
-    show($("groupMessagesLoading"));
+    const loadingState = $("groupMessagesLoading");
+    show(loadingState);
 
+    // Keep the loader node mounted. Replacing all children here used to
+    // detach it permanently, so reopening another group could not show its
+    // first-paint state consistently.
     container.replaceChildren();
+    if (loadingState) container.appendChild(loadingState);
 
     const messagesQuery = query(
         collection(db, "groups", groupId, "messages"),
@@ -825,7 +830,7 @@ function listenToGroupMessages(groupId) {
             if (groupState.currentGroupId !== groupId) return;
 
             hide($("groupMessagesLoading"));
-            container.replaceChildren();
+            container.querySelectorAll(".group-message").forEach(node => node.remove());
 
             snapshot.docs.slice().reverse().forEach(messageDoc => {
                 renderGroupMessage({
