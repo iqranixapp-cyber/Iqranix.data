@@ -540,14 +540,14 @@ public class IqrAudioPlugin extends Plugin {
         if (mainActivity.includes(audioRegistration)) {
             mainActivity = mainActivity.replace(
                 audioRegistration,
-                audioRegistration + "\\n        registerPlugin(IqrCompassPlugin.class);"
+                audioRegistration + "\n        registerPlugin(IqrCompassPlugin.class);"
             );
         } else {
             const permissionsRegistration = "registerPlugin(IqrPermissionsPlugin.class);";
             if (mainActivity.includes(permissionsRegistration)) {
                 mainActivity = mainActivity.replace(
                     permissionsRegistration,
-                    permissionsRegistration + "\\n        registerPlugin(IqrCompassPlugin.class);"
+                    permissionsRegistration + "\n        registerPlugin(IqrCompassPlugin.class);"
                 );
             } else {
                 fail("Could not find a safe MainActivity registration point for IqrCompassPlugin.");
@@ -558,6 +558,13 @@ public class IqrAudioPlugin extends Plugin {
     console.log("Native compass plugin: GENERATED");
     console.log("Native compass plugin: REGISTERED");
     writeFile(mainActivityFile, mainActivity);
+
+    if (!fs.existsSync(compassPluginFile)) {
+        fail("IqrCompassPlugin.java was not generated.");
+    }
+    if (!mainActivity.includes("registerPlugin(IqrCompassPlugin.class)")) {
+        fail("IqrCompassPlugin registration is missing from MainActivity.");
+    }
 
     console.log("Native permissions manifest entries: CONFIGURED");
     console.log("Native permissions plugin: GENERATED");
