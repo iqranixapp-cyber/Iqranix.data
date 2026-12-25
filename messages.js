@@ -498,6 +498,7 @@ function initializeApplication() {
 
 function listenToConversations() {
     state.conversationUnsubscribe?.();
+    hide("conversationEmpty");
 
     const loading = $("conversationLoading");
     let initialSnapshotReceived = false;
