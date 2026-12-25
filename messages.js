@@ -580,7 +580,7 @@ function renderConversationList() {
     if (!container) return;
 
     container.dataset.loaded = state.conversationsLoaded ? "true" : "false";
-    hide("conversationLoading");
+    if (state.conversationsLoaded) hide("conversationLoading");
 
     const search = (
         $("conversationSearch")?.value || ""
@@ -612,11 +612,10 @@ function renderConversationList() {
         if (state.conversationsLoaded) {
             show("conversationEmpty");
             if (state.conversationsError) {
-                setText("conversationEmpty", "");
                 const title = $("conversationEmpty")?.querySelector("strong");
                 const description = $("conversationEmpty")?.querySelector("p");
                 const action = $("startConversationButton");
-                if (title) title.textContent = "Couldn't sync your messages";
+                if (title) title.textContent = "Couldn't sync conversations";
                 if (description) description.textContent = "Check your internet connection, then retry. Your conversations have not been deleted.";
                 if (action) action.textContent = "Retry connection";
             } else {
