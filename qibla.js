@@ -178,15 +178,28 @@ function onAbsoluteOrientation(event) {
 function onFallbackOrientation(event) {
     if (orientationSeen) return;
     // Safari exposes a dedicated compass heading on supported iPhones/iPads.
-    if (typeof event.webkitCompassHeading === "number" && Number.isFinite(event.webkitCompassHeading)) {
+    if (typeof event.webkitCompassHeading === "number" && Number.isFinite(event.webkitCompassHeading) && event.webkitCompassHeading >= 0) {
         orientationSeen = true;
-        headingTrue = circularSmooth(normalize(event.webkitCompassHeading));
-        headingReferenceKnown = true;
-        sensorReliable = true;
-        $("sensorAccuracy").textContent = "System reported";
-        $("sensorSource").textContent = "iOS compass heading";
-        $("northReference").textContent = "System";
-        $("accuracyText").textContent = "Using the compass heading supplied by iOS. The system provides no numeric accuracy estimate to this page.";
+        headingMagnetic = normalize(event.webkitCompassHeading);
+        const modelDeclination = window.IqrWmm2025?.declination(latitude, longitude, altitude);
+        const reportedAccuracy = Number(event.webkitCompassAccuracy);
+        sensorReliable = Number.isFinite(reportedAccuracy) && reportedAccuracy >= 0 && reportedAccuracy <= 15;
+        if (Number.isFinite(modelDeclination)) {
+            declination = modelDeclination;
+            headingTrue = circularSmooth(normalize(headingMagnetic + declination));
+            headingReferenceKnown = true;
+            $("northReference").textContent = "True";
+            $("declinationValue").textContent = (declination >= 0 ? "+" : "") + declination.toFixed(1) + "°";
+        } else {
+            headingTrue = circularSmooth(headingMagnetic);
+            headingReferenceKnown = false;
+            $("northReference").textContent = "Magnetic";
+        }
+        $("sensorAccuracy").textContent = Number.isFinite(reportedAccuracy) && reportedAccuracy >= 0 ? "±" + reportedAccuracy.toFixed(0) + "°" : "Unrated";
+        $("sensorSource").textContent = "iOS magnetic compass";
+        $("accuracyText").textContent = Number.isFinite(modelDeclination)
+            ? "iOS magnetic heading corrected with WMM2025. Reported compass accuracy: " + (Number.isFinite(reportedAccuracy) ? "±" + reportedAccuracy.toFixed(0) + "°." : "not supplied.")
+            : "iOS supplies a magnetic heading, but a local magnetic-declination model is unavailable in this browser. The live alignment is therefore not verified.";
         renderCompass();
         return;
     }
