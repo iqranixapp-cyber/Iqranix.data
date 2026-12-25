@@ -827,7 +827,7 @@ function listenToGroupMessages(groupId) {
             hide($("groupMessagesLoading"));
             container.replaceChildren();
 
-            snapshot.docs.forEach(messageDoc => {
+            snapshot.docs.slice().reverse().forEach(messageDoc => {
                 renderGroupMessage({
                     id: messageDoc.id,
                     ...messageDoc.data()
@@ -2867,20 +2867,17 @@ async function initializeGroups(user) {
 
     show($("groupsLoading"));
 
-    try {
-        await loadCurrentProfile();
+    // Start the group listener immediately. Profile details and member-search
+    // data are secondary and must not hold the conversation list behind them.
+    listenToGroups();
 
-        await loadUsers();
+    loadCurrentProfile().catch(error => {
+        console.warn("Profile details will be refreshed when needed:", error);
+    });
 
-        listenToGroups();
-
-    } catch (error) {
-        console.error("Group initialization error:", error);
-
-        hide($("groupsLoading"));
-
-        notify("Unable to initialize groups.");
-    }
+    loadUsers().catch(error => {
+        console.warn("Member search data is not ready yet:", error);
+    });
 }
 
 
