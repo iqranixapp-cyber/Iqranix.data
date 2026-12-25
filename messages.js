@@ -1232,7 +1232,7 @@ function clearMessageMediaCache() {
 ========================================================= */
 
 function createCustomAudioPlayer(url, label) {
-    const isVoice = label === "Voice message";
+    const isVoice = /voice/i.test(String(label || ""));
     const wrapper = document.createElement("div");
     wrapper.className = `iq-audio-player${isVoice ? " voice-note-player" : ""}`;
 
