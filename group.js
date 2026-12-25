@@ -1055,7 +1055,10 @@ async function sendGroupMessage() {
             message
         );
 
-        await updateDoc(
+        // Saving the message is the delivery-critical operation. Updating the
+        // group preview is secondary and must not make a successfully saved
+        // message appear unsent or encourage duplicate retries.
+        updateDoc(
             doc(db, "groups", groupId),
             {
                 lastMessage: text,
@@ -1063,14 +1066,17 @@ async function sendGroupMessage() {
                 lastSenderId: groupState.user.uid,
                 updatedAt: serverTimestamp()
             }
-        );
+        ).catch(error => {
+            console.warn("Group preview update will retry on the next message:", error);
+        });
+
+        return true;
 
     } catch (error) {
         console.error("Send group message error:", error);
-
         input.value = text;
-
         notify("Unable to send your message.");
+        return false;
     }
 }
 
@@ -2862,6 +2868,70 @@ function bindAllEvents() {
 
 
 /* ============================================================
+   ANDROID NOTIFICATION INLINE GROUP REPLY
+============================================================ */
+
+async function consumePendingGroupNotificationReply() {
+    if (consumePendingGroupNotificationReply.busy || !groupState.user) return false;
+
+    const bridge = window.Capacitor?.Plugins?.IqranixCallBridge;
+    if (!bridge || typeof bridge.getPendingMessageReply !== "function") return false;
+
+    consumePendingGroupNotificationReply.busy = true;
+
+    try {
+        const reply = await bridge.getPendingMessageReply();
+        if (!reply?.pending || !reply.groupId || !reply.text) return false;
+
+        const groupId = String(reply.groupId);
+        const snapshot = await getDoc(doc(db, "groups", groupId));
+        if (!snapshot.exists()) throw new Error("This group is no longer available.");
+
+        const group = { id: snapshot.id, ...snapshot.data() };
+        if (!Array.isArray(group.memberIds) || !group.memberIds.includes(groupState.user.uid)) {
+            throw new Error("You are no longer a member of this group.");
+        }
+
+        const existingIndex = groupState.groups.findIndex(item => item.id === groupId);
+        if (existingIndex >= 0) groupState.groups[existingIndex] = group;
+        else groupState.groups.unshift(group);
+
+        await openGroupConversation(groupId);
+
+        const input = $("groupMessageInput");
+        if (!input) throw new Error("The group message composer is unavailable.");
+
+        input.value = String(reply.text).trim().slice(0, 5000);
+        const sent = await sendGroupMessage();
+
+        if (!sent) {
+            input.focus();
+            notify("Your reply is ready in the composer. Tap Send when your connection is restored.");
+        }
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete("iqranixNotificationReply");
+        url.searchParams.delete("iqranixGroupId");
+        window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+        return !!sent;
+
+    } catch (error) {
+        console.error("[IQRANIX] Group notification reply:", error);
+        notify(error?.message || "Unable to send the group notification reply.");
+        return false;
+
+    } finally {
+        consumePendingGroupNotificationReply.busy = false;
+    }
+}
+
+window.addEventListener("focus", consumePendingGroupNotificationReply);
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") consumePendingGroupNotificationReply();
+});
+
+
+/* ============================================================
    INITIALIZE GROUPS
 ============================================================ */
 
@@ -2919,6 +2989,7 @@ onAuthStateChanged(auth, async user => {
     groupState.initialized = true;
 
     await initializeGroups(user);
+    await consumePendingGroupNotificationReply();
 });
 
 
