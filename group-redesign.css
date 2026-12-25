@@ -101,3 +101,13 @@ html,body,.groups-app{background:linear-gradient(135deg,#f7f8fa,#eef2f7)!importa
  .group-call-btn{width:33px;height:35px}
 }
 @media(prefers-reduced-motion:reduce){.group-list-card,.group-call-btn{transition:none!important}}
+
+/* Non-blocking skeleton treatment while Firestore supplies the first snapshot. */
+.groups-loading{display:block!important;min-height:88px;padding:14px 16px;border:1px solid rgba(18,36,61,.07);border-radius:19px;background:#fff;box-shadow:0 7px 22px rgba(14,32,55,.045);font-size:0}
+.groups-loading p,.groups-loading .loading-spinner{display:none!important}
+.groups-loading::before{content:"";display:block;width:57px;height:57px;float:left;margin-right:14px;border-radius:18px;background:linear-gradient(90deg,#edf0f4 25%,#f8f9fb 42%,#edf0f4 65%);background-size:240% 100%;animation:iqGroupSkeleton 1.35s ease-in-out infinite}
+.groups-loading::after{content:"";display:block;height:10px;width:58%;margin:11px 0 12px 72px;border-radius:99px;background:linear-gradient(90deg,#edf0f4 25%,#f8f9fb 42%,#edf0f4 65%);background-size:240% 100%;animation:iqGroupSkeleton 1.35s ease-in-out infinite;box-shadow:0 19px 0 -1px #f0f2f5}
+.group-messages-loading{display:block!important;position:relative;width:min(72%,360px);height:58px;margin:14px 0;padding:0;border-radius:17px;background:linear-gradient(90deg,#edf0f4 25%,#f8f9fb 42%,#edf0f4 65%);background-size:240% 100%;animation:iqGroupSkeleton 1.35s ease-in-out infinite;font-size:0}
+.group-messages-loading p,.group-messages-loading .loading-spinner{display:none!important}
+@keyframes iqGroupSkeleton{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.groups-loading::before,.groups-loading::after,.group-messages-loading{animation:none}}
