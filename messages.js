@@ -889,6 +889,13 @@ function renderMessages() {
 
     container.innerHTML = "";
 
+    if (!visibleMessages.length) {
+        const empty = document.createElement("div");
+        empty.className = "chat-empty-note";
+        empty.innerHTML = "<span>✦</span><strong>This is the beginning</strong><small>Send a thoughtful message to start the conversation.</small>";
+        container.appendChild(empty);
+    }
+
     for (const message of visibleMessages) {
         if (version !== state.renderVersion) return;
 
