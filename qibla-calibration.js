@@ -2,10 +2,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const status = document.getElementById("compassStatus");
     const description = document.getElementById("statusDescription");
-    const isAndroidNative = !!(window.Capacitor?.isNativePlatform?.());
-    status.textContent = isAndroidNative ? "Android sensor available" : "Device status not verified";
-    description.textContent = isAndroidNative
-        ? "Return to the Qibla page to read the live sensor confidence reported by Android."
-        : "The browser does not expose a dependable hardware calibration status on this device.";
+    status.textContent = "Not measured on this page";
+    description.textContent = "This guide does not start or calibrate the hardware sensor. Return to the Qibla page to see the live sensor status reported by your device.";
     document.getElementById("returnQibla").addEventListener("click", () => location.assign("qibla.html"));
 });
