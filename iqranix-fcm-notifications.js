@@ -575,8 +575,8 @@ message.text || "Sent you a message"
 FCM SENDER
 - incoming_call: DATA-ONLY, so native Android can build
 Answer / Decline actions and play the IQRANIX call tone.
-- message: notification payload, so ordinary message
-notifications continue appearing in the notification bar.
+- message: DATA-ONLY, so the native Android service can add
+an inline Reply action and route the response to the right chat.
 ========================================================= */
 async function sendFCM(
 projectId,
@@ -778,7 +778,7 @@ if (
 messageData.senderId !== callerUid ||
 messageData.recalled === true ||
 messageData.type === "system" ||
-!["text", "image", "video"].includes(messageData.type)
+!["text", "image", "video", "voice", "audio", "document"].includes(messageData.type)
 ) {
 return respond({ success: false, error: "Group message validation failed." }, 403, origin);
 }
