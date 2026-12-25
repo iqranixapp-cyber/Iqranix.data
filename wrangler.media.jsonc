@@ -1,0 +1,22 @@
+{
+  "name": "iqranix-messages-media",
+  "main": "iqranix-messages-media.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    }
+  },
+  // IMPORTANT:
+  // Add the existing R2 bucket binding before deploying this Worker:
+  // "r2_buckets": [
+  //   {
+  //     "binding": "MESSAGES_BUCKET",
+  //     "bucket_name": "YOUR_EXISTING_R2_BUCKET_NAME"
+  //   }
+  // ]
+}
