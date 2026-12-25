@@ -3,7 +3,7 @@
 const KAABA = { lat: 21.422487, lon: 39.826206 };
 const EARTH_RADIUS_KM = 6371.0088;
 let latitude = null, longitude = null, altitude = 0, gpsAccuracy = null;
-let qiblaBearing = null, headingTrue = null, headingMagnetic = null, declination = null;
+let qiblaBearing = null, headingTrue = null, headingMagnetic = null, declination = null, headingReferenceKnown = false;
 let compassStarted = false, compassStarting = false, nativeCompass = false, locationWatchId = null;
 let lastHeading = null, smoothHeading = null, orientationSeen = false;
 
@@ -56,7 +56,6 @@ function updateLocation(position) {
     $("gpsAccuracy").textContent = "GPS accuracy ±" + (Number.isFinite(gpsAccuracy) ? Math.round(gpsAccuracy) + " m" : "unknown");
     $("distance").textContent = distance < 1 ? Math.round(distance * 1000) + " m" : distance.toFixed(1) + " km";
     $("bearingValue").textContent = qiblaBearing.toFixed(1) + "°";
-    $("qiblaBearing") && ($("qiblaBearing").textContent = qiblaBearing.toFixed(1) + "°");
     $("bearingDirection").textContent = direction(qiblaBearing) + " from true north";
     if (!compassStarted) setStatus("warning", "Qibla calculated", "Enable the compass for live turn-by-turn alignment.");
     startNativeCompassIfAvailable();
@@ -142,6 +141,7 @@ function onNativeHeading(data) {
     if (!data || !Number.isFinite(Number(data.headingTrue))) return;
     headingMagnetic = normalize(Number(data.headingMagnetic));
     headingTrue = circularSmooth(normalize(Number(data.headingTrue)));
+    headingReferenceKnown = true;
     declination = Number(data.declination);
     orientationSeen = true;
     $("northReference").textContent = "True";
@@ -164,10 +164,11 @@ function onAbsoluteOrientation(event) {
     // Browser absolute events are not consistently tagged as magnetic or true north.
     // Do not silently apply declination a second time; show the source limitation.
     headingTrue = circularSmooth(raw);
+    headingReferenceKnown = false;
     $("sensorAccuracy").textContent = "Unrated";
     $("sensorSource").textContent = "Absolute browser orientation";
     $("accuracyText").textContent = "Browser reports an absolute orientation, but does not expose a dependable sensor accuracy or declination reference here. Treat the live arrow as indicative.";
-    $("northReference").textContent = "Device";
+    $("northReference").textContent = "Unknown";
     renderCompass();
 }
 
@@ -177,6 +178,7 @@ function onFallbackOrientation(event) {
     if (typeof event.webkitCompassHeading === "number" && Number.isFinite(event.webkitCompassHeading)) {
         orientationSeen = true;
         headingTrue = circularSmooth(normalize(event.webkitCompassHeading));
+        headingReferenceKnown = true;
         $("sensorAccuracy").textContent = "System reported";
         $("sensorSource").textContent = "iOS compass heading";
         $("northReference").textContent = "System";
@@ -194,6 +196,11 @@ function renderCompass() {
     if (qiblaBearing === null) return;
     const delta = angleDiff(qiblaBearing, headingTrue);
     $("qiblaPointer").style.transform = "rotate(" + delta + "deg)";
+    if (!headingReferenceKnown) {
+        $("turnValue").textContent = "Verify";
+        setStatus("warning", "North reference uncertain", "Your browser does not identify whether this heading is true or magnetic north. Do not rely on the live alignment alone.");
+        return;
+    }
     $("turnValue").textContent = Math.abs(delta) < 1 ? "Aligned" : (delta > 0 ? "Right " : "Left ") + Math.round(Math.abs(delta)) + "°";
     if (Math.abs(delta) <= 3) setStatus("good", "Qibla aligned", "Your phone is pointing toward the calculated Qibla direction.");
     else if (Math.abs(delta) <= 8) setStatus("good", "Almost aligned", "Make a small adjustment to face the Qibla.");
