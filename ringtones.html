@@ -1,274 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#07172F">
+    <meta name="description" content="Choose and personalize your IQRANIX notification sounds.">
+    <title>Ringtones | IQRANIX</title>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="theme-color"
-        content="#0B6E4F"
-    >
-
-    <meta
-        name="description"
-        content="Choose and personalize your Iqranix notification sounds."
-    >
-
-    <title>Ringtones • Iqranix</title>
-
-
-    <!-- Google Font -->
-
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com"
-    >
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
-
-
-    <!-- Font Awesome -->
-
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    >
-
-
-    <!-- Iqranix Ringtones CSS -->
-
-    <link
-        rel="stylesheet"
-        href="ringtones.css?v=3"
-    >
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="ringtones.css?v=4">
 </head>
-
-
 <body>
-
-
-<div class="page">
-
-
-    <!-- HEADER -->
-
-    <header class="top-header">
-
-        <a
-            href="settings.html"
-            class="back-button"
-            aria-label="Back to Settings"
-        >
-            <i class="fas fa-arrow-left"></i>
-        </a>
-
-
-        <div class="header-title">
-
-            <div class="header-icon">
-                <i class="fas fa-music"></i>
+    <div class="page-shell">
+        <header class="top-header">
+            <a href="settings.html" class="back-button" aria-label="Back to Settings">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div class="header-title">
+                <div class="header-icon"><i class="fa-solid fa-wave-square"></i></div>
+                <div>
+                    <span class="eyebrow">PERSONALISE YOUR EXPERIENCE</span>
+                    <h1>Ringtones</h1>
+                </div>
             </div>
-
-            <div>
-
-                <h1>Ringtones</h1>
-
-                <p>
-                    Personalize your Iqranix notifications
-                </p>
-
-            </div>
-
-        </div>
-
-    </header>
-
-
-
-    <!-- HERO -->
-
-    <section class="hero-card">
-
-        <div class="hero-icon">
-
-            <i class="fas fa-bell"></i>
-
-        </div>
-
-
-        <div class="hero-content">
-
-            <span class="hero-label">
-                IQRANIX AUDIO
-            </span>
-
-            <h2>
-                Choose Your Notification Sound
-            </h2>
-
-            <p>
-                Listen to your available notification
-                sounds and choose your favorite.
-            </p>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- CURRENT SELECTION -->
-
-    <section class="selected-card">
-
-        <div class="selected-icon">
-
-            <i class="fas fa-check"></i>
-
-        </div>
-
-
-        <div class="selected-info">
-
-            <span>
-                CURRENTLY SELECTED
-            </span>
-
-            <strong id="selectedRingtone">
-                Ringtone 1
-            </strong>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- AUDIO LIBRARY -->
-
-    <main class="ringtones-section">
-
-        <div class="section-heading">
-
-            <div>
-
-                <span>
-                    AUDIO LIBRARY
-                </span>
-
-                <h2>
-                    Available Ringtones
-                </h2>
-
-            </div>
-
-
-            <div
-                class="count-badge"
-                id="ringtoneCount"
-            >
-                30
-            </div>
-
-        </div>
-
-
-        <div
-            id="audioStatus"
-            class="audio-status"
-            aria-live="polite"
-        ></div>
-
-
-        <div
-            id="ringtonesList"
-            class="ringtones-list"
-        ></div>
-
-    </main>
-
-
-
-    <!-- INFORMATION -->
-
-    <section class="info-card">
-
-        <div class="info-icon">
-
-            <i class="fas fa-circle-info"></i>
-
-        </div>
-
-
-        <div>
-
-            <h3>
-                How it works
-            </h3>
-
-            <p>
-                <strong>Preview</strong> a sound,
-                <strong>Download</strong> it,
-                or <strong>Select</strong> it as
-                your preferred Iqranix ringtone.
-            </p>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- FOOTER -->
-
-    <footer class="footer">
-
-        <img
-            src="logo.png"
-            alt="Iqranix logo"
-            class="footer-logo"
-        >
-
-        <h3>
-            IQRANIX
-        </h3>
-
-        <p>
-            Your Complete Islamic Companion
-        </p>
-
-        <small>
-            © 2026 Iqranix. All Rights Reserved.
-        </small>
-
-    </footer>
-
-
-</div>
-
-
-
-<!-- RINGTONES JAVASCRIPT -->
-
-<script src="ringtones.js?v=3"></script>
-
-
+            <div class="header-mark" aria-hidden="true"><i class="fa-solid fa-volume-high"></i></div>
+        </header>
+
+        <main>
+            <section class="hero-card">
+                <div class="hero-orbit orbit-one"></div>
+                <div class="hero-orbit orbit-two"></div>
+                <div class="hero-content">
+                    <span class="hero-label"><span class="live-dot"></span> THE IQRANIX SOUND COLLECTION</span>
+                    <h2>A sound that feels like <em>yours.</em></h2>
+                    <p>Preview the collection and choose the notification tone that makes your IQRANIX experience personal.</p>
+                    <div class="hero-meta">
+                        <span><i class="fa-solid fa-music"></i> 30 sounds</span>
+                        <span><i class="fa-solid fa-headphones"></i> Preview before choosing</span>
+                    </div>
+                </div>
+                <div class="hero-art" aria-hidden="true">
+                    <div class="sound-disc"><i class="fa-solid fa-wave-square"></i><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+            </section>
+
+            <section class="selected-card" aria-label="Current ringtone">
+                <div class="selected-symbol"><i class="fa-solid fa-check"></i></div>
+                <div class="selected-info">
+                    <span class="micro-label">YOUR CURRENT SOUND</span>
+                    <strong id="selectedRingtone">Ringtone 1</strong>
+                    <small>Your preference is saved on this device.</small>
+                </div>
+                <div class="selected-status"><span></span> ACTIVE</div>
+            </section>
+
+            <section class="ringtones-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="micro-label">FIND YOUR SIGNATURE SOUND</span>
+                        <h2>Sound library</h2>
+                        <p>Tap play to listen. Select to save your choice.</p>
+                    </div>
+                    <div class="count-badge"><strong id="ringtoneCount">30</strong><span>TONES</span></div>
+                </div>
+
+                <div id="audioStatus" class="audio-status" role="status" aria-live="polite"></div>
+                <div id="ringtonesList" class="ringtones-list"></div>
+            </section>
+
+            <section class="info-card">
+                <div class="info-icon"><i class="fa-solid fa-circle-info"></i></div>
+                <div>
+                    <h3>A quick note</h3>
+                    <p>Choosing a tone saves your preference in IQRANIX on this device. Download a sound if you would also like to keep its audio file separately.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-brand"><span class="footer-emblem"><i class="fa-solid fa-moon"></i></span><span>IQRANIX</span></div>
+            <p>Your Complete Islamic Companion</p>
+            <small>© 2026 IQRANIX. All rights reserved.</small>
+        </footer>
+    </div>
+
+    <script src="ringtones.js?v=4"></script>
 </body>
-
 </html>
