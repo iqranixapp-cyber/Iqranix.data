@@ -770,10 +770,29 @@
                 playVideo();
             }
 
+            video.setAttribute("muted", "");
+            video.setAttribute("playsinline", "");
+            video.setAttribute("webkit-playsinline", "");
+
+            function resumeAfterUserGesture() {
+                if (document.visibilityState === "visible" && video.paused) playVideo();
+            }
+
+            function removeGestureFallbacks() {
+                document.removeEventListener("pointerdown", resumeAfterUserGesture, true);
+                document.removeEventListener("touchstart", resumeAfterUserGesture, true);
+                document.removeEventListener("click", resumeAfterUserGesture, true);
+            }
+
+            video.addEventListener("playing", removeGestureFallbacks);
             video.addEventListener("canplay", playVideo);
             video.addEventListener("error", function () {
                 console.error("[IQRANIX] Hero video failed to load:", video.currentSrc, video.error);
+                video.pause();
             });
+            document.addEventListener("pointerdown", resumeAfterUserGesture, true);
+            document.addEventListener("touchstart", resumeAfterUserGesture, true);
+            document.addEventListener("click", resumeAfterUserGesture, true);
 
             selectVideo(true);
             window.setInterval(function () {
