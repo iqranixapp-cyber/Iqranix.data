@@ -1,432 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    >
-
-    <meta
-        name="theme-color"
-        content="#0B6E4F"
-    >
-
-    <title>Qibla — Iqranix</title>
-
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com"
-    >
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-    >
-
-    <link
-        rel="stylesheet"
-        href="qibla.css"
-    >
-
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    >
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07172F">
+<meta name="description" content="Accurate Qibla direction from your location with live compass guidance.">
+<title>Qibla | IQRANIX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="qibla.css">
 </head>
-
 <body>
-
 <div class="qibla-page">
-
-    <!-- HEADER -->
-    <header class="qibla-header">
-
-        <button
-            class="header-button"
-            id="backButton"
-            type="button"
-            aria-label="Go back"
-        >
-            <i class="fas fa-arrow-left"></i>
-        </button>
-
-        <div class="header-title">
-            <strong>Qibla</strong>
-            <span>Find the direction of the Kaaba</span>
-        </div>
-
-        <button
-            class="header-button"
-            id="infoButton"
-            type="button"
-            aria-label="Qibla information"
-        >
-            <i class="fas fa-circle-info"></i>
-        </button>
-
-    </header>
-
-
-    <!-- LOCATION STATUS -->
-    <section class="location-card">
-
-        <div class="location-icon">
-            <i class="fas fa-location-dot"></i>
-        </div>
-
-        <div class="location-content">
-            <strong id="locationTitle">
-                Detecting location...
-            </strong>
-
-            <span id="locationDetails">
-                High-accuracy location is required
-            </span>
-        </div>
-
-        <button
-            id="refreshLocation"
-            class="refresh-button"
-            type="button"
-            aria-label="Refresh location"
-        >
-            <i class="fas fa-rotate"></i>
-        </button>
-
-    </section>
-
-
-    <!-- MAIN COMPASS -->
-    <main class="compass-section">
-
-        <div class="compass-heading">
-            <span>QIBLA DIRECTION</span>
-
-            <strong id="bearingValue">
-                --°
-            </strong>
-        </div>
-
-
-        <div
-            class="compass"
-            id="compass"
-        >
-
-            <!-- Compass degree markings -->
-            <div
-                class="compass-ring"
-                id="compassRing"
-            >
-
-                <span class="direction north">
-                    N
-                </span>
-
-                <span class="direction east">
-                    E
-                </span>
-
-                <span class="direction south">
-                    S
-                </span>
-
-                <span class="direction west">
-                    W
-                </span>
-
-                <div class="degree-mark mark-1"></div>
-                <div class="degree-mark mark-2"></div>
-                <div class="degree-mark mark-3"></div>
-                <div class="degree-mark mark-4"></div>
-                <div class="degree-mark mark-5"></div>
-                <div class="degree-mark mark-6"></div>
-                <div class="degree-mark mark-7"></div>
-                <div class="degree-mark mark-8"></div>
-
-            </div>
-
-
-            <!-- QIBLA POINTER -->
-            <div
-                class="qibla-pointer"
-                id="qiblaPointer"
-            >
-
-                <div class="pointer-glow"></div>
-
-                <div class="pointer-arrow">
-                    <i class="fas fa-kaaba"></i>
-                </div>
-
-            </div>
-
-
-            <!-- CENTER -->
-            <div class="compass-center">
-
-                <div class="kaaba-symbol">
-                    <i class="fas fa-kaaba"></i>
-                </div>
-
-                <span id="alignmentText">
-                    Waiting for compass
-                </span>
-
-            </div>
-
-        </div>
-
-
-        <!-- ALIGNMENT STATUS -->
-        <div
-            class="alignment-card"
-            id="alignmentCard"
-        >
-
-            <div
-                class="status-dot"
-                id="statusDot"
-            ></div>
-
-            <div>
-                <strong id="statusTitle">
-                    Calibrating compass
-                </strong>
-
-                <span id="statusMessage">
-                    Move your phone slowly if necessary.
-                </span>
-            </div>
-
-        </div>
-
-    </main>
-
-
-    <!-- QIBLA INFORMATION -->
-    <section class="details-card">
-
-        <div class="detail-item">
-
-            <div class="detail-icon">
-                <i class="fas fa-compass"></i>
-            </div>
-
-            <div>
-                <span>Qibla bearing</span>
-                <strong id="qiblaBearing">
-                    --°
-                </strong>
-            </div>
-
-        </div>
-
-
-        <div class="detail-item">
-
-            <div class="detail-icon">
-                <i class="fas fa-location-crosshairs"></i>
-            </div>
-
-            <div>
-                <span>Your coordinates</span>
-                <strong id="coordinates">
-                    Detecting...
-                </strong>
-            </div>
-
-        </div>
-
-
-        <div class="detail-item">
-
-            <div class="detail-icon">
-                <i class="fas fa-route"></i>
-            </div>
-
-            <div>
-                <span>Distance to Kaaba</span>
-                <strong id="distance">
-                    Calculating...
-                </strong>
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- CALIBRATION -->
-    <section
-        class="calibration-card"
-        id="calibrationCard"
-    >
-
-        <div class="calibration-icon">
-            <i class="fas fa-mobile-screen-button"></i>
-        </div>
-
-        <div class="calibration-content">
-
-            <strong>
-                Compass accuracy
-            </strong>
-
-            <p id="accuracyText">
-                Waiting for device compass...
-            </p>
-
-            <button
-                id="calibrateButton"
-                type="button"
-            >
-                <i class="fas fa-compass"></i>
-                Calibrate Compass
-            </button>
-
-        </div>
-
-    </section>
-
-
-    <!-- LOCATION BUTTON -->
-    <button
-        class="primary-button"
-        id="enableLocation"
-        type="button"
-    >
-        <i class="fas fa-location-crosshairs"></i>
-        Enable Precise Location
-    </button>
-
-
-    <!-- SENSOR PERMISSION -->
-    <button
-        class="secondary-button"
-        id="enableCompass"
-        type="button"
-        hidden
-    >
-        <i class="fas fa-compass"></i>
-        Enable Compass
-    </button>
-
-
-    <!-- INSTRUCTIONS -->
-    <section class="tips-card">
-
-        <div class="tips-header">
-            <i class="fas fa-lightbulb"></i>
-            <strong>For better accuracy</strong>
-        </div>
-
-        <ul>
-
-            <li>
-                Keep your phone flat and level.
-            </li>
-
-            <li>
-                Keep it away from magnets,
-                speakers and metal objects.
-            </li>
-
-            <li>
-                If the direction jumps,
-                slowly move your phone in a
-                figure-eight motion.
-            </li>
-
-            <li>
-                GPS determines your position;
-                the compass sensor determines
-                the direction your phone is facing.
-            </li>
-
-        </ul>
-
-    </section>
-
-
-    <!-- INFO MODAL -->
-    <div
-        class="modal"
-        id="infoModal"
-        hidden
-    >
-
-        <div class="modal-overlay" id="closeInfo"></div>
-
-        <div class="modal-card">
-
-            <button
-                class="modal-close"
-                id="closeInfoButton"
-                type="button"
-                aria-label="Close"
-            >
-                <i class="fas fa-xmark"></i>
-            </button>
-
-            <div class="modal-icon">
-                <i class="fas fa-kaaba"></i>
-            </div>
-
-            <h2>
-                Accurate Qibla
-            </h2>
-
-            <p>
-                Iqranix calculates the initial bearing
-                from your precise location to the
-                Kaaba using spherical-earth
-                navigation mathematics.
-            </p>
-
-            <p>
-                Your device's compass sensors are
-                then used to determine which direction
-                your phone is facing.
-            </p>
-
-            <p>
-                For the best result, keep your phone
-                level and away from magnetic
-                interference.
-            </p>
-
-            <button
-                class="primary-button"
-                id="understandButton"
-                type="button"
-            >
-                Understood
-            </button>
-
-        </div>
-
-    </div>
-
-
-    <!-- FOOTER -->
-    <footer>
-        <strong>Iqranix</strong>
-        <span>Find your way to the Qibla</span>
-    </footer>
-
+<header class="topbar">
+<button class="icon-button" id="backButton" type="button" aria-label="Go back"><i class="fa-solid fa-arrow-left"></i></button>
+<div class="brand"><span class="eyebrow">IQRANIX • IBAADAH</span><h1>Qibla Finder</h1></div>
+<button class="icon-button" id="infoButton" type="button" aria-label="About Qibla calculation"><i class="fa-regular fa-circle-question"></i></button>
+</header>
+
+<section class="location-card">
+<div class="location-mark"><i class="fa-solid fa-location-crosshairs"></i></div>
+<div class="location-copy"><strong id="locationTitle">Finding your location…</strong><span id="locationDetails">Precise location helps calculate your direction.</span></div>
+<button id="refreshLocation" class="refresh-button" type="button" aria-label="Refresh location"><i class="fa-solid fa-rotate"></i></button>
+</section>
+
+<main>
+<section class="hero-panel">
+<div class="hero-heading"><div><span class="eyebrow">DIRECTION TO THE KAABA</span><h2>Face the Qibla</h2></div><div class="kaaba-badge"><i class="fa-solid fa-kaaba"></i></div></div>
+<div class="bearing-row"><div><span class="micro-label">TRUE BEARING</span><strong id="bearingValue">—°</strong></div><div class="bearing-direction" id="bearingDirection">Waiting for GPS</div></div>
+
+<div class="compass-wrap">
+<div class="compass-shell">
+<div class="compass-glow"></div>
+<div class="compass-dial" id="compassRing">
+<div class="cardinal cardinal-n">N</div><div class="cardinal cardinal-e">E</div><div class="cardinal cardinal-s">S</div><div class="cardinal cardinal-w">W</div>
+<div class="degree-label label-30">30</div><div class="degree-label label-60">60</div><div class="degree-label label-120">120</div><div class="degree-label label-150">150</div><div class="degree-label label-210">210</div><div class="degree-label label-240">240</div><div class="degree-label label-300">300</div><div class="degree-label label-330">330</div>
+<div class="dial-ticks"></div>
+</div>
+<div class="qibla-needle" id="qiblaPointer"><div class="needle-aura"></div><div class="needle-head"><i class="fa-solid fa-kaaba"></i></div><div class="needle-tail"></div></div>
+<div class="dial-center"><span class="center-star">✦</span><strong id="alignmentText">—</strong><small>QIBLA</small></div>
+<div class="north-index"></div>
+</div>
 </div>
 
+<div class="heading-strip"><div><span class="micro-label">PHONE HEADING</span><strong id="headingValue">—°</strong></div><div class="strip-divider"></div><div><span class="micro-label">TURN</span><strong id="turnValue">—</strong></div><div class="strip-divider"></div><div><span class="micro-label">NORTH REF.</span><strong id="northReference">True</strong></div></div>
+<div class="status-panel" id="alignmentCard"><span class="status-led" id="statusDot"></span><div><strong id="statusTitle">Waiting for compass</strong><span id="statusMessage">Allow compass access to see live alignment.</span></div></div>
+</section>
 
+<section class="mode-row">
+<button class="mode-button active" type="button" id="compassMode"><i class="fa-solid fa-compass"></i><span>Compass</span></button>
+<button class="mode-button" type="button" id="arButton"><i class="fa-solid fa-camera"></i><span>AR camera</span><em>Optional</em></button>
+</section>
+
+<section class="stats-grid">
+<article class="stat-card"><span class="stat-icon"><i class="fa-solid fa-location-dot"></i></span><span class="stat-label">YOUR LOCATION</span><strong id="coordinates">Waiting…</strong><small id="gpsAccuracy">GPS accuracy pending</small></article>
+<article class="stat-card"><span class="stat-icon"><i class="fa-solid fa-route"></i></span><span class="stat-label">DISTANCE TO KAABA</span><strong id="distance">—</strong><small>Great-circle distance</small></article>
+<article class="stat-card"><span class="stat-icon"><i class="fa-solid fa-earth-africa"></i></span><span class="stat-label">MAGNETIC DECLINATION</span><strong id="declinationValue">—</strong><small>Local correction</small></article>
+<article class="stat-card"><span class="stat-icon"><i class="fa-solid fa-satellite-dish"></i></span><span class="stat-label">COMPASS SENSOR</span><strong id="sensorAccuracy">Not started</strong><small id="sensorSource">Device sensor status</small></article>
+</section>
+
+<section class="calibration-card">
+<div class="calibration-symbol"><i class="fa-solid fa-compass-drafting"></i></div><div class="calibration-copy"><strong>Compass confidence</strong><p id="accuracyText">Waiting for device sensor readings. Accuracy depends on your phone and surroundings.</p><button id="calibrateButton" type="button">Calibration guide <i class="fa-solid fa-arrow-right"></i></button></div>
+</section>
+
+<button class="primary-button" id="enableLocation" type="button"><i class="fa-solid fa-location-crosshairs"></i> Refresh precise location</button>
+<button class="secondary-button" id="enableCompass" type="button" hidden><i class="fa-solid fa-compass"></i> Enable compass</button>
+
+<section class="tips-card"><div class="tips-title"><i class="fa-regular fa-lightbulb"></i><strong>For a reliable reading</strong></div><ul><li>Hold your phone flat and steady for the compass view.</li><li>Move away from magnets, speakers, metal furniture and vehicle dashboards.</li><li>If readings seem unstable, follow your phone's figure-eight calibration guidance.</li><li>GPS accuracy and compass accuracy are different; check both indicators.</li></ul></section>
+</main>
+
+<footer><span class="footer-mark">I</span><div><strong>IQRANIX</strong><small>Guidance with purpose</small></div></footer>
+</div>
+
+<div class="modal" id="infoModal" hidden><div class="modal-backdrop" id="closeInfo"></div><section class="modal-sheet"><button class="modal-close" id="closeInfoButton" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><span class="modal-emblem"><i class="fa-solid fa-kaaba"></i></span><h2>How the Qibla is calculated</h2><p>The direction is the initial great-circle bearing from your coordinates to the Kaaba in Makkah (21.422487° N, 39.826206° E). This gives the shortest surface direction from your location.</p><p>The bearing is measured from true north. A magnetic compass points toward magnetic north, so the local magnetic declination is applied when the device reports a magnetic heading.</p><p>Your phone's magnetometer can be affected by nearby metal and magnets. The camera view is only a visual aid; it cannot correct a disturbed compass.</p><button class="primary-button" id="understandButton" type="button">Understood</button></section></div>
+
+<div class="ar-view" id="arView" hidden><div class="ar-top"><button id="closeAr" class="icon-button" type="button" aria-label="Close camera"><i class="fa-solid fa-arrow-left"></i></button><div><strong>AR Qibla</strong><small>Camera direction guide</small></div><span class="ar-live"><i></i> LIVE</span></div><video id="arVideo" autoplay playsinline muted></video><div class="ar-overlay"><div class="ar-crosshair"></div><div class="ar-marker" id="arMarker"><i class="fa-solid fa-kaaba"></i><span>QIBLA</span></div><div class="ar-readout"><strong id="arDifference">Align compass to Qibla</strong><span id="arHeading">Camera heading unavailable</span></div></div><div class="ar-footnote" id="arNote">AR uses your phone's compass heading. Magnetic interference can still affect alignment.</div></div>
 <script src="qibla.js"></script>
-
 </body>
 </html>
