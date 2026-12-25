@@ -493,3 +493,66 @@ body[data-iq-theme="midnight"] .iq-audio-player,body[data-iq-theme="sapphire"] .
  body[data-iq-theme] .inbox-panel{border-radius:0!important}
  body[data-iq-theme] .conversation-panel{border-radius:0!important}
 }
+
+
+/* IQRANIX Messages — single white interface and natural inbox scrolling */
+body[data-iq-theme] { color-scheme: light !important; background: #fff !important; color: #17263b !important; }
+body[data-iq-theme] .messaging-app { background: #fff !important; }
+body[data-iq-theme] .inbox-panel,
+body[data-iq-theme] .conversation-panel,
+body[data-iq-theme] .active-chat,
+body[data-iq-theme] .welcome-screen { background: #fff !important; }
+body[data-iq-theme] .theme-picker-trigger,
+body[data-iq-theme] .theme-picker,
+body[data-iq-theme] .theme-choice { display: none !important; }
+body[data-iq-theme] .inbox-intro h1,
+body[data-iq-theme] .contact-heading > strong,
+body[data-iq-theme] .conversation-topline strong,
+body[data-iq-theme] .message-bubble,
+body[data-iq-theme] .welcome-screen h2 { color: #17263b !important; }
+body[data-iq-theme] .intro-subtitle,
+body[data-iq-theme] .conversation-bottomline p,
+body[data-iq-theme] .contact-status,
+body[data-iq-theme] .composer-caption,
+body[data-iq-theme] .welcome-copy { color: #586579 !important; }
+body[data-iq-theme] .message-bubble { background: #f1f3f6 !important; }
+body[data-iq-theme] .message-row.sent .message-bubble { background: #e8eef7 !important; color: #17263b !important; }
+body[data-iq-theme] .composer-shell { background: #f5f6f8 !important; border-color: #e1e5eb !important; }
+body[data-iq-theme] .composer-shell textarea { color: #17263b !important; }
+body[data-iq-theme] .call-action,
+body[data-iq-theme] .new-message-button,
+body[data-iq-theme] .send-button { color: #243b5a !important; }
+
+@media (max-width: 899px) {
+  html, body { height: auto !important; min-height: 100% !important; overflow-x: hidden !important; overflow-y: auto !important; }
+  body[data-iq-theme] .messaging-app {
+    display: block !important; position: relative !important; width: 100% !important;
+    height: auto !important; min-height: 100dvh !important; max-height: none !important;
+    margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important;
+  }
+  body[data-iq-theme] .inbox-panel {
+    display: flex !important; width: 100% !important; height: auto !important;
+    min-height: 100dvh !important; max-height: none !important; padding: 0 0 env(safe-area-inset-bottom) !important;
+    overflow: visible !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  }
+  body[data-iq-theme] .conversation-list-wrap {
+    flex: 0 0 auto !important; min-height: 0 !important; overflow: visible !important;
+  }
+  body[data-iq-theme] .conversation-list {
+    flex: 0 0 auto !important; min-height: 0 !important; overflow: visible !important;
+    padding-bottom: 18px !important;
+  }
+  body[data-iq-theme] .list-state#conversationLoading:not([hidden]) {
+    position: static !important; margin: 8px 16px !important;
+  }
+  body[data-iq-theme] .empty-state#conversationEmpty:not([hidden]) {
+    position: static !important; min-height: 210px !important; padding: 24px !important;
+  }
+  body[data-iq-theme] .inbox-footer { position: static !important; margin-top: 8px !important; }
+  body[data-iq-theme] .conversation-panel { display: none !important; }
+  body[data-iq-theme] .messaging-app.chat-open .conversation-panel {
+    display: block !important; position: fixed !important; inset: 0 !important;
+    width: 100% !important; height: 100dvh !important; min-height: 0 !important;
+    overflow: hidden !important; background: #fff !important; z-index: 50 !important;
+  }
+}
