@@ -732,7 +732,7 @@
                 { name: "dawn", start: 5, end: 11, file: "home-hero-dawn.mp4" },
                 { name: "day", start: 11, end: 16, file: "home-hero-day.mp4" },
                 { name: "sunset", start: 16, end: 19, file: "home-hero-sunset.mp4" },
-                { name: "night", start: 19, end: 29, file: "home-hero-night.mp4" }
+                { name: "night", start: 19, end: 29, file: "home-hero-sunset.mp4" }
             ];
             var activePeriod = "";
 
@@ -765,7 +765,7 @@
                 if (!force && period.name === activePeriod) return;
                 activePeriod = period.name;
                 video.pause();
-                video.src = "./" + period.file + "?v=20261225-2";
+                video.src = "./" + period.file + "?v=20261225-3";
                 video.load();
                 playVideo();
             }
