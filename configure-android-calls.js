@@ -210,6 +210,12 @@ write(path.join(drawableDirectory, "ic_iqranix_call_decline.xml"), `<?xml versio
     <path android:fillColor="#FFFFFFFF" android:pathData="M12,9c-1.6,0 -3.15,0.25 -4.6,0.72v3.1c0,0.39 -0.23,0.74 -0.58,0.9l-2.7,1.23a1,1 0,0 1,-1.2 -0.23L1.1,13.7a1,1 0,0 1,-0.2 -1.08C2.8,8.15 7.02,5 12,5s9.2,3.15 11.1,7.62a1,1 0,0 1,-0.2 1.08l-1.82,2.02a1,1 0,0 1,-1.2 0.23l-2.7,-1.23a1,1 0,0 1,-0.58 -0.9v-3.1A14.8,14.8 0,0 0,12 9z" />
 </vector>`);
 
+write(path.join(drawableDirectory, "ic_iqranix_message_reply.xml"), `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10,8V4L2,12l8,8v-4c5.5,0 9.5,1.7 12,5 -1,-6 -4.5,-13 -12,-13z" />
+</vector>`);
+
 /* =========================================================
    NATIVE FIREBASE CALL MESSAGING SERVICE
 ========================================================= */
@@ -395,7 +401,7 @@ public class IqranixCallMessagingService extends MessagingService {
 
             NotificationCompat.Action replyAction =
                 new NotificationCompat.Action.Builder(
-                    0,
+                    R.drawable.ic_iqranix_message_reply,
                     "Reply",
                     replyPendingIntent
                 )
