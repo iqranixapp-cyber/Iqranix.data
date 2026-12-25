@@ -375,6 +375,7 @@ onAuthStateChanged(auth, async user => {
     if (!state.profile) return;
 
     await openConversationFromUrl();
+    await consumePendingNotificationReply();
 });
 
 async function loadUserProfile(user) {
@@ -2274,6 +2275,80 @@ async function startConversation(person) {
         return false;
     }
 }
+
+
+/* =========================================================
+   ANDROID NOTIFICATION INLINE REPLY
+========================================================= */
+
+async function consumePendingNotificationReply() {
+    if (consumePendingNotificationReply.busy || !state.user) return false;
+
+    const bridge = window.Capacitor?.Plugins?.IqranixCallBridge;
+    if (!bridge || typeof bridge.getPendingMessageReply !== "function") return false;
+
+    consumePendingNotificationReply.busy = true;
+
+    try {
+        const reply = await bridge.getPendingMessageReply();
+        if (!reply?.pending || !reply.conversationId || !reply.text) return false;
+
+        const conversationId = String(reply.conversationId);
+        let conversation = state.conversations.find(item => item.id === conversationId);
+
+        if (!conversation) {
+            const snapshot = await getDoc(doc(db, "conversations", conversationId));
+            if (!snapshot.exists()) throw new Error("This conversation is no longer available.");
+
+            conversation = { id: snapshot.id, ...snapshot.data() };
+            if (!Array.isArray(conversation.participants) ||
+                !conversation.participants.includes(state.user.uid)) {
+                throw new Error("You no longer have access to this conversation.");
+            }
+
+            state.conversations.unshift(conversation);
+        }
+
+        if (!Array.isArray(conversation.participants) ||
+            !conversation.participants.includes(state.user.uid)) {
+            throw new Error("You no longer have access to this conversation.");
+        }
+
+        const opened = await openConversation(conversationId);
+        if (!opened) throw new Error("Could not open the conversation.");
+
+        const text = String(reply.text).trim().slice(0, MAX_MESSAGE_LENGTH);
+        const sent = await sendMessage({ type: "text", text });
+
+        if (!sent) {
+            const input = $("messageInput");
+            if (input) {
+                input.value = text;
+                input.focus();
+            }
+            toast("Your reply is ready in the composer. Tap Send when your connection is restored.");
+        }
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete("iqranixNotificationReply");
+        url.searchParams.delete("iqranixConversationId");
+        window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+        return sent;
+
+    } catch (error) {
+        console.error("[IQRANIX] Notification reply:", error);
+        toast(error?.message || "Unable to send the notification reply.");
+        return false;
+
+    } finally {
+        consumePendingNotificationReply.busy = false;
+    }
+}
+
+window.addEventListener("focus", consumePendingNotificationReply);
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") consumePendingNotificationReply();
+});
 
 
 /* =========================================================
