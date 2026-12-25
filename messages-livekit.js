@@ -80,6 +80,18 @@ function updateNativeAudioRouteInfo(info) {
     if (!info || typeof info !== "object") return;
 
     callState.audioRouteInfo = info;
+
+    if (
+        info.aecHardwareAvailable !== undefined ||
+        info.noiseSuppressorHardwareAvailable !== undefined
+    ) {
+        callState.audioEffectInfo = {
+            aecHardwareAvailable: info.aecHardwareAvailable === true,
+            noiseSuppressorHardwareAvailable:
+                info.noiseSuppressorHardwareAvailable === true
+        };
+    }
+
     const route = String(info.currentRoute || "system").toLowerCase();
     callState.speakerEnabled = route === "speaker";
 
@@ -245,6 +257,8 @@ function logMicrophoneProcessing(track) {
         noiseSuppression: settings.noiseSuppression ?? constraints.noiseSuppression ?? "unknown",
         autoGainControl: settings.autoGainControl ?? constraints.autoGainControl ?? "unknown",
         krispActive: callState.krispEnabled,
+        androidHardwareEffectsAvailable: callState.audioEffectInfo || "unknown",
+        androidEffectNote: "Availability is a device capability check, not proof that an effect is attached to this WebView microphone session.",
         sampleRate: settings.sampleRate ?? "unknown",
         channelCount: settings.channelCount ?? "unknown"
     });
@@ -357,6 +371,7 @@ const callState = {
     nativeAudioPlugin: null,
     audioCaptureOptions: { ...IQRANIX_AUDIO_CAPTURE_DEFAULTS },
     audioRouteInfo: null,
+    audioEffectInfo: null,
     nativeAudioListenersAttached: false,
     nativeAudioListenerHandles: [],
     nativeAudioFocusLost: false,
@@ -618,10 +633,13 @@ async function enableKrispForTrack(track) {
 
                 if (mediaTrack?.applyConstraints) {
                     await mediaTrack.applyConstraints({
-                        echoCancellation: true,
-                        noiseSuppression: true,
-                        autoGainControl: true
+                        echoCancellation: { ideal: true },
+                        noiseSuppression: { ideal: true },
+                        autoGainControl: { ideal: true }
                     });
+                    console.info(
+                        "[IQRANIX AUDIO] WebRTC processing fallback applied after Krisp activation failed."
+                    );
                 }
             } catch (fallbackError) {
                 console.warn(
@@ -1335,14 +1353,23 @@ async function joinCall(callId, call, role) {
     })();
 
     setText("callStatus", "Securing call access…");
-    const credentials = await credentialsPromise;
+
+    // Resolve the token and the Krisp capability check together BEFORE
+    // freezing microphone constraints or creating the LiveKit room. This
+    // removes the race where WebRTC NS could remain enabled after Krisp
+    // had already become available.
+    const [credentials] = await Promise.all([
+        credentialsPromise,
+        krispPromise
+    ]);
 
     console.log(
         "[IQRANIX AUDIO] Krisp supported:",
         callState.krispSupported
     );
 
-    // Keep WebRTC AEC enabled. Use Krisp OR WebRTC NS, never both.
+    // Keep WebRTC AEC enabled. Select exactly one primary noise reducer:
+    // Krisp when supported, otherwise WebRTC noise suppression.
     callState.audioCaptureOptions = getAudioCaptureOptions();
     const audioCaptureDefaults = callState.audioCaptureOptions;
 
@@ -1385,10 +1412,8 @@ async function joinCall(callId, call, role) {
         );
     }
 
-    // Optional audio enhancement may finish while the room is connecting.
-    // Wait for it only immediately before publishing the microphone track.
-    await krispPromise;
-
+    // Krisp capability detection completed before Room creation, so the
+    // capture defaults below are already consistent with the selected path.
     if (call.type === "video") {
         await room.localParticipant.setCameraEnabled(true);
     }
