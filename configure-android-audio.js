@@ -601,6 +601,9 @@ callBridge = read(callBridgePath);
 if (!mainActivity.includes("registerPlugin(IqrAudioPlugin.class)")) {
   fail("IqrAudioPlugin registration is missing.");
 }
+if (!mainActivity.includes("registerPlugin(IqrCompassPlugin.class)")) {
+  fail("IqrCompassPlugin registration was lost before the audio configuration stage.");
+}
 if (!mainActivity.includes("registerPlugin(IqranixCallBridgePlugin.class)")) {
   fail("IqranixCallBridgePlugin registration is missing.");
 }

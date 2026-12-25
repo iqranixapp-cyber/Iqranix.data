@@ -857,6 +857,14 @@ if (!fs.existsSync(permissionsPluginFile)) {
     );
 }
 
+const compassPluginFile = path.join(packageDirectory, "IqrCompassPlugin.java");
+if (!fs.existsSync(compassPluginFile)) {
+    fail(
+        "IqrCompassPlugin.java is missing. " +
+        "Run configure-android.js before configure-android-calls.js."
+    );
+}
+
 const mainActivity = `package ${packageName};
 
 import android.os.Bundle;
@@ -869,6 +877,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(IqrPermissionsPlugin.class);
         registerPlugin(IqranixCallBridgePlugin.class);
+        registerPlugin(IqrCompassPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
@@ -970,6 +979,12 @@ if (!finalMainActivity.includes("registerPlugin(IqrPermissionsPlugin.class)")) {
 
 if (!finalMainActivity.includes("registerPlugin(IqranixCallBridgePlugin.class)")) {
     fail("Call bridge plugin registration is missing from MainActivity.");
+}
+if (!finalMainActivity.includes("registerPlugin(IqrCompassPlugin.class)")) {
+    fail("Compass plugin registration is missing from MainActivity.");
+}
+if (!fs.existsSync(compassPluginFile)) {
+    fail("Compass plugin source file is missing.");
 }
 
 if (!finalManifest.includes(`${packageName}.IqranixCallMessagingService`)) {
