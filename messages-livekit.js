@@ -1270,8 +1270,8 @@ async function joinCall(callId, call, role) {
         throw new Error("This call is no longer available.");
     }
     const latestCall = latestSnapshot.data();
-    if (["ended", "cancelled"].includes(latestCall.status)) {
-        throw new Error("This call has already ended.");
+    if (!["waiting", "active"].includes(latestCall.status)) {
+        throw new Error("This call has already ended or is no longer available.");
     }
     if (!Array.isArray(latestCall.participantIds) ||
         !latestCall.participantIds.includes(callState.user?.uid)) {
@@ -2896,6 +2896,7 @@ function startCallTimer() {
 
 async function endCall() {
     const id = callState.activeCallId;
+    const activeCall = callState.activeCall;
 
     if (!id) {
         await cleanupCall();
@@ -2903,12 +2904,12 @@ async function endCall() {
     }
 
     stopRingtones();
+    let updateFailed = false;
 
-    try {
-        if (isPrivateCall(callState.activeCall)) {
-            // Mark this device as departed first. The other participant also
-            // listens for this record, so the call closes even if the host's
-            // call-document update encounters a transient failure.
+    if (isPrivateCall(activeCall)) {
+        // Attempt both writes independently. A failed participant update
+        // must not prevent the host from ending the authoritative call doc.
+        try {
             await updateDoc(
                 participantRef(id, callState.user.uid),
                 {
@@ -2916,23 +2917,38 @@ async function endCall() {
                     leftAt: serverTimestamp()
                 }
             );
+        } catch (error) {
+            updateFailed = true;
+            console.error("Private call participant departure:", error);
+        }
 
-            if (isHost()) {
+        if (isHost()) {
+            try {
                 await updateDoc(callRef(id), {
                     status: "ended",
                     endReason: "host_ended",
                     endedAt: serverTimestamp(),
                     updatedAt: serverTimestamp()
                 });
+            } catch (error) {
+                updateFailed = true;
+                console.error("Private call final status update:", error);
             }
-        } else if (isHost()) {
+        }
+    } else if (isHost()) {
+        try {
             await updateDoc(callRef(id), {
                 status: "ended",
                 endReason: "host_ended",
                 endedAt: serverTimestamp(),
                 updatedAt: serverTimestamp()
             });
-        } else {
+        } catch (error) {
+            updateFailed = true;
+            console.error("Group call final status update:", error);
+        }
+    } else {
+        try {
             await updateDoc(
                 participantRef(id, callState.user.uid),
                 {
@@ -2940,10 +2956,14 @@ async function endCall() {
                     leftAt: serverTimestamp()
                 }
             );
+        } catch (error) {
+            updateFailed = true;
+            console.error("Group call participant departure:", error);
         }
-    } catch (error) {
-        console.error("End call update:", error);
-        notify("Your device left the call, but the server could not confirm the final call state.");
+    }
+
+    if (updateFailed) {
+        notify("Your device left the call, but the server could not confirm every status update.");
     }
 
     await cleanupCall();
