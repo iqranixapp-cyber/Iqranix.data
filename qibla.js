@@ -98,7 +98,9 @@ async function startCompass() {
             const plugin = window.IqrCompassNative || (window.Capacitor.Plugins && window.Capacitor.Plugins.IqrCompass);
             if (plugin) {
                 await plugin.addListener("heading", onNativeHeading);
-                await plugin.start({ latitude, longitude, altitude });
+                const modelDeclination = window.IqrWmm2025?.declination(latitude, longitude, altitude);
+                if (!Number.isFinite(modelDeclination)) throw new Error("WMM2025 declination is unavailable.");
+                await plugin.start({ latitude, longitude, altitude, declination: modelDeclination });
                 nativeCompass = true; compassStarted = true; compassStarting = false;
                 $("enableCompass").hidden = true;
                 $("sensorSource").textContent = "Android sensor fusion";
