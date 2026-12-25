@@ -556,3 +556,53 @@ body[data-iq-theme] .send-button { color: #243b5a !important; }
     overflow: hidden !important; background: #fff !important; z-index: 50 !important;
   }
 }
+
+
+/* Refined voice-note player */
+body[data-iq-theme] .iq-audio-player.voice-note-player {
+  display: flex !important; align-items: center !important; gap: 10px !important;
+  width: min(100%, 340px) !important; min-width: 220px !important;
+  padding: 10px 11px !important; border: 1px solid #e5e9ef !important;
+  border-radius: 17px !important; background: #f7f8fa !important;
+  box-shadow: 0 3px 12px rgba(23,38,59,.045) !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player .iq-audio-play {
+  width: 38px !important; height: 38px !important; flex: 0 0 38px !important;
+  border-radius: 50% !important; background: #203957 !important;
+  color: #fff !important; font-size: 13px !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player .iq-audio-content {
+  flex: 1 1 auto !important; min-width: 0 !important; gap: 4px !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player .iq-audio-title {
+  color: #536175 !important; font-size: 10px !important; font-weight: 700 !important;
+  letter-spacing: .025em !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player .iq-audio-waveform {
+  height: 31px !important; min-height: 31px !important; padding: 2px 0 !important;
+  display: flex !important; align-items: center !important; gap: 2px !important;
+  background: transparent !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player .iq-audio-waveform span {
+  width: 3px !important; min-width: 2px !important; height: var(--bar-height) !important;
+  max-height: 27px !important; border-radius: 4px !important;
+  background: #c7ced8 !important; transition: background .12s ease, height .12s ease !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player .iq-audio-waveform span.played {
+  background: #b89554 !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player .iq-audio-meta {
+  color: #7a8594 !important; font-size: 9px !important; font-variant-numeric: tabular-nums !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player .iq-audio-speed {
+  flex: 0 0 auto !important; min-width: 35px !important; padding: 6px 5px !important;
+  border: 1px solid #dfe4eb !important; border-radius: 9px !important;
+  background: #fff !important; color: #354a66 !important;
+  font-size: 10px !important; font-weight: 700 !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player.playing .iq-audio-play {
+  background: #b89554 !important; color: #fff !important;
+}
+body[data-iq-theme] .iq-audio-player.voice-note-player.audio-error {
+  opacity: .65 !important; border-color: #e7c8c8 !important;
+}
