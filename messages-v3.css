@@ -419,3 +419,28 @@ body[data-iq-theme] #attachmentButton{background:#f3eddf!important;color:#9a7b49
  body[data-iq-theme] .messaging-app{display:grid!important;grid-template-columns:minmax(310px,380px) minmax(0,1fr)!important}
  body[data-iq-theme] .conversation-panel{display:flex!important}
 }
+
+
+/* Recovery and attachment surfaces */
+.list-state#conversationLoading:not([hidden]){display:flex!important;min-height:54px!important;padding:12px 16px!important;background:#faf8f3!important;color:#8c8069!important;font-size:10px!important}
+.sync-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#b9975c;box-shadow:0 0 0 4px rgba(185,151,92,.13);animation:m3pulse 1.3s ease-in-out infinite}
+.sync-retry-button{padding:6px 10px;border:1px solid #d8c8a8;border-radius:9px;background:#f7f2e8;color:#8b6e3e;font-size:9px;font-weight:800;cursor:pointer}
+.sync-retry-button:disabled{opacity:.55;cursor:wait}
+body[data-iq-theme] .bottom-sheet{background:#fffefa!important;color:#26364d!important;border:1px solid #e7dfd1!important;box-shadow:0 18px 50px rgba(19,35,58,.18)!important}
+body[data-iq-theme] .sheet-heading h2{color:#1b2c45!important;font:500 23px "Playfair Display",serif!important}
+body[data-iq-theme] .sheet-handle{background:#d8cfbf!important}
+body[data-iq-theme] .attachment-option{min-height:112px!important;padding:14px!important;border:1px solid #e8e2d7!important;border-radius:15px!important;background:#faf8f3!important;color:#26364d!important}
+body[data-iq-theme] .attachment-option:hover{border-color:#d3c09a!important;background:#f5f0e6!important}
+body[data-iq-theme] .attachment-option strong{color:#26364d!important}
+body[data-iq-theme] .attachment-option small{color:#8c95a2!important}
+body[data-iq-theme] .attachment-icon{width:42px!important;height:42px!important;border:1px solid #e4d8c2!important;border-radius:13px!important;background:#f2ecdf!important;color:#92713e!important}
+body[data-iq-theme] .option-row{min-height:53px!important;border-bottom:1px solid #eee9df!important}
+body[data-iq-theme] .option-row:hover{background:#f5f1e8!important}
+body[data-iq-theme] .option-icon{border-color:#e8decb!important;color:#9b7b46!important}
+body[data-iq-theme] .danger-option{color:#b95e60!important}
+body[data-iq-theme] .iq-audio-player{width:min(280px,76vw)!important;min-height:54px!important;padding:7px 9px!important;grid-template-columns:36px minmax(0,1fr)!important;gap:9px!important;border-radius:13px!important}
+body[data-iq-theme] .iq-audio-play{width:34px!important;height:34px!important;border-radius:50%!important}
+body[data-iq-theme] .iq-audio-waveform{height:24px!important}
+body[data-iq-theme] .iq-audio-title{display:block!important;color:#796039!important;font-size:9px!important}
+body[data-iq-theme] .iq-audio-meta{color:#7d8793!important}
+body[data-iq-theme] .message-row.sent .iq-audio-player{background:rgba(255,255,255,.4)!important}
