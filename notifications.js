@@ -433,7 +433,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             const date = new Date();
             date.setDate(date.getDate() + dayIndex);
             PRAYERS.forEach(prayer => {
-                if (!settings.notificationsEnabled || !settings.prayers[prayer.key]) return;
+                if ((!settings.notificationsEnabled && !settings.adhanEnabled) || !settings.prayers[prayer.key]) return;
                 const at = parsePrayerTime(schedule.timings[prayer.key], date);
                 if (!at || at <= now) return;
                 events.push({
@@ -533,24 +533,11 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
     }
 
     async function scheduleNativeReminders() {
-        if (!settings.notificationsEnabled) {
-            await cancelExistingAndroidNotifications();
-            await cancelFullAdhan();
-            status("scheduler-status", "Prayer reminders and full Adhan playback are turned off.");
-            return;
-        }
-
-        const plugin = getNativePlugin();
-        if (!plugin || typeof plugin.schedule !== "function") {
-            await cancelFullAdhan().catch(() => {});
-            status("scheduler-status", "Settings are saved, but native background scheduling is not connected in this app build.");
-            return;
-        }
-
         let current = getAvailableSchedule();
         if (!current) {
-            try { current = await ensurePrayerSchedule(); }
-            catch (error) {
+            try {
+                current = await ensurePrayerSchedule();
+            } catch (error) {
                 status("scheduler-status", error.message || "Waiting for your location-based prayer schedule.");
                 return;
             }
@@ -573,51 +560,66 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
         }
 
         const events = makeNotificationEvents(today, tomorrow);
-        await ensureNativeChannel();
-        await cancelExistingAndroidNotifications();
+        const reminderEvents = settings.notificationsEnabled ? events : [];
+        const plugin = getNativePlugin();
 
-        if (!events.length) {
-            await cancelFullAdhan();
-            status("scheduler-status", "No future prayer reminders are due to be scheduled.");
-            return;
+        // Silent reminder notifications and full Adhan playback are separate
+        // schedules. Turning off reminders must not cancel a selected Adhan.
+        if (reminderEvents.length) {
+            await ensureNativeChannel();
+            await cancelExistingAndroidNotifications();
+        } else {
+            await cancelExistingAndroidNotifications();
         }
 
-        try {
-            // Reminder cards are silent; full Adhan audio is handled by the native service.
-            await plugin.schedule({ notifications: events });
-
-            let adhanResult = { scheduled: 0, disabled: true };
-            try {
-                adhanResult = await scheduleFullAdhan(events);
-            } catch (error) {
-                console.error("[IQRANIX Notifications] Full Adhan scheduling failed:", error);
-                await cancelFullAdhan().catch(() => {});
-                adhanResult = { scheduled: 0, error: error.message || "unknown error" };
-            }
-
-            const exactAlarmButton = $("exact-alarm-button");
-            if (exactAlarmButton) exactAlarmButton.hidden = !(settings.adhanEnabled && adhanResult.permissionRequired);
-
-            if (settings.adhanEnabled && adhanResult.permissionRequired) {
-                status("scheduler-status",
-                    `${events.length} silent reminders scheduled. To enable full Adhan playback, allow IQRANIX exact alarms in Android Settings → Apps → Special app access → Alarms & reminders.`);
-            } else if (settings.adhanEnabled && adhanResult.unavailable) {
-                status("scheduler-status",
-                    `${events.length} silent reminders scheduled. Full Adhan playback is not connected in this installed app build yet.`);
-            } else if (settings.adhanEnabled && adhanResult.error) {
-                status("scheduler-status",
-                    `${events.length} silent reminders scheduled, but full Adhan setup failed: ${adhanResult.error}`);
-            } else if (settings.adhanEnabled) {
-                status("scheduler-status",
-                    `${events.length} silent reminders and ${adhanResult.scheduled} full Adhan playback alarm${adhanResult.scheduled === 1 ? "" : "s"} scheduled. Android delivery remains subject to permissions and device battery policies.`);
+        let reminderError = "";
+        if (reminderEvents.length) {
+            if (!plugin || typeof plugin.schedule !== "function") {
+                reminderError = "The Android local-notification plugin is unavailable.";
             } else {
-                status("scheduler-status",
-                    `${events.length} silent prayer reminders scheduled. Full Adhan playback is turned off.`);
+                try {
+                    await plugin.schedule({ notifications: reminderEvents });
+                } catch (error) {
+                    reminderError = error?.message || "Android could not schedule silent reminders.";
+                    console.error("[IQRANIX Notifications] Silent reminder scheduling failed:", error);
+                }
             }
-        } catch (error) {
-            console.error("[IQRANIX Notifications] Native scheduling failed:", error);
-            status("scheduler-status", `Android could not schedule reminders: ${error.message || "unknown error"}`);
         }
+
+        let adhanResult = { scheduled: 0, disabled: true };
+        try {
+            adhanResult = await scheduleFullAdhan(events);
+        } catch (error) {
+            console.error("[IQRANIX Notifications] Full Adhan scheduling failed:", error);
+            await cancelFullAdhan().catch(() => {});
+            adhanResult = { scheduled: 0, error: error.message || "unknown error" };
+        }
+
+        const exactAlarmButton = $("exact-alarm-button");
+        if (exactAlarmButton) {
+            exactAlarmButton.hidden = !(settings.adhanEnabled && adhanResult.permissionRequired);
+        }
+
+        const reminderSummary = settings.notificationsEnabled
+            ? (reminderError
+                ? `Silent reminders could not be scheduled: ${reminderError}`
+                : `${reminderEvents.length} silent reminders scheduled.`)
+            : "Silent reminders are turned off.";
+
+        let adhanSummary;
+        if (!settings.adhanEnabled) {
+            adhanSummary = "Full Adhan playback is turned off.";
+        } else if (adhanResult.permissionRequired) {
+            adhanSummary = "Allow IQRANIX exact alarms in Android Settings → Apps → Special app access → Alarms & reminders.";
+        } else if (adhanResult.unavailable) {
+            adhanSummary = "Full Adhan playback is not connected in this installed app build.";
+        } else if (adhanResult.error) {
+            adhanSummary = `Full Adhan setup failed: ${adhanResult.error}`;
+        } else {
+            adhanSummary = `${adhanResult.scheduled} full Adhan alarm${adhanResult.scheduled === 1 ? "" : "s"} scheduled.`;
+        }
+
+        status("scheduler-status", `${reminderSummary} ${adhanSummary} Android delivery remains subject to alarm permission and device battery policies.`);
     }
 
     async function refreshScheduleAndScheduler() {

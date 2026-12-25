@@ -417,7 +417,7 @@ const IQ_THEME_KEY = "iqranix_messages_colour_theme_v2";
 const IQ_THEMES = ["midnight", "sapphire", "emerald", "white"];
 
 function applyIqranixTheme(theme, persist = false) {
-    const selected = IQ_THEMES.includes(theme) ? theme : "white";
+    const selected = "white";
     document.body.dataset.iqTheme = selected;
     document.querySelectorAll("[data-theme-choice]").forEach(button => {
         const active = button.dataset.themeChoice === selected;
@@ -1232,11 +1232,14 @@ function clearMessageMediaCache() {
 ========================================================= */
 
 function createCustomAudioPlayer(url, label) {
+    const isVoice = /voice/i.test(String(label || ""));
     const wrapper = document.createElement("div");
-    wrapper.className = "iq-audio-player";
+    wrapper.className = `iq-audio-player${isVoice ? " voice-note-player" : ""}`;
+
     const audio = document.createElement("audio");
     audio.src = url;
     audio.preload = "metadata";
+    audio.setAttribute("playsinline", "");
 
     const play = document.createElement("button");
     play.type = "button";
@@ -1277,15 +1280,31 @@ function createCustomAudioPlayer(url, label) {
     meta.append(elapsed, duration);
 
     content.append(title, waveform, meta);
-    wrapper.append(play, content, audio);
+
+    let speed = null;
+    if (isVoice) {
+        speed = document.createElement("button");
+        speed.type = "button";
+        speed.className = "iq-audio-speed";
+        speed.textContent = "1×";
+        speed.setAttribute("aria-label", "Voice playback speed: normal");
+        speed.setAttribute("aria-pressed", "false");
+    }
+
+    wrapper.append(play, content);
+    if (speed) wrapper.appendChild(speed);
+    wrapper.appendChild(audio);
 
     const timeLabel = seconds => Number.isFinite(seconds)
-        ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}` : "0:00";
+        ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`
+        : "0:00";
 
     const update = () => {
         const ratio = audio.duration ? audio.currentTime / audio.duration : 0;
         const active = Math.round(ratio * heights.length);
-        [...waveform.children].forEach((bar, index) => bar.classList.toggle("played", index < active));
+        [...waveform.children].forEach((bar, index) =>
+            bar.classList.toggle("played", index < active)
+        );
         waveform.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
         elapsed.textContent = timeLabel(audio.currentTime);
     };
@@ -1296,8 +1315,22 @@ function createCustomAudioPlayer(url, label) {
                 if (other !== audio) other.pause();
             });
             audio.play().catch(() => toast("Unable to play this audio."));
-        } else audio.pause();
+        } else {
+            audio.pause();
+        }
     });
+
+    if (speed) {
+        const speeds = [1, 1.25, 1.5, 2];
+        let speedIndex = 0;
+        speed.addEventListener("click", () => {
+            speedIndex = (speedIndex + 1) % speeds.length;
+            audio.playbackRate = speeds[speedIndex];
+            speed.textContent = `${speeds[speedIndex]}×`;
+            speed.setAttribute("aria-label", `Voice playback speed: ${speeds[speedIndex]} times`);
+            speed.setAttribute("aria-pressed", String(speedIndex !== 0));
+        });
+    }
 
     audio.addEventListener("play", () => {
         play.textContent = "Ⅱ";
@@ -1316,8 +1349,14 @@ function createCustomAudioPlayer(url, label) {
         play.setAttribute("aria-label", "Audio unavailable");
         title.textContent = "Audio unavailable";
     });
-    audio.addEventListener("loadedmetadata", () => duration.textContent = timeLabel(audio.duration));
-    audio.addEventListener("ended", () => { audio.currentTime = 0; update(); });
+    audio.addEventListener("loadedmetadata", () => {
+        duration.textContent = timeLabel(audio.duration);
+        update();
+    });
+    audio.addEventListener("ended", () => {
+        audio.currentTime = 0;
+        update();
+    });
 
     waveform.addEventListener("click", event => {
         if (!audio.duration) return;
@@ -1361,10 +1400,19 @@ async function fetchMessageMediaWorker(url, options = {}, timeoutMs = 120000) {
 }
 
 async function readMessageMediaWorkerResponse(response) {
+    const responseText = await response.text();
+
+    if (!responseText) return {};
+
     try {
-        return await response.json();
+        return JSON.parse(responseText);
     } catch {
-        throw new Error(`The media server returned an invalid response (HTTP ${response.status}).`);
+        // Preserve safe server diagnostics such as a missing R2 binding or
+        // rejected Android origin instead of hiding them behind a generic error.
+        const detail = responseText.trim().replace(/\s+/g, " ").slice(0, 180);
+        throw new Error(
+            `Media service returned HTTP ${response.status}${detail ? `: ${detail}` : "."}`
+        );
     }
 }
 

@@ -1140,3 +1140,10 @@ button:focus-visible {
     }
 
 }
+
+.support-copyright { display:block; margin:20px auto 4px; color:var(--text-light); text-align:center; font-size:10px; letter-spacing:.02em; }
+.support-disclaimer { margin:14px 4px 0; color:var(--text-light); font-size:12px; line-height:1.7; text-align:center; }
+.resource-use-section .support-card ul { margin:12px 0 14px; padding-left:20px; color:var(--text); }
+.resource-use-section .support-card li { margin:7px 0; line-height:1.6; }
+.resource-use-section .support-card li strong { color:var(--primary-dark); }
+.support-header .back-button { text-decoration:none; }
