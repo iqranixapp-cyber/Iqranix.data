@@ -2255,7 +2255,12 @@ async function handleMessageAction(action) {
         }
     } catch (error) {
         console.error("Message action:", error);
-        toast("That action could not be completed.");
+        if (isPermissionDenied(error)) {
+            showReconciliationReminder();
+            toast("That message could not be delivered. Please respect the other person's boundaries.");
+        } else {
+            toast("That action could not be completed.");
+        }
     }
 }
 
@@ -2482,6 +2487,23 @@ async function forwardMessage(message) {
         return;
     }
 
+    const otherUid = (target.participants || [])
+        .find(uid => uid !== state.user.uid);
+
+    if (!otherUid) {
+        toast("That conversation has no other participant.");
+        return;
+    }
+
+    try {
+        if (await checkConversationBlock(otherUid)) {
+            showReconciliationReminder();
+            return;
+        }
+    } catch (blockCheckError) {
+        console.warn("Forward block preflight check unavailable; Firestore rules will enforce delivery:", blockCheckError);
+    }
+
     let mediaKey = null;
 
     if (message.mediaKey) {
@@ -2496,9 +2518,6 @@ async function forwardMessage(message) {
         const uploaded = await uploadToR2(file, cleanTargetId);
         mediaKey = uploaded.key;
     }
-
-    const otherUid = (target.participants || [])
-        .find(uid => uid !== state.user.uid);
 
     const forwarded = {
         senderId: state.user.uid,
@@ -2565,6 +2584,15 @@ async function startConversation(person) {
     if (person.uid === state.user.uid) {
         toast("You cannot start a conversation with yourself.");
         return false;
+    }
+
+    try {
+        if (await checkConversationBlock(person.uid)) {
+            showReconciliationReminder();
+            return false;
+        }
+    } catch (blockCheckError) {
+        console.warn("New-chat block preflight check unavailable; Firestore rules will enforce creation:", blockCheckError);
     }
 
     const ids = [state.user.uid, person.uid].sort();
