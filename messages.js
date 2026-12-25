@@ -764,7 +764,25 @@ async function openConversation(conversationId) {
         error => {
             console.error("Message listener:", error);
             hide("messageLoading");
-            toast("Unable to load messages.");
+
+            if (state.activeConversationId !== conversationId) return;
+
+            const container = $("messageList");
+            if (container) {
+                container.replaceChildren();
+                const stateNote = document.createElement("div");
+                stateNote.className = "chat-empty-note chat-retry-note";
+                stateNote.innerHTML = "<span>↻</span><strong>Messages could not sync</strong><small>Check your connection and try again.</small>";
+                const retry = document.createElement("button");
+                retry.type = "button";
+                retry.className = "chat-retry-button";
+                retry.textContent = "Try again";
+                retry.addEventListener("click", () => openConversation(conversationId));
+                stateNote.appendChild(retry);
+                container.appendChild(stateNote);
+            }
+
+            toast("Unable to sync messages. You can try again.");
         }
     );
 
