@@ -89,8 +89,12 @@ async function startCompass() {
     if (compassStarted) return;
     if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
         try {
-            const plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.IqrCompass;
-            if (plugin && latitude !== null) {
+            if (latitude === null) {
+                setStatus("warning", "Location needed", "Allow location access first. The Android compass will start as soon as coordinates are available.");
+                return;
+            }
+            const plugin = window.IqrCompassNative || (window.Capacitor.Plugins && window.Capacitor.Plugins.IqrCompass);
+            if (plugin) {
                 await plugin.addListener("heading", onNativeHeading);
                 await plugin.start({ latitude, longitude, altitude });
                 nativeCompass = true; compassStarted = true;
@@ -224,9 +228,14 @@ function setup() {
     $("compassMode").addEventListener("click", closeAr);
     document.addEventListener("visibilitychange", () => { if (document.hidden && arStream) closeAr(); });
     requestLocation(); startLocationWatch();
-    if (window.Capacitor?.isNativePlatform?.()) startCompass();
-    else if (typeof DeviceOrientationEvent?.requestPermission === "function") $("enableCompass").hidden = false;
-    else startCompass();
+    if (window.Capacitor?.isNativePlatform?.()) {
+        setStatus("warning", "Finding location for compass", "Android sensor fusion will start after your coordinates are available.");
+    } else if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        $("enableCompass").hidden = false;
+        setStatus("warning", "Compass permission needed", "Tap Enable compass to grant motion access.");
+    } else {
+        startCompass();
+    }
 }
 
 document.addEventListener("DOMContentLoaded", setup);
