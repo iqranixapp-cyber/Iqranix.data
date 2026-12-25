@@ -1566,7 +1566,7 @@ async function sendTextMessage() {
 }
 
 async function sendMessage(data, existingPendingId = null, context = null) {
-    const target = context || captureMessageContext();
+    const target = arguments.length >= 3 ? context : captureMessageContext();
     if (!target?.conversationId || !target?.receiverId) {
         toast("Open a conversation first.");
         return false;
@@ -1621,7 +1621,8 @@ async function sendMessage(data, existingPendingId = null, context = null) {
             }
         );
 
-        if (isVisibleConversation && pending) {
+        const conversationStillVisible = state.activeConversationId === conversationId;
+        if (conversationStillVisible && pending) {
             pending.serverId = messageReference.id;
             pending.pending = false;
         }
@@ -1644,7 +1645,7 @@ async function sendMessage(data, existingPendingId = null, context = null) {
             hide("replyPreview");
         }
 
-        if (isVisibleConversation) {
+        if (conversationStillVisible) {
             if (state.messages.some(item => item.id === messageReference.id)) {
                 state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
             } else if (pending) {
@@ -1656,7 +1657,7 @@ async function sendMessage(data, existingPendingId = null, context = null) {
 
     } catch (error) {
         console.error("Send message error:", error);
-        if (isVisibleConversation) {
+        if (state.activeConversationId === conversationId) {
             state.pendingMessages = state.pendingMessages.filter(item => item.id !== pendingId);
             renderMessages();
         }
@@ -1672,7 +1673,7 @@ async function sendMessage(data, existingPendingId = null, context = null) {
 async function sendAttachment(file, type, context = null) {
     if (!file) return;
 
-    const target = context || captureMessageContext();
+    const target = arguments.length >= 3 ? context : captureMessageContext();
     if (!target?.conversationId || !target?.receiverId) {
         toast("Reopen the conversation before choosing an attachment.");
         return;
