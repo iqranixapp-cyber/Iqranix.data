@@ -106,6 +106,24 @@
   </div>
 </div>
 
+<div class="overlay reconciliation-reminder-overlay" id="reconciliationReminderOverlay" hidden>
+  <section class="reconciliation-reminder-card" role="dialog" aria-modal="true" aria-labelledby="reconciliationReminderTitle" aria-describedby="reconciliationReminderDescription">
+    <button class="reconciliation-reminder-close" id="closeReconciliationReminder" type="button" aria-label="Close reminder">×</button>
+    <div class="reconciliation-reminder-emblem" aria-hidden="true">✦</div>
+    <p class="reconciliation-reminder-eyebrow">A GENTLE ISLAMIC REMINDER</p>
+    <h2 id="reconciliationReminderTitle">Let peace have a way.</h2>
+    <p class="reconciliation-reminder-intro" id="reconciliationReminderDescription">This conversation is currently unavailable. When it is safe and appropriate, Islam encourages us to make peace and begin with salaam.</p>
+    <div class="reconciliation-hadith">
+      <p class="reconciliation-hadith-label">THE PROPHET ﷺ SAID</p>
+      <p class="reconciliation-hadith-arabic" lang="ar" dir="rtl">لاَ يَحِلُّ لِرَجُلٍ أَنْ يَهْجُرَ أَخَاهُ فَوْقَ ثَلاَثِ لَيَالٍ، يَلْتَقِيَانِ فَيُعْرِضُ هَذَا وَيُعْرِضُ هَذَا، وَخَيْرُهُمَا الَّذِي يَبْدَأُ بِالسَّلاَمِ</p>
+      <p class="reconciliation-hadith-translation">“It is not lawful for a man to desert his brother Muslim for more than three nights. … And the better of the two will be the one who greets the other first.”</p>
+      <p class="reconciliation-hadith-source">Sahih al-Bukhari 6077 · Sahih Muslim 2560a</p>
+    </div>
+    <p class="reconciliation-boundary-note">This is a reminder, not a judgement. There may be valid reasons to keep distance. Please respect the other person's privacy and boundaries, and do not try to reach them through another account or channel.</p>
+    <button class="reconciliation-reminder-button" id="dismissReconciliationReminder" type="button">I understand</button>
+  </section>
+</div>
+
 <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
 <!-- Must load before messages.js so the viewport compatibility layer
