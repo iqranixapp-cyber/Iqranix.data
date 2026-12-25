@@ -587,11 +587,14 @@ body,
 data,
 channelId = "iqranix_messages_v2"
 ) {
-const isIncomingCall = data?.type === "incoming_call";
 const fcmMessage = {
 token,
 data: Object.fromEntries(
-Object.entries(data || {}).map(([key, value]) => [
+Object.entries({
+...(data || {}),
+title: String(title || "IQRANIX"),
+body: String(body || "You have a new message.")
+}).map(([key, value]) => [
 key,
 String(value ?? "")
 ])
@@ -600,20 +603,10 @@ android: {
 priority: "high"
 }
 };
-if (isIncomingCall) {
-// Do not add notification or android.notification here.
-// The native IqranixCallMessagingService owns this UI.
-} else {
-fcmMessage.notification = {
-title: String(title || "IQRANIX"),
-body: String(body || "You have a new message.")
-};
-fcmMessage.android.notification = {
-channel_id: channelId,
-sound: "iqranix-islamic-blend-message",
-default_vibrate_timings: true
-};
-}
+
+// All recipient tokens in this worker are verified Android devices.
+// Send data-only payloads so IqranixCallMessagingService can build the
+// notification with inline Reply and call Answer/Decline actions.
 return fetch(
 `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
 {
@@ -732,7 +725,10 @@ body,
 type: "message",
 conversationId,
 messageId,
-senderId: callerUid
+senderId: callerUid,
+senderName,
+messageText: body,
+preview: body
 },
 "iqranix_messages_v2"
 );
@@ -816,7 +812,10 @@ notificationBody,
 type: "group_message",
 groupId,
 messageId,
-senderId: callerUid
+senderId: callerUid,
+senderName: `${senderName} · ${groupName}`,
+messageText: preview,
+preview
 },
 "iqranix_messages_v2"
 );
