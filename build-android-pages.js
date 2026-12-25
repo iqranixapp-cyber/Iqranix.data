@@ -283,13 +283,8 @@ function injectNotificationBridge(html, htmlFile) {
 function injectNativeCallRouter(html, htmlFile) {
     const pageName = path.basename(htmlFile).toLowerCase();
 
-    if (pageName === "messages.html" || pageName === "group.html") {
-        return html;
-    }
-
-    if (html.includes("data-iqranix-call-router")) {
-        return html;
-    }
+    if (pageName === "messages.html" || pageName === "group.html") return html;
+    if (html.includes("data-iqranix-call-router")) return html;
 
     const scriptReference = path.relative(
         path.dirname(htmlFile),
@@ -300,13 +295,13 @@ function injectNativeCallRouter(html, htmlFile) {
         ? scriptReference
         : "./" + scriptReference;
 
-    const tag = `    <script type="module" src="${normalizedReference}" data-iqranix-call-router></script>`;
+    const tag = '<script type="module" src="' + normalizedReference + '" data-iqranix-call-router></script>';
 
-    if (/<\\/body\\s*>/i.test(html)) {
-        return html.replace(/<\\/body\\s*>/i, `${tag}\\n</body>`);
+    if (/<\/body\s*>/i.test(html)) {
+        return html.replace(/<\/body\s*>/i, tag + "\n</body>");
     }
 
-    return html + "\\n" + tag + "\\n";
+    return html + "\n" + tag + "\n";
 }
 
 /* ============================================================
