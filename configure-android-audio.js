@@ -299,6 +299,8 @@ const audioRouteHelpers = `
             result.put("currentRoute", "system");
             result.put("available", available);
             result.put("speakerEnabled", false);
+            result.put("aecHardwareAvailable", AcousticEchoCanceler.isAvailable());
+            result.put("noiseSuppressorHardwareAvailable", NoiseSuppressor.isAvailable());
             return result;
         }
 
@@ -323,6 +325,12 @@ const audioRouteHelpers = `
         result.put("currentRoute", currentRoute);
         result.put("available", available);
         result.put("speakerEnabled", "speaker".equals(currentRoute));
+
+        // Report device capability only. The WebView's WebRTC AudioRecord
+        // session is managed by Chromium; this Capacitor plugin cannot claim
+        // that these Android effects are attached to that session.
+        result.put("aecHardwareAvailable", AcousticEchoCanceler.isAvailable());
+        result.put("noiseSuppressorHardwareAvailable", NoiseSuppressor.isAvailable());
         return result;
     }
 
@@ -609,6 +617,10 @@ if (!audioPlugin.includes("Android did not grant communication audio focus.")) {
 }
 if (!audioPlugin.includes("public void getAudioRoutes(PluginCall call)")) {
   fail("Native audio-route query is missing.");
+}
+if (!audioPlugin.includes("AcousticEchoCanceler.isAvailable()") ||
+    !audioPlugin.includes("NoiseSuppressor.isAvailable()")) {
+  fail("Android AEC/NS hardware capability diagnostics are missing.");
 }
 if (!audioPlugin.includes("public void selectAudioRoute(PluginCall call)")) {
   fail("Native explicit audio-route selection is missing.");
