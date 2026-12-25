@@ -428,7 +428,7 @@ public class IqrAdhanPlaybackService extends Service {
     }
     write(activityFile, activity);
 
-    for (const marker of ["registerPlugin(IqrPermissionsPlugin.class)", "registerPlugin(IqranixCallBridgePlugin.class)", "registerPlugin(IqrAdhanPlugin.class)"]) {
+    for (const marker of ["registerPlugin(IqrPermissionsPlugin.class)", "registerPlugin(IqranixCallBridgePlugin.class)", "registerPlugin(IqrCompassPlugin.class)", "registerPlugin(IqrAdhanPlugin.class)"]) {
         if (!activity.includes(marker)) fail("Required native registration missing: " + marker);
     }
     console.log("IQRANIX full Adhan service: GENERATED");
