@@ -832,6 +832,13 @@ function listenToGroupMessages(groupId) {
             hide($("groupMessagesLoading"));
             container.querySelectorAll(".group-message").forEach(node => node.remove());
 
+            if (!snapshot.docs.length) {
+                const empty = document.createElement("div");
+                empty.className = "group-message group-empty-note";
+                empty.innerHTML = "<span>✦</span><strong>A new chapter begins here</strong><small>Send the first message to your group.</small>";
+                container.appendChild(empty);
+            }
+
             snapshot.docs.slice().reverse().forEach(messageDoc => {
                 renderGroupMessage({
                     id: messageDoc.id,
