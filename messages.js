@@ -2290,6 +2290,17 @@ async function consumePendingNotificationReply() {
     consumePendingNotificationReply.busy = true;
 
     try {
+        if (typeof bridge.peekPendingMessageReply === "function") {
+            const pending = await bridge.peekPendingMessageReply();
+            if (pending?.pending && pending.groupId) {
+                const target = new URL("./group.html", window.location.href);
+                target.searchParams.set("iqranixNotificationReply", "1");
+                target.searchParams.set("iqranixGroupId", pending.groupId);
+                window.location.replace(target.toString());
+                return false;
+            }
+        }
+
         const reply = await bridge.getPendingMessageReply();
         if (!reply?.pending || !reply.conversationId || !reply.text) return false;
 
