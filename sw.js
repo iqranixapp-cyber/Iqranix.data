@@ -7,7 +7,7 @@
 =========================================================
 */
 
-const VERSION = "iqranix-v1.0.1";
+const VERSION = "iqranix-v1.0.2";
 
 const STATIC_CACHE = VERSION + "-static";
 const RUNTIME_CACHE = VERSION + "-runtime";
@@ -185,6 +185,18 @@ self.addEventListener("fetch", function (event) {
 
         return;
 
+    }
+
+
+    /* =================================================
+       HERO VIDEOS
+       MP4 playback requires byte-range requests, so bypass
+       the generic cache-first service-worker handler.
+    ================================================= */
+
+    if (url.pathname.endsWith(".mp4")) {
+        event.respondWith(fetch(request));
+        return;
     }
 
 
