@@ -111,3 +111,5 @@ html,body,.groups-app{background:linear-gradient(135deg,#f7f8fa,#eef2f7)!importa
 .group-messages-loading p,.group-messages-loading .loading-spinner{display:none!important}
 @keyframes iqGroupSkeleton{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media(prefers-reduced-motion:reduce){.groups-loading::before,.groups-loading::after,.group-messages-loading{animation:none}}
+
+.groups-loading[hidden],.group-messages-loading[hidden]{display:none!important}
