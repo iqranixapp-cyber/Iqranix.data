@@ -775,10 +775,39 @@ async function openConversation(conversationId) {
 
     state.messageUnsubscribe?.();
     state.messageUnsubscribe = null;
+    if (state.messageSyncTimeout) {
+        window.clearTimeout(state.messageSyncTimeout);
+        state.messageSyncTimeout = null;
+    }
+
+    // Never leave the previous conversation's messages on screen while
+    // the next Firestore snapshot is being established.
+    state.renderVersion++;
+    state.messages = [];
     state.pendingMessages = [];
+    $("messageList")?.replaceChildren();
     clearMessageMediaCache();
 
     show("messageLoading");
+
+    state.messageSyncTimeout = window.setTimeout(() => {
+        if (state.activeConversationId !== conversationId) return;
+        const list = $("messageList");
+        if (!list || list.children.length) return;
+
+        const note = document.createElement("div");
+        note.className = "chat-empty-note chat-retry-note";
+        note.innerHTML = "<span>◌</span><strong>Still connecting</strong><small>Your messages are safe. Check your connection or retry the conversation.</small>";
+
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "chat-retry-button";
+        retry.textContent = "Retry";
+        retry.addEventListener("click", () => openConversation(conversationId));
+
+        note.appendChild(retry);
+        list.replaceChildren(note);
+    }, 10000);
 
     const messagesRef = collection(
         db,
@@ -791,6 +820,10 @@ async function openConversation(conversationId) {
         query(messagesRef, orderBy("createdAt", "desc"), limit(200)),
         snapshot => {
             if (state.activeConversationId !== conversationId) return;
+            if (state.messageSyncTimeout) {
+                window.clearTimeout(state.messageSyncTimeout);
+                state.messageSyncTimeout = null;
+            }
 
             state.messages = snapshot.docs
                 .map(item => ({
@@ -810,6 +843,10 @@ async function openConversation(conversationId) {
         },
         error => {
             console.error("Message listener:", error);
+            if (state.messageSyncTimeout) {
+                window.clearTimeout(state.messageSyncTimeout);
+                state.messageSyncTimeout = null;
+            }
             hide("messageLoading");
 
             if (state.activeConversationId !== conversationId) return;
@@ -839,6 +876,10 @@ async function openConversation(conversationId) {
 function closeChatListener() {
     state.messageUnsubscribe?.();
     state.messageUnsubscribe = null;
+    if (state.messageSyncTimeout) {
+        window.clearTimeout(state.messageSyncTimeout);
+        state.messageSyncTimeout = null;
+    }
 
     state.activeConversationId = null;
     state.activeContact = null;
