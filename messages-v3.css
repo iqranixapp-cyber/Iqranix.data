@@ -444,3 +444,13 @@ body[data-iq-theme] .iq-audio-waveform{height:24px!important}
 body[data-iq-theme] .iq-audio-title{display:block!important;color:#796039!important;font-size:9px!important}
 body[data-iq-theme] .iq-audio-meta{color:#7d8793!important}
 body[data-iq-theme] .message-row.sent .iq-audio-player{background:rgba(255,255,255,.4)!important}
+
+
+.conversation-list-wrap{position:relative;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden}
+body[data-iq-theme] .conversation-list{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;padding:0 10px 12px!important}
+body[data-iq-theme] .list-state#conversationLoading:not([hidden]){position:absolute!important;top:10px!important;left:10px!important;right:10px!important;z-index:4!important;min-height:46px!important;border:1px solid #e9e2d5!important;border-radius:12px!important;box-shadow:0 5px 16px rgba(20,37,61,.05)!important}
+body[data-iq-theme] .empty-state#conversationEmpty:not([hidden]){position:absolute!important;inset:0!important;z-index:3!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:24px!important;background:#fffefa!important;text-align:center!important}
+@media(max-width:899px){
+ body[data-iq-theme] .conversation-list-wrap{flex:1 1 auto!important;min-height:0!important}
+ body[data-iq-theme] .empty-state#conversationEmpty:not([hidden]){padding:22px!important}
+}
