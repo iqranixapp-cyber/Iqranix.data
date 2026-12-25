@@ -3236,6 +3236,30 @@ onAuthStateChanged(auth, async user => {
 let pendingNativeCallAction = null;
 let nativeCallActionBusy = false;
 
+// The Android page router transfers a notification action through the URL
+// after consuming it from the native bridge on a cold app launch.
+(() => {
+    const params = new URLSearchParams(window.location.search);
+    const callId = params.get("iqranixCallId");
+    const action = params.get("iqranixCallAction");
+
+    if (
+        callId &&
+        ["answer", "decline"].includes(action)
+    ) {
+        pendingNativeCallAction = { callId, action };
+        params.delete("iqranixCallId");
+        params.delete("iqranixCallAction");
+
+        const query = params.toString();
+        const cleanUrl = window.location.pathname +
+            (query ? "?" + query : "") +
+            window.location.hash;
+
+        window.history.replaceState({}, document.title, cleanUrl);
+    }
+})();
+
 async function handleNativeCallAction(detail = {}) {
     const callId = typeof detail.callId === "string"
         ? detail.callId.trim()

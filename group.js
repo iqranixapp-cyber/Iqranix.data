@@ -578,11 +578,22 @@ function renderGroups() {
     });
 
     if (!filtered.length) {
-        renderGroupsEmptyState();
+        const empty = $("groupsEmptyState");
+
+        if (search && groupState.groups.length) {
+            show(empty);
+            setText($("groupsEmptyTitle"), "No matching groups");
+            setText($("groupsEmptyDescription"), "Try another group name or clear your search.");
+            hide($("emptyCreateGroupBtn"));
+        } else {
+            show($("emptyCreateGroupBtn"));
+            renderGroupsEmptyState();
+        }
         return;
     }
 
     hide($("groupsEmptyState"));
+    show($("emptyCreateGroupBtn"));
 
     filtered.forEach(group => {
         const card = document.createElement("button");
@@ -808,13 +819,18 @@ function listenToGroupMessages(groupId) {
 
     if (!container) return;
 
-    show($("groupMessagesLoading"));
+    const loadingState = $("groupMessagesLoading");
+    show(loadingState);
 
+    // Keep the loader node mounted. Replacing all children here used to
+    // detach it permanently, so reopening another group could not show its
+    // first-paint state consistently.
     container.replaceChildren();
+    if (loadingState) container.appendChild(loadingState);
 
     const messagesQuery = query(
         collection(db, "groups", groupId, "messages"),
-        orderBy("createdAt", "asc"),
+        orderBy("createdAt", "desc"),
         limit(MAX_MESSAGES)
     );
 
@@ -825,9 +841,16 @@ function listenToGroupMessages(groupId) {
             if (groupState.currentGroupId !== groupId) return;
 
             hide($("groupMessagesLoading"));
-            container.replaceChildren();
+            container.querySelectorAll(".group-message").forEach(node => node.remove());
 
-            snapshot.docs.forEach(messageDoc => {
+            if (!snapshot.docs.length) {
+                const empty = document.createElement("div");
+                empty.className = "group-message group-empty-note";
+                empty.innerHTML = "<span>✦</span><strong>A new chapter begins here</strong><small>Send the first message to your group.</small>";
+                container.appendChild(empty);
+            }
+
+            snapshot.docs.slice().reverse().forEach(messageDoc => {
                 renderGroupMessage({
                     id: messageDoc.id,
                     ...messageDoc.data()
@@ -840,8 +863,21 @@ function listenToGroupMessages(groupId) {
             console.error("Group messages error:", error);
 
             hide($("groupMessagesLoading"));
+            if (groupState.currentGroupId !== groupId) return;
 
-            notify("Unable to load group messages.");
+            container.querySelectorAll(".group-message").forEach(node => node.remove());
+            const stateNote = document.createElement("div");
+            stateNote.className = "group-message group-empty-note group-retry-note";
+            stateNote.innerHTML = "<span>↻</span><strong>Messages could not sync</strong><small>Check your connection and try again.</small>";
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "group-retry-button";
+            retry.textContent = "Try again";
+            retry.addEventListener("click", () => listenToGroupMessages(groupId));
+            stateNote.appendChild(retry);
+            container.appendChild(stateNote);
+
+            notify("Unable to sync group messages. You can try again.");
         }
     );
 }
@@ -1050,7 +1086,10 @@ async function sendGroupMessage() {
             message
         );
 
-        await updateDoc(
+        // Saving the message is the delivery-critical operation. Updating the
+        // group preview is secondary and must not make a successfully saved
+        // message appear unsent or encourage duplicate retries.
+        updateDoc(
             doc(db, "groups", groupId),
             {
                 lastMessage: text,
@@ -1058,14 +1097,17 @@ async function sendGroupMessage() {
                 lastSenderId: groupState.user.uid,
                 updatedAt: serverTimestamp()
             }
-        );
+        ).catch(error => {
+            console.warn("Group preview update will retry on the next message:", error);
+        });
+
+        return true;
 
     } catch (error) {
         console.error("Send group message error:", error);
-
         input.value = text;
-
         notify("Unable to send your message.");
+        return false;
     }
 }
 
@@ -2502,13 +2544,20 @@ function groupCallControlNotice() {
 ============================================================ */
 
 function bindGroupSearch() {
-    $("groupSearchInput")?.addEventListener("input", renderGroups);
+    $("groupSearchInput")?.addEventListener("input", event => {
+        const hasQuery = !!event.target.value.trim();
+        const clearButton = $("clearGroupSearch");
+        if (clearButton) clearButton.hidden = !hasQuery;
+        renderGroups();
+    });
 
     $("clearGroupSearch")?.addEventListener("click", () => {
         const input = $("groupSearchInput");
 
         if (input) {
             input.value = "";
+            const clearButton = $("clearGroupSearch");
+            if (clearButton) clearButton.hidden = true;
             renderGroups();
             input.focus();
         }
@@ -2857,6 +2906,81 @@ function bindAllEvents() {
 
 
 /* ============================================================
+   ANDROID NOTIFICATION INLINE GROUP REPLY
+============================================================ */
+
+async function consumePendingGroupNotificationReply() {
+    if (consumePendingGroupNotificationReply.busy || !groupState.user) return false;
+
+    const bridge = window.Capacitor?.Plugins?.IqranixCallBridge;
+    if (!bridge || typeof bridge.getPendingMessageReply !== "function") return false;
+
+    consumePendingGroupNotificationReply.busy = true;
+
+    try {
+        if (typeof bridge.peekPendingMessageReply === "function") {
+            const pending = await bridge.peekPendingMessageReply();
+            if (pending?.pending && pending.conversationId) {
+                const target = new URL("./messages.html", window.location.href);
+                target.searchParams.set("iqranixNotificationReply", "1");
+                target.searchParams.set("iqranixConversationId", pending.conversationId);
+                window.location.replace(target.toString());
+                return false;
+            }
+        }
+
+        const reply = await bridge.getPendingMessageReply();
+        if (!reply?.pending || !reply.groupId || !reply.text) return false;
+
+        const groupId = String(reply.groupId);
+        const snapshot = await getDoc(doc(db, "groups", groupId));
+        if (!snapshot.exists()) throw new Error("This group is no longer available.");
+
+        const group = { id: snapshot.id, ...snapshot.data() };
+        if (!Array.isArray(group.memberIds) || !group.memberIds.includes(groupState.user.uid)) {
+            throw new Error("You are no longer a member of this group.");
+        }
+
+        const existingIndex = groupState.groups.findIndex(item => item.id === groupId);
+        if (existingIndex >= 0) groupState.groups[existingIndex] = group;
+        else groupState.groups.unshift(group);
+
+        await openGroupConversation(groupId);
+
+        const input = $("groupMessageInput");
+        if (!input) throw new Error("The group message composer is unavailable.");
+
+        input.value = String(reply.text).trim().slice(0, 5000);
+        const sent = await sendGroupMessage();
+
+        if (!sent) {
+            input.focus();
+            notify("Your reply is ready in the composer. Tap Send when your connection is restored.");
+        }
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete("iqranixNotificationReply");
+        url.searchParams.delete("iqranixGroupId");
+        window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+        return !!sent;
+
+    } catch (error) {
+        console.error("[IQRANIX] Group notification reply:", error);
+        notify(error?.message || "Unable to send the group notification reply.");
+        return false;
+
+    } finally {
+        consumePendingGroupNotificationReply.busy = false;
+    }
+}
+
+window.addEventListener("focus", consumePendingGroupNotificationReply);
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") consumePendingGroupNotificationReply();
+});
+
+
+/* ============================================================
    INITIALIZE GROUPS
 ============================================================ */
 
@@ -2867,20 +2991,17 @@ async function initializeGroups(user) {
 
     show($("groupsLoading"));
 
-    try {
-        await loadCurrentProfile();
+    // Start the group listener immediately. Profile details and member-search
+    // data are secondary and must not hold the conversation list behind them.
+    listenToGroups();
 
-        await loadUsers();
+    loadCurrentProfile().catch(error => {
+        console.warn("Profile details will be refreshed when needed:", error);
+    });
 
-        listenToGroups();
-
-    } catch (error) {
-        console.error("Group initialization error:", error);
-
-        hide($("groupsLoading"));
-
-        notify("Unable to initialize groups.");
-    }
+    loadUsers().catch(error => {
+        console.warn("Member search data is not ready yet:", error);
+    });
 }
 
 
@@ -2917,6 +3038,7 @@ onAuthStateChanged(auth, async user => {
     groupState.initialized = true;
 
     await initializeGroups(user);
+    await consumePendingGroupNotificationReply();
 });
 
 

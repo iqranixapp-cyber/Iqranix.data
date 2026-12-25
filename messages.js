@@ -28,6 +28,7 @@ import {
     updateDoc,
     query,
     where,
+    orderBy,
     limit,
     onSnapshot,
     serverTimestamp,
@@ -374,6 +375,7 @@ onAuthStateChanged(auth, async user => {
     if (!state.profile) return;
 
     await openConversationFromUrl();
+    await consumePendingNotificationReply();
 });
 
 async function loadUserProfile(user) {
@@ -554,6 +556,7 @@ function renderConversationList() {
     const container = $("conversationList");
     if (!container) return;
 
+    container.dataset.loaded = state.conversationsLoaded ? "true" : "false";
     hide("conversationLoading");
 
     const search = (
@@ -614,6 +617,7 @@ function renderConversationList() {
         const item = document.createElement("button");
         item.type = "button";
         item.className = "conversation-item";
+        if (conversation.id === state.activeConversationId) item.classList.add("active");
         item.dataset.conversationId = conversation.id;
 
         item.innerHTML = `
@@ -670,6 +674,12 @@ async function openConversation(conversationId) {
 
     state.activeConversationId = conversationId;
     state.activeConversation = conversation;
+
+    document.querySelectorAll(".conversation-item").forEach(item => {
+        item.classList.toggle("active", item.dataset.conversationId === conversationId);
+        if (item.dataset.conversationId === conversationId) item.setAttribute("aria-current", "true");
+        else item.removeAttribute("aria-current");
+    });
 
     const name =
         conversation.participantNames?.[otherUid] ||
@@ -739,7 +749,7 @@ async function openConversation(conversationId) {
     );
 
     state.messageUnsubscribe = onSnapshot(
-        query(messagesRef, limit(200)),
+        query(messagesRef, orderBy("createdAt", "desc"), limit(200)),
         snapshot => {
             if (state.activeConversationId !== conversationId) return;
 
@@ -748,10 +758,7 @@ async function openConversation(conversationId) {
                     id: item.id,
                     ...item.data()
                 }))
-                .sort((a, b) =>
-                    getTimestampValue(a.createdAt) -
-                    getTimestampValue(b.createdAt)
-                );
+                .reverse();
 
             const confirmedIds = new Set(state.messages.map(item => item.id));
             state.pendingMessages = state.pendingMessages.filter(item =>
@@ -765,7 +772,25 @@ async function openConversation(conversationId) {
         error => {
             console.error("Message listener:", error);
             hide("messageLoading");
-            toast("Unable to load messages.");
+
+            if (state.activeConversationId !== conversationId) return;
+
+            const container = $("messageList");
+            if (container) {
+                container.replaceChildren();
+                const stateNote = document.createElement("div");
+                stateNote.className = "chat-empty-note chat-retry-note";
+                stateNote.innerHTML = "<span>↻</span><strong>Messages could not sync</strong><small>Check your connection and try again.</small>";
+                const retry = document.createElement("button");
+                retry.type = "button";
+                retry.className = "chat-retry-button";
+                retry.textContent = "Try again";
+                retry.addEventListener("click", () => openConversation(conversationId));
+                stateNote.appendChild(retry);
+                container.appendChild(stateNote);
+            }
+
+            toast("Unable to sync messages. You can try again.");
         }
     );
 
@@ -889,6 +914,13 @@ function renderMessages() {
     );
 
     container.innerHTML = "";
+
+    if (!visibleMessages.length) {
+        const empty = document.createElement("div");
+        empty.className = "chat-empty-note";
+        empty.innerHTML = "<span>✦</span><strong>This is the beginning</strong><small>Send a thoughtful message to start the conversation.</small>";
+        container.appendChild(empty);
+    }
 
     for (const message of visibleMessages) {
         if (version !== state.renderVersion) return;
@@ -2276,6 +2308,91 @@ async function startConversation(person) {
         return false;
     }
 }
+
+
+/* =========================================================
+   ANDROID NOTIFICATION INLINE REPLY
+========================================================= */
+
+async function consumePendingNotificationReply() {
+    if (consumePendingNotificationReply.busy || !state.user) return false;
+
+    const bridge = window.Capacitor?.Plugins?.IqranixCallBridge;
+    if (!bridge || typeof bridge.getPendingMessageReply !== "function") return false;
+
+    consumePendingNotificationReply.busy = true;
+
+    try {
+        if (typeof bridge.peekPendingMessageReply === "function") {
+            const pending = await bridge.peekPendingMessageReply();
+            if (pending?.pending && pending.groupId) {
+                const target = new URL("./group.html", window.location.href);
+                target.searchParams.set("iqranixNotificationReply", "1");
+                target.searchParams.set("iqranixGroupId", pending.groupId);
+                window.location.replace(target.toString());
+                return false;
+            }
+        }
+
+        const reply = await bridge.getPendingMessageReply();
+        if (!reply?.pending || !reply.conversationId || !reply.text) return false;
+
+        const conversationId = String(reply.conversationId);
+        let conversation = state.conversations.find(item => item.id === conversationId);
+
+        if (!conversation) {
+            const snapshot = await getDoc(doc(db, "conversations", conversationId));
+            if (!snapshot.exists()) throw new Error("This conversation is no longer available.");
+
+            conversation = { id: snapshot.id, ...snapshot.data() };
+            if (!Array.isArray(conversation.participants) ||
+                !conversation.participants.includes(state.user.uid)) {
+                throw new Error("You no longer have access to this conversation.");
+            }
+
+            state.conversations.unshift(conversation);
+        }
+
+        if (!Array.isArray(conversation.participants) ||
+            !conversation.participants.includes(state.user.uid)) {
+            throw new Error("You no longer have access to this conversation.");
+        }
+
+        const opened = await openConversation(conversationId);
+        if (!opened) throw new Error("Could not open the conversation.");
+
+        const text = String(reply.text).trim().slice(0, MAX_MESSAGE_LENGTH);
+        const sent = await sendMessage({ type: "text", text });
+
+        if (!sent) {
+            const input = $("messageInput");
+            if (input) {
+                input.value = text;
+                input.focus();
+            }
+            toast("Your reply is ready in the composer. Tap Send when your connection is restored.");
+        }
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete("iqranixNotificationReply");
+        url.searchParams.delete("iqranixConversationId");
+        window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+        return sent;
+
+    } catch (error) {
+        console.error("[IQRANIX] Notification reply:", error);
+        toast(error?.message || "Unable to send the notification reply.");
+        return false;
+
+    } finally {
+        consumePendingNotificationReply.busy = false;
+    }
+}
+
+window.addEventListener("focus", consumePendingNotificationReply);
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") consumePendingNotificationReply();
+});
 
 
 /* =========================================================

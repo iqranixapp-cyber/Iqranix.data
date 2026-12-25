@@ -45,7 +45,10 @@ const MAX_PROCESSED_MESSAGE_IDS = 500;
 const NOTIFIABLE_TYPES = new Set([
     "text",
     "image",
-    "video"
+    "video",
+    "voice",
+    "audio",
+    "document"
 ]);
 
 

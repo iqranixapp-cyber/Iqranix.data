@@ -272,7 +272,40 @@ function injectNotificationBridge(html, htmlFile) {
 }
 
 /* ============================================================
-   7. MAIN BUILD PROCESS
+   7. NATIVE CALL ACTION ROUTER INJECTION
+
+   Android launches the app's default page when a notification
+   action is tapped. Pages other than Messages/Groups need a
+   small bridge that forwards a saved Answer/Decline action to
+   messages.html, where the LiveKit engine is initialized.
+============================================================ */
+
+function injectNativeCallRouter(html, htmlFile) {
+    const pageName = path.basename(htmlFile).toLowerCase();
+
+    if (pageName === "messages.html" || pageName === "group.html") return html;
+    if (html.includes("data-iqranix-call-router")) return html;
+
+    const scriptReference = path.relative(
+        path.dirname(htmlFile),
+        path.join(WWW, "native-call-router.js")
+    ).replace(/\\/g, "/");
+
+    const normalizedReference = scriptReference.startsWith(".")
+        ? scriptReference
+        : "./" + scriptReference;
+
+    const tag = '<script type="module" src="' + normalizedReference + '" data-iqranix-call-router></script>';
+
+    if (/<\/body\s*>/i.test(html)) {
+        return html.replace(/<\/body\s*>/i, tag + "\n</body>");
+    }
+
+    return html + "\n" + tag + "\n";
+}
+
+/* ============================================================
+   8. MAIN BUILD PROCESS
 ============================================================ */
 
 async function main() {
@@ -523,8 +556,13 @@ async function main() {
             ? htmlUpdates.get(htmlFile)
             : fs.readFileSync(htmlFile, "utf8");
 
-        const updatedHtml = injectNotificationBridge(
+        const withNotifications = injectNotificationBridge(
             currentHtml,
+            htmlFile
+        );
+
+        const updatedHtml = injectNativeCallRouter(
+            withNotifications,
             htmlFile
         );
 
