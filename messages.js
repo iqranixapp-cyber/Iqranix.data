@@ -739,7 +739,7 @@ async function openConversation(conversationId) {
     );
 
     state.messageUnsubscribe = onSnapshot(
-        query(messagesRef, limit(200)),
+        query(messagesRef, orderBy("createdAt", "desc"), limit(200)),
         snapshot => {
             if (state.activeConversationId !== conversationId) return;
 
@@ -748,10 +748,7 @@ async function openConversation(conversationId) {
                     id: item.id,
                     ...item.data()
                 }))
-                .sort((a, b) =>
-                    getTimestampValue(a.createdAt) -
-                    getTimestampValue(b.createdAt)
-                );
+                .reverse();
 
             const confirmedIds = new Set(state.messages.map(item => item.id));
             state.pendingMessages = state.pendingMessages.filter(item =>
