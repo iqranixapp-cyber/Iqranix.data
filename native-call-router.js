@@ -29,6 +29,22 @@
                 target.searchParams.set("iqranixCallId", result.callId);
                 target.searchParams.set("iqranixCallAction", result.action);
                 window.location.replace(target.toString());
+                return;
+            }
+
+            // Inline replies are kept in native preferences until the target
+            // Messages/Groups page consumes them after Firebase authentication.
+            if (typeof bridge.peekPendingMessageReply === "function") {
+                const reply = await bridge.peekPendingMessageReply();
+                if (reply?.pending === true) {
+                    routed = true;
+                    const isGroup = typeof reply.groupId === "string" && reply.groupId.length > 0;
+                    const target = new URL(isGroup ? "./group.html" : "./messages.html", window.location.href);
+                    target.searchParams.set("iqranixNotificationReply", "1");
+                    if (isGroup) target.searchParams.set("iqranixGroupId", reply.groupId);
+                    else target.searchParams.set("iqranixConversationId", reply.conversationId || "");
+                    window.location.replace(target.toString());
+                }
             }
         } catch (error) {
             console.warn("[IQRANIX] Could not inspect pending call action:", error);
