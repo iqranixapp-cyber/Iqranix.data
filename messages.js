@@ -1813,6 +1813,9 @@ async function sendAttachment(file, type, context = null) {
                 console.error("R2 cleanup after failed send:", cleanupError);
             }
 
+            const previewIndex = state.objectUrls.indexOf(previewUrl);
+            if (previewIndex >= 0) state.objectUrls.splice(previewIndex, 1);
+            URL.revokeObjectURL(previewUrl);
             return;
         }
 
