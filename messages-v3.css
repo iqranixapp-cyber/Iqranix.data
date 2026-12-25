@@ -351,3 +351,71 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* ---------- Final cascade layer: replace legacy consolidated rules ---------- */
+:root{color-scheme:light!important}
+body[data-iq-theme] .messaging-app{height:100dvh!important;min-height:0!important;width:100%!important;padding:18px!important;background:linear-gradient(145deg,#f8f7f3,#f0eee8)!important;overflow:hidden!important}
+body[data-iq-theme] .inbox-panel{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#fffefa!important;border:1px solid rgba(20,37,61,.08)!important;border-radius:22px!important}
+body[data-iq-theme] .inbox-header,body[data-iq-theme] .chat-header{background:#fffefa!important;border-color:#ebe7df!important}
+body[data-iq-theme] .brand-lockup,body[data-iq-theme] .contact-heading>strong,body[data-iq-theme] .inbox-intro h1,body[data-iq-theme] .conversation-topline strong{color:#1b2c44!important}
+body[data-iq-theme] .brand-copy small,body[data-iq-theme] .intro-subtitle,body[data-iq-theme] .conversation-bottomline p,body[data-iq-theme] .contact-status,body[data-iq-theme] .list-meta,body[data-iq-theme] .inbox-footer{color:#8791a0!important}
+body[data-iq-theme] .brand-mark{background:linear-gradient(145deg,#173656,#091a32)!important;color:#f0dfb9!important;border-color:#c8b083!important}
+body[data-iq-theme] .theme-picker-trigger,body[data-iq-theme] .new-message-button{background:#f7f2e8!important;color:#92713e!important;border-color:#e3d8c4!important}
+body[data-iq-theme] .message-tab{color:#8993a2!important}
+body[data-iq-theme] .message-tab.active{color:#8f703d!important;background:#f6f1e7!important;border-color:#e7dcc7!important}
+body[data-iq-theme] .search-wrap{height:43px!important;min-height:43px!important;margin:0 19px 17px!important;padding:0 11px!important;background:#f8f8f6!important;border:1px solid #e8e5de!important;border-radius:12px!important;box-shadow:none!important;color:#9aa2ad!important}
+body[data-iq-theme] .search-wrap input{color:#1c2c43!important}
+body[data-iq-theme] .search-wrap input::placeholder{color:#a1a8b1!important}
+body[data-iq-theme] .conversation-list{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;padding:0 10px 12px!important}
+body[data-iq-theme] .conversation-item{min-height:76px!important;border:1px solid transparent!important;border-radius:15px!important}
+body[data-iq-theme] .conversation-item:hover,body[data-iq-theme] .conversation-item.active{background:#f6f2e9!important;border-color:#e9dfcd!important}
+body[data-iq-theme] .conversation-item.active{box-shadow:inset 3px 0 #b9975c!important}
+body[data-iq-theme] .conversation-panel{display:flex!important;min-height:0!important;background:#fffefa!important;border:1px solid rgba(20,37,61,.08)!important;border-radius:22px!important}
+body[data-iq-theme] .welcome-screen{background:radial-gradient(circle at 50% 42%,rgba(214,196,158,.18),transparent 34%),radial-gradient(#e9e3d8 .7px,transparent .7px)!important;background-size:auto,24px 24px!important}
+body[data-iq-theme] .welcome-screen h2{color:#1b2c45!important}
+body[data-iq-theme] .welcome-copy{color:#8791a0!important}
+body[data-iq-theme] .chat-area{background-color:#fbfaf7!important;background-image:radial-gradient(rgba(185,149,85,.065) .65px,transparent .65px)!important;background-size:22px 22px!important}
+body[data-iq-theme] .message-row.received .message-bubble{background:#fffefa!important;border:1px solid #e8e5de!important;color:#26364d!important;box-shadow:0 3px 10px rgba(22,39,61,.035)!important}
+body[data-iq-theme] .message-row.sent .message-bubble{background:linear-gradient(145deg,#f3eddf,#eee5d3)!important;border:1px solid #d9c7a2!important;color:#26334a!important}
+body[data-iq-theme] .message-time{color:#9a9da3!important}
+body[data-iq-theme] .message-row.sent .message-time{color:#81745f!important}
+body[data-iq-theme] .composer-area{padding:12px 18px max(12px,env(safe-area-inset-bottom))!important;background:#fffefa!important;border-top:1px solid #ece8df!important}
+body[data-iq-theme] .composer-shell{background:#f8f8f5!important;border:1px solid #e4e1da!important;box-shadow:inset 0 1px 2px rgba(20,37,61,.025)!important}
+body[data-iq-theme] #messageInput{color:#1c2d45!important}
+body[data-iq-theme] .composer-tool{color:#9a7b49!important}
+body[data-iq-theme] .send-button{background:linear-gradient(145deg,#173656,#0b1b32)!important;color:#f2e4c6!important;border-color:#c5ad7d!important}
+body[data-iq-theme] .reply-preview,body[data-iq-theme] .attachment-preview{background:#faf7f0!important;border-color:#e9e1d3!important;color:#46546a!important}
+body[data-iq-theme] .message-context-menu,body[data-iq-theme] .bottom-sheet{background:#fffefa!important;color:#26364d!important;border-color:#e7dfd1!important}
+body[data-iq-theme] .option-row{color:#34435a!important}
+body[data-iq-theme] .iq-audio-player{background:#fffefa!important;border:1px solid #e6e0d4!important;color:#8a7043!important}
+body[data-iq-theme] .iq-audio-play{background:#e8ddc7!important;color:#69522c!important}
+body[data-iq-theme] .iq-audio-waveform span{background:#9a8256!important}
+body[data-iq-theme] .iq-audio-meta{color:#7d8793!important}
+body[data-iq-theme] #attachmentButton{background:#f3eddf!important;color:#9a7b49!important;border-color:#e1d5bd!important}
+#conversationLoading,#messageLoading{display:none!important}
+@media(max-width:899px){
+ html,body{width:100%!important;height:100%!important;min-height:100%!important;overflow:hidden!important}
+ body[data-iq-theme] .messaging-app{display:block!important;position:relative!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#f6f4ef!important}
+ body[data-iq-theme] .inbox-panel{display:flex!important;width:100%!important;height:100dvh!important;min-height:0!important;padding:0 0 calc(62px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ body[data-iq-theme] .conversation-panel{display:none!important;position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+ body[data-iq-theme] .messaging-app.chat-open .inbox-panel{display:none!important}
+ body[data-iq-theme] .messaging-app.chat-open .conversation-panel{display:flex!important}
+ body[data-iq-theme] .active-chat{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
+ body[data-iq-theme] .chat-header{height:64px!important;min-height:64px!important;flex:0 0 64px!important;padding:0 12px!important}
+ body[data-iq-theme] .back-button{display:grid!important;width:36px!important;height:36px!important;flex:0 0 36px!important}
+ body[data-iq-theme] .chat-area{flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;padding:18px 12px 14px!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+ body[data-iq-theme] .composer-area{position:relative!important;z-index:4!important;flex:0 0 auto!important;padding:9px 10px max(9px,env(safe-area-inset-bottom))!important;background:#fffefa!important}
+ body[data-iq-theme] .composer-caption{display:none!important}
+ body[data-iq-theme] .composer-shell{min-height:49px!important}
+ body[data-iq-theme] .composer-tool{width:34px!important;height:36px!important;flex-basis:34px!important}
+ body[data-iq-theme] .send-button{width:37px!important;height:37px!important;flex-basis:37px!important}
+ body[data-iq-theme] .message-bubble{max-width:84%!important}
+ body[data-iq-theme] .pinned-message{margin:7px 10px 0!important}
+ body[data-iq-theme] .reply-preview,body[data-iq-theme] .attachment-preview{margin-left:10px!important;margin-right:10px!important}
+ body.chat-open #communityNavMount,html.iqx-chat-open #communityNavMount{display:none!important}
+}
+@media(min-width:900px){
+ body[data-iq-theme] .messaging-app{display:grid!important;grid-template-columns:minmax(310px,380px) minmax(0,1fr)!important}
+ body[data-iq-theme] .conversation-panel{display:flex!important}
+}
