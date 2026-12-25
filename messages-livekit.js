@@ -2043,80 +2043,56 @@ async function handleParticipantStatuses(documents) {
     const callId = callState.activeCallId;
     const call = callState.activeCall;
 
-    if (!callId || !call || !isHost()) return;
+    if (!callId || !call) return;
 
     const otherParticipants = documents.filter(item => item.id !== callState.user.uid);
 
+    // In a private call, either participant leaving or declining ends the
+    // entire session. Both devices listen for this terminal participant state.
     if (isPrivateCall(call)) {
-        const departed = otherParticipants.find(item =>
-            ["left", "removed"].includes(item.data()?.status)
+        const terminalParticipant = otherParticipants.find(item =>
+            ["left", "removed", "declined"].includes(item.data()?.status)
         );
-        if (departed && callState.declineHandledCallId !== callId) {
+
+        if (terminalParticipant) {
+            if (callState.declineHandledCallId === callId) return;
+
             callState.declineHandledCallId = callId;
             stopRingtones();
-            try {
-                await updateDoc(callRef(callId), {
-                    status: "ended",
-                    endReason: "participant_left",
-                    endedAt: serverTimestamp(),
-                    updatedAt: serverTimestamp()
-                });
-            } catch (error) {
-                console.error("Private call departure finalization:", error);
+
+            if (isHost()) {
+                const terminalStatus = terminalParticipant.data()?.status;
+                try {
+                    await updateDoc(callRef(callId), {
+                        status: "ended",
+                        endReason: terminalStatus === "declined" ? "declined" : "participant_left",
+                        endedAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                } catch (error) {
+                    console.error("Private call departure finalization:", error);
+                }
             }
-            await cleanupCall();
-            return;
-        }
-    }
-
-    const declinedParticipants = otherParticipants.filter(item =>
-        item.data()?.status === "declined"
-    );
-
-    if (!declinedParticipants.length) return;
-
-    if (isPrivateCall(call)) {
-        if (callState.declineHandledCallId === callId) {
-            return;
-        }
-
-        callState.declineHandledCallId = callId;
-
-        stopRingtones();
-
-        try {
-            await updateDoc(callRef(callId), {
-                status: "ended",
-                endReason: "declined",
-                endedAt: serverTimestamp(),
-                updatedAt: serverTimestamp()
-            });
-
-        } catch (error) {
-            console.error(
-                "Private-call decline update:",
-                error
-            );
-
-            notify(
-                "The other person declined, but the call status could not be updated."
-            );
 
             await cleanupCall();
+            return;
         }
 
         return;
     }
+
+    if (!isHost()) return;
+
+    const declinedParticipants = otherParticipants.filter(item =>
+        item.data()?.status === "declined"
+    );
 
     // A single group decline must not end the group call.
     declinedParticipants.forEach(item => {
         if (callState.declinedNotices.has(item.id)) return;
 
         callState.declinedNotices.add(item.id);
-
-        notify(
-            "A participant declined the group call."
-        );
+        notify("A participant declined the group call.");
     });
 }
 
@@ -2929,7 +2905,27 @@ async function endCall() {
     stopRingtones();
 
     try {
-        if (isHost()) {
+        if (isPrivateCall(callState.activeCall)) {
+            // Mark this device as departed first. The other participant also
+            // listens for this record, so the call closes even if the host's
+            // call-document update encounters a transient failure.
+            await updateDoc(
+                participantRef(id, callState.user.uid),
+                {
+                    status: "left",
+                    leftAt: serverTimestamp()
+                }
+            );
+
+            if (isHost()) {
+                await updateDoc(callRef(id), {
+                    status: "ended",
+                    endReason: "host_ended",
+                    endedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+            }
+        } else if (isHost()) {
             await updateDoc(callRef(id), {
                 status: "ended",
                 endReason: "host_ended",
@@ -2937,9 +2933,6 @@ async function endCall() {
                 updatedAt: serverTimestamp()
             });
         } else {
-            // The non-host leaves their participant record. The host's
-            // participant listener converts a private-call departure into
-            // a terminal call state for every connected device.
             await updateDoc(
                 participantRef(id, callState.user.uid),
                 {
