@@ -5,6 +5,7 @@ const EARTH_RADIUS_KM = 6371.0088;
 let latitude = null, longitude = null, altitude = 0, gpsAccuracy = null;
 let qiblaBearing = null, headingTrue = null, headingMagnetic = null, declination = null, headingReferenceKnown = false;
 let compassStarted = false, compassStarting = false, nativeCompass = false, locationWatchId = null;
+let sensorReliable = false;
 let lastHeading = null, smoothHeading = null, orientationSeen = false;
 
 const $ = id => document.getElementById(id);
@@ -142,6 +143,7 @@ function onNativeHeading(data) {
     headingMagnetic = normalize(Number(data.headingMagnetic));
     headingTrue = circularSmooth(normalize(Number(data.headingTrue)));
     headingReferenceKnown = true;
+    sensorReliable = Number(data.accuracy) >= 2;
     declination = Number(data.declination);
     orientationSeen = true;
     $("northReference").textContent = "True";
@@ -165,6 +167,7 @@ function onAbsoluteOrientation(event) {
     // Do not silently apply declination a second time; show the source limitation.
     headingTrue = circularSmooth(raw);
     headingReferenceKnown = false;
+    sensorReliable = false;
     $("sensorAccuracy").textContent = "Unrated";
     $("sensorSource").textContent = "Absolute browser orientation";
     $("accuracyText").textContent = "Browser reports an absolute orientation, but does not expose a dependable sensor accuracy or declination reference here. Treat the live arrow as indicative.";
@@ -179,6 +182,7 @@ function onFallbackOrientation(event) {
         orientationSeen = true;
         headingTrue = circularSmooth(normalize(event.webkitCompassHeading));
         headingReferenceKnown = true;
+        sensorReliable = true;
         $("sensorAccuracy").textContent = "System reported";
         $("sensorSource").textContent = "iOS compass heading";
         $("northReference").textContent = "System";
@@ -199,6 +203,11 @@ function renderCompass() {
     if (!headingReferenceKnown) {
         $("turnValue").textContent = "Verify";
         setStatus("warning", "North reference uncertain", "Your browser does not identify whether this heading is true or magnetic north. Do not rely on the live alignment alone.");
+        return;
+    }
+    if (!sensorReliable) {
+        $("turnValue").textContent = "Check";
+        setStatus("warning", "Compass accuracy is low", "Android reports an unreliable or low-confidence sensor reading. Move away from magnetic interference and follow the device calibration guidance.");
         return;
     }
     $("turnValue").textContent = Math.abs(delta) < 1 ? "Aligned" : (delta > 0 ? "Right " : "Left ") + Math.round(Math.abs(delta)) + "°";
