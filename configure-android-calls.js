@@ -225,6 +225,7 @@ import android.content.Intent;
 import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.RemoteInput;
 
 import com.google.firebase.messaging.RemoteMessage;
 
@@ -360,7 +361,7 @@ public class IqranixCallMessagingService extends MessagingService {
         String channelId = "iqranix_messages_v2";
         int notificationId = ("message:" + (conversationId != null ? conversationId : groupId)).hashCode();
 
-        Notification notification =
+        NotificationCompat.Builder notificationBuilder =
             new NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(getApplicationInfo().icon)
                 .setContentTitle(senderName)
@@ -370,8 +371,42 @@ public class IqranixCallMessagingService extends MessagingService {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
-                .setContentIntent(contentIntent)
+                .setContentIntent(contentIntent);
+
+        if (
+            (conversationId != null && !conversationId.trim().isEmpty()) ||
+            (groupId != null && !groupId.trim().isEmpty())
+        ) {
+            Intent replyIntent = new Intent(this, IqranixMessageReplyReceiver.class);
+            replyIntent.setAction("com.iqranix.app.MESSAGE_REPLY");
+            replyIntent.putExtra("conversationId", conversationId);
+            replyIntent.putExtra("groupId", groupId);
+
+            PendingIntent replyPendingIntent = PendingIntent.getBroadcast(
+                this,
+                notificationId ^ 0x51A7,
+                replyIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE
+            );
+
+            RemoteInput remoteInput = new RemoteInput.Builder("iqranix_reply_text")
+                .setLabel("Write a reply")
                 .build();
+
+            NotificationCompat.Action replyAction =
+                new NotificationCompat.Action.Builder(
+                    0,
+                    "Reply",
+                    replyPendingIntent
+                )
+                .addRemoteInput(remoteInput)
+                .setAllowGeneratedReplies(true)
+                .build();
+
+            notificationBuilder.addAction(replyAction);
+        }
+
+        Notification notification = notificationBuilder.build();
 
         manager.notify(notificationId, notification);
     }
@@ -602,6 +637,83 @@ write(
 );
 
 /* =========================================================
+   NATIVE INLINE MESSAGE REPLY RECEIVER
+========================================================= */
+
+const messageReplyReceiverJava = `package ${packageName};
+
+import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+
+import androidx.core.app.RemoteInput;
+
+public class IqranixMessageReplyReceiver extends BroadcastReceiver {
+
+    public static final String PREFS = "iqranix_pending_message_reply";
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (intent == null) return;
+
+        Bundle results = RemoteInput.getResultsFromIntent(intent);
+        if (results == null) return;
+
+        CharSequence replyValue = results.getCharSequence("iqranix_reply_text");
+        String replyText = replyValue == null ? "" : replyValue.toString().trim();
+        if (replyText.isEmpty()) return;
+
+        String conversationId = intent.getStringExtra("conversationId");
+        String groupId = intent.getStringExtra("groupId");
+        if (
+            (conversationId == null || conversationId.trim().isEmpty()) &&
+            (groupId == null || groupId.trim().isEmpty())
+        ) return;
+
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString("replyText", replyText)
+            .putString("conversationId", conversationId)
+            .putString("groupId", groupId)
+            .putLong("timestamp", System.currentTimeMillis())
+            .apply();
+
+        NotificationManager manager =
+            (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) {
+            String key = groupId != null && !groupId.trim().isEmpty()
+                ? "message:" + groupId
+                : "message:" + conversationId;
+            manager.cancel(key.hashCode());
+        }
+
+        Intent launchIntent = context.getPackageManager()
+            .getLaunchIntentForPackage(context.getPackageName());
+
+        if (launchIntent != null) {
+            launchIntent.putExtra("iqranix_message_reply", true);
+            launchIntent.putExtra("iqranix_conversation_id", conversationId);
+            launchIntent.putExtra("iqranix_group_id", groupId);
+            launchIntent.addFlags(
+                Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                Intent.FLAG_ACTIVITY_SINGLE_TOP |
+                Intent.FLAG_ACTIVITY_NEW_TASK
+            );
+            context.startActivity(launchIntent);
+        }
+    }
+}
+`;
+
+write(
+    path.join(packageDirectory, "IqranixMessageReplyReceiver.java"),
+    messageReplyReceiverJava
+);
+
+/* =========================================================
    CAPACITOR NATIVE CALL ACTION BRIDGE
 ========================================================= */
 
@@ -653,6 +765,49 @@ public class IqranixCallBridgePlugin extends Plugin {
         }
 
         call.resolve(result);
+    }
+
+    private JSObject readPendingMessageReply(boolean consume) {
+        SharedPreferences preferences = getContext().getSharedPreferences(
+            IqranixMessageReplyReceiver.PREFS,
+            Context.MODE_PRIVATE
+        );
+
+        String replyText = preferences.getString("replyText", null);
+        String conversationId = preferences.getString("conversationId", null);
+        String groupId = preferences.getString("groupId", null);
+        long timestamp = preferences.getLong("timestamp", 0L);
+
+        boolean valid = replyText != null &&
+            !replyText.trim().isEmpty() &&
+            (conversationId != null || groupId != null) &&
+            timestamp > 0L &&
+            System.currentTimeMillis() - timestamp <= 900000L;
+
+        JSObject result = new JSObject();
+        result.put("pending", valid);
+
+        if (valid) {
+            result.put("text", replyText);
+            if (conversationId != null) result.put("conversationId", conversationId);
+            if (groupId != null) result.put("groupId", groupId);
+            result.put("timestamp", timestamp);
+            if (consume) preferences.edit().clear().apply();
+        } else if (consume || replyText != null || timestamp != 0L) {
+            preferences.edit().clear().apply();
+        }
+
+        return result;
+    }
+
+    @PluginMethod
+    public void peekPendingMessageReply(PluginCall call) {
+        call.resolve(readPendingMessageReply(false));
+    }
+
+    @PluginMethod
+    public void getPendingMessageReply(PluginCall call) {
+        call.resolve(readPendingMessageReply(true));
     }
 }
 `;
@@ -754,6 +909,11 @@ const serviceRegistration = `
             android:name="${packageName}.IqranixCallActionReceiver"
             android:enabled="true"
             android:exported="false" />
+
+        <receiver
+            android:name="${packageName}.IqranixMessageReplyReceiver"
+            android:enabled="true"
+            android:exported="false" />
 `;
 
 if (!manifest.includes(`${packageName}.IqranixCallMessagingService`)) {
@@ -784,6 +944,7 @@ const checks = [
     path.join(packageDirectory, "IqranixCallMessagingService.java"),
     path.join(packageDirectory, "IqranixCallActionReceiver.java"),
     path.join(packageDirectory, "IqranixCallBridgePlugin.java"),
+    path.join(packageDirectory, "IqranixMessageReplyReceiver.java"),
     path.join(packageDirectory, "IqrPermissionsPlugin.java"),
     mainActivityPath
 ];
@@ -813,6 +974,10 @@ if (!finalManifest.includes(`${packageName}.IqranixCallActionReceiver`)) {
     fail("Call action receiver registration failed.");
 }
 
+if (!finalManifest.includes(`${packageName}.IqranixMessageReplyReceiver`)) {
+    fail("Message reply receiver registration failed.");
+}
+
 console.log("");
 console.log("==========================================");
 console.log(" IQRANIX NATIVE CONFIGURATION READY");
@@ -821,6 +986,7 @@ console.log("Package:", packageName);
 console.log("Firebase service: CREATED");
 console.log("Firebase Messaging SDK: VERIFIED");
 console.log("Answer/Decline receiver: CREATED");
+console.log("Inline message reply receiver: CREATED");
 console.log("Call action bridge: REGISTERED");
 console.log("App Permissions bridge: PRESERVED + REGISTERED");
 console.log("MainActivity: BOTH CUSTOM PLUGINS REGISTERED");
