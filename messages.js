@@ -478,7 +478,6 @@ function initializeApplication() {
     initializeIqranixThemePicker();
     bindEvents();
 
-    hide("conversationLoading");
     hide("conversationEmpty");
 
     setText("contactStatus", "Available");
@@ -500,12 +499,33 @@ function initializeApplication() {
 function listenToConversations() {
     state.conversationUnsubscribe?.();
 
+    const loading = $("conversationLoading");
+    let initialSnapshotReceived = false;
+    let timeoutId = null;
+
+    if (loading && !state.conversationsLoaded) {
+        loading.innerHTML = '<span class="sync-dot" aria-hidden="true"></span><span>Syncing conversations</span>';
+        show(loading);
+        timeoutId = window.setTimeout(() => {
+            if (initialSnapshotReceived || !loading.isConnected) return;
+            loading.innerHTML = '<span class="sync-dot" aria-hidden="true"></span><span>Connection is taking longer than expected.</span><button class="sync-retry-button" type="button">Retry</button>';
+            show(loading);
+            loading.querySelector(".sync-retry-button")?.addEventListener("click", () => {
+                loading.querySelector(".sync-retry-button").disabled = true;
+                listenToConversations();
+            }, { once: true });
+        }, 9000);
+    }
+
     const q = query(
         collection(db, "conversations"),
         where("participants", "array-contains", state.user.uid)
     );
 
     state.conversationUnsubscribe = onSnapshot(q, snapshot => {
+        initialSnapshotReceived = true;
+        if (timeoutId) window.clearTimeout(timeoutId);
+        state.conversationsError = false;
         state.conversations = snapshot.docs.map(item => ({
             id: item.id,
             ...item.data()
@@ -540,15 +560,18 @@ function listenToConversations() {
         renderConversationList();
 
     }, error => {
+        initialSnapshotReceived = true;
+        if (timeoutId) window.clearTimeout(timeoutId);
         console.error("Conversation listener:", error);
 
         state.conversations = [];
         state.conversationsLoaded = true;
+        state.conversationsError = true;
 
         hide("conversationLoading");
         renderConversationList();
 
-        toast("Unable to load conversations. Please check your connection and try again.");
+        toast("Unable to sync conversations. Check your connection and retry.");
     });
 }
 
@@ -588,6 +611,22 @@ function renderConversationList() {
     if (!conversations.length) {
         if (state.conversationsLoaded) {
             show("conversationEmpty");
+            if (state.conversationsError) {
+                setText("conversationEmpty", "");
+                const title = $("conversationEmpty")?.querySelector("strong");
+                const description = $("conversationEmpty")?.querySelector("p");
+                const action = $("startConversationButton");
+                if (title) title.textContent = "Couldn't sync your messages";
+                if (description) description.textContent = "Check your internet connection, then retry. Your conversations have not been deleted.";
+                if (action) action.textContent = "Retry connection";
+            } else {
+                const title = $("conversationEmpty")?.querySelector("strong");
+                const description = $("conversationEmpty")?.querySelector("p");
+                const action = $("startConversationButton");
+                if (title) title.textContent = "Your space is quiet";
+                if (description) description.textContent = "Start a thoughtful conversation with someone in the IQRANIX community.";
+                if (action) action.innerHTML = 'Start a conversation <span>↗</span>';
+            }
         } else {
             hide("conversationEmpty");
         }
@@ -595,6 +634,7 @@ function renderConversationList() {
     }
 
     hide("conversationEmpty");
+    state.conversationsError = false;
 
     conversations.forEach(conversation => {
         const otherUid = getOtherParticipant(conversation);
@@ -2713,10 +2753,15 @@ function bindEvents() {
         openPeopleSearch
     );
 
-    $("startConversationButton")?.addEventListener(
-        "click",
-        openPeopleSearch
-    );
+    $("startConversationButton")?.addEventListener("click", () => {
+        if (state.conversationsError) {
+            state.conversationsError = false;
+            state.conversationsLoaded = false;
+            listenToConversations();
+            return;
+        }
+        openPeopleSearch();
+    });
 
     $("conversationSearch")?.addEventListener(
         "input",
