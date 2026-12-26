@@ -44,3 +44,8 @@ footer{display:flex;align-items:center;justify-content:center;gap:9px;margin:22p
 @media(min-width:540px){.qibla-page{padding-left:24px;padding-right:24px}.compass-shell{width:320px}.hero-panel{padding:22px 20px 16px}.stats-grid{gap:11px}}
 @media(max-width:360px){.qibla-page{padding-left:12px;padding-right:12px}.compass-shell{width:min(278px,78vw)}.bearing-row strong{font-size:30px}.heading-strip{padding:9px 2px}.micro-label{font-size:7px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Rotating compass sound control */
+.compass-sound-toggle{width:100%;min-height:42px;margin:0 0 11px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid rgba(232,204,145,.25);border-radius:13px;background:rgba(232,204,145,.07);color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.2px;transition:background .2s,border-color .2s}
+.compass-sound-toggle i{font-size:12px}
+.compass-sound-toggle[aria-pressed="true"]{background:rgba(232,204,145,.16);border-color:rgba(232,204,145,.58);box-shadow:inset 0 0 0 1px rgba(232,204,145,.06)}
+.qibla-needle{transform-origin:50% 50%;transition:transform .16s linear}
