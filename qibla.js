@@ -7,6 +7,7 @@ let qiblaBearing = null, headingTrue = null, headingMagnetic = null, declination
 let compassStarted = false, compassStarting = false, nativeCompass = false, locationWatchId = null;
 let sensorReliable = false;
 let lastHeading = null, smoothHeading = null, orientationSeen = false;
+let compassSoundEnabled = false, compassAudioContext = null, lastSoundHeading = null, lastSoundAt = 0;
 
 const $ = id => document.getElementById(id);
 const normalize = angle => ((angle % 360) + 360) % 360;
@@ -142,6 +143,7 @@ function onNativeHeading(data) {
     if (!data || !Number.isFinite(Number(data.headingTrue))) return;
     headingMagnetic = normalize(Number(data.headingMagnetic));
     headingTrue = circularSmooth(normalize(Number(data.headingTrue)));
+    playCompassRotationSound(headingTrue);
     headingReferenceKnown = true;
     sensorReliable = Number(data.accuracy) >= 2;
     declination = Number(data.declination);
@@ -166,6 +168,7 @@ function onAbsoluteOrientation(event) {
     // Browser absolute events are not consistently tagged as magnetic or true north.
     // Do not silently apply declination a second time; show the source limitation.
     headingTrue = circularSmooth(raw);
+    playCompassRotationSound(headingTrue);
     headingReferenceKnown = false;
     sensorReliable = false;
     $("sensorAccuracy").textContent = "Unrated";
@@ -187,11 +190,13 @@ function onFallbackOrientation(event) {
         if (Number.isFinite(modelDeclination)) {
             declination = modelDeclination;
             headingTrue = circularSmooth(normalize(headingMagnetic + declination));
+            playCompassRotationSound(headingTrue);
             headingReferenceKnown = true;
             $("northReference").textContent = "True";
             $("declinationValue").textContent = (declination >= 0 ? "+" : "") + declination.toFixed(1) + "°";
         } else {
             headingTrue = circularSmooth(headingMagnetic);
+            playCompassRotationSound(headingTrue);
             headingReferenceKnown = false;
             $("northReference").textContent = "Magnetic";
         }
@@ -212,7 +217,9 @@ function renderCompass() {
     $("compassRing").style.transform = "rotate(" + (-headingTrue) + "deg)";
     if (qiblaBearing === null) return;
     const delta = angleDiff(qiblaBearing, headingTrue);
-    $("qiblaPointer").style.transform = "rotate(" + delta + "deg)";
+    // The Qibla pointer lives inside the compass dial. Its bearing is fixed
+    // relative to north; the entire dial and pointer rotate together with the phone.
+    $("qiblaPointer").style.transform = "rotate(" + qiblaBearing + "deg)";
     if (!headingReferenceKnown) {
         $("turnValue").textContent = "Verify";
         setStatus("warning", "North reference uncertain", "Your browser does not identify whether this heading is true or magnetic north. Do not rely on the live alignment alone.");
@@ -227,6 +234,85 @@ function renderCompass() {
     if (Math.abs(delta) <= 3) setStatus("good", "Qibla aligned", "Your phone is pointing toward the calculated Qibla direction.");
     else if (Math.abs(delta) <= 8) setStatus("good", "Almost aligned", "Make a small adjustment to face the Qibla.");
     else setStatus("warning", "Turn toward the Qibla", "Turn " + (delta > 0 ? "right " : "left ") + Math.round(Math.abs(delta)) + "°.");
+}
+
+function setupCompassSound() {
+    const button = $("compassSoundToggle");
+    if (!button) return;
+    button.addEventListener("click", async () => {
+        compassSoundEnabled = !compassSoundEnabled;
+        if (compassSoundEnabled) {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) throw new Error("Web Audio is unavailable.");
+                if (!compassAudioContext) compassAudioContext = new AudioContextClass();
+                if (compassAudioContext.state === "suspended") await compassAudioContext.resume();
+                button.setAttribute("aria-pressed", "true");
+                button.innerHTML = '<i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>Compass rotation sound: On</span>';
+                if (headingTrue !== null) playCompassRatchet();
+            } catch (error) {
+                compassSoundEnabled = false;
+                button.setAttribute("aria-pressed", "false");
+                button.innerHTML = '<i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Sound unavailable on this browser</span>';
+                console.warn("IQRANIX compass sound unavailable:", error);
+            }
+        } else {
+            button.setAttribute("aria-pressed", "false");
+            button.innerHTML = '<i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>Compass rotation sound: Off</span>';
+        }
+    });
+}
+
+function playCompassRotationSound(heading) {
+    if (!compassSoundEnabled || heading === null || !Number.isFinite(heading)) return;
+    if (lastSoundHeading === null) {
+        lastSoundHeading = heading;
+        return;
+    }
+    const change = angleDiff(heading, lastSoundHeading);
+    if (Math.abs(change) < 4) return;
+    const now = performance.now();
+    if (now - lastSoundAt < 65) return;
+    lastSoundHeading = heading;
+    lastSoundAt = now;
+    playCompassRatchet();
+}
+
+function playCompassRatchet() {
+    if (!compassSoundEnabled || !compassAudioContext || compassAudioContext.state !== "running") return;
+    const ctx = compassAudioContext;
+    const now = ctx.currentTime;
+    // A soft, short filtered-noise scrape with a descending resonant click,
+    // evoking a traditional compass's fine mechanical ratchet without being loud.
+    const length = Math.max(1, Math.floor(ctx.sampleRate * 0.045));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const channel = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) channel[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1650, now);
+    filter.Q.setValueAtTime(1.15, now);
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.0001, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.045, now + 0.004);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+    noise.connect(filter).connect(noiseGain).connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + 0.05);
+
+    const tone = ctx.createOscillator();
+    const toneGain = ctx.createGain();
+    tone.type = "triangle";
+    tone.frequency.setValueAtTime(620, now);
+    tone.frequency.exponentialRampToValueAtTime(310, now + 0.035);
+    toneGain.gain.setValueAtTime(0.0001, now);
+    toneGain.gain.exponentialRampToValueAtTime(0.018, now + 0.003);
+    toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+    tone.connect(toneGain).connect(ctx.destination);
+    tone.start(now);
+    tone.stop(now + 0.045);
 }
 
 function calibrateCompass() {
@@ -246,6 +332,7 @@ function setup() {
     $("refreshLocation").addEventListener("click", () => { requestLocation(); startLocationWatch(); });
     $("enableLocation").addEventListener("click", () => { requestLocation(); startLocationWatch(); });
     $("enableCompass").addEventListener("click", startCompass);
+    setupCompassSound();
     $("calibrateButton").addEventListener("click", () => location.assign("qibla-calibration.html"));
     requestLocation(); startLocationWatch();
     if (window.Capacitor?.isNativePlatform?.()) {
