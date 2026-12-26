@@ -6,7 +6,7 @@
 */
 const RINGTONE_STORAGE_KEY = "iqranixSelectedRingtone";
 const TOTAL_RINGTONES = 30;
-const AUDIO_BASE_URL = new URL("./", document.baseURI).href;
+const AUDIO_BASE_URL = "https://raw.githubusercontent.com/iqranixapp-cyber/Iqranix.data/main/";
 
 let currentAudio = null;
 let currentPlayingButton = null;
@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function getAudioPath(number) {
-    return new URL(`audio${number}.mp3`, AUDIO_BASE_URL).href;
+    return `${AUDIO_BASE_URL}audio${number}.mp3`;
 }
 
 function updateRingtoneCount() {
