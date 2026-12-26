@@ -2,6 +2,10 @@ name: IQRANIX Android Build
 
 'on':
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+      - master
   push:
     branches:
       - main
@@ -129,6 +133,24 @@ jobs:
 
       - name: Configure native full Adhan playback
         run: node configure-android-adhan.js
+
+      - name: Verify all native IQRANIX plugins remain registered
+        working-directory: android
+        shell: bash
+        run: |
+          set -e
+          JAVA_DIR="app/src/main/java/com/iqranix/app"
+          MAIN="$JAVA_DIR/MainActivity.java"
+          test -s "$JAVA_DIR/IqrCompassPlugin.java"
+          test -s "$MAIN"
+          for plugin in IqrPermissionsPlugin IqranixCallBridgePlugin IqrAudioPlugin IqrCompassPlugin IqrAdhanPlugin; do
+            grep -Fq "registerPlugin($plugin.class)" "$MAIN" || {
+              echo "ERROR: $plugin is not registered in MainActivity.java"
+              cat "$MAIN"
+              exit 1
+            }
+          done
+          echo "All five native IQRANIX plugins are registered."
 
       - name: Verify Adhan recordings
         shell: bash
