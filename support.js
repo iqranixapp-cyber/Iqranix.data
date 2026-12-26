@@ -1,54 +1,42 @@
 (function () {
     "use strict";
-    var buttons = Array.from(document.querySelectorAll(".amounts button"));
     var custom = document.getElementById("customAmount");
     var display = document.getElementById("selectedAmount");
     var status = document.getElementById("paymentStatus");
-    var selected = 250;
+    var continueButton = document.getElementById("continueButton");
+    var selected = 0;
 
-    function money(value) {
-        return "KES " + Math.floor(value).toLocaleString("en-KE");
+    function formatAmount(value) {
+        return Math.floor(value).toLocaleString(undefined, { maximumFractionDigits: 0 });
     }
-    function show() {
-        display.textContent = money(selected);
+    function showAmount() {
+        display.textContent = selected > 0 ? formatAmount(selected) : "—";
     }
-    buttons.forEach(function (button) {
-        button.addEventListener("click", function () {
-            selected = Number(button.dataset.amount);
-            custom.value = "";
-            buttons.forEach(function (item) {
-                var active = item === button;
-                item.classList.toggle("active", active);
-                item.setAttribute("aria-pressed", String(active));
-            });
-            show();
-            status.textContent = "Amount selected. Paystack checkout will be connected in the next setup step.";
-        });
-    });
     custom.addEventListener("input", function () {
-        var value = Number(custom.value);
-        buttons.forEach(function (button) {
-            button.classList.remove("active");
-            button.setAttribute("aria-pressed", "false");
-        });
-        if (custom.value.trim() && Number.isFinite(value) && value >= 1 && value <= 1000000) {
+        var raw = custom.value.trim();
+        var value = Number(raw);
+        if (raw && Number.isFinite(value) && value >= 1 && value <= 1000000) {
             selected = Math.floor(value);
-            show();
-            status.textContent = "Custom amount selected. Paystack checkout will be connected in the next setup step.";
+            showAmount();
+            status.textContent = "Your contribution amount is ready. Secure checkout will be connected in the next setup step.";
         } else {
-            display.textContent = "—";
-            status.textContent = "Enter a valid amount between KES 1 and KES 1,000,000.";
+            selected = 0;
+            showAmount();
+            status.textContent = raw ? "Please enter a valid amount greater than zero." : "Enter any amount you feel comfortable contributing.";
         }
     });
-    document.getElementById("continueButton").addEventListener("click", function () {
-        var value = Number(custom.value);
-        if (custom.value.trim() && (!Number.isFinite(value) || value < 1 || value > 1000000)) {
-            status.textContent = "Please enter a valid amount between KES 1 and KES 1,000,000.";
+    continueButton.addEventListener("click", function () {
+        var raw = custom.value.trim();
+        var value = Number(raw);
+        if (!raw || !Number.isFinite(value) || value < 1 || value > 1000000) {
+            status.textContent = "Please enter a valid contribution amount to continue.";
             custom.focus();
             return;
         }
-        status.textContent = "This is the page preview. No payment has been initiated or collected. Secure Paystack checkout will be added after an authorised adult project representative has completed the account setup.";
+        selected = Math.floor(value);
+        showAmount();
+        status.textContent = "This is a preview only. No payment has been initiated or collected. Secure Paystack checkout will be added after the authorised project payment account is ready.";
     });
     document.getElementById("year").textContent = String(new Date().getFullYear());
-    show();
+    showAmount();
 })();
