@@ -1953,3 +1953,16 @@ body.light-theme .support-copy small { color: #45546B; }
     .support-copy small { font-size: 12px; }
     .support-action { font-size: 12px; }
 }
+
+
+/* IQRANIX new community and worship utility cards */
+.ikhwah-card { background-image: url("ibaadah-ikhwah.jpg"); }
+.guard-swalah-section { padding: 4px 17px 18px; }
+.guard-swalah-card {display:flex;align-items:center;gap:12px;min-width:0;padding:15px 16px;border:1px solid rgba(232,204,145,.42);border-radius:17px;background:linear-gradient(115deg,#10294a,#07172f 78%);box-shadow:var(--shadow);text-decoration:none}
+.guard-swalah-icon {width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#f5e3b9,#d5b16c);color:#07172f;font-size:17px}
+.guard-swalah-copy {display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.guard-swalah-copy strong {color:var(--gold-light);font-family:"Playfair Display",serif;font-size:16px}
+.guard-swalah-copy small {color:#c1ccdb;font-size:10px;line-height:1.45}
+.guard-swalah-action {color:var(--gold-light);font-size:10px;font-weight:700;white-space:nowrap}
+.guard-swalah-action i {margin-left:4px}
+@media(max-width:420px){.guard-swalah-card{padding:13px}.guard-swalah-copy strong{font-size:14px}.guard-swalah-action{font-size:9px}}
