@@ -1,47 +1,75 @@
 (function () {
     "use strict";
-    var custom = document.getElementById("customAmount");
-    var display = document.getElementById("selectedAmount");
-    var status = document.getElementById("paymentStatus");
-    var continueButton = document.getElementById("continueButton");
-    var selected = 0;
+    const API = "https://iqranix-support-payments.athmanbilal16.workers.dev";
+    const custom = document.getElementById("customAmount");
+    const emailInput = document.getElementById("supportEmail");
+    const display = document.getElementById("selectedAmount");
+    const status = document.getElementById("paymentStatus");
+    const continueButton = document.getElementById("continueButton");
+    let selected = 0, busy = false;
 
     function formatAmount(value) {
-        return new Intl.NumberFormat(undefined, {
-            style: "currency",
-            currency: "USD",
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }).format(value);
+        return new Intl.NumberFormat(undefined, {style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
     }
-    function showAmount() {
-        display.textContent = selected > 0 ? formatAmount(selected) : "—";
+    function showAmount() { display.textContent = selected > 0 ? formatAmount(selected) : "—"; }
+    function setStatus(message, type) { status.textContent = message; status.dataset.state = type || "info"; }
+    function validAmount() {
+        const raw = custom.value.trim(), value = Number(raw);
+        return raw && Number.isFinite(value) && value >= 1 && value <= 10000 ? Math.round(value * 100) / 100 : 0;
     }
+
     custom.addEventListener("input", function () {
-        var raw = custom.value.trim();
-        var value = Number(raw);
-        if (raw && Number.isFinite(value) && value >= 0.01 && value <= 1000000) {
-            selected = Math.round(value * 100) / 100;
-            showAmount();
-            status.textContent = "Your USD contribution amount is ready. Secure checkout will be connected in the next setup step.";
-        } else {
-            selected = 0;
-            showAmount();
-            status.textContent = raw ? "Please enter a valid amount of at least $0.01." : "Enter any amount you feel comfortable contributing.";
+        selected = validAmount(); showAmount();
+        setStatus(selected ? "Your one-time USD contribution is ready for secure checkout." : "Enter an amount between USD 1 and USD 10,000.");
+    });
+
+    async function verifyReturn() {
+        const params = new URLSearchParams(location.search);
+        const reference = params.get("reference") || params.get("trxref");
+        if (!reference) return;
+        continueButton.disabled = true;
+        setStatus("Checking your payment securely with Paystack…");
+        try {
+            const response = await fetch(API + "/verify", {
+                method:"POST", headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({reference})
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || "We could not verify this transaction yet.");
+            if (result.paid) setStatus("Payment verified successfully. JazakAllahu Khairan for supporting IQRANIX.", "success");
+            else setStatus("This transaction is not confirmed as paid. No successful contribution has been recorded.", "warning");
+        } catch (error) {
+            setStatus(error.message || "Verification could not be completed. Please try again shortly.", "error");
+        } finally {
+            continueButton.disabled = false;
+            history.replaceState({}, document.title, location.pathname + location.hash);
+        }
+    }
+
+    continueButton.addEventListener("click", async function () {
+        if (busy) return;
+        const email = emailInput.value.trim().toLowerCase();
+        selected = validAmount(); showAmount();
+        if (!emailInput.checkValidity() || !email) { setStatus("Please enter a valid email address."); emailInput.focus(); return; }
+        if (!selected) { setStatus("Please enter an amount between USD 1 and USD 10,000."); custom.focus(); return; }
+
+        busy = true; continueButton.disabled = true; continueButton.setAttribute("aria-busy","true");
+        setStatus("Preparing secure Paystack checkout…");
+        try {
+            const response = await fetch(API + "/initialize", {
+                method:"POST", headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({email,amount:selected,currency:"USD"})
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success || !result.authorizationUrl) throw new Error(result.error || "Could not start checkout. Please try again.");
+            setStatus("Opening Paystack's secure checkout…");
+            location.assign(result.authorizationUrl);
+        } catch (error) {
+            setStatus(error.message || "Checkout could not be started. Please try again.", "error");
+            busy = false; continueButton.disabled = false; continueButton.removeAttribute("aria-busy");
         }
     });
-    continueButton.addEventListener("click", function () {
-        var raw = custom.value.trim();
-        var value = Number(raw);
-        if (!raw || !Number.isFinite(value) || value < 0.01 || value > 1000000) {
-            status.textContent = "Please enter a valid USD contribution amount to continue.";
-            custom.focus();
-            return;
-        }
-        selected = Math.round(value * 100) / 100;
-        showAmount();
-        status.textContent = "This is a preview only. No payment has been initiated or collected. Secure Paystack checkout will be added after the authorised project payment account is ready.";
-    });
+
     document.getElementById("year").textContent = String(new Date().getFullYear());
-    showAmount();
+    showAmount(); verifyReturn();
 })();
