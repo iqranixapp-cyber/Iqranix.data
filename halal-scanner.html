@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="halal-scanner.css?v=1">
+  <link rel="stylesheet" href="halal-scanner.css?v=2">
 </head>
 <body>
   <header class="topbar">
@@ -43,7 +43,7 @@
         <div class="camera-placeholder" id="cameraPlaceholder">
           <div class="scan-symbol"><i class="fa-solid fa-barcode"></i></div>
           <strong>Your camera scanner</strong>
-          <span>Position the barcode inside the frame</span>
+          <span>Position a product barcode or QR code inside the frame</span>
         </div>
         <div class="scan-frame" aria-hidden="true"><i></i><b></b><span></span></div>
         <div class="camera-status" id="cameraStatus"><i class="fa-solid fa-camera"></i> Camera is off</div>
@@ -52,15 +52,15 @@
         <button class="primary-btn" id="startCamera"><i class="fa-solid fa-camera"></i> Start camera</button>
         <button class="secondary-btn" id="stopCamera" disabled><i class="fa-solid fa-stop"></i> Stop</button>
       </div>
-      <div class="manual-divider"><span>OR ENTER BARCODE</span></div>
+      <div class="manual-divider"><span>OR ENTER BARCODE / QR CONTENT</span></div>
       <form id="barcodeForm" class="barcode-form">
-        <label for="barcodeInput">Product barcode number</label>
+        <label for="barcodeInput">Barcode number or QR content</label>
         <div class="barcode-entry">
           <i class="fa-solid fa-barcode"></i>
-          <input id="barcodeInput" name="barcode" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="e.g. 5000159484695" required>
+          <input id="barcodeInput" name="barcode" inputmode="text" autocomplete="off" maxlength="500" placeholder="Barcode, QR text or product link" required>
           <button type="submit" aria-label="Search barcode"><i class="fa-solid fa-arrow-right"></i></button>
         </div>
-        <small>Usually 8–14 digits. You can type it if camera scanning is unavailable.</small>
+        <small>Supports common retail barcodes and QR codes. Product QR codes can contain a barcode or GS1 Digital Link.</small>
       </form>
       <p class="privacy-note"><i class="fa-solid fa-lock"></i> Camera access is used only while scanning. No camera image is uploaded.</p>
     </section>
@@ -93,6 +93,7 @@
 
   <footer><span class="footer-mark"><i class="fa-solid fa-mosque"></i></span><strong>IQRANIX</strong><small>SEEK KNOWLEDGE. CHOOSE WITH CARE.</small></footer>
   <div class="toast" id="toast" role="status"></div>
-  <script src="halal-scanner.js?v=1"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script src="halal-scanner.js?v=2"></script>
 </body>
 </html>
