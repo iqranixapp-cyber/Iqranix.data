@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07172f">
+  <meta name="description" content="Scan food product barcodes and review ingredient information with IQRANIX Halal Scanner.">
+  <title>Halal Scanner | IQRANIX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="halal-scanner.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-link" href="index.html" aria-label="Back to Home"><i class="fa-solid fa-arrow-left"></i></a>
+    <a class="brand" href="index.html"><span class="brand-mark"><i class="fa-solid fa-mosque"></i></span><span><strong>IQRANIX</strong><small>YOUR ISLAMIC JOURNEY</small></span></a>
+    <span class="top-tag"><i class="fa-solid fa-shield-halved"></i> FOOD CHECK</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro">
+      <div class="intro-copy">
+        <span class="eyebrow"><span></span> IQRANIX UTILITIES</span>
+        <h1>Halal, with<br><em>more clarity.</em></h1>
+        <p>Scan a barcode to explore product details, ingredient flags and any halal information available in the database.</p>
+      </div>
+      <div class="intro-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-center"><i class="fa-solid fa-barcode"></i><span>حلال</span></div>
+        <i class="fa-solid fa-star star-one"></i><i class="fa-solid fa-star star-two"></i>
+      </div>
+    </section>
+
+    <section class="scanner-card" aria-labelledby="scan-title">
+      <div class="card-heading">
+        <div><span class="eyebrow">PRODUCT LOOKUP</span><h2 id="scan-title">Scan a product</h2></div>
+        <span class="live-pill"><span></span> LIVE SCANNER</span>
+      </div>
+      <div class="camera-stage" id="cameraStage">
+        <video id="cameraVideo" playsinline muted aria-label="Barcode camera preview"></video>
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <div class="scan-symbol"><i class="fa-solid fa-barcode"></i></div>
+          <strong>Your camera scanner</strong>
+          <span>Position the barcode inside the frame</span>
+        </div>
+        <div class="scan-frame" aria-hidden="true"><i></i><b></b><span></span></div>
+        <div class="camera-status" id="cameraStatus"><i class="fa-solid fa-camera"></i> Camera is off</div>
+      </div>
+      <div class="scan-actions">
+        <button class="primary-btn" id="startCamera"><i class="fa-solid fa-camera"></i> Start camera</button>
+        <button class="secondary-btn" id="stopCamera" disabled><i class="fa-solid fa-stop"></i> Stop</button>
+      </div>
+      <div class="manual-divider"><span>OR ENTER BARCODE</span></div>
+      <form id="barcodeForm" class="barcode-form">
+        <label for="barcodeInput">Product barcode number</label>
+        <div class="barcode-entry">
+          <i class="fa-solid fa-barcode"></i>
+          <input id="barcodeInput" name="barcode" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="e.g. 5000159484695" required>
+          <button type="submit" aria-label="Search barcode"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+        <small>Usually 8–14 digits. You can type it if camera scanning is unavailable.</small>
+      </form>
+      <p class="privacy-note"><i class="fa-solid fa-lock"></i> Camera access is used only while scanning. No camera image is uploaded.</p>
+    </section>
+
+    <section class="result-section" id="resultSection" hidden aria-live="polite">
+      <div class="result-topline"><span class="eyebrow">SCAN RESULT</span><span id="resultCode" class="result-code"></span></div>
+      <article class="product-card">
+        <div class="product-image-wrap"><img id="productImage" alt="Product packaging" hidden><div id="productImageFallback"><i class="fa-solid fa-box-open"></i></div></div>
+        <div class="product-info"><span id="productBrand" class="product-brand">PRODUCT DETAILS</span><h2 id="productName">Product name</h2><p id="productMeta">Brand and category information</p></div>
+      </article>
+      <article class="assessment-card" id="assessmentCard">
+        <div class="assessment-icon" id="assessmentIcon"><i class="fa-solid fa-circle-question"></i></div>
+        <div class="assessment-copy"><span class="eyebrow">INGREDIENT REVIEW</span><h3 id="assessmentTitle">Unverified</h3><p id="assessmentText"></p></div>
+      </article>
+      <div class="detail-grid">
+        <article class="detail-card"><span class="detail-label"><i class="fa-solid fa-list-check"></i> INGREDIENTS</span><p id="ingredientsText">No ingredient list available.</p></article>
+        <article class="detail-card"><span class="detail-label"><i class="fa-solid fa-certificate"></i> HALAL INFORMATION</span><p id="halalText">No verified halal certification information was found.</p></article>
+      </div>
+      <div class="flag-card" id="flagCard" hidden><span class="detail-label"><i class="fa-solid fa-magnifying-glass"></i> ITEMS TO CHECK</span><ul id="flagList"></ul></div>
+      <div class="source-line"><i class="fa-solid fa-database"></i> Product information: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a><span id="updatedAt"></span></div>
+      <button class="reset-btn" id="scanAnother"><i class="fa-solid fa-rotate"></i> Scan another product</button>
+    </section>
+
+    <section class="guidance">
+      <div class="guidance-icon"><i class="fa-solid fa-lightbulb"></i></div>
+      <div><h3>What the result means</h3><p>Barcode databases are community-maintained and may be incomplete. Always check the physical packaging and the certifier's details when available.</p></div>
+    </section>
+    <p class="disclaimer">IQRANIX provides ingredient information to support your own checks. It does not issue halal rulings or certify products. Ingredients such as gelatin, flavourings and some additives can have different sources, so an unclear entry is marked for verification rather than automatically declared halal or haram.</p>
+  </main>
+
+  <footer><span class="footer-mark"><i class="fa-solid fa-mosque"></i></span><strong>IQRANIX</strong><small>SEEK KNOWLEDGE. CHOOSE WITH CARE.</small></footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="halal-scanner.js?v=1"></script>
+</body>
+</html>
