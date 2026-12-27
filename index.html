@@ -601,7 +601,7 @@
          SUPPORT IQRANIX — LAST HOME CATEGORY
     ================================================== -->
     <section class="support-iqranix-section content-section" aria-labelledby="support-iqranix-title">
-        <a href="support-iqranix.html" class="support-iqranix-card">
+        <a href="support.html" class="support-iqranix-card">
             <span class="support-icon"><i class="fa-solid fa-heart"></i></span>
             <span class="support-copy">
                 <strong id="support-iqranix-title">Support IQRANIX</strong>
@@ -751,7 +751,7 @@
                 { name: "dawn", start: 5, end: 11, file: "home-hero-dawn.mp4" },
                 { name: "day", start: 11, end: 16, file: "home-hero-day.mp4" },
                 { name: "sunset", start: 16, end: 19, file: "home-hero-sunset.mp4" },
-                { name: "night", start: 19, end: 29, file: "home-hero-sunset.mp4" }
+                { name: "night", start: 19, end: 29, file: "home-hero-night.mp4" }
             ];
             var activePeriod = "";
 
@@ -784,7 +784,7 @@
                 if (!force && period.name === activePeriod) return;
                 activePeriod = period.name;
                 video.pause();
-                video.src = "./" + period.file + "?v=20261225-3";
+                video.src = "./" + period.file + "?v=20261227-1";
                 video.load();
                 playVideo();
             }
