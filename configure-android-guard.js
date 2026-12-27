@@ -9,7 +9,7 @@ if (!fs.existsSync(mainPath)) throw new Error("IQRANIX MainActivity.java is miss
 let manifest = fs.readFileSync(manifestPath, "utf8");
 const permissions = ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.PACKAGE_USAGE_STATS", "android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_SPECIAL_USE", "android.permission.POST_NOTIFICATIONS"];
 for (const p of permissions) {
-  if (!manifest.includes('android:name="' + p + '"')) manifest = manifest.replace(/<manifest\\b[^>]*>/, m => m + '\\n    <uses-permission android:name="' + p + '" />');
+  if (!manifest.includes('android:name="' + p + '"')) manifest = manifest.replace(/<manifest\b[^>]*>/, m => m + '\n    <uses-permission android:name="' + p + '" />');
 }
 if (!manifest.includes("com.iqranix.app.IqranixPrayerGuardService")) {
   manifest = manifest.replace("</application>", `
@@ -212,7 +212,7 @@ fs.writeFileSync(path.join(pkgDir, "IqranixAppGuardPlugin.java"), plugin);
 fs.writeFileSync(path.join(pkgDir, "IqranixPrayerGuardService.java"), service);
 let main = fs.readFileSync(mainPath, "utf8");
 if (!main.includes("registerPlugin(IqranixAppGuardPlugin.class)")) {
-  main = main.replace("super.onCreate(savedInstanceState);", "registerPlugin(IqranixAppGuardPlugin.class);\\n        super.onCreate(savedInstanceState);");
+  main = main.replace("super.onCreate(savedInstanceState);", "registerPlugin(IqranixAppGuardPlugin.class);\n        super.onCreate(savedInstanceState);");
 }
 if (!main.includes("registerPlugin(IqranixAppGuardPlugin.class)")) throw new Error("Could not register Guard plugin.");
 fs.writeFileSync(mainPath, main);
