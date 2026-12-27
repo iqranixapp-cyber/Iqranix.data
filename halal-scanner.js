@@ -140,7 +140,7 @@ function handleScannedValue(raw){
  const value=String(raw||"").trim(),code=extractProductCode(value);
  $("qrContentCard").hidden=false;$("qrContentText").textContent=value;
  const qrLink=$("qrOpenLink");
- if(/^https?:\\/\\//i.test(value)){try{const safe=new URL(value);if(safe.protocol==="https:"||safe.protocol==="http:"){qrLink.href=safe.href;qrLink.hidden=false}else qrLink.hidden=true}catch(e){qrLink.hidden=true}}else qrLink.hidden=true;
+ if(/^https?:\/\//i.test(value)){try{const safe=new URL(value);if(safe.protocol==="https:"||safe.protocol==="http:"){qrLink.href=safe.href;qrLink.hidden=false}else qrLink.hidden=true}catch(e){qrLink.hidden=true}}else qrLink.hidden=true;
  if(code){$("qrContentCard").hidden=true;$("barcodeInput").value=code;lookupProduct(code);return}
  if(/^https?:\/\//i.test(value)){
   const safeUrl=new URL(value);
