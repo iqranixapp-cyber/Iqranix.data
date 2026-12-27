@@ -134,6 +134,9 @@ jobs:
       - name: Configure native full Adhan playback
         run: node configure-android-adhan.js
 
+      - name: Configure native Guard My Swalah
+        run: node configure-android-guard.js
+
       - name: Verify all native IQRANIX plugins remain registered
         working-directory: android
         shell: bash
@@ -143,14 +146,19 @@ jobs:
           MAIN="$JAVA_DIR/MainActivity.java"
           test -s "$JAVA_DIR/IqrCompassPlugin.java"
           test -s "$MAIN"
-          for plugin in IqrPermissionsPlugin IqranixCallBridgePlugin IqrAudioPlugin IqrCompassPlugin IqrAdhanPlugin; do
+          for plugin in IqrPermissionsPlugin IqranixCallBridgePlugin IqrAudioPlugin IqrCompassPlugin IqrAdhanPlugin IqranixAppGuardPlugin; do
             grep -Fq "registerPlugin($plugin.class)" "$MAIN" || {
               echo "ERROR: $plugin is not registered in MainActivity.java"
               cat "$MAIN"
               exit 1
             }
           done
-          echo "All five native IQRANIX plugins are registered."
+          test -s "$JAVA_DIR/IqranixPrayerGuardService.java"
+          grep -Fq 'android.permission.SYSTEM_ALERT_WINDOW' app/src/main/AndroidManifest.xml
+          grep -Fq 'android.permission.PACKAGE_USAGE_STATS' app/src/main/AndroidManifest.xml
+          grep -Fq 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE' app/src/main/AndroidManifest.xml
+          grep -Fq 'com.iqranix.app.IqranixPrayerGuardService' app/src/main/AndroidManifest.xml
+          echo "All native IQRANIX plugins and Guard My Swalah service are registered."
 
       - name: Verify Adhan recordings
         shell: bash
