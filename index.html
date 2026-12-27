@@ -49,7 +49,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- HOME STYLES -->
-    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="home.css?v=20261227-2">
 
     <!-- GitHub Pages PWA: keep the Pages-only scope out of Capacitor's https://localhost origin. -->
     <script>
@@ -205,7 +205,7 @@
         <section class="hero-section">
 
             <div class="hero-background"></div>
-            <video class="hero-cinematic-video" id="home-hero-video" muted playsinline autoplay loop preload="auto" aria-hidden="true"></video>
+            <video class="hero-cinematic-video" id="home-hero-video" muted playsinline autoplay loop preload="metadata" poster="quran-banner.webp" aria-hidden="true"></video>
 <div class="hero-top">
 
                 <div class="welcome-copy">
@@ -406,7 +406,7 @@
             href="quran.html"
             class="feature-banner quran-banner">
 
-            <div class="banner-image quran-image"></div>
+            <div class="banner-image quran-image" data-home-lazy></div>
 
             <div class="banner-content">
 
@@ -433,7 +433,7 @@
         <!-- DAILY INSPIRATION -->
         <section class="inspiration-banner">
 
-            <div class="inspiration-image"></div>
+            <div class="inspiration-image" data-home-lazy></div>
 
             <div class="inspiration-content">
 
@@ -489,7 +489,7 @@
 
                 <a
                     href="community.html"
-                    class="community-card ummah-card">
+                    class="community-card ummah-card" data-home-lazy>
 
                     <span>Our Ummah</span>
 
@@ -498,7 +498,7 @@
 
                 <a
                     href="groups.html"
-                    class="community-card circles-card">
+                    class="community-card circles-card" data-home-lazy>
 
                     <span>Quran Circles</span>
 
@@ -507,7 +507,7 @@
 
                 <a
                     href="stories.html"
-                    class="community-card stories-card">
+                    class="community-card stories-card" data-home-lazy>
 
                     <span>Stories</span>
 
@@ -516,7 +516,7 @@
 
                 <a
                     href="messages.html"
-                    class="community-card messages-card">
+                    class="community-card messages-card" data-home-lazy>
 
                     <span>Messages</span>
 
@@ -554,7 +554,7 @@
         <!-- KIDS QUIZ -->
         <a
             href="kids-quiz.html"
-            class="kids-card kids-quiz-card">
+            class="kids-card kids-quiz-card" data-home-lazy>
 
             <span>Kids Quiz</span>
 
@@ -564,7 +564,7 @@
         <!-- ASMA UL HUSNA -->
         <a
             href="kids-asma-ul-husna.html"
-            class="kids-card kids-asma-card">
+            class="kids-card kids-asma-card" data-home-lazy>
 
             <span>Asma ul Husna</span>
 
@@ -574,7 +574,7 @@
         <!-- ISLAMIC MONTHS -->
         <a
             href="kids-islamic-months.html"
-            class="kids-card kids-months-card">
+            class="kids-card kids-months-card" data-home-lazy>
 
             <span>Islamic Months</span>
 
@@ -584,7 +584,7 @@
         <!-- NASHEEDS -->
         <a
             href="kids-nasheeds.html"
-            class="kids-card kids-nasheeds-card">
+            class="kids-card kids-nasheeds-card" data-home-lazy>
 
             <span>Nasheeds</span>
 
@@ -596,21 +596,6 @@
 
 
     
-    <!-- SUPPORT IQRANIX -->
-    <!-- ==================================================
-         SUPPORT IQRANIX — LAST HOME CATEGORY
-    ================================================== -->
-    <section class="support-iqranix-section content-section" aria-labelledby="support-iqranix-title">
-        <a href="support.html" class="support-iqranix-card">
-            <span class="support-icon"><i class="fa-solid fa-heart"></i></span>
-            <span class="support-copy">
-                <strong id="support-iqranix-title">Support IQRANIX</strong>
-                <small>Help us grow a meaningful digital companion for the Ummah.</small>
-            </span>
-            <span class="support-action">Learn more <i class="fa-solid fa-chevron-right"></i></span>
-        </a>
-    </section>
-
     <!-- GUARD MY SWALAH — FEATURE CARD -->
     <section class="guard-swalah-section content-section" aria-labelledby="guard-swalah-title">
         <a href="guard-my-swalah.html" class="guard-swalah-card">
@@ -637,16 +622,16 @@
         </div>
         <p class="category-intro">Thoughtful tools for Muslim life, wherever you are.</p>
         <div class="discovery-card-grid">
-            <a href="halal-scanner.html" class="discovery-card utility-halal-card">
+            <a href="halal-scanner.html" class="discovery-card utility-halal-card" data-home-lazy>
                 <span>Halal Barcode Scanner</span>
             </a>
-            <a href="islamic-inheritance.html" class="discovery-card utility-inheritance-card">
+            <a href="islamic-inheritance.html" class="discovery-card utility-inheritance-card" data-home-lazy>
                 <span>Islamic Inheritance Calculator</span>
             </a>
-            <a href="quran-recognition.html" class="discovery-card utility-quran-card">
+            <a href="quran-recognition.html" class="discovery-card utility-quran-card" data-home-lazy>
                 <span>Quran Recognition</span>
             </a>
-            <a href="islamic-finance-checker.html" class="discovery-card utility-finance-card">
+            <a href="islamic-finance-checker.html" class="discovery-card utility-finance-card" data-home-lazy>
                 <span>Islamic Finance Checker</span>
             </a>
         </div>
@@ -662,22 +647,38 @@
         </div>
         <p class="category-intro">Explore the stories, heritage and beauty of the Muslim world.</p>
         <div class="discovery-card-grid">
-            <a href="islamic-names.html" class="discovery-card discover-names-card">
+            <a href="islamic-names.html" class="discovery-card discover-names-card" data-home-lazy>
                 <span>Islamic Names</span>
             </a>
-            <a href="islamic-history.html" class="discovery-card discover-history-card">
+            <a href="islamic-history.html" class="discovery-card discover-history-card" data-home-lazy>
                 <span>Islamic History</span>
             </a>
-            <a href="ringtones.html" class="discovery-card discover-ringtones-card">
+            <a href="ringtones.html" class="discovery-card discover-ringtones-card" data-home-lazy>
                 <span>Ringtones</span>
             </a>
-            <a href="civilisations.html" class="discovery-card discover-civilisations-card">
+            <a href="civilisations.html" class="discovery-card discover-civilisations-card" data-home-lazy>
                 <span>Civilisations</span>
             </a>
         </div>
     </section>
 
 
+
+
+    <!-- SUPPORT IQRANIX -->
+    <!-- ==================================================
+         SUPPORT IQRANIX — LAST HOME CATEGORY
+    ================================================== -->
+    <section class="support-iqranix-section content-section" aria-labelledby="support-iqranix-title">
+        <a href="support.html" class="support-iqranix-card">
+            <span class="support-icon"><i class="fa-solid fa-heart"></i></span>
+            <span class="support-copy">
+                <strong id="support-iqranix-title">Support IQRANIX</strong>
+                <small>Help us grow a meaningful digital companion for the Ummah.</small>
+            </span>
+            <span class="support-action">Learn more <i class="fa-solid fa-chevron-right"></i></span>
+        </a>
+    </section>
 
 
     </main>
@@ -740,97 +741,93 @@
 
 
 
-<!-- Time-of-day cinematic hero: loop each clip and switch at the next time window. -->
-    <script>
-        (function () {
-            "use strict";
-            var video = document.getElementById("home-hero-video");
-            if (!video) return;
-
-            var periods = [
-                { name: "dawn", start: 5, end: 11, file: "home-hero-dawn.mp4" },
-                { name: "day", start: 11, end: 16, file: "home-hero-day.mp4" },
-                { name: "sunset", start: 16, end: 19, file: "home-hero-sunset.mp4" },
-                { name: "night", start: 19, end: 29, file: "home-hero-night.mp4" }
-            ];
-            var activePeriod = "";
-
-            video.muted = true;
-            video.defaultMuted = true;
-            video.autoplay = true;
-            video.loop = true;
-            video.playsInline = true;
-            video.preload = "auto";
-
-            function currentPeriod() {
-                var hour = new Date().getHours();
-                for (var i = 0; i < periods.length; i++) {
-                    if (hour >= periods[i].start && hour < periods[i].end) return periods[i];
-                }
-                return periods[3];
-            }
-
-            function playVideo() {
-                var attempt = video.play();
-                if (attempt && typeof attempt.catch === "function") {
-                    attempt.catch(function (error) {
-                        console.info("[IQRANIX] Hero video playback waiting for browser permission:", error);
-                    });
-                }
-            }
-
-            function selectVideo(force) {
-                var period = currentPeriod();
-                if (!force && period.name === activePeriod) return;
-                activePeriod = period.name;
-                video.pause();
-                video.src = "./" + period.file + "?v=20261227-1";
-                video.load();
-                playVideo();
-            }
-
-            video.setAttribute("muted", "");
-            video.setAttribute("playsinline", "");
-            video.setAttribute("webkit-playsinline", "");
-
-            function resumeAfterUserGesture() {
-                if (document.visibilityState === "visible" && video.paused) playVideo();
-            }
-
-            function removeGestureFallbacks() {
-                document.removeEventListener("pointerdown", resumeAfterUserGesture, true);
-                document.removeEventListener("touchstart", resumeAfterUserGesture, true);
-                document.removeEventListener("click", resumeAfterUserGesture, true);
-            }
-
-            video.addEventListener("playing", removeGestureFallbacks);
-            video.addEventListener("canplay", playVideo);
-            video.addEventListener("error", function () {
-                console.error("[IQRANIX] Hero video failed to load:", video.currentSrc, video.error);
-                video.pause();
+<!-- Time-of-day cinematic hero: load only the active clip and wait until it can play. -->
+<script>
+(function () {
+    "use strict";
+    var video = document.getElementById("home-hero-video");
+    if (!video) return;
+    var periods = [
+        { name: "dawn", start: 5, end: 11, file: "home-hero-dawn.mp4" },
+        { name: "day", start: 11, end: 16, file: "home-hero-day.mp4" },
+        { name: "sunset", start: 16, end: 19, file: "home-hero-sunset.mp4" },
+        { name: "night", start: 19, end: 29, file: "home-hero-night.mp4" }
+    ];
+    var activePeriod = "";
+    var playPending = false;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.autoplay = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    function currentPeriod() {
+        var hour = new Date().getHours();
+        for (var i = 0; i < periods.length; i++) {
+            if (hour >= periods[i].start && hour < periods[i].end) return periods[i];
+        }
+        return periods[3];
+    }
+    function playVideo() {
+        if (document.visibilityState !== "visible" || video.readyState < 3 || playPending) return;
+        playPending = true;
+        var attempt = video.play();
+        if (attempt && typeof attempt.then === "function") {
+            attempt.then(function () { playPending = false; }).catch(function (error) {
+                playPending = false;
+                console.info("[IQRANIX] Hero video autoplay deferred:", error);
             });
-            document.addEventListener("pointerdown", resumeAfterUserGesture, true);
-            document.addEventListener("touchstart", resumeAfterUserGesture, true);
-            document.addEventListener("click", resumeAfterUserGesture, true);
+        } else { playPending = false; }
+    }
+    function selectVideo(force) {
+        var period = currentPeriod();
+        if (!force && period.name === activePeriod) return;
+        activePeriod = period.name;
+        video.pause();
+        video.src = "./" + period.file + "?v=20261227-2";
+        video.preload = "metadata";
+        video.load();
+    }
+    function resumeAfterUserGesture() {
+        if (document.visibilityState === "visible" && video.paused) playVideo();
+    }
+    video.addEventListener("loadeddata", playVideo);
+    video.addEventListener("canplay", playVideo);
+    video.addEventListener("error", function () {
+        console.error("[IQRANIX] Hero video failed to load. Poster fallback remains visible.", video.currentSrc, video.error);
+        video.pause();
+    });
+    document.addEventListener("pointerdown", resumeAfterUserGesture, { capture:true, passive:true });
+    document.addEventListener("touchstart", resumeAfterUserGesture, { capture:true, passive:true });
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") { selectVideo(false); playVideo(); }
+        else { video.pause(); }
+    });
+    window.addEventListener("pageshow", function () { selectVideo(false); playVideo(); });
+    window.setInterval(function () { selectVideo(false); playVideo(); }, 60000);
+    selectVideo(true);
+})();
+</script>
 
-            selectVideo(true);
-            window.setInterval(function () {
-                selectVideo(false);
-                if (document.visibilityState === "visible" && video.paused) playVideo();
-            }, 60000);
-
-            document.addEventListener("visibilitychange", function () {
-                if (document.visibilityState === "visible") {
-                    selectVideo(false);
-                    playVideo();
-                }
-            });
-            window.addEventListener("pageshow", function () {
-                selectVideo(false);
-                playVideo();
-            });
-        })();
-    </script>
+<!-- Defer below-the-fold background images until they approach the viewport. -->
+<script>
+(function () {
+    "use strict";
+    var items = document.querySelectorAll("[data-home-lazy]");
+    if (!items.length) return;
+    function reveal(item) { item.classList.add('home-media-ready'); item.removeAttribute('data-home-lazy'); }
+    if (!("IntersectionObserver" in window)) { items.forEach(reveal); return; }
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) { reveal(entry.target); observer.unobserve(entry.target); }
+        });
+    }, { rootMargin: "320px 0px" });
+    items.forEach(function (item) { observer.observe(item); });
+})();
+</script>
 
     <!-- HOME JAVASCRIPT -->
     <script type="module" src="home.js"></script>
