@@ -60,7 +60,7 @@ async function startCamera(){
 }
 async function detectNative(){
  if(!detector||!stream||searching)return;
- try{if(video.readyState>=2){const found=await detector.detect(video);if(found?.length){searching=true;const raw=found[0].rawValue;stopCamera();handleScannedValue(raw);return}}}catch(e){console.debug("Scanner frame:",e)}
+ try{if(video.readyState>=2){const found=await detector.detect(video);if(found?.length){searching=false;const raw=found[0].rawValue;stopCamera();handleScannedValue(raw);return}}}catch(e){console.debug("Scanner frame:",e)}
  if(stream)scanLoop=requestAnimationFrame(detectNative);
 }
 function normalize(s){return String(s||"").toLowerCase().replace(/[_-]/g," ").replace(/\s+/g," ").trim()}
