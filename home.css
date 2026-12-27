@@ -1968,3 +1968,184 @@ body.light-theme .support-copy small { color: #45546B; }
 @media(max-width:420px){.guard-swalah-card{padding:13px}.guard-swalah-copy strong{font-size:14px}.guard-swalah-action{font-size:9px}}
 
 .ikhwah-card { background-image: url("ibaadah-ikhwah.jpg"); }
+
+
+/* =========================================================
+   HOME RESPONSIVE REFINEMENT — NARROW AND MID-SIZE PHONES
+   Prevent hero collisions, squeezed cards and horizontal overflow.
+========================================================= */
+html, body { width: 100%; max-width: 100%; }
+body { overflow-x: clip; }
+.home-page { width: 100%; min-width: 0; }
+.topbar, .hero-section, .content-section,
+.worship-section, .feature-banner, .inspiration-banner {
+    min-width: 0;
+}
+.hero-top { grid-template-columns: minmax(0, 1fr) minmax(112px, 38vw); }
+.welcome-copy, .hero-top > *, .hero-bottom > * { min-width: 0; }
+.prayer-widget { width: min(190px, 100%); }
+.date-pill { flex: 1 1 145px; }
+.date-pill strong, .date-pill span { overflow-wrap: anywhere; }
+.hero-bottom { flex-wrap: wrap; }
+.hero-bottom .gold-button { max-width: 100%; }
+.community-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.discovery-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.discovery-card { min-height: 116px; }
+.guard-swalah-section { padding: 5px 17px 22px; }
+.guard-swalah-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 142px;
+    padding: 19px 20px;
+    overflow: hidden;
+    border: 1px solid rgba(232,204,145,.58);
+    border-radius: 21px;
+    background:
+        radial-gradient(circle at 94% 8%, rgba(232,204,145,.17), transparent 34%),
+        linear-gradient(115deg, #17365f 0%, #0b2040 58%, #07172f 100%);
+    box-shadow: 0 12px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+    text-decoration: none;
+}
+.guard-swalah-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 190px;
+    height: 190px;
+    right: -58px;
+    top: -76px;
+    border: 1px solid rgba(232,204,145,.18);
+    border-radius: 50%;
+    box-shadow: 0 0 0 18px rgba(232,204,145,.035), 0 0 0 38px rgba(232,204,145,.025);
+}
+.guard-swalah-art {
+    width: 62px;
+    height: 62px;
+    flex: 0 0 62px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 19px;
+    background: linear-gradient(145deg, #f5e3b9, #d5b16c);
+    color: #07172f;
+    font-size: 27px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.2);
+}
+.guard-swalah-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+.guard-swalah-eyebrow {
+    color: #e8cc91;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+.guard-swalah-copy strong {
+    color: #fff0ce;
+    font: 700 20px/1.15 "Playfair Display", serif;
+}
+.guard-swalah-copy small {
+    max-width: 510px;
+    color: #d1dbea;
+    font-size: 11px;
+    line-height: 1.55;
+}
+.guard-swalah-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+    padding: 8px 12px;
+    border: 1px solid rgba(232,204,145,.48);
+    border-radius: 30px;
+    color: #f5e3b9;
+    background: rgba(7,23,47,.3);
+    font-size: 10px;
+    font-weight: 800;
+}
+.guard-swalah-corner {
+    align-self: flex-start;
+    color: rgba(245,227,185,.75);
+    font-size: 14px;
+}
+body.light-theme .guard-swalah-card {
+    background: linear-gradient(115deg,#fffdf7,#f0e7d5 65%,#e9dfca);
+    border-color: rgba(128,91,25,.38);
+}
+body.light-theme .guard-swalah-copy strong { color: #102b59; }
+body.light-theme .guard-swalah-copy small { color: #45546b; }
+body.light-theme .guard-swalah-eyebrow,
+body.light-theme .guard-swalah-action { color: #805b19; }
+body.light-theme .guard-swalah-action { background: rgba(255,255,255,.55); }
+body.light-theme .guard-swalah-corner { color: rgba(128,91,25,.6); }
+
+/* The four community shortcuts remain evenly sized after Ikhwah moves
+   to the Ibaadah area. The utility/discover tiles become two columns
+   on phones so labels remain readable and tappable. */
+.ikhwah-card { display: none !important; }
+@media (max-width: 420px) {
+    .topbar { gap: 6px; padding-left: 10px; padding-right: 10px; }
+    .header-actions { gap: 4px; }
+    .header-icon { width: 36px; height: 36px; }
+    .brand { gap: 5px; }
+    .brand-mark { font-size: 23px; }
+    .brand-copy strong { font-size: 16px; letter-spacing: 1px; }
+    .brand-copy small { font-size: 8px; }
+    .hero-section { min-height: 0; padding: 22px 13px 18px; }
+    .hero-top {
+        grid-template-columns: minmax(0, 1fr) minmax(108px, 36vw);
+        gap: 5px;
+        min-height: 0;
+    }
+    .prayer-widget { width: 100%; }
+    .prayer-widget-content { width: 82%; gap: 3px; }
+    .prayer-mosque { font-size: 18px; }
+    .prayer-label { font-size: 9px; }
+    .next-prayer-name { font-size: clamp(15px, 4.6vw, 19px); }
+    .prayer-countdown { font-size: clamp(15px, 4.7vw, 20px); letter-spacing: 0; }
+    .next-prayer-time { font-size: 9px; }
+    .welcome-copy h1 { font-size: clamp(22px, 6.8vw, 27px); }
+    .welcome-copy h2 { font-size: clamp(19px, 5.8vw, 23px); }
+    .greeting { font-size: 11px; }
+    .welcome-message { font-size: 10px; line-height: 1.45; }
+    .hero-bottom { align-items: stretch; gap: 8px; }
+    .date-pill { flex: 1 1 100%; }
+    .hero-bottom .gold-button { width: 100%; }
+    .community-grid { gap: 7px; }
+    .community-card { height: 78px; }
+    .discovery-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .discovery-card { min-height: 105px; }
+    .guard-swalah-card { gap: 11px; padding: 15px 13px; min-height: 132px; }
+    .guard-swalah-art { width: 48px; height: 48px; flex-basis: 48px; border-radius: 15px; font-size: 21px; }
+    .guard-swalah-copy strong { font-size: 17px; }
+    .guard-swalah-copy small { font-size: 10px; }
+    .guard-swalah-corner { display: none; }
+}
+@media (max-width: 340px) {
+    .header-icon { width: 32px; height: 32px; }
+    .brand-copy small { display: none; }
+    .hero-top { grid-template-columns: minmax(0, 1fr) 104px; }
+    .prayer-widget-content { width: 80%; }
+    .prayer-countdown { font-size: 14px; }
+    .community-card span { font-size: 8px; }
+    .guard-swalah-copy strong { font-size: 15px; }
+    .guard-swalah-art { width: 42px; height: 42px; flex-basis: 42px; }
+}
+@media (min-width: 650px) {
+    .discovery-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .guard-swalah-section { padding-left: 30px; padding-right: 30px; }
+    .guard-swalah-card { padding: 23px 26px; min-height: 158px; }
+    .guard-swalah-art { width: 72px; height: 72px; flex-basis: 72px; font-size: 31px; }
+    .guard-swalah-copy strong { font-size: 24px; }
+    .guard-swalah-copy small { font-size: 12px; }
+}
