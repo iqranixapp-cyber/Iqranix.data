@@ -687,9 +687,8 @@ a:focus-visible {
     opacity: 0.55;
 }
 
-.quran-image {
-    background-image: url("quran-banner.webp");
-}
+.quran-image { --home-lazy-image: url("quran-banner.webp"); background-image: none; }
+.quran-image.home-media-ready { background-image: var(--home-lazy-image); }
 
 .feature-banner::after {
     content: "";
@@ -768,16 +767,12 @@ a:focus-visible {
 .inspiration-image {
     position: absolute;
     inset: 0;
-
-    background:
-        linear-gradient(
-            90deg,
-            rgba(7, 23, 47, 0.2),
-            rgba(7, 23, 47, 0.92) 65%
-        ),
-        url("inspiration-banner.webp") center / cover no-repeat;
-
+    --home-lazy-image: url("inspiration-banner.webp");
+    background: none;
     opacity: 0.7;
+}
+.inspiration-image.home-media-ready {
+    background: linear-gradient(90deg, rgba(7, 23, 47, 0.2), rgba(7, 23, 47, 0.92) 65%), var(--home-lazy-image) center / cover no-repeat;
 }
 
 .inspiration-content {
@@ -902,21 +897,13 @@ a:focus-visible {
     line-height: 1.2;
 }
 
-.ummah-card {
-    background-image: url("community-ummah.jpg");
-}
+.ummah-card { --home-lazy-image: url("community-ummah.jpg"); background-image: none; }
 
-.circles-card {
-    background-image: url("community-quran-circles.jpg");
-}
+.circles-card { --home-lazy-image: url("community-quran-circles.jpg"); background-image: none; }
 
-.stories-card {
-    background-image: url("community-stories.jpg");
-}
+.stories-card { --home-lazy-image: url("community-stories.jpg"); background-image: none; }
 
-.messages-card {
-    background-image: url("community-messages.jpg");
-}
+.messages-card { --home-lazy-image: url("community-messages.jpg"); background-image: none; }
 
 /* =========================================================
    BOTTOM NAVIGATION
@@ -1499,24 +1486,16 @@ a:focus-visible {
 }
 
 /* KIDS QUIZ */
-.kids-quiz-card {
-    background-image: url("kids-quiz.jpg");
-}
+.kids-quiz-card { --home-lazy-image: url("kids-quiz.jpg"); background-image: none; }
 
 /* ASMA UL HUSNA */
-.kids-asma-card {
-    background-image: url("kids-99-names.jpg");
-}
+.kids-asma-card { --home-lazy-image: url("kids-99-names.jpg"); background-image: none; }
 
 /* ISLAMIC MONTHS */
-.kids-months-card {
-    background-image: url("kids-islamic-months.jpg");
-}
+.kids-months-card { --home-lazy-image: url("kids-islamic-months.jpg"); background-image: none; }
 
 /* NASHEEDS */
-.kids-nasheeds-card {
-    background-image: url("kids-nasheeds.jpg");
-}
+.kids-nasheeds-card { --home-lazy-image: url("kids-nasheeds.jpg"); background-image: none; }
 
 /* Keep card titles readable */
 .kids-card span {
@@ -1881,14 +1860,14 @@ body.light-theme a:focus-visible {
     line-height: 1.25;
     text-shadow: 0 2px 8px rgba(0,0,0,.75);
 }
-.utility-halal-card { background-image: url("utility-halal-scanner.webp"); }
-.utility-inheritance-card { background-image: url("utility-inheritance.webp"); }
-.utility-quran-card { background-image: url("utility-quran-recognition.webp"); }
-.utility-finance-card { background-image: url("utility-islamic-finance.webp"); }
-.discover-names-card { background-image: url("discover-islamic-names.webp"); }
-.discover-history-card { background-image: url("discover-islamic-history.webp"); }
-.discover-ringtones-card { background-image: url("discover-ringtones.webp"); }
-.discover-civilisations-card { background-image: url("discover-civilisations.webp"); }
+.utility-halal-card { --home-lazy-image: url("utility-halal-scanner.webp"); background-image: none; }
+.utility-inheritance-card { --home-lazy-image: url("utility-inheritance.webp"); background-image: none; }
+.utility-quran-card { --home-lazy-image: url("utility-quran-recognition.webp"); background-image: none; }
+.utility-finance-card { --home-lazy-image: url("utility-islamic-finance.webp"); background-image: none; }
+.discover-names-card { --home-lazy-image: url("discover-islamic-names.webp"); background-image: none; }
+.discover-history-card { --home-lazy-image: url("discover-islamic-history.webp"); background-image: none; }
+.discover-ringtones-card { --home-lazy-image: url("discover-ringtones.webp"); background-image: none; }
+.discover-civilisations-card { --home-lazy-image: url("discover-civilisations.webp"); background-image: none; }
 
 .support-iqranix-section { padding: 5px 17px 32px; }
 .support-iqranix-card {
@@ -2149,3 +2128,8 @@ body.light-theme .guard-swalah-corner { color: rgba(128,91,25,.6); }
     .guard-swalah-copy strong { font-size: 24px; }
     .guard-swalah-copy small { font-size: 12px; }
 }
+
+
+/* Lazy-load Home card artwork only as it approaches the viewport. */
+.community-card.home-media-ready, .kids-card.home-media-ready, .discovery-card.home-media-ready { background-image: var(--home-lazy-image); }
+.hero-cinematic-video { background: #07172F; }
