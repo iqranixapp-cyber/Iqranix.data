@@ -61,9 +61,17 @@
                 body:JSON.stringify({email,amount:selected,currency:"KES"})
             });
             const result = await response.json();
-            if (!response.ok || !result.success || !result.authorizationUrl) throw new Error(result.error || "Could not start checkout. Please try again.");
-            setStatus("Opening Paystack's secure checkout…");
-            location.assign(result.authorizationUrl);
+            if (!response.ok || !result.success) throw new Error(result.error || "Could not start checkout. Please try again.");
+            if (result.accessCode && typeof window.PaystackPop === "function") {
+                setStatus("Opening secure Paystack popup…");
+                const popup = new window.PaystackPop();
+                popup.resumeTransaction(result.accessCode);
+            } else if (result.authorizationUrl) {
+                setStatus("Opening Paystack checkout page…");
+                location.assign(result.authorizationUrl);
+            } else {
+                throw new Error("Paystack did not return a checkout code. Please try again.");
+            }
         } catch (error) {
             setStatus(error.message || "Checkout could not be started. Please try again.", "error");
             busy = false; continueButton.disabled = false; continueButton.removeAttribute("aria-busy");
