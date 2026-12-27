@@ -24,7 +24,7 @@ async function markPrayed(id,button){
  if(!currentUser){toast("Please sign in to continue.");return}
  button.disabled=true;
  try{
-  await updateDoc(doc(db,REQUESTS,id),{prayedBy:arrayUnion(currentUser.uid),prayerCount:increment(1),status:"completed",completedAt:serverTimestamp(),completedBy:currentUser.uid});
+  await updateDoc(doc(db,REQUESTS,id),{prayedBy:arrayUnion(currentUser.uid),prayerCount:increment(1),status:"completed",completedAt:serverTimestamp(),completedBy:currentUser.uid,pilgrimMode:true});
   toast("JazakAllahu khayran. Your du'a has been marked as made.");
 
   // Ask the authenticated notification worker to notify the requester.
