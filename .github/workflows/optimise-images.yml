@@ -74,4 +74,16 @@ jobs:
             exit 0
           fi
           git commit -m "Optimise image assets for faster IQRANIX loading"
-          git push
+          # Another workflow may update main while the images are being processed.
+          # Rebase the image-only commit on the latest main instead of force-pushing.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              echo "Optimised images committed to main."
+              exit 0
+            fi
+            echo "Push raced with another commit; fetching and rebasing again (attempt $attempt)."
+          done
+          echo "Could not push after three safe rebase attempts."
+          exit 1
