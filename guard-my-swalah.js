@@ -1,4 +1,110 @@
-(function(){"use strict";const $=id=>document.getElementById(id);function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),3200)}
-async function check(){const bridge=window.IqranixAppGuard;if(!bridge){$("modeTitle").textContent="Native Android support not installed";$("modeStatus").textContent="NOT ACTIVE";$("modeDescription").textContent="The current IQRANIX build does not yet expose the Android app-guard service. We will not pretend the apps are blocked; this requires a native Android module and permission flow.";$("permissionState").textContent="Native permission checker unavailable";$("setupMessage").textContent="No restrictions are active. Phone and IQRANIX remain unaffected.";toast("Android app-guard bridge is not installed in this build.");return}
- try{const result=await bridge.getStatus();$("modeTitle").textContent=result.enabled?"Focus mode is enabled":"Ready to configure";$("modeStatus").textContent=result.enabled?"ACTIVE":"READY";$("modeDescription").textContent=result.enabled?"Your selected focus schedule is active.":"Choose your prayer schedule and selected apps.";const permission=await bridge.canDrawOverlays();$("permissionState").textContent=permission?"Display-over-apps permission granted":"Display-over-apps permission needed";$("setupMessage").textContent="Phone and IQRANIX are protected exceptions."}catch(e){console.error(e);toast("Could not check Android permissions.")}}
-$("setupButton").addEventListener("click",async()=>{const bridge=window.IqranixAppGuard;if(!bridge){await check();return}try{const permission=await bridge.canDrawOverlays();if(!permission){await bridge.openOverlaySettings();toast("Enable display over other apps, then return here.");return}await check()}catch(e){toast("Android permission settings could not be opened.")}});check();})();
+import { Capacitor, registerPlugin } from "https://esm.sh/@capacitor/core@8.0.0";
+
+const Guard = registerPlugin("IqranixAppGuard");
+const $ = id => document.getElementById(id);
+const native = Capacitor.isNativePlatform();
+
+function toast(message) {
+  const node = $("toast");
+  node.textContent = message;
+  node.classList.add("show");
+  setTimeout(() => node.classList.remove("show"), 3200);
+}
+function selectedPrayers() {
+  return [...document.querySelectorAll('input[name="guardPrayer"]:checked')].map(input => input.value);
+}
+function readPrayerSchedule() {
+  try {
+    const raw = localStorage.getItem("iqranixPrayerSchedule");
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || !data.times || !data.times.Fajr || !data.times.Dhuhr) return null;
+    return data;
+  } catch (error) {
+    console.warn("Could not read IQRANIX prayer timetable", error);
+    return null;
+  }
+}
+async function refreshStatus() {
+  if (!native) {
+    $("modeTitle").textContent = "Android app required";
+    $("modeStatus").textContent = "ANDROID ONLY";
+    $("modeDescription").textContent = "Guard My Swalah uses Android's optional overlay and Usage Access permissions. The web version cannot monitor other apps.";
+    $("permissionState").textContent = "Available in the IQRANIX Android app";
+    $("usagePermissionState").textContent = "Available in the IQRANIX Android app";
+    $("setupMessage").textContent = "No monitoring or restrictions run in the browser.";
+    $("activateGuardButton").disabled = true;
+    $("prayerScheduleState").textContent = "Open this page inside the IQRANIX Android app.";
+    return;
+  }
+  try {
+    const status = await Guard.getStatus();
+    $("permissionState").textContent = status.overlayGranted ? "Display-over-apps permission granted" : "Display-over-apps permission needed";
+    $("usagePermissionState").textContent = status.usageGranted ? "Usage Access permission granted" : "Usage Access permission needed";
+    $("modeTitle").textContent = status.enabled ? "Prayer reminders are active" : "Ready to configure";
+    $("modeStatus").textContent = status.enabled ? "ACTIVE" : "READY";
+    $("modeDescription").textContent = status.enabled
+      ? "Your selected prayer windows are active. Reminders are gentle and dismissible."
+      : "Allow the two Android permissions, choose your prayer windows, then activate reminders.";
+    $("setupMessage").textContent = status.enabled
+      ? "You can pause reminders at any time. Phone, emergency functions and IQRANIX are excluded."
+      : "Nothing is monitored until you grant both permissions and activate this feature.";
+    $("activateGuardButton").disabled = !(status.overlayGranted && status.usageGranted);
+    $("pauseGuardButton").hidden = !status.enabled;
+  } catch (error) {
+    console.error(error);
+    $("modeTitle").textContent = "Android bridge unavailable";
+    $("modeStatus").textContent = "NOT READY";
+    $("modeDescription").textContent = "This installed build does not yet expose the Guard My Swalah native bridge.";
+    $("setupMessage").textContent = "Update IQRANIX to a build that includes the native Guard feature.";
+  }
+  const schedule = readPrayerSchedule();
+  $("prayerScheduleState").textContent = schedule
+    ? "Today's prayer timetable is available. Times will follow your device's local time."
+    : "Open IQRANIX Home once while online to load today's prayer timetable.";
+}
+$("setupButton").addEventListener("click", async () => {
+  if (!native) { toast("Install and open the IQRANIX Android app to set permissions."); return; }
+  try {
+    const status = await Guard.getStatus();
+    if (!status.overlayGranted) {
+      await Guard.openOverlaySettings();
+      toast("Allow IQRANIX to display over other apps, then return here.");
+      return;
+    }
+    if (!status.usageGranted) {
+      await Guard.openUsageAccessSettings();
+      toast("Find IQRANIX in Usage Access and allow access, then return here.");
+      return;
+    }
+    toast("Both Android permissions are already granted.");
+    await refreshStatus();
+  } catch (error) { console.error(error); toast("Could not open Android permission settings."); }
+});
+$("activateGuardButton").addEventListener("click", async () => {
+  if (!native) return;
+  const schedule = readPrayerSchedule();
+  const prayers = selectedPrayers();
+  if (!schedule) { toast("Open IQRANIX Home first so today's prayer times can load."); return; }
+  if (!prayers.length) { toast("Select at least one prayer."); return; }
+  try {
+    const status = await Guard.getStatus();
+    if (!status.overlayGranted || !status.usageGranted) {
+      toast("Grant both Android permissions before activating.");
+      return;
+    }
+    await Guard.startGuard({
+      times: schedule.times,
+      enabledPrayers: prayers,
+      durationMinutes: Number($("durationMinutes").value)
+    });
+    toast("Guard My Swalah is now active.");
+    await refreshStatus();
+  } catch (error) { console.error(error); toast(error?.message || "Could not activate prayer reminders."); }
+});
+$("pauseGuardButton").addEventListener("click", async () => {
+  try { await Guard.stopGuard(); toast("Prayer reminders paused."); await refreshStatus(); }
+  catch (error) { console.error(error); toast("Could not pause reminders."); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshStatus(); });
+refreshStatus();
