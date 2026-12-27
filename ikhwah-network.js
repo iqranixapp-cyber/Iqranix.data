@@ -26,8 +26,29 @@ async function markPrayed(id,button){
  try{
   await updateDoc(doc(db,REQUESTS,id),{prayedBy:arrayUnion(currentUser.uid),prayerCount:increment(1),status:"completed",completedAt:serverTimestamp(),completedBy:currentUser.uid});
   toast("JazakAllahu khayran. Your du'a has been marked as made.");
-  // Push delivery is intentionally handled by the secured server worker,
-  // not directly from the browser. It will be enabled once its endpoint is deployed.
+
+  // Ask the authenticated notification worker to notify the requester.
+  // The worker re-reads and validates the completed Firestore request
+  // before sending, so the browser cannot choose an arbitrary recipient.
+  try {
+   const idToken=await currentUser.getIdToken();
+   const pushResponse=await fetch(FCM_WORKER_URL,{
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json",
+     "Authorization":"Bearer "+idToken
+    },
+    body:JSON.stringify({type:"ikhwah_prayer_completed",requestId:id})
+   });
+   const pushResult=await pushResponse.json().catch(()=>({}));
+   if(!pushResponse.ok||pushResult.success===false){
+    console.warn("[Ikhwah] Prayer was saved, but push notification was not confirmed:",pushResult);
+    toast("Your du'a was marked. The requester notification could not be sent just now.");
+   }
+  }catch(pushError){
+   console.warn("[Ikhwah] Prayer was saved, but push notification failed:",pushError);
+   toast("Your du'a was marked. The requester notification could not be sent just now.");
+  }
  }catch(error){console.error(error);toast("Could not update this request. The database permissions may need the Ikhwah rules.");button.disabled=false}
 }
 function subscribe(){
