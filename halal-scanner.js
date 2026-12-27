@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id);
 const video=$("cameraVideo"),stage=$("cameraStage"),startBtn=$("startCamera"),stopBtn=$("stopCamera"),status=$("cameraStatus");
 let stream=null,detector=null,reader=null,scanLoop=0,searching=false,toastTimer=0,scanControls=null;
 const FIELDS="product_name,product_name_en,brands,quantity,categories,ingredients_text,ingredients_text_en,labels,labels_tags,ingredients_analysis_tags,image_front_url,image_url,countries";
+const HALAL_PROXY="https://iqranix-halal-scanner.athmanbilal16.workers.dev";
 const DATABASES=[
  {name:"Open Food Facts",base:"https://world.openfoodfacts.org"},
  {name:"Open Beauty Facts",base:"https://world.openbeautyfacts.org"},
@@ -112,6 +113,11 @@ async function lookupProduct(code){
  toast("Searching product databases…");
  let lastError=null;
  try{
+  // Preferred route: IQRANIX Cloudflare proxy (server-side User-Agent + CORS).
+  try{
+   const proxied=await fetchWithTimeout(HALAL_PROXY+"/product/"+encodeURIComponent(code),10000);
+   if(proxied.ok){const result=await proxied.json();if(result?.found&&result.product){renderProduct(result.product,code,"Open Food Facts");toast("Product details found.");return}}
+  }catch(proxyError){console.info("[IQRANIX Scanner] Proxy unavailable; trying public endpoints.",proxyError)}
   for(const db of DATABASES){
    for(const version of ["v3.6","v2"]){
     const url=db.base+"/api/"+version+"/product/"+encodeURIComponent(code)+".json?fields="+encodeURIComponent(FIELDS);
