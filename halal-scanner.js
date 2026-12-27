@@ -50,7 +50,7 @@ async function startCamera(){
    reader=new ZXing.BrowserMultiFormatReader();
    stage.classList.add("active");startBtn.disabled=true;stopBtn.disabled=false;setStatus("Starting compatible scanner…");
    scanControls=await reader.decodeFromVideoDevice(undefined,video,(result,error)=>{
-    if(result&&!searching){searching=true;const raw=result.getText();stopCamera();handleScannedValue(raw)}
+    if(result&&!searching){const raw=result.getText();stopCamera();handleScannedValue(raw)}
    });
    setStatus("Camera ready · barcode or QR");return;
   }
@@ -132,7 +132,10 @@ async function lookupProduct(code){
 }
 function handleScannedValue(raw){
  const value=String(raw||"").trim(),code=extractProductCode(value);
- if(code){$("barcodeInput").value=code;lookupProduct(code);return}
+ $("qrContentCard").hidden=false;$("qrContentText").textContent=value;
+ const qrLink=$("qrOpenLink");
+ if(/^https?:\\/\\//i.test(value)){try{const safe=new URL(value);if(safe.protocol==="https:"||safe.protocol==="http:"){qrLink.href=safe.href;qrLink.hidden=false}else qrLink.hidden=true}catch(e){qrLink.hidden=true}}else qrLink.hidden=true;
+ if(code){$("qrContentCard").hidden=true;$("barcodeInput").value=code;lookupProduct(code);return}
  if(/^https?:\/\//i.test(value)){
   const safeUrl=new URL(value);
   $("resultSection").hidden=false;$("resultCode").textContent="QR CODE";
@@ -143,9 +146,9 @@ function handleScannedValue(raw){
   $("ingredientsText").textContent="No product ingredients were provided by this QR code.";
   $("halalText").textContent="A QR link alone is not evidence of halal certification.";
   $("flagCard").hidden=true;$("productImage").hidden=true;$("productImageFallback").hidden=false;
-  $("resultSection").scrollIntoView({behavior:"smooth",block:"start"});toast("QR code read. No product barcode was found in its contents.");return;
+  $("resultSection").scrollIntoView({behavior:"smooth",block:"start"});toast("QR code read. Its contents are displayed below.");return;
  }
- $("resultSection").hidden=true;toast("QR code read, but it does not contain a recognised product code or web link. You can still copy its content from the scanner field.");$("barcodeInput").value=value;
+ $("resultSection").hidden=false;$("resultCode").textContent="QR CODE";$("productName").textContent="QR content decoded";$("productBrand").textContent="QR CONTENT";$("productMeta").textContent="This QR code contains text, not a recognised product identifier."; $("assessmentCard").className="assessment-card";$("assessmentTitle").textContent="Content successfully read";$("assessmentText").textContent="This code was decoded, but it does not identify a product in the supported databases.";$("ingredientsText").textContent="Not applicable to this QR code.";$("halalText").textContent="A QR code is not proof of halal certification.";$("flagCard").hidden=true;$("productImage").hidden=true;$("productImageFallback").hidden=false;$("resultSection").scrollIntoView({behavior:"smooth",block:"start"});toast("QR code read successfully.");$("barcodeInput").value=value;
 }
 function submitLookup(raw){
  const value=String(raw||"").trim(),code=extractProductCode(value);
