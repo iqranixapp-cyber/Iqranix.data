@@ -11,11 +11,11 @@ function render(){
  const open=allRequests.filter(x=>x.status==="open");
  $("openCount").textContent=open.length;$("openTabCount").textContent=open.length;
  const list=$("requestList"),items=allRequests.filter(x=>x.status===filter);
- if(!items.length){list.innerHTML='<div class="empty-state"><i class="fa-solid fa-hands-praying"></i><b>'+(filter==="open"?"No open requests just yet":"No completed requests yet")+'</b><span>'+(filter==="open"?"Be the first to share a request.":"Completed du'a will appear here.")+'</span></div>';return}
+ if(!items.length){list.innerHTML='<div class="empty-state"><i class="fa-solid fa-hands-praying"></i><b>'+(filter==="open"?"No open requests just yet":"No completed requests yet")+'</b><span>'+(filter==="open"?"Be the first to share a request.":"Completed dua will appear here.")+'</span></div>';return}
  list.innerHTML=items.map(item=>{
   const own=item.requesterUid===currentUser?.uid,doneBy=(item.prayedBy||[]).includes(currentUser?.uid);
   const who=item.isAnonymous?"A member":(item.requesterName||"IQRANIX Member");
-  return '<article class="request-item" data-id="'+escapeText(item.id)+'"><div class="request-meta"><span class="avatar"><i class="fa-solid fa-hands-praying"></i></span><div><div class="request-author">'+escapeText(who)+'</div><div class="request-date">'+dateLabel(item.createdAt)+'</div></div><span class="request-status">'+(item.status==="completed"?"REMEMBERED":"OPEN REQUEST")+'</span></div><p class="request-text">'+escapeText(item.requestText)+'</p><div class="request-foot"><span class="prayed-count"><i class="fa-solid fa-heart"></i> '+Number(item.prayerCount||0)+' remembered</span>'+(item.status==="open"&&!own?'<button class="pray-button" data-pray="'+escapeText(item.id)+'" '+(doneBy?"disabled":"")+'><i class="fa-solid fa-check"></i> '+(doneBy?"You have prayed":"I have prayed")+'</button>':item.status==="completed"?'<span class="prayed-count">Du'a marked as made</span>':"")+'</div></article>';
+  return '<article class="request-item" data-id="'+escapeText(item.id)+'"><div class="request-meta"><span class="avatar"><i class="fa-solid fa-hands-praying"></i></span><div><div class="request-author">'+escapeText(who)+'</div><div class="request-date">'+dateLabel(item.createdAt)+'</div></div><span class="request-status">'+(item.status==="completed"?"REMEMBERED":"OPEN REQUEST")+'</span></div><p class="request-text">'+escapeText(item.requestText)+'</p><div class="request-foot"><span class="prayed-count"><i class="fa-solid fa-heart"></i> '+Number(item.prayerCount||0)+' remembered</span>'+(item.status==="open"&&!own?'<button class="pray-button" data-pray="'+escapeText(item.id)+'" '+(doneBy?"disabled":"")+'><i class="fa-solid fa-check"></i> '+(doneBy?"You have prayed":"I have prayed")+'</button>':item.status==="completed"?'<span class="prayed-count">Dua marked as made</span>':"")+'</div></article>';
  }).join("");
  list.querySelectorAll("[data-pray]").forEach(btn=>btn.addEventListener("click",()=>markPrayed(btn.dataset.pray,btn)));
 }
@@ -31,7 +31,7 @@ async function markPrayed(id,button){
 }
 function subscribe(){
  if(stopListening)stopListening();
- const q=query(collection(db,REQUESTS),where("status","in",["open","completed"]),orderBy("createdAt","desc"),limit(100));
+ const q=query(collection(db,REQUESTS),orderBy("createdAt","desc"),limit(100));
  stopListening=onSnapshot(q,snap=>{allRequests=snap.docs.map(d=>({id:d.id,...d.data()}));render()},error=>{console.error("[Ikhwah]",error);$("requestList").innerHTML='<div class="empty-state"><i class="fa-solid fa-lock"></i><b>Prayer board unavailable</b><span>Sign-in or Firestore security rules may need configuration.</span></div>'});
 }
 onAuthStateChanged(auth,user=>{currentUser=user;if(user){subscribe()}else{if(stopListening)stopListening();allRequests=[];$("requestList").innerHTML='<div class="empty-state"><i class="fa-solid fa-user-lock"></i><b>Sign in to view the prayer board</b><span>Ikhwah Network is for signed-in IQRANIX members.</span></div>';$("openCount").textContent="—"}});
