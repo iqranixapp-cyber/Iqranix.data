@@ -1,0 +1,77 @@
+name: Optimise IQRANIX Images
+
+on:
+  push:
+    paths:
+      - ".github/workflows/optimise-images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: optimise-iqranix-images
+  cancel-in-progress: false
+
+jobs:
+  optimise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
+      - name: Optimise large root-level images without changing filenames
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          count=0
+          for file in *.jpg *.jpeg *.png *.webp; do
+            [ -f "$file" ] || continue
+            bytes=$(stat -c%s "$file")
+            if [ "$bytes" -lt 250000 ]; then
+              continue
+            fi
+            tmp="${file%.*}.optimised.${file##*.}"
+            ext="${file##*.}"
+            case "$ext" in
+              jpg|jpeg)
+                magick "$file" -auto-orient -strip -resize '1800x1800>' -sampling-factor 4:2:0 -quality 82 "$tmp"
+                ;;
+              webp)
+                magick "$file" -auto-orient -strip -resize '1800x1800>' -quality 80 -define webp:method=6 "$tmp"
+                ;;
+              png)
+                magick "$file" -auto-orient -strip -resize '1800x1800>' -define png:compression-level=9 "$tmp"
+                ;;
+            esac
+            if [ -s "$tmp" ] && [ "$(stat -c%s "$tmp")" -lt "$bytes" ]; then
+              mv "$tmp" "$file"
+              echo "Optimised $file: $bytes -> $(stat -c%s "$file") bytes"
+            else
+              rm -f "$tmp"
+              echo "Kept $file (already smaller or no safe size reduction)"
+            fi
+            count=$((count+1))
+          done
+          echo "Checked $count large root-level images."
+
+      - name: Commit optimised images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u -- '*.jpg' '*.jpeg' '*.png' '*.webp'
+          if git diff --cached --quiet; then
+            echo "No image changes to commit."
+            exit 0
+          fi
+          git commit -m "Optimise image assets for faster IQRANIX loading"
+          git push
