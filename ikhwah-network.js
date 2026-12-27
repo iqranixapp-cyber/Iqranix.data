@@ -3,6 +3,7 @@ import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.17.1/fir
 import {collection,addDoc,query,where,orderBy,limit,onSnapshot,doc,updateDoc,arrayUnion,increment,serverTimestamp,getDoc} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 const REQUESTS="ikhwahPrayerRequests";
+const FCM_WORKER_URL="https://iqranix-fcm-notifications.athmanbilal16.workers.dev";
 let currentUser=null,allRequests=[],filter="open",stopListening=null,pilgrimMode=false;
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3500)}
 function escapeText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
