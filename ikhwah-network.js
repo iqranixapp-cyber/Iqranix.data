@@ -3,7 +3,7 @@ import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.17.1/fir
 import {collection,addDoc,query,where,orderBy,limit,onSnapshot,doc,updateDoc,arrayUnion,increment,serverTimestamp,getDoc} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 const REQUESTS="ikhwahPrayerRequests";
-let currentUser=null,allRequests=[],filter="open",stopListening=null;
+let currentUser=null,allRequests=[],filter="open",stopListening=null,pilgrimMode=false;
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3500)}
 function escapeText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function dateLabel(value){const d=value?.toDate?value.toDate():value?new Date(value):null;return d&&!isNaN(d)?d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"Recently"}
@@ -15,7 +15,7 @@ function render(){
  list.innerHTML=items.map(item=>{
   const own=item.requesterUid===currentUser?.uid,doneBy=(item.prayedBy||[]).includes(currentUser?.uid);
   const who=item.isAnonymous?"A member":(item.requesterName||"IQRANIX Member");
-  return '<article class="request-item" data-id="'+escapeText(item.id)+'"><div class="request-meta"><span class="avatar"><i class="fa-solid fa-hands-praying"></i></span><div><div class="request-author">'+escapeText(who)+'</div><div class="request-date">'+dateLabel(item.createdAt)+'</div></div><span class="request-status">'+(item.status==="completed"?"REMEMBERED":"OPEN REQUEST")+'</span></div><p class="request-text">'+escapeText(item.requestText)+'</p><div class="request-foot"><span class="prayed-count"><i class="fa-solid fa-heart"></i> '+Number(item.prayerCount||0)+' remembered</span>'+(item.status==="open"&&!own?'<button class="pray-button" data-pray="'+escapeText(item.id)+'" '+(doneBy?"disabled":"")+'><i class="fa-solid fa-check"></i> '+(doneBy?"You have prayed":"I have prayed")+'</button>':item.status==="completed"?'<span class="prayed-count">Dua marked as made</span>':"")+'</div></article>';
+  return '<article class="request-item" data-id="'+escapeText(item.id)+'"><div class="request-meta"><span class="avatar"><i class="fa-solid fa-hands-praying"></i></span><div><div class="request-author">'+escapeText(who)+'</div><div class="request-date">'+dateLabel(item.createdAt)+'</div></div><span class="request-status">'+(item.status==="completed"?"REMEMBERED":"OPEN REQUEST")+'</span></div><p class="request-text">'+escapeText(item.requestText)+'</p><div class="request-foot"><span class="prayed-count"><i class="fa-solid fa-heart"></i> '+Number(item.prayerCount||0)+' remembered</span>'+(item.status==="open"&&!own&&pilgrimMode?'<button class="pray-button" data-pray="'+escapeText(item.id)+'" '+(doneBy?"disabled":"")+'><i class="fa-solid fa-check"></i> '+(doneBy?"You have prayed":"I have prayed")+'</button>':item.status==="completed"?'<span class="prayed-count">Dua marked as made</span>':"")+'</div></article>';
  }).join("");
  list.querySelectorAll("[data-pray]").forEach(btn=>btn.addEventListener("click",()=>markPrayed(btn.dataset.pray,btn)));
 }
@@ -48,3 +48,11 @@ $("requestForm").addEventListener("submit",async e=>{
 });
 document.querySelectorAll("[data-filter]").forEach(btn=>btn.addEventListener("click",()=>{filter=btn.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===btn));render()}));
 $("refreshRequests").addEventListener("click",()=>{if(stopListening){stopListening();subscribe()}});
+$("pilgrimModeToggle").addEventListener("click",()=>{
+ pilgrimMode=!pilgrimMode;
+ $("pilgrimModeToggle").textContent=pilgrimMode?"Exit pilgrim mode":"Enter pilgrim mode";
+ $("pilgrimModeToggle").setAttribute("aria-pressed",String(pilgrimMode));
+ $("pilgrimModeToggle").classList.toggle("active",pilgrimMode);
+ render();
+ toast(pilgrimMode?"Pilgrim mode enabled. Mark requests only after making du'a.":"Pilgrim mode disabled.");
+});
