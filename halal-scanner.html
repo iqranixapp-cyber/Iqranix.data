@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="halal-scanner.css?v=2">
+  <link rel="stylesheet" href="halal-scanner.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -80,7 +80,8 @@
         <article class="detail-card"><span class="detail-label"><i class="fa-solid fa-certificate"></i> HALAL INFORMATION</span><p id="halalText">No verified halal certification information was found.</p></article>
       </div>
       <div class="flag-card" id="flagCard" hidden><span class="detail-label"><i class="fa-solid fa-magnifying-glass"></i> ITEMS TO CHECK</span><ul id="flagList"></ul></div>
-      <div class="source-line"><i class="fa-solid fa-database"></i> Product information: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a><span id="updatedAt"></span></div>
+      <div class="source-line"><i class="fa-solid fa-database"></i> Product information: <a id="sourceLink" href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a><span id="updatedAt"></span></div>
+      <div class="detail-card qr-content-card" id="qrContentCard" hidden><span class="detail-label"><i class="fa-solid fa-qrcode"></i> DECODED QR CONTENT</span><p id="qrContentText"></p><a id="qrOpenLink" class="qr-open-link" href="#" target="_blank" rel="noopener" hidden>Open scanned link <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
       <button class="reset-btn" id="scanAnother"><i class="fa-solid fa-rotate"></i> Scan another product</button>
     </section>
 
@@ -94,6 +95,6 @@
   <footer><span class="footer-mark"><i class="fa-solid fa-mosque"></i></span><strong>IQRANIX</strong><small>SEEK KNOWLEDGE. CHOOSE WITH CARE.</small></footer>
   <div class="toast" id="toast" role="status"></div>
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-  <script src="halal-scanner.js?v=2"></script>
+  <script src="halal-scanner.js?v=3"></script>
 </body>
 </html>
