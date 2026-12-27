@@ -1966,3 +1966,5 @@ body.light-theme .support-copy small { color: #45546B; }
 .guard-swalah-action {color:var(--gold-light);font-size:10px;font-weight:700;white-space:nowrap}
 .guard-swalah-action i {margin-left:4px}
 @media(max-width:420px){.guard-swalah-card{padding:13px}.guard-swalah-copy strong{font-size:14px}.guard-swalah-action{font-size:9px}}
+
+.ikhwah-card { background-image: url("ibaadah-ikhwah.jpg"); }
