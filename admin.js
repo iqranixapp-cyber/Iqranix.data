@@ -4,7 +4,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
 const API_BASE = "https://iqranix-admin-api.athmanbilal16.workers.dev";
 const HEALTH_URL = API_BASE + "/health";
 const $ = (id) => document.getElementById(id);
-const views = {
+const views = {\n  verified: ["Verified accounts","Open the existing secure verification management module.","✧"],
   overview: ["Overview","A central view of IQRANIX operations, security and platform health.","◈"],
   members: ["Member management","Member profiles, account status, restrictions and verified badges.","♙"],
   community: ["Community management","Posts, comments, stories, reports and moderation queues.","◎"],
@@ -57,8 +57,8 @@ function showView(name) {
   setText("page-description", description);
   setText("module-title", title);
   setText("module-description", description);
-  setText("module-emblem", emblem);
-  $("verification-link").classList.toggle("hidden", name !== "members");
+  setText("module-emblem", emblem);\n  if (name === "verified") { $("verification-link").classList.remove("hidden"); }
+  $("verification-link").classList.toggle("hidden", name !== "members" && name !== "verified");
   $("sidebar").classList.remove("open");
   $("mobile-scrim").classList.remove("show");
 }
