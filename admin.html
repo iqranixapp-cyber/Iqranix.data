@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#07172f">
   <title>Administration Centre | IQRANIX</title>
-  <link rel="stylesheet" href="./admin.css">
-  <script type="module" src="./admin.js"></script>
+  <link rel="stylesheet" href="./admin.css?v=20261229-3">
+  <script type="module" src="./admin.js?v=20261229-3"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -20,6 +20,7 @@
       <nav class="nav-list">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">◈</span>Overview</button>
         <button class="nav-item" data-view="members"><span class="nav-icon">♙</span>Members</button>
+        <a class="nav-item nav-anchor" href="./admin-verification.html"><span class="nav-icon">✧</span>Verified accounts</a>
         <button class="nav-item" data-view="community"><span class="nav-icon">◎</span>Community</button>
         <button class="nav-item" data-view="media"><span class="nav-icon">▷</span>Videos & Media</button>
         <button class="nav-item" data-view="marketplace"><span class="nav-icon">▦</span>IQMart</button>
@@ -63,7 +64,7 @@
           </div>
 
           <div class="charts-grid">
-            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Member growth</h3><p>New registrations and active members</p></div><span class="muted-tag">AWAITING DATA</span></div><div class="viz-frame" id="member-growth-chart"><div class="viz-grid"></div><div class="viz-empty"><span>⌁</span><b>Member analytics not connected</b><small>Connect a server-side aggregate endpoint to display verified daily totals.</small></div></div><div class="viz-axis"><span>Daily registrations</span><span>Active members</span></div></article>
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Member growth</h3><p>New registrations and active members</p></div><span class="muted-tag">AWAITING DATA</span></div><div class="viz-frame" id="member-growth-chart"><div class="viz-grid"></div><div class="viz-empty"><span aria-hidden="true">⌁</span><div class="viz-empty-copy"><b>Member analytics not connected</b><small>Connect a server-side aggregate endpoint to display verified daily totals.</small></div></div></div><div class="viz-axis"><span>Daily registrations</span><span>Active members</span></div></article>
             <article class="panel chart-panel"><div class="panel-heading"><div><h3>Platform content mix</h3><p>Posts, reels, stories and listings</p></div><span class="muted-tag">AWAITING DATA</span></div><div class="donut-wrap" id="content-mix-chart"><div class="donut-empty"><span>◌</span></div><div class="donut-copy"><b>Content distribution</b><small>Awaiting verified counts</small></div></div><div class="donut-legend"><span><i class="legend-gold"></i>Posts</span><span><i class="legend-blue"></i>Reels</span><span><i class="legend-violet"></i>Stories</span><span><i class="legend-rose"></i>Listings</span></div></article>
           </div>
           <div class="dashboard-grid">
@@ -91,6 +92,7 @@
           <div class="bottom-grid">
             <article class="panel"><div class="panel-heading"><div><h3>Quick management</h3><p>Frequently used administration areas</p></div></div><div class="quick-grid">
               <button class="quick-action" data-view="members"><span>♙</span><b>Member accounts</b><small>Profiles and account status</small></button>
+              <a class="quick-action" href="./admin-verification.html"><span>✧</span><b>Verified accounts</b><small>Grant, revoke and check badges</small></a>
               <a class="quick-action" href="./admin-verification.html"><span>✧</span><b>Verified badges</b><small>Open existing verification module</small></a>
               <button class="quick-action" data-view="media"><span>▷</span><b>Video & media</b><small>Media operations and reports</small></button>
               <button class="quick-action" data-view="security"><span>⬡</span><b>Security centre</b><small>Access and audit controls</small></button>
