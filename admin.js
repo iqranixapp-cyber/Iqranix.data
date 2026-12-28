@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
 
 const API_BASE = "https://iqranix-admin-api.athmanbilal16.workers.dev";
 const HEALTH_URL = API_BASE + "/health";
+const VERIFICATION_API = "https://iqranix-admin-verification.athmanbilal16.workers.dev";
 const $ = (id) => document.getElementById(id);
 const views = {
   verified: ["Verified accounts","Open the existing secure verification management module.","✧"],
@@ -52,7 +53,8 @@ function showView(name) {
     button.classList.toggle("active", button.dataset.view === name);
   });
   $("overview-view").classList.toggle("hidden", name !== "overview");
-  $("module-view").classList.toggle("hidden", name === "overview");
+  $("members-view").classList.toggle("hidden", name !== "members");
+  $("module-view").classList.toggle("hidden", name === "overview" || name === "members");
   setText("breadcrumb-current", title);
   setText("page-title", name === "overview" ? "Administration overview" : title);
   setText("page-description", description);
@@ -146,8 +148,95 @@ async function refreshHealth() {
   }
 }
 
+
+function setMemberSearchStatus(message, kind = "info") {
+  const node = $("member-search-status");
+  node.textContent = message;
+  node.className = "member-search-status" + (kind === "error" ? " is-error" : kind === "success" ? " is-success" : "");
+}
+function clearMemberResult() {
+  $("member-result").classList.add("hidden");
+  $("member-avatar").style.backgroundImage = "";
+  $("member-avatar").textContent = "IQ";
+}
+function renderMember(member) {
+  const displayName = String(member.displayName || "").trim() || "IQRANIX member";
+  const username = String(member.username || "").trim();
+  const uid = String(member.uid || "").trim();
+  $("member-display-name").textContent = displayName;
+  $("member-handle").textContent = username ? "@" + username : "Username unavailable";
+  $("member-uid").textContent = uid || "Not provided";
+  $("member-account-status").textContent = "Not connected";
+  const verified = member.verified === true;
+  $("member-verified").textContent = verified ? "✓ Verified account" : "Not verified";
+  $("member-verified").classList.toggle("is-verified", verified);
+  const avatar = $("member-avatar");
+  avatar.textContent = escapeInitial(displayName);
+  const photo = typeof member.photoURL === "string" && /^https:\/\//i.test(member.photoURL) ? member.photoURL : "";
+  if (photo) {
+    avatar.style.backgroundImage = 'url("' + photo.replace(/["\\]/g, "") + '")';
+    avatar.textContent = "";
+  } else {
+    avatar.style.backgroundImage = "";
+  }
+  $("member-result").classList.remove("hidden");
+}
+async function searchMemberByUsername(username) {
+  if (!sessionVerified || !currentUser) {
+    setMemberSearchStatus("Administrator session is not verified. Sign in again.", "error");
+    return;
+  }
+  const normalized = username.trim().replace(/^@/, "").toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(normalized)) {
+    setMemberSearchStatus("Enter a valid username (3–20 letters, numbers or underscores).", "error");
+    return;
+  }
+  const button = $("member-search-button");
+  button.disabled = true;
+  button.textContent = "Searching…";
+  clearMemberResult();
+  setMemberSearchStatus("Searching the secure member directory…");
+  try {
+    const token = await currentUser.getIdToken(true);
+    const url = VERIFICATION_API + "/admin/search-member?username=" + encodeURIComponent(normalized);
+    const response = await fetch(url, {
+      method: "GET",
+      headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "error"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 404) {
+      clearMemberResult();
+      setMemberSearchStatus("No member was found with that username.", "error");
+      return;
+    }
+    if (!response.ok || data.success !== true || !data.member || typeof data.member.uid !== "string") {
+      throw new Error(data.error || "The member directory could not complete this search.");
+    }
+    renderMember(data.member);
+    setMemberSearchStatus("Member record found. This view is read-only.", "success");
+  } catch (error) {
+    clearMemberResult();
+    setMemberSearchStatus(error.message || "Member search failed. Please try again.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Search member";
+  }
+}
+function setupMemberSearch() {
+  const form = $("member-search-form");
+  if (!form) return;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void searchMemberByUsername($("member-username").value);
+  });
+}
+
 function start() {
   setupNavigation();
+  setupMemberSearch();
   const refreshButton = $("refresh-dashboard");
   if (refreshButton) refreshButton.addEventListener("click", () => { void refreshHealth(); });
   void refreshHealth();
