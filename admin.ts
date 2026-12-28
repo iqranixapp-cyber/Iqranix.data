@@ -2,7 +2,7 @@
  * Browser entry is admin.js, kept deployment-ready for the existing
  * static GitHub Pages workflow. Keep behavior in sync when extending.
  */
-type AdminView = "overview" | "members" | "community" | "media" | "marketplace" | "ibaadah" | "messages" | "support" | "security" | "staff";
+type AdminView = "overview" | "verified" | "members" | "community" | "media" | "marketplace" | "ibaadah" | "messages" | "support" | "security" | "staff";
 type AdminApiIdentity = { authorized: true; uid: string; email: string | null; emailVerified: boolean; role: "owner" };
 type AdminAnalyticsSnapshot = { generatedAt: string; memberCount: number; activeMemberCount: number; dailyRegistrations: Array<{ date: string; count: number }>; contentCounts: { posts: number; reels: number; stories: number; listings: number } };
 type AdminViewMeta = readonly [title: string, description: string, emblem: string];
