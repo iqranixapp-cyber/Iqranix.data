@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#07172f">
+  <title>Admin Authentication Test | IQRANIX</title>
+  <style>
+    :root{color-scheme:dark;--navy:#07172f;--panel:#102342;--gold:#e8cc91;--muted:#aab7c9;--line:#29405f}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:24px 16px;background:radial-gradient(circle at top,#183456 0,var(--navy) 55%);color:#f7f4ec;font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center}
+    main{width:min(100%,520px);background:rgba(16,35,66,.96);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 55px #0005}
+    .mark{color:var(--gold);letter-spacing:.18em;font-size:12px;font-weight:800}
+    h1{font-size:25px;line-height:1.2;margin:10px 0;color:var(--gold)}
+    p{color:var(--muted)}
+    .status{padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow-wrap:anywhere}
+    .status strong{display:block;color:#fff;margin-bottom:3px}
+    button{width:100%;border:0;border-radius:12px;padding:14px 16px;background:var(--gold);color:#17243a;font-weight:800;font-size:15px;margin-top:12px}
+    button:disabled{opacity:.55}
+    small{display:block;color:var(--muted);margin-top:16px}
+    code{color:var(--gold);overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">IQRANIX · SECURITY</div>
+    <h1>Administrator authentication test</h1>
+    <p>This page checks whether your signed-in Firebase account has the administrator claim. It does not change any account or database records.</p>
+    <div class="status" id="session"><strong>Checking sign-in…</strong>Please wait.</div>
+    <button id="test" disabled>Verify administrator access</button>
+    <div class="status" id="result" aria-live="polite"><strong>Test not run</strong>Sign in to IQRANIX, then run the test.</div>
+    <small>Security note: this page never displays or stores your Firebase ID token. Do not share authentication tokens or private credentials.</small>
+  </main>
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+    const API = "https://iqranix-admin-api.athmanbilal16.workers.dev";
+    const sessionBox = document.getElementById("session");
+    const resultBox = document.getElementById("result");
+    const testButton = document.getElementById("test");
+    let currentUser = null;
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user || null;
+      if (user) {
+        sessionBox.innerHTML = "<strong>Signed in</strong>Firebase account detected. You can now test the administrator claim.";
+        testButton.disabled = false;
+      } else {
+        sessionBox.innerHTML = "<strong>Not signed in</strong>Open IQRANIX, sign in with your administrator account, then return to this page.";
+        testButton.disabled = true;
+      }
+    }, () => {
+      sessionBox.innerHTML = "<strong>Authentication unavailable</strong>Could not read the Firebase sign-in state. Check the Firebase configuration.";
+      testButton.disabled = true;
+    });
+
+    testButton.addEventListener("click", async () => {
+      if (!currentUser) return;
+      testButton.disabled = true;
+      testButton.textContent = "Verifying…";
+      resultBox.innerHTML = "<strong>Test running</strong>Refreshing your Firebase ID token and checking the secure API.";
+
+      try {
+        const idToken = await currentUser.getIdToken(true);
+        const response = await fetch(API + "/admin/me", {
+          method: "GET",
+          headers: { "Authorization": "Bearer " + idToken, "Accept": "application/json" },
+          cache: "no-store"
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok && data.authorized === true) {
+          resultBox.innerHTML = "<strong>Administrator access verified</strong>The API accepted your Firebase token and administrator claim. UID: " + escapeText(data.uid || "not returned") + ".";
+        } else if (response.status === 403) {
+          resultBox.innerHTML = "<strong>Signed in, but not authorized</strong>The server did not find the required admin claim on this token. Confirm you signed in with the account to which the claim was assigned.";
+        } else if (response.status === 401) {
+          resultBox.innerHTML = "<strong>Authentication rejected</strong>The API could not validate the Firebase ID token. Check the Firebase project configuration and Worker deployment.";
+        } else {
+          resultBox.innerHTML = "<strong>Test failed (HTTP " + response.status + ")</strong>" + escapeText(data.error || "Unexpected API response.");
+        }
+      } catch (error) {
+        resultBox.innerHTML = "<strong>Connection or authentication error</strong>" + escapeText(error?.message || "The test could not be completed.");
+      } finally {
+        testButton.disabled = !currentUser;
+        testButton.textContent = "Verify administrator access";
+      }
+    });
+
+    function escapeText(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+  </script>
+</body>
+</html>
