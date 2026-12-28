@@ -146,6 +146,9 @@ async function refreshHealth() {
 
 function start() {
   setupNavigation();
+  const refreshButton = $("refresh-dashboard");
+  if (refreshButton) refreshButton.addEventListener("click", () => { void refreshHealth(); });
+  void refreshHealth();
   showView("overview");
   setText("current-date", new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date()));
   authUnsubscribe = onAuthStateChanged(auth, (user) => { void initializeAdmin(user); }, () => showAccess("Firebase authentication could not be initialized."));
