@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#07172f">
+  <title>Administration Centre | IQRANIX</title>
+  <link rel="stylesheet" href="./admin.css">
+  <script type="module" src="./admin.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Administration navigation">
+      <a class="brand" href="./admin.html" aria-label="IQRANIX Administration home">
+        <span class="brand-mark">IQ</span><span><b>IQRANIX</b><small>ADMINISTRATION CENTRE</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◈</span>Overview</button>
+        <button class="nav-item" data-view="members"><span class="nav-icon">♙</span>Members</button>
+        <button class="nav-item" data-view="community"><span class="nav-icon">◎</span>Community</button>
+        <button class="nav-item" data-view="media"><span class="nav-icon">▷</span>Videos & Media</button>
+        <button class="nav-item" data-view="marketplace"><span class="nav-icon">▦</span>IQMart</button>
+        <button class="nav-item" data-view="ibaadah"><span class="nav-icon">۞</span>Ibaadah</button>
+        <button class="nav-item" data-view="messages"><span class="nav-icon">◇</span>Messages & Calls</button>
+        <button class="nav-item" data-view="support"><span class="nav-icon">✉</span>Support</button>
+      </nav>
+      <div class="side-label side-label-bottom">SYSTEM</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-view="security"><span class="nav-icon">⬡</span>Security & Audit</button>
+        <button class="nav-item" data-view="staff"><span class="nav-icon">♧</span>Staff & Permissions</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="online-dot"></span><span>Admin API connection</span><b id="side-api-state">Checking</b></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="menu-toggle" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><i>/</i><b id="breadcrumb-current">Overview</b></div>
+        <div class="top-actions">
+          <span class="secure-label"><span class="online-dot"></span>SECURE SESSION</span>
+          <div class="user-chip"><span class="avatar" id="user-avatar">IQ</span><span><b id="user-name">Checking access</b><small id="user-role">Verifying administrator</small></span></div>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page-heading">
+          <div><div class="eyebrow">EXECUTIVE MONITORING</div><h1 id="page-title">Administration overview</h1><p id="page-description">A central view of IQRANIX operations, security and platform health.</p></div>
+          <div class="heading-meta"><span class="live-pill"><span class="pulse-dot"></span>LIVE CONNECTION</span><span id="current-date"></span></div>
+        </div>
+
+        <div class="notice notice-info" id="auth-notice" role="status"><span class="notice-symbol">◈</span><div><b>Verifying administrator session</b><p>Checking your Firebase identity and server-side administrator permission.</p></div></div>
+
+        <section id="overview-view" class="view-panel">
+          <div class="section-heading"><div><h2>Platform snapshot</h2><p>Live figures will appear as each trusted data source is connected.</p></div><span class="muted-tag">DATA CONNECTION PENDING</span></div>
+          <div class="kpi-grid">
+            <article class="kpi-card"><div class="kpi-top"><span>Total members</span><span class="kpi-icon blue">♙</span></div><strong class="kpi-value">—</strong><small>Awaiting trusted analytics</small><div class="kpi-foot"><span class="neutral-dot"></span>Not connected</div></article>
+            <article class="kpi-card"><div class="kpi-top"><span>Community activity</span><span class="kpi-icon violet">◎</span></div><strong class="kpi-value">—</strong><small>Posts, comments and stories</small><div class="kpi-foot"><span class="neutral-dot"></span>Not connected</div></article>
+            <article class="kpi-card"><div class="kpi-top"><span>Media library</span><span class="kpi-icon gold">▷</span></div><strong class="kpi-value">—</strong><small>Reels and uploaded media</small><div class="kpi-foot"><span class="neutral-dot"></span>Not connected</div></article>
+            <article class="kpi-card"><div class="kpi-top"><span>Open reports</span><span class="kpi-icon rose">⚑</span></div><strong class="kpi-value">—</strong><small>Items awaiting moderation</small><div class="kpi-foot"><span class="neutral-dot"></span>Not connected</div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel analytics-panel">
+              <div class="panel-heading"><div><h3>Platform activity</h3><p>Member and content activity over time</p></div><span class="muted-tag">AWAITING DATA</span></div>
+              <div class="chart-placeholder">
+                <div class="chart-y-labels"><span>High</span><span>Medium</span><span>Low</span></div>
+                <svg viewBox="0 0 720 190" preserveAspectRatio="none" role="img" aria-label="Empty chart awaiting live analytics data">
+                  <defs><pattern id="grid" width="72" height="47.5" patternUnits="userSpaceOnUse"><path d="M 72 0 L 0 0 0 47.5" fill="none" stroke="#243955" stroke-width="1" stroke-dasharray="3 5"/></pattern></defs>
+                  <rect width="720" height="190" fill="url(#grid)"/>
+                  <path d="M0 145H720M0 95H720M0 47H720" stroke="#243955" stroke-width="1" stroke-dasharray="3 5"/>
+                </svg>
+                <div class="chart-empty"><span>⌁</span><b>Analytics will appear here</b><small>We will connect verified Firestore aggregates, not fabricated figures.</small></div>
+              </div>
+              <div class="chart-legend"><span><i class="legend-gold"></i>Members</span><span><i class="legend-blue"></i>Content activity</span></div>
+            </article>
+            <article class="panel system-panel">
+              <div class="panel-heading"><div><h3>System health</h3><p>Central administration services</p></div><span class="status-indicator" id="system-status">CHECKING</span></div>
+              <div class="service-row"><span class="service-symbol">◆</span><span><b>Admin API</b><small>Firebase token verification</small></span><strong id="api-health">Checking</strong></div>
+              <div class="service-row"><span class="service-symbol">◇</span><span><b>Firebase session</b><small>Administrator identity</small></span><strong id="firebase-health">Checking</strong></div>
+              <div class="service-row"><span class="service-symbol">▤</span><span><b>Analytics pipeline</b><small>Trusted aggregation</small></span><strong class="pending-text">Pending</strong></div>
+              <div class="service-row"><span class="service-symbol">⬡</span><span><b>Audit logging</b><small>Administrative event history</small></span><strong class="pending-text">Pending</strong></div>
+            </article>
+          </div>
+          <div class="bottom-grid">
+            <article class="panel"><div class="panel-heading"><div><h3>Quick management</h3><p>Frequently used administration areas</p></div></div><div class="quick-grid">
+              <button class="quick-action" data-view="members"><span>♙</span><b>Member accounts</b><small>Profiles and account status</small></button>
+              <a class="quick-action" href="./admin-verification.html"><span>✧</span><b>Verified badges</b><small>Open existing verification module</small></a>
+              <button class="quick-action" data-view="media"><span>▷</span><b>Video & media</b><small>Media operations and reports</small></button>
+              <button class="quick-action" data-view="security"><span>⬡</span><b>Security centre</b><small>Access and audit controls</small></button>
+            </div></article>
+            <article class="panel"><div class="panel-heading"><div><h3>Administration activity</h3><p>Trusted audit events will be shown here</p></div></div><div class="empty-state"><span>◷</span><b>No audit feed connected yet</b><small>We will add server-written, tamper-resistant audit events before enabling management actions.</small></div></article>
+          </div>
+        </section>
+
+        <section id="module-view" class="view-panel hidden">
+          <article class="panel module-placeholder"><div class="module-emblem" id="module-emblem">◈</div><div class="eyebrow">MANAGEMENT MODULE</div><h2 id="module-title">Module</h2><p id="module-description">This module is part of the central IQRANIX Administration Centre.</p><div class="notice notice-info compact"><span class="notice-symbol">ⓘ</span><div><b>Secure integration in progress</b><p>We are connecting this module to its real data source and server-authorized actions. No controls will be enabled until the backend permission checks and audit logging are ready.</p></div></div><a class="text-link hidden" id="verification-link" href="./admin-verification.html">Open existing verified badge management →</a></article>
+        </section>
+
+        <footer class="footer"><span> IQRANIX ADMINISTRATION CENTRE</span><span>Protected workspace · Server-authorized access</span></footer>
+      </section>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="mobile-scrim"></div>
+  <section class="access-block hidden" id="access-block"><div class="access-card"><div class="brand-mark large">IQ</div><div class="eyebrow">IQRANIX SECURITY</div><h1>Administrator access required</h1><p id="access-message">This account is not authorized to access the administration centre.</p><a href="./login.html" class="primary-link">Sign in to IQRANIX</a><a href="./" class="secondary-link">Return to IQRANIX</a></div></section>
+</body>
+</html>
