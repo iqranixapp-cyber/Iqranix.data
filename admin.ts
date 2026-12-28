@@ -3,7 +3,7 @@
  * static GitHub Pages workflow. Keep behavior in sync when extending.
  */
 type AdminView = "overview" | "members" | "community" | "media" | "marketplace" | "ibaadah" | "messages" | "support" | "security" | "staff";
-type AdminApiIdentity = { authorized: true; uid: string; email: string | null; emailVerified: boolean; role: "owner" };
+type AdminApiIdentity = { authorized: true; uid: string; email: string | null; emailVerified: boolean; role: "owner" };\ntype AdminAnalyticsSnapshot = { generatedAt: string; memberCount: number; activeMemberCount: number; dailyRegistrations: Array<{ date: string; count: number }>; contentCounts: { posts: number; reels: number; stories: number; listings: number } };
 type AdminViewMeta = readonly [title: string, description: string, emblem: string];
 
 const ADMIN_API_BASE: string = "https://iqranix-admin-api.athmanbilal16.workers.dev";
@@ -36,7 +36,18 @@ async function requestAdminIdentity(user: { uid: string; getIdToken(forceRefresh
   return data as AdminApiIdentity;
 }
 
+function isValidAnalyticsSnapshot(value: unknown): value is AdminAnalyticsSnapshot {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Partial<AdminAnalyticsSnapshot>;
+  const validCount = (n: unknown): n is number => Number.isSafeInteger(n) && (n as number) >= 0;
+  return typeof item.generatedAt === "string" && validCount(item.memberCount) &&
+    validCount(item.activeMemberCount) && Array.isArray(item.dailyRegistrations) &&
+    item.dailyRegistrations.every(row => !!row && typeof row.date === "string" && validCount(row.count)) &&
+    !!item.contentCounts && ["posts","reels","stories","listings"].every(key =>
+      validCount((item.contentCounts as Record<string, unknown>)[key]));
+}
+
 // This source defines the typed contracts for the admin application.
 // The production browser entry remains admin.js until the repository's
 // static Pages deployment is upgraded to compile TypeScript automatically.
-export { ADMIN_API_BASE, ADMIN_VIEWS, requestAdminIdentity };
+export { ADMIN_API_BASE, ADMIN_VIEWS, requestAdminIdentity, isValidAnalyticsSnapshot };
