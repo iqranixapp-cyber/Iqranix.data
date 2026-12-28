@@ -54,7 +54,7 @@
         <div class="notice notice-info" id="auth-notice" role="status"><span class="notice-symbol">◈</span><div><b>Verifying administrator session</b><p>Checking your Firebase identity and server-side administrator permission.</p></div></div>
 
         <section id="overview-view" class="view-panel">
-          <div class="section-heading"><div><h2>Platform snapshot</h2><p>Live figures will appear as each trusted data source is connected.</p></div><span class="muted-tag">DATA CONNECTION PENDING</span></div>
+          <div class="section-heading"><div><h2>Platform snapshot</h2><p>Live figures will appear as each trusted data source is connected.</p></div><div class="section-tools"><span class="muted-tag">TRUSTED DATA ONLY</span><button class="subtle-button" id="refresh-dashboard" type="button">↻ Refresh status</button></div></div>
           <div class="kpi-grid">
             <article class="kpi-card"><div class="kpi-top"><span>Total members</span><span class="kpi-icon blue">♙</span></div><strong class="kpi-value">—</strong><small>Awaiting trusted analytics</small><div class="kpi-foot"><span class="neutral-dot"></span>Not connected</div></article>
             <article class="kpi-card"><div class="kpi-top"><span>Community activity</span><span class="kpi-icon violet">◎</span></div><strong class="kpi-value">—</strong><small>Posts, comments and stories</small><div class="kpi-foot"><span class="neutral-dot"></span>Not connected</div></article>
@@ -62,6 +62,10 @@
             <article class="kpi-card"><div class="kpi-top"><span>Open reports</span><span class="kpi-icon rose">⚑</span></div><strong class="kpi-value">—</strong><small>Items awaiting moderation</small><div class="kpi-foot"><span class="neutral-dot"></span>Not connected</div></article>
           </div>
 
+          <div class="charts-grid">
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Member growth</h3><p>New registrations and active members</p></div><span class="muted-tag">AWAITING DATA</span></div><div class="viz-frame" id="member-growth-chart"><div class="viz-grid"></div><div class="viz-empty"><span>⌁</span><b>Member analytics not connected</b><small>Connect a server-side aggregate endpoint to display verified daily totals.</small></div></div><div class="viz-axis"><span>Daily registrations</span><span>Active members</span></div></article>
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Platform content mix</h3><p>Posts, reels, stories and listings</p></div><span class="muted-tag">AWAITING DATA</span></div><div class="donut-wrap" id="content-mix-chart"><div class="donut-empty"><span>◌</span></div><div class="donut-copy"><b>Content distribution</b><small>Awaiting verified counts</small></div></div><div class="donut-legend"><span><i class="legend-gold"></i>Posts</span><span><i class="legend-blue"></i>Reels</span><span><i class="legend-violet"></i>Stories</span><span><i class="legend-rose"></i>Listings</span></div></article>
+          </div>
           <div class="dashboard-grid">
             <article class="panel analytics-panel">
               <div class="panel-heading"><div><h3>Platform activity</h3><p>Member and content activity over time</p></div><span class="muted-tag">AWAITING DATA</span></div>
