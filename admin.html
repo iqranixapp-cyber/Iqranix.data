@@ -105,6 +105,47 @@
           <article class="panel module-placeholder"><div class="module-emblem" id="module-emblem">◈</div><div class="eyebrow">MANAGEMENT MODULE</div><h2 id="module-title">Module</h2><p id="module-description">This module is part of the central IQRANIX Administration Centre.</p><div class="notice notice-info compact"><span class="notice-symbol">ⓘ</span><div><b>Secure integration in progress</b><p>We are connecting this module to its real data source and server-authorized actions. No controls will be enabled until the backend permission checks and audit logging are ready.</p></div></div><a class="text-link hidden" id="verification-link" href="./admin-verification.html">Open existing verified badge management →</a></article>
         </section>
 
+        <section id="members-view" class="view-panel hidden">
+          <div class="section-heading member-section-heading">
+            <div><h2>Member directory</h2><p>Find an account by its exact IQRANIX username.</p></div>
+            <span class="muted-tag">READ-ONLY LOOKUP</span>
+          </div>
+          <article class="panel member-search-panel">
+            <form id="member-search-form" class="member-search-form" autocomplete="off">
+              <label for="member-username">Member username</label>
+              <div class="member-search-controls">
+                <div class="member-input-wrap"><span aria-hidden="true">@</span><input id="member-username" name="username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Enter exact username" autocapitalize="none" spellcheck="false" required></div>
+                <button class="subtle-button member-search-button" id="member-search-button" type="submit">Search member</button>
+              </div>
+              <small>Searches the existing IQRANIX users directory. Only the profile fields returned by the secure server are displayed.</small>
+            </form>
+          </article>
+          <div id="member-search-status" class="member-search-status" role="status" aria-live="polite">Enter a username to look up a member.</div>
+          <article id="member-result" class="panel member-result hidden" aria-live="polite">
+            <div class="member-result-top">
+              <div class="member-identity">
+                <div class="member-avatar" id="member-avatar">IQ</div>
+                <div><h3 id="member-display-name">Member</h3><p id="member-handle">@username</p></div>
+              </div>
+              <span class="member-verified" id="member-verified">Verification status</span>
+            </div>
+            <div class="member-details">
+              <div><small>MEMBER ID</small><b id="member-uid">—</b></div>
+              <div><small>ACCOUNT STATUS</small><b id="member-account-status">Not connected</b></div>
+              <div><small>PROFILE SOURCE</small><b>Firestore · users</b></div>
+            </div>
+            <div class="member-lock-note"><span aria-hidden="true">⬡</span><p><b>Account controls are locked</b><br>Suspension, permanent disabling and review decisions are not available in this release. They require dedicated server-side enforcement and audit records.</p></div>
+          </article>
+          <article class="panel member-safety-panel">
+            <div class="panel-heading"><div><h3>Account protection</h3><p>Management controls will only appear after their secure backend is ready.</p></div><span class="muted-tag">LOCKED</span></div>
+            <div class="member-control-grid">
+              <div><b>Temporary restriction</b><small>Policy reason, expiry and review-request workflow required.</small><span>Not enabled</span></div>
+              <div><b>Permanent disable</b><small>Requires a confirmed policy process and explicit authorization.</small><span>Not enabled</span></div>
+              <div><b>Restore account</b><small>Requires a recorded decision and server-side status validation.</small><span>Not enabled</span></div>
+            </div>
+          </article>
+        </section>
+
         <footer class="footer"><span> IQRANIX ADMINISTRATION CENTRE</span><span>Protected workspace · Server-authorized access</span></footer>
       </section>
     </main>
