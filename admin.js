@@ -125,7 +125,26 @@ async function initializeAdmin(user) {
     showAccess(error.status === 403 ? "Your account is signed in, but it does not have permission to access this administration centre." : "Administrator verification failed. Please sign in again or contact the IQRANIX system owner.");
   }
 }
-async function refreshHealth() {\n  const button = $("refresh-dashboard");\n  if (button) { button.disabled = true; button.textContent = "Refreshing…"; }\n  try {\n    const response = await fetch(HEALTH_URL, { method: "GET", headers: { Accept: "application/json" }, cache: "no-store", credentials: "omit", redirect: "error" });\n    const data = await response.json().catch(() => ({}));\n    if (!response.ok || data.status !== "online") throw new Error("Admin API health check did not pass.");\n    setText("api-health", "Online");\n    setText("side-api-state", "Online");\n    if (sessionVerified) setText("system-status", "OPERATIONAL");\n  } catch (error) {\n    setText("api-health", "Unavailable");\n    setText("side-api-state", "Unavailable");\n    setText("system-status", "DEGRADED");\n  } finally {\n    if (button) { button.disabled = false; button.textContent = "↻ Refresh status"; }\n  }\n}\n\nfunction start() {
+async function refreshHealth() {
+  const button = $("refresh-dashboard");
+  if (button) { button.disabled = true; button.textContent = "Refreshing…"; }
+  try {
+    const response = await fetch(HEALTH_URL, { method: "GET", headers: { Accept: "application/json" }, cache: "no-store", credentials: "omit", redirect: "error" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.status !== "online") throw new Error("Admin API health check did not pass.");
+    setText("api-health", "Online");
+    setText("side-api-state", "Online");
+    if (sessionVerified) setText("system-status", "OPERATIONAL");
+  } catch (error) {
+    setText("api-health", "Unavailable");
+    setText("side-api-state", "Unavailable");
+    setText("system-status", "DEGRADED");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "↻ Refresh status"; }
+  }
+}
+
+function start() {
   setupNavigation();
   showView("overview");
   setText("current-date", new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date()));
