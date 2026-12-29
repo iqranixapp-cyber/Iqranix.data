@@ -19,7 +19,9 @@ import {
 
 import {
     doc,
-    getDoc
+    getDoc,
+    setDoc,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 /* ============================================================
@@ -129,6 +131,36 @@ function getFriendlyError(error) {
     }
 }
 
+async function ensurePublicProfile(user, profile) {
+    const publicData = {
+        uid: user.uid,
+        name: profile.name || profile.displayName || user.displayName || "IQRANIX Member",
+        displayName: profile.displayName || profile.name || user.displayName || "IQRANIX Member",
+        avatar: profile.avatar || profile.photoURL || user.photoURL || "",
+        photoURL: profile.photoURL || profile.avatar || user.photoURL || "",
+        bio: profile.bio || "",
+        updatedAt: serverTimestamp()
+    };
+
+    const usernameLower = profile.usernameLower;
+    if (
+        typeof usernameLower === "string" &&
+        /^[a-z0-9_]{3,20}$/.test(usernameLower) &&
+        profile.username === usernameLower
+    ) {
+        const usernameSnapshot = await getDoc(doc(db, "usernames", usernameLower));
+        if (
+            usernameSnapshot.exists() &&
+            usernameSnapshot.data().uid === user.uid
+        ) {
+            publicData.username = usernameLower;
+            publicData.usernameLower = usernameLower;
+        }
+    }
+
+    await setDoc(doc(db, "publicProfiles", user.uid), publicData, { merge: true });
+}
+
 /* ============================================================
    ROUTE AUTHENTICATED USER
    ============================================================ */
@@ -181,6 +213,12 @@ async function routeAuthenticatedUser(user) {
                 "IQRANIX profile verified:",
                 profile.username
             );
+
+            try {
+                await ensurePublicProfile(user, profile);
+            } catch (syncError) {
+                console.warn("Public profile backfill deferred:", syncError);
+            }
 
             pageLeaving = true;
             window.location.replace("index.html");
