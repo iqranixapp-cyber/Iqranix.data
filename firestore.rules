@@ -543,9 +543,9 @@ service cloud.firestore {
     // ============================================================
 
     match /bookmarks/{bookmarkId} {
+      // The obsolete root collection may contain private saved content.
       // Current saved content is stored in users/{uid}/savedItems.
-      allow read: if signedIn();
-      allow create, update, delete: if false;
+      allow read, write: if false;
     }
 
     // ============================================================
