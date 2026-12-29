@@ -119,7 +119,7 @@ service cloud.firestore {
 
       allow create: if isOwner(userId)
         // Security-sensitive account fields are assigned only by trusted backend/admin tooling.
-        && request.resource.data.keys().hasNone([
+        && !request.resource.data.keys().hasAny([
           'admin', 'isAdmin', 'moderator', 'isModerator',
           'role', 'roles', 'verified', 'isVerified',
           'accountRestricted', 'restricted', 'isRestricted',
@@ -169,8 +169,8 @@ service cloud.firestore {
       // EXISTING ACCOUNT UPDATE PERMISSIONS
       allow update: if isOwner(userId)
 
-        && request.resource.data.diff(resource.data)
-          .affectedKeys().hasNone([
+        && !request.resource.data.diff(resource.data)
+          .affectedKeys().hasAny([
             // Security-sensitive account fields are never client-editable.
             'admin', 'isAdmin', 'moderator', 'isModerator',
             'role', 'roles', 'verified', 'isVerified',
@@ -649,7 +649,7 @@ service cloud.firestore {
           'pinnedMessage', 'pinnedBy', 'hiddenBy', 'mutedBy'
         ])
         && (
-          request.resource.data.diff(resource.data).affectedKeys().hasNone([
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
             'lastMessage', 'lastMessageAt', 'lastSenderId', 'unreadCounts'
           ])
           || !isBlockedBetween(
