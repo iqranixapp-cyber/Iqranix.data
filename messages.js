@@ -219,6 +219,12 @@ function safeAvatar(profile) {
     return `<span>${escapeHTML(initials(name))}</span>`;
 }
 
+async function getPublicProfileSnapshot(uid) {
+    const publicSnapshot = await getDoc(doc(db, "publicProfiles", uid));
+    if (publicSnapshot.exists()) return publicSnapshot;
+    return getDoc(doc(db, "users", uid));
+}
+
 function getContactName(profile) {
     return profile?.displayName ||
         profile?.name ||
@@ -2683,9 +2689,7 @@ async function openConversationFromUrl() {
     }
 
     try {
-        const personSnapshot = await getDoc(
-            doc(db, "users", targetUid)
-        );
+        const personSnapshot = await getPublicProfileSnapshot(targetUid);
 
         if (!personSnapshot.exists()) {
             toast("This member could not be found.");
@@ -2933,7 +2937,7 @@ async function renderBlockedMembers() {
         const snapshot = await getDocs(collection(db, "blocks", state.user.uid, "users"));
         if (!document.querySelector('[data-tab="blocked"]')?.classList.contains("active")) return;
         const people = await Promise.all(snapshot.docs.map(async item => {
-            const userSnapshot = await getDoc(doc(db, "users", item.id));
+            const userSnapshot = await getPublicProfileSnapshot(item.id);
             const profile = userSnapshot.exists() ? userSnapshot.data() : {};
             return { name: getContactName(profile), photo: getContactPhoto(profile) };
         }));
