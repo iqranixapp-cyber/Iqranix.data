@@ -557,6 +557,8 @@ async function loadSuggestedUsers() {
             const uid = documentSnapshot.id;
             const data = documentSnapshot.data();
 
+            if (data.disabled === true || data.deleted === true) return;
+
             const username = getUsername(data);
 
             // Only show accounts with a username.
