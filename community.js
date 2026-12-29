@@ -4182,29 +4182,45 @@ async function deleteStory(story) {
 ============================================================ */
 
 function listenToUsers() {
-    const usersQuery = query(
-        collection(db, "users"),
-        limit(100)
-    );
+    let legacyUsers = [];
+    let publicUsers = [];
 
-    const unsubscribe = onSnapshot(
-        usersQuery,
+    const renderMergedUsers = () => {
+        const merged = new Map();
+        legacyUsers.forEach(user => merged.set(user.uid, user));
+        publicUsers.forEach(user => merged.set(user.uid, user));
+        users = [...merged.values()];
+        renderDiscoverPeople(users);
+    };
 
+    const legacyUnsubscribe = onSnapshot(
+        query(collection(db, "users"), limit(100)),
         snapshot => {
-            users = snapshot.docs.map(item => ({
+            legacyUsers = snapshot.docs.map(item => ({
                 uid: item.id,
                 ...item.data()
             }));
-
-            renderDiscoverPeople(users);
+            renderMergedUsers();
         },
-
-        error => {
-            console.error("Users listener:", error);
-        }
+        error => console.error("Legacy users listener:", error)
     );
 
-    listeners.push(unsubscribe);
+    const publicUnsubscribe = onSnapshot(
+        query(collection(db, "publicProfiles"), limit(100)),
+        snapshot => {
+            publicUsers = snapshot.docs.map(item => ({
+                uid: item.id,
+                ...item.data()
+            }));
+            renderMergedUsers();
+        },
+        error => console.error("Public profiles listener:", error)
+    );
+
+    listeners.push(() => {
+        legacyUnsubscribe();
+        publicUnsubscribe();
+    });
 }
 
 
