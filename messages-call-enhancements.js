@@ -440,7 +440,7 @@ async function associateVisibleIncomingCall() {
       if (!callSnapshot.exists()) continue;
       const call = callSnapshot.data();
       if (!call.hostId) continue;
-      const profileSnapshot = await getDoc(doc(db, "users", call.hostId));
+      const profileSnapshot = await getDoc(doc(db, "publicProfiles", call.hostId));
       const profile = profileSnapshot.exists() ? profileSnapshot.data() : {};
       const hostName = profile.displayName || profile.name || profile.username || "IQRANIX Member";
       if (hostName === visibleName && !overlay.hidden) {
