@@ -1746,6 +1746,16 @@ service cloud.firestore {
             && data.username.size() <= 20
           ))
           && (
+            !('username' in data)
+            || data.username == ''
+            || (
+              'usernameLower' in data
+              && validUsername(data.username)
+              && data.username == data.usernameLower
+              && validUsernamePair(userId, data.usernameLower)
+            )
+          )
+          && (
             !('usernameLower' in data)
             || (
               'username' in data
