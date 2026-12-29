@@ -124,6 +124,32 @@ The CI log also reported dependency audit findings: 11 vulnerabilities after the
 9. Verify old and new app versions can coexist during rollout or establish a controlled maintenance/cutover window.
 10. Prepare one final complete rules file and one coordinated deployment/rollback checklist. Only then consider test-project deployment, followed by production deployment under eligible adult supervision.
 
+
+## Additional repository findings from the continued audit
+
+The first inventory was not exhaustive. Further source inspection identified these additional dependencies:
+
+| File | Confirmed use | Required migration |
+|---|---|---|
+| `member.js` | Live-reads another member's `users/{uid}` profile, checks private/disabled flags, and loads follower/following profiles from `users` | Move public profile reads to `publicProfiles`; design private-account visibility/access rules separately; do not expose private flags in the public profile |
+| `search.js` | Reads current user's profile and queries `users` for suggestions and username-prefix search | Keep own private read owner-only; move suggestions and prefix search to a public profile or dedicated username index |
+| `follow-service.js` | Reads both follower and target `users` documents inside a follow transaction | Rework existence/eligibility checks to use the appropriate public profile or trusted follow endpoint, while preserving block checks and atomic relationship creation |
+| `notifications.js` | Reads and writes `notificationSettings` on `users/{uid}` | Move to a validated owner-only private settings document or retain a narrowly scoped, tested legacy write until cutover |
+| `call-service.js` | Creates documents in top-level `calls` and reads caller/receiver `users` profiles | The inspected rules file has a `groupCalls` match but no top-level `calls` match. The current `calls` client flow therefore has no matching allow rule and falls through to default deny. Inspect the complete call lifecycle before designing a secure replacement; do not simply add a permissive rule |
+| `messages.js` | Reads other users for direct-chat and blocked-member display; writes private Messages theme to own `users/{uid}` | Move identity reads to public profiles; move theme to private settings; retain conversation participant and block enforcement |
+| `account.js` | Queries all `users` for suggestions and calls `getCountFromServer` on the collection | Replace with paginated public profile suggestions and a trusted/public aggregate count design; avoid unrestricted user enumeration |
+| `group.js` | Searches `users` and loads member profiles | Use public profile data for member display; validate membership and admin changes in both client and rules |
+
+### Other rule concerns to resolve before final release
+
+- The current `users/{uid}` parent rule allows every signed-in member to read the full user document, including fields that may contain email or private account settings. This remains a release blocker until every cross-user consumer is migrated and the legacy document can be restricted.
+- `ikhwahPrayerRequests` currently lets a signed-in member append themselves to `prayedBy` and increment the count under client rules. The rules constrain the update shape, but the client can still claim the action. Decide whether this is an informal community signal or a trusted metric; if trusted, move completion/counting to a server-authorized idempotent endpoint.
+- Several social collections currently permit broad owner updates based mainly on `uid` equality. The final rules must use per-collection field allowlists and immutable ownership/identity checks so owners cannot alter moderation state, trusted counters, or server-managed metadata.
+- The current group and message rules need regression tests for member removal, admin membership, message edits/recalls, blocked users, and attempts to add unexpected fields.
+- The current CI run proves the 30 existing profile-focused tests pass. It does not yet test the full set of collections or the application flows above.
+
+These findings are audit items, not authorization to loosen rules. Any missing rule must be designed from the actual client/server lifecycle and tested with both permitted and malicious operations.
+
 ## Deployment status
 
 No Firestore rules have been deployed to either `iqranix` or `iqranix-test` by this audit. Production remains untouched.
