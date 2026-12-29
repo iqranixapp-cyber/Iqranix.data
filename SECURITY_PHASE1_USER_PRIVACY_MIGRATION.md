@@ -189,3 +189,44 @@ Do not fix this by adding a broad participant-write rule. The present client lif
 - Review the LiveKit token/room issuance path separately: a Firestore call document must not itself grant room access. LiveKit tokens must be issued only after server-side authorization.
 
 No call rules have been added. The missing match remains intentionally denied until the lifecycle is redesigned and tested.
+
+
+## Group-call and LiveKit integration audit — additional findings
+
+Inspected `messages-livekit.js` and the related group-call integration in `group.js`.
+
+- Group and one-to-one LiveKit calls use the `groupCalls/{callId}` collection and nested `participants/{uid}` documents. This is distinct from the older direct-call service in `call-service.js`, which uses the currently unruled top-level `calls` collection.
+- The browser requests a short-lived LiveKit credential from the `iqranix-livekit` Cloudflare Worker using a Firebase ID token in the Authorization header.
+- The browser also calls the Worker `/remove` endpoint for participant removal. Firestore participant and call records are updated as part of the lifecycle.
+- Group call discovery/listening, call status changes, participant state changes, and host removal all rely on the `groupCalls` and nested participant rules.
+- Group calls are configured for a maximum of 10 participants in the client. The rules currently permit only `maxParticipants` values 2 or 10, which matches the intended 1:1 and group-call modes.
+
+### Required validation before accepting the current group-call rules
+
+The rules are materially more restrictive than a simple signed-in write, but they have not yet been covered by the existing 30 profile-focused emulator tests. Add dedicated emulator tests for:
+
+1. A non-member cannot read/list a group call or its participants.
+2. A host can create a valid call only for members of the referenced conversation/group.
+3. A non-host cannot create the host's participant records or add themselves to another call.
+4. A participant can only change their own permitted participant status fields.
+5. A participant cannot edit another participant's status or identity.
+6. A host cannot add arbitrary participant IDs or remove the host from the participant list.
+7. A host can remove only a non-host participant, with the parent participant list and nested participant record kept consistent in the same atomic operation.
+8. A blocked pair cannot establish a direct call.
+9. Invalid room names, call types, participant counts, timestamps, extra fields, and mismatched conversation/group membership are rejected.
+10. A caller cannot change trusted call state or issue a LiveKit credential merely by writing a Firestore document; the Worker must independently validate Firebase identity, call membership, call status, room mapping, and host/participant permissions.
+11. Concurrent join, leave, decline, remove, and end transitions cannot leave parent and participant documents inconsistent.
+12. An expired or ended call cannot be used to obtain a new room credential.
+
+### Worker verification still required
+
+The client confirms the Worker endpoints and Firebase bearer-token flow, but this repository audit does not yet prove the deployed Worker implementation is secure. Before final cutover, inspect the actual deployed `iqranix-livekit` Worker source/configuration and verify:
+- Firebase ID token signature, issuer, audience, expiry, and revocation policy;
+- server-side Firestore reads for call/participant membership and allowed state;
+- room name is derived from the authoritative call document, not trusted from client input;
+- LiveKit API key/secret never reaches the browser;
+- short token TTL and least-privilege room grants;
+- host-only removal authorization and safe participant identity mapping;
+- strict CORS origin allowlist, request validation, rate limits, bounded errors, and no sensitive token logging.
+
+No group-call rules or Worker code were changed during this audit. These remain verification tasks before the final ruleset can be approved.
