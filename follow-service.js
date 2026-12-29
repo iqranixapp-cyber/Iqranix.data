@@ -123,7 +123,7 @@ export async function setFollowing(
 
     const targetUserRef = doc(
         db,
-        "users",
+        "publicProfiles",
         targetUid
     );
 
