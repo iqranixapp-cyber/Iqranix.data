@@ -207,6 +207,12 @@ function notify(message, duration = 3000) {
    USER PROFILE
 ============================================================ */
 
+async function getGroupPublicProfile(uid) {
+    const publicSnapshot = await getDoc(doc(db, "publicProfiles", uid));
+    if (publicSnapshot.exists()) return publicSnapshot;
+    return getDoc(doc(db, "users", uid));
+}
+
 async function loadCurrentProfile() {
     const user = groupState.user;
 
@@ -1810,7 +1816,7 @@ async function loadGroupMembers() {
     const members = await Promise.all(
         memberIds.map(async uid => {
             try {
-                const snap = await getDoc(doc(db, "users", uid));
+                const snap = await getGroupPublicProfile(uid);
 
                 return {
                     uid,
