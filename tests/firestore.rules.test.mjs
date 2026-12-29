@@ -1489,3 +1489,23 @@ test("privateUsers records are owner-readable and never client-writable", async 
     email: "changed@example.com"
   }));
 });
+
+
+test("users collection enumeration is denied even to a signed-in owner", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "users", "member_001"), { uid: "member_001" });
+    await setDoc(doc(db, "users", "member_002"), { uid: "member_002" });
+    await setDoc(doc(db, "publicProfiles", "member_001"), {
+      uid: "member_001",
+      displayName: "Member One"
+    });
+    await setDoc(doc(db, "publicProfiles", "member_002"), {
+      uid: "member_002",
+      displayName: "Member Two"
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(getDocs(collection(db, "users")));
+  await assertSucceeds(getDocs(collection(db, "publicProfiles")));
+});
