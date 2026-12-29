@@ -932,7 +932,7 @@ service cloud.firestore {
         ||
         (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status', 'endedAt', 'updatedAt'
+            'status', 'endReason', 'endedAt', 'updatedAt'
           ])
           && (
             (resource.data.status == 'waiting' && request.resource.data.status in ['active', 'ended'])
@@ -941,7 +941,15 @@ service cloud.firestore {
           && request.resource.data.updatedAt is timestamp
           && (
             request.resource.data.status != 'ended'
-            || request.resource.data.endedAt is timestamp
+            || (
+              request.resource.data.endedAt is timestamp
+              && request.resource.data.endReason in [
+                'host_ended',
+                'connection_failed',
+                'declined',
+                'participant_left'
+              ]
+            )
           )
         )
       );
