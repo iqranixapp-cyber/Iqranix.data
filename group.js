@@ -208,9 +208,7 @@ function notify(message, duration = 3000) {
 ============================================================ */
 
 async function getGroupPublicProfile(uid) {
-    const publicSnapshot = await getDoc(doc(db, "publicProfiles", uid));
-    if (publicSnapshot.exists()) return publicSnapshot;
-    return getDoc(doc(db, "users", uid));
+    return getDoc(doc(db, "publicProfiles", uid));
 }
 
 async function loadCurrentProfile() {
@@ -1246,23 +1244,17 @@ async function uploadGroupPhoto(file) {
 
 async function loadUsers() {
     try {
-        const [publicSnapshot, legacySnapshot] = await Promise.all([
-            getDocs(query(collection(db, "publicProfiles"), limit(100))),
-            getDocs(query(collection(db, "users"), limit(100)))
-        ]);
+        const publicSnapshot = await getDocs(
+            query(collection(db, "publicProfiles"), limit(100))
+        );
 
-        const merged = new Map();
-        legacySnapshot.docs.forEach(item => merged.set(item.id, {
-            uid: item.id,
-            ...item.data()
-        }));
-        publicSnapshot.docs.forEach(item => merged.set(item.id, {
-            uid: item.id,
-            ...item.data()
-        }));
-
-        groupState.users = [...merged.values()]
-            .filter(user => user.uid !== groupState.user.uid);
+        groupState.users = publicSnapshot.docs
+            .map(item => ({ uid: item.id, ...item.data() }))
+            .filter(user =>
+                user.uid !== groupState.user.uid &&
+                user.disabled !== true &&
+                user.deleted !== true
+            );
 
     } catch (error) {
         console.error("Users loading error:", error);
