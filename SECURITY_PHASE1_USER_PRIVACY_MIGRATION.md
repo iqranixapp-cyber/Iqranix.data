@@ -460,3 +460,37 @@ Latest branch run inspected: `52525359453` (commit `080433a9fd0922471340eddcbe8f
 3. Add regression tests before tightening content reads.
 4. Continue the public/private profile migration and trusted backfill plan.
 5. Keep production rules and Workers unchanged until one complete coordinated cutover is tested.
+
+
+## Phase 1 remaining-rules execution plan — latest full rules scan
+
+### Current baseline verified on branch
+
+- `firestore.rules` contains explicit matches for users and their private subcollections, follows, usernames, blocks, leaderboard, posts/comments, reels, stories, likes, bookmarks, reports, notifications, conversations/messages, legacy direct calls, LiveKit group calls/participants, communityGroups, groups/messages, admin verification logs, prayer requests, publicProfiles and privateUsers.
+- The current rules test file contains 89 top-level `test()` declarations (some use nested subtests); the latest successful workflow run reports 120 Firestore emulator tests and 5 Worker tests.
+- Current CI also checks changed JavaScript syntax, scans repository history for secrets, verifies pinned Firebase dependency versions and runs a production dependency audit.
+- Latest inspected rules file blob: `effeb841810a68e01249695625fe189ff11edc54`. Latest verified successful CI run: `52525359453` on commit `080433a9fd0922471340eddcbe8f61f140887955`. Do not confuse the file blob SHA with a commit SHA.
+
+### High-priority findings from the complete collection scan
+
+1. **Private content authorization is still unresolved.** Posts, reels, stories and nested social content have broad signed-in read permissions. `publicProfiles.isPrivate` does not currently gate those reads. The Community feed uses a broad `posts orderBy(createdAt) limit(60)` listener; Reels uses a broad `reels orderBy(createdAt) limit(...)` query; Stories uses a broad stories query. Simply adding a per-document private-profile check will make those queries fail when Firestore cannot prove every possible result is readable. UI-only filtering is not security.
+2. **Required coordinated solution:** add an explicit server/rule-verifiable visibility model to social content, migrate existing documents, and change feed queries to constrained public/follower/owner query paths. Each list query must include filters that prove the result set is authorized. Single-document shared links must use the same visibility checks. Add tests for owner, public visitor, approved follower, non-follower, blocked member, expired story, missing profile and forged visibility. Do not loosen rules to make a failing query pass.
+3. **Follow relationship rules:** relationship documents are stored at `follows/{followerUid}/following/{targetUid}`. Current follow writes are transactional and check the target public profile, but read rules allow signed-in reads of follow relationships. Confirm whether follower/following lists are intentionally public product behavior; if not, migrate profile list reads before tightening those rules. Do not break follower discovery accidentally.
+4. **Group authorization:** group parent reads are member-only; admin-only metadata changes, constrained membership changes and member-only messages are present. Continue tests for forged admin/member IDs, removed members, self-removal, and group deletion semantics before calling this area complete.
+5. **Calls:** active client code uses `groupCalls`; `calls/{callId}` and legacy top-level messages remain denied. The deployed LiveKit Worker source is not present in this repository snapshot. Server token issuance/removal authorization and rate limiting remain an external sign-off requirement.
+6. **User/private records:** `users/{uid}` reads are owner-only; security-sensitive identity, moderation, verification, subscription/billing and trusted aggregate fields are protected from client mutation. `privateUsers/{uid}` is owner-readable and client-write-disabled during migration. This is intentionally restrictive until the app has migrated its private settings and activity writes.
+7. **Posts/Reels/Stories mutations:** clients may create bounded owner-authored records with initial counters/state constrained; client updates are denied; deletes are owner-only. Nested social engagement writes are server-managed/denied in these rules. Confirm all deployed Worker endpoints perform Firebase token verification, ownership checks, schema validation, rate limiting, and safe media key ownership before relying on them.
+8. **Prayer board:** client completion is a one-time acknowledgement per member, not cryptographic proof of a real-world prayer. Treat the counter accordingly.
+
+### Do not perform a partial production cutover
+
+The current static client still directly queries social collections. There is no dedicated social-feed Worker source in this repository; `worker.js` is a TURN credential Worker, not a Community feed API. A rules-only privacy change would either leave private data exposed or break current feed queries. The correct Phase 1 order is:
+
+A. Complete the social visibility schema and migration design.
+B. Update Community, Reels and Stories queries/writes together, with bounded pagination and blocked/follow checks.
+C. Add emulator tests for every visibility and query path.
+D. Audit each external Worker used for social likes/comments/reports/media and the LiveKit token Worker.
+E. Run the full CI gate, test against `iqranix-test`, verify old/new app compatibility and rollback.
+F. Only after all checks pass, prepare one complete production ruleset and coordinated app/Worker cutover under eligible adult supervision.
+
+Until A–F are complete, production rules stay unchanged. This is not a reason to skip the remaining Phase 1 work; it is the release gate that prevents a rushed rules migration from exposing private content or silently disabling Community, Reels and Stories.
