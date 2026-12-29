@@ -379,3 +379,26 @@ test("a host cannot set an end reason while leaving the call active", async () =
     updatedAt: fixedTime
   }));
 });
+
+
+// Social content documents are created and deleted by their owner, while
+// trusted counters/moderation metadata are server-managed. Client updates
+// are disabled so owners cannot forge likes, counts, or moderation state.
+for (const collectionName of ["posts", "reels", "stories"]) {
+  test(`owners cannot directly update trusted fields on ${collectionName}`, async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), collectionName, "content_001"), {
+        uid: "owner_001",
+        text: "Original",
+        likeCount: 0,
+        commentCount: 0,
+        moderationStatus: "pending"
+      });
+    });
+    const db = testEnv.authenticatedContext("owner_001").firestore();
+    await assertFails(updateDoc(doc(db, collectionName, "content_001"), {
+      likeCount: 5000,
+      moderationStatus: "approved"
+    }));
+  });
+}
