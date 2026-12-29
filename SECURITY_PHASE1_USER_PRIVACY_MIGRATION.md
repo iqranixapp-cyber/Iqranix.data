@@ -380,3 +380,6 @@ The deployed source/configuration for the Admin API, LiveKit token/removal Worke
 The current `messages.html` loads `messages-livekit.js` and `messages-call-enhancements.js`; it does not load `call-service.js`. The legacy `call-service.js` uses the top-level `calls/{callId}` collection, which remains denied by the default-deny rules. The active Messages call UI uses `groupCalls/{callId}` and the LiveKit Worker flow instead.
 
 This means the denied `calls` collection is a legacy-code cleanup item, not evidence that the currently loaded Messages call UI needs a permissive `calls` rule. Keep it denied. Confirm there are no other HTML entry points importing `call-service.js` before deleting that legacy file. The active LiveKit Worker still requires a separate source/configuration audit.
+
+
+A scan of all root HTML entry points found no reference to `call-service.js`. The file is retained as legacy source for now, but its `calls/{callId}` path remains denied and a regression test now confirms clients cannot create those records.
