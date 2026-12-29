@@ -1073,3 +1073,38 @@ test("a member cannot forge Reel counters, visibility, or processing state", asy
     videoStatus: "ready"
   }));
 });
+
+
+test("user documents may initialize trusted counters only at zero", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(doc(db, "users", "member_001"), {
+    uid: "member_001",
+    points: 0,
+    postCount: 0,
+    followersCount: 0,
+    followingCount: 0
+  }));
+  await assertFails(setDoc(doc(db, "users", "member_002"), {
+    uid: "member_002",
+    points: 50000,
+    postCount: 900,
+    followersCount: 100000
+  }));
+});
+
+test("users cannot alter trusted counters after account creation", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "users", "member_001"), {
+      uid: "member_001",
+      points: 0,
+      postCount: 0,
+      followersCount: 0,
+      followingCount: 0
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const ref = doc(db, "users", "member_001");
+  await assertFails(updateDoc(ref, { points: 9999 }));
+  await assertFails(updateDoc(ref, { postCount: 999 }));
+  await assertFails(updateDoc(ref, { followersCount: 999 }));
+});
