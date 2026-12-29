@@ -220,9 +220,7 @@ function safeAvatar(profile) {
 }
 
 async function getPublicProfileSnapshot(uid) {
-    const publicSnapshot = await getDoc(doc(db, "publicProfiles", uid));
-    if (publicSnapshot.exists()) return publicSnapshot;
-    return getDoc(doc(db, "users", uid));
+    return getDoc(doc(db, "publicProfiles", uid));
 }
 
 function getContactName(profile) {
