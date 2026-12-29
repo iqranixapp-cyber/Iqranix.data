@@ -64,7 +64,18 @@ $("requestForm").addEventListener("submit",async e=>{
  const btn=$("submitRequest");btn.disabled=true;
  try{
   let name="IQRANIX Member";try{const snap=await getDoc(doc(db,"users",currentUser.uid));const data=snap.exists()?snap.data():{};name=data.displayName||data.name||currentUser.displayName||"IQRANIX Member"}catch(e){name=currentUser.displayName||name}
-  await addDoc(collection(db,REQUESTS),{requesterUid:currentUser.uid,requesterName:$("anonymous").checked?"":name,isAnonymous:$("anonymous").checked,requestText:text,status:"open",prayerCount:0,prayedBy:[],createdAt:serverTimestamp()});
+  const anonymous = $("anonymous").checked;
+  const requestData = {
+   requesterName: anonymous ? "" : name,
+   isAnonymous: anonymous,
+   requestText: text,
+   status: "open",
+   prayerCount: 0,
+   prayedBy: [],
+   createdAt: serverTimestamp()
+  };
+  if (!anonymous) requestData.requesterUid = currentUser.uid;
+  await addDoc(collection(db,REQUESTS),requestData);
   $("requestText").value="";$("charCount").textContent="0";$("anonymous").checked=false;toast("Your request has been shared. May Allah grant what is best for you.");
  }catch(error){console.error(error);toast("Could not submit. Ikhwah Firestore rules may not be deployed yet.")}finally{btn.disabled=false}
 });
