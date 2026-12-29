@@ -256,3 +256,27 @@ The Ikhwah client stored `pilgrimMode: true` in the prayer-request document, but
 - Run the complete emulator suite against the final rules file and confirm all app operations have corresponding positive and negative tests.
 
 Production Firestore rules remain unchanged. Do not deploy this branch until all listed blockers are resolved and the complete final ruleset passes the test pipeline.
+
+
+## Messaging and legacy-collection hardening — Dec 29, 2026
+
+The conversation and nested-message rules have now been tightened against the current client implementation.
+
+- Conversation creation is restricted to the exact two-participant schema used by `messages.js`; unexpected fields and malformed participant profile maps are rejected.
+- Unread counts can only be set to zero by the participant whose inbox is being marked read, or incremented by exactly one for the other participant when a message is sent.
+- `hiddenBy`, `pinnedBy`, and `mutedBy` changes are limited to the authenticated participant's own membership in those arrays.
+- Pinned-message preview maps have a strict field allowlist and participant sender identity.
+- Private message creation now uses an explicit field allowlist, validates sender/receiver membership, reply-reference structure, and message type.
+- Attachment metadata is checked against the current app limits: image 15 MiB, video 50 MiB, audio/voice 20 MiB, and documents 20 MiB. MIME families and the document allowlist are enforced in rules. The media Worker must still validate actual uploaded bytes and object ownership; Firestore metadata is not proof of file contents.
+
+The old root-level `messages` collection is denied to clients; active private messages use `conversations/{conversationId}/messages`. Root-level `comments`, `likes`, and `bookmarks` are now read-only to clients because the current app uses nested comments/likes, the Community Worker, and `users/{uid}/savedItems`. Root notification creation and updates are denied to clients; only the recipient can read/delete their notification. Trusted Workers using server credentials are not constrained by client Firestore rules.
+
+The expanded emulator suite completed successfully at commit `ff345319dc4d0647692f139f185cbad20c0b24fc`: **82 tests passed, 0 failed**. This validates the staged rule/test branch only; it is not a production deployment.
+
+### Still blocking final migration
+
+- The broad signed-in read on legacy `users/{uid}` still exposes private fields. Do not switch it to owner-only until public/private profile migration is completed across every reader and writer.
+- The legacy direct-call client still uses `calls/{callId}`, which remains denied. Do not add a broad call rule; replace the client lifecycle with a trusted, atomic call-state service or retire that code.
+- Inspect and validate the deployed Cloudflare Workers for LiveKit, message media, group media, community actions, and notification delivery.
+- Finish group membership/system-event edge cases, trusted counters, social content creation schemas, reports, and user-profile migration.
+- Audit the npm dependency tree and resolve confirmed production dependency advisories without force-upgrading unrelated packages.
