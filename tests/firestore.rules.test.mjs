@@ -203,3 +203,157 @@ test("client writes to private user records remain disabled during migration", a
     email: "member@example.com"
   }));
 });
+
+
+// Group-call authorization regression coverage. These tests exercise the
+// existing atomic parent + participant writes without changing production rules.
+import { Timestamp, writeBatch, getDocs, collection, query, where } from "firebase/firestore";
+
+const fixedTime = Timestamp.fromMillis(1_800_000_000_000);
+
+async function seedPrivateConversation(id = "conversation_001", participants = ["host_001", "guest_001"]) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "conversations", id), {
+      participants
+    });
+  });
+  return id;
+}
+
+async function seedValidPrivateCall() {
+  const conversationId = await seedPrivateConversation();
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "groupCalls", "call_12345678"), {
+      hostId: "host_001",
+      roomName: "iqranix_call_12345678",
+      type: "audio",
+      status: "waiting",
+      maxParticipants: 2,
+      participantIds: ["host_001", "guest_001"],
+      conversationId,
+      createdAt: fixedTime,
+      updatedAt: fixedTime
+    });
+    await setDoc(doc(db, "groupCalls", "call_12345678", "participants", "host_001"), {
+      uid: "host_001",
+      status: "joined"
+    });
+    await setDoc(doc(db, "groupCalls", "call_12345678", "participants", "guest_001"), {
+      uid: "guest_001",
+      status: "invited"
+    });
+  });
+}
+
+test("a valid private call can be created atomically by a conversation member", async () => {
+  const conversationId = await seedPrivateConversation();
+  const db = testEnv.authenticatedContext("host_001").firestore();
+  const batch = writeBatch(db);
+  const call = doc(db, "groupCalls", "call_12345678");
+  batch.set(call, {
+    hostId: "host_001",
+    roomName: "iqranix_call_12345678",
+    type: "audio",
+    status: "waiting",
+    maxParticipants: 2,
+    participantIds: ["host_001", "guest_001"],
+    conversationId,
+    createdAt: fixedTime,
+    updatedAt: fixedTime
+  });
+  batch.set(doc(db, "groupCalls", "call_12345678", "participants", "host_001"), {
+    uid: "host_001",
+    status: "joined"
+  });
+  batch.set(doc(db, "groupCalls", "call_12345678", "participants", "guest_001"), {
+    uid: "guest_001",
+    status: "invited"
+  });
+  await assertSucceeds(batch.commit());
+});
+
+test("a non-conversation member cannot create a private call", async () => {
+  const conversationId = await seedPrivateConversation();
+  const db = testEnv.authenticatedContext("outsider_001").firestore();
+  const batch = writeBatch(db);
+  batch.set(doc(db, "groupCalls", "call_12345678"), {
+    hostId: "outsider_001",
+    roomName: "iqranix_call_12345678",
+    type: "audio",
+    status: "waiting",
+    maxParticipants: 2,
+    participantIds: ["outsider_001", "guest_001"],
+    conversationId,
+    createdAt: fixedTime,
+    updatedAt: fixedTime
+  });
+  batch.set(doc(db, "groupCalls", "call_12345678", "participants", "outsider_001"), {
+    uid: "outsider_001",
+    status: "joined"
+  });
+  batch.set(doc(db, "groupCalls", "call_12345678", "participants", "guest_001"), {
+    uid: "guest_001",
+    status: "invited"
+  });
+  await assertFails(batch.commit());
+});
+
+test("a non-member cannot read a private call or its participant records", async () => {
+  await seedValidPrivateCall();
+  const db = testEnv.authenticatedContext("outsider_001").firestore();
+  await assertFails(getDoc(doc(db, "groupCalls", "call_12345678")));
+  await assertFails(getDoc(doc(db, "groupCalls", "call_12345678", "participants", "guest_001")));
+});
+
+test("a participant can accept their own invitation but cannot edit another participant", async () => {
+  await seedValidPrivateCall();
+  const guestDb = testEnv.authenticatedContext("guest_001").firestore();
+  await assertSucceeds(updateDoc(
+    doc(guestDb, "groupCalls", "call_12345678", "participants", "guest_001"),
+    { status: "joined", joinedAt: fixedTime }
+  ));
+  await assertFails(updateDoc(
+    doc(guestDb, "groupCalls", "call_12345678", "participants", "host_001"),
+    { status: "left", leftAt: fixedTime }
+  ));
+});
+
+test("a participant cannot add unexpected fields to their participant record", async () => {
+  await seedValidPrivateCall();
+  const guestDb = testEnv.authenticatedContext("guest_001").firestore();
+  await assertFails(updateDoc(
+    doc(guestDb, "groupCalls", "call_12345678", "participants", "guest_001"),
+    { status: "joined", joinedAt: fixedTime, isAdmin: true }
+  ));
+});
+
+test("a host can end a waiting call using the currently permitted fields", async () => {
+  await seedValidPrivateCall();
+  const hostDb = testEnv.authenticatedContext("host_001").firestore();
+  await assertSucceeds(updateDoc(doc(hostDb, "groupCalls", "call_12345678"), {
+    status: "ended",
+    endedAt: fixedTime,
+    updatedAt: fixedTime
+  }));
+});
+
+test("a participant cannot end the parent call", async () => {
+  await seedValidPrivateCall();
+  const guestDb = testEnv.authenticatedContext("guest_001").firestore();
+  await assertFails(updateDoc(doc(guestDb, "groupCalls", "call_12345678"), {
+    status: "ended",
+    endedAt: fixedTime,
+    updatedAt: fixedTime
+  }));
+});
+
+test("incoming call query is restricted to calls addressed to the authenticated user", async () => {
+  await seedValidPrivateCall();
+  const guestDb = testEnv.authenticatedContext("guest_001").firestore();
+  const incoming = query(
+    collection(guestDb, "groupCalls"),
+    where("participantIds", "array-contains", "guest_001")
+  );
+  await assertSucceeds(getDocs(incoming));
+});
