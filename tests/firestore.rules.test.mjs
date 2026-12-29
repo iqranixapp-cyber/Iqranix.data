@@ -1427,3 +1427,45 @@ test("non-anonymous prayer requests must identify their authenticated owner", as
     createdAt: fixedTime
   }));
 });
+
+
+test("user documents reject additional privilege and subscription fields", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "users", "member_001"), {
+    uid: "member_001",
+    isStaff: true
+  }));
+  await assertFails(setDoc(doc(db, "users", "member_001"), {
+    uid: "member_001",
+    subscriptionTier: "premium"
+  }));
+});
+
+test("users cannot change verification, moderation, or billing status fields", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "users", "member_001"), {
+      uid: "member_001",
+      email: "member@example.com",
+      verified: false,
+      moderationStatus: "normal",
+      subscriptionTier: "free",
+      emailVerified: false
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const ref = doc(db, "users", "member_001");
+  await assertFails(updateDoc(ref, { verified: true }));
+  await assertFails(updateDoc(ref, { moderationStatus: "approved" }));
+  await assertFails(updateDoc(ref, { subscriptionTier: "premium" }));
+  await assertFails(updateDoc(ref, { emailVerified: true }));
+});
+
+test("users cannot directly delete their account document", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "users", "member_001"), {
+      uid: "member_001"
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(deleteDoc(doc(db, "users", "member_001")));
+});
