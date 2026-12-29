@@ -1357,3 +1357,16 @@ test("private message documents cannot be permanently deleted by clients", async
     "message_123"
   )));
 });
+
+
+test("public profiles cannot display an unreserved non-empty username", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "publicProfiles", "member_001"), {
+    uid: "member_001",
+    username: "someone_else"
+  }));
+  await assertSucceeds(setDoc(doc(db, "publicProfiles", "member_001"), {
+    uid: "member_001",
+    username: ""
+  }));
+});
