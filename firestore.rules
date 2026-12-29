@@ -940,15 +940,19 @@ service cloud.firestore {
           )
           && request.resource.data.updatedAt is timestamp
           && (
-            request.resource.data.status != 'ended'
-            || (
-              request.resource.data.endedAt is timestamp
+            (
+              request.resource.data.status == 'ended'
+              && request.resource.data.endedAt is timestamp
               && request.resource.data.endReason in [
                 'host_ended',
                 'connection_failed',
                 'declined',
                 'participant_left'
               ]
+            )
+            || (
+              request.resource.data.status != 'ended'
+              && !('endReason' in request.resource.data)
             )
           )
         )
