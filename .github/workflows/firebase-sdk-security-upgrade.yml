@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(node -p "require('./package.json').dependencies.firebase")"
+          VERSION="13.5.1"
           node - "$VERSION" <<'NODE'
           const fs = require("fs");
           const cp = require("child_process");
@@ -48,7 +48,7 @@ jobs:
             if (after !== before) fs.writeFileSync(file, after);
           }
           NODE
-          npm install --save-exact "firebase@$VERSION"
+          npm install
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
@@ -57,7 +57,7 @@ jobs:
         run: npm ci
 
       - name: Build Android login bundle
-        run: npx esbuild login-android.js --bundle --format=esm --platform=browser --target=es2022 --outfile=/tmp/iqranix-login-android.bundle.js
+        run: npx esbuild login-android.js --bundle --format=esm --platform=browser --target=es2022 --external:https://www.gstatic.com/firebasejs/* --outfile=/tmp/iqranix-login-android.bundle.js
 
       - name: Commit synchronized SDK files
         shell: bash
