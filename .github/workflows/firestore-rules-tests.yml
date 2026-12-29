@@ -20,6 +20,9 @@ on:
       - "firestore.rules"
       - "tests/**"
       - "firebase.json"
+      - "package.json"
+      - "package-lock.json"
+      - "**/*.js"
       - ".github/workflows/firestore-rules-tests.yml"
 
 permissions:
@@ -35,6 +38,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
       - name: Check JavaScript syntax
         shell: bash
         run: |
@@ -43,12 +52,6 @@ jobs:
             echo "Checking $file"
             node --input-type=module --check < "$file"
           done < <(find . -type f -name '*.js' -not -path './node_modules/*' -print0)
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
 
       - name: Set up Java for Firebase Emulator
         uses: actions/setup-java@v4
