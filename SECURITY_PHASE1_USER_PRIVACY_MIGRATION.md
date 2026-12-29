@@ -230,3 +230,29 @@ The client confirms the Worker endpoints and Firebase bearer-token flow, but thi
 - strict CORS origin allowlist, request validation, rate limits, bounded errors, and no sensitive token logging.
 
 No group-call rules or Worker code were changed during this audit. These remain verification tasks before the final ruleset can be approved.
+
+
+## Follow-up implementation status — Dec 29, 2026
+
+The earlier statement that no group-call rules had been changed is historical. Subsequent commits added group-call authorization regression tests and tightened the group-call end transition. The current branch has a passing emulator run for the group-call end-reason and social-content changes (commit `6a431f3c2acbbc16bab4acf806b8a942f4f0745a`). Later group-media and Ikhwah changes are still awaiting a clean emulator run and must not be treated as validated yet.
+
+### Group messages and attachments
+
+The current `group.js` client sends `image`, `video`, `audio`, and `voice` attachments. It enforces a 50 MiB general attachment limit and a 20 MiB audio/voice limit. The previous group-message rule allowed only image/video, which would reject supported audio and voice messages. The branch now has a rule change intended to accept those four types, enforce MIME-family matching, cap image/video at 50 MiB, and cap audio/voice at 20 MiB. Dedicated emulator tests cover valid types, oversized audio, and mismatched MIME types. CI must pass before this change is accepted.
+
+The client also emits `type: "system"` group messages when an administrator adds members. The previous rule allowed any group member to create a system message, making it possible to spoof administrative notices. The branch now restricts system-message creation to group admins and adds a regression test for both a non-admin rejection and an admin success.
+
+### Ikhwah prayer completion
+
+The Ikhwah client stored `pilgrimMode: true` in the prayer-request document, but pilgrim mode is only a local browser toggle and is not a server-verifiable credential. The branch removes that persisted claim from the client update and Firestore allowlist. The remaining rule requires a non-requester to add only their own UID once, increase the prayer count by exactly one, and transition an open request to completed with their UID and a timestamp. Emulator tests cover a valid completion, requester self-completion rejection, forged pilgrim-mode rejection, and duplicate completion rejection. These tests also require a successful CI run.
+
+### Remaining review before final migration
+
+- Complete the per-user field authorization for conversation state maps/arrays (unread counts, hidden, pinned, muted) and review the message create/update schema against every client path.
+- Determine whether the legacy top-level `messages`, `likes`, `comments`, `bookmarks`, and `notifications` collections are still used by any shipped client or Worker before disabling or narrowing their rules.
+- Inspect the direct-call service mismatch and decide whether to retire it or move it to a trusted, atomic call-state endpoint. Do not add permissive `calls` rules.
+- Verify the group-call and media Workers from their actual deployed source, including authentication, ownership, media byte/type checks, CORS, and rate limits.
+- Finish the public/private profile data migration and only then restrict legacy `users/{uid}` reads.
+- Run the complete emulator suite against the final rules file and confirm all app operations have corresponding positive and negative tests.
+
+Production Firestore rules remain unchanged. Do not deploy this branch until all listed blockers are resolved and the complete final ruleset passes the test pipeline.
