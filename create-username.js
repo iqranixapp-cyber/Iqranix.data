@@ -508,6 +508,8 @@ if (usernameForm) {
                     avatar: currentUser.photoURL || "",
                     photoURL: currentUser.photoURL || "",
                     bio: existingPublicProfile.bio || "",
+                    isPrivate: existingPublicProfile.isPrivate === true
+                        || existingProfile.isPrivate === true,
                     createdAt:
                         existingPublicProfile.createdAt
                         || existingProfile.createdAt
