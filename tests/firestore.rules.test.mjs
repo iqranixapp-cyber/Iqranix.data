@@ -119,3 +119,86 @@ test("a signed-out visitor cannot read a user document", async () => {
 
   await assertFails(getDoc(doc(db, "users", "member_001")));
 });
+
+
+// New public/private profile collection boundaries. Legacy users/{uid}
+// behavior is intentionally unchanged during this migration stage.
+test("an authenticated member can read a public profile", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "publicProfiles", "member_001"), {
+      uid: "member_001",
+      displayName: "Public Member"
+    });
+  });
+  const db = testEnv.authenticatedContext("member_002").firestore();
+  const snapshot = await getDoc(doc(db, "publicProfiles", "member_001"));
+  assert.equal(snapshot.data().displayName, "Public Member");
+});
+
+test("a member can create only their own approved public profile", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(doc(db, "publicProfiles", "member_001"), {
+    uid: "member_001",
+    username: "member_001",
+    usernameLower: "member_001",
+    displayName: "Public Member",
+    avatar: "https://example.com/avatar.jpg",
+    bio: "A short public bio"
+  }));
+  await assertFails(setDoc(doc(db, "publicProfiles", "member_002"), {
+    uid: "member_002",
+    displayName: "Not my profile"
+  }));
+});
+
+test("public profile owners cannot assign verification or admin fields", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "publicProfiles", "member_001"), {
+    uid: "member_001",
+    displayName: "Member",
+    verified: true
+  }));
+  await assertFails(setDoc(doc(db, "publicProfiles", "member_001"), {
+    uid: "member_001",
+    displayName: "Member",
+    role: "admin"
+  }));
+});
+
+test("a public profile owner can edit ordinary public fields", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "publicProfiles", "member_001"), {
+      uid: "member_001",
+      displayName: "Before"
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(updateDoc(doc(db, "publicProfiles", "member_001"), {
+    displayName: "After",
+    bio: "Updated bio"
+  }));
+  await assertFails(updateDoc(doc(db, "publicProfiles", "member_001"), {
+    verified: true
+  }));
+});
+
+test("private user records are readable only by their owner", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "privateUsers", "member_001"), {
+      uid: "member_001",
+      email: "member@example.com"
+    });
+  });
+  const ownerDb = testEnv.authenticatedContext("member_001").firestore();
+  const otherDb = testEnv.authenticatedContext("member_002").firestore();
+  await assertSucceeds(getDoc(doc(ownerDb, "privateUsers", "member_001")));
+  await assertFails(getDoc(doc(otherDb, "privateUsers", "member_001")));
+});
+
+test("client writes to private user records remain disabled during migration", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "privateUsers", "member_001"), {
+    uid: "member_001",
+    email: "member@example.com"
+  }));
+});
