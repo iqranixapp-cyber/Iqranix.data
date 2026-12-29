@@ -1190,3 +1190,51 @@ test("a member may initialize an unverified public profile without self-verifyin
     verified: false
   }));
 });
+
+
+test("Community discovery groups use their isolated, constrained schema", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(doc(db, "communityGroups", "community_group_001"), {
+    name: "Local Study Circle",
+    description: "A small community group.",
+    category: "Learning",
+    creatorId: "member_001",
+    creatorName: "Member One",
+    members: ["member_001"],
+    memberCount: 1,
+    createdAt: fixedTime
+  }));
+});
+
+test("Community groups cannot be created with forged members or counts", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "communityGroups", "community_group_forged"), {
+    name: "Forged Group",
+    description: "A test group.",
+    category: "Learning",
+    creatorId: "member_001",
+    creatorName: "Member One",
+    members: ["member_001", "member_002"],
+    memberCount: 500,
+    createdAt: fixedTime
+  }));
+});
+
+test("Community group owners cannot directly modify group records", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "communityGroups", "community_group_002"), {
+      name: "Existing Group",
+      description: "A test group.",
+      category: "Learning",
+      creatorId: "member_001",
+      creatorName: "Member One",
+      members: ["member_001"],
+      memberCount: 1,
+      createdAt: fixedTime
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(updateDoc(doc(db, "communityGroups", "community_group_002"), {
+    memberCount: 2
+  }));
+});
