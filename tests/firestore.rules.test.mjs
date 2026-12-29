@@ -1632,3 +1632,23 @@ test("conversation creation rejects missing or disabled public profiles", async 
     validConversationPayload()
   ));
 });
+
+
+test("conversation creation rejects forged usernames and profile photos", async () => {
+  await seedConversationProfiles();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+
+  const forgedUsername = validConversationPayload();
+  forgedUsername.participantUsernames.member_002 = "admin_support";
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    forgedUsername
+  ));
+
+  const forgedPhoto = validConversationPayload();
+  forgedPhoto.participantPhotos.member_002 = "https://attacker.example/avatar.png";
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    forgedPhoto
+  ));
+});
