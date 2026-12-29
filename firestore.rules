@@ -1258,8 +1258,9 @@ service cloud.firestore {
         && request.resource.data.prayedBy.size() == 0
         && request.resource.data.createdAt is timestamp;
 
-      // A request can be marked as remembered once, by another
-      // signed-in member who has explicitly entered pilgrim mode.
+      // A request can be marked as remembered once by another
+      // signed-in member. The UI's local pilgrim-mode toggle is not
+      // treated as a server-verifiable security credential.
       allow update: if signedIn()
         && resource.data.status == 'open'
         && resource.data.requesterUid != request.auth.uid
@@ -1271,8 +1272,7 @@ service cloud.firestore {
             'prayerCount',
             'status',
             'completedAt',
-            'completedBy',
-            'pilgrimMode'
+            'completedBy'
           ])
         && request.resource.data.prayedBy is list
         && request.resource.data.prayedBy.size()
@@ -1283,8 +1283,7 @@ service cloud.firestore {
         && request.resource.data.prayerCount == resource.data.prayerCount + 1
         && request.resource.data.status == 'completed'
         && request.resource.data.completedAt is timestamp
-        && request.resource.data.completedBy == request.auth.uid
-        && request.resource.data.pilgrimMode == true;
+        && request.resource.data.completedBy == request.auth.uid;
 
       // The original requester may remove their own request while
       // it is still open. Completed requests remain as a record.
