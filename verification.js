@@ -156,39 +156,68 @@ const IQRANIX_VERIFICATION = (() => {
 
         userSubscriptions.set(uid, subscription);
 
-        // Listen to the canonical user document.
-        subscription.unsubscribe = onSnapshot(
-            doc(db, "users", uid),
+        // Public profile is the canonical display source. Fall back to
+        // the legacy user document only while that account is not migrated.
+        let fallbackUnsubscribe = null;
 
+        const applyVerificationSnapshot = (snapshot) => {
+            const verified =
+                snapshot.exists() &&
+                snapshot.data()?.verified === true;
+
+            subscription.verified = verified;
+            subscription.loaded = true;
+
+            for (const identity of subscription.elements) {
+                updateElement(identity, verified);
+            }
+        };
+
+        const startLegacyFallback = () => {
+            if (fallbackUnsubscribe) return;
+
+            fallbackUnsubscribe = onSnapshot(
+                doc(db, "users", uid),
+                applyVerificationSnapshot,
+                (error) => {
+                    console.error(
+                        "[IQRANIX Verification] Legacy fallback error:",
+                        error
+                    );
+                    applyVerificationSnapshot({ exists: () => false, data: () => ({}) });
+                }
+            );
+        };
+
+        const publicUnsubscribe = onSnapshot(
+            doc(db, "publicProfiles", uid),
             (snapshot) => {
-
-                const verified =
-                    snapshot.exists() &&
-                    snapshot.data()?.verified === true;
-
-                subscription.verified = verified;
-                subscription.loaded = true;
-
-                // Update every visible identity for this UID.
-                for (const identity of subscription.elements) {
-                    updateElement(identity, verified);
+                if (snapshot.exists()) {
+                    if (fallbackUnsubscribe) {
+                        fallbackUnsubscribe();
+                        fallbackUnsubscribe = null;
+                    }
+                    applyVerificationSnapshot(snapshot);
+                } else {
+                    startLegacyFallback();
                 }
             },
-
             (error) => {
                 console.error(
-                    "[IQRANIX Verification] Listener error:",
+                    "[IQRANIX Verification] Public profile listener error:",
                     error
                 );
-
-                subscription.verified = false;
-                subscription.loaded = true;
-
-                for (const identity of subscription.elements) {
-                    updateElement(identity, false);
-                }
+                startLegacyFallback();
             }
         );
+
+        subscription.unsubscribe = () => {
+            publicUnsubscribe();
+            if (fallbackUnsubscribe) {
+                fallbackUnsubscribe();
+                fallbackUnsubscribe = null;
+            }
+        };
     }
 
 
