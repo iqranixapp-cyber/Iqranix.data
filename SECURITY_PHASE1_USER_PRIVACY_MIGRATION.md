@@ -280,3 +280,32 @@ The expanded emulator suite completed successfully at commit `ff345319dc4d064769
 - Inspect and validate the deployed Cloudflare Workers for LiveKit, message media, group media, community actions, and notification delivery.
 - Finish group membership/system-event edge cases, trusted counters, social content creation schemas, reports, and user-profile migration.
 - Audit the npm dependency tree and resolve confirmed production dependency advisories without force-upgrading unrelated packages.
+
+
+## Public-profile migration implementation and current CI — Dec 29, 2026
+
+The branch now has a first-stage public-profile migration in the client:
+
+- Username creation in both the dedicated username page and Community setup writes `users/{uid}`, `usernames/{usernameLower}`, and `publicProfiles/{uid}` in one Firestore transaction.
+- Existing username reservation documents are immutable and are not rewritten when the same owner reuses an already-owned username.
+- Web login and Android login attempt a best-effort public-profile backfill for the authenticated account.
+- Community startup/profile edits, account avatar changes, and profile display-name edits dual-write approved public fields to `publicProfiles/{uid}`.
+- Messaging contacts, group-member cards, call participant display, verification badges, Community discovery, account suggestions, and new-conversation search now prefer public profiles. Temporary legacy fallbacks remain for users not yet backfilled.
+- Public profile rules permit only approved display fields. A client may initialize `verified: false`, but cannot set or change a verified flag. A non-empty `usernameLower` must match the immutable username reservation and user record.
+
+The Community discovery group creation flow used a different schema from the full Groups feature while writing into the same `groups` collection. It now writes to `communityGroups`, with its own constrained creation schema, leaving `groups` for the full group feature.
+
+Further server-managed aggregate restrictions now include user counters and points (zero-only on initial user creation, immutable to clients), root leaderboard records (read-only), and client report submission (trusted report Worker only). Legacy root bookmarks are denied entirely; legacy root messages are denied; root comments/likes are read-only; root notification creation/updates are denied.
+
+The latest full branch test run at commit `4aed61cb97d62f3ff62aa083e04409e97a08b5bc` completed successfully: **100 emulator tests passed, 0 failed**. The changed JavaScript syntax check also passed. These are branch validation results, not a production deployment.
+
+### Remaining blockers before any rules migration
+
+1. **Legacy user-document privacy:** `users/{uid}` still has a broad signed-in read because temporary fallbacks and older records remain. The public-profile backfill is not complete. A trusted, auditable backfill is required before removing the legacy read fallback and changing `users/{uid}` to owner-only. Do not claim this privacy issue is fixed yet.
+2. **Direct calls:** `call-service.js` still uses the denied legacy `calls/{callId}` path. It needs a trusted atomic call lifecycle or removal from the client; no permissive rules should be added.
+3. **Trusted Workers:** deployed source for LiveKit token issuance/removal, message/group media, Community actions, report intake, and notification delivery still needs a security review.
+4. **Public-profile backfill coverage:** verify all active readers and writers, including less-used pages, and provide an auditable count/reconciliation before removing legacy fallbacks.
+5. **Private data migration:** private account data remains in `users/{uid}`; it is protected only once that document becomes owner-readable. `privateUsers/{uid}` is staged but not yet populated or used.
+6. **Full Phase 1 audit:** complete remaining collection-by-collection schema review, test every authorized client operation, inspect dependency advisories, and rerun the entire suite against the final candidate file.
+
+Production Firestore rules have not been deployed or changed.
