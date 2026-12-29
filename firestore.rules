@@ -1727,9 +1727,9 @@ service cloud.firestore {
         && resource.data.status == 'open';
     }
     // ============================================================
-    // NEW PROFILE PRIVACY BOUNDARIES (MIGRATION STAGE 1)
-    // These collections are not yet used by the production app.
-    // Legacy users/{uid} permissions remain unchanged until consumers migrate.
+    // PUBLIC / PRIVATE PROFILE BOUNDARY
+    // publicProfiles is the only cross-user profile source.
+    // users/{uid} and its private data are owner-readable only.
     // ============================================================
 
     match /publicProfiles/{userId} {
