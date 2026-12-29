@@ -1652,3 +1652,61 @@ test("conversation creation rejects forged usernames and profile photos", async 
     forgedPhoto
   ));
 });
+
+// BLOCK RELATIONSHIPS — ownership, visibility, and follow prevention.
+test("a block can be created only by its owner and is visible only to the two involved accounts", async () => {
+  const blockerDb = testEnv.authenticatedContext("member_001").firestore();
+  const blockedDb = testEnv.authenticatedContext("member_002").firestore();
+  const outsiderDb = testEnv.authenticatedContext("member_003").firestore();
+  const blockRef = doc(blockerDb, "blocks", "member_001", "users", "member_002");
+
+  await assertSucceeds(setDoc(blockRef, {
+    uid: "member_002",
+    createdAt: fixedTime
+  }));
+
+  await assertSucceeds(getDoc(blockRef));
+  await assertSucceeds(getDoc(doc(blockedDb, "blocks", "member_001", "users", "member_002")));
+  await assertFails(getDoc(doc(outsiderDb, "blocks", "member_001", "users", "member_002")));
+
+  await assertFails(getDocs(collection(blockedDb, "blocks", "member_001", "users")));
+  await assertSucceeds(getDocs(collection(blockerDb, "blocks", "member_001", "users")));
+});
+
+test("a member cannot create a block under another member's identity or block themselves", async () => {
+  const attackerDb = testEnv.authenticatedContext("member_002").firestore();
+  await assertFails(setDoc(
+    doc(attackerDb, "blocks", "member_001", "users", "member_003"),
+    { uid: "member_003", createdAt: fixedTime }
+  ));
+  await assertFails(setDoc(
+    doc(attackerDb, "blocks", "member_002", "users", "member_002"),
+    { uid: "member_002", createdAt: fixedTime }
+  ));
+});
+
+for (const [blockerUid, blockedUid] of [
+  ["member_001", "member_002"],
+  ["member_002", "member_001"]
+]) {
+  test(`a follow is denied when either side has blocked the other (${blockerUid} -> ${blockedUid})`, async () => {
+    await seedUser("member_001");
+    await seedUser("member_002");
+
+    const blockerDb = testEnv.authenticatedContext(blockerUid).firestore();
+    await assertSucceeds(setDoc(
+      doc(blockerDb, "blocks", blockerUid, "users", blockedUid),
+      { uid: blockedUid, createdAt: fixedTime }
+    ));
+
+    const followerDb = testEnv.authenticatedContext("member_001").firestore();
+    await assertFails(setDoc(
+      doc(followerDb, "follows", "member_001", "following", "member_002"),
+      {
+        followerUid: "member_001",
+        followingUid: "member_002",
+        createdAt: fixedTime
+      }
+    ));
+  });
+}
