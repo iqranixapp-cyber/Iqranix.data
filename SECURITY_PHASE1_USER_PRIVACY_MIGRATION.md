@@ -363,3 +363,13 @@ The Android login/config modules use the pinned Firebase CDN modules; the Androi
 The main security CI now uses Node 24.12.0, verifies the exact patched dependency versions, scans the repository history with Gitleaks, runs the production dependency audit, checks changed JavaScript syntax, and runs the Firestore emulator suite. Latest complete run at commit `04ac9d96d450d191c8db6788d3f43823a6048577`: **114 tests passed, 0 failed**.
 
 The full signed Android APK workflow has not been run as part of this rules-only work; it uses the repository's Android signing setup and should be reviewed separately before any release build. No production Firebase rules have been deployed.
+
+
+## Repository Worker source review — Dec 29, 2026
+
+Two Worker-style source files are present in the repository:
+
+- `worker.js` is a TURN credential service. It validates Firebase token signatures/claims and checks the Firebase account is not disabled before generating Cloudflare TURN credentials. No references were found in the current direct-call or LiveKit client files inspected, so its active deployment/use is unverified. If still deployed, it lacks an explicit per-user/IP rate limit, a bounded upstream timeout, and a Firebase token-revocation/validSince check; its CORS origin is limited to the GitHub Pages origin and may not match native Capacitor origins. Keep it out of the active call path unless those controls are reviewed and tested.
+- `halal-scanner-worker.js` uses a fixed allowlist of Open Facts hosts and validates barcode paths, which prevents arbitrary-URL proxying. It still lacks explicit upstream timeouts, response-size bounds, and application-level rate limiting. CORS is not an authentication or abuse-prevention boundary; configure Cloudflare rate limiting before treating it as production-hardened.
+
+The deployed source/configuration for the Admin API, LiveKit token/removal Worker, Messages media Worker, Community actions Worker, and notification delivery Worker is not present in this repository snapshot. Their server-side authorization, input validation, rate limits, origin handling, and secret management remain unverified. No Worker was deployed or changed during this rules review.
