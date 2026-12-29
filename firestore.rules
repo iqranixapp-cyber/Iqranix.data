@@ -1680,7 +1680,7 @@ service cloud.firestore {
         return data.keys().hasOnly([
             'uid', 'username', 'usernameLower', 'name', 'displayName',
             'avatar', 'photoURL', 'bio', 'createdAt', 'updatedAt',
-            'avatarUpdatedAt'
+            'avatarUpdatedAt', 'verified'
           ])
           && ('uid' in data)
           && data.uid == userId
@@ -1688,10 +1688,15 @@ service cloud.firestore {
             data.username is string
             && data.username.size() <= 20
           ))
-          && (!('usernameLower' in data) || (
-            data.usernameLower is string
-            && data.usernameLower.matches('^[a-z0-9_]{3,20}$')
-          ))
+          && (
+            !('usernameLower' in data)
+            || (
+              'username' in data
+              && validUsername(data.usernameLower)
+              && data.username == data.usernameLower
+              && validUsernamePair(userId, data.usernameLower)
+            )
+          )
           && (!('name' in data) || (
             data.name is string && data.name.size() <= 80
           ))
@@ -1706,21 +1711,43 @@ service cloud.firestore {
           ))
           && (!('bio' in data) || (
             data.bio is string && data.bio.size() <= 500
-          ));
+          ))
+          && (!('verified' in data) || data.verified is bool);
       }
 
       allow read: if signedIn();
 
       allow create: if isOwner(userId)
-        && validPublicProfile(request.resource.data);
+        && validPublicProfile(request.resource.data)
+        && (!('verified' in request.resource.data)
+          || request.resource.data.verified == false);
 
       allow update: if isOwner(userId)
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly([
             'name', 'displayName', 'avatar', 'photoURL', 'bio',
-            'updatedAt', 'avatarUpdatedAt'
+            'updatedAt', 'avatarUpdatedAt', 'username', 'usernameLower'
           ])
-        && validPublicProfile(request.resource.data);
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['username', 'usernameLower'])
+          || (
+            (!('username' in resource.data) || resource.data.username == '')
+            && (!('usernameLower' in resource.data) || resource.data.usernameLower == '')
+            && 'username' in request.resource.data
+            && 'usernameLower' in request.resource.data
+            && request.resource.data.username == request.resource.data.usernameLower
+            && validUsernamePair(userId, request.resource.data.usernameLower)
+          )
+        )
+        && validPublicProfile(request.resource.data)
+        && (
+          !('verified' in resource.data)
+          || (
+            'verified' in request.resource.data
+            && request.resource.data.verified == resource.data.verified
+          )
+        );
 
       allow delete: if false;
     }
