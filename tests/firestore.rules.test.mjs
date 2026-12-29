@@ -626,6 +626,7 @@ async function seedConversationForState() {
 }
 
 test("a participant can create a conversation using the approved schema", async () => {
+  await seedConversationProfiles();
   const db = testEnv.authenticatedContext("member_001").firestore();
   await assertSucceeds(setDoc(
     doc(db, "conversations", "member_001_member_002"),
@@ -634,6 +635,7 @@ test("a participant can create a conversation using the approved schema", async 
 });
 
 test("a participant cannot add privileged or unexpected conversation fields", async () => {
+  await seedConversationProfiles();
   const db = testEnv.authenticatedContext("member_001").firestore();
   await assertFails(setDoc(
     doc(db, "conversations", "member_001_member_002"),
