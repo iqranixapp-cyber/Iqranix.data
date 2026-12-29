@@ -435,6 +435,7 @@ if (usernameForm) {
         try {
             const userRef = doc(db, "users", currentUser.uid);
             const usernameRef = doc(db, "usernames", usernameLower);
+            const publicProfileRef = doc(db, "publicProfiles", currentUser.uid);
 
             await runTransaction(db, async (transaction) => {
 
@@ -444,6 +445,13 @@ if (usernameForm) {
 
                 const userSnapshot =
                     await transaction.get(userRef);
+
+                const publicProfileSnapshot =
+                    await transaction.get(publicProfileRef);
+
+                const existingPublicProfile = publicProfileSnapshot.exists()
+                    ? publicProfileSnapshot.data()
+                    : {};
 
                 const existingProfile = userSnapshot.exists()
                     ? userSnapshot.data()
@@ -482,6 +490,26 @@ if (usernameForm) {
                     photoURL: currentUser.photoURL || "",
                     createdAt:
                         existingProfile.createdAt || serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                }, {
+                    merge: true
+                });
+
+                // Publish only approved profile fields. The username and
+                // index are committed atomically with the private user doc.
+                transaction.set(publicProfileRef, {
+                    uid: currentUser.uid,
+                    username: username,
+                    usernameLower: usernameLower,
+                    name: displayName,
+                    displayName: displayName,
+                    avatar: currentUser.photoURL || "",
+                    photoURL: currentUser.photoURL || "",
+                    bio: existingPublicProfile.bio || "",
+                    createdAt:
+                        existingPublicProfile.createdAt
+                        || existingProfile.createdAt
+                        || serverTimestamp(),
                     updatedAt: serverTimestamp()
                 }, {
                     merge: true
