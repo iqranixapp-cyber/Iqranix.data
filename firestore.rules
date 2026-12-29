@@ -118,6 +118,16 @@ service cloud.firestore {
       allow read: if signedIn();
 
       allow create: if isOwner(userId)
+        // Security-sensitive account fields are assigned only by trusted backend/admin tooling.
+        && request.resource.data.keys().hasNone([
+          'admin', 'isAdmin', 'moderator', 'isModerator',
+          'role', 'roles', 'verified', 'isVerified',
+          'accountRestricted', 'restricted', 'isRestricted',
+          'banned', 'isBanned', 'suspended', 'isSuspended',
+          'disabled', 'isDisabled', 'restrictionReason',
+          'restrictedAt', 'bannedAt', 'suspendedAt',
+          'adminClaim', 'permissions', 'privileges', 'staff'
+        ])
         && (!('uid' in request.resource.data)
           || request.resource.data.uid == userId)
 
@@ -161,7 +171,14 @@ service cloud.firestore {
 
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasNone([
-            'verified',
+            // Security-sensitive account fields are never client-editable.
+            'admin', 'isAdmin', 'moderator', 'isModerator',
+            'role', 'roles', 'verified', 'isVerified',
+            'accountRestricted', 'restricted', 'isRestricted',
+            'banned', 'isBanned', 'suspended', 'isSuspended',
+            'disabled', 'isDisabled', 'restrictionReason',
+            'restrictedAt', 'bannedAt', 'suspendedAt',
+            'adminClaim', 'permissions', 'privileges', 'staff',
             'followers',
             'following',
             'followersCount',
