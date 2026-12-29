@@ -1433,23 +1433,17 @@ async function loadSuggestedUsers() {
 
     suggestionCards.clear();
 
-    const [publicSnapshot, legacySnapshot] = await Promise.all([
-        getDocs(query(collection(db, "publicProfiles"), limit(40))),
-        getDocs(query(collection(db, "users"), limit(40)))
-    ]);
+    const publicSnapshot = await getDocs(
+        query(collection(db, "publicProfiles"), limit(40))
+    );
 
-    const mergedUsers = new Map();
-    legacySnapshot.docs.forEach(item => mergedUsers.set(item.id, {
-        id: item.id,
-        ...item.data()
-    }));
-    publicSnapshot.docs.forEach(item => mergedUsers.set(item.id, {
-        id: item.id,
-        ...item.data()
-    }));
-
-    const users = [...mergedUsers.values()]
-        .filter(user => user.id !== currentUser.uid)
+    const users = publicSnapshot.docs
+        .map(item => ({ id: item.id, ...item.data() }))
+        .filter(user =>
+            user.id !== currentUser.uid &&
+            user.disabled !== true &&
+            user.deleted !== true
+        )
         .slice(0, 12);
 
     if (!users.length) {
@@ -1745,9 +1739,8 @@ async function loadCommunityMembers() {
     if (!el.communityMembersCount) return;
 
     try {
-        // Keep the aggregate count on the legacy collection during backfill.
         const result = await getCountFromServer(
-            collection(db, "users")
+            collection(db, "publicProfiles")
         );
 
         const total = result.data().count;
