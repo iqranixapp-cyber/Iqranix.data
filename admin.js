@@ -255,25 +255,55 @@ async function refreshDashboardStatus() {
 
   const version = sessionVersion;
   try {
-    const [admin, health] = await Promise.all([
+    const [adminResult, healthResult] = await Promise.allSettled([
       checkServerAdmin(currentUser),
       checkApiHealth()
     ]);
 
     if (version !== sessionVersion || !currentUser) return;
 
+    if (adminResult.status === "rejected") {
+      const error = adminResult.reason;
+      if (error?.status === 401 || error?.status === 403) {
+        showAccess("The server could not reconfirm administrator permission. Sign in again or contact the IQRANIX system owner.");
+      } else {
+        sessionVerified = false;
+        setText("system-status", "RESTRICTED");
+        setText("side-api-state", "Verification failed");
+        setNotice(
+          "Administrator verification incomplete",
+          "The server could not reconfirm your administrator session. Workspace controls are locked until verification succeeds.",
+          "error"
+        );
+      }
+      return;
+    }
+
+    const admin = adminResult.value;
     sessionVerified = true;
     setText("user-name", admin.email || currentUser.displayName || "Administrator");
     setText("user-role", "Verified owner administrator");
-    setText("api-health", "Online");
     setText("firebase-health", "Verified");
-    setText("side-api-state", "Connected");
-    setText("system-status", "OPERATIONAL");
-    setNotice(
-      "Security and service checks passed",
-      "The server reconfirmed your administrator permission and the Admin API is responding.",
-      "success"
-    );
+
+    if (healthResult.status === "fulfilled") {
+      setText("api-health", "Online");
+      setText("side-api-state", "Connected");
+      setText("system-status", "OPERATIONAL");
+      setNotice(
+        "Security and service checks passed",
+        "The server reconfirmed your administrator permission and the Admin API is responding.",
+        "success"
+      );
+    } else {
+      setText("api-health", "Unavailable");
+      setText("side-api-state", "Connection issue");
+      setText("system-status", "DEGRADED");
+      setNotice(
+        "Administrator verified · API health warning",
+        "Your administrator permission was reconfirmed, but the public health check did not complete. Data-management modules remain unavailable until their service checks pass.",
+        "error"
+      );
+    }
   } catch (error) {
     if (version !== sessionVersion) return;
 
