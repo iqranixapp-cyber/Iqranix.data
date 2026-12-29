@@ -1335,3 +1335,12 @@ test("user documents are readable only by their owner", async () => {
   await assertSucceeds(getDoc(doc(ownerDb, "users", "member_001")));
   await assertFails(getDoc(doc(otherDb, "users", "member_001")));
 });
+
+
+test("conversation parents cannot be deleted by either participant", async () => {
+  await seedConversationForState();
+  const ownerDb = testEnv.authenticatedContext("member_001").firestore();
+  const otherDb = testEnv.authenticatedContext("member_002").firestore();
+  await assertFails(deleteDoc(doc(ownerDb, "conversations", "member_001_member_002")));
+  await assertFails(deleteDoc(doc(otherDb, "conversations", "member_001_member_002")));
+});
