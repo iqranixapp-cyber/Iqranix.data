@@ -553,13 +553,12 @@ service cloud.firestore {
     // ============================================================
 
     match /reports/{reportId} {
-      allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid;
+      // Report submissions are handled by the authenticated report Worker.
+      // Clients may read only reports addressed to their own UID.
+      allow create, update, delete: if false;
 
       allow read: if signedIn()
         && resource.data.uid == request.auth.uid;
-
-      allow update, delete: if false;
     }
 
     // ============================================================
