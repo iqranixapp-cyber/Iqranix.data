@@ -64,6 +64,7 @@ service cloud.firestore {
             'avatar', 'photoURL', 'bio', 'createdAt', 'updatedAt',
             'avatarUpdatedAt'
           ])
+          && ('uid' in data)
           && data.uid == userId
           && (!('username' in data) || (
             data.username is string
@@ -71,7 +72,47 @@ service cloud.firestore {
           ))
           && (!('usernameLower' in data) || (
             data.usernameLower is string
-            && data.usernameLower.matches('^[a-z0-9_]{3,20}
+            && data.usernameLower.matches('^[a-z0-9_]{3,20}$')
+          ))
+          && (!('name' in data) || (
+            data.name is string && data.name.size() <= 80
+          ))
+          && (!('displayName' in data) || (
+            data.displayName is string && data.displayName.size() <= 80
+          ))
+          && (!('avatar' in data) || (
+            data.avatar is string && data.avatar.size() <= 2048
+          ))
+          && (!('photoURL' in data) || (
+            data.photoURL is string && data.photoURL.size() <= 2048
+          ))
+          && (!('bio' in data) || (
+            data.bio is string && data.bio.size() <= 500
+          ));
+      }
+
+      allow read: if signedIn();
+
+      allow create: if isOwner(userId)
+        && validPublicProfile(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'name', 'displayName', 'avatar', 'photoURL', 'bio',
+            'updatedAt', 'avatarUpdatedAt'
+          ])
+        && validPublicProfile(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    match /privateUsers/{userId} {
+      // Owner-readable only. Client writes remain disabled until each
+      // private field has a verified schema and dedicated tests.
+      allow read: if isOwner(userId);
+      allow create, update, delete: if false;
+    }
 
       // NOTIFICATION SETTINGS VALIDATION
       function validNotificationSettings(settings) {
