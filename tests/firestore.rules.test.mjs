@@ -575,3 +575,128 @@ test("only group admins can create system messages", async () => {
     }
   ));
 });
+
+
+// Conversation documents contain two participants' state. Each participant
+// may change only their own inbox controls; unread increments are sender-bound.
+function validConversationData() {
+  return {
+    participants: ["member_001", "member_002"],
+    participantNames: { member_001: "Member One", member_002: "Member Two" },
+    participantUsernames: { member_001: "member_one", member_002: "member_two" },
+    participantPhotos: { member_001: "", member_002: "" },
+    lastMessage: "",
+    lastMessageAt: fixedTime,
+    unreadCounts: { member_001: 0, member_002: 0 },
+    createdAt: fixedTime,
+    hiddenBy: [],
+    pinnedBy: [],
+    mutedBy: []
+  };
+}
+
+async function seedConversationForState() {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "conversations", "member_001_member_002"), {
+      ...validConversationData(),
+      unreadCounts: { member_001: 2, member_002: 3 }
+    });
+    await setDoc(doc(db, "conversations", "member_001_member_002", "messages", "message_123"), {
+      senderId: "member_002",
+      receiverId: "member_001",
+      type: "text",
+      text: "A real message",
+      createdAt: fixedTime
+    });
+  });
+}
+
+test("a participant can create a conversation using the approved schema", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    validConversationData()
+  ));
+});
+
+test("a participant cannot add privileged or unexpected conversation fields", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    { ...validConversationData(), isAdmin: true }
+  ));
+});
+
+test("a participant can mark only their own unread count as read", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(updateDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    { "unreadCounts.member_001": 0 }
+  ));
+  await assertFails(updateDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    { "unreadCounts.member_002": 0 }
+  ));
+});
+
+test("a sender can increment the other participant's unread count by exactly one", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(updateDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    { "unreadCounts.member_002": increment(1) }
+  ));
+  await assertFails(updateDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    { "unreadCounts.member_001": increment(1) }
+  ));
+});
+
+test("a participant can hide a conversation only for themselves", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(updateDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    { hiddenBy: arrayUnion("member_001") }
+  ));
+  await assertFails(updateDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    { hiddenBy: arrayUnion("member_002") }
+  ));
+});
+
+test("a participant can toggle their own pinned and muted state only", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const ref = doc(db, "conversations", "member_001_member_002");
+  await assertSucceeds(updateDoc(ref, { pinnedBy: arrayUnion("member_001") }));
+  await assertFails(updateDoc(ref, { mutedBy: arrayUnion("member_002") }));
+});
+
+test("a participant can pin an existing message with a constrained preview", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(updateDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    {
+      pinnedMessage: {
+        id: "message_123",
+        text: "A real message",
+        senderId: "member_002"
+      }
+    }
+  ));
+  await assertFails(updateDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    {
+      pinnedMessage: {
+        id: "message_123",
+        text: "A real message",
+        senderId: "member_002",
+        isAdmin: true
+      }
+    }
+  ));
+});
