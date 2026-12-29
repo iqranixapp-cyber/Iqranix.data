@@ -1121,3 +1121,72 @@ test("users cannot alter trusted counters after account creation", async () => {
   await assertFails(updateDoc(ref, { postCount: 999 }));
   await assertFails(updateDoc(ref, { followersCount: 999 }));
 });
+
+
+test("an account can atomically claim its first username across all profile indexes", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "users", "member_001"), {
+      uid: "member_001",
+      username: "",
+      usernameLower: "",
+      displayName: "Member One"
+    });
+    await setDoc(doc(db, "publicProfiles", "member_001"), {
+      uid: "member_001",
+      username: "",
+      displayName: "Member One"
+    });
+  });
+
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const batch = writeBatch(db);
+  batch.set(doc(db, "usernames", "new_member_001"), {
+    uid: "member_001",
+    username: "new_member_001",
+    createdAt: fixedTime
+  });
+  batch.update(doc(db, "users", "member_001"), {
+    username: "new_member_001",
+    usernameLower: "new_member_001"
+  });
+  batch.set(doc(db, "publicProfiles", "member_001"), {
+    username: "new_member_001",
+    usernameLower: "new_member_001"
+  }, { merge: true });
+  await assertSucceeds(batch.commit());
+});
+
+test("a public profile cannot change an already claimed username", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "users", "member_001"), {
+      uid: "member_001",
+      username: "member_001",
+      usernameLower: "member_001"
+    });
+    await setDoc(doc(db, "usernames", "member_001"), {
+      uid: "member_001",
+      username: "member_001"
+    });
+    await setDoc(doc(db, "publicProfiles", "member_001"), {
+      uid: "member_001",
+      username: "member_001",
+      usernameLower: "member_001"
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(updateDoc(doc(db, "publicProfiles", "member_001"), {
+    username: "another_name",
+    usernameLower: "another_name"
+  }));
+});
+
+test("a member may initialize an unverified public profile without self-verifying", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(doc(db, "publicProfiles", "member_001"), {
+    uid: "member_001",
+    displayName: "Member",
+    verified: false
+  }));
+});
