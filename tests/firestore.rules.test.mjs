@@ -31,12 +31,18 @@ after(async () => {
 
 async function seedUser(uid, data = {}) {
   await testEnv.withSecurityRulesDisabled(async (context) => {
+    const username = "member_" + uid.slice(0, 8);
     await setDoc(doc(context.firestore(), "users", uid), {
       uid,
-      username: "member_" + uid.slice(0, 8),
-      usernameLower: "member_" + uid.slice(0, 8),
+      username,
+      usernameLower: username,
       displayName: "Test Member",
       ...data
+    });
+    // Existing-account update rules validate the paired username index.
+    await setDoc(doc(context.firestore(), "usernames", username), {
+      uid,
+      username
     });
   });
 }
