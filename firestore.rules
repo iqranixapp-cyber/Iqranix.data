@@ -214,18 +214,23 @@ service cloud.firestore {
             && request.resource.data.uid == resource.data.uid
           ))
 
-        && (!('username' in resource.data)
+        && (
+          !('username' in resource.data)
+          || resource.data.username == ''
           || (
             'username' in request.resource.data
             && request.resource.data.username == resource.data.username
-          ))
+          )
+        )
 
-        && (!('usernameLower' in resource.data)
+        && (
+          !('usernameLower' in resource.data)
+          || resource.data.usernameLower == ''
           || (
             'usernameLower' in request.resource.data
-            && request.resource.data.usernameLower
-              == resource.data.usernameLower
-          ))
+            && request.resource.data.usernameLower == resource.data.usernameLower
+          )
+        )
 
         && (
           (
