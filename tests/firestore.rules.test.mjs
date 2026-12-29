@@ -1344,3 +1344,16 @@ test("conversation parents cannot be deleted by either participant", async () =>
   await assertFails(deleteDoc(doc(ownerDb, "conversations", "member_001_member_002")));
   await assertFails(deleteDoc(doc(otherDb, "conversations", "member_001_member_002")));
 });
+
+
+test("private message documents cannot be permanently deleted by clients", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(deleteDoc(doc(
+    db,
+    "conversations",
+    "member_001_member_002",
+    "messages",
+    "message_123"
+  )));
+});
