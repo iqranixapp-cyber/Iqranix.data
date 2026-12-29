@@ -126,7 +126,20 @@ service cloud.firestore {
           'banned', 'isBanned', 'suspended', 'isSuspended',
           'disabled', 'isDisabled', 'restrictionReason',
           'restrictedAt', 'bannedAt', 'suspendedAt',
-          'adminClaim', 'permissions', 'privileges', 'staff'
+            'adminClaim', 'permissions', 'privileges', 'staff',
+            'isStaff', 'superAdmin', 'isSuperAdmin',
+            'moderationStatus', 'moderatorStatus',
+            'shadowBanned', 'isShadowBanned',
+            'accountStatus', 'emailVerified', 'phoneVerified',
+            'isEmailVerified', 'isPhoneVerified', 'verifiedAt',
+            'verificationStatus', 'verificationApproved',
+            'isPremium', 'premium', 'premiumUntil',
+            'subscriptionTier', 'subscriptionStatus',
+            'billingCustomerId', 'stripeCustomerId',
+            'paystackCustomerId', 'paymentStatus',
+            'trustLevel', 'trustScore', 'fraudFlag', 'riskLevel',
+            'banReason', 'suspensionReason', 'restrictionType',
+            'moderationNotes'
         ])
         && (!('uid' in request.resource.data)
           || request.resource.data.uid == userId)
@@ -199,7 +212,20 @@ service cloud.firestore {
             'banned', 'isBanned', 'suspended', 'isSuspended',
             'disabled', 'isDisabled', 'restrictionReason',
             'restrictedAt', 'bannedAt', 'suspendedAt',
-            'adminClaim', 'permissions', 'privileges', 'staff',
+              'adminClaim', 'permissions', 'privileges', 'staff',
+            'isStaff', 'superAdmin', 'isSuperAdmin',
+            'moderationStatus', 'moderatorStatus',
+            'shadowBanned', 'isShadowBanned',
+            'accountStatus', 'emailVerified', 'phoneVerified',
+            'isEmailVerified', 'isPhoneVerified', 'verifiedAt',
+            'verificationStatus', 'verificationApproved',
+            'isPremium', 'premium', 'premiumUntil',
+            'subscriptionTier', 'subscriptionStatus',
+            'billingCustomerId', 'stripeCustomerId',
+            'paystackCustomerId', 'paymentStatus',
+            'trustLevel', 'trustScore', 'fraudFlag', 'riskLevel',
+            'banReason', 'suspensionReason', 'restrictionType',
+            'moderationNotes',
             'followers',
             'following',
             'followersCount',
@@ -263,7 +289,8 @@ service cloud.firestore {
           request.resource.data.notificationSettings
         );
 
-      allow delete: if isOwner(userId);
+      // Account deletion must use a trusted cascade-delete workflow.
+      allow delete: if false;
 
       // ACTIVITY
       match /activity/{dateId} {
