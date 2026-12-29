@@ -149,19 +149,18 @@ export async function startIqranixCall(
     }
 
 
-    /* -------------------------------------------------------
+    async function getCallPublicProfile(uid) {
+    const publicSnapshot = await getDoc(doc(db, "publicProfiles", uid));
+    if (publicSnapshot.exists()) return publicSnapshot;
+    return getDoc(doc(db, "users", uid));
+}
+
+/* -------------------------------------------------------
        Check receiver profile
     ------------------------------------------------------- */
 
-    const receiverRef =
-        doc(
-            db,
-            "users",
-            receiverId
-        );
-
     const receiverSnapshot =
-        await getDoc(receiverRef);
+        await getCallPublicProfile(receiverId);
 
     if (!receiverSnapshot.exists()) {
 
@@ -460,18 +459,8 @@ function listenForIncomingCalls() {
 
                     try {
 
-                        const callerRef =
-                            doc(
-                                db,
-                                "users",
-                                call.callerId
-                            );
-
-
                         const callerSnapshot =
-                            await getDoc(
-                                callerRef
-                            );
+                            await getCallPublicProfile(call.callerId);
 
 
                         if (
