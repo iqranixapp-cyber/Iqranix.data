@@ -1174,14 +1174,557 @@ service cloud.firestore {
             )
             ||
             (
-              request.resource.data.type in ['image', 'video']
+              request.resource.data.type in ['image', 'video', 'audio', 'voice']
               && request.resource.data.mediaKey is string
               && request.resource.data.mediaKey.size() > 0
+              && request.resource.data.mediaKey.size() <= 1024
               && request.resource.data.fileName is string
+              && request.resource.data.fileName.size() <= 255
               && request.resource.data.fileSize is int
               && request.resource.data.fileSize > 0
-              && request.resource.data.fileSize <= 52428800
               && request.resource.data.mimeType is string
+              && (
+                (
+                  request.resource.data.type == 'image'
+                  && request.resource.data.mimeType.matches('^image/.*
+            )
+          );
+
+        allow update: if isGroupMemberForMessage()
+          && resource.data.senderId == request.auth.uid
+          && request.resource.data.senderId == resource.data.senderId
+          && request.resource.data.type == resource.data.type
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'recalled', 'text', 'mediaKey', 'recalledAt'
+          ])
+          && request.resource.data.recalled == true
+          && request.resource.data.text == ''
+          && request.resource.data.mediaKey == null
+          && request.resource.data.recalledAt is timestamp
+          && (!('recalled' in resource.data) || resource.data.recalled != true);
+
+        allow delete: if false;
+      }
+    }
+
+    // ============================================================
+    // ADMIN VERIFICATION AUDIT LOGS
+    // ============================================================
+
+    match /adminVerificationLogs/{logId} {
+      allow read, write: if false;
+    }
+    // ============================================================
+    // IKHWAH NETWORK — COMMUNITY PRAYER REQUESTS
+    // ============================================================
+
+    match /ikhwahPrayerRequests/{requestId} {
+
+      // Signed-in IQRANIX members may view the shared prayer board.
+      allow get, list: if signedIn();
+
+      // A member may submit a request only for themselves.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'requesterUid',
+          'requesterName',
+          'isAnonymous',
+          'requestText',
+          'status',
+          'prayerCount',
+          'prayedBy',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'requesterUid',
+          'requesterName',
+          'isAnonymous',
+          'requestText',
+          'status',
+          'prayerCount',
+          'prayedBy',
+          'createdAt'
+        ])
+        && request.resource.data.requesterUid == request.auth.uid
+        && request.resource.data.requesterName is string
+        && request.resource.data.requesterName.size() <= 80
+        && request.resource.data.isAnonymous is bool
+        && request.resource.data.requestText is string
+        && request.resource.data.requestText.size() >= 8
+        && request.resource.data.requestText.size() <= 600
+        && request.resource.data.status == 'open'
+        && request.resource.data.prayerCount == 0
+        && request.resource.data.prayedBy is list
+        && request.resource.data.prayedBy.size() == 0
+        && request.resource.data.createdAt is timestamp;
+
+      // A request can be marked as remembered once, by another
+      // signed-in member who has explicitly entered pilgrim mode.
+      allow update: if signedIn()
+        && resource.data.status == 'open'
+        && resource.data.requesterUid != request.auth.uid
+        && resource.data.prayedBy is list
+        && !resource.data.prayedBy.hasAny([request.auth.uid])
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'prayedBy',
+            'prayerCount',
+            'status',
+            'completedAt',
+            'completedBy',
+            'pilgrimMode'
+          ])
+        && request.resource.data.prayedBy is list
+        && request.resource.data.prayedBy.size()
+          == resource.data.prayedBy.size() + 1
+        && request.resource.data.prayedBy.hasAll(resource.data.prayedBy)
+        && request.auth.uid in request.resource.data.prayedBy
+        && request.resource.data.prayerCount is int
+        && request.resource.data.prayerCount == resource.data.prayerCount + 1
+        && request.resource.data.status == 'completed'
+        && request.resource.data.completedAt is timestamp
+        && request.resource.data.completedBy == request.auth.uid
+        && request.resource.data.pilgrimMode == true;
+
+      // The original requester may remove their own request while
+      // it is still open. Completed requests remain as a record.
+      allow delete: if signedIn()
+        && resource.data.requesterUid == request.auth.uid
+        && resource.data.status == 'open';
+    }
+    // ============================================================
+    // NEW PROFILE PRIVACY BOUNDARIES (MIGRATION STAGE 1)
+    // These collections are not yet used by the production app.
+    // Legacy users/{uid} permissions remain unchanged until consumers migrate.
+    // ============================================================
+
+    match /publicProfiles/{userId} {
+      function validPublicProfile(data) {
+        return data.keys().hasOnly([
+            'uid', 'username', 'usernameLower', 'name', 'displayName',
+            'avatar', 'photoURL', 'bio', 'createdAt', 'updatedAt',
+            'avatarUpdatedAt'
+          ])
+          && ('uid' in data)
+          && data.uid == userId
+          && (!('username' in data) || (
+            data.username is string
+            && data.username.size() <= 20
+          ))
+          && (!('usernameLower' in data) || (
+            data.usernameLower is string
+            && data.usernameLower.matches('^[a-z0-9_]{3,20}$')
+          ))
+          && (!('name' in data) || (
+            data.name is string && data.name.size() <= 80
+          ))
+          && (!('displayName' in data) || (
+            data.displayName is string && data.displayName.size() <= 80
+          ))
+          && (!('avatar' in data) || (
+            data.avatar is string && data.avatar.size() <= 2048
+          ))
+          && (!('photoURL' in data) || (
+            data.photoURL is string && data.photoURL.size() <= 2048
+          ))
+          && (!('bio' in data) || (
+            data.bio is string && data.bio.size() <= 500
+          ));
+      }
+
+      allow read: if signedIn();
+
+      allow create: if isOwner(userId)
+        && validPublicProfile(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'name', 'displayName', 'avatar', 'photoURL', 'bio',
+            'updatedAt', 'avatarUpdatedAt'
+          ])
+        && validPublicProfile(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    match /privateUsers/{userId} {
+      // Owner-readable only. Client writes remain disabled until each
+      // private field has a verified schema and dedicated tests.
+      allow read: if isOwner(userId);
+      allow create, update, delete: if false;
+    }
+
+    // ============================================================
+    // DEFAULT DENY
+    // ============================================================
+
+  }
+}
+)
+                  && request.resource.data.fileSize <= 52428800
+                )
+                || (
+                  request.resource.data.type == 'video'
+                  && request.resource.data.mimeType.matches('^video/.*
+            )
+          );
+
+        allow update: if isGroupMemberForMessage()
+          && resource.data.senderId == request.auth.uid
+          && request.resource.data.senderId == resource.data.senderId
+          && request.resource.data.type == resource.data.type
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'recalled', 'text', 'mediaKey', 'recalledAt'
+          ])
+          && request.resource.data.recalled == true
+          && request.resource.data.text == ''
+          && request.resource.data.mediaKey == null
+          && request.resource.data.recalledAt is timestamp
+          && (!('recalled' in resource.data) || resource.data.recalled != true);
+
+        allow delete: if false;
+      }
+    }
+
+    // ============================================================
+    // ADMIN VERIFICATION AUDIT LOGS
+    // ============================================================
+
+    match /adminVerificationLogs/{logId} {
+      allow read, write: if false;
+    }
+    // ============================================================
+    // IKHWAH NETWORK — COMMUNITY PRAYER REQUESTS
+    // ============================================================
+
+    match /ikhwahPrayerRequests/{requestId} {
+
+      // Signed-in IQRANIX members may view the shared prayer board.
+      allow get, list: if signedIn();
+
+      // A member may submit a request only for themselves.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'requesterUid',
+          'requesterName',
+          'isAnonymous',
+          'requestText',
+          'status',
+          'prayerCount',
+          'prayedBy',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'requesterUid',
+          'requesterName',
+          'isAnonymous',
+          'requestText',
+          'status',
+          'prayerCount',
+          'prayedBy',
+          'createdAt'
+        ])
+        && request.resource.data.requesterUid == request.auth.uid
+        && request.resource.data.requesterName is string
+        && request.resource.data.requesterName.size() <= 80
+        && request.resource.data.isAnonymous is bool
+        && request.resource.data.requestText is string
+        && request.resource.data.requestText.size() >= 8
+        && request.resource.data.requestText.size() <= 600
+        && request.resource.data.status == 'open'
+        && request.resource.data.prayerCount == 0
+        && request.resource.data.prayedBy is list
+        && request.resource.data.prayedBy.size() == 0
+        && request.resource.data.createdAt is timestamp;
+
+      // A request can be marked as remembered once, by another
+      // signed-in member who has explicitly entered pilgrim mode.
+      allow update: if signedIn()
+        && resource.data.status == 'open'
+        && resource.data.requesterUid != request.auth.uid
+        && resource.data.prayedBy is list
+        && !resource.data.prayedBy.hasAny([request.auth.uid])
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'prayedBy',
+            'prayerCount',
+            'status',
+            'completedAt',
+            'completedBy',
+            'pilgrimMode'
+          ])
+        && request.resource.data.prayedBy is list
+        && request.resource.data.prayedBy.size()
+          == resource.data.prayedBy.size() + 1
+        && request.resource.data.prayedBy.hasAll(resource.data.prayedBy)
+        && request.auth.uid in request.resource.data.prayedBy
+        && request.resource.data.prayerCount is int
+        && request.resource.data.prayerCount == resource.data.prayerCount + 1
+        && request.resource.data.status == 'completed'
+        && request.resource.data.completedAt is timestamp
+        && request.resource.data.completedBy == request.auth.uid
+        && request.resource.data.pilgrimMode == true;
+
+      // The original requester may remove their own request while
+      // it is still open. Completed requests remain as a record.
+      allow delete: if signedIn()
+        && resource.data.requesterUid == request.auth.uid
+        && resource.data.status == 'open';
+    }
+    // ============================================================
+    // NEW PROFILE PRIVACY BOUNDARIES (MIGRATION STAGE 1)
+    // These collections are not yet used by the production app.
+    // Legacy users/{uid} permissions remain unchanged until consumers migrate.
+    // ============================================================
+
+    match /publicProfiles/{userId} {
+      function validPublicProfile(data) {
+        return data.keys().hasOnly([
+            'uid', 'username', 'usernameLower', 'name', 'displayName',
+            'avatar', 'photoURL', 'bio', 'createdAt', 'updatedAt',
+            'avatarUpdatedAt'
+          ])
+          && ('uid' in data)
+          && data.uid == userId
+          && (!('username' in data) || (
+            data.username is string
+            && data.username.size() <= 20
+          ))
+          && (!('usernameLower' in data) || (
+            data.usernameLower is string
+            && data.usernameLower.matches('^[a-z0-9_]{3,20}$')
+          ))
+          && (!('name' in data) || (
+            data.name is string && data.name.size() <= 80
+          ))
+          && (!('displayName' in data) || (
+            data.displayName is string && data.displayName.size() <= 80
+          ))
+          && (!('avatar' in data) || (
+            data.avatar is string && data.avatar.size() <= 2048
+          ))
+          && (!('photoURL' in data) || (
+            data.photoURL is string && data.photoURL.size() <= 2048
+          ))
+          && (!('bio' in data) || (
+            data.bio is string && data.bio.size() <= 500
+          ));
+      }
+
+      allow read: if signedIn();
+
+      allow create: if isOwner(userId)
+        && validPublicProfile(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'name', 'displayName', 'avatar', 'photoURL', 'bio',
+            'updatedAt', 'avatarUpdatedAt'
+          ])
+        && validPublicProfile(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    match /privateUsers/{userId} {
+      // Owner-readable only. Client writes remain disabled until each
+      // private field has a verified schema and dedicated tests.
+      allow read: if isOwner(userId);
+      allow create, update, delete: if false;
+    }
+
+    // ============================================================
+    // DEFAULT DENY
+    // ============================================================
+
+  }
+}
+)
+                  && request.resource.data.fileSize <= 52428800
+                )
+                || (
+                  request.resource.data.type in ['audio', 'voice']
+                  && request.resource.data.mimeType.matches('^audio/.*
+            )
+          );
+
+        allow update: if isGroupMemberForMessage()
+          && resource.data.senderId == request.auth.uid
+          && request.resource.data.senderId == resource.data.senderId
+          && request.resource.data.type == resource.data.type
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'recalled', 'text', 'mediaKey', 'recalledAt'
+          ])
+          && request.resource.data.recalled == true
+          && request.resource.data.text == ''
+          && request.resource.data.mediaKey == null
+          && request.resource.data.recalledAt is timestamp
+          && (!('recalled' in resource.data) || resource.data.recalled != true);
+
+        allow delete: if false;
+      }
+    }
+
+    // ============================================================
+    // ADMIN VERIFICATION AUDIT LOGS
+    // ============================================================
+
+    match /adminVerificationLogs/{logId} {
+      allow read, write: if false;
+    }
+    // ============================================================
+    // IKHWAH NETWORK — COMMUNITY PRAYER REQUESTS
+    // ============================================================
+
+    match /ikhwahPrayerRequests/{requestId} {
+
+      // Signed-in IQRANIX members may view the shared prayer board.
+      allow get, list: if signedIn();
+
+      // A member may submit a request only for themselves.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'requesterUid',
+          'requesterName',
+          'isAnonymous',
+          'requestText',
+          'status',
+          'prayerCount',
+          'prayedBy',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'requesterUid',
+          'requesterName',
+          'isAnonymous',
+          'requestText',
+          'status',
+          'prayerCount',
+          'prayedBy',
+          'createdAt'
+        ])
+        && request.resource.data.requesterUid == request.auth.uid
+        && request.resource.data.requesterName is string
+        && request.resource.data.requesterName.size() <= 80
+        && request.resource.data.isAnonymous is bool
+        && request.resource.data.requestText is string
+        && request.resource.data.requestText.size() >= 8
+        && request.resource.data.requestText.size() <= 600
+        && request.resource.data.status == 'open'
+        && request.resource.data.prayerCount == 0
+        && request.resource.data.prayedBy is list
+        && request.resource.data.prayedBy.size() == 0
+        && request.resource.data.createdAt is timestamp;
+
+      // A request can be marked as remembered once, by another
+      // signed-in member who has explicitly entered pilgrim mode.
+      allow update: if signedIn()
+        && resource.data.status == 'open'
+        && resource.data.requesterUid != request.auth.uid
+        && resource.data.prayedBy is list
+        && !resource.data.prayedBy.hasAny([request.auth.uid])
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'prayedBy',
+            'prayerCount',
+            'status',
+            'completedAt',
+            'completedBy',
+            'pilgrimMode'
+          ])
+        && request.resource.data.prayedBy is list
+        && request.resource.data.prayedBy.size()
+          == resource.data.prayedBy.size() + 1
+        && request.resource.data.prayedBy.hasAll(resource.data.prayedBy)
+        && request.auth.uid in request.resource.data.prayedBy
+        && request.resource.data.prayerCount is int
+        && request.resource.data.prayerCount == resource.data.prayerCount + 1
+        && request.resource.data.status == 'completed'
+        && request.resource.data.completedAt is timestamp
+        && request.resource.data.completedBy == request.auth.uid
+        && request.resource.data.pilgrimMode == true;
+
+      // The original requester may remove their own request while
+      // it is still open. Completed requests remain as a record.
+      allow delete: if signedIn()
+        && resource.data.requesterUid == request.auth.uid
+        && resource.data.status == 'open';
+    }
+    // ============================================================
+    // NEW PROFILE PRIVACY BOUNDARIES (MIGRATION STAGE 1)
+    // These collections are not yet used by the production app.
+    // Legacy users/{uid} permissions remain unchanged until consumers migrate.
+    // ============================================================
+
+    match /publicProfiles/{userId} {
+      function validPublicProfile(data) {
+        return data.keys().hasOnly([
+            'uid', 'username', 'usernameLower', 'name', 'displayName',
+            'avatar', 'photoURL', 'bio', 'createdAt', 'updatedAt',
+            'avatarUpdatedAt'
+          ])
+          && ('uid' in data)
+          && data.uid == userId
+          && (!('username' in data) || (
+            data.username is string
+            && data.username.size() <= 20
+          ))
+          && (!('usernameLower' in data) || (
+            data.usernameLower is string
+            && data.usernameLower.matches('^[a-z0-9_]{3,20}$')
+          ))
+          && (!('name' in data) || (
+            data.name is string && data.name.size() <= 80
+          ))
+          && (!('displayName' in data) || (
+            data.displayName is string && data.displayName.size() <= 80
+          ))
+          && (!('avatar' in data) || (
+            data.avatar is string && data.avatar.size() <= 2048
+          ))
+          && (!('photoURL' in data) || (
+            data.photoURL is string && data.photoURL.size() <= 2048
+          ))
+          && (!('bio' in data) || (
+            data.bio is string && data.bio.size() <= 500
+          ));
+      }
+
+      allow read: if signedIn();
+
+      allow create: if isOwner(userId)
+        && validPublicProfile(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'name', 'displayName', 'avatar', 'photoURL', 'bio',
+            'updatedAt', 'avatarUpdatedAt'
+          ])
+        && validPublicProfile(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    match /privateUsers/{userId} {
+      // Owner-readable only. Client writes remain disabled until each
+      // private field has a verified schema and dedicated tests.
+      allow read: if isOwner(userId);
+      allow create, update, delete: if false;
+    }
+
+    // ============================================================
+    // DEFAULT DENY
+    // ============================================================
+
+  }
+}
+)
+                  && request.resource.data.fileSize <= 20971520
+                )
+              )
             )
           );
 
