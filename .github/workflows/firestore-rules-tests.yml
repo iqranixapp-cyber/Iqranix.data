@@ -48,7 +48,7 @@ jobs:
         run: npm ci
 
       - name: Install isolated security-test tools
-        run: npm install --no-save --package-lock=false @firebase/rules-unit-testing@4.0.1 firebase-tools@14.22.0
+        run: npm install --no-save --package-lock=false @firebase/rules-unit-testing@5.0.0 firebase-tools@14.22.0
 
       - name: Run Firestore rules tests
         run: npx firebase emulators:exec --project demo-iqranix-rules --only firestore "node --test tests/firestore.rules.test.mjs"
