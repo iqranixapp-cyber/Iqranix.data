@@ -66,6 +66,9 @@ jobs:
       - name: Install application dependencies
         run: npm ci
 
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Install isolated security-test tools
         run: npm install --no-save --package-lock=false @firebase/rules-unit-testing@5.0.0 firebase-tools@14.22.0
 
