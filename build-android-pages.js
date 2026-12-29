@@ -185,39 +185,17 @@ function firebasePlugin() {
                 })
             );
 
+            // Keep Firebase CDN modules external. The Android WebView
+            // loads the same pinned SDK version as the web app; no npm
+            // Firebase package is needed in the Android bundle.
             build.onResolve(
                 {
-                    filter: /^https:\/\/www\.gstatic\.com\/firebasejs\/12\.17\.1\/firebase-[a-z0-9-]+\.js$/i
+                    filter: /^https:\/\/www\.gstatic\.com\/firebasejs\/[0-9]+\.[0-9]+\.[0-9]+\/firebase-[a-z0-9-]+\.js$/i
                 },
-                async args => {
-
-                    const match = args.path.match(
-                        /firebase-([a-z0-9-]+)\.js$/i
-                    );
-
-                    if (!match) {
-                        return;
-                    }
-
-                    const packagePath =
-                        `firebase/${match[1]}`;
-
-                    const result = await build.resolve(
-                        packagePath,
-                        {
-                            resolveDir: ROOT,
-                            kind: "import-statement"
-                        }
-                    );
-
-                    if (result.errors.length) {
-                        return {
-                            errors: result.errors
-                        };
-                    }
-
-                    return result;
-                }
+                args => ({
+                    path: args.path,
+                    external: true
+                })
             );
         }
     };
