@@ -574,6 +574,7 @@ async function syncOwnPublicProfile() {
         avatar: currentProfile.avatar || currentProfile.photoURL || currentUser.photoURL || "",
         photoURL: currentProfile.photoURL || currentProfile.avatar || currentUser.photoURL || "",
         bio: currentProfile.bio || "",
+        isPrivate: currentProfile.isPrivate === true,
         updatedAt: serverTimestamp()
     };
 
