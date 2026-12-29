@@ -613,6 +613,77 @@ service cloud.firestore {
           && request.auth.uid in resource.data.participants;
       }
 
+      function otherParticipant() {
+        return resource.data.participants[0] == request.auth.uid
+          ? resource.data.participants[1]
+          : resource.data.participants[0];
+      }
+
+      function validSelfListToggle(fieldName) {
+        let before = resource.data.get(fieldName, []);
+        let after = request.resource.data.get(fieldName, []);
+
+        return before is list
+          && after is list
+          && before.size() <= 2
+          && after.size() <= 2
+          && (
+            (
+              request.auth.uid in before
+              && !(request.auth.uid in after)
+              && before.hasAll(after)
+              && before.size() == after.size() + 1
+            )
+            || (
+              !(request.auth.uid in before)
+              && request.auth.uid in after
+              && after.hasAll(before)
+              && after.size() == before.size() + 1
+            )
+          );
+      }
+
+      function validUnreadCounts() {
+        let before = resource.data.unreadCounts;
+        let after = request.resource.data.unreadCounts;
+        let changed = after.diff(before).affectedKeys();
+
+        return before is map
+          && after is map
+          && before.keys().hasAll(resource.data.participants)
+          && after.keys().hasAll(resource.data.participants)
+          && before.keys().size() == 2
+          && after.keys().size() == 2
+          && before[request.auth.uid] is int
+          && before[otherParticipant()] is int
+          && after[request.auth.uid] is int
+          && after[otherParticipant()] is int
+          && (
+            (
+              changed.hasOnly([request.auth.uid])
+              && after[request.auth.uid] == 0
+            )
+            || (
+              changed.hasOnly([otherParticipant()])
+              && after[otherParticipant()] == before[otherParticipant()] + 1
+            )
+          );
+      }
+
+      function validPinnedMessage() {
+        let pin = request.resource.data.pinnedMessage;
+
+        return pin is map
+          && pin.keys().hasAll(['id', 'text', 'senderId'])
+          && pin.keys().hasOnly(['id', 'text', 'senderId'])
+          && pin.id is string
+          && pin.id.size() > 0
+          && pin.id.size() <= 128
+          && pin.text is string
+          && pin.text.size() <= 2000
+          && pin.senderId in resource.data.participants;
+      }
+
       allow get: if signedIn()
         && (
           !exists(/databases/$(database)/documents/conversations/$(conversationId))
@@ -622,12 +693,59 @@ service cloud.firestore {
       allow list: if isConversationParticipant();
 
       allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'participants', 'participantNames', 'participantUsernames',
+          'participantPhotos', 'lastMessage', 'lastMessageAt',
+          'unreadCounts', 'createdAt', 'hiddenBy', 'pinnedBy', 'mutedBy'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'participants', 'participantNames', 'participantUsernames',
+          'participantPhotos', 'lastMessage', 'lastMessageAt',
+          'unreadCounts', 'createdAt', 'hiddenBy', 'pinnedBy', 'mutedBy'
+        ])
         && request.resource.data.participants is list
         && request.resource.data.participants.size() == 2
         && request.auth.uid in request.resource.data.participants
         && request.resource.data.participants[0] is string
         && request.resource.data.participants[1] is string
         && request.resource.data.participants[0] != request.resource.data.participants[1]
+        && conversationId == request.resource.data.participants[0]
+          + '_' + request.resource.data.participants[1]
+        && request.resource.data.participantNames is map
+        && request.resource.data.participantNames.keys().hasAll(request.resource.data.participants)
+        && request.resource.data.participantNames.keys().size() == 2
+        && request.resource.data.participantNames[request.resource.data.participants[0]] is string
+        && request.resource.data.participantNames[request.resource.data.participants[0]].size() <= 80
+        && request.resource.data.participantNames[request.resource.data.participants[1]] is string
+        && request.resource.data.participantNames[request.resource.data.participants[1]].size() <= 80
+        && request.resource.data.participantUsernames is map
+        && request.resource.data.participantUsernames.keys().hasAll(request.resource.data.participants)
+        && request.resource.data.participantUsernames.keys().size() == 2
+        && request.resource.data.participantUsernames[request.resource.data.participants[0]] is string
+        && request.resource.data.participantUsernames[request.resource.data.participants[0]].size() <= 20
+        && request.resource.data.participantUsernames[request.resource.data.participants[1]] is string
+        && request.resource.data.participantUsernames[request.resource.data.participants[1]].size() <= 20
+        && request.resource.data.participantPhotos is map
+        && request.resource.data.participantPhotos.keys().hasAll(request.resource.data.participants)
+        && request.resource.data.participantPhotos.keys().size() == 2
+        && request.resource.data.participantPhotos[request.resource.data.participants[0]] is string
+        && request.resource.data.participantPhotos[request.resource.data.participants[0]].size() <= 2048
+        && request.resource.data.participantPhotos[request.resource.data.participants[1]] is string
+        && request.resource.data.participantPhotos[request.resource.data.participants[1]].size() <= 2048
+        && request.resource.data.lastMessage == ''
+        && request.resource.data.lastMessageAt is timestamp
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.unreadCounts is map
+        && request.resource.data.unreadCounts.keys().hasAll(request.resource.data.participants)
+        && request.resource.data.unreadCounts.keys().size() == 2
+        && request.resource.data.unreadCounts[request.resource.data.participants[0]] == 0
+        && request.resource.data.unreadCounts[request.resource.data.participants[1]] == 0
+        && request.resource.data.hiddenBy is list
+        && request.resource.data.hiddenBy.size() == 0
+        && request.resource.data.pinnedBy is list
+        && request.resource.data.pinnedBy.size() == 0
+        && request.resource.data.mutedBy is list
+        && request.resource.data.mutedBy.size() == 0
         && !isBlockedBetween(
           request.resource.data.participants[0],
           request.resource.data.participants[1]
@@ -650,6 +768,42 @@ service cloud.firestore {
             resource.data.participants[0],
             resource.data.participants[1]
           )
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastMessage'])
+          || (
+            request.resource.data.lastMessage is string
+            && request.resource.data.lastMessage.size() <= 2000
+          )
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastMessageAt'])
+          || request.resource.data.lastMessageAt is timestamp
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastSenderId'])
+          || request.resource.data.lastSenderId == ''
+          || request.resource.data.lastSenderId in resource.data.participants
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['unreadCounts'])
+          || validUnreadCounts()
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['hiddenBy'])
+          || validSelfListToggle('hiddenBy')
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['pinnedBy'])
+          || validSelfListToggle('pinnedBy')
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['mutedBy'])
+          || validSelfListToggle('mutedBy')
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['pinnedMessage'])
+          || validPinnedMessage()
         );
 
       allow delete: if isConversationParticipant();
