@@ -152,6 +152,14 @@ export async function setFollowing(
                 throw new Error("The member account could not be found.");
             }
 
+            const targetProfile = targetSnapshot.data();
+            if (
+                targetProfile.disabled === true ||
+                targetProfile.deleted === true
+            ) {
+                throw new Error("TARGET_UNAVAILABLE");
+            }
+
             transaction.set(relationshipRef, {
                 followerUid,
                 followingUid: targetUid,
