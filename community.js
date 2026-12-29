@@ -56,6 +56,7 @@ import {
     getDocs,
     setDoc,
     updateDoc,
+    runTransaction,
     addDoc,
     deleteDoc,
     query,
@@ -546,6 +547,15 @@ async function loadUserProfile() {
 }
 
 
+function currentPublicProfileAvatar(existingPublicProfile, profile, user) {
+    return existingPublicProfile.avatar
+        || existingPublicProfile.photoURL
+        || profile.avatar
+        || profile.photoURL
+        || user.photoURL
+        || "";
+}
+
 /* ============================================================
    09. USERNAME SETUP
 ============================================================ */
@@ -583,31 +593,76 @@ function setupUsernameForm() {
         button.textContent = "Checking...";
 
         try {
-            const usernameQuery = query(
-                collection(db, "users"),
-                where("username", "==", username),
-                limit(1)
-            );
+            const usernameRef = doc(db, "usernames", username);
+            const userRef = doc(db, "users", currentUser.uid);
+            const publicProfileRef = doc(db, "publicProfiles", currentUser.uid);
 
-            const result = await getDocs(usernameQuery);
+            await runTransaction(db, async transaction => {
+                // Complete every read before writing any document.
+                const usernameSnapshot = await transaction.get(usernameRef);
+                const userSnapshot = await transaction.get(userRef);
+                const publicProfileSnapshot = await transaction.get(publicProfileRef);
 
-            const taken = result.docs.some(
-                item => item.id !== currentUser.uid
-            );
+                if (
+                    usernameSnapshot.exists() &&
+                    usernameSnapshot.data().uid !== currentUser.uid
+                ) {
+                    throw new Error("USERNAME_TAKEN");
+                }
 
-            if (taken) {
-                error.textContent =
-                    "This username is already taken.";
+                const existingProfile = userSnapshot.exists()
+                    ? userSnapshot.data()
+                    : {};
+                const existingPublicProfile = publicProfileSnapshot.exists()
+                    ? publicProfileSnapshot.data()
+                    : {};
 
-                return;
-            }
+                if (
+                    typeof existingProfile.username === "string" &&
+                    existingProfile.username.trim() &&
+                    existingProfile.username !== username
+                ) {
+                    throw new Error("PROFILE_ALREADY_COMPLETED");
+                }
 
-            await updateDoc(
-                doc(db, "users", currentUser.uid),
-                { username }
-            );
+                transaction.set(usernameRef, {
+                    uid: currentUser.uid,
+                    username,
+                    createdAt: usernameSnapshot.exists()
+                        ? (usernameSnapshot.data().createdAt || serverTimestamp())
+                        : serverTimestamp()
+                }, { merge: true });
+
+                transaction.set(userRef, {
+                    uid: currentUser.uid,
+                    username,
+                    usernameLower: username,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                transaction.set(publicProfileRef, {
+                    uid: currentUser.uid,
+                    username,
+                    usernameLower: username,
+                    name: existingPublicProfile.name
+                        || currentProfile.name
+                        || currentProfile.displayName
+                        || "IQRANIX Member",
+                    displayName: currentProfile.displayName
+                        || currentProfile.name
+                        || "IQRANIX Member",
+                    avatar: currentPublicProfileAvatar(existingPublicProfile, currentProfile, currentUser),
+                    photoURL: currentPublicProfileAvatar(existingPublicProfile, currentProfile, currentUser),
+                    bio: existingPublicProfile.bio || currentProfile.bio || "",
+                    createdAt: existingPublicProfile.createdAt
+                        || existingProfile.createdAt
+                        || serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            });
 
             currentProfile.username = username;
+            currentProfile.usernameLower = username;
 
             closeModal(usernameModal);
 
@@ -622,8 +677,11 @@ function setupUsernameForm() {
         } catch (err) {
             console.error(err);
 
-            error.textContent =
-                "Unable to save username. Please try again.";
+            error.textContent = err.message === "USERNAME_TAKEN"
+                ? "This username is already taken."
+                : err.message === "PROFILE_ALREADY_COMPLETED"
+                    ? "Your profile already has a username."
+                    : "Unable to save username. Please try again.";
 
         } finally {
             button.disabled = false;
