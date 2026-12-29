@@ -11,6 +11,7 @@ import {
   getDoc,
   setDoc,
   updateDoc,
+  deleteDoc,
   arrayUnion,
   increment
 } from "firebase/firestore";
@@ -868,4 +869,65 @@ test("reply references must belong to the same conversation and use approved fie
       replyTo: { ...validReply, isAdmin: true }
     })
   ));
+});
+
+
+// Retired top-level collections must not retain broad client write paths.
+for (const collectionName of ["comments", "likes", "bookmarks"]) {
+  test(`legacy root-level ${collectionName} records are read-only to clients`, async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), collectionName, "legacy_001"), {
+        uid: "member_001",
+        userId: "member_001",
+        text: "Legacy record"
+      });
+    });
+    const db = testEnv.authenticatedContext("member_001").firestore();
+    const ref = doc(db, collectionName, "legacy_001");
+    await assertSucceeds(getDoc(ref));
+    await assertFails(setDoc(doc(db, collectionName, "new_legacy"), {
+      uid: "member_001",
+      text: "Forged"
+    }));
+    await assertFails(updateDoc(ref, { text: "Modified" }));
+    await assertFails(deleteDoc(ref));
+  });
+}
+
+test("legacy top-level private messages are denied to clients", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "messages", "legacy_message_001"), {
+      senderId: "member_001",
+      receiverId: "member_002",
+      text: "Old message",
+      type: "text"
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(getDoc(doc(db, "messages", "legacy_message_001")));
+  await assertFails(setDoc(doc(db, "messages", "forged_legacy_message"), {
+    senderId: "member_001",
+    receiverId: "member_002",
+    text: "Forged",
+    type: "text"
+  }));
+});
+
+test("clients can read and delete only their own trusted notifications", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "notifications", "notification_001"), {
+      userId: "member_001",
+      title: "Test",
+      body: "Notification"
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const ref = doc(db, "notifications", "notification_001");
+  await assertSucceeds(getDoc(ref));
+  await assertFails(setDoc(doc(db, "notifications", "forged_notification"), {
+    userId: "member_001",
+    title: "Forged notification"
+  }));
+  await assertFails(updateDoc(ref, { title: "Changed" }));
+  await assertSucceeds(deleteDoc(ref));
 });
