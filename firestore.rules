@@ -1415,6 +1415,44 @@ service cloud.firestore {
     }
 
     // ============================================================
+    // COMMUNITY DISCOVERY GROUPS — LEGACY COMMUNITY SCHEMA
+    // Kept separate from the full Groups feature collection.
+    // ============================================================
+
+    match /communityGroups/{communityGroupId} {
+      allow get, list: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'name', 'description', 'category', 'creatorId',
+          'creatorName', 'members', 'memberCount', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'description', 'category', 'creatorId',
+          'creatorName', 'members', 'memberCount', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.category is string
+        && request.resource.data.category.size() <= 40
+        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.creatorName is string
+        && request.resource.data.creatorName.size() <= 80
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.memberCount == 1
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if false;
+
+      allow delete: if signedIn()
+        && resource.data.creatorId == request.auth.uid;
+    }
+
+    // ============================================================
     // IQRANIX GROUPS
     // ============================================================
 
