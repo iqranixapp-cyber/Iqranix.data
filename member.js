@@ -911,7 +911,7 @@ function startMemberProfileSync() {
 
     stopMemberProfile = onSnapshot(
 
-        doc(db, "users", memberUid),
+        doc(db, "publicProfiles", memberUid),
 
         snapshot => {
 
@@ -1012,7 +1012,7 @@ async function loadMemberProfile() {
 
 
     const snapshot = await getDoc(
-        doc(db, "users", memberUid)
+        doc(db, "publicProfiles", memberUid)
     );
 
 
@@ -2228,7 +2228,7 @@ async function openPeopleList(kind) {
                 try {
 
                     const snapshot = await getDoc(
-                        doc(db, "users", uid)
+                        doc(db, "publicProfiles", uid)
                     );
 
 
