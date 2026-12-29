@@ -1065,6 +1065,18 @@ async function uploadProfilePicture(file) {
             { merge: true }
         );
 
+        await setDoc(
+            doc(db, "publicProfiles", currentUser.uid),
+            {
+                uid: currentUser.uid,
+                avatar: downloadUrl,
+                photoURL: downloadUrl,
+                avatarUpdatedAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            },
+            { merge: true }
+        );
+
         currentUserData.avatar = downloadUrl;
         currentUserData.photoURL = downloadUrl;
         currentUserData.avatarStoragePath = storagePath;
