@@ -309,3 +309,21 @@ The latest full branch test run at commit `4aed61cb97d62f3ff62aa083e04409e97a08b
 6. **Full Phase 1 audit:** complete remaining collection-by-collection schema review, test every authorized client operation, inspect dependency advisories, and rerun the entire suite against the final candidate file.
 
 Production Firestore rules have not been deployed or changed.
+
+
+## Strict private-user boundary activated in the staged branch — Dec 29, 2026
+
+The staged rules now make `users/{uid}` owner-readable only. The public-facing client paths have been switched to `publicProfiles`; the temporary cross-user fallback reads have been removed from Community discovery, account suggestions/counts, member pages, search, follows, new conversations, messaging contacts, group-member search, call-participant display, and verification display.
+
+This is a deliberate security-first compatibility choice: an existing account without `publicProfiles/{uid}` will not appear in public discovery or contact search until the owner signs in again or loads the Community profile flow, which performs a best-effort own-profile sync. The owner can still read their own legacy `users/{uid}` document. Do not restore cross-user reads as a convenience fallback.
+
+Public profile status fields now include:
+- `isPrivate`: user-controlled boolean used by member-page privacy checks.
+- `verified`, `disabled`, `deleted`: server-managed booleans. Clients cannot initialize them as true or change them after creation.
+- Search, suggestions, group-member lists, and follow actions exclude profiles marked disabled/deleted.
+
+**Important backend dependency:** the deployed admin/verification/restriction Worker must update the corresponding `publicProfiles/{uid}` server-managed status fields whenever it changes `users/{uid}.verified`, `disabled`, or `deleted`. Until that Worker is audited and updated, verification badges and account restriction visibility may be incomplete. Do not weaken the client rules to compensate.
+
+The owner-only user boundary and public-profile status schema passed the emulator suite at commit `f30417c24657b49ec60b4b480f519fd5da3bc353`: **103 tests passed, 0 failed**. Follow/search client syntax checks have also passed in subsequent CI runs; the latest full run is being rechecked after those final client edits.
+
+This staged migration does not yet populate `privateUsers/{uid}`; private data remains in the owner-only legacy user document for now. Production Firestore rules remain untouched.
