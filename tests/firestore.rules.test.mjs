@@ -1710,3 +1710,90 @@ for (const [blockerUid, blockedUid] of [
     ));
   });
 }
+
+// Group membership authorization: a group document is the authority for access.
+// These tests exercise direct reads and attempts to forge membership/admin state.
+async function seedAuthorizationGroup() {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "groups", "group_auth_001"), {
+      name: "Authorization Test Group",
+      photoKey: "",
+      createdBy: "member_001",
+      adminIds: ["member_001"],
+      memberIds: ["member_001", "member_002"],
+      createdAt: fixedTime,
+      updatedAt: fixedTime,
+      lastMessage: "",
+      lastMessageAt: fixedTime,
+      lastSenderId: "member_001"
+    });
+    await setDoc(doc(context.firestore(), "groups", "group_auth_001", "messages", "existing_message"), {
+      senderId: "member_001",
+      type: "text",
+      text: "Private group message",
+      createdAt: fixedTime
+    });
+  });
+}
+
+test("only current group members can read a group and its messages", async () => {
+  await seedAuthorizationGroup();
+  const memberDb = testEnv.authenticatedContext("member_002").firestore();
+  const outsiderDb = testEnv.authenticatedContext("member_003").firestore();
+  const anonymousDb = testEnv.unauthenticatedContext().firestore();
+
+  await assertSucceeds(getDoc(doc(memberDb, "groups", "group_auth_001")));
+  await assertSucceeds(getDoc(doc(memberDb, "groups", "group_auth_001", "messages", "existing_message")));
+  await assertFails(getDoc(doc(outsiderDb, "groups", "group_auth_001")));
+  await assertFails(getDoc(doc(outsiderDb, "groups", "group_auth_001", "messages", "existing_message")));
+  await assertFails(getDoc(doc(anonymousDb, "groups", "group_auth_001")));
+});
+
+test("a regular group member cannot change membership, promote admins, or edit admin-only metadata", async () => {
+  await seedAuthorizationGroup();
+  const memberDb = testEnv.authenticatedContext("member_002").firestore();
+  const groupRef = doc(memberDb, "groups", "group_auth_001");
+
+  await assertFails(updateDoc(groupRef, {
+    memberIds: ["member_001", "member_002", "member_003"],
+    updatedAt: fixedTime
+  }));
+  await assertFails(updateDoc(groupRef, {
+    adminIds: ["member_001", "member_002"],
+    updatedAt: fixedTime
+  }));
+  await assertFails(updateDoc(groupRef, {
+    name: "Hijacked Group",
+    photoKey: "",
+    updatedAt: fixedTime
+  }));
+  await assertFails(deleteDoc(groupRef));
+});
+
+test("a group admin can remove a member but cannot silently promote another admin", async () => {
+  await seedAuthorizationGroup();
+  const adminDb = testEnv.authenticatedContext("member_001").firestore();
+  const groupRef = doc(adminDb, "groups", "group_auth_001");
+
+  await assertSucceeds(updateDoc(groupRef, {
+    memberIds: ["member_001"],
+    updatedAt: fixedTime
+  }));
+  await assertFails(updateDoc(groupRef, {
+    adminIds: ["member_001", "member_003"],
+    updatedAt: fixedTime
+  }));
+});
+
+test("a removed group member immediately loses access to the group and its messages", async () => {
+  await seedAuthorizationGroup();
+  const adminDb = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(updateDoc(doc(adminDb, "groups", "group_auth_001"), {
+    memberIds: ["member_001"],
+    updatedAt: fixedTime
+  }));
+
+  const removedDb = testEnv.authenticatedContext("member_002").firestore();
+  await assertFails(getDoc(doc(removedDb, "groups", "group_auth_001")));
+  await assertFails(getDoc(doc(removedDb, "groups", "group_auth_001", "messages", "existing_message")));
+});
