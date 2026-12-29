@@ -931,3 +931,25 @@ test("clients can read and delete only their own trusted notifications", async (
   await assertFails(updateDoc(ref, { title: "Changed" }));
   await assertSucceeds(deleteDoc(ref));
 });
+
+
+test("client report submissions are denied; users can read only their own report records", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "reports", "report_001"), {
+      uid: "member_001",
+      reason: "spam",
+      description: "Test report"
+    });
+  });
+  const ownerDb = testEnv.authenticatedContext("member_001").firestore();
+  const outsiderDb = testEnv.authenticatedContext("member_002").firestore();
+  const ownerRef = doc(ownerDb, "reports", "report_001");
+  await assertSucceeds(getDoc(ownerRef));
+  await assertFails(getDoc(doc(outsiderDb, "reports", "report_001")));
+  await assertFails(setDoc(doc(ownerDb, "reports", "forged_report"), {
+    uid: "member_001",
+    reason: "fake"
+  }));
+  await assertFails(updateDoc(ownerRef, { reason: "changed" }));
+  await assertFails(deleteDoc(ownerRef));
+});
