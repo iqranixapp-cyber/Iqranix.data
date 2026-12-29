@@ -139,7 +139,19 @@ test("an authenticated member can read a public profile", async () => {
   assert.equal(snapshot.data().displayName, "Public Member");
 });
 
-test("a member can create only their own approved public profile", async () => {
+test("a member can create only their own public profile with an atomic username pair", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "users", "member_001"), {
+      uid: "member_001",
+      username: "member_001",
+      usernameLower: "member_001"
+    });
+    await setDoc(doc(db, "usernames", "member_001"), {
+      uid: "member_001",
+      username: "member_001"
+    });
+  });
   const db = testEnv.authenticatedContext("member_001").firestore();
   await assertSucceeds(setDoc(doc(db, "publicProfiles", "member_001"), {
     uid: "member_001",
