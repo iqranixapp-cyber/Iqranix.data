@@ -2105,7 +2105,7 @@ async function publishContent(event) {
                 throw new Error("Complete all group details.");
             }
 
-            await addDoc(collection(db, "groups"), {
+            await addDoc(collection(db, "communityGroups"), {
                 name,
                 description,
                 category,
