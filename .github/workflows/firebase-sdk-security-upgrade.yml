@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="13.5.1"
+          VERSION="$(node -p "require('./package.json').firebaseCdnVersion")"
           node - "$VERSION" <<'NODE'
           const fs = require("fs");
           const cp = require("child_process");
