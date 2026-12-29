@@ -1255,3 +1255,17 @@ test("group messages reject unexpected privileged fields", async () => {
     }
   ));
 });
+
+
+test("legacy direct-call documents remain denied until a trusted call service exists", async () => {
+  const callerDb = testEnv.authenticatedContext("caller_001").firestore();
+  const receiverDb = testEnv.authenticatedContext("receiver_001").firestore();
+  await assertFails(setDoc(doc(callerDb, "calls", "direct_call_001"), {
+    callerId: "caller_001",
+    receiverId: "receiver_001",
+    type: "audio",
+    status: "calling",
+    createdAt: fixedTime
+  }));
+  await assertFails(getDoc(doc(receiverDb, "calls", "direct_call_001")));
+});
