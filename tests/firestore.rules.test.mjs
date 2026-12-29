@@ -1238,3 +1238,20 @@ test("Community group owners cannot directly modify group records", async () => 
     memberCount: 2
   }));
 });
+
+
+test("group messages reject unexpected privileged fields", async () => {
+  await seedGroupForMediaTests();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "groups", "group_media_001", "messages", "forged_group_message"),
+    {
+      senderId: "member_001",
+      senderName: "Member One",
+      type: "text",
+      text: "A message",
+      createdAt: fixedTime,
+      admin: true
+    }
+  ));
+});
