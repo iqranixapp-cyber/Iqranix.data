@@ -471,8 +471,42 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid;
 
       match /comments/{commentId} {
-      // Legacy root-level comments are no longer written by the client.
-      // Current post comments are nested and written by the Community Worker.
+        allow read: if signedIn();
+        allow create, update, delete: if false;
+      }
+    }
+
+    // ============================================================
+    // REELS
+    // ============================================================
+
+    match /reels/{reelId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid;
+
+      allow update: if false;
+
+      allow delete: if signedIn()
+        && resource.data.uid == request.auth.uid;
+
+      match /likes/{uid} {
+        allow get, list: if signedIn();
+        allow create, update, delete: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create, update, delete: if false;
+      }
+    }
+
+    // ============================================================
+    // LEGACY ROOT COMMENTS
+    // ============================================================
+
+    match /comments/{commentId} {
       allow read: if signedIn();
       allow create, update, delete: if false;
     }
@@ -750,8 +784,247 @@ service cloud.firestore {
       allow delete: if isConversationParticipant();
 
       match /messages/{messageId} {
-      // Legacy top-level messages are retired. Active private messaging
-      // uses conversations/{conversationId}/messages.
+        function isConversationParticipant() {
+          let conversationPath = /databases/$(database)/documents/conversations/$(conversationId);
+
+          return signedIn()
+            && exists(conversationPath)
+            && request.auth.uid in get(conversationPath).data.participants;
+        }
+
+        function validRecipient(receiverId) {
+          let conversationPath = /databases/$(database)/documents/conversations/$(conversationId);
+
+          return receiverId is string
+            && receiverId != request.auth.uid
+            && receiverId in get(conversationPath).data.participants;
+        }
+
+        function validMediaMessage() {
+          return request.resource.data.mediaKey is string
+            && request.resource.data.mediaKey.size() > 0
+            && request.resource.data.mediaKey.size() <= 1024
+            && request.resource.data.conversationId == conversationId
+            && request.resource.data.fileName is string
+            && request.resource.data.fileName.size() <= 255
+            && request.resource.data.fileSize is int
+            && request.resource.data.fileSize > 0
+            && request.resource.data.mimeType is string
+            && request.resource.data.mimeType.size() <= 128
+            && (
+              (
+                request.resource.data.type == 'image'
+                && request.resource.data.mimeType.matches('^image/.*$')
+                && request.resource.data.fileSize <= 15728640
+              )
+              || (
+                request.resource.data.type == 'video'
+                && request.resource.data.mimeType.matches('^video/.*$')
+                && request.resource.data.fileSize <= 52428800
+              )
+              || (
+                request.resource.data.type in ['audio', 'voice']
+                && request.resource.data.mimeType.matches('^audio/.*$')
+                && request.resource.data.fileSize <= 20971520
+              )
+              || (
+                request.resource.data.type == 'document'
+                && request.resource.data.mimeType in [
+                  'application/pdf',
+                  'text/plain',
+                  'application/msword',
+                  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ]
+                && request.resource.data.fileSize <= 20971520
+              )
+            );
+        }
+
+        function validReplyReference() {
+          let reply = request.resource.data.get('replyTo', null);
+          let conversationPath = /databases/$(database)/documents/conversations/$(conversationId);
+
+          return !('replyTo' in request.resource.data)
+            || reply == null
+            || (
+              reply is map
+              && reply.keys().hasAll([
+                'id', 'conversationId', 'text', 'senderId',
+                'type', 'fileName', 'mediaKey', 'mimeType'
+              ])
+              && reply.keys().hasOnly([
+                'id', 'conversationId', 'text', 'senderId',
+                'type', 'fileName', 'mediaKey', 'mimeType'
+              ])
+              && reply.id is string
+              && reply.id.size() > 0
+              && reply.id.size() <= 128
+              && reply.conversationId == conversationId
+              && reply.senderId in get(conversationPath).data.participants
+              && reply.type in [
+                'text', 'image', 'video', 'audio', 'document', 'voice'
+              ]
+              && reply.text is string
+              && reply.text.size() <= 2000
+              && reply.fileName is string
+              && reply.fileName.size() <= 255
+              && reply.mediaKey is string
+              && reply.mediaKey.size() <= 1024
+              && reply.mimeType is string
+              && reply.mimeType.size() <= 128
+            );
+        }
+
+        function validMessageSchema() {
+          return request.resource.data.keys().hasAll([
+              'senderId', 'receiverId', 'type', 'text', 'createdAt'
+            ])
+            && request.resource.data.keys().hasOnly([
+              'senderId', 'receiverId', 'conversationId', 'type', 'text',
+              'createdAt', 'replyTo', 'forwarded', 'mediaKey',
+              'fileName', 'fileSize', 'mimeType'
+            ])
+            && request.resource.data.text is string
+            && request.resource.data.text.size() <= 2000
+            && request.resource.data.createdAt is timestamp
+            && (
+              !('conversationId' in request.resource.data)
+              || request.resource.data.conversationId == conversationId
+            )
+            && (
+              !('forwarded' in request.resource.data)
+              || request.resource.data.forwarded == true
+            )
+            && validReplyReference()
+            && (
+              (
+                request.resource.data.type == 'text'
+                && request.resource.data.text.size() > 0
+                && !('mediaKey' in request.resource.data)
+                && !('fileName' in request.resource.data)
+                && !('fileSize' in request.resource.data)
+                && !('mimeType' in request.resource.data)
+              )
+              || (
+                request.resource.data.type in [
+                  'image', 'video', 'audio', 'document', 'voice'
+                ]
+                && validMediaMessage()
+              )
+            );
+        }
+
+        function validMessageIdentity() {
+          return request.resource.data.senderId == resource.data.senderId
+            && request.resource.data.receiverId == resource.data.receiverId
+            && request.resource.data.type == resource.data.type;
+        }
+
+        function messageNotRecalled() {
+          return !('recalled' in resource.data)
+            || resource.data.recalled != true;
+        }
+
+        function messageBelongsToConversation() {
+          return !('conversationId' in resource.data)
+            || resource.data.conversationId == conversationId;
+        }
+
+        allow read: if isConversationParticipant();
+
+        allow create: if isConversationParticipant()
+          && request.resource.data.senderId == request.auth.uid
+          && validRecipient(request.resource.data.receiverId)
+          && !isBlockedBetween(
+            request.resource.data.senderId,
+            request.resource.data.receiverId
+          )
+          && request.resource.data.type in [
+            'text', 'image', 'video', 'audio', 'document', 'voice'
+          ]
+          && validMessageSchema();
+
+        allow update: if isConversationParticipant()
+          && validMessageIdentity()
+          && messageBelongsToConversation()
+          && (
+            (
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+              && !isBlockedBetween(
+                resource.data.senderId,
+                resource.data.receiverId
+              )
+              && request.resource.data.reactions is map
+              && request.resource.data.reactions.diff(
+                ('reactions' in resource.data) ? resource.data.reactions : {}
+              ).affectedKeys().hasOnly([request.auth.uid])
+              && request.resource.data.reactions[request.auth.uid]
+                in ['❤️', '😂', '😮', '😢', '👍', '🤲']
+              && messageNotRecalled()
+            )
+            ||
+            (
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hiddenFor'])
+              && request.resource.data.hiddenFor is list
+              && (
+                !('hiddenFor' in resource.data)
+                || request.resource.data.hiddenFor.hasAll(resource.data.hiddenFor)
+              )
+              && request.auth.uid in request.resource.data.hiddenFor
+              && request.resource.data.hiddenFor.size() <= (
+                ('hiddenFor' in resource.data)
+                ? resource.data.hiddenFor.size() + 1
+                : 1
+              )
+            )
+            ||
+            (
+              resource.data.senderId == request.auth.uid
+              && !isBlockedBetween(
+                resource.data.senderId,
+                resource.data.receiverId
+              )
+              && messageNotRecalled()
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'text', 'edited', 'editedAt'
+              ])
+              && request.resource.data.text is string
+              && request.resource.data.text.size() > 0
+              && request.resource.data.text.size() <= 2000
+              && request.resource.data.edited == true
+              && request.resource.data.editedAt is timestamp
+            )
+            ||
+            (
+              resource.data.senderId == request.auth.uid
+              && !isBlockedBetween(
+                resource.data.senderId,
+                resource.data.receiverId
+              )
+              && messageNotRecalled()
+              && messageBelongsToConversation()
+              && (
+                !('conversationId' in request.resource.data)
+                || request.resource.data.conversationId == conversationId
+              )
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'recalled', 'text', 'mediaKey', 'recalledAt'
+              ])
+              && request.resource.data.recalled == true
+              && request.resource.data.text == ''
+              && request.resource.data.mediaKey == null
+              && request.resource.data.recalledAt is timestamp
+            )
+          );
+
+        allow delete: if isConversationParticipant()
+          && resource.data.senderId == request.auth.uid;
+      }
+    }
+
+    // Legacy root-level messages are retired; active private messages use
+    // conversations/{conversationId}/messages.
+    match /messages/{messageId} {
       allow read, write: if false;
     }
 
