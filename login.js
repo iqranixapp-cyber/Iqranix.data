@@ -139,9 +139,12 @@ async function ensurePublicProfile(user, profile) {
         avatar: profile.avatar || profile.photoURL || user.photoURL || "",
         photoURL: profile.photoURL || profile.avatar || user.photoURL || "",
         bio: profile.bio || "",
-        isPrivate: profile.isPrivate === true,
         updatedAt: serverTimestamp()
     };
+
+    if (typeof profile.isPrivate === "boolean") {
+        publicData.isPrivate = profile.isPrivate;
+    }
 
     const usernameLower = profile.usernameLower;
     if (
