@@ -544,6 +544,13 @@ async function loadUserProfile() {
     }
 
     currentProfile.uid = currentUser.uid;
+
+    try {
+        await syncOwnPublicProfile();
+    } catch (error) {
+        // Public-profile backfill must not block Community startup.
+        console.warn("Public profile sync deferred:", error);
+    }
 }
 
 
@@ -554,6 +561,39 @@ function currentPublicProfileAvatar(existingPublicProfile, profile, user) {
         || profile.photoURL
         || user.photoURL
         || "";
+}
+
+async function syncOwnPublicProfile() {
+    if (!currentUser || !currentProfile) return;
+
+    const publicProfileRef = doc(db, "publicProfiles", currentUser.uid);
+    const publicData = {
+        uid: currentUser.uid,
+        name: currentProfile.name || currentProfile.displayName || "IQRANIX Member",
+        displayName: currentProfile.displayName || currentProfile.name || "IQRANIX Member",
+        avatar: currentProfile.avatar || currentProfile.photoURL || currentUser.photoURL || "",
+        photoURL: currentProfile.photoURL || currentProfile.avatar || currentUser.photoURL || "",
+        bio: currentProfile.bio || "",
+        updatedAt: serverTimestamp()
+    };
+
+    const usernameLower = currentProfile.usernameLower;
+    if (
+        typeof usernameLower === "string" &&
+        /^[a-z0-9_]{3,20}$/.test(usernameLower) &&
+        currentProfile.username === usernameLower
+    ) {
+        const usernameSnapshot = await getDoc(doc(db, "usernames", usernameLower));
+        if (
+            usernameSnapshot.exists() &&
+            usernameSnapshot.data().uid === currentUser.uid
+        ) {
+            publicData.username = usernameLower;
+            publicData.usernameLower = usernameLower;
+        }
+    }
+
+    await setDoc(publicProfileRef, publicData, { merge: true });
 }
 
 /* ============================================================
@@ -4315,6 +4355,8 @@ async function saveProfile(event) {
         currentProfile.displayName = name;
         currentProfile.avatar = avatar;
         currentProfile.bio = bio;
+
+        await syncOwnPublicProfile();
 
         updateProfileUI();
 
