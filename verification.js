@@ -156,10 +156,6 @@ const IQRANIX_VERIFICATION = (() => {
 
         userSubscriptions.set(uid, subscription);
 
-        // Public profile is the canonical display source. Fall back to
-        // the legacy user document only while that account is not migrated.
-        let fallbackUnsubscribe = null;
-
         const applyVerificationSnapshot = (snapshot) => {
             const verified =
                 snapshot.exists() &&
@@ -173,51 +169,17 @@ const IQRANIX_VERIFICATION = (() => {
             }
         };
 
-        const startLegacyFallback = () => {
-            if (fallbackUnsubscribe) return;
-
-            fallbackUnsubscribe = onSnapshot(
-                doc(db, "users", uid),
-                applyVerificationSnapshot,
-                (error) => {
-                    console.error(
-                        "[IQRANIX Verification] Legacy fallback error:",
-                        error
-                    );
-                    applyVerificationSnapshot({ exists: () => false, data: () => ({}) });
-                }
-            );
-        };
-
-        const publicUnsubscribe = onSnapshot(
+        subscription.unsubscribe = onSnapshot(
             doc(db, "publicProfiles", uid),
-            (snapshot) => {
-                if (snapshot.exists()) {
-                    if (fallbackUnsubscribe) {
-                        fallbackUnsubscribe();
-                        fallbackUnsubscribe = null;
-                    }
-                    applyVerificationSnapshot(snapshot);
-                } else {
-                    startLegacyFallback();
-                }
-            },
+            applyVerificationSnapshot,
             (error) => {
                 console.error(
                     "[IQRANIX Verification] Public profile listener error:",
                     error
                 );
-                startLegacyFallback();
+                applyVerificationSnapshot({ exists: () => false, data: () => ({}) });
             }
         );
-
-        subscription.unsubscribe = () => {
-            publicUnsubscribe();
-            if (fallbackUnsubscribe) {
-                fallbackUnsubscribe();
-                fallbackUnsubscribe = null;
-            }
-        };
     }
 
 
