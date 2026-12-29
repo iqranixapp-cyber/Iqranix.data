@@ -1469,3 +1469,23 @@ test("users cannot directly delete their account document", async () => {
   const db = testEnv.authenticatedContext("member_001").firestore();
   await assertFails(deleteDoc(doc(db, "users", "member_001")));
 });
+
+
+test("privateUsers records are owner-readable and never client-writable", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "privateUsers", "member_001"), {
+      uid: "member_001",
+      email: "private@example.com",
+      privatePreference: "value"
+    });
+  });
+  const ownerDb = testEnv.authenticatedContext("member_001").firestore();
+  const otherDb = testEnv.authenticatedContext("member_002").firestore();
+  const ownerRef = doc(ownerDb, "privateUsers", "member_001");
+  await assertSucceeds(getDoc(ownerRef));
+  await assertFails(getDoc(doc(otherDb, "privateUsers", "member_001")));
+  await assertFails(setDoc(doc(ownerDb, "privateUsers", "member_001"), {
+    uid: "member_001",
+    email: "changed@example.com"
+  }));
+});
