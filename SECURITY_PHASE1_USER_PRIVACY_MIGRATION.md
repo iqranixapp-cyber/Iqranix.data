@@ -373,3 +373,10 @@ Two Worker-style source files are present in the repository:
 - `halal-scanner-worker.js` uses a fixed allowlist of Open Facts hosts and validates barcode paths, which prevents arbitrary-URL proxying. It still lacks explicit upstream timeouts, response-size bounds, and application-level rate limiting. CORS is not an authentication or abuse-prevention boundary; configure Cloudflare rate limiting before treating it as production-hardened.
 
 The deployed source/configuration for the Admin API, LiveKit token/removal Worker, Messages media Worker, Community actions Worker, and notification delivery Worker is not present in this repository snapshot. Their server-side authorization, input validation, rate limits, origin handling, and secret management remain unverified. No Worker was deployed or changed during this rules review.
+
+
+## Legacy direct-call path versus active LiveKit path
+
+The current `messages.html` loads `messages-livekit.js` and `messages-call-enhancements.js`; it does not load `call-service.js`. The legacy `call-service.js` uses the top-level `calls/{callId}` collection, which remains denied by the default-deny rules. The active Messages call UI uses `groupCalls/{callId}` and the LiveKit Worker flow instead.
+
+This means the denied `calls` collection is a legacy-code cleanup item, not evidence that the currently loaded Messages call UI needs a permissive `calls` rule. Keep it denied. Confirm there are no other HTML entry points importing `call-service.js` before deleting that legacy file. The active LiveKit Worker still requires a separate source/configuration audit.
