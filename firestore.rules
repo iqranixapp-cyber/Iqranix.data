@@ -1189,8 +1189,8 @@ service cloud.firestore {
             )
           );
 
-        allow delete: if isConversationParticipant()
-          && resource.data.senderId == request.auth.uid;
+        // Preserve message audit history; clients use recall/hiddenFor.
+        allow delete: if false;
       }
     }
 
