@@ -140,6 +140,27 @@ service cloud.firestore {
         && (!('following' in request.resource.data)
           || request.resource.data.following == [])
 
+        // Trusted aggregate counters may be initialized to zero, never forged.
+        && (!('followersCount' in request.resource.data)
+          || request.resource.data.followersCount == 0)
+        && (!('followingCount' in request.resource.data)
+          || request.resource.data.followingCount == 0)
+        && (!('points' in request.resource.data)
+          || request.resource.data.points == 0)
+        && (!('totalPoints' in request.resource.data)
+          || request.resource.data.totalPoints == 0)
+        && (!('score' in request.resource.data)
+          || request.resource.data.score == 0)
+        && (!('postCount' in request.resource.data)
+          || request.resource.data.postCount == 0)
+        && (!('reelCount' in request.resource.data)
+          || request.resource.data.reelCount == 0)
+        && (!('likesCount' in request.resource.data)
+          || request.resource.data.likesCount == 0)
+        && (!('commentsCount' in request.resource.data)
+          || request.resource.data.commentsCount == 0)
+        && !('rank' in request.resource.data)
+
         && (
           !('notificationSettings' in request.resource.data)
           || validNotificationSettings(
@@ -182,7 +203,9 @@ service cloud.firestore {
             'followers',
             'following',
             'followersCount',
-            'followingCount'
+            'followingCount',
+            'points', 'totalPoints', 'score', 'rank',
+            'postCount', 'reelCount', 'likesCount', 'commentsCount'
           ])
 
         && (!('uid' in resource.data)
