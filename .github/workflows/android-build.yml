@@ -30,7 +30,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24.12.0
           cache: npm
 
       - name: Set up Java
@@ -101,7 +101,7 @@ jobs:
             "build-tools;36.0.0"
 
       - name: Install project dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build Krisp bundle
         run: npm run build:krisp
