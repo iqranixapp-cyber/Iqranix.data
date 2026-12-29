@@ -1736,7 +1736,7 @@ service cloud.firestore {
         return data.keys().hasOnly([
             'uid', 'username', 'usernameLower', 'name', 'displayName',
             'avatar', 'photoURL', 'bio', 'createdAt', 'updatedAt',
-            'avatarUpdatedAt', 'verified'
+            'avatarUpdatedAt', 'verified', 'disabled', 'deleted', 'isPrivate'
           ])
           && ('uid' in data)
           && data.uid == userId
@@ -1768,7 +1768,10 @@ service cloud.firestore {
           && (!('bio' in data) || (
             data.bio is string && data.bio.size() <= 500
           ))
-          && (!('verified' in data) || data.verified is bool);
+          && (!('verified' in data) || data.verified is bool)
+          && (!('disabled' in data) || data.disabled is bool)
+          && (!('deleted' in data) || data.deleted is bool)
+          && (!('isPrivate' in data) || data.isPrivate is bool);
       }
 
       allow read: if signedIn();
@@ -1776,13 +1779,17 @@ service cloud.firestore {
       allow create: if isOwner(userId)
         && validPublicProfile(request.resource.data)
         && (!('verified' in request.resource.data)
-          || request.resource.data.verified == false);
+          || request.resource.data.verified == false)
+        && (!('disabled' in request.resource.data)
+          || request.resource.data.disabled == false)
+        && (!('deleted' in request.resource.data)
+          || request.resource.data.deleted == false);
 
       allow update: if isOwner(userId)
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly([
             'name', 'displayName', 'avatar', 'photoURL', 'bio',
-            'updatedAt', 'avatarUpdatedAt', 'username', 'usernameLower'
+            'updatedAt', 'avatarUpdatedAt', 'username', 'usernameLower', 'isPrivate'
           ])
         && (
           !request.resource.data.diff(resource.data).affectedKeys()
@@ -1797,6 +1804,14 @@ service cloud.firestore {
           )
         )
         && validPublicProfile(request.resource.data)
+        && (
+          !('disabled' in resource.data)
+          || ('disabled' in request.resource.data && request.resource.data.disabled == resource.data.disabled)
+        )
+        && (
+          !('deleted' in resource.data)
+          || ('deleted' in request.resource.data && request.resource.data.deleted == resource.data.deleted)
+        )
         && (
           !('verified' in resource.data)
           || (
