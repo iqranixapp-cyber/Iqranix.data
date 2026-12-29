@@ -409,3 +409,54 @@ Conversation creation now requires:
 `messages.js` now builds the conversation identity maps from the authenticated user's public profile and the selected participant's public profile, rather than copying the current user's legacy private user document. This keeps the client payload aligned with the new rule boundary.
 
 Latest CI run `52525359453`: **120 Firestore rules tests passed, 0 failed; 5 Halal Scanner Worker tests passed, 0 failed**. Secret scanning, dependency version checks, production dependency audit, and changed JavaScript syntax checks also passed.
+
+
+## Additional review checkpoint — 29 Dec 2026 (latest branch inspection)
+
+### Active call authorization
+
+The current Messages entry point loads `messages-livekit.js` and does not load `call-service.js`. The active client queries `groupCalls` with `participantIds array-contains auth.uid`, reads the call and participant records, and obtains short-lived LiveKit credentials from the LiveKit Worker using a Firebase ID token.
+
+The Firestore rules for `groupCalls` currently constrain:
+- creation to an authenticated host, valid call type/status, bounded participant count, a valid direct conversation or group membership record, and an atomic host participant record;
+- reads to listed participants;
+- participant document creation to the host and only the expected participant IDs;
+- participant status changes to that participant, with a separate host removal path;
+- parent call state changes to the host and a narrow set of allowed transitions.
+
+The legacy `calls/{callId}` collection remains explicitly denied. A scan of root HTML entry points found no import of `call-service.js`; retain it as legacy source for now, but do not add permissive rules for it.
+
+**Remaining blocker:** the deployed source/configuration for the LiveKit Worker is not in this repository snapshot. Its token issuance, participant removal, room membership checks, rate limits, token TTL, CORS and authorization must be audited separately before production sign-off. Client-side Firestore rules do not replace those Worker checks.
+
+### Prayer board semantics
+
+The `ikhwahPrayerRequests` rules now enforce owner identity for named requests, omit requester UID for anonymous requests, validate text and initial counters, and permit a different signed-in member to transition an open request to completed only once per UID. The transition is constrained to append that UID and increment the counter by exactly one.
+
+This does not prove that a prayer was actually performed; Firestore cannot verify that real-world action. Treat the counter as a member acknowledgement/participation signal, not a verified religious act. If the product requires stronger integrity or anti-abuse controls, move completion through a trusted backend with rate limits and abuse monitoring. Existing emulator tests cover one-time completion, self-completion denial and duplicate completion denial.
+
+### Confirmed private-account content access gap — release blocker
+
+The current `publicProfiles/{uid}` schema includes an owner-editable `isPrivate` field, but the current rules still allow every signed-in member to read all documents in:
+- `posts/{postId}` and nested comments;
+- `reels/{reelId}`, nested likes and comments;
+- `stories/{storyId}`.
+
+The Community/Reels/Stories UI cannot enforce privacy by hiding content after reading it. A signed-in user can query Firestore directly. Therefore, `isPrivate` is currently a display preference, not an enforced security boundary.
+
+Do not claim private-account support is secure and do not deploy the final rules while this remains unresolved. Before changing these read rules, inventory every feed, profile, story and reel query and select one enforceable architecture:
+1. query patterns and metadata that Firestore Rules can prove safe for public and follower-only access; or
+2. a trusted read API/Worker that verifies the viewer, target profile visibility, follow relationship and blocks before returning content.
+
+The second option may require replacing existing direct Firestore listeners with a server-backed feed. Add emulator and Worker tests for owner, approved follower, non-follower, blocked viewer, anonymous/signed-out viewer, deleted/expired content, and query/list access. Do not rely on UI filtering.
+
+### Latest verified CI checkpoint
+
+Latest branch run inspected: `52525359453` (commit `080433a9fd0922471340eddcbe8f61f140887955`), conclusion `success`. The audit records 120 Firestore emulator tests and 5 Halal Scanner Worker tests passing, plus secret scan, dependency verification/audit and changed-JavaScript syntax checks. These checks validate the branch state only; they do not deploy or certify the missing Cloudflare Worker sources.
+
+### Next required work
+
+1. Audit and obtain the exact deployed LiveKit Worker source/configuration through an approved repository or adult-supervised Cloudflare review; do not paste secrets.
+2. Inventory all posts/reels/stories read queries and choose the enforceable private-content architecture.
+3. Add regression tests before tightening content reads.
+4. Continue the public/private profile migration and trusted backfill plan.
+5. Keep production rules and Workers unchanged until one complete coordinated cutover is tested.
