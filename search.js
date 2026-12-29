@@ -751,6 +751,8 @@ async function searchUsers(searchTerm, requestNumber) {
             const uid = documentSnapshot.id;
             const data = documentSnapshot.data();
 
+            if (data.disabled === true || data.deleted === true) return;
+
             const username = getUsername(data);
 
             if (!username) return;
