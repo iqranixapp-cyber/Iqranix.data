@@ -1521,3 +1521,112 @@ test("legacy top-level direct calls remain denied by default", async () => {
     createdAt: fixedTime
   }));
 });
+
+
+async function seedConversationProfiles(options = {}) {
+  const first = {
+    uid: "member_001",
+    displayName: "Member One",
+    username: "member_one",
+    avatar: "",
+    photoURL: "",
+    disabled: false,
+    deleted: false,
+    ...options.first
+  };
+  const second = {
+    uid: "member_002",
+    displayName: "Member Two",
+    username: "member_two",
+    avatar: "",
+    photoURL: "",
+    disabled: false,
+    deleted: false,
+    ...options.second
+  };
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    if (options.omitFirst !== true) {
+      await setDoc(doc(db, "publicProfiles", "member_001"), first);
+    }
+    if (options.omitSecond !== true) {
+      await setDoc(doc(db, "publicProfiles", "member_002"), second);
+    }
+  });
+}
+
+function validConversationPayload() {
+  return {
+    participants: ["member_001", "member_002"],
+    participantNames: {
+      member_001: "Member One",
+      member_002: "Member Two"
+    },
+    participantUsernames: {
+      member_001: "member_one",
+      member_002: "member_two"
+    },
+    participantPhotos: {
+      member_001: "",
+      member_002: ""
+    },
+    lastMessage: "",
+    lastMessageAt: fixedTime,
+    unreadCounts: {
+      member_001: 0,
+      member_002: 0
+    },
+    createdAt: fixedTime,
+    hiddenBy: [],
+    pinnedBy: [],
+    mutedBy: []
+  };
+}
+
+test("conversation creation requires canonical participants and matching public profiles", async () => {
+  await seedConversationProfiles();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    validConversationPayload()
+  ));
+});
+
+test("conversation creation rejects forged participant display names", async () => {
+  await seedConversationProfiles();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const payload = validConversationPayload();
+  payload.participantNames.member_002 = "Impersonated Name";
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    payload
+  ));
+});
+
+test("conversation creation rejects reversed duplicate participant ordering", async () => {
+  await seedConversationProfiles();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const payload = validConversationPayload();
+  payload.participants = ["member_002", "member_001"];
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_002_member_001"),
+    payload
+  ));
+});
+
+test("conversation creation rejects missing or disabled public profiles", async () => {
+  await seedConversationProfiles({ omitSecond: true });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    validConversationPayload()
+  ));
+
+  await seedConversationProfiles({
+    second: { disabled: true }
+  });
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002"),
+    validConversationPayload()
+  ));
+});
