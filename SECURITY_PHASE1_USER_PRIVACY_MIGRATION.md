@@ -153,3 +153,39 @@ These findings are audit items, not authorization to loosen rules. Any missing r
 ## Deployment status
 
 No Firestore rules have been deployed to either `iqranix` or `iqranix-test` by this audit. Production remains untouched.
+
+
+## Direct-call lifecycle audit — confirmed release blocker
+
+Inspected the complete client lifecycle in `call-service.js` on this branch.
+
+### Current direct-call operations
+
+| Operation | Client behavior | Required authorization |
+|---|---|---|
+| Start call | Reads `users/{receiverId}`, then creates `calls/{autoId}` with `callerId`, `receiverId`, `type`, `status: "calling"`, and `createdAt` | Caller must be authenticated; caller must not equal receiver; receiver must exist and be eligible; caller/receiver block relationship must be checked; strict field/type allowlist |
+| Incoming listener | Queries `calls` where `receiverId == current uid` and `status == "calling"` | Query must only return calls addressed to the authenticated receiver |
+| Accept | Receiver reads the call then changes status to `accepted` and adds `acceptedAt` | Only the intended receiver; only from `calling`; immutable caller/receiver/type |
+| Reject | Receiver reads the call then changes status to `rejected` and adds `rejectedAt` | Only the intended receiver; only from `calling` |
+| End | Either participant reads the call then changes status to `ended` and adds `endedAt` | Only caller or receiver; only valid active states; immutable participant identity |
+| Missed | Receiver changes a still-calling call to `missed` and adds `missedAt` | Only intended receiver; only from `calling` |
+| Read/get | Client reads a call by ID | Only caller or receiver |
+| Live updates | Caller/receiver subscribe to the call document | Only caller or receiver |
+
+### Rules gap
+
+The current Firestore rules have a `groupCalls/{callId}` match, but **no top-level `calls/{callId}` match**. Direct-call client operations therefore fall through to the default deny rule. This is a confirmed client/rules mismatch, not evidence that direct calls currently work.
+
+Do not fix this by adding a broad participant-write rule. The present client lifecycle has race conditions: it reads a call and then updates status in a separate request, so two competing status transitions may both pass a naive rule. The timeout listener also writes `status: "missed"` without a `missedAt` timestamp, while the explicit missed-call function adds one. These paths must be unified.
+
+### Required safe design before final rules
+
+- Choose one canonical call state machine and document allowed transitions.
+- Make transitions atomic with a transaction or route them through a trusted callable/Worker endpoint that validates Firebase identity and call state server-side.
+- Validate call IDs, participant IDs, call type, timestamps, and allowed keys; keep participant IDs and call type immutable.
+- Enforce caller/receiver membership and block checks on creation, and participant-only reads/listens.
+- Add expiry handling in the trusted backend or a validated idempotent transition; never let any signed-in user mark another user's call missed.
+- Add emulator tests for outsider reads, outsider writes, forged caller/receiver IDs, self-calls, invalid call types, unexpected fields, accept/reject/end races, duplicate transitions, and blocked pairs.
+- Review the LiveKit token/room issuance path separately: a Firestore call document must not itself grant room access. LiveKit tokens must be issued only after server-side authorization.
+
+No call rules have been added. The missing match remains intentionally denied until the lifecycle is redesigned and tested.
