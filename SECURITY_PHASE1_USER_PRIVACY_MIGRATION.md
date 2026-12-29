@@ -561,3 +561,25 @@ Before Phase 1 can be marked complete, obtain a read-only source export (never c
 - secret handling and rotation status without disclosing secret values.
 
 Do not treat a passing Firestore emulator run as proof that these external services are secure. Keep production deployments paused until the missing Worker source review and coordinated content-privacy release are complete.
+
+
+## LiveKit Worker source review — 29 December 2026
+
+The deployed IQRANIX LiveKit Worker source was supplied for review. It verifies Firebase accounts through Identity Toolkit account lookup, reads call and participant records through the caller's Firebase ID token (therefore subject to Firestore rules), checks call host/room/type/status/maximum and participant invitation before issuing a room-join token, and restricts participant removal to the recorded host.
+
+The following hardening items remain before approval:
+
+1. **Removal authorization:** before calling LiveKit RemoveParticipant, verify the call is in an allowed active state, the target UID is a current participant in the call's authoritative participant list, and the target participant document exists with an allowed state. Define whether host removal is allowed for a participant who has already left, and make repeated removal safely idempotent.
+2. **Rate limiting:** add edge-enforced per-user and per-IP limits for token issuance and participant removal. CORS is not an abuse-control boundary. Use a Cloudflare-supported rate-limit binding or Durable Object design; do not implement an in-memory Map as a purported production limit.
+3. **Bounded network operations:** add AbortSignal timeouts to Firebase account lookup, Firestore reads, and LiveKit room-service requests. Bound retries and avoid retrying non-idempotent actions without an idempotency design.
+4. **Request validation:** require application/json, cap request body bytes before parsing, reject arrays/null/unknown fields, validate call and participant identifiers, and return safe status-specific errors.
+5. **Capacity and concurrency:** the Worker verifies that configured maxParticipants is between 2 and 10, but does not itself atomically reserve a participant slot or compare a trusted active participant count with capacity. The complete join flow must enforce capacity using a trusted transaction/coordination mechanism and be tested for simultaneous joins. Do not rely on a client-side count.
+6. **Token lifetime and grants:** the current JWT expires after one hour. Review whether this duration is necessary; use the shortest compatible TTL, ensure only required grants are issued, and confirm the token subject and room identity are bound to the authenticated Firebase UID and authorized room.
+7. **Call-state and relationship checks:** confirm the call state machine prevents joining ended/cancelled calls, and that current block/group membership rules are reflected in the authoritative call participant records before issuing tokens.
+8. **Operational controls:** avoid returning internal exception messages to clients; log request IDs and safe error categories only; add response security headers and ensure all upstream URLs remain fixed to trusted service hosts.
+
+The supplied source contains no secret values. Its environment variable names are LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL, and FIREBASE_WEB_API_KEY. Never share their values in chat. This review is based on the supplied source text; confirm it matches the currently deployed Worker version before changing production.
+
+### Updated CI evidence
+
+GitHub Actions run [52544282002](https://github.com/iqranixapp-cyber/Iqranix.data/actions/runs/52544282002) completed successfully on commit c447d2cc7732dbf7bcc2b0719291776de9dc34ae. The Firestore emulator job, JavaScript syntax checks, repository-history secret scan, dependency-tree verification, production dependency audit, public Worker input-hardening tests, and Firestore rules tests all completed successfully. This is test evidence for the branch only; it does not certify external Workers, production Firestore rules, or the social-content privacy migration.
