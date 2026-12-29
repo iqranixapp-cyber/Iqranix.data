@@ -115,7 +115,7 @@ service cloud.firestore {
           && settings.updatedAt is timestamp;
       }
 
-      allow read: if signedIn();
+      allow read: if isOwner(userId);
 
       allow create: if isOwner(userId)
         // Security-sensitive account fields are assigned only by trusted backend/admin tooling.
