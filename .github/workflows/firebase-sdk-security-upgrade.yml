@@ -1,0 +1,74 @@
+name: Firebase SDK Security Upgrade
+
+on:
+  push:
+    branches:
+      - firebase-rules-pipeline
+    paths:
+      - "package.json"
+
+permissions:
+  contents: write
+
+jobs:
+  synchronize-sdk:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Align CDN imports and package lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').dependencies.firebase")"
+          node - "$VERSION" <<'NODE'
+          const fs = require("fs");
+          const cp = require("child_process");
+          const version = process.argv[2];
+          const files = cp.execSync(
+            "git grep -Il 'firebasejs/[0-9]' -- '*.html' '*.js' '*.mjs'",
+            { encoding: "utf8" }
+          ).split("\n").filter(Boolean);
+          for (const file of files) {
+            const before = fs.readFileSync(file, "utf8");
+            const after = before.replace(
+              /firebasejs\\/[0-9]+\\.[0-9]+\\.[0-9]+/g,
+              `firebasejs/${version}`
+            );
+            if (after !== before) fs.writeFileSync(file, after);
+          }
+          NODE
+          npm install --save-exact "firebase@$VERSION"
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Verify clean dependency installation
+        run: npm ci
+
+      - name: Build Android login bundle
+        run: npx esbuild login-android.js --bundle --format=esm --platform=browser --target=es2022 --outfile=/tmp/iqranix-login-android.bundle.js
+
+      - name: Commit synchronized SDK files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No generated SDK changes to commit."
+            exit 0
+          fi
+          git commit -m "Sync Firebase SDK package and CDN versions"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
