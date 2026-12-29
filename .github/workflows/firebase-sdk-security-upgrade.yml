@@ -42,7 +42,7 @@ jobs:
           for (const file of files) {
             const before = fs.readFileSync(file, "utf8");
             const after = before.replace(
-              /firebasejs\\/[0-9]+\\.[0-9]+\\.[0-9]+/g,
+              /firebasejs\/[0-9]+\.[0-9]+\.[0-9]+/g,
               `firebasejs/${version}`
             );
             if (after !== before) fs.writeFileSync(file, after);
