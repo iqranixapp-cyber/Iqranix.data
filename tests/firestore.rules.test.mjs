@@ -549,3 +549,29 @@ test("a completed prayer request cannot be completed a second time", async () =>
     completedBy: "member_002"
   }));
 });
+
+
+test("only group admins can create system messages", async () => {
+  await seedGroupForMediaTests();
+  const memberDb = testEnv.authenticatedContext("member_002").firestore();
+  await assertFails(setDoc(
+    doc(memberDb, "groups", "group_media_001", "messages", "forged_system"),
+    {
+      senderId: "member_002",
+      type: "system",
+      text: "The group admin promoted me.",
+      createdAt: fixedTime
+    }
+  ));
+
+  const adminDb = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(
+    doc(adminDb, "groups", "group_media_001", "messages", "valid_system"),
+    {
+      senderId: "member_001",
+      type: "system",
+      text: "A member was added.",
+      createdAt: fixedTime
+    }
+  ));
+});
