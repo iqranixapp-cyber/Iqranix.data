@@ -57,6 +57,11 @@ jobs:
             node --input-type=module --check < "$file"
           done < <(git diff --name-only origin/main...HEAD -- '*.js')
 
+      - name: Scan repository history for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Set up Java for Firebase Emulator
         uses: actions/setup-java@v4
         with:
