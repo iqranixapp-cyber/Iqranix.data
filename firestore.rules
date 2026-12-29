@@ -1207,6 +1207,15 @@ service cloud.firestore {
     }
 
     // ============================================================
+    // LEGACY DIRECT CALLS — RETIRED / DENY UNTIL TRUSTED REPLACEMENT
+    // call-service.js still references this path; do not open it broadly.
+    // ============================================================
+
+    match /calls/{callId} {
+      allow read, write: if false;
+    }
+
+    // ============================================================
     // IQRANIX LIVEKIT CALLS
     // ============================================================
 
