@@ -1,3 +1,4 @@
+// Security regression tests for the staged profile privacy boundaries.
 import { beforeEach, after, test } from "node:test";
 import assert from "node:assert/strict";
 import {
