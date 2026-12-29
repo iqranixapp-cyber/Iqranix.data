@@ -333,6 +333,7 @@ test("a host can end a waiting call using the currently permitted fields", async
   const hostDb = testEnv.authenticatedContext("host_001").firestore();
   await assertSucceeds(updateDoc(doc(hostDb, "groupCalls", "call_12345678"), {
     status: "ended",
+    endReason: "host_ended",
     endedAt: fixedTime,
     updatedAt: fixedTime
   }));
@@ -356,4 +357,25 @@ test("incoming call query is restricted to calls addressed to the authenticated 
     where("participantIds", "array-contains", "guest_001")
   );
   await assertSucceeds(getDocs(incoming));
+});
+
+test("a host cannot end a call with an unknown end reason", async () => {
+  await seedValidPrivateCall();
+  const hostDb = testEnv.authenticatedContext("host_001").firestore();
+  await assertFails(updateDoc(doc(hostDb, "groupCalls", "call_12345678"), {
+    status: "ended",
+    endReason: "forged_reason",
+    endedAt: fixedTime,
+    updatedAt: fixedTime
+  }));
+});
+
+test("a host cannot set an end reason while leaving the call active", async () => {
+  await seedValidPrivateCall();
+  const hostDb = testEnv.authenticatedContext("host_001").firestore();
+  await assertFails(updateDoc(doc(hostDb, "groupCalls", "call_12345678"), {
+    status: "active",
+    endReason: "host_ended",
+    updatedAt: fixedTime
+  }));
 });
