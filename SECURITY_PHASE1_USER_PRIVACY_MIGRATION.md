@@ -383,3 +383,17 @@ This means the denied `calls` collection is a legacy-code cleanup item, not evid
 
 
 A scan of all root HTML entry points found no reference to `call-service.js`. The file is retained as legacy source for now, but its `calls/{callId}` path remains denied and a regression test now confirms clients cannot create those records.
+
+
+## Latest validation update — Dec 29, 2026
+
+The Halal Scanner Worker source now applies a 7-second upstream timeout, rejects upstream bodies larger than 1 MB, requires JSON content, and adds `nosniff` / `no-referrer` response headers. Its five Node tests passed. Cloudflare-side rate limiting is still required; the code change has not been deployed.
+
+Latest complete security CI run `52524147034` passed:
+- Halal Scanner Worker tests: **5 passed, 0 failed**.
+- Firestore emulator rules tests: **115 passed, 0 failed**.
+- Gitleaks repository scan: passed.
+- Patched Firebase dependency verification and production dependency audit: passed.
+- Changed JavaScript syntax checks: passed.
+
+This updates the earlier 114-test count. No production Firebase rules or Cloudflare Workers have been deployed.
