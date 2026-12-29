@@ -327,3 +327,23 @@ Public profile status fields now include:
 The owner-only user boundary and public-profile status schema passed the emulator suite at commit `f30417c24657b49ec60b4b480f519fd5da3bc353`: **103 tests passed, 0 failed**. Follow/search client syntax checks have also passed in subsequent CI runs; the latest full run is being rechecked after those final client edits.
 
 This staged migration does not yet populate `privateUsers/{uid}`; private data remains in the owner-only legacy user document for now. Production Firestore rules remain untouched.
+
+
+## Conversation history, prayer anonymity, and remaining content-privacy gap — Dec 29, 2026
+
+- Clients can no longer permanently delete conversation parent records or nested private-message records. The active UI uses per-participant hiding and sender recall instead; message history is preserved for audit/recovery.
+- Anonymous Ikhwah prayer requests now omit `requesterUid` entirely from the public request document and store an empty requester name. Non-anonymous requests still require the authenticated owner's UID. Anonymous requests currently cannot be deleted by their owner from the public board; add a private ownership index if that capability is required.
+- Public usernames must be backed by the atomic `usernames/{usernameLower}` reservation and matching user record. A non-empty unreserved display handle is rejected.
+- Search and follow flows exclude profiles marked disabled/deleted.
+
+The latest complete emulator run at commit `e0c6a0cbf54c132f2c950146fb4651cb492ce627` passed **109 tests, 0 failures**, including the owner-only user-document boundary, strict group/message rules, anonymous request privacy, and immutable conversation history. Changed JavaScript syntax checks also passed in that run.
+
+### Critical unresolved privacy item — private social content
+
+The current `member.js` interface recognizes `isPrivate`, but the Firestore read rules for `posts`, `reels`, and `stories` still permit signed-in members to read those content collections. The member-page UI hiding content is not a security boundary: a signed-in client can query Firestore directly. Global Community/Stories/Reels listeners currently query these collections without a server-enforced public/follower visibility filter.
+
+Before production migration, either:
+- introduce server-validated visibility metadata plus query patterns that Firestore Rules can prove safe for public and follower-only content; or
+- move feed/story/reel reads behind a trusted Worker that verifies profile visibility and follow relationships.
+
+Do not represent `isPrivate` as secure account privacy until this is solved and tested. This remains a release blocker, and production has not been changed.
