@@ -471,16 +471,9 @@ service cloud.firestore {
     // ============================================================
 
     match /leaderboard/{userId} {
+      // Leaderboard records are trusted aggregates; clients may only read.
       allow read: if signedIn();
-
-      allow create: if isOwner(userId)
-        && request.resource.data.uid == userId;
-
-      allow update: if isOwner(userId)
-        && resource.data.uid == userId
-        && request.resource.data.uid == userId;
-
-      allow delete: if isOwner(userId);
+      allow create, update, delete: if false;
     }
 
     // ============================================================
