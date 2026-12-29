@@ -2,6 +2,7 @@
   "name": "iqranix",
   "version": "1.0.0",
   "private": true,
+  "firebaseCdnVersion": "13.5.1",
   "scripts": {
     "build:krisp": "esbuild iqranix-krisp-entry.js --bundle --format=esm --platform=browser --target=es2022 --outfile=iqranix-krisp.bundle.js",
     "build:notifications": "esbuild iqranix-notifications-bridge.js --bundle --format=esm --platform=browser --target=es2022 --outfile=www/iqranix-notifications-bridge.bundle.js",
