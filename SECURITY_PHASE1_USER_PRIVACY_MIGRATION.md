@@ -494,3 +494,32 @@ E. Run the full CI gate, test against `iqranix-test`, verify old/new app compati
 F. Only after all checks pass, prepare one complete production ruleset and coordinated app/Worker cutover under eligible adult supervision.
 
 Until A–F are complete, production rules stay unchanged. This is not a reason to skip the remaining Phase 1 work; it is the release gate that prevents a rushed rules migration from exposing private content or silently disabling Community, Reels and Stories.
+
+## Verified content-privacy findings — 29 December 2026
+
+A fresh source review of `community.js`, `reels.js`, `member.js`, `firestore.rules`, and `tests/firestore.rules.test.mjs` confirms the following release blockers:
+
+1. **Posts:** `community.js` writes post documents without a visibility/privacy field. `listenToPosts()` queries the whole `posts` collection ordered by `createdAt`. The rules currently allow every signed-in member to read every post. The `member.js` profile page queries posts by author UID and filters `isPrivate` / `private` only after downloading them. That client filter is not an authorization boundary.
+2. **Reels:** `reels.js` queries the whole `reels` collection, then filters `feedHidden` in client code. The rules currently allow every signed-in member to read all Reel documents. `member.js` queries a member's Reels and applies private/hidden filters only after download. Reel documents created under the current rules have no required visibility field.
+3. **Stories:** `community.js` queries the whole `stories` collection. The rules currently allow every signed-in member to read all Story documents. Expiry is filtered in the UI; the read rule does not enforce expiry. Story documents do not carry a validated audience/visibility field.
+4. **Private-profile enforcement:** `publicProfiles/{uid}.isPrivate` is readable by all signed-in members and is owner-editable. `member.js` checks the follow relationship in the UI before loading a private profile's posts/Reels, but direct Firestore reads are not protected by that UI check. Therefore the existing private-profile screen is not a security boundary.
+5. **Nested engagement:** post comments, Reel likes, and Reel comments currently have broad signed-in read access. Their rules do not inherit a private parent's audience check.
+6. **Current test coverage:** the emulator suite has profile privacy-field tests, but no complete adversarial matrix proving that private posts, Reels, Stories, and nested engagement are inaccessible to non-followers or blocked members. The current passing CI run therefore does not certify content privacy.
+
+### Required implementation decision — do not patch rules in isolation
+
+A safe private-content model must be enforced by Firestore itself and must work with Firestore's query authorization model (rules are not post-query filters). The existing global feed queries cannot simply be left in place while adding per-document private-profile checks: Firestore will reject a query unless its constraints prove that every possible returned document is readable.
+
+The coordinated change must therefore define and validate:
+- an explicit, immutable author identity and audience/visibility field for every new post, Reel, and Story;
+- public-feed queries constrained to public-audience records;
+- private-author content queries constrained to a specific followed author (or another query shape Firestore can prove), with a server-enforced relationship and two-way block check;
+- owner access to their own content;
+- the same authorization for direct document reads and nested comments/likes;
+- expiry enforcement for Stories in rules, not only client filtering;
+- safe handling of legacy documents that have no visibility field (they must not be silently treated as public);
+- privacy-toggle transitions that cannot leave previously public content exposed. The current app has no verified trusted content-visibility migration endpoint; `worker.js` is the TURN credential Worker, not a social-feed authorization service. Do not pretend it can perform this job.
+
+Before coding the cutover, inspect all post/Reel/Story creation and profile-privacy update paths, select the audience model, design a trusted resumable migration for existing documents, and add emulator tests for public members, owners, approved followers, non-followers, blocked users, missing/disabled profiles, forged visibility values, direct reads, nested engagement, and expired Stories. Then update all relevant app queries and writes in the same release.
+
+**Do not deploy a rules-only privacy patch.** It would either leave a bypass or break the existing feeds/member profile experience. Keep production rules unchanged until the complete rules + app + trusted migration release passes the emulator suite and test-project verification.
