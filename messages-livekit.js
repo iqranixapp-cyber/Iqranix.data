@@ -2479,7 +2479,7 @@ async function showIncomingCall(call) {
 
     try {
         const hostSnapshot = await getDoc(
-            doc(db, "users", call.hostId)
+            doc(db, "publicProfiles", call.hostId)
         );
 
         if (
@@ -3370,7 +3370,7 @@ async function handleNativeCallAction(detail = {}) {
             }
 
             const hostSnapshot = await getDoc(
-                doc(db, "users", call.hostId)
+                doc(db, "publicProfiles", call.hostId)
             );
 
             const host = hostSnapshot.exists()
