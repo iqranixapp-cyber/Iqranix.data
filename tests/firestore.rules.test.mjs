@@ -10,7 +10,9 @@ import {
   doc,
   getDoc,
   setDoc,
-  updateDoc
+  updateDoc,
+  arrayUnion,
+  increment
 } from "firebase/firestore";
 import { readFile } from "node:fs/promises";
 
@@ -472,4 +474,78 @@ test("group members cannot spoof an attachment type against its MIME type", asyn
     doc(db, "groups", "group_media_001", "messages", "image_wrong_mime"),
     groupMediaMessage("image", "application/octet-stream", 1024)
   ));
+});
+
+
+// Ikhwah prayer completion is a single, constrained client transition.
+// A browser-only pilgrim-mode toggle is not persisted as a trusted claim.
+async function seedPrayerRequest() {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "ikhwahPrayerRequests", "prayer_001"), {
+      requesterUid: "requester_001",
+      requesterName: "Requester",
+      isAnonymous: false,
+      requestText: "Please make du'a for my family.",
+      status: "open",
+      prayerCount: 0,
+      prayedBy: [],
+      createdAt: fixedTime
+    });
+  });
+}
+
+test("another member can complete an open prayer request once", async () => {
+  await seedPrayerRequest();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(updateDoc(doc(db, "ikhwahPrayerRequests", "prayer_001"), {
+    prayedBy: arrayUnion("member_001"),
+    prayerCount: increment(1),
+    status: "completed",
+    completedAt: fixedTime,
+    completedBy: "member_001"
+  }));
+});
+
+test("a requester cannot mark their own prayer request completed", async () => {
+  await seedPrayerRequest();
+  const db = testEnv.authenticatedContext("requester_001").firestore();
+  await assertFails(updateDoc(doc(db, "ikhwahPrayerRequests", "prayer_001"), {
+    prayedBy: arrayUnion("requester_001"),
+    prayerCount: increment(1),
+    status: "completed",
+    completedAt: fixedTime,
+    completedBy: "requester_001"
+  }));
+});
+
+test("a member cannot persist a forged pilgrim-mode security claim", async () => {
+  await seedPrayerRequest();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(updateDoc(doc(db, "ikhwahPrayerRequests", "prayer_001"), {
+    prayedBy: arrayUnion("member_001"),
+    prayerCount: increment(1),
+    status: "completed",
+    completedAt: fixedTime,
+    completedBy: "member_001",
+    pilgrimMode: true
+  }));
+});
+
+test("a completed prayer request cannot be completed a second time", async () => {
+  await seedPrayerRequest();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(updateDoc(doc(db, "ikhwahPrayerRequests", "prayer_001"), {
+    prayedBy: arrayUnion("member_001"),
+    prayerCount: increment(1),
+    status: "completed",
+    completedAt: fixedTime,
+    completedBy: "member_001"
+  }));
+  await assertFails(updateDoc(doc(db, "ikhwahPrayerRequests", "prayer_001"), {
+    prayedBy: arrayUnion("member_002"),
+    prayerCount: increment(1),
+    status: "completed",
+    completedAt: fixedTime,
+    completedBy: "member_002"
+  }));
 });
