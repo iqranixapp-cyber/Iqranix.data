@@ -857,6 +857,30 @@ service cloud.firestore {
           && pin.senderId in resource.data.participants;
       }
 
+      function validConversationProfile(uid) {
+        let profilePath = /databases/$(database)/documents/publicProfiles/$(uid);
+        let profile = get(profilePath).data;
+        let displayName = profile.get('displayName', '');
+        let name = profile.get('name', '');
+        let username = profile.get('username', '');
+        let photoURL = profile.get('photoURL', '');
+        let avatar = profile.get('avatar', '');
+
+        return exists(profilePath)
+          && profile.get('disabled', false) != true
+          && profile.get('deleted', false) != true
+          && request.resource.data.participantNames[uid] == (
+            displayName != '' ? displayName
+            : name != '' ? name
+            : username != '' ? username
+            : 'User'
+          )
+          && request.resource.data.participantUsernames[uid] == username
+          && request.resource.data.participantPhotos[uid] == (
+            photoURL != '' ? photoURL : avatar
+          );
+      }
+
       allow get: if signedIn()
         && (
           !exists(/databases/$(database)/documents/conversations/$(conversationId))
@@ -882,6 +906,7 @@ service cloud.firestore {
         && request.resource.data.participants[0] is string
         && request.resource.data.participants[1] is string
         && request.resource.data.participants[0] != request.resource.data.participants[1]
+        && request.resource.data.participants[0] < request.resource.data.participants[1]
         && conversationId == request.resource.data.participants[0]
           + '_' + request.resource.data.participants[1]
         && request.resource.data.participantNames is map
@@ -905,6 +930,8 @@ service cloud.firestore {
         && request.resource.data.participantPhotos[request.resource.data.participants[0]].size() <= 2048
         && request.resource.data.participantPhotos[request.resource.data.participants[1]] is string
         && request.resource.data.participantPhotos[request.resource.data.participants[1]].size() <= 2048
+        && validConversationProfile(request.resource.data.participants[0])
+        && validConversationProfile(request.resource.data.participants[1])
         && request.resource.data.lastMessage == ''
         && request.resource.data.lastMessageAt is timestamp
         && request.resource.data.createdAt is timestamp
