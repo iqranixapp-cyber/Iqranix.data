@@ -1186,9 +1186,20 @@ service cloud.firestore {
               && (
                 (
                   request.resource.data.type == 'image'
-                  && request.resource.data.mimeType.matches('^image/.*
-            )
-          );
+                  && request.resource.data.mimeType.matches('^image/.*$')
+                  && request.resource.data.fileSize <= 52428800
+                )
+                || (
+                  request.resource.data.type == 'video'
+                  && request.resource.data.mimeType.matches('^video/.*$')
+                  && request.resource.data.fileSize <= 52428800
+                )
+                || (
+                  request.resource.data.type in ['audio', 'voice']
+                  && request.resource.data.mimeType.matches('^audio/.*$')
+                  && request.resource.data.fileSize <= 20971520
+                )
+              )
 
         allow update: if isGroupMemberForMessage()
           && resource.data.senderId == request.auth.uid
