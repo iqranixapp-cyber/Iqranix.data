@@ -541,7 +541,7 @@ async function loadSuggestedUsers() {
 
     try {
 
-        const usersRef = collection(db, "users");
+        const usersRef = collection(db, "publicProfiles");
 
         const usersQuery = query(
             usersRef,
@@ -725,11 +725,11 @@ async function searchUsers(searchTerm, requestNumber) {
            to match the same stored username.
         */
 
-        const usersRef = collection(db, "users");
+        const usersRef = collection(db, "publicProfiles");
 
         const usersQuery = query(
             usersRef,
-            orderBy("username"),
+            orderBy("usernameLower"),
             startAt(normalized),
             endAt(normalized + "\uf8ff"),
             limit(SEARCH_RESULTS_LIMIT)
