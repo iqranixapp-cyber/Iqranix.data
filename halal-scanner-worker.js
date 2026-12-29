@@ -6,10 +6,14 @@ const BASES = [
   "https://world.openproductsfacts.org"
 ];
 const FIELDS = "product_name,product_name_en,brands,quantity,categories,ingredients_text,ingredients_text_en,labels,labels_tags,ingredients_analysis_tags,image_front_url,image_url,countries";
+const MAX_UPSTREAM_BYTES = 1_000_000;
+const UPSTREAM_TIMEOUT_MS = 7000;
 function reply(data,status=200,origin="https://iqranixapp-cyber.github.io"){
   return new Response(JSON.stringify(data),{status,headers:{
     "Content-Type":"application/json; charset=utf-8",
-    "Cache-Control":"public, max-age=300, s-maxage=900",
+    "Cache-Control":status >= 400 ? "no-store" : "public, max-age=300, s-maxage=900",
+    "X-Content-Type-Options":"nosniff",
+    "Referrer-Policy":"no-referrer",
     "Access-Control-Allow-Origin":origin,
     "Access-Control-Allow-Methods":"GET, OPTIONS",
     "Access-Control-Allow-Headers":"Content-Type",
@@ -25,7 +29,9 @@ export default {
     "Access-Control-Allow-Origin":origin,
     "Access-Control-Allow-Methods":"GET, OPTIONS",
     "Access-Control-Allow-Headers":"Content-Type",
-    "Access-Control-Max-Age":"86400","Vary":"Origin"
+    "Access-Control-Max-Age":"86400",
+    "X-Content-Type-Options":"nosniff",
+    "Vary":"Origin"
    }});
   }
   if(!ALLOWED_ORIGINS.has(origin))return reply({error:"Origin not allowed"},403,"null");
@@ -39,11 +45,21 @@ export default {
     try{
      const upstream=await fetch(base+"/api/"+version+"/product/"+code+".json?fields="+encodeURIComponent(FIELDS),{
       headers:{"Accept":"application/json","User-Agent":"IQRANIX-Halal-Scanner/1.0 (https://iqranixapp-cyber.github.io)"},
+      signal:AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       cf:{cacheTtl:300,cacheEverything:true}
      });
      if(!upstream.ok)continue;
-     const data=await upstream.json();
-     if(data?.status===1&&data.product)return reply({found:true,source:base,code,product:data.product},200,origin);
+     const contentLength=Number(upstream.headers.get("content-length")||0);
+     if(contentLength>MAX_UPSTREAM_BYTES)continue;
+     const raw=await upstream.text();
+     if(new TextEncoder().encode(raw).byteLength>MAX_UPSTREAM_BYTES)continue;
+     const contentType=upstream.headers.get("content-type")||"";
+     if(!contentType.toLowerCase().includes("application/json"))continue;
+     let data;
+     try{data=JSON.parse(raw);}catch{continue;}
+     if(data?.status===1&&data.product&&typeof data.product==="object"){
+      return reply({found:true,source:base,code,product:data.product},200,origin);
+     }
     }catch(error){console.error("Open Facts lookup failed",base,version,String(error));}
    }
   }
