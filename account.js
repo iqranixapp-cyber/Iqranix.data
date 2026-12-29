@@ -1433,21 +1433,23 @@ async function loadSuggestedUsers() {
 
     suggestionCards.clear();
 
-    const usersQuery = query(
-        collection(db, "users"),
-        limit(40)
-    );
+    const [publicSnapshot, legacySnapshot] = await Promise.all([
+        getDocs(query(collection(db, "publicProfiles"), limit(40))),
+        getDocs(query(collection(db, "users"), limit(40)))
+    ]);
 
-    const snapshot = await getDocs(usersQuery);
+    const mergedUsers = new Map();
+    legacySnapshot.docs.forEach(item => mergedUsers.set(item.id, {
+        id: item.id,
+        ...item.data()
+    }));
+    publicSnapshot.docs.forEach(item => mergedUsers.set(item.id, {
+        id: item.id,
+        ...item.data()
+    }));
 
-    const users = snapshot.docs
-        .map(item => ({
-            id: item.id,
-            ...item.data()
-        }))
-        .filter(user =>
-            user.id !== currentUser.uid
-        )
+    const users = [...mergedUsers.values()]
+        .filter(user => user.id !== currentUser.uid)
         .slice(0, 12);
 
     if (!users.length) {
@@ -1744,10 +1746,11 @@ async function loadCommunityMembers() {
 
     try {
         const result = await getCountFromServer(
-            collection(db, "users")
+            collection(db, "publicProfiles")
         );
 
-        const total = result.data().count;
+        const publicTotal = result.data().count;
+        const total = publicTotal || (await getCountFromServer(collection(db, "users"))).data().count;
 
         setText(
             el.communityMembersCount,
