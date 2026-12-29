@@ -150,9 +150,7 @@ export async function startIqranixCall(
 
 
     async function getCallPublicProfile(uid) {
-    const publicSnapshot = await getDoc(doc(db, "publicProfiles", uid));
-    if (publicSnapshot.exists()) return publicSnapshot;
-    return getDoc(doc(db, "users", uid));
+    return getDoc(doc(db, "publicProfiles", uid));
 }
 
 /* -------------------------------------------------------
