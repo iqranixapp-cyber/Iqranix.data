@@ -1745,12 +1745,12 @@ async function loadCommunityMembers() {
     if (!el.communityMembersCount) return;
 
     try {
+        // Keep the aggregate count on the legacy collection during backfill.
         const result = await getCountFromServer(
-            collection(db, "publicProfiles")
+            collection(db, "users")
         );
 
-        const publicTotal = result.data().count;
-        const total = publicTotal || (await getCountFromServer(collection(db, "users"))).data().count;
+        const total = result.data().count;
 
         setText(
             el.communityMembersCount,
