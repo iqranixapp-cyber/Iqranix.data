@@ -43,7 +43,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24.12.0"
           cache: npm
 
       - name: Check changed JavaScript syntax
@@ -70,6 +70,27 @@ jobs:
 
       - name: Install application dependencies
         run: npm ci
+
+      - name: Verify patched Firebase dependency tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const lock = require("./package-lock.json");
+          const expected = {
+            "node_modules/firebase": "12.17.1",
+            "node_modules/@firebase/firestore": "4.21.0",
+            "node_modules/@firebase/firestore-compat": "0.4.19",
+            "node_modules/@grpc/grpc-js": "1.14.7"
+          };
+          for (const [path, version] of Object.entries(expected)) {
+            const actual = lock.packages[path]?.version;
+            if (actual !== version) {
+              throw new Error(`${path}: expected ${version}, found ${actual}`);
+            }
+            console.log(`${path}: ${actual}`);
+          }
+          NODE
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
