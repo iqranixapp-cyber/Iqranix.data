@@ -884,7 +884,11 @@ for (const collectionName of ["comments", "likes", "bookmarks"]) {
     });
     const db = testEnv.authenticatedContext("member_001").firestore();
     const ref = doc(db, collectionName, "legacy_001");
-    await assertSucceeds(getDoc(ref));
+    if (collectionName === "bookmarks") {
+      await assertFails(getDoc(ref));
+    } else {
+      await assertSucceeds(getDoc(ref));
+    }
     await assertFails(setDoc(doc(db, collectionName, "new_legacy"), {
       uid: "member_001",
       text: "Forged"
