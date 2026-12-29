@@ -1321,3 +1321,17 @@ test("clients cannot mark public profiles disabled, deleted, or verified", async
     verified: true
   }));
 });
+
+test("user documents are readable only by their owner", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "users", "member_001"), {
+      uid: "member_001",
+      email: "private@example.com",
+      displayName: "Private Member"
+    });
+  });
+  const ownerDb = testEnv.authenticatedContext("member_001").firestore();
+  const otherDb = testEnv.authenticatedContext("member_002").firestore();
+  await assertSucceeds(getDoc(doc(ownerDb, "users", "member_001")));
+  await assertFails(getDoc(doc(otherDb, "users", "member_001")));
+});
