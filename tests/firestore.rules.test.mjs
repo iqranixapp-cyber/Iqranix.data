@@ -1509,3 +1509,15 @@ test("users collection enumeration is denied even to a signed-in owner", async (
   await assertFails(getDocs(collection(db, "users")));
   await assertSucceeds(getDocs(collection(db, "publicProfiles")));
 });
+
+
+test("legacy top-level direct calls remain denied by default", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "calls", "call_12345678"), {
+    callerId: "member_001",
+    receiverId: "member_002",
+    type: "audio",
+    status: "calling",
+    createdAt: fixedTime
+  }));
+});
