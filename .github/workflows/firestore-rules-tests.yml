@@ -9,6 +9,9 @@ on:
       - "firestore.rules"
       - "tests/**"
       - "firebase.json"
+      - "package.json"
+      - "package-lock.json"
+      - "**/*.js"
       - ".github/workflows/firestore-rules-tests.yml"
   push:
     branches:
@@ -31,6 +34,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done < <(find . -type f -name '*.js' -not -path './node_modules/*' -print0)
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
