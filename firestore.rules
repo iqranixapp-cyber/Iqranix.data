@@ -1661,7 +1661,6 @@ service cloud.firestore {
       // A member may submit a request only for themselves.
       allow create: if signedIn()
         && request.resource.data.keys().hasAll([
-          'requesterUid',
           'requesterName',
           'isAnonymous',
           'requestText',
@@ -1680,10 +1679,19 @@ service cloud.firestore {
           'prayedBy',
           'createdAt'
         ])
-        && request.resource.data.requesterUid == request.auth.uid
         && request.resource.data.requesterName is string
         && request.resource.data.requesterName.size() <= 80
-        && request.resource.data.isAnonymous is bool
+        && (
+          (
+            request.resource.data.isAnonymous == true
+            && !('requesterUid' in request.resource.data)
+            && request.resource.data.requesterName == ''
+          )
+          || (
+            request.resource.data.isAnonymous == false
+            && request.resource.data.requesterUid == request.auth.uid
+          )
+        )
         && request.resource.data.requestText is string
         && request.resource.data.requestText.size() >= 8
         && request.resource.data.requestText.size() <= 600
@@ -1698,7 +1706,8 @@ service cloud.firestore {
       // treated as a server-verifiable security credential.
       allow update: if signedIn()
         && resource.data.status == 'open'
-        && resource.data.requesterUid != request.auth.uid
+        && (!('requesterUid' in resource.data)
+          || resource.data.requesterUid != request.auth.uid)
         && resource.data.prayedBy is list
         && !resource.data.prayedBy.hasAny([request.auth.uid])
         && request.resource.data.diff(resource.data)
@@ -1723,6 +1732,7 @@ service cloud.firestore {
       // The original requester may remove their own request while
       // it is still open. Completed requests remain as a record.
       allow delete: if signedIn()
+        && 'requesterUid' in resource.data
         && resource.data.requesterUid == request.auth.uid
         && resource.data.status == 'open';
     }
