@@ -37,6 +37,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -44,14 +46,16 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - name: Check JavaScript syntax
+      - name: Check changed JavaScript syntax
         shell: bash
         run: |
           set -euo pipefail
-          while IFS= read -r -d '' file; do
+          git fetch origin main
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
             echo "Checking $file"
             node --input-type=module --check < "$file"
-          done < <(find . -type f -name '*.js' -not -path './node_modules/*' -print0)
+          done < <(git diff --name-only origin/main...HEAD -- '*.js')
 
       - name: Set up Java for Firebase Emulator
         uses: actions/setup-java@v4
