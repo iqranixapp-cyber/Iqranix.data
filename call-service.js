@@ -17,12 +17,12 @@
 import {
     initializeApp,
     getApps
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 
 import {
     getAuth,
     onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 import {
     getFirestore,
@@ -37,7 +37,7 @@ import {
     onSnapshot,
     serverTimestamp,
     limit
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
 /* =========================================================
