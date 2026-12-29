@@ -957,3 +957,119 @@ test("client report submissions are denied; users can read only their own report
   await assertFails(updateDoc(ownerRef, { reason: "changed" }));
   await assertFails(deleteDoc(ownerRef));
 });
+
+
+// Social content creation is client-side, so initial counters and all
+// accepted metadata must be validated at the Firestore boundary.
+function validTextPost() {
+  return {
+    uid: "member_001",
+    authorName: "Member One",
+    username: "member_one",
+    avatar: "",
+    text: "A short post",
+    mediaUrl: "",
+    mediaKey: "",
+    mediaType: "",
+    mediaStorage: "",
+    videoId: "",
+    libraryId: "",
+    thumbnailUrl: "",
+    likes: [],
+    likeCount: 0,
+    commentCount: 0,
+    createdAt: fixedTime
+  };
+}
+
+function validStory() {
+  return {
+    uid: "member_001",
+    authorName: "Member One",
+    username: "member_one",
+    avatar: "",
+    mediaUrl: "https://example.com/story.jpg",
+    mediaKey: "stories/member_001/story_object",
+    mediaType: "image",
+    mediaStorage: "r2",
+    videoId: "",
+    libraryId: "",
+    thumbnailUrl: "",
+    fileName: "story.jpg",
+    fileSize: 2 * 1024 * 1024,
+    createdAt: fixedTime,
+    expiresAt: Timestamp.fromMillis(1800000000000 + 86400000)
+  };
+}
+
+function validReel() {
+  return {
+    uid: "member_001",
+    userId: "member_001",
+    displayName: "Member One",
+    username: "member_one",
+    photoURL: "",
+    caption: "A short caption",
+    videoId: "video_12345678",
+    videoUrl: "https://cdn.example.com/video.mp4",
+    iframeUrl: "https://player.example.com/embed/video_12345678",
+    libraryId: "839780",
+    cdnHostname: "cdn.example.com",
+    videoDuration: 60,
+    videoSize: 10 * 1024 * 1024,
+    videoStatus: "processing",
+    feedHidden: false,
+    likes: 0,
+    commentsCount: 0,
+    createdAt: fixedTime
+  };
+}
+
+test("a member can create a valid text post", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(doc(db, "posts", "post_text_001"), validTextPost()));
+});
+
+test("a member cannot seed forged post counters or moderation fields", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "posts", "post_forged_001"), {
+    ...validTextPost(),
+    likeCount: 9999,
+    moderationStatus: "approved"
+  }));
+});
+
+test("a member can create a valid story with bounded media metadata", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(doc(db, "stories", "story_valid_001"), validStory()));
+});
+
+test("a member cannot create an oversized story or assign moderation fields", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "stories", "story_large_001"), {
+    ...validStory(),
+    fileSize: 50 * 1024 * 1024 + 1
+  }));
+  await assertFails(setDoc(doc(db, "stories", "story_forged_001"), {
+    ...validStory(),
+    moderationStatus: "approved"
+  }));
+});
+
+test("a member can create a valid processing Reel with zero initial counters", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(doc(db, "reels", "reel_valid_001"), validReel()));
+});
+
+test("a member cannot forge Reel counters, visibility, or processing state", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "reels", "reel_forged_001"), {
+    ...validReel(),
+    likes: 1000,
+    feedHidden: true
+  }));
+  await assertFails(setDoc(doc(db, "reels", "reel_state_001"), {
+    ...validReel(),
+    videoStatus: "ready"
+  }));
+});
