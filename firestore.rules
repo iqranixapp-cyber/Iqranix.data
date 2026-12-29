@@ -828,7 +828,115 @@ service cloud.firestore {
         function validMediaMessage() {
           return request.resource.data.mediaKey is string
             && request.resource.data.mediaKey.size() > 0
-            && request.resource.data.conversationId == conversationId;
+            && request.resource.data.mediaKey.size() <= 1024
+            && request.resource.data.conversationId == conversationId
+            && request.resource.data.fileName is string
+            && request.resource.data.fileName.size() <= 255
+            && request.resource.data.fileSize is int
+            && request.resource.data.fileSize > 0
+            && request.resource.data.mimeType is string
+            && request.resource.data.mimeType.size() <= 128
+            && (
+              (
+                request.resource.data.type == 'image'
+                && request.resource.data.mimeType.matches('^image/.*$')
+                && request.resource.data.fileSize <= 15728640
+              )
+              || (
+                request.resource.data.type == 'video'
+                && request.resource.data.mimeType.matches('^video/.*$')
+                && request.resource.data.fileSize <= 52428800
+              )
+              || (
+                request.resource.data.type in ['audio', 'voice']
+                && request.resource.data.mimeType.matches('^audio/.*$')
+                && request.resource.data.fileSize <= 20971520
+              )
+              || (
+                request.resource.data.type == 'document'
+                && request.resource.data.mimeType in [
+                  'application/pdf',
+                  'text/plain',
+                  'application/msword',
+                  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ]
+                && request.resource.data.fileSize <= 20971520
+              )
+            );
+        }
+
+        function validReplyReference() {
+          let reply = request.resource.data.replyTo;
+          let conversationPath = /databases/$(database)/documents/conversations/$(conversationId);
+
+          return !('replyTo' in request.resource.data)
+            || reply == null
+            || (
+              reply is map
+              && reply.keys().hasAll([
+                'id', 'conversationId', 'text', 'senderId',
+                'type', 'fileName', 'mediaKey', 'mimeType'
+              ])
+              && reply.keys().hasOnly([
+                'id', 'conversationId', 'text', 'senderId',
+                'type', 'fileName', 'mediaKey', 'mimeType'
+              ])
+              && reply.id is string
+              && reply.id.size() > 0
+              && reply.id.size() <= 128
+              && reply.conversationId == conversationId
+              && reply.senderId in get(conversationPath).data.participants
+              && reply.type in [
+                'text', 'image', 'video', 'audio', 'document', 'voice'
+              ]
+              && reply.text is string
+              && reply.text.size() <= 2000
+              && reply.fileName is string
+              && reply.fileName.size() <= 255
+              && reply.mediaKey is string
+              && reply.mediaKey.size() <= 1024
+              && reply.mimeType is string
+              && reply.mimeType.size() <= 128
+            );
+        }
+
+        function validMessageSchema() {
+          return request.resource.data.keys().hasAll([
+              'senderId', 'receiverId', 'type', 'text', 'createdAt'
+            ])
+            && request.resource.data.keys().hasOnly([
+              'senderId', 'receiverId', 'conversationId', 'type', 'text',
+              'createdAt', 'replyTo', 'forwarded', 'mediaKey',
+              'fileName', 'fileSize', 'mimeType'
+            ])
+            && request.resource.data.text is string
+            && request.resource.data.text.size() <= 2000
+            && request.resource.data.createdAt is timestamp
+            && (
+              !('conversationId' in request.resource.data)
+              || request.resource.data.conversationId == conversationId
+            )
+            && (
+              !('forwarded' in request.resource.data)
+              || request.resource.data.forwarded == true
+            )
+            && validReplyReference()
+            && (
+              (
+                request.resource.data.type == 'text'
+                && request.resource.data.text.size() > 0
+                && !('mediaKey' in request.resource.data)
+                && !('fileName' in request.resource.data)
+                && !('fileSize' in request.resource.data)
+                && !('mimeType' in request.resource.data)
+              )
+              || (
+                request.resource.data.type in [
+                  'image', 'video', 'audio', 'document', 'voice'
+                ]
+                && validMediaMessage()
+              )
+            );
         }
 
         function validMessageIdentity() {
@@ -859,21 +967,7 @@ service cloud.firestore {
           && request.resource.data.type in [
             'text', 'image', 'video', 'audio', 'document', 'voice'
           ]
-          && (
-            (
-              request.resource.data.type == 'text'
-              && request.resource.data.text is string
-              && request.resource.data.text.size() > 0
-              && request.resource.data.text.size() <= 2000
-            )
-            ||
-            (
-              request.resource.data.type in [
-                'image', 'video', 'audio', 'document', 'voice'
-              ]
-              && validMediaMessage()
-            )
-          );
+          && validMessageSchema();
 
         allow update: if isConversationParticipant()
           && validMessageIdentity()
