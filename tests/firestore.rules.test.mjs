@@ -1290,3 +1290,34 @@ test("leaderboard aggregate records are read-only to clients", async () => {
   await assertFails(updateDoc(ref, { points: 999999, rank: 1 }));
   await assertFails(deleteDoc(ref));
 });
+
+
+test("members can control their own public profile privacy setting", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const ref = doc(db, "publicProfiles", "member_001");
+  await assertSucceeds(setDoc(ref, {
+    uid: "member_001",
+    displayName: "Private Member",
+    isPrivate: true
+  }));
+  await assertSucceeds(updateDoc(ref, { isPrivate: false }));
+});
+
+test("clients cannot mark public profiles disabled, deleted, or verified", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "publicProfiles", "member_001"), {
+    uid: "member_001",
+    displayName: "Forged",
+    disabled: true
+  }));
+  await assertFails(setDoc(doc(db, "publicProfiles", "member_001"), {
+    uid: "member_001",
+    displayName: "Forged",
+    deleted: true
+  }));
+  await assertFails(setDoc(doc(db, "publicProfiles", "member_001"), {
+    uid: "member_001",
+    displayName: "Forged",
+    verified: true
+  }));
+});
