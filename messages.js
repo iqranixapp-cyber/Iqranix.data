@@ -2493,6 +2493,18 @@ async function startConversation(person) {
         return false;
     }
 
+    const ownPublicSnapshot = await getPublicProfileSnapshot(state.user.uid);
+    if (!ownPublicSnapshot.exists()) {
+        toast("Your public profile is still syncing. Open Community or sign in again, then retry.");
+        return false;
+    }
+
+    const ownPublicProfile = ownPublicSnapshot.data();
+    if (ownPublicProfile.disabled === true || ownPublicProfile.deleted === true) {
+        toast("Your account is not available for new conversations.");
+        return false;
+    }
+
     const ids = [state.user.uid, person.uid].sort();
     const conversationId = ids.join("_");
 
@@ -2507,17 +2519,17 @@ async function startConversation(person) {
 
         if (!conversationSnapshot.exists()) {
             const names = {
-                [state.user.uid]: currentUserName(),
+                [state.user.uid]: getContactName(ownPublicProfile),
                 [person.uid]: getContactName(person)
             };
 
             const usernames = {
-                [state.user.uid]: state.profile?.username || "",
+                [state.user.uid]: ownPublicProfile.username || "",
                 [person.uid]: person.username || ""
             };
 
             const photos = {
-                [state.user.uid]: getContactPhoto(state.profile),
+                [state.user.uid]: getContactPhoto(ownPublicProfile),
                 [person.uid]: getContactPhoto(person)
             };
 
