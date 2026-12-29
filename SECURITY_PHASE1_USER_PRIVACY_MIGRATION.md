@@ -347,3 +347,19 @@ Before production migration, either:
 - move feed/story/reel reads behind a trusted Worker that verifies profile visibility and follow relationships.
 
 Do not represent `isPrivate` as secure account privacy until this is solved and tested. This remains a release blocker, and production has not been changed.
+
+
+## Dependency security and build validation — Dec 29, 2026
+
+The Capacitor 8 Firebase plugins declare a Firebase 12 peer range, so a direct Firebase 13 upgrade was rejected rather than bypassing npm peer checks. The staged solution keeps the compatible Firebase package at 12.17.1 and overrides its Firestore internals to patched compatible releases:
+
+- `firebase`: 12.17.1
+- `@firebase/firestore`: 4.21.0
+- `@firebase/firestore-compat`: 0.4.19
+- `@grpc/grpc-js`: 1.14.7
+
+The Android login/config modules use the pinned Firebase CDN modules; the Android bundler keeps those URLs external. The dependency workflow regenerated the lockfile, passed `npm audit --omit=dev --audit-level=high`, passed a clean `npm ci`, and successfully built the Android login bundle. The Krisp bundle build and verification also passed.
+
+The main security CI now uses Node 24.12.0, verifies the exact patched dependency versions, scans the repository history with Gitleaks, runs the production dependency audit, checks changed JavaScript syntax, and runs the Firestore emulator suite. Latest complete run at commit `04ac9d96d450d191c8db6788d3f43823a6048577`: **114 tests passed, 0 failed**.
+
+The full signed Android APK workflow has not been run as part of this rules-only work; it uses the repository's Android signing setup and should be reviewed separately before any release build. No production Firebase rules have been deployed.
