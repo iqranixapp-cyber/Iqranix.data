@@ -85,7 +85,7 @@ const protectedUpdateFields = [
 for (const [field, value] of protectedUpdateFields) {
   test(`a user cannot change protected field "${field}"`, async () => {
     await seedUser("attacker_001", {
-      [field]: field === "role" ? "member" : false
+      [field]: field === "role" ? "member" : (["accountRestricted", "restricted", "banned", "suspended"].includes(field) ? true : false)
     });
 
     const db = testEnv.authenticatedContext("attacker_001").firestore();
