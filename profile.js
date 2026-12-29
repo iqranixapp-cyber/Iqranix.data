@@ -348,6 +348,17 @@ profileForm?.addEventListener("submit", async (event) => {
             { merge: true }
         );
 
+        await setDoc(
+            doc(db, "publicProfiles", currentUser.uid),
+            {
+                uid: currentUser.uid,
+                name: newName,
+                displayName: newName,
+                updatedAt: serverTimestamp()
+            },
+            { merge: true }
+        );
+
         if (profileName) profileName.textContent = newName;
         if (infoName) infoName.textContent = newName;
 
