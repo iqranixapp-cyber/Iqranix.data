@@ -523,3 +523,41 @@ The coordinated change must therefore define and validate:
 Before coding the cutover, inspect all post/Reel/Story creation and profile-privacy update paths, select the audience model, design a trusted resumable migration for existing documents, and add emulator tests for public members, owners, approved followers, non-followers, blocked users, missing/disabled profiles, forged visibility values, direct reads, nested engagement, and expired Stories. Then update all relevant app queries and writes in the same release.
 
 **Do not deploy a rules-only privacy patch.** It would either leave a bypass or break the existing feeds/member profile experience. Keep production rules unchanged until the complete rules + app + trusted migration release passes the emulator suite and test-project verification.
+
+## Additional Phase 1 findings — group authorization and Worker boundary
+
+### Group authorization review
+
+The current `groups/{groupId}` rules bind reads to `memberIds`, system-message creation to `adminIds`, and admin metadata/member-list changes to the current admin list. A normal member cannot change `memberIds`, `adminIds`, group name/photo, or delete the group. A group admin can remove members but cannot promote another admin through the currently permitted client update shape. Nested messages re-check current membership against the parent group, and message edits are limited to a sender's one-time recall transition.
+
+Adversarial emulator tests have now been added for:
+- member vs outsider vs unauthenticated direct reads of group and message documents;
+- non-admin attempts to add members, promote admins, change group metadata, or delete the group;
+- admin removal of a member while preventing direct client-side admin promotion;
+- immediate access denial for a removed member on both parent group and nested messages.
+
+The existing test suite also covers group media type/size validation and admin-only system messages. These rules tests do not replace a review of the live group client write paths or media Worker.
+
+### Worker source inventory and unresolved external review
+
+The repository contains these relevant source files: `worker.js` (TURN credentials), `messages-livekit.js` (client integration), `halal-scanner-worker.js`, `admin-verification.js` (client), and `admin.js` / `admin.ts` (admin client). The source for several deployed Cloudflare Workers is not present in this repository and was not available for this source review, including the LiveKit token Worker, FCM call-notification Worker, Admin API Worker, Admin Verification Worker, Messages Media Worker, and Reels API Worker. The deployed source and current environment bindings must be exported/reviewed before Phase 1 can be certified complete.
+
+Specific observations from the source that is available:
+- `worker.js` checks a Firebase ID token signature and core claims, then calls Firebase account lookup and rejects disabled/mismatched accounts before generating short-lived TURN credentials. It has strict single-origin CORS and POST-only credential generation. It does not implement an application-level per-user rate limit or explicit upstream timeouts for Google/Firebase/Cloudflare calls. CORS is not authentication and does not prevent direct non-browser requests. Add bounded upstream timeouts and an edge-enforced rate limit keyed safely by authenticated UID; avoid logging tokens or secrets.
+- `halal-scanner-worker.js` uses an origin allowlist, GET-only route, strict barcode path pattern, upstream timeout, response-size cap, JSON content-type check, and bounded response fields request. It is a public lookup endpoint and still needs abuse controls (edge rate limiting/cache policy) and a review of the returned product payload before rendering.
+- `messages-livekit.js` sends Firebase ID tokens to the LiveKit token and FCM notification Workers and applies client-side request timeouts. Client-side timeouts do not protect the server. The LiveKit Worker must independently verify token, call membership, participant limits, call state, block state, and host permissions from trusted Firestore data before minting a room token. The FCM Worker must independently verify the caller, fetch the call from trusted storage, derive eligible recipients server-side, and prevent arbitrary UID/token targeting. Neither client-side request shape nor Firestore UI state is authorization.
+- `admin.js` and `admin-verification.js` call separate server endpoints with Firebase ID tokens. Frontend visibility is not authorization. Every admin endpoint and every action must independently verify the Firebase token, check the trusted server-side owner/admin allowlist or verified custom claim, enforce least privilege, validate request schema, and write an auditable event. The deployed Admin API and Admin Verification Worker sources are required to verify this.
+
+### Phase 1 external evidence still required
+
+Before Phase 1 can be marked complete, obtain a read-only source export (never credentials) of each deployed Worker listed above, together with a list of bindings/secret *names* (not values), route names, and deployed version IDs. Audit:
+- Firebase ID-token signature/issuer/audience/expiry/revocation/disabled-user checks;
+- authorization against trusted Firestore membership and server-side admin roles;
+- input schemas, size/type bounds, safe error responses and log redaction;
+- per-user/IP rate limits, abuse controls, concurrency bounds and upstream timeouts;
+- exact CORS allowlists, HTTPS-only routes and security headers;
+- media object ownership, key-prefix binding, MIME/size verification, private read authorization and deletion ownership;
+- idempotency and transaction safety for state-changing actions;
+- secret handling and rotation status without disclosing secret values.
+
+Do not treat a passing Firestore emulator run as proof that these external services are secure. Keep production deployments paused until the missing Worker source review and coordinated content-privacy release are complete.
