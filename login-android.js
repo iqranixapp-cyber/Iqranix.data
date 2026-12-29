@@ -3,7 +3,7 @@
    Native Google Authentication
 
    Capacitor 8.7.1
-   Firebase Authentication 12.17.1
+   Firebase Authentication 13.5.1
    @capacitor-firebase/authentication 8.7.0
 
    Google Sign-In:
@@ -34,14 +34,14 @@ import {
     createUserWithEmailAndPassword,
     sendPasswordResetEmail,
     onAuthStateChanged
-} from "firebase/auth";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
     doc,
     getDoc,
     setDoc,
     serverTimestamp
-} from "firebase/firestore";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 
 const isNative = Capacitor.isNativePlatform();
