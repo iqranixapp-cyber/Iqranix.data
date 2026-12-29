@@ -625,13 +625,13 @@ function setupUsernameForm() {
                     throw new Error("PROFILE_ALREADY_COMPLETED");
                 }
 
-                transaction.set(usernameRef, {
-                    uid: currentUser.uid,
-                    username,
-                    createdAt: usernameSnapshot.exists()
-                        ? (usernameSnapshot.data().createdAt || serverTimestamp())
-                        : serverTimestamp()
-                }, { merge: true });
+                if (!usernameSnapshot.exists()) {
+                    transaction.set(usernameRef, {
+                        uid: currentUser.uid,
+                        username,
+                        createdAt: serverTimestamp()
+                    });
+                }
 
                 transaction.set(userRef, {
                     uid: currentUser.uid,
