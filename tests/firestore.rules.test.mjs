@@ -402,3 +402,74 @@ for (const collectionName of ["posts", "reels", "stories"]) {
     }));
   });
 }
+
+
+// Group media rules must match the app's supported media types and limits.
+async function seedGroupForMediaTests() {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "groups", "group_media_001"), {
+      name: "Media Test Group",
+      adminIds: ["member_001"],
+      memberIds: ["member_001", "member_002"]
+    });
+  });
+}
+
+function groupMediaMessage(type, mimeType, fileSize) {
+  return {
+    senderId: "member_001",
+    senderName: "Test Member",
+    senderUsername: "test_member",
+    senderPhoto: "",
+    type,
+    text: "",
+    mediaKey: "groups/group_media_001/media/test-object",
+    fileName: "sample-media",
+    fileSize,
+    mimeType,
+    createdAt: fixedTime
+  };
+}
+
+for (const [type, mimeType, fileSize] of [
+  ["image", "image/jpeg", 2 * 1024 * 1024],
+  ["video", "video/mp4", 40 * 1024 * 1024],
+  ["audio", "audio/mpeg", 18 * 1024 * 1024],
+  ["voice", "audio/webm", 5 * 1024 * 1024]
+]) {
+  test(`a group member can send a valid ${type} attachment`, async () => {
+    await seedGroupForMediaTests();
+    const db = testEnv.authenticatedContext("member_001").firestore();
+    await assertSucceeds(setDoc(
+      doc(db, "groups", "group_media_001", "messages", `message_${type}`),
+      groupMediaMessage(type, mimeType, fileSize)
+    ));
+  });
+}
+
+test("group audio attachments cannot exceed the 20 MB app limit", async () => {
+  await seedGroupForMediaTests();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "groups", "group_media_001", "messages", "audio_too_large"),
+    groupMediaMessage("audio", "audio/mpeg", 20 * 1024 * 1024 + 1)
+  ));
+});
+
+test("group voice messages must use an audio MIME type", async () => {
+  await seedGroupForMediaTests();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "groups", "group_media_001", "messages", "voice_wrong_mime"),
+    groupMediaMessage("voice", "video/mp4", 1024)
+  ));
+});
+
+test("group members cannot spoof an attachment type against its MIME type", async () => {
+  await seedGroupForMediaTests();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "groups", "group_media_001", "messages", "image_wrong_mime"),
+    groupMediaMessage("image", "application/octet-stream", 1024)
+  ));
+});
