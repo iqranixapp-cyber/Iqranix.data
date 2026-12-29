@@ -1269,3 +1269,24 @@ test("legacy direct-call documents remain denied until a trusted call service ex
   }));
   await assertFails(getDoc(doc(receiverDb, "calls", "direct_call_001")));
 });
+
+
+test("leaderboard aggregate records are read-only to clients", async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "leaderboard", "member_001"), {
+      uid: "member_001",
+      points: 100,
+      rank: 1
+    });
+  });
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const ref = doc(db, "leaderboard", "member_001");
+  await assertSucceeds(getDoc(ref));
+  await assertFails(setDoc(doc(db, "leaderboard", "member_002"), {
+    uid: "member_002",
+    points: 999999,
+    rank: 1
+  }));
+  await assertFails(updateDoc(ref, { points: 999999, rank: 1 }));
+  await assertFails(deleteDoc(ref));
+});
