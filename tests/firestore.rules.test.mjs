@@ -1370,3 +1370,60 @@ test("public profiles cannot display an unreserved non-empty username", async ()
     username: ""
   }));
 });
+
+
+test("anonymous prayer requests do not publish the requester UID", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const ref = doc(db, "ikhwahPrayerRequests", "anonymous_001");
+  await assertSucceeds(setDoc(ref, {
+    requesterName: "",
+    isAnonymous: true,
+    requestText: "Please make dua for my family.",
+    status: "open",
+    prayerCount: 0,
+    prayedBy: [],
+    createdAt: fixedTime
+  }));
+  const snapshot = await getDoc(ref);
+  if (snapshot.data().requesterUid !== undefined) {
+    throw new Error("Anonymous request exposed requesterUid.");
+  }
+});
+
+test("anonymous prayer requests cannot include a requester UID", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(doc(db, "ikhwahPrayerRequests", "anonymous_forged"), {
+    requesterUid: "member_001",
+    requesterName: "",
+    isAnonymous: true,
+    requestText: "Please make dua for my family.",
+    status: "open",
+    prayerCount: 0,
+    prayedBy: [],
+    createdAt: fixedTime
+  }));
+});
+
+test("non-anonymous prayer requests must identify their authenticated owner", async () => {
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(doc(db, "ikhwahPrayerRequests", "named_001"), {
+    requesterUid: "member_001",
+    requesterName: "Member One",
+    isAnonymous: false,
+    requestText: "Please make dua for my family.",
+    status: "open",
+    prayerCount: 0,
+    prayedBy: [],
+    createdAt: fixedTime
+  }));
+  await assertFails(setDoc(doc(db, "ikhwahPrayerRequests", "named_forged"), {
+    requesterUid: "member_002",
+    requesterName: "Member Two",
+    isAnonymous: false,
+    requestText: "Please make dua for my family.",
+    status: "open",
+    prayerCount: 0,
+    prayedBy: [],
+    createdAt: fixedTime
+  }));
+});
