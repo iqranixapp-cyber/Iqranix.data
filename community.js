@@ -4186,45 +4186,24 @@ async function deleteStory(story) {
 ============================================================ */
 
 function listenToUsers() {
-    let legacyUsers = [];
-    let publicUsers = [];
-
-    const renderMergedUsers = () => {
-        const merged = new Map();
-        legacyUsers.forEach(user => merged.set(user.uid, user));
-        publicUsers.forEach(user => merged.set(user.uid, user));
-        users = [...merged.values()];
-        renderDiscoverPeople(users);
-    };
-
-    const legacyUnsubscribe = onSnapshot(
-        query(collection(db, "users"), limit(100)),
-        snapshot => {
-            legacyUsers = snapshot.docs.map(item => ({
-                uid: item.id,
-                ...item.data()
-            }));
-            renderMergedUsers();
-        },
-        error => console.error("Legacy users listener:", error)
+    const publicQuery = query(
+        collection(db, "publicProfiles"),
+        limit(100)
     );
 
-    const publicUnsubscribe = onSnapshot(
-        query(collection(db, "publicProfiles"), limit(100)),
+    const unsubscribe = onSnapshot(
+        publicQuery,
         snapshot => {
-            publicUsers = snapshot.docs.map(item => ({
-                uid: item.id,
-                ...item.data()
-            }));
-            renderMergedUsers();
+            users = snapshot.docs
+                .map(item => ({ uid: item.id, ...item.data() }))
+                .filter(user => user.disabled !== true && user.deleted !== true);
+
+            renderDiscoverPeople(users);
         },
         error => console.error("Public profiles listener:", error)
     );
 
-    listeners.push(() => {
-        legacyUnsubscribe();
-        publicUnsubscribe();
-    });
+    listeners.push(unsubscribe);
 }
 
 
