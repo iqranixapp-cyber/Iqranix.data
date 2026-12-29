@@ -1084,7 +1084,8 @@ test("user documents may initialize trusted counters only at zero", async () => 
     followersCount: 0,
     followingCount: 0
   }));
-  await assertFails(setDoc(doc(db, "users", "member_002"), {
+  const secondDb = testEnv.authenticatedContext("member_002").firestore();
+  await assertFails(setDoc(doc(secondDb, "users", "member_002"), {
     uid: "member_002",
     points: 50000,
     postCount: 900,
