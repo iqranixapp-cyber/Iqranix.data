@@ -101,10 +101,21 @@ async function loadMembers() {
   loading = true;
   results.setAttribute("aria-busy", "true");
   try {
-    // Match the existing Messages member search: one bounded users collection read.
-    const snapshot = await getDocs(query(collection(db, "users"), limit(100)));
-    members = snapshot.docs
-      .map(item => ({ uid: item.id, ...item.data() }))
+    // Public profiles are preferred; legacy users remain a temporary fallback.
+    const [publicSnapshot, legacySnapshot] = await Promise.all([
+      getDocs(query(collection(db, "publicProfiles"), limit(100))),
+      getDocs(query(collection(db, "users"), limit(100)))
+    ]);
+    const merged = new Map();
+    legacySnapshot.docs.forEach(item => merged.set(item.id, {
+      uid: item.id,
+      ...item.data()
+    }));
+    publicSnapshot.docs.forEach(item => merged.set(item.id, {
+      uid: item.id,
+      ...item.data()
+    }));
+    members = [...merged.values()]
       .filter(member => member.uid !== currentUser.uid);
     loading = false;
     renderMembers(searchInput.value);
