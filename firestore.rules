@@ -463,7 +463,72 @@ service cloud.firestore {
       allow read: if signedIn();
 
       allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.keys().hasAll([
+          'uid', 'authorName', 'username', 'avatar', 'text',
+          'mediaUrl', 'mediaKey', 'mediaType', 'mediaStorage',
+          'videoId', 'libraryId', 'thumbnailUrl',
+          'likes', 'likeCount', 'commentCount', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'authorName', 'username', 'avatar', 'text',
+          'mediaUrl', 'mediaKey', 'mediaType', 'mediaStorage',
+          'videoId', 'libraryId', 'thumbnailUrl',
+          'fileName', 'fileSize',
+          'likes', 'likeCount', 'commentCount', 'createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 80
+        && request.resource.data.username is string
+        && request.resource.data.username.size() <= 20
+        && request.resource.data.avatar is string
+        && request.resource.data.avatar.size() <= 2048
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaUrl.size() <= 2048
+        && request.resource.data.mediaKey is string
+        && request.resource.data.mediaKey.size() <= 1024
+        && request.resource.data.mediaType in ['', 'image', 'video']
+        && request.resource.data.mediaStorage is string
+        && request.resource.data.mediaStorage.size() <= 32
+        && request.resource.data.videoId is string
+        && request.resource.data.videoId.size() <= 128
+        && request.resource.data.libraryId is string
+        && request.resource.data.libraryId.size() <= 64
+        && request.resource.data.thumbnailUrl is string
+        && request.resource.data.thumbnailUrl.size() <= 2048
+        && request.resource.data.likes is list
+        && request.resource.data.likes.size() == 0
+        && request.resource.data.likeCount == 0
+        && request.resource.data.commentCount == 0
+        && request.resource.data.createdAt is timestamp
+        && (
+          (
+            request.resource.data.mediaType == ''
+            && request.resource.data.mediaUrl == ''
+            && request.resource.data.mediaKey == ''
+            && request.resource.data.mediaStorage == ''
+            && request.resource.data.videoId == ''
+            && request.resource.data.libraryId == ''
+            && request.resource.data.thumbnailUrl == ''
+            && !('fileName' in request.resource.data)
+            && !('fileSize' in request.resource.data)
+          )
+          || (
+            request.resource.data.mediaType in ['image', 'video']
+            && request.resource.data.fileName is string
+            && request.resource.data.fileName.size() <= 255
+            && request.resource.data.fileSize is int
+            && request.resource.data.fileSize > 0
+            && (
+              (request.resource.data.mediaType == 'image'
+                && request.resource.data.fileSize <= 15728640)
+              || (request.resource.data.mediaType == 'video'
+                && request.resource.data.fileSize <= 52428800)
+            )
+          )
+        );
 
       allow update: if false;
 
@@ -484,7 +549,50 @@ service cloud.firestore {
       allow read: if signedIn();
 
       allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.keys().hasAll([
+          'uid', 'userId', 'displayName', 'username', 'photoURL',
+          'caption', 'videoId', 'videoUrl', 'iframeUrl', 'libraryId',
+          'cdnHostname', 'videoDuration', 'videoSize', 'videoStatus',
+          'feedHidden', 'likes', 'commentsCount', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'userId', 'displayName', 'username', 'photoURL',
+          'caption', 'videoId', 'videoUrl', 'iframeUrl', 'libraryId',
+          'cdnHostname', 'videoDuration', 'videoSize', 'videoStatus',
+          'feedHidden', 'likes', 'commentsCount', 'createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.username is string
+        && request.resource.data.username.size() <= 20
+        && request.resource.data.photoURL is string
+        && request.resource.data.photoURL.size() <= 2048
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 1000
+        && request.resource.data.videoId is string
+        && request.resource.data.videoId.size() > 0
+        && request.resource.data.videoId.size() <= 128
+        && request.resource.data.videoUrl is string
+        && request.resource.data.videoUrl.size() <= 2048
+        && request.resource.data.iframeUrl is string
+        && request.resource.data.iframeUrl.size() <= 2048
+        && request.resource.data.libraryId is string
+        && request.resource.data.libraryId.size() <= 64
+        && request.resource.data.cdnHostname is string
+        && request.resource.data.cdnHostname.size() <= 255
+        && request.resource.data.videoDuration is number
+        && request.resource.data.videoDuration > 0
+        && request.resource.data.videoDuration <= 180
+        && request.resource.data.videoSize is int
+        && request.resource.data.videoSize > 0
+        && request.resource.data.videoSize <= 52428800
+        && request.resource.data.videoStatus == 'processing'
+        && request.resource.data.feedHidden == false
+        && request.resource.data.likes == 0
+        && request.resource.data.commentsCount == 0
+        && request.resource.data.createdAt is timestamp;
 
       allow update: if false;
 
@@ -519,7 +627,51 @@ service cloud.firestore {
       allow read: if signedIn();
 
       allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.keys().hasAll([
+          'uid', 'authorName', 'username', 'avatar', 'mediaUrl',
+          'mediaKey', 'mediaType', 'mediaStorage', 'videoId',
+          'libraryId', 'thumbnailUrl', 'fileName', 'fileSize',
+          'createdAt', 'expiresAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'authorName', 'username', 'avatar', 'mediaUrl',
+          'mediaKey', 'mediaType', 'mediaStorage', 'videoId',
+          'libraryId', 'thumbnailUrl', 'fileName', 'fileSize',
+          'createdAt', 'expiresAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 80
+        && request.resource.data.username is string
+        && request.resource.data.username.size() <= 20
+        && request.resource.data.avatar is string
+        && request.resource.data.avatar.size() <= 2048
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaUrl.size() <= 2048
+        && request.resource.data.mediaKey is string
+        && request.resource.data.mediaKey.size() <= 1024
+        && request.resource.data.mediaType in ['image', 'video']
+        && request.resource.data.mediaStorage is string
+        && request.resource.data.mediaStorage.size() <= 32
+        && request.resource.data.videoId is string
+        && request.resource.data.videoId.size() <= 128
+        && request.resource.data.libraryId is string
+        && request.resource.data.libraryId.size() <= 64
+        && request.resource.data.thumbnailUrl is string
+        && request.resource.data.thumbnailUrl.size() <= 2048
+        && request.resource.data.fileName is string
+        && request.resource.data.fileName.size() <= 255
+        && request.resource.data.fileSize is int
+        && request.resource.data.fileSize > 0
+        && (
+          (request.resource.data.mediaType == 'image'
+            && request.resource.data.fileSize <= 15728640)
+          || (request.resource.data.mediaType == 'video'
+            && request.resource.data.fileSize <= 52428800)
+        )
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.resource.data.createdAt;
 
       allow update: if false;
 
