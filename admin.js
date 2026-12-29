@@ -4,31 +4,52 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
 const API_BASE = "https://iqranix-admin-api.athmanbilal16.workers.dev";
 const HEALTH_URL = API_BASE + "/health";
 const $ = (id) => document.getElementById(id);
+
 const views = {
-  verified: ["Verified accounts","Open the existing secure verification management module.","✧"],
-  overview: ["Overview","A central view of IQRANIX operations, security and platform health.","◈"],
-  members: ["Member management","Member profiles, account status, restrictions and verified badges.","♙"],
-  community: ["Community management","Posts, comments, stories, reports and moderation queues.","◎"],
-  media: ["Videos & media centre","Reels, uploaded videos, media reports and processing status.","▷"],
-  marketplace: ["IQMart management","Listings, seller activity, reports and marketplace moderation.","▦"],
-  ibaadah: ["Ibaadah management","Qur'an resources, Islamic content and quality controls.","۞"],
-  messages: ["Messages & calls","Messaging reports, group activity and calling-system health.","◇"],
-  support: ["Support & notifications","Member support requests, announcements and notification operations.","✉"],
-  security: ["Security & audit centre","Administrator access, security events and auditable actions.","⬡"],
-  staff: ["Staff & permissions","Restricted staff roles and least-privilege access management.","♧"]
+  verified: ["Verified accounts", "Open the existing secure verification management module.", "✧"],
+  overview: ["Overview", "A central view of IQRANIX operations, security and platform health.", "◈"],
+  members: ["Member management", "Member profiles, account status, restrictions and verified badges.", "♙"],
+  community: ["Community management", "Posts, comments, stories, reports and moderation queues.", "◎"],
+  media: ["Videos & media centre", "Reels, uploaded videos, media reports and processing status.", "▷"],
+  marketplace: ["IQMart management", "Listings, seller activity, reports and marketplace moderation.", "▦"],
+  ibaadah: ["Ibaadah management", "Qur'an resources, Islamic content and quality controls.", "۞"],
+  messages: ["Messages & calls", "Messaging reports, group activity and calling-system health.", "◇"],
+  support: ["Support & notifications", "Member support requests, announcements and notification operations.", "✉"],
+  security: ["Security & audit centre", "Administrator access, security events and auditable actions.", "⬡"],
+  staff: ["Staff & permissions", "Restricted staff roles and least-privilege access management.", "♧"]
 };
+
 let currentUser = null;
 let sessionVerified = false;
+let sessionVersion = 0;
 let authUnsubscribe = null;
+let refreshInProgress = false;
 
-function setText(id, value) { const el = $(id); if (el) el.textContent = value; }
-function showAccess(message) {
-  $("access-message").textContent = message;
-  $("access-block").classList.remove("hidden");
-  document.querySelector(".app-shell").classList.add("hidden");
+function setText(id, value) {
+  const element = $(id);
+  if (element) element.textContent = value;
 }
+
+function showAccess(message) {
+  sessionVerified = false;
+  const shell = document.querySelector(".app-shell");
+  const block = $("access-block");
+  if ($("access-message")) $("access-message").textContent = message;
+  if (shell) shell.classList.add("hidden");
+  if (block) block.classList.remove("hidden");
+}
+
+function showWorkspace() {
+  const shell = document.querySelector(".app-shell");
+  const block = $("access-block");
+  if (shell) shell.classList.remove("hidden");
+  if (block) block.classList.add("hidden");
+}
+
 function setNotice(title, message, kind = "info") {
   const box = $("auth-notice");
+  if (!box) return;
+
   box.className = "notice notice-" + kind;
   const titleNode = document.createElement("b");
   titleNode.textContent = title;
@@ -36,124 +57,284 @@ function setNotice(title, message, kind = "info") {
   messageNode.textContent = message;
   const content = document.createElement("div");
   content.append(titleNode, messageNode);
+
   const symbol = document.createElement("span");
   symbol.className = "notice-symbol";
   symbol.textContent = kind === "success" ? "✓" : kind === "error" ? "!" : "◈";
   box.replaceChildren(symbol, content);
 }
+
 function escapeInitial(value) {
   const clean = String(value || "").trim();
   return clean ? clean.slice(0, 1).toUpperCase() : "IQ";
 }
+
 function showView(name) {
-  if (!views[name]) return;
+  if (!sessionVerified || !views[name]) return;
+
   const [title, description, emblem] = views[name];
-  document.querySelectorAll(".nav-item").forEach((button) => {
-    button.classList.toggle("active", button.dataset.view === name);
+  document.querySelectorAll(".nav-item").forEach((item) => {
+    const active = item.dataset.view === name;
+    item.classList.toggle("active", active);
+    if (active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
   });
-  $("overview-view").classList.toggle("hidden", name !== "overview");
-  $("module-view").classList.toggle("hidden", name === "overview");
+
+  $("overview-view")?.classList.toggle("hidden", name !== "overview");
+  $("module-view")?.classList.toggle("hidden", name === "overview");
   setText("breadcrumb-current", title);
   setText("page-title", name === "overview" ? "Administration overview" : title);
   setText("page-description", description);
   setText("module-title", title);
   setText("module-description", description);
   setText("module-emblem", emblem);
-  if (name === "verified") { $("verification-link").classList.remove("hidden"); }
-  $("verification-link").classList.toggle("hidden", name !== "members" && name !== "verified");
-  $("sidebar").classList.remove("open");
-  $("mobile-scrim").classList.remove("show");
+  $("verification-link")?.classList.toggle("hidden", name !== "members" && name !== "verified");
+  $("sidebar")?.classList.remove("open");
+  $("mobile-scrim")?.classList.remove("show");
 }
+
 function setupNavigation() {
-  document.querySelectorAll("[data-view]").forEach((button) => {
-    button.addEventListener("click", () => showView(button.dataset.view));
+  document.querySelectorAll("[data-view]").forEach((item) => {
+    item.addEventListener("click", () => {
+      if (!sessionVerified) {
+        setNotice("Session verification required", "Wait for the administrator session check to complete before opening workspace sections.", "info");
+        return;
+      }
+      showView(item.dataset.view);
+    });
   });
-  $("menu-toggle").addEventListener("click", () => {
-    $("sidebar").classList.toggle("open");
-    $("mobile-scrim").classList.toggle("show");
+
+  $("menu-toggle")?.addEventListener("click", () => {
+    if (!sessionVerified) return;
+    $("sidebar")?.classList.toggle("open");
+    $("mobile-scrim")?.classList.toggle("show");
   });
-  $("mobile-scrim").addEventListener("click", () => {
-    $("sidebar").classList.remove("open");
-    $("mobile-scrim").classList.remove("show");
+
+  $("mobile-scrim")?.addEventListener("click", () => {
+    $("sidebar")?.classList.remove("open");
+    $("mobile-scrim")?.classList.remove("show");
   });
 }
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function checkServerAdmin(user) {
   const token = await user.getIdToken(true);
-  const response = await fetch(API_BASE + "/admin/me", {
+  const response = await fetchWithTimeout(API_BASE + "/admin/me", {
     method: "GET",
-    headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+    headers: {
+      Authorization: "Bearer " + token,
+      Accept: "application/json"
+    },
     cache: "no-store",
     credentials: "omit",
     redirect: "error"
   });
+
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.authorized !== true) {
-    const error = new Error(response.status === 403 ? "This account does not have administrator permission." : "The server could not verify this administrator session.");
+    const error = new Error(
+      response.status === 403
+        ? "This account does not have administrator permission."
+        : "The server could not verify this administrator session."
+    );
     error.status = response.status;
     throw error;
   }
-  if (data.uid !== user.uid) throw new Error("The server identity did not match the signed-in account.");
+
+  if (data.uid !== user.uid) {
+    throw new Error("The server identity did not match the signed-in account.");
+  }
   return data;
 }
-async function initializeAdmin(user) {
+
+async function checkApiHealth() {
+  const response = await fetchWithTimeout(HEALTH_URL, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+    credentials: "omit",
+    redirect: "error"
+  }, 10000);
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.status !== "online") {
+    throw new Error("Admin API health check did not pass.");
+  }
+  return data;
+}
+
+async function initializeAdmin(user, version) {
+  if (version !== sessionVersion) return;
+
+  currentUser = user || null;
+  sessionVerified = false;
+
   if (!user) {
-    sessionVerified = false;
     setText("side-api-state", "Sign-in required");
     setText("firebase-health", "Signed out");
+    setText("api-health", "Not verified");
+    setText("system-status", "RESTRICTED");
     showAccess("Sign in with the authorized IQRANIX administrator account to continue.");
     return;
   }
-  currentUser = user;
+
+  showWorkspace();
   setText("user-name", user.displayName || user.email || "Administrator");
   setText("user-role", "Checking server permissions…");
   setText("user-avatar", escapeInitial(user.displayName || user.email));
   setText("firebase-health", "Authenticated");
+  setText("api-health", "Verifying…");
+  setText("system-status", "CHECKING");
+  setText("side-api-state", "Verifying");
+  setNotice(
+    "Verifying administrator session",
+    "Checking your Firebase identity and server-side administrator permission.",
+    "info"
+  );
+
   try {
-    const admin = await checkServerAdmin(user);
+    const [admin, health] = await Promise.all([
+      checkServerAdmin(user),
+      checkApiHealth()
+    ]);
+
+    if (version !== sessionVersion || currentUser?.uid !== user.uid) return;
+
     sessionVerified = true;
     setText("user-name", admin.email || user.displayName || "Administrator");
     setText("user-role", "Verified owner administrator");
     setText("user-avatar", escapeInitial(admin.email || user.displayName));
-    setText("api-health", "Verified");
+    setText("api-health", "Online");
     setText("firebase-health", "Verified");
     setText("side-api-state", "Connected");
-    setText("system-status", "AUTHENTICATED");
-    setNotice("Administrator access verified", "Your Firebase identity and administrator permission were confirmed by the central server. Management actions remain locked until their secure modules are implemented.", "success");
+    setText("system-status", "OPERATIONAL");
+    setNotice(
+      "Administrator access verified",
+      "Your Firebase identity and administrator permission were confirmed by the central server. Management actions remain locked until their secure modules are implemented.",
+      "success"
+    );
+    showView("overview");
   } catch (error) {
-    sessionVerified = false;
-    setText("api-health", "Rejected");
-    setText("side-api-state", "Access denied");
+    if (version !== sessionVersion) return;
+
+    setText("api-health", "Unavailable");
+    setText("side-api-state", "Access restricted");
     setText("system-status", "RESTRICTED");
-    showAccess(error.status === 403 ? "Your account is signed in, but it does not have permission to access this administration centre." : "Administrator verification failed. Please sign in again or contact the IQRANIX system owner.");
+    showAccess(
+      error.status === 403
+        ? "Your account is signed in, but it does not have permission to access this administration centre."
+        : "Administrator verification could not be completed. Check your connection and sign in again. If the problem continues, contact the IQRANIX system owner."
+    );
   }
 }
-async function refreshHealth() {
+
+async function refreshDashboardStatus() {
+  if (refreshInProgress) return;
   const button = $("refresh-dashboard");
-  if (button) { button.disabled = true; button.textContent = "Refreshing…"; }
+  const originalText = button?.textContent || "↻ Refresh status";
+
+  if (!currentUser) {
+    showAccess("Sign in with the authorized IQRANIX administrator account to continue.");
+    return;
+  }
+
+  refreshInProgress = true;
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Checking session…";
+  }
+
+  const version = sessionVersion;
   try {
-    const response = await fetch(HEALTH_URL, { method: "GET", headers: { Accept: "application/json" }, cache: "no-store", credentials: "omit", redirect: "error" });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || data.status !== "online") throw new Error("Admin API health check did not pass.");
+    const [admin, health] = await Promise.all([
+      checkServerAdmin(currentUser),
+      checkApiHealth()
+    ]);
+
+    if (version !== sessionVersion || !currentUser) return;
+
+    sessionVerified = true;
+    setText("user-name", admin.email || currentUser.displayName || "Administrator");
+    setText("user-role", "Verified owner administrator");
     setText("api-health", "Online");
-    setText("side-api-state", "Online");
-    if (sessionVerified) setText("system-status", "OPERATIONAL");
+    setText("firebase-health", "Verified");
+    setText("side-api-state", "Connected");
+    setText("system-status", "OPERATIONAL");
+    setNotice(
+      "Security and service checks passed",
+      "The server reconfirmed your administrator permission and the Admin API is responding.",
+      "success"
+    );
   } catch (error) {
-    setText("api-health", "Unavailable");
-    setText("side-api-state", "Unavailable");
-    setText("system-status", "DEGRADED");
+    if (version !== sessionVersion) return;
+
+    if (error.status === 401 || error.status === 403) {
+      showAccess("The server could not reconfirm administrator permission. Sign in again or contact the IQRANIX system owner.");
+    } else {
+      setText("api-health", "Unavailable");
+      setText("side-api-state", "Connection issue");
+      setText("system-status", "DEGRADED");
+      setNotice(
+        "Service check incomplete",
+        "The administrator session could not be fully reconfirmed. Management actions remain unavailable until both checks pass.",
+        "error"
+      );
+      sessionVerified = false;
+    }
   } finally {
-    if (button) { button.disabled = false; button.textContent = "↻ Refresh status"; }
+    refreshInProgress = false;
+    if (button) {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
   }
 }
 
 function start() {
   setupNavigation();
+
   const refreshButton = $("refresh-dashboard");
-  if (refreshButton) refreshButton.addEventListener("click", () => { void refreshHealth(); });
-  void refreshHealth();
-  showView("overview");
-  setText("current-date", new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date()));
-  authUnsubscribe = onAuthStateChanged(auth, (user) => { void initializeAdmin(user); }, () => showAccess("Firebase authentication could not be initialized."));
+  refreshButton?.addEventListener("click", () => {
+    void refreshDashboardStatus();
+  });
+
+  setText(
+    "current-date",
+    new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date())
+  );
+
+  authUnsubscribe = onAuthStateChanged(
+    auth,
+    (user) => {
+      sessionVersion += 1;
+      refreshInProgress = false;
+      void initializeAdmin(user, sessionVersion);
+    },
+    () => {
+      sessionVersion += 1;
+      currentUser = null;
+      sessionVerified = false;
+      showAccess("Firebase authentication could not be initialized.");
+    }
+  );
 }
-window.addEventListener("pagehide", () => { if (authUnsubscribe) authUnsubscribe(); }, { once: true });
+
+window.addEventListener(
+  "pagehide",
+  () => {
+    sessionVersion += 1;
+    if (authUnsubscribe) authUnsubscribe();
+  },
+  { once: true }
+);
+
 start();
