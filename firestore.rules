@@ -1482,6 +1482,11 @@ service cloud.firestore {
           'createdAt', 'updatedAt', 'lastMessage', 'lastMessageAt',
           'lastSenderId'
         ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'photoKey', 'createdBy', 'adminIds', 'memberIds',
+          'createdAt', 'updatedAt', 'lastMessage', 'lastMessageAt',
+          'lastSenderId'
+        ])
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.adminIds == [request.auth.uid]
         && request.resource.data.memberIds is list
@@ -1561,6 +1566,11 @@ service cloud.firestore {
         allow get, list: if isGroupMemberForMessage();
 
         allow create: if isGroupMemberForMessage()
+          && request.resource.data.keys().hasOnly([
+            'senderId', 'senderName', 'senderUsername', 'senderPhoto',
+            'type', 'text', 'createdAt', 'mediaKey', 'fileName',
+            'fileSize', 'mimeType'
+          ])
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.createdAt is timestamp
           && (
@@ -1591,6 +1601,7 @@ service cloud.firestore {
               && request.resource.data.fileSize is int
               && request.resource.data.fileSize > 0
               && request.resource.data.mimeType is string
+              && request.resource.data.mimeType.size() <= 128
               && (
                 (
                   request.resource.data.type == 'image'
