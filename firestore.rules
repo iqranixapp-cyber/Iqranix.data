@@ -1168,6 +1168,9 @@ service cloud.firestore {
             ||
             (
               request.resource.data.type == 'system'
+              && request.auth.uid in get(
+                /databases/$(database)/documents/groups/$(groupId)
+              ).data.adminIds
               && request.resource.data.text is string
               && request.resource.data.text.size() > 0
               && request.resource.data.text.size() <= 500
