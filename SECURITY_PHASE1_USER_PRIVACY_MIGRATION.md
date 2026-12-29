@@ -397,3 +397,15 @@ Latest complete security CI run `52524147034` passed:
 - Changed JavaScript syntax checks: passed.
 
 This updates the earlier 114-test count. No production Firebase rules or Cloudflare Workers have been deployed.
+
+
+## Conversation identity hardening — Dec 29, 2026
+
+Conversation creation now requires:
+- canonical lexicographic participant ordering, preventing duplicate reversed conversation IDs;
+- an existing, enabled, non-deleted `publicProfiles/{uid}` record for both participants;
+- participant display names, usernames, and photos matching those public profile records.
+
+`messages.js` now builds the conversation identity maps from the authenticated user's public profile and the selected participant's public profile, rather than copying the current user's legacy private user document. This keeps the client payload aligned with the new rule boundary.
+
+Latest CI run `52525359453`: **120 Firestore rules tests passed, 0 failed; 5 Halal Scanner Worker tests passed, 0 failed**. Secret scanning, dependency version checks, production dependency audit, and changed JavaScript syntax checks also passed.
