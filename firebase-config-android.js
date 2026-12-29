@@ -1,7 +1,7 @@
 
 /* ============================================================
    IQRANIX — ANDROID FIREBASE CONFIGURATION
-   Firebase SDK 12.17.1
+   Firebase SDK 13.5.1
    Capacitor 8
 
    Includes:
@@ -17,7 +17,7 @@ import { Capacitor } from "@capacitor/core";
 
 import {
     initializeApp
-} from "firebase/app";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
     initializeAuth,
@@ -25,14 +25,14 @@ import {
     browserLocalPersistence,
     browserPopupRedirectResolver,
     onAuthStateChanged
-} from "firebase/auth";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
     getFirestore,
     doc,
     setDoc,
     serverTimestamp
-} from "firebase/firestore";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 import {
     FirebaseMessaging
