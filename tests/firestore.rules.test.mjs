@@ -700,3 +700,172 @@ test("a participant can pin an existing message with a constrained preview", asy
     }
   ));
 });
+
+
+// Private message creation must match the app's supported message schema and
+// per-type media limits. The media Worker still validates actual uploaded bytes.
+function privateTextMessage(overrides = {}) {
+  return {
+    senderId: "member_001",
+    receiverId: "member_002",
+    conversationId: "member_001_member_002",
+    type: "text",
+    text: "Hello",
+    createdAt: fixedTime,
+    replyTo: null,
+    ...overrides
+  };
+}
+
+function privateMediaMessage(type, mimeType, fileSize, overrides = {}) {
+  return {
+    senderId: "member_001",
+    receiverId: "member_002",
+    conversationId: "member_001_member_002",
+    type,
+    text: "",
+    createdAt: fixedTime,
+    mediaKey: "messages/member_001_member_002/member_001/media/object_001",
+    fileName: "attachment",
+    fileSize,
+    mimeType,
+    replyTo: null,
+    ...overrides
+  };
+}
+
+test("a conversation participant can send a valid private text message", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertSucceeds(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "text_001"),
+    privateTextMessage()
+  ));
+});
+
+test("a reel-share text message may omit optional conversation metadata", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const message = privateTextMessage({
+    conversationId: undefined,
+    replyTo: undefined,
+    text: "A reel link"
+  });
+  delete message.conversationId;
+  delete message.replyTo;
+  await assertSucceeds(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "reel_share_001"),
+    message
+  ));
+});
+
+for (const [type, mimeType, size] of [
+  ["image", "image/jpeg", 10 * 1024 * 1024],
+  ["video", "video/mp4", 40 * 1024 * 1024],
+  ["audio", "audio/mpeg", 18 * 1024 * 1024],
+  ["voice", "audio/webm", 5 * 1024 * 1024],
+  ["document", "application/pdf", 10 * 1024 * 1024]
+]) {
+  test(`a participant can send a valid private ${type} message`, async () => {
+    await seedConversationForState();
+    const db = testEnv.authenticatedContext("member_001").firestore();
+    await assertSucceeds(setDoc(
+      doc(db, "conversations", "member_001_member_002", "messages", `media_${type}`),
+      privateMediaMessage(type, mimeType, size)
+    ));
+  });
+}
+
+test("private image messages cannot exceed 15 MB", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "image_large"),
+    privateMediaMessage("image", "image/jpeg", 15 * 1024 * 1024 + 1)
+  ));
+});
+
+test("private video messages cannot exceed 50 MB", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "video_large"),
+    privateMediaMessage("video", "video/mp4", 50 * 1024 * 1024 + 1)
+  ));
+});
+
+test("private audio messages cannot exceed 20 MB", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "audio_large"),
+    privateMediaMessage("audio", "audio/mpeg", 20 * 1024 * 1024 + 1)
+  ));
+});
+
+test("private documents must use an allowed MIME type", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "document_bad_type"),
+    privateMediaMessage("document", "application/x-executable", 1024)
+  ));
+});
+
+test("private message media MIME type must match the declared message type", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "image_bad_mime"),
+    privateMediaMessage("image", "video/mp4", 1024)
+  ));
+});
+
+test("private messages reject unexpected fields", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "forged_message"),
+    privateTextMessage({ isAdmin: true })
+  ));
+});
+
+test("private messages cannot be sent as another participant", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "forged_sender"),
+    privateTextMessage({ senderId: "member_002" })
+  ));
+});
+
+test("reply references must belong to the same conversation and use approved fields", async () => {
+  await seedConversationForState();
+  const db = testEnv.authenticatedContext("member_001").firestore();
+  const validReply = {
+    id: "message_123",
+    conversationId: "member_001_member_002",
+    text: "A real message",
+    senderId: "member_002",
+    type: "text",
+    fileName: "",
+    mediaKey: "",
+    mimeType: ""
+  };
+  await assertSucceeds(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "reply_valid"),
+    privateTextMessage({ replyTo: validReply })
+  ));
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "reply_other_chat"),
+    privateTextMessage({
+      replyTo: { ...validReply, conversationId: "another_conversation" }
+    })
+  ));
+  await assertFails(setDoc(
+    doc(db, "conversations", "member_001_member_002", "messages", "reply_extra_field"),
+    privateTextMessage({
+      replyTo: { ...validReply, isAdmin: true }
+    })
+  ));
+});
