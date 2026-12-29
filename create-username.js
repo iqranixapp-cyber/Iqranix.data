@@ -474,11 +474,13 @@ if (usernameForm) {
                 }
 
                 // Save the unique username reservation.
-                transaction.set(usernameRef, {
-                    uid: currentUser.uid,
-                    username: username,
-                    createdAt: serverTimestamp()
-                });
+                if (!usernameSnapshot.exists()) {
+                    transaction.set(usernameRef, {
+                        uid: currentUser.uid,
+                        username: username,
+                        createdAt: serverTimestamp()
+                    });
+                }
 
                 // Save the user's profile.
                 transaction.set(userRef, {
