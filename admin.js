@@ -156,6 +156,89 @@ async function checkServerAdmin(user) {
   return data;
 }
 
+function renderMemberAnalytics(snapshot) {
+  if (!snapshot || snapshot.complete !== true) {
+    throw new Error("The member analytics response was incomplete.");
+  }
+
+  const cards = document.querySelectorAll(".kpi-card");
+  const totalCard = cards[0];
+  if (totalCard) {
+    const value = totalCard.querySelector(".kpi-value");
+    const foot = totalCard.querySelector(".kpi-foot");
+    const small = totalCard.querySelector("small");
+    if (value) value.textContent = Number(snapshot.totalUsers || 0).toLocaleString();
+    if (small) small.textContent = "Registered Firebase accounts";
+    if (foot) {
+      foot.replaceChildren();
+      const dot = document.createElement("span");
+      dot.className = "online-dot";
+      const label = document.createElement("span");
+      label.textContent = "Live server analytics";
+      foot.append(dot, label);
+    }
+  }
+
+  const chart = $("member-growth-chart");
+  if (chart) {
+    const points = Array.isArray(snapshot.registrationsByDay)
+      ? snapshot.registrationsByDay.slice(-30)
+      : [];
+    chart.replaceChildren();
+
+    const grid = document.createElement("div");
+    grid.className = "viz-grid";
+    chart.append(grid);
+
+    const bars = document.createElement("div");
+    bars.style.cssText = "position:absolute;inset:16px 12px 20px;display:flex;align-items:flex-end;gap:3px;z-index:1";
+    const max = Math.max(1, ...points.map((item) => Number(item.count) || 0));
+
+    points.forEach((item) => {
+      const bar = document.createElement("span");
+      const count = Math.max(0, Number(item.count) || 0);
+      bar.title = String(item.date || "") + ": " + count + " registrations";
+      bar.style.cssText = "display:block;flex:1;min-width:2px;height:" + Math.max(2, count / max * 100) + "%;background:linear-gradient(180deg,#e8cc91,#b28a49);border-radius:3px 3px 0 0;opacity:.9";
+      bars.append(bar);
+    });
+    chart.append(bars);
+
+    const note = document.createElement("div");
+    note.style.cssText = "position:absolute;left:12px;bottom:4px;z-index:2;font-size:10px;color:#aebbd0";
+    note.textContent = "Last 30 days · Daily registrations";
+    chart.append(note);
+  }
+
+  const growthPanel = document.querySelector(".chart-panel .panel-heading .muted-tag");
+  if (growthPanel) growthPanel.textContent = "LIVE · 30 DAYS";
+
+  const activeLabel = document.querySelector(".viz-axis span:last-child");
+  if (activeLabel) activeLabel.textContent = Number(snapshot.activeLast30Days || 0).toLocaleString() + " active in 30 days";
+
+  setText("analytics-health", "Connected");
+}
+
+async function loadMemberAnalytics(user) {
+  const token = await user.getIdToken();
+  const response = await fetchWithTimeout(API_BASE + "/admin/analytics/members", {
+    method: "GET",
+    headers: {
+      Authorization: "Bearer " + token,
+      Accept: "application/json"
+    },
+    cache: "no-store",
+    credentials: "omit",
+    redirect: "error"
+  }, 20000);
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.analytics) {
+    throw new Error(data.error || "Member analytics could not be loaded.");
+  }
+  renderMemberAnalytics(data.analytics);
+  return data.analytics;
+}
+
 async function checkApiHealth() {
   const response = await fetchWithTimeout(HEALTH_URL, {
     method: "GET",
@@ -223,6 +306,23 @@ async function initializeAdmin(user, version) {
       "success"
     );
     showView("overview");
+    void loadMemberAnalytics(user).catch(() => {
+      setText("analytics-health", "Unavailable");
+      const chart = $("member-growth-chart");
+      if (chart) {
+        const empty = document.createElement("div");
+        empty.className = "viz-empty";
+        const copy = document.createElement("div");
+        copy.className = "viz-empty-copy";
+        const heading = document.createElement("b");
+        heading.textContent = "Member analytics unavailable";
+        const detail = document.createElement("small");
+        detail.textContent = "Administrator access is verified, but the analytics service could not return data.";
+        copy.append(heading, detail);
+        empty.append(copy);
+        chart.replaceChildren(empty);
+      }
+    });
   } catch (error) {
     if (version !== sessionVersion) return;
 
