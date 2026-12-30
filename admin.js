@@ -219,23 +219,53 @@ function renderMemberAnalytics(snapshot) {
 }
 
 async function loadMemberAnalytics(user) {
-  const token = await user.getIdToken();
-  const response = await fetchWithTimeout(API_BASE + "/admin/analytics/members", {
-    method: "GET",
-    headers: {
-      Authorization: "Bearer " + token,
-      Accept: "application/json"
-    },
-    cache: "no-store",
-    credentials: "omit",
-    redirect: "error"
-  }, 20000);
+  setText("analytics-health", "Getting token…");
+  let token;
+
+  try {
+    token = await user.getIdToken();
+  } catch (error) {
+    const failure = new Error("Firebase token retrieval failed. " + (error?.message || "Sign in again and retry."));
+    failure.stage = "token";
+    throw failure;
+  }
+
+  setText("analytics-health", "Requesting data…");
+  let response;
+
+  try {
+    response = await fetchWithTimeout(API_BASE + "/admin/analytics/members", {
+      method: "GET",
+      headers: {
+        Authorization: "Bearer " + token,
+        Accept: "application/json"
+      },
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "error"
+    }, 20000);
+  } catch (error) {
+    const failure = new Error("Analytics network request failed. " + (error?.name === "AbortError" ? "The request timed out." : (error?.message || "Check the connection or browser console.")));
+    failure.stage = "network";
+    throw failure;
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.analytics) {
-    throw new Error(data.error || "Member analytics could not be loaded.");
+    const failure = new Error(data.error || ("Analytics endpoint returned HTTP " + response.status + "."));
+    failure.stage = "server";
+    failure.status = response.status;
+    throw failure;
   }
-  renderMemberAnalytics(data.analytics);
+
+  try {
+    renderMemberAnalytics(data.analytics);
+  } catch (error) {
+    const failure = new Error("Analytics response could not be rendered. " + (error?.message || "Unexpected response format."));
+    failure.stage = "render";
+    throw failure;
+  }
+
   return data.analytics;
 }
 
@@ -306,8 +336,20 @@ async function initializeAdmin(user, version) {
       "success"
     );
     showView("overview");
-    void loadMemberAnalytics(user).catch(() => {
+    setText("analytics-health", "Connecting…");
+    void loadMemberAnalytics(user).catch((error) => {
+      if (version !== sessionVersion || currentUser?.uid !== user.uid) return;
+
+      const stage = error?.stage || "unknown";
+      const status = error?.status ? " HTTP " + error.status : "";
+      const message = error?.message || "Unknown analytics error.";
       setText("analytics-health", "Unavailable");
+      console.warn("[IQRANIX Admin] Member analytics failed:", {
+        stage,
+        status: error?.status || null,
+        message
+      });
+
       const chart = $("member-growth-chart");
       if (chart) {
         const empty = document.createElement("div");
@@ -317,7 +359,7 @@ async function initializeAdmin(user, version) {
         const heading = document.createElement("b");
         heading.textContent = "Member analytics unavailable";
         const detail = document.createElement("small");
-        detail.textContent = "Administrator access is verified, but the analytics service could not return data.";
+        detail.textContent = message + status + " · Check the Cloudflare request log for /admin/analytics/members.";
         copy.append(heading, detail);
         empty.append(copy);
         chart.replaceChildren(empty);
