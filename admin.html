@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#07172f">
   <title>Administration Centre | IQRANIX</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-10">
-  <script type="module" src="./admin.js?v=20261231-10"></script>
+  <link rel="stylesheet" href="./admin.css?v=20261231-11">
+  <script type="module" src="./admin.js?v=20261231-11"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -21,6 +21,7 @@
         <button class="nav-item active" data-view="overview"><span class="nav-icon">◈</span>Overview</button>
         <button class="nav-item" data-view="members"><span class="nav-icon">♙</span>Members</button>
         <button class="nav-item" data-view="reports"><span class="nav-icon">⚑</span>Reports & Moderation</button>
+        <button class="nav-item" data-view="reviews"><span class="nav-icon">✧</span>Account Reviews</button>
         <a class="nav-item nav-anchor" href="./admin-verification.html"><span class="nav-icon">✧</span>Verified accounts</a>
         <button class="nav-item" data-view="community"><span class="nav-icon">◎</span>Community</button>
         <button class="nav-item" data-view="media"><span class="nav-icon">▷</span>Videos & Media</button>
@@ -177,6 +178,47 @@
               <div><span>03</span><b>Save the decision and audit event</b><p>Record the moderator, reason, affected item, timestamp and result before confirming the action.</p></div>
             </div>
             <div class="notice notice-info compact reports-action-note"><span class="notice-symbol">ⓘ</span><div><b>Moderation actions are not enabled yet</b><p>Remove-content and disable-account controls will only be enabled after protected Worker endpoints, report storage, permission checks and server-written audit records are implemented and tested. A report by itself never triggers an automatic restriction.</p></div></div>
+          </article>
+        </section>
+
+        <section id="reviews-view" class="view-panel hidden">
+          <article class="panel reports-intro">
+            <div class="eyebrow">MEMBER SUPPORT & FAIR REVIEW</div>
+            <h2>Account review requests</h2>
+            <p class="muted">A dedicated inbox for members appealing an account restriction. Review requests are separate from content reports and must be assessed individually.</p>
+            <div class="reports-status-row"><span class="security-status-dot"></span><div><b>Review request storage not connected</b><small>Requests cannot yet be retrieved here. The secure submission and admin review endpoints must be connected before this inbox can display real member requests.</small></div><span class="security-state">NOT CONNECTED</span></div>
+          </article>
+          <div class="reports-summary-grid">
+            <article class="panel reports-summary-card"><span class="reports-summary-icon">◷</span><div><b>Pending</b><strong>—</strong><small>Awaiting connection</small></div></article>
+            <article class="panel reports-summary-card"><span class="reports-summary-icon">◉</span><div><b>In review</b><strong>—</strong><small>Awaiting connection</small></div></article>
+            <article class="panel reports-summary-card"><span class="reports-summary-icon">✓</span><div><b>Approved</b><strong>—</strong><small>Awaiting connection</small></div></article>
+            <article class="panel reports-summary-card"><span class="reports-summary-icon">×</span><div><b>Declined</b><strong>—</strong><small>Awaiting connection</small></div></article>
+          </div>
+          <article class="panel reports-queue-panel">
+            <div class="panel-heading reports-queue-heading">
+              <div><div class="eyebrow">APPEALS INBOX</div><h3>Member requests</h3><p class="muted">Each request will include the account reference, submission date and member explanation.</p></div>
+              <span class="security-state">SERVER DATA REQUIRED</span>
+            </div>
+            <div class="reports-filter-row" role="group" aria-label="Account review status filters">
+              <button type="button" class="report-filter active" data-review-filter="all" aria-pressed="true">All requests</button>
+              <button type="button" class="report-filter" data-review-filter="pending" aria-pressed="false">Pending</button>
+              <button type="button" class="report-filter" data-review-filter="in_review" aria-pressed="false">In review</button>
+              <button type="button" class="report-filter" data-review-filter="approved" aria-pressed="false">Approved</button>
+              <button type="button" class="report-filter" data-review-filter="declined" aria-pressed="false">Declined</button>
+            </div>
+            <div class="reports-empty" id="review-empty-state">
+              <span>✧</span><b>Account review requests are not connected yet</b>
+              <p>Once the secure review endpoint is available, submitted requests will appear here with their full review history.</p>
+            </div>
+          </article>
+          <article class="panel reports-workflow-panel">
+            <div class="eyebrow">STANDARD REVIEW OUTCOMES</div>
+            <h3>Consistent and respectful member communication</h3>
+            <div class="review-message-grid">
+              <div><span class="review-message-tag">APPROVED</span><b>Access restored</b><p>Assalamu alaikum. After our team carefully reviewed your account and the circumstances surrounding its restriction, we found that your activity complies with IQRANIX's Terms of Service. Your account access has now been restored. You may log in and continue using IQRANIX. Thank you for your patience.</p></div>
+              <div><span class="review-message-tag">DECLINED</span><b>Permanent restriction confirmed</b><p>Assalamu alaikum. After our team carefully reviewed your account and the circumstances surrounding its restriction, we found a violation of IQRANIX's Terms of Service. As a result, your account has been permanently disabled and access will not be restored. Thank you for taking the time to request a review.</p></div>
+            </div>
+            <div class="notice notice-info compact reports-action-note"><span class="notice-symbol">ⓘ</span><div><b>Decisions and messages are not enabled yet</b><p>Final decisions must be saved with the reviewer, reason and timestamp. Account restoration or permanent restriction must happen on the server and be recorded in the audit log before the member is notified.</p></div></div>
           </article>
         </section>
 
