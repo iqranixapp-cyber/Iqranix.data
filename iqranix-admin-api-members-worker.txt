@@ -476,6 +476,36 @@ export default {
       }
     }
 
+    if (request.method === "GET" && url.pathname === "/admin/members") {
+      try {
+        await requireAdmin(request, env);
+        const limit = Math.max(1, Math.min(100, Number(url.searchParams.get("limit")) || 50));
+        const rawToken = url.searchParams.get("pageToken");
+        const page = await fetchAuthAccountsPage(env.FIREBASE_PROJECT_ID, env, rawToken, limit);
+        const members = page.users.map((account) => ({
+          uid: typeof account.localId === "string" ? account.localId : "",
+          displayName: typeof account.displayName === "string" ? account.displayName.slice(0, 120) : "",
+          email: typeof account.email === "string" ? account.email.slice(0, 254) : "",
+          emailVerified: account.emailVerified === true,
+          disabled: account.disabled === true,
+          createdAt: parseAuthTimestamp(account.createdAt),
+          lastLoginAt: parseAuthTimestamp(account.lastLoginAt)
+        })).filter((account) => account.uid);
+        return jsonResponse({
+          members,
+          nextPageToken: typeof page.nextPageToken === "string" && page.nextPageToken.length <= 4096 ? page.nextPageToken : null,
+          pageSize: limit
+        }, 200, responseOrigin);
+      } catch (error) {
+        const status = error.status || 503;
+        return jsonResponse({
+          error: status === 403
+            ? "Administrator permission required."
+            : "Member directory could not be loaded."
+        }, status, responseOrigin);
+      }
+    }
+
     return jsonResponse({ error: "Not found." }, 404, responseOrigin);
   }
 };
