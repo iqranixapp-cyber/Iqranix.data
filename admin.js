@@ -87,7 +87,8 @@ function showView(name) {
   $("overview-view")?.classList.toggle("hidden", name !== "overview");
   $("members-view")?.classList.toggle("hidden", name !== "members");
   $("security-view")?.classList.toggle("hidden", name !== "security");
-  $("module-view")?.classList.toggle("hidden", name === "overview" || name === "members" || name === "security");
+  $("staff-view")?.classList.toggle("hidden", name !== "staff");
+  $("module-view")?.classList.toggle("hidden", name === "overview" || name === "members" || name === "security" || name === "staff");
   if (name === "members" && memberPageData.length === 0) void loadMembers(true);
   setText("breadcrumb-current", title);
   setText("page-title", name === "overview" ? "Administration overview" : title);
