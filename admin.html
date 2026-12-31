@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#07172f">
   <title>Administration Centre | IQRANIX</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-5">
-  <script type="module" src="./admin.js?v=20261231-5"></script>
+  <link rel="stylesheet" href="./admin.css?v=20261231-6">
+  <script type="module" src="./admin.js?v=20261231-6"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -123,6 +123,21 @@
           </article>
         </section>
 
+
+        <div id="member-detail-backdrop" class="member-detail-backdrop hidden" aria-hidden="true">
+          <aside class="member-detail-panel" role="dialog" aria-modal="true" aria-labelledby="member-detail-title">
+            <div class="member-detail-head"><div><div class="eyebrow">MEMBER RECORD</div><h2 id="member-detail-title">Member details</h2></div><button type="button" class="outline-button" id="close-member-detail" aria-label="Close member details">✕</button></div>
+            <div class="member-detail-avatar" id="member-detail-avatar">IQ</div>
+            <h3 id="member-detail-name">Member</h3><p id="member-detail-email" class="muted member-detail-email">—</p>
+            <div class="member-detail-grid">
+              <div><span>Account status</span><b id="member-detail-status">—</b></div>
+              <div><span>Email verification</span><b id="member-detail-verified">—</b></div>
+              <div><span>Registered</span><b id="member-detail-created">—</b></div>
+              <div><span>Last sign-in</span><b id="member-detail-last">—</b></div>
+            </div>
+            <p class="member-detail-foot">This record is read-only. Account changes will be available only after secure action authorization and audit logging are enabled.</p>
+          </aside>
+        </div>
         <section id="module-view" class="view-panel hidden">
           <article class="panel module-placeholder"><div class="module-emblem" id="module-emblem">◈</div><div class="eyebrow">MANAGEMENT MODULE</div><h2 id="module-title">Module</h2><p id="module-description">This module is part of the central IQRANIX Administration Centre.</p><div class="notice notice-info compact"><span class="notice-symbol">ⓘ</span><div><b>Secure integration in progress</b><p>We are connecting this module to its real data source and server-authorized actions. No controls will be enabled until the backend permission checks and audit logging are ready.</p></div></div><a class="text-link hidden" id="verification-link" href="./admin-verification.html">Open existing verified badge management →</a></article>
         </section>
