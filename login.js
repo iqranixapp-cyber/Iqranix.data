@@ -75,6 +75,30 @@ function setLoading(loading) {
 }
 
 /* ============================================================
+   DISABLED ACCOUNT MESSAGE
+   ============================================================ */
+
+function showDisabledAccountMessage() {
+    if (!message) return;
+
+    message.className = "message error";
+    message.replaceChildren();
+
+    const text = document.createElement("p");
+    text.textContent =
+        "Your IQRANIX account has been disabled for a possible violation of IQRANIX Terms of Service. If you believe this decision was made in error, you can request a review.";
+
+    const reviewLink = document.createElement("a");
+    reviewLink.className = "account-review-link";
+    reviewLink.href =
+        "mailto:iqranix.app@gmail.com?subject=IQRANIX%20Account%20Restriction%20Review";
+    reviewLink.textContent = "Request a review";
+    reviewLink.setAttribute("aria-label", "Request a review of your disabled IQRANIX account");
+
+    message.append(text, reviewLink);
+}
+
+/* ============================================================
    ERROR HANDLER
    ============================================================ */
 
@@ -104,6 +128,9 @@ function getFriendlyError(error) {
 
         case "auth/network-request-failed":
             return "Network connection failed. Please try again.";
+
+        case "auth/user-disabled":
+            return "IQRANIX_ACCOUNT_DISABLED";
 
         case "auth/too-many-requests":
             return "Too many attempts. Please wait before trying again.";
@@ -234,7 +261,11 @@ async function googleLogin() {
         console.error("Google sign-in failed:", error);
 
         setLoading(false);
-        showMessage(getFriendlyError(error));
+        if (error?.code === "auth/user-disabled") {
+            showDisabledAccountMessage();
+        } else {
+            showMessage(getFriendlyError(error));
+        }
     }
 }
 
@@ -276,7 +307,11 @@ if (loginForm) {
 
         } catch (error) {
             setLoading(false);
-            showMessage(getFriendlyError(error));
+            if (error?.code === "auth/user-disabled") {
+                showDisabledAccountMessage();
+            } else {
+                showMessage(getFriendlyError(error));
+            }
         }
     });
 }
