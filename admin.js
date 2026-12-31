@@ -483,6 +483,24 @@ function formatMemberDate(value) {
   const date = new Date(Number(value));
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
 }
+
+function openMemberDetails(member) {
+  if (!member) return;
+  const initials = String(member.displayName || member.email || "IQ").trim().slice(0, 2).toUpperCase();
+  setText("member-detail-avatar", initials || "IQ");
+  setText("member-detail-name", member.displayName || "Unnamed member");
+  setText("member-detail-email", member.email || "No email address");
+  setText("member-detail-status", member.disabled ? "Disabled" : "Active");
+  setText("member-detail-verified", member.emailVerified ? "Verified" : "Not verified");
+  setText("member-detail-created", formatMemberDate(member.createdAt));
+  setText("member-detail-last", formatMemberDate(member.lastLoginAt));
+  const backdrop = $("member-detail-backdrop");
+  if (backdrop) { backdrop.classList.remove("hidden"); backdrop.setAttribute("aria-hidden", "false"); }
+}
+function closeMemberDetails() {
+  const backdrop = $("member-detail-backdrop");
+  if (backdrop) { backdrop.classList.add("hidden"); backdrop.setAttribute("aria-hidden", "true"); }
+}
 function renderMembers() {
   const body = $("members-table-body");
   if (!body) return;
@@ -569,7 +587,7 @@ async function loadMembers(reset = false) {
   }
 }
 function setupMemberDirectory() {
-  $("member-search")?.addEventListener("input", renderMembers);
+  $("member-search")?.addEventListener("input", renderMembers);\n  $("close-member-detail")?.addEventListener("click", closeMemberDetails);\n  $("member-detail-backdrop")?.addEventListener("click", (event) => { if (event.target?.id === "member-detail-backdrop") closeMemberDetails(); });\n  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMemberDetails(); });
   $("refresh-members")?.addEventListener("click", () => void loadMembers(true));
   $("members-prev")?.addEventListener("click", () => {
     if (memberPageIndex <= 0) return;
