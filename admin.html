@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#07172f">
   <title>Administration Centre | IQRANIX</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-9">
-  <script type="module" src="./admin.js?v=20261231-9"></script>
+  <link rel="stylesheet" href="./admin.css?v=20261231-10">
+  <script type="module" src="./admin.js?v=20261231-10"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -20,6 +20,7 @@
       <nav class="nav-list">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">◈</span>Overview</button>
         <button class="nav-item" data-view="members"><span class="nav-icon">♙</span>Members</button>
+        <button class="nav-item" data-view="reports"><span class="nav-icon">⚑</span>Reports & Moderation</button>
         <a class="nav-item nav-anchor" href="./admin-verification.html"><span class="nav-icon">✧</span>Verified accounts</a>
         <button class="nav-item" data-view="community"><span class="nav-icon">◎</span>Community</button>
         <button class="nav-item" data-view="media"><span class="nav-icon">▷</span>Videos & Media</button>
@@ -138,6 +139,47 @@
             <p class="member-detail-foot">This record is read-only. Account changes will be available only after secure action authorization and audit logging are enabled.</p>
           </aside>
         </div>
+        <section id="reports-view" class="view-panel hidden">
+          <article class="panel reports-intro">
+            <div class="eyebrow">COMMUNITY SAFETY</div>
+            <h2>Reports & moderation</h2>
+            <p class="muted">Review reports about posts, member accounts and reels. Each report must be checked against the exact item before a moderation decision is made.</p>
+            <div class="reports-status-row"><span class="security-status-dot"></span><div><b>Report queue connection pending</b><small>No report records are being loaded yet. This page will show submitted reports once the secure reports endpoint is connected.</small></div><span class="security-state">NOT CONNECTED</span></div>
+          </article>
+          <div class="reports-summary-grid">
+            <article class="panel reports-summary-card"><span class="reports-summary-icon">▤</span><div><b>Posts</b><strong>—</strong><small>Awaiting report data</small></div></article>
+            <article class="panel reports-summary-card"><span class="reports-summary-icon">♙</span><div><b>Accounts</b><strong>—</strong><small>Awaiting report data</small></div></article>
+            <article class="panel reports-summary-card"><span class="reports-summary-icon">▷</span><div><b>Reels</b><strong>—</strong><small>Awaiting report data</small></div></article>
+            <article class="panel reports-summary-card"><span class="reports-summary-icon">◷</span><div><b>Pending review</b><strong>—</strong><small>Awaiting report data</small></div></article>
+          </div>
+          <article class="panel reports-queue-panel">
+            <div class="panel-heading reports-queue-heading">
+              <div><div class="eyebrow">MODERATION INBOX</div><h3>Reported items</h3><p class="muted">Choose a report type to narrow the queue.</p></div>
+              <span class="security-state">SERVER DATA REQUIRED</span>
+            </div>
+            <div class="reports-filter-row" role="group" aria-label="Report type filters">
+              <button type="button" class="report-filter active" data-report-filter="all" aria-pressed="true">All reports</button>
+              <button type="button" class="report-filter" data-report-filter="post" aria-pressed="false">Posts</button>
+              <button type="button" class="report-filter" data-report-filter="account" aria-pressed="false">Accounts</button>
+              <button type="button" class="report-filter" data-report-filter="reel" aria-pressed="false">Reels</button>
+            </div>
+            <div class="reports-empty" id="reports-empty-state">
+              <span>⚑</span><b>Reports are not connected yet</b>
+              <p>The current reporting forms submit to separate services. We must connect and normalize their report records before showing a trusted queue here.</p>
+            </div>
+          </article>
+          <article class="panel reports-workflow-panel">
+            <div class="eyebrow">REVIEW WORKFLOW</div>
+            <h3>Inspect first. Decide second. Record every action.</h3>
+            <div class="reports-workflow-steps">
+              <div><span>01</span><b>Open the exact item</b><p>Verify the reported post, account or reel and review the report context.</p></div>
+              <div><span>02</span><b>Choose a proportionate outcome</b><p>Dismiss an unsupported report, remove violating content, or restrict an account when evidence justifies it.</p></div>
+              <div><span>03</span><b>Save the decision and audit event</b><p>Record the moderator, reason, affected item, timestamp and result before confirming the action.</p></div>
+            </div>
+            <div class="notice notice-info compact reports-action-note"><span class="notice-symbol">ⓘ</span><div><b>Moderation actions are not enabled yet</b><p>Remove-content and disable-account controls will only be enabled after protected Worker endpoints, report storage, permission checks and server-written audit records are implemented and tested. A report by itself never triggers an automatic restriction.</p></div></div>
+          </article>
+        </section>
+
         <section id="security-view" class="view-panel hidden">
           <article class="panel security-intro">
             <div class="eyebrow">SECURITY GOVERNANCE</div><h2>Security & audit centre</h2>
