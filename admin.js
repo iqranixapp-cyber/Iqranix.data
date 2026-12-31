@@ -23,7 +23,7 @@ let currentUser = null;
 let sessionVerified = false;
 let sessionVersion = 0;
 let authUnsubscribe = null;
-let refreshInProgress = false;
+let refreshInProgress = false;\nlet memberPageTokens = [null];\nlet memberPageIndex = 0;\nlet memberPageData = [];\nlet memberNextToken = null;
 
 function setText(id, value) {
   const element = $(id);
