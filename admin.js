@@ -10,6 +10,7 @@ const views = {
   overview: ["Overview", "A central view of IQRANIX operations, security and platform health.", "◈"],
   members: ["Member management", "Member profiles, account status, restrictions and verified badges.", "♙"],
   reports: ["Reports & moderation", "Review reported posts, member accounts and reels, then record proportionate moderation decisions.", "⚑"],
+  reviews: ["Account review requests", "Review member appeals, record decisions and communicate the outcome.", "✧"],
   community: ["Community management", "Posts, comments, stories, reports and moderation queues.", "◎"],
   media: ["Videos & media centre", "Reels, uploaded videos, media reports and processing status.", "▷"],
   marketplace: ["IQMart management", "Listings, seller activity, reports and marketplace moderation.", "▦"],
@@ -88,9 +89,10 @@ function showView(name) {
   $("overview-view")?.classList.toggle("hidden", name !== "overview");
   $("members-view")?.classList.toggle("hidden", name !== "members");
   $("reports-view")?.classList.toggle("hidden", name !== "reports");
+  $("reviews-view")?.classList.toggle("hidden", name !== "reviews");
   $("security-view")?.classList.toggle("hidden", name !== "security");
   $("staff-view")?.classList.toggle("hidden", name !== "staff");
-  $("module-view")?.classList.toggle("hidden", name === "overview" || name === "members" || name === "reports" || name === "security" || name === "staff");
+  $("module-view")?.classList.toggle("hidden", name === "overview" || name === "members" || name === "reports" || name === "reviews" || name === "security" || name === "staff");
   if (name === "members" && memberPageData.length === 0) void loadMembers(true);
   setText("breadcrumb-current", title);
   setText("page-title", name === "overview" ? "Administration overview" : title);
@@ -127,6 +129,35 @@ function setupReportFilters() {
         const detail = empty.querySelector("p");
         if (title) title.textContent = labels[selected] + " are not connected yet";
         if (detail) detail.textContent = "The secure report queue has not been connected. No report records are available to display for this filter.";
+      }
+    });
+  });
+}
+
+
+function setupReviewFilters() {
+  const buttons = Array.from(document.querySelectorAll("[data-review-filter]"));
+  const empty = $("review-empty-state");
+  const labels = {
+    all: "All account review requests",
+    pending: "Pending requests",
+    in_review: "Requests in review",
+    approved: "Approved requests",
+    declined: "Declined requests"
+  };
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const selected = button.dataset.reviewFilter;
+      buttons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      if (empty) {
+        const title = empty.querySelector("b");
+        const detail = empty.querySelector("p");
+        if (title) title.textContent = labels[selected] + " are not connected yet";
+        if (detail) detail.textContent = "The secure account-review endpoint has not been connected. No member requests are available to display.";
       }
     });
   });
@@ -645,6 +676,7 @@ function setupMemberDirectory() {
 function start() {
   setupNavigation();
   setupReportFilters();
+  setupReviewFilters();
   setupMemberDirectory();
 
   const refreshButton = $("refresh-dashboard");
