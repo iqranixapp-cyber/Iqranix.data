@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#07172f">
   <title>Administration Centre | IQRANIX</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-8">
-  <script type="module" src="./admin.js?v=20261231-8"></script>
+  <link rel="stylesheet" href="./admin.css?v=20261231-9">
+  <script type="module" src="./admin.js?v=20261231-9"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -153,6 +153,31 @@
             <div class="security-empty"><span>◷</span><b>Audit feed is not available yet</b><p>The current Admin API reports database writes disabled. This panel will remain empty until protected server-side audit storage and access rules are configured and tested.</p></div>
           </article>
           <div class="notice notice-info compact security-notice"><span class="notice-symbol">ⓘ</span><div><b>Why account controls are still locked</b><p>Writing an audit event only in the browser is not trustworthy. The server must validate the administrator, perform the account operation, and persist its audit record securely before reporting success.</p></div></div>
+        </section>
+
+
+        <section id="staff-view" class="view-panel hidden">
+          <article class="panel staff-intro">
+            <div class="eyebrow">ACCESS GOVERNANCE</div><h2>Staff & permissions</h2>
+            <p class="muted">A controlled overview of administrator and future staff access. No staff roles or invitations can be issued until server-enforced role checks are implemented.</p>
+            <div class="staff-status-row"><span class="security-status-dot"></span><div><b>Owner administrator verification active</b><small>The central Admin API currently requires a valid Firebase administrator claim.</small></div><span class="security-state">OWNER GATE</span></div>
+          </article>
+          <div class="staff-role-grid">
+            <article class="panel staff-role-card"><span class="staff-role-icon">♛</span><div class="eyebrow">CURRENT PRIVILEGED ROLE</div><h3>Owner administrator</h3><p>Protected routes verify the Firebase ID token and require the <code>admin: true</code> claim.</p><b class="staff-role-state is-active">Server verification active</b></article>
+            <article class="panel staff-role-card"><span class="staff-role-icon">♙</span><div class="eyebrow">FUTURE ROLE</div><h3>Staff administrator</h3><p>Would require a separate role claim, scoped permissions and server-side enforcement for every operation.</p><b class="staff-role-state">Not configured</b></article>
+            <article class="panel staff-role-card"><span class="staff-role-icon">◎</span><div class="eyebrow">FUTURE ROLE</div><h3>Community moderator</h3><p>Would receive only approved moderation permissions, with every action recorded in the audit system.</p><b class="staff-role-state">Not configured</b></article>
+          </div>
+          <article class="panel staff-permissions-panel"><div class="panel-heading"><div><div class="eyebrow">PERMISSION BOUNDARIES</div><h3>Access readiness matrix</h3><p class="muted">This matrix describes current implementation status, not granted staff permissions.</p></div><span class="security-state">READ-ONLY</span></div>
+            <div class="staff-table-wrap"><table class="staff-table"><thead><tr><th>CAPABILITY</th><th>OWNER ADMIN</th><th>STAFF</th></tr></thead><tbody>
+              <tr><td>Open protected admin API routes</td><td><span class="staff-check">Claim required</span></td><td><span class="staff-pending">Not configured</span></td></tr>
+              <tr><td>Browse member directory</td><td><span class="staff-check">Current route</span></td><td><span class="staff-pending">Not configured</span></td></tr>
+              <tr><td>Manage verified badges</td><td><span class="staff-pending">Separate module</span></td><td><span class="staff-pending">Not configured</span></td></tr>
+              <tr><td>Moderate community content</td><td><span class="staff-pending">Not connected</span></td><td><span class="staff-pending">Not configured</span></td></tr>
+              <tr><td>Restrict member accounts</td><td><span class="staff-pending">Locked pending audit</span></td><td><span class="staff-pending">Not configured</span></td></tr>
+              <tr><td>Invite staff or change roles</td><td><span class="staff-pending">Not implemented</span></td><td><span class="staff-pending">Not configured</span></td></tr>
+            </tbody></table></div>
+          </article>
+          <div class="notice notice-info compact staff-notice"><span class="notice-symbol">ⓘ</span><div><b>Why staff management is not editable yet</b><p>Hiding controls in the browser is not permission enforcement. Staff roles must be checked by the Worker on every protected request, and role changes must be restricted, verified and audit-logged on the server.</p></div></div>
         </section>
 
         <section id="module-view" class="view-panel hidden">
