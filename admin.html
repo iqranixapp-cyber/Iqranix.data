@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#07172f">
   <title>Administration Centre | IQRANIX</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-7">
-  <script type="module" src="./admin.js?v=20261231-7"></script>
+  <link rel="stylesheet" href="./admin.css?v=20261231-8">
+  <script type="module" src="./admin.js?v=20261231-8"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -138,6 +138,23 @@
             <p class="member-detail-foot">This record is read-only. Account changes will be available only after secure action authorization and audit logging are enabled.</p>
           </aside>
         </div>
+        <section id="security-view" class="view-panel hidden">
+          <article class="panel security-intro">
+            <div class="eyebrow">SECURITY GOVERNANCE</div><h2>Security & audit centre</h2>
+            <p class="muted">Review the controls required to protect member accounts and maintain a reliable administrative history.</p>
+            <div class="security-status-row"><span class="security-status-dot"></span><div><b>Audit storage not connected</b><small>No administrative events are being recorded by the current API.</small></div><span class="security-state">READ-ONLY</span></div>
+          </article>
+          <div class="security-card-grid">
+            <article class="panel security-card"><span class="security-card-icon">◷</span><div class="eyebrow">AUDIT HISTORY</div><h3>Administrative events</h3><p>Records should include the acting administrator, action, affected account, timestamp, result and reason where relevant.</p><b class="security-card-state">Not connected</b></article>
+            <article class="panel security-card"><span class="security-card-icon">♙</span><div class="eyebrow">ACCOUNT PROTECTION</div><h3>Member restrictions</h3><p>Disable and re-enable operations must be authorized by the server and create an audit record as part of the same operation.</p><b class="security-card-state">Locked</b></article>
+            <article class="panel security-card"><span class="security-card-icon">⬡</span><div class="eyebrow">ADMINISTRATOR SAFETY</div><h3>Privileged access</h3><p>Every action must verify the current administrator claim, prevent self-restriction and reject unauthorized requests.</p><b class="security-card-state">Server check active</b></article>
+          </div>
+          <article class="panel security-audit-panel"><div class="panel-heading"><div><div class="eyebrow">IMMUTABLE ACTIVITY RECORD</div><h3>Recent audit events</h3><p class="muted">Only server-confirmed events will appear here.</p></div><span class="security-state">NOT CONNECTED</span></div>
+            <div class="security-empty"><span>◷</span><b>Audit feed is not available yet</b><p>The current Admin API reports database writes disabled. This panel will remain empty until protected server-side audit storage and access rules are configured and tested.</p></div>
+          </article>
+          <div class="notice notice-info compact security-notice"><span class="notice-symbol">ⓘ</span><div><b>Why account controls are still locked</b><p>Writing an audit event only in the browser is not trustworthy. The server must validate the administrator, perform the account operation, and persist its audit record securely before reporting success.</p></div></div>
+        </section>
+
         <section id="module-view" class="view-panel hidden">
           <article class="panel module-placeholder"><div class="module-emblem" id="module-emblem">◈</div><div class="eyebrow">MANAGEMENT MODULE</div><h2 id="module-title">Module</h2><p id="module-description">This module is part of the central IQRANIX Administration Centre.</p><div class="notice notice-info compact"><span class="notice-symbol">ⓘ</span><div><b>Secure integration in progress</b><p>We are connecting this module to its real data source and server-authorized actions. No controls will be enabled until the backend permission checks and audit logging are ready.</p></div></div><a class="text-link hidden" id="verification-link" href="./admin-verification.html">Open existing verified badge management →</a></article>
         </section>
