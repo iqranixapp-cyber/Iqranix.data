@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#07172f">
   <title>Administration Centre | IQRANIX</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-3">
-  <script type="module" src="./admin.js?v=20261231-3"></script>
+  <link rel="stylesheet" href="./admin.css?v=20261231-4">
+  <script type="module" src="./admin.js?v=20261231-4"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -99,6 +99,28 @@
             </div></article>
             <article class="panel"><div class="panel-heading"><div><h3>Administration activity</h3><p>Trusted audit events will be shown here</p></div></div><div class="empty-state"><span>◷</span><b>No audit feed connected yet</b><small>We will add server-written, tamper-resistant audit events before enabling management actions.</small></div></article>
           </div>
+        </section>
+
+
+        <section id="members-view" class="view-panel hidden">
+          <article class="panel members-panel">
+            <div class="panel-heading members-heading">
+              <div><div class="eyebrow">ACCOUNT DIRECTORY</div><h2>Registered members</h2><p class="muted">Read-only Firebase account directory · owner access required</p></div>
+              <button class="outline-button" id="refresh-members" type="button">↻ Refresh</button>
+            </div>
+            <div class="members-toolbar">
+              <label class="member-search"><span>⌕</span><input id="member-search" type="search" placeholder="Search loaded members by name or email" autocomplete="off"></label>
+              <span class="muted" id="members-count">Waiting for directory</span>
+            </div>
+            <div class="members-table-wrap">
+              <table class="members-table">
+                <thead><tr><th>MEMBER</th><th>ACCOUNT</th><th>JOINED</th><th>LAST SIGN-IN</th><th>STATUS</th></tr></thead>
+                <tbody id="members-table-body"><tr><td colspan="5" class="members-empty">Open Members to load the directory.</td></tr></tbody>
+              </table>
+            </div>
+            <div class="members-pagination"><button class="outline-button" id="members-prev" type="button" disabled>← Previous</button><span id="members-page-label">Page 1</span><button class="outline-button" id="members-next" type="button" disabled>Next →</button></div>
+            <div class="notice notice-info compact members-note"><span class="notice-symbol">ⓘ</span><div><b>Read-only directory</b><p>Account restrictions and profile changes are not available here. Search filters the currently loaded page; use pagination to browse more accounts.</p></div></div>
+          </article>
         </section>
 
         <section id="module-view" class="view-panel hidden">
