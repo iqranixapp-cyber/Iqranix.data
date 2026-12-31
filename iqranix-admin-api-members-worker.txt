@@ -243,7 +243,7 @@ async function fetchAuthAccountsPage(projectId, env, pageToken, pageSize = AUTH_
     `${IDENTITY_TOOLKIT_URL}/${encodeURIComponent(projectId)}/accounts:batchGet`
   );
 
-  url.searchParams.set("maxResults", String(Math.max(1, Math.min(100, Number(pageSize) || 50))));
+  url.searchParams.set("maxResults", String(Math.max(1, Math.min(AUTH_PAGE_SIZE, Number(pageSize) || 50))));
 
   if (pageToken) {
     url.searchParams.set("nextPageToken", pageToken);
