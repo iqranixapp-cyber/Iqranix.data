@@ -1,0 +1,481 @@
+// IQRANIX Central Admin API
+// Keyless Google Cloud federation for Firebase Authentication analytics.
+// Required Worker bindings:
+//   Variables: FIREBASE_PROJECT_ID=iqranix
+//              ALLOWED_ORIGIN=https://iqranixapp-cyber.github.io
+//   Federated credential: GCP_AUTH (Google Cloud provider)
+// Firebase ID tokens are verified locally and admin:true is required.
+
+const FIREBASE_CERTS_URL =
+  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+const IDENTITY_TOOLKIT_URL =
+  "https://identitytoolkit.googleapis.com/v1/projects";
+
+const ANALYTICS_DAYS = 30;
+const AUTH_PAGE_SIZE = 1000;
+const MAX_AUTH_PAGES = 100;
+const ANALYTICS_CACHE_MS = 60_000;
+
+let cachedJwks = null;
+let cachedJwksUntil = 0;
+let cachedMemberAnalytics = null;
+let cachedMemberAnalyticsUntil = 0;
+
+function jsonResponse(data, status = 200, origin = null) {
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Vary": "Origin"
+  };
+
+  if (origin) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Methods"] = "GET, OPTIONS";
+    headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type";
+    headers["Access-Control-Max-Age"] = "86400";
+  }
+
+  return new Response(JSON.stringify(data), { status, headers });
+}
+
+function base64UrlToBytes(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return bytes;
+}
+
+function decodeJsonSegment(segment) {
+  return JSON.parse(
+    new TextDecoder().decode(base64UrlToBytes(segment))
+  );
+}
+
+async function getFirebaseJwks() {
+  const now = Date.now();
+
+  if (cachedJwks && now < cachedJwksUntil) {
+    return cachedJwks;
+  }
+
+  const response = await fetch(FIREBASE_CERTS_URL, {
+    headers: { Accept: "application/json" },
+    cf: { cacheTtl: 300, cacheEverything: true }
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to retrieve Firebase signing keys.");
+  }
+
+  const jwks = await response.json();
+
+  if (!jwks || !Array.isArray(jwks.keys) || jwks.keys.length === 0) {
+    throw new Error("Firebase signing keys response was invalid.");
+  }
+
+  cachedJwks = jwks;
+  cachedJwksUntil = now + 300_000;
+  return jwks;
+}
+
+async function verifyFirebaseIdToken(token, projectId) {
+  if (!token || token.length > 12_000) {
+    throw new Error("Invalid token.");
+  }
+
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    throw new Error("Malformed token.");
+  }
+
+  const header = decodeJsonSegment(parts[0]);
+  const payload = decodeJsonSegment(parts[1]);
+
+  if (header.alg !== "RS256" || typeof header.kid !== "string") {
+    throw new Error("Unsupported token signing method.");
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const issuer = `https://securetoken.google.com/${projectId}`;
+
+  if (payload.iss !== issuer || payload.aud !== projectId) {
+    throw new Error("Token was not issued for this Firebase project.");
+  }
+
+  if (
+    typeof payload.sub !== "string" ||
+    payload.sub.length === 0 ||
+    payload.sub.length > 128
+  ) {
+    throw new Error("Invalid user identity.");
+  }
+
+  if (!Number.isInteger(payload.exp) || payload.exp <= now) {
+    throw new Error("Token has expired.");
+  }
+
+  if (!Number.isInteger(payload.iat) || payload.iat > now + 60) {
+    throw new Error("Invalid token issue time.");
+  }
+
+  if (
+    !Number.isInteger(payload.auth_time) ||
+    payload.auth_time > now + 60
+  ) {
+    throw new Error("Invalid authentication time.");
+  }
+
+  if (payload.exp - payload.iat > 3660) {
+    throw new Error("Token lifetime is not valid.");
+  }
+
+  let jwks = await getFirebaseJwks();
+  let jwk = jwks.keys.find((key) => key.kid === header.kid);
+
+  if (!jwk) {
+    cachedJwks = null;
+    cachedJwksUntil = 0;
+    jwks = await getFirebaseJwks();
+    jwk = jwks.keys.find((key) => key.kid === header.kid);
+  }
+
+  if (!jwk) {
+    throw new Error("Unknown token signing key.");
+  }
+
+  const publicKey = await crypto.subtle.importKey(
+    "jwk",
+    jwk,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
+
+  const signingInput = new TextEncoder().encode(
+    `${parts[0]}.${parts[1]}`
+  );
+
+  const signature = base64UrlToBytes(parts[2]);
+
+  const valid = await crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5",
+    publicKey,
+    signature,
+    signingInput
+  );
+
+  if (!valid) {
+    throw new Error("Token signature is invalid.");
+  }
+
+  return payload;
+}
+
+function getBearerToken(request) {
+  const match = (request.headers.get("Authorization") || "").match(
+    /^Bearer\s+([A-Za-z0-9._-]+)$/i
+  );
+
+  return match ? match[1] : null;
+}
+
+async function requireAdmin(request, env) {
+  const token = getBearerToken(request);
+
+  if (!token) {
+    throw new Error("Missing bearer token.");
+  }
+
+  const claims = await verifyFirebaseIdToken(
+    token,
+    env.FIREBASE_PROJECT_ID
+  );
+
+  if (claims.admin !== true) {
+    const error = new Error("Administrator permission required.");
+    error.status = 403;
+    throw error;
+  }
+
+  return {
+    uid: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : null,
+    emailVerified: claims.email_verified === true,
+    claims
+  };
+}
+
+function parseAuthTimestamp(value) {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  const numeric = Number(value);
+  const milliseconds = Number.isFinite(numeric)
+    ? numeric
+    : Date.parse(value);
+
+  return Number.isFinite(milliseconds) && milliseconds > 0
+    ? milliseconds
+    : null;
+}
+
+// GCP_AUTH is a Cloudflare federated credential binding.
+// Cloudflare obtains and attaches Google authorization for this request.
+async function fetchAuthAccountsPage(projectId, env, pageToken, pageSize = AUTH_PAGE_SIZE) {
+  if (!env.GCP_AUTH) {
+    const error = new Error("Google federation binding is missing.");
+    error.status = 503;
+    throw error;
+  }
+
+  const url = new URL(
+    `${IDENTITY_TOOLKIT_URL}/${encodeURIComponent(projectId)}/accounts:batchGet`
+  );
+
+  url.searchParams.set("maxResults", String(Math.max(1, Math.min(100, Number(pageSize) || 50))));
+
+  if (pageToken) {
+    url.searchParams.set("nextPageToken", pageToken);
+  }
+
+  const response = await env.GCP_AUTH.fetch(url.toString(), {
+    headers: { Accept: "application/json" }
+  });
+
+  if (!response.ok) {
+    // Do not return Google response bodies or account data to the browser.
+    const error = new Error(
+      `Firebase Authentication account listing failed (${response.status}).`
+    );
+    error.status = response.status === 403 ? 403 : 503;
+    throw error;
+  }
+
+  const data = await response.json();
+
+  if (!data || !Array.isArray(data.users)) {
+    throw new Error("Firebase account listing response was invalid.");
+  }
+
+  return data;
+}
+
+async function buildMemberAnalytics(env) {
+  const now = Date.now();
+  const registrations = new Map();
+
+  const startUtc = new Date(now);
+  startUtc.setUTCHours(0, 0, 0, 0);
+  startUtc.setUTCDate(startUtc.getUTCDate() - (ANALYTICS_DAYS - 1));
+
+  const startMs = startUtc.getTime();
+  const activeCutoff = now - 30 * 24 * 60 * 60 * 1000;
+
+  for (let i = 0; i < ANALYTICS_DAYS; i++) {
+    const day = new Date(
+      startMs + i * 24 * 60 * 60 * 1000
+    ).toISOString().slice(0, 10);
+
+    registrations.set(day, 0);
+  }
+
+  let totalUsers = 0;
+  let activeLast30Days = 0;
+  let pageToken = null;
+  let pageCount = 0;
+
+  do {
+    pageCount += 1;
+
+    if (pageCount > MAX_AUTH_PAGES) {
+      throw new Error(
+        "Account count exceeds the analytics scan limit."
+      );
+    }
+
+    const page = await fetchAuthAccountsPage(
+      env.FIREBASE_PROJECT_ID,
+      env,
+      pageToken
+    );
+
+    for (const account of page.users) {
+      totalUsers += 1;
+
+      const createdAt = parseAuthTimestamp(account.createdAt);
+
+      if (
+        createdAt !== null &&
+        createdAt >= startMs &&
+        createdAt <= now
+      ) {
+        const day = new Date(createdAt).toISOString().slice(0, 10);
+
+        if (registrations.has(day)) {
+          registrations.set(day, registrations.get(day) + 1);
+        }
+      }
+
+      const lastLoginAt = parseAuthTimestamp(account.lastLoginAt);
+
+      if (
+        lastLoginAt !== null &&
+        lastLoginAt >= activeCutoff &&
+        lastLoginAt <= now
+      ) {
+        activeLast30Days += 1;
+      }
+    }
+
+    pageToken =
+      typeof page.nextPageToken === "string" &&
+      page.nextPageToken.length > 0
+        ? page.nextPageToken
+        : null;
+  } while (pageToken);
+
+  const registrationsByDay = Array.from(
+    registrations.entries()
+  ).map(([date, count]) => ({ date, count }));
+
+  const newUsersLast30Days = registrationsByDay.reduce(
+    (sum, item) => sum + item.count,
+    0
+  );
+
+  return {
+    generatedAt: new Date(now).toISOString(),
+    periodDays: ANALYTICS_DAYS,
+    timezone: "UTC",
+    totalUsers,
+    activeLast30Days,
+    newUsersLast30Days,
+    registrationsByDay,
+    complete: true
+  };
+}
+
+async function getMemberAnalytics(env) {
+  const now = Date.now();
+
+  if (cachedMemberAnalytics && now < cachedMemberAnalyticsUntil) {
+    return cachedMemberAnalytics;
+  }
+
+  const snapshot = await buildMemberAnalytics(env);
+  cachedMemberAnalytics = snapshot;
+  cachedMemberAnalyticsUntil = now + ANALYTICS_CACHE_MS;
+
+  return snapshot;
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin");
+    const allowedOrigin = env.ALLOWED_ORIGIN;
+
+    if (!env.FIREBASE_PROJECT_ID || !allowedOrigin) {
+      return jsonResponse(
+        { error: "Server configuration is incomplete." },
+        500
+      );
+    }
+
+    if (origin && origin !== allowedOrigin) {
+      return jsonResponse({ error: "Origin not allowed." }, 403);
+    }
+
+    if (request.method === "OPTIONS") {
+      if (origin !== allowedOrigin) {
+        return jsonResponse({ error: "Origin not allowed." }, 403);
+      }
+
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": allowedOrigin,
+          "Access-Control-Allow-Methods": "GET, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type",
+          "Access-Control-Max-Age": "86400",
+          "Vary": "Origin"
+        }
+      });
+    }
+
+    const url = new URL(request.url);
+    const responseOrigin =
+      origin === allowedOrigin ? allowedOrigin : null;
+
+    if (request.method === "GET" && url.pathname === "/health") {
+      return jsonResponse({
+        service: "IQRANIX Admin API",
+        status: "online",
+        authentication: "Firebase ID token verification enabled",
+        adminClaimRequired: true,
+        memberAnalytics: env.GCP_AUTH
+          ? "federated binding available"
+          : "binding missing",
+        databaseWrites: "disabled"
+      }, 200, responseOrigin);
+    }
+
+    if (request.method === "GET" && url.pathname === "/admin/me") {
+      try {
+        const admin = await requireAdmin(request, env);
+
+        return jsonResponse({
+          authorized: true,
+          uid: admin.uid,
+          email: admin.email,
+          emailVerified: admin.emailVerified,
+          role: "owner"
+        }, 200, responseOrigin);
+      } catch (error) {
+        const status = error.status || 401;
+
+        return jsonResponse({
+          authorized: false,
+          error: status === 403
+            ? error.message
+            : "Authentication failed."
+        }, status, responseOrigin);
+      }
+    }
+
+    if (
+      request.method === "GET" &&
+      url.pathname === "/admin/analytics/members"
+    ) {
+      try {
+        await requireAdmin(request, env);
+
+        return jsonResponse({
+          analytics: await getMemberAnalytics(env)
+        }, 200, responseOrigin);
+      } catch (error) {
+        const status = error.status || 503;
+
+        return jsonResponse({
+          error: status === 403
+            ? "Administrator permission required."
+            : status === 503
+              ? "Member analytics are not configured or could not be loaded."
+              : "Member analytics could not be loaded."
+        }, status, responseOrigin);
+      }
+    }
+
+    return jsonResponse({ error: "Not found." }, 404, responseOrigin);
+  }
+};
