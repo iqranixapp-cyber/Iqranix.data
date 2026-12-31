@@ -9,6 +9,7 @@ const views = {
   verified: ["Verified accounts", "Open the existing secure verification management module.", "✧"],
   overview: ["Overview", "A central view of IQRANIX operations, security and platform health.", "◈"],
   members: ["Member management", "Member profiles, account status, restrictions and verified badges.", "♙"],
+  reports: ["Reports & moderation", "Review reported posts, member accounts and reels, then record proportionate moderation decisions.", "⚑"],
   community: ["Community management", "Posts, comments, stories, reports and moderation queues.", "◎"],
   media: ["Videos & media centre", "Reels, uploaded videos, media reports and processing status.", "▷"],
   marketplace: ["IQMart management", "Listings, seller activity, reports and marketplace moderation.", "▦"],
@@ -86,9 +87,10 @@ function showView(name) {
 
   $("overview-view")?.classList.toggle("hidden", name !== "overview");
   $("members-view")?.classList.toggle("hidden", name !== "members");
+  $("reports-view")?.classList.toggle("hidden", name !== "reports");
   $("security-view")?.classList.toggle("hidden", name !== "security");
   $("staff-view")?.classList.toggle("hidden", name !== "staff");
-  $("module-view")?.classList.toggle("hidden", name === "overview" || name === "members" || name === "security" || name === "staff");
+  $("module-view")?.classList.toggle("hidden", name === "overview" || name === "members" || name === "reports" || name === "security" || name === "staff");
   if (name === "members" && memberPageData.length === 0) void loadMembers(true);
   setText("breadcrumb-current", title);
   setText("page-title", name === "overview" ? "Administration overview" : title);
@@ -99,6 +101,35 @@ function showView(name) {
   $("verification-link")?.classList.toggle("hidden", name !== "members" && name !== "verified");
   $("sidebar")?.classList.remove("open");
   $("mobile-scrim")?.classList.remove("show");
+}
+
+
+function setupReportFilters() {
+  const buttons = Array.from(document.querySelectorAll("[data-report-filter]"));
+  const empty = $("reports-empty-state");
+  const labels = {
+    all: "All reports",
+    post: "Post reports",
+    account: "Account reports",
+    reel: "Reel reports"
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const selected = button.dataset.reportFilter;
+      buttons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      if (empty) {
+        const title = empty.querySelector("b");
+        const detail = empty.querySelector("p");
+        if (title) title.textContent = labels[selected] + " are not connected yet";
+        if (detail) detail.textContent = "The secure report queue has not been connected. No report records are available to display for this filter.";
+      }
+    });
+  });
 }
 
 function setupNavigation() {
@@ -613,6 +644,7 @@ function setupMemberDirectory() {
 
 function start() {
   setupNavigation();
+  setupReportFilters();
   setupMemberDirectory();
 
   const refreshButton = $("refresh-dashboard");
