@@ -23,7 +23,11 @@ let currentUser = null;
 let sessionVerified = false;
 let sessionVersion = 0;
 let authUnsubscribe = null;
-let refreshInProgress = false;\nlet memberPageTokens = [null];\nlet memberPageIndex = 0;\nlet memberPageData = [];\nlet memberNextToken = null;
+let refreshInProgress = false;
+let memberPageTokens = [null];
+let memberPageIndex = 0;
+let memberPageData = [];
+let memberNextToken = null;
 
 function setText(id, value) {
   const element = $(id);
@@ -81,7 +85,9 @@ function showView(name) {
   });
 
   $("overview-view")?.classList.toggle("hidden", name !== "overview");
-  $("module-view")?.classList.toggle("hidden", name === "overview");
+  $("members-view")?.classList.toggle("hidden", name !== "members");
+  $("module-view")?.classList.toggle("hidden", name === "overview" || name === "members");
+  if (name === "members" && memberPageData.length === 0) void loadMembers(true);
   setText("breadcrumb-current", title);
   setText("page-title", name === "overview" ? "Administration overview" : title);
   setText("page-description", description);
@@ -471,8 +477,114 @@ async function refreshDashboardStatus() {
   }
 }
 
+
+function formatMemberDate(value) {
+  if (!value) return "—";
+  const date = new Date(Number(value));
+  return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+}
+function renderMembers() {
+  const body = $("members-table-body");
+  if (!body) return;
+  const term = ($("member-search")?.value || "").trim().toLowerCase();
+  const filtered = memberPageData.filter((member) =>
+    (member.displayName || "").toLowerCase().includes(term) ||
+    (member.email || "").toLowerCase().includes(term)
+  );
+  body.replaceChildren();
+  if (!filtered.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.className = "members-empty";
+    cell.textContent = term ? "No matching members on this page." : "No member accounts were returned.";
+    row.append(cell); body.append(row);
+  } else {
+    filtered.forEach((member) => {
+      const row = document.createElement("tr");
+      const identity = document.createElement("td");
+      const name = document.createElement("b");
+      name.className = "member-name";
+      name.textContent = member.displayName || "Unnamed member";
+      const email = document.createElement("small");
+      email.textContent = member.email || "No email address";
+      identity.append(name, email);
+      const account = document.createElement("td");
+      account.textContent = member.emailVerified ? "Email verified" : "Not verified";
+      const joined = document.createElement("td");
+      joined.textContent = formatMemberDate(member.createdAt);
+      const last = document.createElement("td");
+      last.textContent = formatMemberDate(member.lastLoginAt);
+      const status = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = "member-status " + (member.disabled ? "is-disabled" : "is-active");
+      pill.textContent = member.disabled ? "Disabled" : "Active";
+      status.append(pill);
+      row.append(identity, account, joined, last, status);
+      body.append(row);
+    });
+  }
+  setText("members-count", filtered.length + " shown · " + memberPageData.length + " loaded");
+  setText("members-page-label", "Page " + (memberPageIndex + 1));
+  if ($("members-prev")) $("members-prev").disabled = memberPageIndex === 0;
+  if ($("members-next")) $("members-next").disabled = !memberNextToken;
+}
+async function loadMembers(reset = false) {
+  if (!sessionVerified || !currentUser) return;
+  if (reset) { memberPageTokens = [null]; memberPageIndex = 0; memberPageData = []; memberNextToken = null; }
+  const body = $("members-table-body");
+  if (body) {
+    body.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5; cell.className = "members-empty"; cell.textContent = "Loading member accounts…";
+    row.append(cell); body.append(row);
+  }
+  setText("members-count", "Loading directory…");
+  try {
+    const token = await currentUser.getIdToken();
+    const url = new URL(API_BASE + "/admin/members");
+    url.searchParams.set("limit", "50");
+    if (memberPageTokens[memberPageIndex]) url.searchParams.set("pageToken", memberPageTokens[memberPageIndex]);
+    const response = await fetchWithTimeout(url.toString(), {
+      method: "GET",
+      headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+      cache: "no-store", credentials: "omit", redirect: "error"
+    }, 20000);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !Array.isArray(data.members)) throw new Error(data.error || ("Member directory returned HTTP " + response.status + "."));
+    memberPageData = data.members;
+    memberNextToken = data.nextPageToken || null;
+    renderMembers();
+  } catch (error) {
+    if (body) {
+      body.replaceChildren();
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 5; cell.className = "members-empty members-error";
+      cell.textContent = error?.message || "Member directory could not be loaded.";
+      row.append(cell); body.append(row);
+    }
+    setText("members-count", "Directory unavailable");
+  }
+}
+function setupMemberDirectory() {
+  $("member-search")?.addEventListener("input", renderMembers);
+  $("refresh-members")?.addEventListener("click", () => void loadMembers(true));
+  $("members-prev")?.addEventListener("click", () => {
+    if (memberPageIndex <= 0) return;
+    memberPageIndex -= 1; void loadMembers(false);
+  });
+  $("members-next")?.addEventListener("click", () => {
+    if (!memberNextToken) return;
+    memberPageTokens[memberPageIndex + 1] = memberNextToken;
+    memberPageIndex += 1; void loadMembers(false);
+  });
+}
+
 function start() {
   setupNavigation();
+  setupMemberDirectory();
 
   const refreshButton = $("refresh-dashboard");
   refreshButton?.addEventListener("click", () => {
