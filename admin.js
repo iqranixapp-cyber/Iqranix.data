@@ -520,6 +520,12 @@ function renderMembers() {
   } else {
     filtered.forEach((member) => {
       const row = document.createElement("tr");
+      row.className = "member-row";
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.setAttribute("aria-label", "View member details");
+      row.addEventListener("click", () => openMemberDetails(member));
+      row.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openMemberDetails(member); } });
       const identity = document.createElement("td");
       const name = document.createElement("b");
       name.className = "member-name";
@@ -587,7 +593,10 @@ async function loadMembers(reset = false) {
   }
 }
 function setupMemberDirectory() {
-  $("member-search")?.addEventListener("input", renderMembers);\n  $("close-member-detail")?.addEventListener("click", closeMemberDetails);\n  $("member-detail-backdrop")?.addEventListener("click", (event) => { if (event.target?.id === "member-detail-backdrop") closeMemberDetails(); });\n  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMemberDetails(); });
+  $("member-search")?.addEventListener("input", renderMembers);
+  $("close-member-detail")?.addEventListener("click", closeMemberDetails);
+  $("member-detail-backdrop")?.addEventListener("click", (event) => { if (event.target?.id === "member-detail-backdrop") closeMemberDetails(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMemberDetails(); });\n  $("close-member-detail")?.addEventListener("click", closeMemberDetails);\n  $("member-detail-backdrop")?.addEventListener("click", (event) => { if (event.target?.id === "member-detail-backdrop") closeMemberDetails(); });\n  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMemberDetails(); });
   $("refresh-members")?.addEventListener("click", () => void loadMembers(true));
   $("members-prev")?.addEventListener("click", () => {
     if (memberPageIndex <= 0) return;
