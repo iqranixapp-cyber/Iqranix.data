@@ -425,6 +425,17 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             `${next.date === dateKey(new Date()) ? "Today" : "Tomorrow"} • ${next.label} is next. Android scheduling depends on device permissions and battery settings.`);
     }
 
+    function getPrayerReminder(prayerKey) {
+        const reminders = {
+            fajr: "“The recitation of dawn is ever witnessed.” — Qur’an 17:78. Begin your day with Fajr and remembrance of Allah.",
+            dhuhr: "“Establish prayer at the decline of the sun...” — Qur’an 17:78. Pause your day for Dhuhr and turn back to Allah.",
+            asr: "“Guard strictly the prayers, especially the middle prayer.” — Qur’an 2:238. Protect your Asr from the day’s distractions.",
+            maghrib: "“Establish prayer at the two ends of the day and in the early part of the night.” — Qur’an 11:114. Welcome Maghrib with gratitude.",
+            isha: "The Prophet ﷺ taught that Isha and Fajr carry great reward for those who attend them. — Sahih al-Bukhari 657. End your day with Isha."
+        };
+        return reminders[prayerKey] || "It is time to pause, remember Allah and establish your prayer.";
+    }
+
     function makeNotificationEvents(todaySchedule, tomorrowSchedule) {
         const now = new Date();
         const events = [];
@@ -441,9 +452,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                     key: prayer.key,
                     at,
                     title: `${prayer.label} prayer`,
-                    body: prayer.label === "Fajr"
-                        ? "A gentle reminder: it is time for Fajr."
-                        : `A gentle reminder: it is time for ${prayer.label}.`,
+                    body: getPrayerReminder(prayer.key),
                     schedule: { at },
                     channelId: CHANNEL_ID,
                     extra: {
