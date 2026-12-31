@@ -596,7 +596,7 @@ function setupMemberDirectory() {
   $("member-search")?.addEventListener("input", renderMembers);
   $("close-member-detail")?.addEventListener("click", closeMemberDetails);
   $("member-detail-backdrop")?.addEventListener("click", (event) => { if (event.target?.id === "member-detail-backdrop") closeMemberDetails(); });
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMemberDetails(); });\n  $("close-member-detail")?.addEventListener("click", closeMemberDetails);\n  $("member-detail-backdrop")?.addEventListener("click", (event) => { if (event.target?.id === "member-detail-backdrop") closeMemberDetails(); });\n  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMemberDetails(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMemberDetails(); });
   $("refresh-members")?.addEventListener("click", () => void loadMembers(true));
   $("members-prev")?.addEventListener("click", () => {
     if (memberPageIndex <= 0) return;
