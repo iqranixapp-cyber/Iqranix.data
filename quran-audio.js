@@ -153,7 +153,7 @@ const IQRANIX_RECITERS = {
     key: "bukhatir",
     name: "Salah Bukhatir",
     source: "mp3quran",
-    mp3Name: "Slaah Bukhatir",
+    mp3Name: "Salah Bukhatir",
     image: "reciter-salah-bukhatir.jpg",
     style: "Murattal"
   }
@@ -281,12 +281,15 @@ function setupReciterSelection() {
         }
       }
 
-      // Save the selected reciter.
+      // Save the selected reciter before navigating.
       saveSelectedReciter(reciter);
 
-      // Keep the existing destination URL.
+      // Keep the existing destination URL and explicitly navigate.
+      // This makes the full card reliably tappable on mobile browsers.
+      event.preventDefault();
+
       const destination = new URL(
-        this.href,
+        this.getAttribute("href"),
         window.location.href
       );
 
@@ -295,7 +298,7 @@ function setupReciterSelection() {
         reciter.key
       );
 
-      this.href = destination.href;
+      window.location.assign(destination.href);
     });
   });
 }
