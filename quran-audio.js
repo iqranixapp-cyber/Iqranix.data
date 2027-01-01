@@ -102,6 +102,60 @@ const IQRANIX_RECITERS = {
     apiId: 5,
     image: "reciter-hani-ar-rifai.jpg",
     style: "Murattal"
+  },
+
+  bader: {
+    key: "bader",
+    name: "Bader Alturki",
+    source: "mp3quran",
+    mp3Name: "Bader Alturki",
+    image: "reciter-bader-alturki.jpg",
+    style: "Murattal"
+  },
+
+  johny: {
+    key: "johny",
+    name: "Abdullah Al-Johany",
+    source: "mp3quran",
+    mp3Name: "Abdullah Al-Johany",
+    image: "reciter-abdullah-al-johany.jpg",
+    style: "Murattal"
+  },
+
+  qatami: {
+    key: "qatami",
+    name: "Nasser Alqatami",
+    source: "mp3quran",
+    mp3Name: "Nasser Alqatami",
+    image: "reciter-nasser-alqatami.jpg",
+    style: "Murattal"
+  },
+
+  arkani: {
+    key: "arkani",
+    name: "Abdulwali Al-Arkani",
+    source: "mp3quran",
+    mp3Name: "Abdulwali Al-Arkani",
+    image: "reciter-abdulwali-al-arkani.jpg",
+    style: "Murattal"
+  },
+
+  balilah: {
+    key: "balilah",
+    name: "Bandar Balilah",
+    source: "mp3quran",
+    mp3Name: "Bandar Balilah",
+    image: "reciter-bandar-balilah.jpg",
+    style: "Murattal"
+  },
+
+  bukhatir: {
+    key: "bukhatir",
+    name: "Salah Bukhatir",
+    source: "mp3quran",
+    mp3Name: "Slaah Bukhatir",
+    image: "reciter-salah-bukhatir.jpg",
+    style: "Murattal"
   }
 };
 
@@ -209,20 +263,22 @@ function setupReciterSelection() {
         return;
       }
 
-      // Confirm that the HTML and JavaScript IDs match.
-      const htmlApiId = Number(
-        this.dataset.reciterId
-      );
+      // Confirm the selected audio source and catalogue entry match.
+      const htmlSource = this.dataset.reciterSource || "quran-foundation";
 
-      if (htmlApiId !== reciter.apiId) {
-        event.preventDefault();
-
-        console.error(
-          "IQRANIX: Reciter ID mismatch:",
-          reciterKey
-        );
-
-        return;
+      if (reciter.source === "mp3quran") {
+        if (htmlSource !== "mp3quran") {
+          event.preventDefault();
+          console.error("IQRANIX: Reciter source mismatch:", reciterKey);
+          return;
+        }
+      } else {
+        const htmlApiId = Number(this.dataset.reciterId);
+        if (htmlSource !== "quran-foundation" || htmlApiId !== reciter.apiId) {
+          event.preventDefault();
+          console.error("IQRANIX: Reciter ID/source mismatch:", reciterKey);
+          return;
+        }
       }
 
       // Save the selected reciter.
@@ -254,7 +310,7 @@ function initializeQuranReciters() {
   setupReciterSelection();
 
   console.log(
-    "IQRANIX Quran Audio: 12 reciters loaded."
+    "IQRANIX Quran Audio: 18 reciters loaded (12 Quran Foundation + 6 MP3Quran)."
   );
 }
 
