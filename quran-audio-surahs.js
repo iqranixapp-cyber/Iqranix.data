@@ -842,10 +842,16 @@ async function loadMp3QuranRecordings(signal) {
   const wantedName = normalizeReciterName(queryName);
 
   const reciter = reciters.find(item => {
-    const latin = normalizeReciterName(item.name_latin);
-    const english = normalizeReciterName(item.name);
-    return latin === wantedName || english === wantedName ||
-      latin.includes(wantedName) || wantedName.includes(latin);
+    const names = [
+      normalizeReciterName(item.name_latin),
+      normalizeReciterName(item.name)
+    ].filter(Boolean);
+
+    return names.some(name =>
+      name === wantedName ||
+      name.includes(wantedName) ||
+      wantedName.includes(name)
+    );
   });
 
   if (!reciter || !reciter.code) {
