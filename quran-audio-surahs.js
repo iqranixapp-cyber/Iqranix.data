@@ -886,22 +886,32 @@ async function loadMp3QuranRecordings(signal) {
   );
 
   const detail = detailResult.data || {};
-  const audioBase = detail.audio && detail.audio.base;
-  const originalPattern = detail.audio && detail.audio.files &&
-    detail.audio.files.original;
+  const audio = detail.audio || detail;
+  const audioBase = audio.base || "";
+  const originalFile = audio.files && audio.files.original;
+  // v4 may return files.original as either a URL string or an object
+  // containing its URL. Accept both documented response representations.
+  const originalPattern = typeof originalFile === "string"
+    ? originalFile
+    : (originalFile && typeof originalFile.url === "string"
+        ? originalFile.url
+        : "");
 
-  if (typeof audioBase !== "string" || typeof originalPattern !== "string") {
-    throw new Error(`MP3Quran did not return a usable audio file pattern for ${selectedReciter.name}.`);
+  if (!originalPattern) {
+    throw new Error(`MP3Quran did not return an original audio URL pattern for ${selectedReciter.name}.`);
   }
 
   const coverage = chosen.coverage.surahs;
   const surahNumbers = new Set(coverage.map(Number));
+  const normalizedBase = typeof audioBase === "string"
+    ? (audioBase && !audioBase.endsWith("/") ? audioBase + "/" : audioBase)
+    : "";
 
   return {
     reciterCode: reciter.code,
     recitationCode: chosen.code,
     surahNumbers,
-    audioBase: audioBase.endsWith("/") ? audioBase : audioBase + "/",
+    audioBase: normalizedBase,
     audioPattern: originalPattern
   };
 }
@@ -919,7 +929,9 @@ function matchMp3QuranSurahs(chapters, collection) {
         padded
       );
 
-      const audioUrl = collection.audioBase + filename;
+      const audioUrl = /^https:\/\//i.test(filename)
+        ? filename
+        : collection.audioBase + filename;
 
       return {
         id: chapterId,
