@@ -2133,3 +2133,44 @@ body.light-theme .guard-swalah-corner { color: rgba(128,91,25,.6); }
 /* Lazy-load Home card artwork only as it approaches the viewport. */
 .community-card.home-media-ready, .kids-card.home-media-ready, .discovery-card.home-media-ready { background-image: var(--home-lazy-image); }
 .hero-cinematic-video { background: #07172F; }
+
+
+/* GUARD MY SWALAH — render the uploaded feature artwork */
+.guard-swalah-card {
+    gap: 15px;
+}
+.guard-swalah-art {
+    position: relative;
+    display: block;
+    flex: 0 0 clamp(118px, 36%, 250px);
+    width: clamp(118px, 36%, 250px);
+    height: 142px;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid rgba(232,204,145,.42);
+    border-radius: 15px;
+    background: #0b2040;
+    box-shadow: 0 8px 22px rgba(0,0,0,.22);
+}
+.guard-swalah-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+@media (max-width: 420px) {
+    .guard-swalah-art {
+        flex-basis: 38%;
+        width: 38%;
+        height: 126px;
+        border-radius: 13px;
+    }
+}
+@media (max-width: 340px) {
+    .guard-swalah-art {
+        flex-basis: 36%;
+        width: 36%;
+        height: 116px;
+    }
+}
