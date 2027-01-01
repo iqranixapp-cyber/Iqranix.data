@@ -835,5 +835,41 @@
     <!-- HOME JAVASCRIPT -->
     <script type="module" src="home.js?v=20270101-hijri-consistency1"></script>
 
+
+<!-- IQRANIX HOME → SANA AS-SAMAA STORE: horizontal right-swipe navigation -->
+<script>
+(function () {
+  "use strict";
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // The gesture remains available; no visual transition is imposed.
+  }
+  var startX = 0;
+  var startY = 0;
+  var tracking = false;
+  var threshold = 105;
+  document.addEventListener("touchstart", function (event) {
+    if (!event.touches || event.touches.length !== 1) { tracking = false; return; }
+    var target = event.target;
+    if (target && target.closest && target.closest("a,button,input,textarea,select,[contenteditable='true'],.side-menu")) {
+      tracking = false;
+      return;
+    }
+    startX = event.touches[0].clientX;
+    startY = event.touches[0].clientY;
+    tracking = startX > 24;
+  }, { passive: true });
+  document.addEventListener("touchend", function (event) {
+    if (!tracking || !event.changedTouches || event.changedTouches.length !== 1) return;
+    tracking = false;
+    var dx = event.changedTouches[0].clientX - startX;
+    var dy = event.changedTouches[0].clientY - startY;
+    if (dx >= threshold && Math.abs(dy) < 85 && dx > Math.abs(dy) * 1.25) {
+      window.location.href = "sana-as-samaa.html";
+    }
+  }, { passive: true });
+  document.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
+})();
+</script>
+
 </body>
 </html>
