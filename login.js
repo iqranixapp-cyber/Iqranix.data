@@ -210,7 +210,9 @@ async function routeAuthenticatedUser(user) {
             );
 
             pageLeaving = true;
-            window.location.replace("index.html");
+            const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+            const safeReturnTo = returnTo && /^[a-zA-Z0-9_-]+\\.html(?:\\?[a-zA-Z0-9_=&%-]*)?$/.test(returnTo) ? returnTo : "index.html";
+            window.location.replace(safeReturnTo);
 
         } catch (error) {
             console.error("Profile verification failed:", error);
