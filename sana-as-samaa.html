@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07172F">
+  <meta name="description" content="Sana As-Samaa Store — discover local listings and connect with buyers and sellers. Powered by IQRANIX.">
+  <title>Sana As-Samaa Store • IQRANIX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sana-as-samaa.css?v=20270101-1">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+  <header class="store-header">
+    <a class="store-brand" href="index.html" aria-label="Back to IQRANIX Home"><span class="brand-symbol"><i class="fa-solid fa-star-and-crescent"></i></span><span><strong>SANA AS-SAMAA</strong><small>STORE · POWERED BY IQRANIX</small></span></a>
+    <a class="home-link" href="index.html"><i class="fa-solid fa-house"></i><span>Home</span></a>
+  </header>
+
+  <main>
+    <section class="welcome" aria-label="Welcome to Sana As-Samaa Store">
+      <video id="store-welcome-video" class="welcome-video" muted playsinline autoplay loop preload="metadata" poster="sana-as-samaa-poster.webp" aria-label="Cinematic welcome to Sana As-Samaa Store">
+        <source src="sana-as-samaa-welcome.mp4" type="video/mp4">
+      </video>
+      <div class="welcome-shade"></div>
+      <div class="welcome-copy">
+        <span class="welcome-kicker">A MARKETPLACE BY IQRANIX</span>
+        <h1>Sana As-Samaa<br><em>Store</em></h1>
+        <p>Discover something meaningful. Connect with someone nearby.</p>
+        <a class="welcome-cta" href="#marketplace">Explore the marketplace <i class="fa-solid fa-arrow-down"></i></a>
+        <span class="powered">POWERED BY <b>IQRANIX</b></span>
+      </div>
+      <button class="sound-toggle" id="welcome-sound" type="button" aria-label="Video is muted" aria-pressed="false"><i class="fa-solid fa-volume-xmark"></i></button>
+      <span class="video-note" id="video-note">Cinematic welcome · video may take a moment to load</span>
+    </section>
+
+    <section class="marketplace" id="marketplace">
+      <div class="market-intro">
+        <span class="eyebrow">THE IQRANIX MARKETPLACE</span>
+        <h2>Discover. Connect. Trade.</h2>
+        <p>Find local listings or share something you have for sale.</p>
+      </div>
+
+      <form class="search-panel" id="store-search" role="search">
+        <label class="location-field"><i class="fa-solid fa-location-dot"></i><span><small>YOUR LOCATION</small><input id="store-location" type="text" autocomplete="address-level2" placeholder="Town, area or county"></span></label>
+        <label class="query-field"><i class="fa-solid fa-magnifying-glass"></i><input id="store-query" type="search" placeholder="What are you looking for?" aria-label="Search listings"></label>
+        <button type="submit" class="search-button">Search</button>
+      </form>
+
+      <div class="section-title"><h2>Browse categories</h2><span>Explore</span></div>
+      <div class="category-grid" id="store-categories">
+        <a href="#listings" data-category="Vehicles"><i class="fa-solid fa-car-side"></i><span>Vehicles</span></a>
+        <a href="#listings" data-category="Property"><i class="fa-solid fa-house"></i><span>Property</span></a>
+        <a href="#listings" data-category="Phones"><i class="fa-solid fa-mobile-screen-button"></i><span>Phones</span></a>
+        <a href="#listings" data-category="Electronics"><i class="fa-solid fa-laptop"></i><span>Electronics</span></a>
+        <a href="#listings" data-category="Home"><i class="fa-solid fa-couch"></i><span>Home</span></a>
+        <a href="#listings" data-category="Fashion"><i class="fa-solid fa-shirt"></i><span>Fashion</span></a>
+        <a href="#listings" data-category="Books"><i class="fa-solid fa-book-open"></i><span>Books</span></a>
+        <a href="#listings" data-category="Services"><i class="fa-solid fa-screwdriver-wrench"></i><span>Services</span></a>
+        <a href="#listings" data-category="Other"><i class="fa-solid fa-ellipsis"></i><span>Other</span></a>
+      </div>
+
+      <section class="listings-section" id="listings">
+        <div class="section-title"><h2 id="listing-heading">Explore adverts</h2><span id="listing-filter">All categories</span></div>
+        <div class="empty-listings"><span class="empty-icon"><i class="fa-solid fa-store"></i></span><h3>Your marketplace starts here</h3><p>Listings will appear here as sellers publish adverts. Browse by category or be the first to share a listing.</p></div>
+      </section>
+
+      <section class="seller-banner">
+        <div><span class="eyebrow">HAVE SOMETHING TO OFFER?</span><h2>Let people discover it.</h2><p>Create an advert and connect directly with interested buyers.</p></div>
+        <a href="sana-as-samaa-post.html" class="post-button"><i class="fa-solid fa-plus"></i> Post an advert</a>
+      </section>
+
+      <aside class="safety-notice" aria-label="Marketplace safety notice">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div><strong>Buy and sell with care</strong><p>Sana As-Samaa Store connects buyers and sellers. IQRANIX does not process payments, hold funds, verify every transaction or guarantee the conduct of users. Independently check the item and seller, meet safely where appropriate, and never share passwords or verification codes.</p></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="store-footer"><strong>SANA AS-SAMAA STORE</strong><span>POWERED BY IQRANIX</span><a href="index.html">Return to IQRANIX</a></footer>
+  <script src="sana-as-samaa.js?v=20270101-1"></script>
+</body>
+</html>
