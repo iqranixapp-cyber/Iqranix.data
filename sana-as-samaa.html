@@ -9,32 +9,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="sana-as-samaa.css?v=20270101-1">
+  <link rel="stylesheet" href="sana-as-samaa.css?v=20270101-2">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
-<body>
+<body class="store-intro-active">
+  <section class="store-welcome-screen" id="store-welcome-screen" aria-label="Sana As-Samaa Store welcome">
+    <div class="intro-heading"><span class="intro-greeting">ASSALAM ALAIKUM</span><h1>Welcome</h1></div>
+    <div class="intro-video-frame">
+      <video id="store-welcome-video" class="intro-video" muted playsinline autoplay preload="auto" aria-label="Cinematic introduction to Sana As-Samaa Store">
+        <source src="sana-as-samaa-welcome.mp4" type="video/mp4">
+      </video>
+      <button class="intro-sound-toggle" id="welcome-sound" type="button" aria-label="Turn video sound on" aria-pressed="false"><i class="fa-solid fa-volume-xmark"></i></button>
+    </div>
+    <div class="intro-footer-copy"><h2>Your beloved Islamic store</h2><p>POWERED BY <strong>IQRANIX</strong></p></div>
+    <span class="intro-loading-line" aria-hidden="true"></span>
+  </section>
   <header class="store-header">
     <a class="store-brand" href="index.html" aria-label="Back to IQRANIX Home"><span class="brand-symbol"><i class="fa-solid fa-star-and-crescent"></i></span><span><strong>SANA AS-SAMAA</strong><small>STORE · POWERED BY IQRANIX</small></span></a>
     <a class="home-link" href="index.html"><i class="fa-solid fa-house"></i><span>Home</span></a>
   </header>
 
   <main>
-    <section class="welcome" aria-label="Welcome to Sana As-Samaa Store">
-      <video id="store-welcome-video" class="welcome-video" muted playsinline autoplay loop preload="metadata" poster="sana-as-samaa-poster.webp" aria-label="Cinematic welcome to Sana As-Samaa Store">
-        <source src="sana-as-samaa-welcome.mp4" type="video/mp4">
-      </video>
-      <div class="welcome-shade"></div>
-      <div class="welcome-copy">
-        <span class="welcome-kicker">A MARKETPLACE BY IQRANIX</span>
-        <h1>Sana As-Samaa<br><em>Store</em></h1>
-        <p>Discover something meaningful. Connect with someone nearby.</p>
-        <a class="welcome-cta" href="#marketplace">Explore the marketplace <i class="fa-solid fa-arrow-down"></i></a>
-        <span class="powered">POWERED BY <b>IQRANIX</b></span>
-      </div>
-      <button class="sound-toggle" id="welcome-sound" type="button" aria-label="Video is muted" aria-pressed="false"><i class="fa-solid fa-volume-xmark"></i></button>
-      <span class="video-note" id="video-note">Cinematic welcome · video may take a moment to load</span>
-    </section>
-
     <section class="marketplace" id="marketplace">
       <div class="market-intro">
         <span class="eyebrow">THE IQRANIX MARKETPLACE</span>
@@ -79,6 +74,6 @@
   </main>
 
   <footer class="store-footer"><strong>SANA AS-SAMAA STORE</strong><span>POWERED BY IQRANIX</span><a href="index.html">Return to IQRANIX</a></footer>
-  <script src="sana-as-samaa.js?v=20270101-1"></script>
+  <script src="sana-as-samaa.js?v=20270101-2"></script>
 </body>
 </html>
