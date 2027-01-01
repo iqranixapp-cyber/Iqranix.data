@@ -242,67 +242,40 @@ function setupReciterImages() {
 ========================================================= */
 
 function setupReciterSelection() {
-  const cards = document.querySelectorAll(
-    ".reciter-card"
-  );
+  const cards = document.querySelectorAll(".reciter-card");
 
-  cards.forEach((card) => {
-    card.addEventListener("click", function (event) {
+  cards.forEach(card => {
+    card.addEventListener("click", function () {
       const reciterKey = this.dataset.reciter;
-
       const reciter = IQRANIX_RECITERS[reciterKey];
 
       if (!reciter) {
-        event.preventDefault();
-
-        console.error(
-          "IQRANIX: Unknown reciter:",
-          reciterKey
-        );
-
+        console.error("IQRANIX: Unknown reciter:", reciterKey);
         return;
       }
 
-      // Confirm the selected audio source and catalogue entry match.
       const htmlSource = this.dataset.reciterSource || "quran-foundation";
 
       if (reciter.source === "mp3quran") {
         if (htmlSource !== "mp3quran") {
-          event.preventDefault();
           console.error("IQRANIX: Reciter source mismatch:", reciterKey);
           return;
         }
       } else {
         const htmlApiId = Number(this.dataset.reciterId);
         if (htmlSource !== "quran-foundation" || htmlApiId !== reciter.apiId) {
-          event.preventDefault();
           console.error("IQRANIX: Reciter ID/source mismatch:", reciterKey);
           return;
         }
       }
 
-      // Save the selected reciter before navigating.
+      // Save the selection, but let the real anchor navigate naturally.
+      // Avoid preventDefault/location.assign, which can interfere with taps
+      // in embedded Android browsers and WebViews.
       saveSelectedReciter(reciter);
-
-      // Keep the existing destination URL and explicitly navigate.
-      // This makes the full card reliably tappable on mobile browsers.
-      event.preventDefault();
-
-      const destination = new URL(
-        this.getAttribute("href"),
-        window.location.href
-      );
-
-      destination.searchParams.set(
-        "reciter",
-        reciter.key
-      );
-
-      window.location.assign(destination.href);
-    });
+    }, { passive: true });
   });
 }
-
 
 /* =========================================================
    INITIALIZATION
