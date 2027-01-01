@@ -140,7 +140,7 @@ const RECITERS = {
   bukhatir: {
     name: "Salah Bukhatir",
     source: "mp3quran",
-    mp3Name: "Slaah Bukhatir",
+    mp3Name: "Salah Bukhatir",
     apiId: null,
     image: "reciter-salah-bukhatir.jpg"
   }
