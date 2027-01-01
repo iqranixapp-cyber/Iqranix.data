@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07172f">
+<title>Post an Advert | Sana As-Samaa Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sana-as-samaa-post.css?v=20270101-1">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="sana-as-samaa.html"><span class="mark">✦</span><span><strong>SANA AS-SAMAA</strong><small>STORE · POWERED BY IQRANIX</small></span></a><a class="back" href="sana-as-samaa.html">Back to store</a></header>
+<main class="page">
+<section class="intro"><span class="eyebrow">SELL WITHIN THE IQRANIX COMMUNITY</span><h1>Post an advert</h1><p>Share clear details and genuine photos so interested buyers know exactly what you are offering.</p></section>
+<section class="notice"><strong><span>ⓘ</span> Before you publish</strong><p>You must be signed in to an active IQRANIX account. IQRANIX connects buyers and sellers but does not process payments or guarantee transactions. Only post items you are authorised to offer.</p></section>
+<form id="ad-form" class="form-card">
+<div class="form-section"><h2>Item information</h2><label>Advert title <span>*</span><input id="ad-title" maxlength="90" required placeholder="e.g. Samsung Galaxy phone"></label><label>Category <span>*</span><select id="ad-category" required><option value="">Choose a category</option><option>Vehicles</option><option>Property</option><option>Phones</option><option>Electronics</option><option>Home</option><option>Fashion</option><option>Books</option><option>Services</option><option>Other</option></select></label><label>Description <span>*</span><textarea id="ad-description" rows="6" maxlength="4000" required placeholder="Describe the item, key features, what is included, and any important details."></textarea><small class="hint">Be accurate and mention any faults or limitations.</small></label><label>Condition <span>*</span><select id="ad-condition" required><option value="">Choose condition</option><option>New</option><option>Used - like new</option><option>Used - good</option><option>Used - fair</option><option>Refurbished</option><option>Not applicable</option></select></label></div>
+<div class="form-section"><h2>Photos</h2><p class="section-help">Upload 1–8 clear photos of the actual item. The first photo becomes the main advert image.</p><label class="upload-box" for="ad-images"><span class="upload-icon">＋</span><strong>Add item photos</strong><small>JPG, PNG or WEBP · up to 8 photos · 10 MB each</small></label><input id="ad-images" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><div id="image-preview" class="image-preview"></div><p id="image-help" class="field-message" aria-live="polite"></p></div>
+<div class="form-section"><h2>Price and location</h2><div class="two-col"><label>Asking price <span>*</span><input id="ad-price" type="number" min="0" step="0.01" required placeholder="0.00"></label><label>Currency <span>*</span><select id="ad-currency" required><option value="KES">KES — Kenyan Shilling</option><option value="USD">USD — US Dollar</option><option value="GBP">GBP — Pound Sterling</option><option value="EUR">EUR — Euro</option><option value="TZS">TZS — Tanzanian Shilling</option><option value="UGX">UGX — Ugandan Shilling</option><option value="NGN">NGN — Nigerian Naira</option><option value="AED">AED — UAE Dirham</option><option value="SAR">SAR — Saudi Riyal</option><option value="INR">INR — Indian Rupee</option><option value="PKR">PKR — Pakistani Rupee</option><option value="ZAR">ZAR — South African Rand</option><option value="CAD">CAD — Canadian Dollar</option><option value="AUD">AUD — Australian Dollar</option></select></label></div><label>Item location <span>*</span><input id="ad-location" maxlength="120" required placeholder="Town, area or region (no precise home address)"></label><label class="check-row"><input id="ad-negotiable" type="checkbox"><span>Price is negotiable</span></label></div>
+<div class="form-section"><h2>How buyers can contact you</h2><p class="section-help">IQRANIX Messages requires an active IQRANIX account. You may also choose to publish contact details for buyers who prefer contacting you outside IQRANIX.</p><label class="check-row"><input id="ad-iqranix-contact" type="checkbox" checked disabled><span>Allow signed-in buyers to message me through IQRANIX</span></label><label>Optional public contact details<input id="ad-contact" maxlength="100" placeholder="Phone number or other contact method (optional)"></label><small class="hint">Only enter details you are comfortable making public. Do not include passwords or verification codes.</small></div>
+<div class="form-actions"><p id="form-status" class="field-message" role="status" aria-live="polite"></p><button id="publish-ad" type="submit">Publish advert <span>→</span></button><a href="sana-as-samaa.html">Cancel</a></div>
+</form>
+<footer> SANA AS-SAMAA STORE <span>· POWERED BY IQRANIX</span></footer>
+</main>
+<script type="module" src="sana-as-samaa-post.js?v=20270101-1"></script>
+</body></html>
