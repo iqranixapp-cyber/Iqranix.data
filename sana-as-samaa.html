@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="sana-as-samaa.css?v=20270101-2">
+  <link rel="stylesheet" href="sana-as-samaa.css?v=20270101-3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body class="store-intro-active">
@@ -38,10 +38,14 @@
       </div>
 
       <form class="search-panel" id="store-search" role="search">
-        <label class="location-field"><i class="fa-solid fa-location-dot"></i><span><small>YOUR LOCATION</small><input id="store-location" type="text" autocomplete="address-level2" placeholder="Town, area or county"></span></label>
-        <label class="query-field"><i class="fa-solid fa-magnifying-glass"></i><input id="store-query" type="search" placeholder="What are you looking for?" aria-label="Search listings"></label>
+        <label class="query-field"><i class="fa-solid fa-magnifying-glass"></i><input id="store-query" type="search" placeholder="Search items, brands or keywords" aria-label="Search adverts"></label>
         <button type="submit" class="search-button">Search</button>
       </form>
+      <div class="seller-search-row">
+        <i class="fa-regular fa-user"></i>
+        <input id="seller-query" type="search" placeholder="Find adverts by seller name" aria-label="Search seller name">
+        <button id="seller-search-clear" type="button" aria-label="Clear seller search">Clear</button>
+      </div>
 
       <div class="section-title"><h2>Browse categories</h2><span>Explore</span></div>
       <div class="category-grid" id="store-categories">
@@ -57,8 +61,9 @@
       </div>
 
       <section class="listings-section" id="listings">
-        <div class="section-title"><h2 id="listing-heading">Explore adverts</h2><span id="listing-filter">All categories</span></div>
-        <div class="empty-listings"><span class="empty-icon"><i class="fa-solid fa-store"></i></span><h3>Your marketplace starts here</h3><p>Listings will appear here as sellers publish adverts. Browse by category or be the first to share a listing.</p></div>
+        <div class="section-title listing-toolbar"><div><h2 id="listing-heading">Explore adverts</h2><span id="listing-filter">All categories</span></div><label class="sort-control">Sort by <select id="listing-sort" aria-label="Sort adverts"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="price-low">Lowest price</option><option value="price-high">Highest price</option></select></label></div>
+        <div class="listing-grid" id="listing-grid"></div>
+        <div class="empty-listings" id="listing-empty"><span class="empty-icon"><i class="fa-solid fa-store"></i></span><h3>Your marketplace starts here</h3><p>Listings will appear here as sellers publish adverts. Browse by category or be the first to share a listing.</p></div>
       </section>
 
       <section class="seller-banner">
@@ -74,6 +79,6 @@
   </main>
 
   <footer class="store-footer"><strong>SANA AS-SAMAA STORE</strong><span>POWERED BY IQRANIX</span><a href="index.html">Return to IQRANIX</a></footer>
-  <script src="sana-as-samaa.js?v=20270101-2"></script>
+  <script src="sana-as-samaa.js?v=20270101-3"></script>
 </body>
 </html>
