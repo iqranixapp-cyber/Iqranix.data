@@ -242,38 +242,14 @@ function setupReciterImages() {
 ========================================================= */
 
 function setupReciterSelection() {
-  const cards = document.querySelectorAll(".reciter-card");
-
-  cards.forEach(card => {
-    card.addEventListener("click", function () {
-      const reciterKey = this.dataset.reciter;
-      const reciter = IQRANIX_RECITERS[reciterKey];
-
-      if (!reciter) {
-        console.error("IQRANIX: Unknown reciter:", reciterKey);
-        return;
-      }
-
-      const htmlSource = this.dataset.reciterSource || "quran-foundation";
-
-      if (reciter.source === "mp3quran") {
-        if (htmlSource !== "mp3quran") {
-          console.error("IQRANIX: Reciter source mismatch:", reciterKey);
-          return;
-        }
-      } else {
-        const htmlApiId = Number(this.dataset.reciterId);
-        if (htmlSource !== "quran-foundation" || htmlApiId !== reciter.apiId) {
-          console.error("IQRANIX: Reciter ID/source mismatch:", reciterKey);
-          return;
-        }
-      }
-
-      // Save the selection, but let the real anchor navigate naturally.
-      // Avoid preventDefault/location.assign, which can interfere with taps
-      // in embedded Android browsers and WebViews.
-      saveSelectedReciter(reciter);
-    }, { passive: true });
+  // Reciter cards are real anchors in quran-audio.html.
+  // Do not intercept their click: native navigation is the most reliable
+  // path for Android WebView and mobile browsers.
+  document.querySelectorAll(".reciter-card").forEach(card => {
+    card.removeAttribute("role");
+    card.style.cursor = "pointer";
+    card.style.pointerEvents = "auto";
+    card.setAttribute("draggable", "false");
   });
 }
 
