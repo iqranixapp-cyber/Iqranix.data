@@ -29,15 +29,19 @@
 
 html {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {
   width: 100%;
-  height: 100%;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100%;
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--navy-deep);
   color: var(--white);
   font-family: "DM Sans", sans-serif;
@@ -49,8 +53,8 @@ body {
 .reciters-page {
   position: relative;
   width: 100%;
-  height: 100%;
-  height: 100dvh;
+  min-height: 100dvh;
+  height: auto;
   max-width: 650px;
   margin: 0 auto;
   padding:
@@ -59,7 +63,7 @@ body {
     max(10px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
 
   background:
@@ -217,26 +221,26 @@ body {
 /* RECITER GRID */
 
 .reciters-grid {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(132px, auto);
   column-gap: 12px;
-  row-gap: 5px;
+  row-gap: 12px;
   align-items: center;
   justify-items: center;
-  padding: 5px 0;
-  overflow: hidden;
+  padding: 8px 0 14px;
+  overflow: visible;
 }
 
 /* RECITER CARD */
 
 .reciter-card {
   width: 100%;
-  height: 100%;
-  min-height: 0;
+  height: auto;
+  min-height: 124px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -261,9 +265,10 @@ body {
 
 .reciter-image {
   position: relative;
-  width: clamp(58px, 19vw, 94px);
+  width: clamp(72px, 19vw, 94px);
+  height: clamp(72px, 19vw, 94px);
   aspect-ratio: 1 / 1;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   border-radius: 50%;
   padding: 3px;
   background: linear-gradient(
@@ -353,15 +358,18 @@ body {
   }
 
   .reciters-grid {
-    row-gap: 2px;
+    grid-auto-rows: minmax(112px, auto);
+    row-gap: 8px;
   }
 
   .reciter-card {
-    gap: 4px;
+    min-height: 108px;
+    gap: 5px;
   }
 
   .reciter-image {
-    width: clamp(50px, 16vw, 72px);
+    width: 66px;
+    height: 66px;
   }
 
   .reciter-name {
@@ -388,7 +396,8 @@ body {
   }
 
   .reciter-image {
-    width: 55px;
+    width: 58px;
+    height: 58px;
   }
 
   .reciter-name {
