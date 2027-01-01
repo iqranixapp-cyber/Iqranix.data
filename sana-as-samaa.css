@@ -14,7 +14,7 @@
 .intro-greeting{display:block;color:var(--gold);font-size:clamp(10px,2.5vw,13px);font-weight:700;letter-spacing:clamp(2px,.6vw,4px)}
 .intro-heading h1{font:600 clamp(29px,6vw,48px)/1.1 "Playfair Display",serif;margin:7px 0 0;color:#fff}
 .intro-video-frame{position:relative;width:min(100%,560px);height:min(58svh,58dvh,620px);min-height:180px;display:flex;align-items:center;justify-content:center;background:#020711;border:1px solid rgba(232,204,145,.48);border-radius:16px;overflow:hidden;box-shadow:0 18px 60px #0008}
-.intro-video{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#020711}
+.intro-video{display:block;width:100%;height:100%;object-fit:cover;object-position:center;background:transparent}
 .intro-sound-toggle{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border:1px solid #ffffff70;border-radius:50%;background:#07172fbd;color:#fff;display:grid;place-items:center}
 .intro-footer-copy{text-align:center;flex:0 0 auto}
 .intro-footer-copy h2{font:500 clamp(17px,3.8vw,25px)/1.25 "Playfair Display",serif;color:#f7f0df;margin:0 0 9px}
@@ -26,3 +26,16 @@
 @media(max-width:380px){.store-welcome-screen{gap:14px;padding-left:13px;padding-right:13px}.intro-video-frame{height:min(55svh,55dvh,560px);min-height:160px;border-radius:12px}.intro-heading h1{font-size:30px}.intro-footer-copy h2{font-size:18px}}
 @media(orientation:landscape) and (max-height:520px){.store-welcome-screen{flex-direction:row;gap:clamp(12px,3vw,30px);padding:calc(12px + env(safe-area-inset-top)) 22px calc(12px + env(safe-area-inset-bottom))}.intro-heading,.intro-footer-copy{width:22%;}.intro-heading h1{font-size:clamp(22px,5vh,36px)}.intro-video-frame{width:48%;height:78svh;height:78dvh;min-height:140px}.intro-footer-copy h2{font-size:clamp(14px,3vh,20px)}.intro-footer-copy p{font-size:8px;letter-spacing:1.5px}}
 @media(prefers-reduced-motion:reduce){.store-welcome-screen,.store-header,main,.store-footer{transition:none}.intro-loading-line{animation:none;transform:scaleX(1)}}
+
+/* Marketplace search controls */
+.search-panel{grid-template-columns:minmax(0,1fr) auto}
+.seller-search-row{margin-top:12px;min-height:48px;display:flex;align-items:center;gap:11px;padding:0 15px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--gold2)}
+.seller-search-row input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-size:12px}
+.seller-search-row button{border:0;background:transparent;color:#8b95a4;font-size:11px;font-weight:700;padding:10px}
+.listing-toolbar{align-items:flex-end}
+.listing-toolbar>div{display:flex;flex-direction:column;gap:5px}
+.sort-control{display:flex;align-items:center;gap:7px;color:#7e8998;font-size:10px;white-space:nowrap}
+.sort-control select{max-width:145px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:9px 8px;font-size:10px}
+.listing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.listing-toolbar{align-items:flex-start;flex-direction:column}.sort-control{width:100%;justify-content:flex-end}.sort-control select{max-width:175px}}
+@media(max-width:360px){.sort-control select{max-width:150px}}
