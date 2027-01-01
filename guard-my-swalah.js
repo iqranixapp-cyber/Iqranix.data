@@ -18,8 +18,16 @@ function readPrayerSchedule() {
     const raw = localStorage.getItem("iqranixPrayerSchedule");
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (!data || !data.times || !data.times.Fajr || !data.times.Dhuhr) return null;
-    return data;
+    if (!data || typeof data !== "object") return null;
+
+    // IQRANIX Home publishes the timetable as "timings".
+    // Older/native Guard builds expect the same object as "times".
+    // Accept either key and expose a normalized "times" field.
+    const times = data.times || data.timings;
+    if (!times || !times.Fajr || !times.Dhuhr || !times.Asr ||
+        !times.Maghrib || !times.Isha) return null;
+
+    return { ...data, times };
   } catch (error) {
     console.warn("Could not read IQRANIX prayer timetable", error);
     return null;
