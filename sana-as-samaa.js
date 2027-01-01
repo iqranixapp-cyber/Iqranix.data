@@ -1,23 +1,32 @@
 (function(){
 "use strict";
+var intro=document.getElementById("store-welcome-screen");
 var video=document.getElementById("store-welcome-video");
 var sound=document.getElementById("welcome-sound");
-var note=document.getElementById("video-note");
+var introTimer=null;
+function enterStore(){
+  if(!document.body.classList.contains("store-intro-active"))return;
+  document.body.classList.remove("store-intro-active");
+  if(intro)intro.classList.add("is-leaving");
+  if(video){video.pause();}
+  window.setTimeout(function(){if(intro)intro.hidden=true;},600);
+}
 if(video){
   video.muted=true;
   video.defaultMuted=true;
-  var play=video.play();
-  if(play&&typeof play.catch==="function") play.catch(function(){if(note)note.textContent="Welcome to Sana As-Samaa Store";});
-  video.addEventListener("error",function(){if(note)note.textContent="Welcome to Sana As-Samaa Store";});
-  video.addEventListener("playing",function(){if(note)note.textContent="SANA AS-SAMAA · POWERED BY IQRANIX";});
+  var playPromise=video.play();
+  if(playPromise&&typeof playPromise.catch==="function")playPromise.catch(function(){});
 }
-if(video&&sound){
+if(sound&&video){
   sound.addEventListener("click",function(){
     video.muted=!video.muted;
     sound.setAttribute("aria-pressed",String(!video.muted));
-    sound.setAttribute("aria-label",video.muted?"Video is muted":"Mute welcome video");
+    sound.setAttribute("aria-label",video.muted?"Turn video sound on":"Mute video sound");
     sound.innerHTML=video.muted?'<i class="fa-solid fa-volume-xmark"></i>':'<i class="fa-solid fa-volume-high"></i>';
   });
+}
+if(intro){
+  introTimer=window.setTimeout(enterStore,7000);
 }
 var categoryLinks=document.querySelectorAll("[data-category]");
 var heading=document.getElementById("listing-heading");
