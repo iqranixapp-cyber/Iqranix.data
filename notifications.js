@@ -178,7 +178,11 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
     }
 
     function getFullAdhanPlugin() {
-        return window.IqranixFullAdhan || null;
+        // The native Capacitor plugin is registered as "IqrAdhan".
+        // Keep the explicit legacy bridge as first priority for compatibility.
+        return window.IqranixFullAdhan ||
+            window.Capacitor?.Plugins?.IqrAdhan ||
+            null;
     }
 
     async function nativeCall(method, args) {
@@ -510,7 +514,9 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
             await cancelFullAdhan();
             return { scheduled: 0, disabled: true };
         }
-        if (!fullAdhan || typeof fullAdhan.schedulePrayer !== "function") {
+        if (!fullAdhan ||
+            (typeof fullAdhan.schedule !== "function" &&
+             typeof fullAdhan.schedulePrayer !== "function")) {
             return { scheduled: 0, unavailable: true };
         }
 
@@ -531,11 +537,18 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/f
                 continue;
             }
             if (prayerTime.getTime() <= Date.now()) continue;
-            await fullAdhan.schedulePrayer({
+            const scheduleArgs = {
                 prayer: event.key,
                 adhan: settings.selectedAdhan,
                 at: prayerTime.getTime()
-            });
+            };
+            // Native IqrAdhanPlugin exposes schedule(); older bridge builds
+            // may expose schedulePrayer(). Support both without double scheduling.
+            if (typeof fullAdhan.schedule === "function") {
+                await fullAdhan.schedule(scheduleArgs);
+            } else {
+                await fullAdhan.schedulePrayer(scheduleArgs);
+            }
             scheduled += 1;
         }
         return { scheduled };
