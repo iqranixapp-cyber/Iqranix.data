@@ -416,3 +416,67 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================================
+   RECITER PORTRAIT HARDENING — KEEP EVERY IMAGE CIRCULAR
+   Prevent flex/grid compression on short Android screens.
+========================================================= */
+.reciters-grid {
+  grid-auto-rows: auto !important;
+  align-items: start !important;
+  overflow: visible !important;
+}
+.reciter-card {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.reciter-image {
+  width: 84px !important;
+  height: 84px !important;
+  min-width: 84px !important;
+  min-height: 84px !important;
+  max-width: 84px !important;
+  max-height: 84px !important;
+  aspect-ratio: 1 / 1 !important;
+  flex: 0 0 84px !important;
+  display: block !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+.reciter-image img {
+  position: absolute !important;
+  inset: 3px !important;
+  width: calc(100% - 6px) !important;
+  height: calc(100% - 6px) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  display: block !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+.reciter-image .reciter-fallback {
+  position: absolute !important;
+  inset: 3px !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 50% !important;
+}
+@media (max-width: 350px) {
+  .reciter-image {
+    width: 76px !important;
+    height: 76px !important;
+    min-width: 76px !important;
+    min-height: 76px !important;
+    max-width: 76px !important;
+    max-height: 76px !important;
+    flex-basis: 76px !important;
+  }
+}
