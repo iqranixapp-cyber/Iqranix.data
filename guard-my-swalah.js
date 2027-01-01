@@ -15,9 +15,14 @@ function selectedPrayers() {
 }
 function readPrayerSchedule() {
   try {
+    // Home and Guard are same-origin pages in the app. Prefer the live
+    // in-memory payload when available, then use the persisted shared copy.
+    const live = window.iqranixPrayerData;
     const raw = localStorage.getItem("iqranixPrayerSchedule");
-    if (!raw) return null;
-    const data = JSON.parse(raw);
+    const data = live && (live.times || live.timings)
+      ? live
+      : (raw ? JSON.parse(raw) : null);
+    if (!data) return null;
     if (!data || typeof data !== "object") return null;
 
     // IQRANIX Home publishes the timetable as "timings".
@@ -68,8 +73,8 @@ async function refreshStatus() {
   }
   const schedule = readPrayerSchedule();
   $("prayerScheduleState").textContent = schedule
-    ? "Today's prayer timetable is available. Times will follow your device's local time."
-    : "Open IQRANIX Home once while online to load today's prayer timetable.";
+    ? "Today's prayer timetable is connected and ready."
+    : "Prayer timetable not found in this app session. Return to Home, wait until prayer times finish loading, then reopen Guard My Swalah.";
 }
 $("setupButton").addEventListener("click", async () => {
   if (!native) { toast("Install and open the IQRANIX Android app to set permissions."); return; }
@@ -93,7 +98,7 @@ $("activateGuardButton").addEventListener("click", async () => {
   if (!native) return;
   const schedule = readPrayerSchedule();
   const prayers = selectedPrayers();
-  if (!schedule) { toast("Open IQRANIX Home first so today's prayer times can load."); return; }
+  if (!schedule) { toast("Prayer timetable is not available to Guard My Swalah yet. Return to Home, wait for prayer times to finish loading, then reopen this page."); return; }
   if (!prayers.length) { toast("Select at least one prayer."); return; }
   try {
     const status = await Guard.getStatus();
