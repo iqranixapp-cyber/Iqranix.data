@@ -221,41 +221,15 @@ if (auth) {
    HIJRI AND GREGORIAN DATE DISPLAY
 ============================================================ */
 
-function getHijriFallbackDate() {
-    try {
-        const parts = new Intl.DateTimeFormat(
-            "en",
-            {
-                calendar: "islamic-umalqura",
-                numberingSystem: "latn",
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            }
-        ).formatToParts(new Date());
-
-        const values = {};
-
-        parts.forEach(part => {
-            if (part.type !== "literal") {
-                values[part.type] = part.value;
-            }
-        });
-
-        if (values.day && values.month && values.year) {
-            return `${values.day} ${values.month} ${values.year} AH`;
-        }
-
-    } catch (error) {
-        console.warn("Hijri fallback unavailable:", error);
-    }
-
-    return "Hijri date unavailable";
-}
-
+let lastHijriDateData = null;
 
 function updateDates(hijriData = null) {
     const now = new Date();
+    const localDateKey = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+    ].join("-");
 
     if (elements.gregorianDate) {
         elements.gregorianDate.textContent =
@@ -269,23 +243,37 @@ function updateDates(hijriData = null) {
 
     if (!elements.hijriDate) return;
 
-    /*
-       Prefer AlAdhan's Hijri calendar data.
-       This avoids incorrect Gregorian-era suffixes.
-    */
-
-    if (
-        hijriData?.day &&
-        hijriData?.month?.en &&
-        hijriData?.year
-    ) {
-        elements.hijriDate.textContent =
-            `${hijriData.day} ${hijriData.month.en} ${hijriData.year} AH`;
-
-        return;
+    // Use AlAdhan's returned Hijri date on every device. Avoid the
+    // phone's Intl calendar, which can differ across Android builds.
+    if (hijriData?.day && hijriData?.month?.en && hijriData?.year) {
+        lastHijriDateData = hijriData;
+        try {
+            localStorage.setItem("iqranixHijriDateCache", JSON.stringify({
+                date: localDateKey,
+                hijri: hijriData
+            }));
+        } catch (error) {
+            console.warn("Could not cache the Islamic date:", error);
+        }
     }
 
-    elements.hijriDate.textContent = getHijriFallbackDate();
+    if (!lastHijriDateData) {
+        try {
+            const cached = JSON.parse(
+                localStorage.getItem("iqranixHijriDateCache") || "null"
+            );
+            if (cached?.date === localDateKey && cached?.hijri?.day &&
+                cached?.hijri?.month?.en && cached?.hijri?.year) {
+                lastHijriDateData = cached.hijri;
+            }
+        } catch (error) {
+            console.warn("Could not read cached Islamic date:", error);
+        }
+    }
+
+    elements.hijriDate.textContent = lastHijriDateData
+        ? String(lastHijriDateData.day) + " " + lastHijriDateData.month.en + " " + String(lastHijriDateData.year) + " AH"
+        : "Loading Islamic date…";
 }
 
 
