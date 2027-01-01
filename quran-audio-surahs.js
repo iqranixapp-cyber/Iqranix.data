@@ -95,6 +95,54 @@ const RECITERS = {
     name: "Hani Ar-Rifai",
     apiId: 5,
     image: "reciter-hani-ar-rifai.jpg"
+  },
+
+  bader: {
+    name: "Bader Alturki",
+    source: "mp3quran",
+    mp3Name: "Bader Alturki",
+    apiId: null,
+    image: "reciter-bader-alturki.jpg"
+  },
+
+  johny: {
+    name: "Abdullah Al-Johany",
+    source: "mp3quran",
+    mp3Name: "Abdullah Al-Johany",
+    apiId: null,
+    image: "reciter-abdullah-al-johany.jpg"
+  },
+
+  qatami: {
+    name: "Nasser Alqatami",
+    source: "mp3quran",
+    mp3Name: "Nasser Alqatami",
+    apiId: null,
+    image: "reciter-nasser-alqatami.jpg"
+  },
+
+  arkani: {
+    name: "Abdulwali Al-Arkani",
+    source: "mp3quran",
+    mp3Name: "Abdulwali Al-Arkani",
+    apiId: null,
+    image: "reciter-abdulwali-al-arkani.jpg"
+  },
+
+  balilah: {
+    name: "Bandar Balilah",
+    source: "mp3quran",
+    mp3Name: "Bandar Balilah",
+    apiId: null,
+    image: "reciter-bandar-balilah.jpg"
+  },
+
+  bukhatir: {
+    name: "Salah Bukhatir",
+    source: "mp3quran",
+    mp3Name: "Slaah Bukhatir",
+    apiId: null,
+    image: "reciter-salah-bukhatir.jpg"
   }
 };
 
@@ -146,7 +194,8 @@ function saveSelectedReciter(reciter) {
       RECITER_STORAGE_KEY,
       JSON.stringify({
         key: reciter.key,
-        apiId: reciter.apiId
+        apiId: reciter.apiId ?? null,
+        source: reciter.source || "quran-foundation"
       })
     );
   } catch (error) {
@@ -168,7 +217,10 @@ function getStoredReciterKey() {
       saved &&
       typeof saved.key === "string" &&
       RECITERS[saved.key] &&
-      Number(saved.apiId) === RECITERS[saved.key].apiId
+      (RECITERS[saved.key].source === "mp3quran"
+        ? saved.source === "mp3quran"
+        : (saved.source === undefined || saved.source === "quran-foundation") &&
+          Number(saved.apiId) === RECITERS[saved.key].apiId)
     ) {
       return saved.key;
     }
@@ -750,12 +802,140 @@ function openPlayer(surah) {
    LOAD QURAN DATA
 ========================================================= */
 
+async function mp3QuranRequest(url, signal) {
+  const response = await fetch(url, {
+    method: "GET",
+    headers: { "Accept": "application/json" },
+    signal,
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error(`MP3Quran returned HTTP ${response.status}.`);
+  }
+
+  return response.json();
+}
+
+
+function normalizeReciterName(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+
+async function loadMp3QuranRecordings(signal) {
+  const base = "https://api.mp3quran.net/v4";
+  const queryName = selectedReciter.mp3Name || selectedReciter.name;
+
+  const searchResult = await mp3QuranRequest(
+    `${base}/reciters?q=${encodeURIComponent(queryName)}`,
+    signal
+  );
+
+  const reciters = Array.isArray(searchResult.data) ? searchResult.data : [];
+  const wantedName = normalizeReciterName(queryName);
+
+  const reciter = reciters.find(item => {
+    const latin = normalizeReciterName(item.name_latin);
+    const english = normalizeReciterName(item.name);
+    return latin === wantedName || english === wantedName ||
+      latin.includes(wantedName) || wantedName.includes(latin);
+  });
+
+  if (!reciter || !reciter.code) {
+    throw new Error(`MP3Quran could not verify the catalogue entry for ${selectedReciter.name}.`);
+  }
+
+  const recitationsResult = await mp3QuranRequest(
+    `${base}/recitations?reciter=${encodeURIComponent(reciter.code)}&riwayah=hafs_an_asim&style=murattal`,
+    signal
+  );
+
+  const recitations = Array.isArray(recitationsResult.data)
+    ? recitationsResult.data
+    : [];
+
+  const chosen = recitations.find(item =>
+    item.coverage &&
+    item.coverage.complete === true &&
+    Array.isArray(item.coverage.surahs) &&
+    item.coverage.surahs.length >= 114 &&
+    item.riwayahs &&
+    item.riwayahs.some(riwayah => riwayah.code === "hafs_an_asim")
+  );
+
+  if (!chosen || !chosen.code) {
+    throw new Error(`${selectedReciter.name} does not have a verified complete Hafs Murattal collection in MP3Quran.`);
+  }
+
+  const detailResult = await mp3QuranRequest(
+    `${base}/recitations/${chosen.code}`,
+    signal
+  );
+
+  const detail = detailResult.data || {};
+  const audioBase = detail.audio && detail.audio.base;
+  const originalPattern = detail.audio && detail.audio.files &&
+    detail.audio.files.original;
+
+  if (typeof audioBase !== "string" || typeof originalPattern !== "string") {
+    throw new Error(`MP3Quran did not return a usable audio file pattern for ${selectedReciter.name}.`);
+  }
+
+  const coverage = chosen.coverage.surahs;
+  const surahNumbers = new Set(coverage.map(Number));
+
+  return {
+    reciterCode: reciter.code,
+    recitationCode: chosen.code,
+    surahNumbers,
+    audioBase: audioBase.endsWith("/") ? audioBase : audioBase + "/",
+    audioPattern: originalPattern
+  };
+}
+
+
+function matchMp3QuranSurahs(chapters, collection) {
+  return chapters
+    .map(chapter => {
+      const chapterId = Number(chapter.id);
+      if (!collection.surahNumbers.has(chapterId)) return null;
+
+      const padded = String(chapterId).padStart(3, "0");
+      const filename = collection.audioPattern.replace(
+        /\{surah:03d\}/g,
+        padded
+      );
+
+      const audioUrl = collection.audioBase + filename;
+
+      return {
+        id: chapterId,
+        name: getChapterName(chapter),
+        arabic: getChapterArabic(chapter),
+        translation: getChapterTranslation(chapter),
+        revelation: getRevelationPlace(chapter),
+        verses: Number(chapter.verses_count || 0),
+        audioUrl,
+        duration: 0
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.id - b.id);
+}
+
+
 async function loadSurahs() {
   if (!selectedReciter) {
     showError(
       "No reciter was selected. Please return and choose a reciter."
     );
-
     return;
   }
 
@@ -764,36 +944,34 @@ async function loadSurahs() {
   }
 
   requestController = new AbortController();
-
   const signal = requestController.signal;
 
   showLoading();
 
   try {
-    const [chapterData, audioData] = await Promise.all([
-      apiRequest("/chapters", signal),
-
-      apiRequest(
-        `/reciters/${selectedReciter.apiId}/chapters`,
-        signal
-      )
-    ]);
-
+    const chapterData = await apiRequest("/chapters", signal);
     if (signal.aborted) return;
 
     const chapters = getChapterArray(chapterData);
+    let matched = [];
 
-    const recordings = getAudioArray(audioData);
+    if (selectedReciter.source === "mp3quran") {
+      const collection = await loadMp3QuranRecordings(signal);
+      if (signal.aborted) return;
+      matched = matchMp3QuranSurahs(chapters, collection);
+    } else {
+      const audioData = await apiRequest(
+        `/reciters/${selectedReciter.apiId}/chapters`,
+        signal
+      );
+      if (signal.aborted) return;
 
-    const matched = matchSurahs(
-      chapters,
-      recordings
-    );
+      const recordings = getAudioArray(audioData);
+      matched = matchSurahs(chapters, recordings);
+    }
 
     if (!matched.length) {
-      throw new Error(
-        "No recordings were found for this reciter."
-      );
+      throw new Error("No recordings were found for this reciter.");
     }
 
     availableSurahs = matched;
@@ -807,7 +985,6 @@ async function loadSurahs() {
     }
 
     renderSurahs(availableSurahs);
-
     showResults();
 
     console.log(
@@ -817,10 +994,7 @@ async function loadSurahs() {
   } catch (error) {
     if (signal.aborted) return;
 
-    console.error(
-      "IQRANIX Quran Audio error:",
-      error
-    );
+    console.error("IQRANIX Quran Audio error:", error);
 
     showError(
       error.message ||
