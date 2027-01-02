@@ -8,6 +8,8 @@ function enterStore(){
   window.setTimeout(function(){if(intro)intro.hidden=true;},700);
 }
 if(intro)window.setTimeout(enterStore,7000);
+var logoImages=document.querySelectorAll(".intro-logo,.brand-logo");
+logoImages.forEach(function(img){img.addEventListener("error",function(){img.hidden=true;});});
 var categoryLinks=document.querySelectorAll("[data-category]");
 var heading=document.getElementById("listing-heading"),filter=document.getElementById("listing-filter");
 var activeCategory="All";
