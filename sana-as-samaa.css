@@ -53,3 +53,16 @@
 .brand-logo{display:block;width:100%;height:100%;object-fit:contain;padding:3px}
 @media(max-height:650px){.intro-logo{width:clamp(82px,20vh,130px);height:clamp(82px,20vh,130px);margin-bottom:12px}.intro-dots{margin-bottom:18px}}
 @media(orientation:landscape) and (max-height:520px){.intro-logo{width:clamp(65px,17vh,95px);height:clamp(65px,17vh,95px);margin-bottom:5px}.intro-dots{margin-bottom:8px}}
+
+/* Welcome screen: match the uploaded logo's charcoal background.
+   Keep the marketplace header and sales page branding independent. */
+.store-welcome-screen{background:#191918!important}
+.store-welcome-screen:before,.store-welcome-screen:after{display:none}
+.intro-motto{color:#f2eee4;font-size:clamp(12px,3vw,16px);letter-spacing:3px}
+.intro-centre{justify-content:center;gap:0}
+.intro-logo{display:block;width:min(94vw,560px);height:auto;max-height:57vh;object-fit:contain;object-position:center;margin:0 auto 12px;filter:none}
+.intro-dots{margin:0;height:28px;gap:10px}
+.intro-dots span{background:#d9b978;box-shadow:0 0 12px rgba(217,185,120,.4)}
+.intro-powered{color:#e6e0d4}
+@media(max-height:650px){.intro-logo{width:min(82vw,430px);max-height:48vh;margin-bottom:8px}.intro-dots{height:23px}}
+@media(orientation:landscape) and (max-height:520px){.intro-logo{width:min(60vw,360px);max-height:55vh;margin-bottom:5px}.intro-dots{height:18px}}
