@@ -76,3 +76,7 @@
 @media(max-height:600px){.intro-logo{width:min(78vw,340px);height:min(43svh,300px);height:min(43dvh,300px);max-height:43svh;max-height:43dvh;margin-bottom:6px}.intro-dots{flex-basis:22px}}
 @media(orientation:landscape){.intro-logo{width:min(48vw,360px);height:min(55svh,300px);height:min(55dvh,300px);max-height:55svh;max-height:55dvh}}
 @media(prefers-reduced-motion:reduce){.intro-dots span{animation:none;opacity:1}}
+
+/* Seam-match the welcome canvas to the charcoal sampled from the logo edges */
+.store-welcome-screen{background:#22221f!important}
+.intro-motto{font-family:"Playfair Display",serif;font-size:clamp(14px,3.5vw,19px);font-weight:600;letter-spacing:clamp(1.5px,.5vw,3px);line-height:1.3;color:#e8cc91;text-shadow:0 2px 12px rgba(0,0,0,.28)}
