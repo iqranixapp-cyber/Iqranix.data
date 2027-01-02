@@ -46,3 +46,10 @@
 .listing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:760px){.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.listing-toolbar{align-items:flex-start;flex-direction:column}.sort-control{width:100%;justify-content:flex-end}.sort-control select{max-width:175px}}
 @media(max-width:360px){.sort-control select{max-width:150px}}
+
+/* Sana As-Samaa brand logo slots */
+.intro-logo{display:block;width:clamp(112px,29vw,190px);height:clamp(112px,29vw,190px);object-fit:contain;object-position:center;margin:0 auto 22px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.28))}
+.brand-symbol{overflow:hidden;flex:0 0 38px}
+.brand-logo{display:block;width:100%;height:100%;object-fit:contain;padding:3px}
+@media(max-height:650px){.intro-logo{width:clamp(82px,20vh,130px);height:clamp(82px,20vh,130px);margin-bottom:12px}.intro-dots{margin-bottom:18px}}
+@media(orientation:landscape) and (max-height:520px){.intro-logo{width:clamp(65px,17vh,95px);height:clamp(65px,17vh,95px);margin-bottom:5px}.intro-dots{margin-bottom:8px}}
