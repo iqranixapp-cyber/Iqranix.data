@@ -66,3 +66,13 @@
 .intro-powered{color:#e6e0d4}
 @media(max-height:650px){.intro-logo{width:min(82vw,430px);max-height:48vh;margin-bottom:8px}.intro-dots{height:23px}}
 @media(orientation:landscape) and (max-height:520px){.intro-logo{width:min(60vw,360px);max-height:55vh;margin-bottom:5px}.intro-dots{height:18px}}
+
+/* Responsive logo containment: keep the complete logo centred on every phone */
+.store-welcome-screen{display:flex;align-items:center;justify-content:space-between}
+.intro-centre{flex:1 1 auto;min-height:0;width:100%;margin:0;display:flex;align-items:center;justify-content:center;gap:0}
+.intro-logo{display:block;flex:0 1 auto;width:min(88vw,420px);height:min(49svh,420px);height:min(49dvh,420px);max-width:88vw;max-height:49svh;max-height:49dvh;object-fit:contain;object-position:center;margin:0 auto 12px}
+.intro-dots{flex:0 0 28px;margin:0}
+.intro-motto,.intro-powered{flex:0 0 auto}
+@media(max-height:600px){.intro-logo{width:min(78vw,340px);height:min(43svh,300px);height:min(43dvh,300px);max-height:43svh;max-height:43dvh;margin-bottom:6px}.intro-dots{flex-basis:22px}}
+@media(orientation:landscape){.intro-logo{width:min(48vw,360px);height:min(55svh,300px);height:min(55dvh,300px);max-height:55svh;max-height:55dvh}}
+@media(prefers-reduced-motion:reduce){.intro-dots span{animation:none;opacity:1}}
